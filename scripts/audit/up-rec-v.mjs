@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-/* ★★[UP_REC_V_1019 2026-10-19 BGM 섹션 명세 2 · 사장님 «모든 bgm전부(입장)»] 두 분이 올린 곡의 «추천» 자리 = 지금 입장 목소리 길이로
+/* [PICK_LISTEN_1129] 직접 적기는 «직접 고르기» 창 안 «숫자로 적기»로 옮겼다 — 창을 열고 적는다 · ★★[UP_REC_V_1019 2026-10-19 BGM 섹션 명세 2 · 사장님 «모든 bgm전부(입장)»] 두 분이 올린 곡의 «추천» 자리 = 지금 입장 목소리 길이로
    진짜 식순 화면(order-preview.html) ② 입장 «입장 음악 · 두 분이 고른 곡»에 시험 곡을 올린다
    (합성음 · 200초 · 30 · 50 · 80초에서 크게 · 찾기 점수 30 > 50 > 80 · 저장소에 음원을 두지 않는다).
    1 멘트 A(약 14.9초)로 올리면 «추천» · 고른 자리 0:30 · 장면 tv 10 · tm 0 · 문 열림은 고른 자리 그대로(엔진이 다른 후보로 옮기지 않는다)
    2 B(약 32.7초) → 0:50 · E(약 40.1초) → 1:20(0:50 은 0.4초 모자람) · 각각 tv 10 · tm 0
    3 멘트를 바꾸면 «추천 ·» 표시만 옮겨 가고 고른 자리(S.mu.hook)는 그대로 · 늦으면 «늦게 들어와요 · 더 뒤 자리를 고르면…» · 자리 줄 높이 그대로(흔들림 없음)
-   4 직접 적은 자리(1:05)는 멘트를 바꿔도 그대로(«직접 적은 자리 ·»)
+   4 직접 고른 자리(1:05)는 멘트를 바꿔도 그대로(«직접 고른 자리 ·»)
    5 AI 목소리를 안 만들었으면(목소리 없음) 지금 규칙(0:30)
    6 목소리를 받는 중이면(4초 안에 못 풀면) 올리자마자 고르는 자리는 지금 규칙(0:30) · 다 받으면 표시만 0:50 으로 · 고른 자리 그대로
    7 규칙 단위(upRecOf) — 다 이르면 지금 규칙 그대로(회귀 없음) · 목소리 없음(null)이면 옛 규칙과 같다 · 걷는 동안 이어지는 후보가 없으면 뒤가 가장 긴 것
@@ -97,10 +97,10 @@ try {
     await upload(pg, false); await waitPlan(pg, rE); const E2 = await look(pg);
     ok(`${W} 2b 멘트 E(${typeof E2.need === 'number' ? (E2.need - SP.breath - SP.lead).toFixed(2) : '?'}초)로 올리면 «추천» · 고른 자리 ${lab(rE)} · 장면 tv ${SP.lead} · tm 0 · 문 열림 그대로`,
       E2.rec === lab(rE) && E2.on === lab(rE) && near(E2.hook, rE) && E2.plan && E2.plan.tv === SP.lead && E2.plan.tm === 0 && near(E2.plan.H, rE) && kept(E2), E2);
-    // 4 — 직접 적은 자리는 멘트를 바꿔도 그대로
-    await pg.fill('#muOwn', '105'); await pg.click('[data-fk="muownset"]'); await pg.waitForTimeout(500); const vE = E2.plan && E2.plan.V; await ver(pg, 'A'); await waitV(pg); await pg.waitForFunction((vE) => { const p = EntryMusic._t.scene().plan; return p && Math.abs(p.V - vE) > 0.5; }, vE, { timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(400); const O4 = await look(pg);
-    ok(`${W} 4 직접 적은 자리(1:05)는 멘트를 A 로 바꿔도 그대로(S.mu.typed 65 · «직접 적은 자리 ·») · «추천 ·» 표시는 ${lab(rA)}`,
-      O4.typed === 65 && O4.on === '1:05' && O4.rec === lab(rA) && O4.notes.some((x) => /^직접 적은 자리 · /.test(x)) && kept(O4), O4);
+    // 4 — 직접 고른 자리는 멘트를 바꿔도 그대로
+    await pg.click('[data-fk="mupick"]'); await pg.waitForTimeout(300); await pg.click('[data-fk="mupknum"]'); await pg.waitForTimeout(200); await pg.fill('#muOwn', '105'); await pg.click('[data-fk="muownset"]'); await pg.waitForTimeout(500); const vE = E2.plan && E2.plan.V; await ver(pg, 'A'); await waitV(pg); await pg.waitForFunction((vE) => { const p = EntryMusic._t.scene().plan; return p && Math.abs(p.V - vE) > 0.5; }, vE, { timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(400); const O4 = await look(pg);
+    ok(`${W} 4 직접 고른 자리(1:05)는 멘트를 A 로 바꿔도 그대로(S.mu.typed 65 · «직접 고른 자리 ·») · «추천 ·» 표시는 ${lab(rA)}`,
+      O4.typed === 65 && O4.on === '1:05' && O4.rec === lab(rA) && O4.notes.some((x) => /^직접 고른 자리 · /.test(x)) && kept(O4), O4);
     ok(`${W} 9 쪽 오류 없음 · 가로 넘침 없음`, errs.length === 0 && !O4.hz, errs);
     await ctx.close();
   }

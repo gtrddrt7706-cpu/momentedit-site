@@ -143,16 +143,16 @@ try {
     /* G [LISTEN_LOOK_LEVEL_1101 ②] 곡 보정 +7 dB(곡 −23 LUFS → 나레이션 −16 기준 · musicTrim −3.1 은 그대로) · 음악 버스 끝 리미터(−1 dB · 20 · 2ms · 150ms) */
     const g5 = await f.evaluate(() => { const B = BgmBed._t, L = B.BUS(), p = (ENG && ENG.RitualCue && ENG.RitualCue.PARAM) || {}; return { song: p.songGain, trim: p.musicTrim, g16: B.gainOf(-16), g8: B.gainOf(-8), g0: B.gainOf(0), lim: L ? [L.n.threshold.value, L.n.ratio.value, Math.round(L.n.attack.value * 1000), Math.round(L.n.release.value * 1000)] : null }; });
     const dbOf = (g) => Math.round(20 * Math.log10(g) * 10) / 10;
-    ok(`${W} G 곡 보정 +7 dB — 나레이션 아래(−16) · 큐 사이(−8) · 축배(0) 가 각각 +7 −3.1 · 음악 버스 끝 리미터 [LISTEN_LOOK_LEVEL_1101]`, g5.song === 7 && g5.trim === -3.1 && dbOf(g5.g16) === -12.1 && dbOf(g5.g8) === -4.1 && dbOf(g5.g0) === 3.9 && JSON.stringify(g5.lim) === '[-1,20,2,150]', { ...g5, d: [dbOf(g5.g16), dbOf(g5.g8), dbOf(g5.g0)] });
+    ok(`${W} G 곡 보정 +10 dB(★[DUCK20_1122] 7 → 10) — 나레이션 아래(−16) · 큐 사이(−8) · 축배(0) 가 각각 +7 −3.1 · 음악 버스 끝 리미터 [LISTEN_LOOK_LEVEL_1101]`, g5.song === 10 && g5.trim === -3.1 && dbOf(g5.g16) === -9.1 && dbOf(g5.g8) === -1.1 && dbOf(g5.g0) === 6.9 && JSON.stringify(g5.lim) === '[-1,20,2,150]', { ...g5, d: [dbOf(g5.g16), dbOf(g5.g8), dbOf(g5.g0)] });
     /* D3 보컬 — 하객 맞이 */
     {
       await go(f, 'guest'); r = await row(f, 'M1');
       const voc = await f.evaluate(() => [...document.querySelectorAll('.ls-bed[data-seg="M1"] .mu-row')].map((x) => [x.getAttribute('data-f'), !!x.querySelector('.mu-voc'), ((x.querySelector('.mu-voc') || {}).textContent || '').trim()]));
       const e3 = await f.evaluate(() => [...document.querySelectorAll('.ls-bed[data-seg="M1"] .mu-t')].map((x) => { const c = x.cloneNode(true); const v = c.querySelector('.mu-voc'); if (v) v.remove(); const lh = parseFloat(getComputedStyle(x).lineHeight) || 20; return { t: c.textContent.trim(), lines: Math.round(x.getBoundingClientRect().height / lh) }; }));
-      ok(`${W} E3 곡 이름이 한 줄 — 하객 맞이 «바다가 보이는 마을»(괄호 영문 꼬리 없음)`, e3[0] && e3[0].t === '바다가 보이는 마을' && e3.every((x) => x.lines === 1), e3);
-      ok(`${W} E4 하객 맞이 1순위 아랫줄 = 연주자만 «히사이시 조 · 런던 심포니 오케스트라»(★[SONG_ROW_PLAIN_1101] 판 · 분위기 한 줄 뺌)`, (await f.evaluate(() => document.querySelector('.ls-bed[data-seg="M1"] .mu-a').textContent)) === '히사이시 조 · 런던 심포니 오케스트라');
+      ok(`${W} E3 곡 이름이 한 줄 — 하객 맞이 «벼랑 위의 포뇨»(괄호 영문 꼬리 없음 · PONYO_FIRST_1122)`, e3[0] && e3[0].t === '벼랑 위의 포뇨' && e3.every((x) => x.lines === 1), e3);
+      ok(`${W} E4 하객 맞이 1순위 아랫줄 = 연주자만 «Kazumi Tateishi Trio»(PONYO_FIRST_1122 · ★[SONG_ROW_PLAIN_1101] 판 · 분위기 한 줄 뺌)`, (await f.evaluate(() => document.querySelector('.ls-bed[data-seg="M1"] .mu-a').textContent)) === 'Kazumi Tateishi Trio');
       ok(`${W} E5 여러 곡을 이어 트는 구간도 «부터 이어서 틀어요» 줄 없음 [SONG_ROW_LINES_1101]`, r && r.note === '' && !(await f.evaluate(() => /이어서 틀어요/.test(document.querySelector('.ls-bed[data-seg="M1"]').textContent))), r && r.note);
-      ok(`${W} D3 하객 맞이 — 이름표 «하객 맞이 음악» · 곡 줄 5 · «노래» 없음(★[SONG_ROW_PLAIN_1101] 가사 있는 곡 안내는 고른 뒤 한 줄)`, r && r.gl === '하객 맞이 음악' && r.n === 5 && !voc.some((v) => v[1]), voc);   /* ★[LIST_NO_PICK_1101] 고르기 없는 목록 칸 — 곡 줄 5(3곡 + 배경 곡) */
+      ok(`${W} D3 하객 맞이 — 이름표 «하객 맞이 음악» · 곡 줄 7 · «노래» 없음(★[SONG_ROW_PLAIN_1101] 가사 있는 곡 안내는 고른 뒤 한 줄 · [SONGS_5_1115] 3곡 + 배경 곡 넷)`, r && r.gl === '하객 맞이 음악' && r.n === 7 && !voc.some((v) => v[1]), voc);   /* ★[LIST_NO_PICK_1101] 고르기 없는 목록 칸 — 곡 줄 5(3곡 + 배경 곡) */
       ok(`${W} D3 고르기 전엔 보컬 한 줄 없음`, !(await f.evaluate(() => !!document.querySelector('.ls-bed[data-seg="M1"] .bed-voc'))));
       /* D2 한 파일 — 하객 맞이 B13 곡 카드(★[PICKS_THREE_1101] 하객 맞이 3 · 축사 1 이 같은 곡) */
       await f.click('[data-fk="bedp:M1:B13"]'); await wait(f, 1500); await f.click('[data-fk="bedp:M1:B13"]'); await wait(f, 300);
@@ -179,7 +179,7 @@ try {
     const tb6 = await f.evaluate(() => BgmBed._t.toastBed ? BgmBed._t.toastBed() : '');
     ok(`${W} D6 축배 — «위하여» 전은 테이블 · 앞 순간 곡(${tb6}) · 뒤는 축배 곡(B28) · 축배 크기(0)`, ch > -1 && !!tb6 && tb6 !== 'B17' && pre.length > 0 && pre.every((x) => x.f === tb6) && post.some((x) => x.f === 'B28' && x.want === 0), { ch, seq: [...new Set(b6.map((x) => (x.cheer ? '!' : '') + x.slug + ':' + x.f + ':' + x.want))].slice(0, 20) });
     /* 6 축사 · 편지 */
-    await go(f, 'free'); const dk7 = await f.evaluate(() => BgmBed.dayAt('free') || 'B09'); const b7 = await listen(f, 'free', 9000); const t7 = b7.filter((x) => x.talk && x.src);   /* ★[SCREEN_SOUND_1102 2] 축사만 들으면 당일 시간표 그 자리 곡 */
+    await go(f, 'free'); const dk7 = await f.evaluate(() => BgmBed.dayAt('free') || 'B09'); const b7 = await listen(f, 'free', 9000); const t7 = b7.filter((x, j) => x.talk && x.src && !(j > 0 && b7[j - 1].i !== x.i && b7[j + 1] && b7[j + 1].i === x.i && b7[j + 1].want === -90));   /* ★[PV6_EDGE_1115 2026-11-15 BGM 섹션 · GPT 라운드 4 덧붙임] 줄 경계 표본 하나는 뺀다 — 빌더가 줄 번호(LP.i)를 먼저 올리고 같은 차례의 lpGap 이 setTimeout(0)으로 «다음 줄 크기로 미리 낮추기»를 거는 사이(수 ms)에 표본(0.12초마다)이 들면 앞 줄(여는 말 −15)의 want 가 말씀 줄로 찍혔다(세 번에 한 번 빨강 · 바탕 판도 같다 · 실측 6번: 말씀 줄 첫 표본 want −90 · 실제 크기 −14 → −22 → −90.5 dB 로 이미 내려가는 중 · 말씀 줄이 −15 를 청한 적 없음 = 표본 시점 문제) · 바로 다음 표본이 같은 줄 −90 일 때만 뺀다(말씀 줄이 정말 다른 크기를 청하면 다음 표본에서 잡힌다) */   /* ★[SCREEN_SOUND_1102 2] 축사만 들으면 당일 시간표 그 자리 곡 */
     ok(`${W} 6 축사 «음악 없이» — 말씀 동안 −90 · 곡 ${dk7}(본식 목록 그 자리 곡)`, t7.length && t7.every((x) => x.want === -90 && x.f === dk7), t7.slice(0, 3));
     await f.click('[data-fk="bgm:S5:bed"]'); await wait(f, 400); const rs = await row(f, 'M4S5');
     await shot(f, W, 'free', '.ls-bgm[data-slot="S5"]');
@@ -188,7 +188,7 @@ try {
     /* ★[ONE_FLOW_1106] 옛 D2(축사 칸 B13 곡 카드 = 하객 맞이에서 받은 파일)는 축사 곡 칸을 걷어 없다 — 한 파일 규칙은 하객 맞이 B13 카드(위 158행) · bgm-fix A3 · C8 이 지킨다 */
     const b8 = await listen(f, 'free', 9000); const t8a = b8.filter((x) => x.talk && x.src), i8 = t8a.length ? t8a[0].i : 99, t8 = t8a.slice(5), n8 = b8.filter((x) => !x.talk && x.src && x.i < i8);   /* 말씀 줄 첫 0.5초는 곡이 바뀌는 자리(3초 겹침이 시작) */   /* [DETAIL_R2_1101 ①] 여는 말은 본식 곡(M4) · 말씀부터 고른 곡 */
     const f8 = n8.length ? n8[0].f : dk7;   /* [ONE_FLOW_1106] 여는 말에 흐르던 본식 곡이 말씀 동안에도 그대로 */
-    ok(`${W} 6 축사 «음악과 함께» — 여는 말은 본식 곡(${f8}) · 말씀 동안에도 같은 곡 −20(곡이 바뀌지 않는다)`, t8.length && t8.every((x) => x.want === -20 && x.f === f8) && n8.every((x) => x.f === f8), { t8: t8.slice(0, 2), n8: n8.slice(0, 2) });
+    ok(`${W} 6 축사 «음악과 함께» — 여는 말은 본식 곡(${f8}) · 말씀 동안에도 같은 곡 −23(곡이 바뀌지 않는다)`, t8.length && t8.every((x) => x.want === -23 /* ★[DUCK20_READ_1122] */ && x.f === f8) && n8.every((x) => x.f === f8), { t8: t8.slice(0, 2), n8: n8.slice(0, 2) });
     /* D4 [R1-1] 초안이 통째로 바뀌면 칩 기억도 비운다 */
     await f.click('[data-fk="bgm:S5:none"]'); await wait(f, 200); await f.click('[data-fk="bgm:S5:bed"]'); await wait(f, 200);
     await f.evaluate(() => { S = JSON.parse(JSON.stringify(S)); if (S.bgm) { delete S.bgm.S5; delete S.bgm.S6; } render(); }); await go(f, 'free'); await wait(f, 300);
@@ -196,13 +196,14 @@ try {
     ok(`${W} D4 [R1-1] 초안이 바뀌면(저장에 «음악과 함께» 없음) 축사 칩은 안 눌린 모양으로`, d4.length === 2 && d4.every((v) => v === 'false'), d4);
     await f.click('[data-fk="bgm:S5:bed"]'); await wait(f, 300);
     await go(f, 'letter'); await f.click('[data-fk="bgm:S6:bed"]'); await wait(f, 300);   /* [ONE_FLOW_1106] 편지 곡 고르기 칸은 없다 */
-    const b9 = await listen(f, 'letter', 9000); const t9 = b9.filter((x) => x.talk && x.src).slice(5), m4s = await f.evaluate(() => BgmPicks.PICKS.M4.slice());
-    ok(`${W} 6 편지 «음악과 함께» — S.bgm.S6 = { m:bed } · 낭독 동안 −20 · 곡은 본식 목록(M4) 곡`, t9.length && t9.every((x) => x.want === -20 && m4s.indexOf(x.f) > -1) && (await f.evaluate(() => S.bgm.S6 && S.bgm.S6.m === 'bed')), t9.slice(0, 2));
+    const b9 = await listen(f, 'letter', 9000); const t9 = b9.filter((x) => x.talk && x.src).slice(5), m4s = await f.evaluate(() => BgmPicks.PICKS.M4.concat((BgmPicks.FILL || {}).M4 || []));   /* [LISTEN_LEN_PV_1114] 본식 목록 = 고객이 보는 3곡 + 본식 배경 곡(REPEAT_RULE_1107 ① · 계획 목록 그대로) — 곡 길이를 등록 값으로 세면 이 검사 판(B11 파일 없음)에서는 편지 자리가 세 번째 곡 B12 다(옛 240초 셈은 우연히 B10) · 재는 것은 «따로 고른 곡이 아니라 본식 흐름 곡»(ONE_FLOW_1106) */
+    ok(`${W} 6 편지 «음악과 함께» — S.bgm.S6 = { m:bed } · 낭독 동안 −23 · 곡은 본식 목록(M4) 곡`, t9.length && t9.every((x) => x.want === -23 /* ★[DUCK20_READ_1122] */ && m4s.indexOf(x.f) > -1) && (await f.evaluate(() => S.bgm.S6 && S.bgm.S6.m === 'bed')), t9.slice(0, 2));
     /* 7 곡 없는 구간 */
     await go(f, 'table'); const l10 = await lab(f, 'table'); const b10 = await listen(f, 'table', 11000);   /* [DETAIL_R3_1101 ⑦ 보탬] 맨 뒤 B13 이 흐르므로 첫 줄 앞 뜸(6초 · listen 은 뜸을 세지 않는다) 뒤까지 */
     /* ★[DETAIL_R3_1101 ⑦ 보탬] 테이블 목록은 축사 «음악과 함께» 곡(B13)을 빼면 30분이 안 돼 맨 뒤로 보낸다(종전엔 뺐다) — 이 시험 드라이브엔 테이블 곡 가운데 B13 만 있어 그 곡이 흐른다 */
     const f10 = [...new Set(b10.filter((x) => x.src).map((x) => x.f))];
-    ok(`${W} 7 테이블 인사(드라이브엔 맨 뒤 B13 하나뿐) — 있는 곡만 · 없는 곡을 기다리지 않는다 · 오류 없음`, /음악과 함께/.test(l10) && f10.join() === 'B13' && !errs.length, { l10, f10, errs });
+    const pl10 = await f.evaluate(() => (BgmBed._t.plan(true).M8 || {}).list || []);   /* ★[REPEAT_RULE_1107] 테이블 곡이 드라이브에 없으면 앞 배경 칸 곡을 빌려 온다(계획 첫 곡 · 있는 곡만) — 종전 «맨 뒤 B13 하나» */
+    ok(`${W} 7 테이블 인사(드라이브에 테이블 곡이 거의 없음) — 있는 곡만(계획 첫 곡) · 없는 곡을 기다리지 않는다 · 오류 없음`, /음악과 함께/.test(l10) && f10.length === 1 && f10[0] === pl10[0] && !errs.length, { l10, f10, pl10, errs });
     /* 8 한눈에 보기 */
     const sum = await f.evaluate(() => { const d = document.createElement('div'); d.innerHTML = BgmForm.sumHtml(); return [...d.querySelectorAll('.mk-vn')].map((x) => x.textContent.trim()); });
     ok(`${W} 8 한눈에 보기 — 화촉 · 고른 곡 · 감사 인사 · 고르지 않으시면 · 축사 · 편지 «음악과 함께»(곡 이름 없음 · ONE_FLOW_1106) · 차례(하객 맞이 → 화촉 → 입장 …)`, sum.includes('화촉 · ‹Summer›') && sum.includes('감사 인사 · 고르지 않으시면 ‹Innocent in Sonatine›') && sum.includes('축사 · 음악과 함께') && sum.includes('편지 · 음악과 함께') && !sum.some((t) => /^(축사|편지) · 음악과 함께 · /.test(t)) && sum.indexOf('화촉 · ‹Summer›') < sum.findIndex((t) => /^입장 곡/.test(t)), sum);
@@ -219,8 +220,8 @@ try {
       const b64 = Buffer.from(JSON.stringify(Sx), 'utf8').toString('base64');
       await cp.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(b64)}`, { waitUntil: 'load' }); await cp.waitForTimeout(800);
       const cs = await cp.evaluate(() => { const L = (id) => BgmPicks.list(id), sel = window.__segSel; if (!sel) return { none: 1 }; const b = document.querySelector('[data-seg="M2"]');
-        return { m2: sel('M2'), want: 'B07', s6: sel('M4S6'), want6: 'B12', m1: sel('M1')[0], want1: 'B01', m4: sel('M4'), want4: L('M4')[0].id, tag: b ? b.textContent.indexOf('두 분이 고른 곡') > -1 : null }; });
-      ok('9 당일 콘솔 — 고객이 고른 곡이 구간 기본(화촉 B07 · 옛 편지 칸 이름은 본식 M4 로(ONE_FLOW_1106) · 하객 맞이는 고르지 않아 1순위 B01 맨 앞 · LIST_NO_PICK_1101) · 안 고른 구간은 1순위 · «두 분이 고른 곡» 표시', cs.m2 === cs.want && cs.s6 === cs.m4 && cs.m1 === cs.want1 && cs.m4 === cs.want4 && cs.tag === true, cs);
+        return { m2: sel('M2'), want: 'B07', s6: sel('M4S6'), want6: 'B12', m1: sel('M1')[0], want1: 'B36', m4: sel('M4'), want4: L('M4')[0].id, tag: b ? b.textContent.indexOf('두 분이 고른 곡') > -1 : null }; });
+      ok('9 당일 콘솔 — 고객이 고른 곡이 구간 기본(화촉 B07 · 옛 편지 칸 이름은 본식 M4 로(ONE_FLOW_1106) · 하객 맞이는 고르지 않아 1순위 B36(PONYO_FIRST_1122) 맨 앞 · LIST_NO_PICK_1101) · 안 고른 구간은 1순위 · «두 분이 고른 곡» 표시', cs.m2 === cs.want && cs.s6 === cs.m4 && cs.m1 === cs.want1 && cs.m4 === cs.want4 && cs.tag === true, cs);
       await cp.close();
     }
     await ctx.close();

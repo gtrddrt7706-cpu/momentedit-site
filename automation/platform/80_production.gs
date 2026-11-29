@@ -99,11 +99,13 @@ function _ensureProductionBase(cust, prodDraft, invDraft) { _gsr_();
   return prodDraft.base;
 }
 
-// [03-F] 최종 확정 인원 정책 = 계약서 단일 기준(서른 분 전원 착석 · 최대 30명 · ★추가금 없음)
+// [03-F] 최종 확정 인원 정책 = 계약서 단일 기준(전원 착석 · 최대 35명 · ★추가금 없음)
 // ★단일 출처는 여기(실청구·검증). 값 변경 시 아래 5곳의 문구·상수도 반드시 함께 동기화(놓치면 계약서·안내와 청구액이 충돌):
 //   ① mypage.html MP_FINAL_POLICY(표시 기본값 · 서버 finalPolicy가 덮음) ② contract/v1-1.html 8조 법문구(고객이 서명하는 문서)
-//   ③ inquiry.html 안내문+인원 검증(30명) ④ api/_kb.js AI 챗봇 KB ⑤ assets/advisor-kb.js
-var FINAL_CONFIRM = { 착석: 30, 최대: 30, 초과단가: 0 };
+//   ③ inquiry.html 안내문+인원 검증(35명) ④ api/_kb.js AI 챗봇 KB ⑤ assets/advisor-kb.js
+var FINAL_CONFIRM = { 착석: 35, 최대: 35, 초과단가: 0 };
+//   ★[CAP_35 2026-11-22 사장님 «35석으로 올리기»] 30 → 35 — 캔들존 확정 배치(원형 9테이블 · 35석 · 혼주 4석 포함 · assets/seat-plan.js)가 35석을 그린다.
+//     계약서 v1.17 · 홈페이지 · 상담 신청 · AI 안내가 같은 수를 말한다(guest-cap-truth 가 잰다).
 //   ★[SEATED30] 착석 25 → 30 · 스탠딩 폐지 (2026-09-13 대표 지시 검토38 "서른 분까지 앉아서 식을 볼 수 있게 할 거야").
 //     되살리지 말 것 — 근거가 셋이다:
 //       ①우리 좌석 편집기가 이미 30석을 그린다(mypage.html autoSeatTables `[SEAT_PER5]` 6테이블×5석 =30,
@@ -243,7 +245,7 @@ function _prodPack(d, opts) { _gsr_();
     if (withPrev && val.length > capP && !migrating) {
       try { val = _prodTrackPack(d[t + 'Draft'], undefined); withPrev = false; } catch (e4) {}
     }
-    err = put(PROD_TRACK_COL[t], val, withPrev ? capP : cap, t === 'ritual' ? '' : (TRACK_LABEL_KO[t] || t));   // [B2_GEUL_16] 식순은 어느 원고가 긴지 모른다 — 이름을 고정하지 않는다
+    err = put(PROD_TRACK_COL[t], val, withPrev ? capP : cap, t === 'ritual' ? '' : (TRACK_LABEL_KO[t] || t));   // [B2_GEUL_16] 식순은 어느 원고가 긴지 모른다 — 이름을 고정하지 않는다   /* [MEAL_NAME_1122] 이름표 dining «애프터 웨딩» → «예식 후 식사» */
     if (err) return { cols: {}, err: err };
   }
   // [B-6] 합산 상한은 '행 전체'를 묶어야 의미가 있다 — 이번에 쓰지 않는 컬럼의 현재 길이도 더한다.
@@ -255,7 +257,7 @@ function _prodPack(d, opts) { _gsr_();
   if (total > totalCap) return { cols: {}, err: _prodTooLong_('긴') };   // [PROD_CAP_WORDS] 행 전체 합산 — 숫자 없이
   return { cols: cols, err: '' };
 }
-var TRACK_LABEL_KO = { ritual: '식순', dining: '애프터 웨딩', seat: '좌석 배치', guideinfo: '하객 안내', snap: '스냅 기획', final: '최종 확정', invitation: '청첩장' };
+var TRACK_LABEL_KO = { ritual: '식순', dining: '예식 후 식사', seat: '좌석 배치', guideinfo: '하객 안내', snap: '스냅 기획', final: '최종 확정', invitation: '청첩장' };   // 이름표 바꾼 표식은 이 이름표를 쓰는 _prodPack 본문 안([MEAL_NAME_1122])
 /* ★[PROD_CAP_WORDS 2026-10-09 A~Z 점검 2라운드 A2-15] 길이 상한 거절 글 한 곳 — «글이 너무 길어요 · ○○ 글을 조금 줄여 주세요 (코드 S0)».
    종전 «현재 약 12947자 · 최대 12,000자»는 저장 꼴(JSON) 길이라 화면 칸 글자 수와 비교가 안 됐다 · 코드 글자는 부른 동작의 자리(저장 S · 올리기 U …) · 0 = 글이 곧 까닭 */
 function _prodTooLong_(label) {
@@ -488,6 +490,29 @@ function _prodUiStrip(json, track) { _gsr_();
     //   별을 담거나 공개를 켜고 끄는 것만으로 재확인을 요구하면 근거 없는 재확인 피로만 남는다.
     //   ※ 위 언더바 규칙이 이미 지우지만, 그 규칙을 미래에 손대도 이 의도가 조용히 깨지지 않게 명시적으로 고정(회귀 방지).
     delete o._favs;
+    /* ★[CONFIRM_CHECK_KEEP_1129 2026-11-29 컨트롤 타워 지시 · 교차 검토 1번] 식순의 «준비할 것» 체크는 확인서 내용이 아니다 —
+         확정(예식 확인서) 뒤 마이페이지 «준비할 것»(PREP_HUB_1123 · _prhDraftSave)이나 빌더에서 체크 하나만 눌러도
+         S.mkc 값과 고친 시각(S.fAt)이 달라져 확인서가 풀리고 «재확인 필요»가 떴다.
+       뺀다: S.mkc 의 체크 값(숫자 · 참거짓 = 눌렀다 · 풀었다) · S.fAt(칸마다 고친 시각 · 글 칸 S.tx 는 그대로 비교) ·
+             CONFIRM_CHECK_SLOTS 에 적은 열쇠(앞으로 생길 준비 체크 기록 자리 · 지금은 'pck' 하나 · 아직 쓰는 곳 없음).
+       남긴다: S.mkc 의 글 값('site' = 덕담 · 축사 «원고 없이 현장에서 바로») — 관리 화면 · 역할 글이 읽는 식순 내용이라 바뀌면 지금처럼 풀린다.
+       ★체크 저장은 서버의 칸마다 합치기([TX_MERGE] _ritualTxMerge)를 지나며 초안을 다듬는다 — 빈 S.up({})을 붙이고 옛 한 칸 사본(vowText 등)을 S.tx 로 다시 짓는다.
+         그 다듬기만으로도 확인서가 풀렸다(시험 1 · 옛 초안) → 빈 S.up 은 없는 것과 같이 보고, S.tx 에 그 글 칸이 있는 옛 한 칸 사본은 뺀다(S.tx 를 그대로 비교하므로 글이 바뀌면 여전히 풀린다 ·
+         _ritualCapLen_ [RITUAL_CAP_OWN] 와 같은 규칙 · S.tx 가 없는 옛 코스 초안의 사본은 그대로 비교).
+       식순의 다른 내용(순간 · 칩 · 순서 · 글 S.tx)이 바뀌면 지금처럼 확인서가 풀린다(회귀 금지 · automation/tests/confirm-check.test.js). */
+    if (track === 'ritual' && o.S && typeof o.S === 'object') {
+      var CONFIRM_CHECK_SLOTS = ['fAt', 'pck'];
+      for (var ci = 0; ci < CONFIRM_CHECK_SLOTS.length; ci++) delete o.S[CONFIRM_CHECK_SLOTS[ci]];
+      if (o.S.up && typeof o.S.up === 'object' && !Object.keys(o.S.up).length) delete o.S.up;
+      if (o.S.tx && typeof o.S.tx === 'object') {
+        for (var lk in TX_MERGE_LEG) { if (Object.prototype.hasOwnProperty.call(o.S.tx, lk + '.g') || Object.prototype.hasOwnProperty.call(o.S.tx, lk + '.b')) delete o.S[TX_MERGE_LEG[lk]]; }
+      }
+      if (o.S.mkc && typeof o.S.mkc === 'object') {
+        var mk = {}, mn = 0;
+        for (var mid in o.S.mkc) { if (Object.prototype.hasOwnProperty.call(o.S.mkc, mid) && typeof o.S.mkc[mid] === 'string') { mk[mid] = o.S.mkc[mid]; mn++; } }
+        if (mn) o.S.mkc = mk; else delete o.S.mkc;   // 같은 규칙을 양쪽에 똑같이 적용하므로 열쇠 순서도 양쪽이 같다(JSON 문자열 비교)
+      }
+    }
     return JSON.stringify(o);
   } catch (e) { return String(json); }
 }
@@ -507,6 +532,7 @@ function handleSaveProductionTrack(body) { _gsr_();
     var _h = parseInt(String(fdr.headcount || '').replace(/[^0-9]/g, ''), 10) || 0;
     if (body && body.done) {
       if (_h < 1) return { ok: false, error: '총 하객 수를 입력해 주세요.' };
+      // [CAP_35] 상한은 FINAL_CONFIRM.최대(35 · 2026-11-22) — 이 파일이 옛것이면 31 ~ 35명 확정이 «최대 30명»으로 거절된다
       if (_h > FINAL_CONFIRM.최대) return { ok: false, error: '하객은 최대 ' + FINAL_CONFIRM.최대 + '명까지 모실 수 있어요. 조정이 어려우시면 디렉터에게 문의해 주세요.' };
       if (!String(fdr.drink || '').trim()) return { ok: false, error: '건배·웰컴 음료를 골라 주세요.' };
     }
@@ -526,7 +552,8 @@ function handleSaveProductionTrack(body) { _gsr_();
       var _t = _tbls[ti] || {};
       var _seats = (Object.prototype.toString.call(_t.seats) === '[object Array]') ? _t.seats : [];
       var _drk = (Object.prototype.toString.call(_t.drinks) === '[object Array]') ? _t.drinks : [];
-      var _os = [], _od = [];
+      var _chr = (Object.prototype.toString.call(_t.chair) === '[object Array]') ? _t.chair : [];
+      var _os = [], _od = [], _oc = [], _anyC = false;
       for (var si = 0; si < _seats.length && _os.length < 12; si++) {
         _os.push(String(_seats[si] || '').slice(0, 24));
         /* ★★[SEAT_DRINK_SAVE 2026-08-16] 화이트리스트가 옛 코드(N·A·J)에 멈춰 있어 **샴페인(C)·레드와인(R)이 저장 때마다 통째로 지워졌다.**
@@ -536,14 +563,18 @@ function handleSaveProductionTrack(body) { _gsr_();
            A(구 알콜)·J(구 주스)는 프런트 _seatNormDrinks 가 이미 빈 값으로 정리해 보내므로 여기서 되살리지 않는다.
            ★이 목록은 mypage.html SEAT_DRINK_LABEL 과 한 벌 — 음료 코드를 늘리면 두 곳을 함께 고칠 것. */
         var _dv = String(_drk[si] || '');   // 자리별 음료: '' 미정 · C 샴페인 · R 레드와인 · N 논알콜 스파클링 · K 유아(물+의자) · Y 어린이(물)
-        _od.push((_dv === 'C' || _dv === 'R' || _dv === 'N' || _dv === 'K' || _dv === 'Y') ? _dv : '');   // [KID_SEAT][KID_CHAIR 2026-08-16] K·Y 추가 — 빠뜨리면 아이 표시가 저장 때마다 조용히 지워진다(SEAT_DRINK_SAVE와 같은 사고)
+        _od.push((_dv === 'C' || _dv === 'R' || _dv === 'N' || _dv === 'K' || _dv === 'Y') ? _dv : '');
+        var _cv = String(_chr[si] || '');   // ★[DRINK_TWO 2026-11-22] 자리 준비(의자) — '' 보통 · B 유아용 의자 · W 휠체어 · mypage _seatNormDrinks 와 한 벌(빠뜨리면 저장 때 조용히 지워진다 · SEAT_DRINK_SAVE 사고)
+        _oc.push((_cv === 'B' || _cv === 'W') ? _cv : ''); if (_oc[_oc.length - 1]) _anyC = true;   // [KID_SEAT][KID_CHAIR 2026-08-16] K·Y 추가 — 빠뜨리면 아이 표시가 저장 때마다 조용히 지워진다(SEAT_DRINK_SAVE와 같은 사고)
       }
-      outT.push({
+      var _ot = {
         name: String(_t.name || '').slice(0, 24),
         side: (String(_t.side || 'L') === 'R') ? 'R' : 'L',
         seats: _os,
         drinks: _od
-      });
+      };
+      if (_anyC) _ot.chair = _oc;   // [DRINK_TWO] 하나도 없으면 키를 두지 않는다(화면도 그렇게 보낸다 · 에코 비교가 같은 모양)
+      outT.push(_ot);
     }
     body.draft = { tables: outT, note: String(sdr.note || '').slice(0, 200), _step: sdr._step || 0 };
   }
@@ -971,8 +1002,10 @@ function _seatNorm(s) { _gsr_(); s = String(s || ''); try { s = s.normalize('NFC
 function _seatRowNum(tables) { _gsr_();   // 행순서 번호 = seat.html·guide.html·좌석표 프린트와 동일(위→아래 · 좌 1·3·5 / 우 2·4·6)
   var Ls = [], Rs = [];
   tables.forEach(function (t, i) { (String((t || {}).side || 'L') === 'R' ? Rs : Ls).push(i); });
-  var num = {}, nn = 1, mr = Math.max(Ls.length, Rs.length);
-  for (var rr = 0; rr < mr; rr++) { if (rr < Ls.length) num[Ls[rr]] = nn++; if (rr < Rs.length) num[Rs[rr]] = nn++; }
+  // ★[SEAT_PLAN_9 2026-11-22 사장님 «추천대로 적용»] 번호 = 좌측 위부터 1 ~ 4, 이어서 우측 5 ~ 9(assets/seat-plan.js numbers 와 한 벌 · 종전 행 번갈아 매기기는 폐지)
+  var num = {}, nn = 1;
+  for (var a = 0; a < Ls.length; a++) num[Ls[a]] = nn++;
+  for (var b = 0; b < Rs.length; b++) num[Rs[b]] = nn++;
   return num;
 }
 function _seatFindSlim(t) { _gsr_();   // 검색에 필요한 최소만 — 이 객체는 서버 안에서만 돈다(응답엔 hits/room만 나감)
@@ -1239,7 +1272,58 @@ function _voicePub(code) { _gsr_();
   var c = _vcCfg_(code); return { up: _voiceUpLive(code), studio: _voiceStudio(code), clone: !!(c.clone && c.key), read: !!(c.tts && c.key), sup: _rfStudioUps(code), gone: PropertiesService.getScriptProperties().getProperty('RFGONE_' + code) || '', aiGone: (function () { var v = _vcSt(code); return v.purged && !v.purgePend && ((v.groom && v.groom.made) || (v.bride && v.bride.made)) ? String(v.purged).slice(0, 10) : ''; })(), aiPend: (function () { var v = _vcSt(code); return !!(v.purgePend && ((v.groom && v.groom.made) || (v.bride && v.bride.made))); })(), keepDays: +(PropertiesService.getScriptProperties().getProperty('RITUAL_FILE_PURGE_DAYS') || 30) || 30 };
 }
 var RF_ROOT_FOLDER = 'ME_예식준비파일';
-var RF_KEYS = { g0: '하객 입장 때', g1: '시작 10분 전', g2: '시작 5분 전', g3: '시작 1분 전', entry: '입장 인사', pv: '식전 영상 소개', mu: '입장 음악' };   // [ENTRY_SONG_UP 2026-10-12] mu = 두 분이 고른 입장 곡 원본(초안 S.mu.fid · 당일 콘솔이 미리 받는다)   // [PV_INTRO 2026-10-02] pv = 두 분이 쓴 식전 영상 소개글(AI 두 분 목소리)
+/* ★[MR_KEY_1129 2026-11-29 대표님 «원곡 그대로 · 가사 빼고 · 잔잔하게»] 소리 파일 열쇠(곡 · 반주) — RF_KEYS 에 있지만 두 분 목소리가 아니다.
+   AI 목소리 만들기(handleVoiceClone make)는 이 열쇠를 받지 않는다 · D-3 확인 · 모델 지우기는 _vcVoiceKeys_ 가 정한 목소리 열쇠만 본다(여기 둘은 애초에 안 든다)
+   RF_SONG_KEYS 는 RF_KEYS 와 같은 줄에 둔다 — 목소리 검사(vc-*-sim)가 그 한 줄만 떠 가서 따로 두면 make 가 없는 이름을 만난다 */
+var RF_KEYS = { g0: '하객 입장 때', g1: '시작 10분 전', g2: '시작 5분 전', g3: '시작 1분 전', entry: '입장 인사', pv: '식전 영상 소개', mu: '입장 음악', mumr: '입장 반주' }, RF_SONG_KEYS = { mu: 1, mumr: 1 };   // [MR_KEY_1129 2026-11-29] mumr = 두 분이 올린 곡으로 «가사 빼고»를 고르면 빌더가 만든 반주 구간(WAV) · 못 만든 기기는 스튜디오가 PC 로 만들어 관리자 올리기 · 같은 폴더 · 같은 30일 파기   // [ENTRY_SONG_UP 2026-10-12] mu = 두 분이 고른 입장 곡 원본(초안 S.mu.fid · 당일 콘솔이 미리 받는다)   // [PV_INTRO 2026-10-02] pv = 두 분이 쓴 식전 영상 소개글(AI 두 분 목소리)
+/* ★★[PREP_HUB_1123 2026-11-23 사장님 결정 «준비할 것»] 마이페이지 «준비할 것»에서 두 분이 스튜디오로 보내는 파일 — 두 분 목소리와 같은 폴더(RF_<코드>) · 같은 길(action 'ritualFile').
+   목소리 열쇠(RF_KEYS)와 따로 둔다 — AI 목소리 만들기 · 당일 콘솔 목소리 줄 · D-3 확인 알림이 이 열쇠를 목소리로 읽지 않게.
+   ★화면 assets/send-list.js 의 PREP_KEYS 와 같은 열쇠 · 같은 이름(scripts/audit/send-list-sync.mjs ④ 가 잰다) */
+var RF_PREP = { mr: '축가 반주', fx: '준비한 순서 파일', bl: '덕담 원고', sp: '축사 원고' };
+var RF_PREP_TXT = /^(text\/plain|application\/pdf|image\/(jpeg|png|webp|heic|heif)|application\/(msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document|x-hwp|haansofthwp|vnd\.hancom\.hwp|vnd\.hancom\.hwpx))$/;
+var RF_PREP_MIME = { mr: /^(audio\/[a-z0-9.+-]+|video\/mp4)$/, fx: /^(audio\/[a-z0-9.+-]+|video\/(mp4|quicktime)|image\/(jpeg|png|webp|heic|heif)|application\/pdf|application\/vnd\.(ms-powerpoint|openxmlformats-officedocument\.presentationml\.presentation))$/, bl: RF_PREP_TXT, sp: RF_PREP_TXT };
+var RF_PREP_HOUR_MAX = 40;   // 한 예식 한 시간 올리기 상한(시각 칸 · [HOUR_BUCKET_1107]) — 밖에서 누를 수 있는 동작 [B19_LOCK]
+/* 받은 파일 기록 — 스크립트 속성 RFPREP_<코드> = {열쇠: {id, name, at, kb, t(곡 · 무엇), w(부르는 분), st}} · 시트 열을 늘리지 않는다(RFSTUDIO_ · RFOK_ 와 같은 꼴)
+   st = 스튜디오가 매기는 상태(trim 다듬는 중 · ready 당일 준비 완료) — 관리 화면 단추는 다음 단계 · 지금은 두 분 화면이 읽기만 한다. 새로 올리면 st 는 비운다 */
+function _rfPrepGet(code) { _gsr_();
+  // [PREP_HUB_1123] 지운 예식(RFGONE)은 빈 기록
+  var p = PropertiesService.getScriptProperties(); if (p.getProperty('RFGONE_' + code)) return {};
+  try { return JSON.parse(p.getProperty('RFPREP_' + code) || '{}') || {}; } catch (e) { return {}; }
+}
+function _rfPrepPub(code) { _gsr_();
+  // [PREP_HUB_1123] 두 분 화면(production.prepFiles) — 두 분이 올린 것만 · 폴더 주소는 보내지 않는다
+  var m = _rfPrepGet(String(code || '')), out = {};
+  Object.keys(RF_PREP).forEach(function (k) { var v = m[k]; if (v && v.id) out[k] = { id: String(v.id), name: String(v.name || '').slice(0, 80), at: String(v.at || ''), kb: +v.kb || 0, t: String(v.t || '').slice(0, 40), w: String(v.w || '').slice(0, 40), st: (v.st === 'trim' || v.st === 'ready') ? v.st : '' }; });
+  return out;
+}
+function _rfPrepPut(code, row, key, body) { _gsr_();
+  // [PREP_HUB_1123] 예식 전날까지 받는다(마감이 지나도) · 예식 날부터는 닫는다 · 열쇠마다 받는 파일 꼴
+  var wy = (typeof _ymdOf === 'function') ? _ymdOf(row.get('예식일')) : '', today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  if (wy && today >= wy) return { ok: false, ecode: 'U0', error: '예식 전날까지 올릴 수 있어요.' };
+  var mime = String(body.mime || '').trim().toLowerCase();
+  if (!RF_PREP_MIME[key].test(mime)) return { ok: false, ecode: 'U0', error: '이 칸에는 올릴 수 없는 파일이에요.' };
+  var b64 = String(body.data || '').replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
+  if (!b64) return { ok: false, error: '파일이 비어 있어요.' };
+  var bytes = Math.floor(b64.length * 3 / 4);
+  if (bytes > GP_MAX_FILE_MB * 1048576) return { ok: false, error: '한 개에 ' + GP_MAX_FILE_MB + 'MB 까지 올릴 수 있어요.' };
+  try { var ck = CacheService.getScriptCache(), qk = _hourKey_('RFPQ_' + code), n = +(ck.get(qk) || 0); if (n >= RF_PREP_HOUR_MAX) return { ok: false, ecode: 'U1', error: '잠시 뒤 다시 눌러 주세요.' }; ck.put(qk, String(n + 1), 3600); } catch (e) {}
+  var clip = function (v) { return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40); };
+  var f, folder;
+  try { folder = _rfFolderFor(code); f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), mime, RF_PREP[key] + ' · ' + _gpSafeName(body.name, mime))); }
+  catch (e) { return { ok: false, ecode: 'U4', _why: 'drive ' + String(e && e.message || e).slice(0, 180), error: '파일을 저장하지 못했어요. 다시 눌러 주세요.' }; }
+  var at = fmtKST(new Date()), lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); } catch (e) { lock = null; }
+  try { var props = PropertiesService.getScriptProperties(), m = _rfPrepGet(code); m[key] = { id: f.getId(), name: String(body.name || '').slice(0, 80), at: at, kb: Math.round(bytes / 1024), t: clip(body.t), w: clip(body.w) }; props.setProperty('RFPREP_' + code, JSON.stringify(m)); }
+  finally { if (lock) { try { lock.releaseLock(); } catch (e) {} } }
+  try { _rfMailQueue(code, RF_PREP[key] + ' · ' + f.getName() + ' · ' + Math.round(bytes / 1024) + 'KB', folder.getUrl()); } catch (e) {}
+  return { ok: true, key: key, id: f.getId(), name: String(body.name || '').slice(0, 80), at: at, prep: _rfPrepPub(code) };
+}
+function _rfPrepForget(code, id) { _gsr_();
+  // [PREP_HUB_1123] 지운 파일이 기록의 지금 파일이면 기록에서도 뺀다
+  if (!id) return; var props = PropertiesService.getScriptProperties(), m = _rfPrepGet(code), hit = false;
+  Object.keys(m).forEach(function (k) { if (m[k] && String(m[k].id) === String(id)) { delete m[k]; hit = true; } });
+  if (hit) props.setProperty('RFPREP_' + code, JSON.stringify(m));
+}
 function _rfFolderFor(code) { _gsr_();
   var props = PropertiesService.getScriptProperties(), pk = 'RF_' + code, fid = props.getProperty(pk);
   if (fid) { try { return DriveApp.getFolderById(fid); } catch (e) { fid = ''; } }
@@ -1269,14 +1353,16 @@ function _rfMailFlush() { _gsr_();
 }
 function handleRitualFile(body) { _gsr_();
   body = body || {};   // [RITUAL_FILE]
-  if (String(body.key || '').trim() === 'rec') return _recPut_(body);   // ★[REC_PUT_1013] 추천 곡 파일 9개는 로그인 대신 «내용 지문(SHA-256)»으로 받는다 — 아래 _recPut_
+  if (String(body.key || '').trim() === 'rec') return _recPut_(body);   // ★[REC_PUT_1013] 추천 곡 파일(곡 · 짧은 판 · 목록)은 로그인 대신 «내용 지문(SHA-256)»으로 받는다 — 아래 _recPut_
   var s = resolveSession(String(body.token || '').trim());
   if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
   var code = String(s.row.get('개인코드') || '').trim();
   if (!code) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+  if (RF_PREP[String(body.key || '').trim()]) return _rfPrepPut(code, s.row, String(body.key).trim(), body);   // ★[PREP_HUB_1123] «준비할 것» 파일(축가 반주 · 준비한 순서 · 덕담 · 축사 원고)은 목소리 문(VOICE_UP)과 상관없이 · 예식 전날까지
   if (!_voiceUpLive(code)) return { ok: false, closed: true, error: '두 분 목소리 올리기는 아직 준비 중이에요 · 카톡이나 메일로 보내 주세요.' };   // [VOICE_UP_FROM] 문이 닫혀 있으면 받지 않는다
   var key = String(body.key || '').trim();   // [PV_INTRO 2026-10-02] pv(식전 영상 소개)도 받는다 — RF_KEYS 에 넣었다
   // [ENTRY_SONG_UP 2026-10-12] mu(입장 음악 · 두 분이 고른 곡 원본 MP3 · M4A)도 같은 길 — 크기 한도(GP_MAX_FILE_MB)는 같다 · 화면이 넘는 파일은 보내지 않는다
+  // [MR_KEY_1129] mumr(입장 반주 · «가사 빼고»로 빌더가 만든 반주 구간 WAV 16비트 스테레오 · 60초 약 11MB)도 같은 길 · 같은 한도 20MB · 같은 폴더 · 이름 «입장 반주 · …» — 파기는 폴더째(70_journey _pgVoiceFiles_)
   if (!RF_KEYS[key]) return { ok: false, error: '어느 자리의 녹음인지 알 수 없어요.' };
   var mime = String(body.mime || '').trim().toLowerCase();
   if (!/^audio\/[a-z0-9.+-]+$/.test(mime) && mime !== 'video/mp4' && mime !== 'video/quicktime') return { ok: false, error: '녹음 파일(소리)만 올릴 수 있어요.' };
@@ -1333,8 +1419,8 @@ function handleRitualFileGet(body) { _gsr_();
    ★파일은 서버가 직접 받는다(아래 REC_PUT_1013 · 10/13 사장님 «드라이브 너가 저장 따로 해») — 사장님이 폴더를 올리지 않는다 · 공개 주소를 만들지 않고 로그인한 두 분(handleRitualFileGet key 'rec')과 당일 콘솔(adminRitualFileGet 'rec:<키>')에게만 base64 로 건넨다.
    · 폴더는 이름으로 찾되 songs.json 이 든 것만(여러 개면 목록이 가장 새것) · 찾은 id 는 REC_FID 에 적어 둔다 — 폴더를 지우고 다시 올려도 다음 요청이 다시 찾는다
    · 곡 목록은 10분 캐시(REC_MF) — 목록을 고친 뒤 10분 안에는 옛 목록이 나갈 수 있다
-   · 두 분 쪽 곡 받기는 한 예식에 한 시간 REC_HOUR_MAX(60)번까지(넘으면 L1 «잠시 뒤») — 미리 듣기마다 곡 하나를 받는다 · 콘솔은 상한 없음 */
-var REC_ROOT_FOLDER = 'ME_추천곡', REC_MANIFEST = 'songs.json', REC_HOUR_MAX = 60;
+   · 두 분 쪽 곡 받기는 한 예식에 한 시간 REC_HOUR_MAX(200)번까지(시각 칸 · HOUR_BUCKET_1107)(넘으면 L1 «잠시 뒤») — 미리 듣기마다 곡 하나를 받는다 · 콘솔은 상한 없음 */
+var REC_ROOT_FOLDER = 'ME_추천곡', REC_MANIFEST = 'songs.json', REC_HOUR_MAX = 200, REC_SUF = { p: 'pf', ai: 'af', soft: 'sf' };   // [REC_MR_1129] 받기 id 꼬리 → 목록 칸(짧은 판 pf · 가사 빼고 af · 잔잔하게 sf)   // [HOUR_BUCKET_1107] 60 → 200 · 셈은 시각 칸(_hourKey_)
 function _recFolder_() {
   var props = PropertiesService.getScriptProperties(), fid = props.getProperty('REC_FID');
   if (fid) { try { var f0 = DriveApp.getFolderById(fid); if (!f0.isTrashed() && f0.getFilesByName(REC_MANIFEST).hasNext()) return f0; } catch (e) {} }
@@ -1356,10 +1442,12 @@ function _recManifest_() {
 function _recSongFile_(k) {
   /* ★★[REC_CLIP_1013 2026-10-13 사장님 «기다림 완전 짧게 · 없으면 더 좋고»] '<곡 키>-p' = 미리 듣기용 짧은 판(목록 pf · 문 열림 앞뒤만 · 원곡 프레임 그대로 자른 것)
      식순 화면은 이것을 받는다(곡 전체의 37~67%) · 당일 콘솔(adminRitualFileGet 'rec:<키>')은 종전대로 곡 전체 · 목록에 pf 가 없으면(옛 목록) 찾지 않는다(L3 → 화면이 곡 전체로) */
-  var pv = /-p$/.test(k), kk = pv ? k.slice(0, -2) : k;
+  /* ★[REC_MR_1129 2026-11-29 대표님 «추천 곡은 반주를 통째로 미리»] '<곡 키>-ai' = «가사 빼고» 반주(목록 af · MDX-Net 스테레오) · '<곡 키>-soft' = «잔잔하게» 반주(목록 sf · 가운데 지우기 모노)
+     원곡과 같은 길이 · 같은 시각(문서 저장소 make_mr.py 가 0 샘플로 맞춘다) — 콘솔 · 빌더가 원곡과 같은 자리로 자른다 · 목록에 af · sf 가 없으면(옛 목록) L3 */
+  var mt = /^(.+)-(p|ai|soft)$/.exec(k), kk = mt ? mt[1] : k, fld = mt ? REC_SUF[mt[2]] : '';
   var m = _recManifest_(), s = null; if (!m) return null;
   m.songs.forEach(function (x) { if (String(x.k) === kk) s = x; }); if (!s) return null;
-  var nm = pv ? String(s.pf || '') : String(s.file || (kk + '.mp3')); if (!nm) return null;
+  var nm = fld ? String(s[fld] || '') : String(s.file || (kk + '.mp3')); if (!nm) return null;
   var fo = _recFolder_(); if (!fo) return null;
   var it = fo.getFilesByName(nm.replace(/^.*[\\/]/, ''));
   while (it.hasNext()) { var f = it.next(); if (!f.isTrashed()) return f; }
@@ -1369,7 +1457,7 @@ function _recGet_(code, id, admin) {
   id = String(id || '').trim();
   if (id === 'list') { var m = _recManifest_(); if (!m || !m.songs.length) return { ok: false, ecode: 'L3', error: '추천 곡을 아직 준비하지 못했어요.' }; return { ok: true, key: 'rec', id: 'list', songs: m.songs }; }
   if (!/^[A-Za-z0-9_-]{1,16}$/.test(id)) return { ok: false, error: '곡을 찾을 수 없어요.' };
-  if (!admin) { try { var ck = CacheService.getScriptCache(), qk = 'RECQ_' + code, n = +(ck.get(qk) || 0); if (n >= REC_HOUR_MAX) return { ok: false, ecode: 'L1', error: '잠시 뒤 다시 눌러 주세요.' }; ck.put(qk, String(n + 1), 3600); } catch (e) {} }
+  if (!admin) { try { var ck = CacheService.getScriptCache(), qk = _hourKey_('RECQ_' + code), n = +(ck.get(qk) || 0);   /* [HOUR_BUCKET_1107] */ if (n >= REC_HOUR_MAX) return { ok: false, ecode: 'L1', error: '잠시 뒤 다시 눌러 주세요.' }; ck.put(qk, String(n + 1), 3600); } catch (e) {} }
   var f = _recSongFile_(id); if (!f) return { ok: false, ecode: 'L3', error: '곡 파일을 찾을 수 없어요.' };
   var b = f.getBlob(), by = b.getBytes(); if (by.length > GP_MAX_FILE_MB * 1048576) return { ok: false, error: '파일이 너무 커요.' };
   return { ok: true, key: 'rec', id: id, mime: b.getContentType() || 'audio/mpeg', data: Utilities.base64Encode(by) };
@@ -1379,8 +1467,8 @@ function _recGet_(code, id, admin) {
    ★[BGM_FIX_1030 2026-10-30] 번호 = 곡마다 하나(B01 ~ B27 · 새 곡 B28 …) — 한 파일이 여러 구간에서 쓰인다 · 옛 구간 번호(M2_1_…) 파일은 목록에 안 든다
    · id 'list' = 폴더에 있는 곡 번호들(10분 캐시 BED_LS · 파일을 올린 뒤 10분 안에는 옛 목록일 수 있다)
    · 곡 번호 = 그 곡의 앞부분(BED_CLIP_MB) — 앞의 ID3 태그(앨범 사진)는 건너뛴다 · 미리 듣기용 짧은 판을 따로 만들지 않는다 · MP3 가 아니면 곡 전체(20MB 까지)
-   · 로그인한 두 분만(handleRitualFileGet) · 한 예식 한 시간 BED_HOUR_MAX(80)번까지(넘으면 L1) · 당일 콘솔은 종전대로 그 기기에 넣은 파일(이 길을 쓰지 않는다) */
-var BED_ROOT_FOLDER = 'ME_구간곡', BED_HOUR_MAX = 80, BED_CLIP_MB = 2.5, BED_K_RE = /^(B\d{2,3})(?=[_ .\-(]|$)/i;
+   · 로그인한 두 분만(handleRitualFileGet) · 한 예식 한 시간 BED_HOUR_MAX(300)번까지(시각 칸)(넘으면 L1) · 당일 콘솔은 종전대로 그 기기에 넣은 파일(이 길을 쓰지 않는다) */
+var BED_ROOT_FOLDER = 'ME_구간곡', BED_HOUR_MAX = 300, BED_CLIP_MB = 2.5, BED_K_RE = /^(B\d{2,3})(?=[_ .\-(]|$)/i;
 function _bedFolder_() {
   var props = PropertiesService.getScriptProperties(), fid = props.getProperty('BED_FID');
   if (fid) { try { var f0 = DriveApp.getFolderById(fid); if (!f0.isTrashed()) return f0; } catch (e) {} }
@@ -1405,12 +1493,16 @@ function _bedClip_(by) {   // 앞 ID3v2 태그를 건너뛰고 앞부분만(MP3 
   if (s >= by.length) s = 0;
   return by.slice(s, s + Math.min(by.length - s, Math.round(BED_CLIP_MB * 1048576)));
 }
+/* ★[HOUR_BUCKET_1107 2026-11-07 대본 규칙 감사 ③] «한 시간 N번» 셈은 시각 칸 열쇠(…_yyyyMMddHH · 한국 시각)로 센다.
+   종전엔 같은 열쇠를 put(…, 3600) 으로 매번 다시 써 만료가 계속 밀려, 쉬지 않고 쓰면 «한 시간»이 아니라 «이어 쓰는 동안 총 N번»이었다
+   (미리 듣기를 4~5번 열면 구간곡 받기가 막혀 고른 곡 대신 예시 음악이 났다). 칸이 바뀌면 셈이 0 부터 · 상한도 올렸다(구간곡 300 · 추천곡 200). */
+function _hourKey_(base) { return String(base) + '_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMddHH'); }
 function _bedGet_(code, id) {
   id = String(id || '').trim();
   var L = _bedFiles_();
   if (id === 'list') return { ok: true, key: 'bed', id: 'list', songs: Object.keys(L).map(function (k) { return { f: k }; }) };
   var k = id.toUpperCase(); if (!/^B\d{2,3}$/.test(k)) return { ok: false, error: '곡을 찾을 수 없어요.' };   // [BGM_FIX_1030] 곡 번호 = B01 꼴(곡마다 하나)
-  try { var ck = CacheService.getScriptCache(), qk = 'BEDQ_' + code, n = +(ck.get(qk) || 0); if (n >= BED_HOUR_MAX) return { ok: false, ecode: 'L1', error: '잠시 뒤 다시 눌러 주세요.' }; ck.put(qk, String(n + 1), 3600); } catch (e) {}
+  try { var ck = CacheService.getScriptCache(), qk = _hourKey_('BEDQ_' + code), n = +(ck.get(qk) || 0);   /* [HOUR_BUCKET_1107] */ if (n >= BED_HOUR_MAX) return { ok: false, ecode: 'L1', error: '잠시 뒤 다시 눌러 주세요.' }; ck.put(qk, String(n + 1), 3600); } catch (e) {}
   var f = null; if (L[k]) { try { f = DriveApp.getFileById(L[k]); if (f.isTrashed()) f = null; } catch (e) { f = null; } }
   if (!f) { try { CacheService.getScriptCache().remove('BED_LS2'); } catch (e) {} return { ok: false, ecode: 'L3', error: '곡 파일을 찾을 수 없어요.' }; }
   var b = f.getBlob(), by = b.getBytes(), mp3 = /mpeg|mp3/i.test(String(b.getContentType() || '')) || /\.mp3$/i.test(String(f.getName() || ''));
@@ -1418,12 +1510,12 @@ function _bedGet_(code, id) {
   return { ok: true, key: 'bed', id: k, mime: mp3 ? 'audio/mpeg' : (b.getContentType() || 'audio/mpeg'), data: Utilities.base64Encode(by) };
 }
 /* ★★[REC_PUT_1013 2026-10-13 사장님 «드라이브 너가 저장 따로 해» · «너가 자동으로 노래 나오게 해결해 무조건 · 테스트 화면에서 했던 거 그대로»] 추천 곡 파일을 서버가 직접 받아 «ME_추천곡»에 둔다
-   사장님이 폴더를 만들어 올리지 않는다 — 비공개 문서 저장소의 작업(operations/rec-songs · rec-songs-push)이 파일 9개를 하나씩 보낸다(action 'ritualFile' · key 'rec').
-   · 받는 것은 아래 표의 이름 17개뿐이고(곡 8 · 미리 듣기용 짧은 판 8 [REC_CLIP_1013] · 목록), 내용의 SHA-256 이 표와 같아야 저장한다 — 비밀 열쇠 없이도 다른 것은 아무것도 쓰지 못한다(표는 공개돼도 내용을 알려 주지 않는다)
+   사장님이 폴더를 만들어 올리지 않는다 — 비공개 문서 저장소의 작업(operations/rec-songs · rec-songs-push)이 파일을 하나씩 보낸다(action 'ritualFile' · key 'rec').
+   · 받는 것은 아래 표의 이름 37개뿐이고(곡 9 · 미리 듣기용 짧은 판 9 [REC_CLIP_1013] · 반주 18 [REC_MR_1129] · 목록 · [NEWSONG_LNOE_1107] 로 r10 더함), 내용의 SHA-256 이 표와 같아야 저장한다 — 비밀 열쇠 없이도 다른 것은 아무것도 쓰지 못한다(표는 공개돼도 내용을 알려 주지 않는다)
    · data 없이 이름만 오면 «있다(same) · 없다(need)»만 답한다 · 같은 파일이 이미 있으면 받은 내용을 풀지 않는다(설명 칸에 지문을 적어 둔다)
    · songs.json 은 맨 끝에 온다 — 목록이 생기는 순간 곡은 이미 다 있다 · 그때 목록 캐시(REC_MF)를 지우고 폴더 기록(REC_FID)을 새로 한다
    · 한 시간 REC_PUT_HOUR(120)번까지(넘으면 U1) · 곡을 바꾸면 이 표와 문서 저장소의 파일 · songs.json 을 같은 날 함께 바꾼다 */
-var REC_PUT_HASH = {
+var REC_PUT_HASH = {   // ★[REC_SOFT_C_1129 부장 11/29] 잔잔하게(rNsoft) 9개 지문 = 낮추지 않고 리미터로 다시 만든 판(docs make_mr.py --soft-only · mr.json)
   'r1.mp3': '9b62e9abce22c8d966b0d38a9eeaaaa50f861b94697c081c4ece0bcd1c7b4d19',
   'r2.mp3': '1e38755ae14102aaca4f1bb4bcb2438712aaac39b4bdf09fdb0dda671517db22',
   'r3.mp3': 'd08651e21a257704ab0d5292f1728e1ebce7cf1656e3bded6695cc31dd67e750',
@@ -1432,7 +1524,8 @@ var REC_PUT_HASH = {
   'r6.mp3': '9c9b645f0a0b7091a115214e6599c58083be618afb488bc18c829924a0a22d76',
   'r8.mp3': '573eef1b8d4dd5e73278efdd32916bd18ec80e201ee782cf42c0910261ed9f4f',
   'r9.mp3': 'beba6f25d2234fe652420444f0456fe99a9738874ecfc639ff1233aadfd11eeb',
-  /* 짧은 판 8 = [ENTRY_BGM_1019] 음악 10초 먼저 · 문 열린 뒤 64초에 맞춰 다시 자른 판(문서 저장소 make_clips.py) — 종전 [REC_CLIP_1013] 판 r1p 86947b06… · r9p f837950e… */
+  'r10.mp3': '49234a36415c2563df09af4d2b4ba4c293f9b9fe3b0de89945384bdbaea6e4b6',   /* [NEWSONG_LNOE_1107] Last Night On Earth · Green Day — 192kbps 머리말 없음(문서 저장소 make_clips 고정 프레임) */
+  /* 짧은 판(r1p ~ r9p) = [ENTRY_BGM_1019] 음악 10초 먼저 · 문 열린 뒤 64초에 맞춰 다시 자른 판(문서 저장소 make_clips.py) — 종전 [REC_CLIP_1013] 판 r1p 86947b06… · r9p f837950e… */
   'r1p.mp3': 'eb93631ed39575f0fb28bfa5c4a555bed486bef51ff7d734c1ddcc675989ed43',
   'r2p.mp3': 'd560a76b5cf850740ca9b38c69ae28321fd778412fbf590573910b4df70dd41a',
   'r3p.mp3': '9c97295d7e9e6064453618c8599fcec8d484c6af4f6e6072ee10ce0fbf5b20e5',
@@ -1441,7 +1534,27 @@ var REC_PUT_HASH = {
   'r6p.mp3': 'cdb472579bf385bf0114ab99807a4f69904ad48a130bda25bede57a14ac77bb5',
   'r8p.mp3': '7bea6e5ea92733e11b1ae13804104bc2e9734dab11d7e108d879b96b2fabcfd7',
   'r9p.mp3': '30fcaa3cc38326eb0005d1f8edafa0bb9f8ab0c7b69a4dcf15d9953f4b031161',
-  'songs.json': 'c71efbaebcd98b93870002fb3e6e7346701b0663af910b0efad1afac39cb7bd5'   /* [ENTRY_BGM_1019] 짧은 판의 자리(p0 · p1)만 바꾼 판 — 가사 · 곡 순서 · 하이라이트는 그대로 · 종전 [LY_REALIGN_1014] 줄 시각 판 98eb13b9… · [REC_LY_BI_1013] 두 언어 판 5cb9bee1… · [REC_CLIP_1013] 판 d355371a… */
+  'r10p.mp3': '275f7b118774f8f34bafc334fbc733636bc429b52dc39963d6db193c9f23ada4',   /* [NEWSONG_LNOE_1107] 0 ~ 188.03초 */
+  /* [REC_MR_1129] 반주 18개 — rNai = «가사 빼고»(MDX-Net HQ_3 · 스테레오 192k) · rNsoft = «잔잔하게»(가운데 지우기 모노 128k) · 원곡과 같은 길이 · 0 샘플(문서 저장소 make_mr.py · mr.json) */
+  'r1ai.mp3': 'dc2c6061352ff9da8410f32e4e8e413117182f9efcc98c5e8b9139a1fcfed91a',
+  'r2ai.mp3': '11eebdcd018d862181fba486f189edf297ecfc9ca06c72ba36a0169e35a44a62',
+  'r3ai.mp3': '76221dc2aaac7f97f3651c66e59eede0468a392b3e2080f0945e958ec83a7449',
+  'r4ai.mp3': '63fbe57bbf186b314f4101c193b11861f3b3f89c9de180b3299b9c26878f0e01',
+  'r5ai.mp3': 'd610a6976b09dcf6ceefa4a563949aebec018c18912f3a45813c132d1fb2f694',
+  'r6ai.mp3': 'd0add6948488cf68a1e427ce18014bdd0651275a99ba08451c65f542effd9d09',
+  'r8ai.mp3': 'f0365ffa78125e967077932ccc77f6c96daea2a23f988d97cdd5b3e48817e239',
+  'r9ai.mp3': '13d48be4eb71d38c342c00236e68950db37c82de5963b016eaa51cad71fabc9a',
+  'r10ai.mp3': '1e34dc09839d1be512ec1922418f45def25a41a4e2e6a9c616efed184c3aa94d',
+  'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cbe26c',
+  'r2soft.mp3': '86210d3dcd57fa856825aad5f25d118c2946906c486a7b2bb2c6d50cb88faeed',
+  'r3soft.mp3': '6c69acd022f8c00502b1cdd5fc254a57d795d8904efeacac9e13bd0e2dcd32a5',
+  'r4soft.mp3': '1ff7c9b6de834f62045bdd914fb0c836e771e123c3532aae9b775b8a574d0d85',
+  'r5soft.mp3': '5e8240baeefe3df484b9c9d05366d1d7b1d73c94740c54070e4bd0d8b7c28e94',
+  'r6soft.mp3': 'ecb2bc48c48528ffc2a0ec32496068646a793ce7a2813e41510407e8ea782e01',
+  'r8soft.mp3': 'dffae0ad91ead61e4db84788d3f516eab8aeb17ffee1bc421423b321fb05f234',
+  'r9soft.mp3': 'd0fae92120a739c62bb0d61caec9499217acd48beec0c16f4f9c17e12ac237ed',
+  'r10soft.mp3': 'b294798044de5a17b067f67d6a6383dc566583f36c3be5cd27828167eca7f5c3',
+  'songs.json': '3a7f8be08a7753664391ab0ce4a7f60b9313887ddd841bbaa5b0dd423b1915ee'   /* [REC_MR_1129] 곡마다 af · sf(반주 이름) 칸을 pf 뒤에 더한 목록 · 나머지 그대로 · 종전 [NEWSONG_LNOE_1107] r10 판 b61c1f59… · [NEWSONG_LNOE_1107] r10 한 줄을 끝에 더한 목록(앞 8곡은 g(크기 맞춤)만 다시 잰 값 · 소수 다섯째 자리 · 나머지 그대로) · 종전 [ENTRY_BGM_1019] 짧은 판 자리 판 c71efbae… · 그 앞 [LY_REALIGN_1014] 줄 시각 판 98eb13b9… · [REC_LY_BI_1013] 두 언어 판 5cb9bee1… · [REC_CLIP_1013] 판 d355371a… */
 }, REC_PUT_HOUR = 120;
 function _recPutFolder_() {
   var props = PropertiesService.getScriptProperties(), fid = props.getProperty('REC_PUT_FID');
@@ -1458,6 +1571,9 @@ function _recPutHas_(fo, name, h) {
   return null;
 }
 function _recPut_(body) {
+  /* [REC_MR_1129 2026-11-29 대표님 «추천 곡 반주 통째로 미리»] 표에 반주 18개(rNai · rNsoft)와 반주 칸(af · sf)을 더한 목록 지문 — 이 판이 배포돼야 반주가 드라이브에 올라간다(곡 9 · 짧은 판 9 · 반주 18 · 목록 = 37개) */
+  /* [NEWSONG_LNOE_1107 2026-11-07 BGM 섹션 «새 곡 r10»] 표에 r10 · r10p 와 새 목록 지문 — 이 판이 배포돼야 r10 이 드라이브에 올라가 «스튜디오가 고른 곡»에 나온다(곡 9 · 짧은 판 9 · 목록 = 19개) */
+  /* [REC_SOFT_C_1129 2026-11-29 부장 «잔잔하게 크기 = C · 낮추지 않고 리미터»] 표의 rNsoft 9개 지문을 다시 만든 판으로 — 이 판이 배포돼야 새 잔잔하게가 드라이브에 올라간다(옛것이면 push.py 가 rNsoft 에서 «아직») */
   var mk = '[REC_PUT_1013]', name = String((body && body.name) || '').trim(), h = Object.prototype.hasOwnProperty.call(REC_PUT_HASH, name) ? REC_PUT_HASH[name] : '';
   if (!h) return { ok: false, error: '받을 수 없는 파일이에요.' };
   /* ★[ENTRY_BGM_1019 2026-10-19 사장님 «처음도입부분을 좀더 길게 늘리고 서서히 0에서 볼륨을 높였다가 멘트 직전에 낮출것이고 모든 bgm전부(입장)» · «도착 까지 시간을 좀더 늘릴거야 행진이후 1분이상»]
@@ -1497,7 +1613,7 @@ function handleRitualFilePurgeMine(body) { _gsr_();
      업체 · 드라이브가 아직 다 지웠다고 답하지 않은 것이 있으면 pend — 화면은 «지우는 중이에요 · 곧 끝나요» */
   var _vpn = 0; try { _vpn = _vcPurgeNow(code); } catch (e) { return { ok: false, ecode: 'D4', _why: 'vc ' + String(e && e.message || e).slice(0, 180), error: '파일을 다 지우지 못했어요. 다시 눌러 주세요.' }; }
   if (_vpn === -1) return { ok: false, ecode: 'D1', error: VC_DEL_BUSY };   // ★[VC_DEL_LOCKED 2026-10-09 E2-5] 목소리 지우기 잠금을 못 잡았다 — «지웠다»(RFGONE)를 적지 않고 다시 누르게(폴더는 다시 휴지통으로 보내도 탈이 없다)
-  props.setProperty('RFGONE_' + code, today); try { props.deleteProperty('RFSTUDIO_' + code); } catch (e) {}
+  props.setProperty('RFGONE_' + code, today); try { props.deleteProperty('RFSTUDIO_' + code); } catch (e) {} try { props.deleteProperty('RFPREP_' + code); } catch (e) {}   // [PREP_HUB_1123] 받은 파일 기록도
   return { ok: true, gone: today, pend: !!(_vpn && _vpn.pend) };
 }
 /* [REC_UPLOAD] 두 분이 먼저 지우기 — 휴지통으로(드라이브 30일 뒤 완전 삭제) · 그 폴더 안의 파일만 */
@@ -1519,7 +1635,9 @@ function handleRitualFileDel(body) { _gsr_();
      ★[RF_DEL_TQ 2026-10-09 A~Z 점검 2라운드 E2-3] 화면이 «누른 때»(t)를 실어 오면 기준은 그 때다(서버가 받은 때보다 늦을 수 없다 · 지운 파일이 만들어진 때보다 이를 수 없다) —
      지운 파일보다 늦게 저장된 다시 보내기 사본 · «되돌리기»로 버린 AI 테이크 · 지운 파일이 이미 휴지통일 때의 옛 사본도 쓴다. 누른 뒤에 만든 것은 종전대로 둔다 */
   var tq = (+body.t > 0) ? Math.min(+body.t, tr) : 0;
-  if (body.all && RF_KEYS[key] && (f || tq)) { try { var it = _rfFolderFor(code).getFiles(), fid = f ? f.getId() : '', ta = Math.max(f ? f.getDateCreated().getTime() : 0, tq); while (it.hasNext()) { var g = it.next(); if (g.isTrashed() || g.getId() === fid || keep[g.getId()]) continue; var gn = g.getName(); if (_rfKeyOfName(gn) !== key || gn.indexOf(RF_KEYS[key] + ' · 스튜디오 · ') === 0 || g.getDateCreated().getTime() > ta) continue; try { g.setTrashed(true); swept++; } catch (e) {} } } catch (e) {} }
+  var _lb = RF_KEYS[key] || RF_PREP[key];   // [PREP_HUB_1123] «준비할 것» 파일도 같은 지우기
+  if (body.all && _lb && (f || tq)) { try { var it = _rfFolderFor(code).getFiles(), fid = f ? f.getId() : '', ta = Math.max(f ? f.getDateCreated().getTime() : 0, tq); while (it.hasNext()) { var g = it.next(); if (g.isTrashed() || g.getId() === fid || keep[g.getId()]) continue; var gn = g.getName(); if (_rfKeyOfName(gn) !== key || gn.indexOf(_lb + ' · 스튜디오 · ') === 0 || g.getDateCreated().getTime() > ta) continue; try { g.setTrashed(true); swept++; } catch (e) {} } } catch (e) {} }
+  try { _rfPrepForget(code, String(body.id || '').trim()); } catch (e) {}   // [PREP_HUB_1123] 받은 파일 기록에서도
   if (!f) return { ok: true, gone: true, swept: swept };   // 이미 없음 = 지운 것과 같다(멱등)
   try { f.setTrashed(true); } catch (e) { return { ok: false, ecode: 'D4', _why: 'drive ' + String(e && e.message || e).slice(0, 180), error: '지우지 못했어요. 다시 눌러 주세요.' }; }   // [ERR_CODE_GAS]
   /* ★[RF_DEL_SLOT 2026-10-08 목소리 1라운드 57 · 75] 두 분이 줄을 지우면 그 자리의 «더 옛» 파일도 함께 휴지통으로 — 다시 보내기(UP_AGAIN)가 남긴 사본 · 다시 만든 AI 테이크의 옛것.
@@ -1534,16 +1652,16 @@ function handleRitualFileDel(body) { _gsr_();
    · adminRitualFiles(code): 그 예식의 두 분 목소리 파일 목록(자리 · 이름 · 크기 · 올린 때) + «확인 ✓» + D-7 뒤 바뀜
    · adminRitualFileGet(code, id): 파일 한 개(base64) — 콘솔이 식 전에 미리 받아 둔다(식장 인터넷이 끊겨도)
    · adminRitualFileOk(code, key, on): 스튜디오가 D-5 쯤 들어 보고 «확인 ✓» (스크립트 속성 RFOK_<코드> · 시트 열을 늘리지 않는다) */
-function _rfKeyOfName(nm) { _gsr_(); nm = String(nm || ''); for (var k in RF_KEYS) { if (nm.indexOf(RF_KEYS[k] + ' · ') === 0) return k; } return ''; }
+function _rfKeyOfName(nm) { _gsr_(); nm = String(nm || ''); for (var k in RF_KEYS) { if (nm.indexOf(RF_KEYS[k] + ' · ') === 0) return k; } for (var k2 in RF_PREP) { if (nm.indexOf(RF_PREP[k2] + ' · ') === 0) return k2; } return '';   /* [PREP_HUB_1123] «준비할 것» 파일도 자리를 안다 */ }
 function adminRitualFiles(code) {
   _requireAdmin('');   // [REC_ADMIN]
   code = String(code || '').trim(); if (!code) return { ok: false, error: '코드가 없어요.' };
-  var props = PropertiesService.getScriptProperties(), fid = props.getProperty('RF_' + code), okMap = {};
+  var props = PropertiesService.getScriptProperties(), fid = props.getProperty('RF_' + code), okMap = {};   // [PREP_HUB_1123] «준비할 것» 파일도 이름표(RF_PREP)를 단다
   try { okMap = JSON.parse(props.getProperty('RFOK_' + code) || '{}') || {}; } catch (e) { okMap = {}; }
   var cust = (typeof findCustomerByCode === 'function') ? findCustomerByCode(code) : null, wy = cust ? _ymdOf(cust.get('예식일')) : '';
   var late = ''; if (wy) { var d = new Date(wy + 'T00:00:00+09:00'); d.setDate(d.getDate() - 7); late = Utilities.formatDate(d, 'Asia/Seoul', 'yyyy-MM-dd'); }
   var out = []; if (fid) { try { var it = DriveApp.getFolderById(fid).getFiles(); while (it.hasNext()) { var f = it.next(); if (f.isTrashed()) continue; var at = Utilities.formatDate(f.getDateCreated(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
-    out.push({ key: _rfKeyOfName(f.getName()), label: RF_KEYS[_rfKeyOfName(f.getName())] || '', id: f.getId(), name: f.getName(), kb: Math.round(f.getSize() / 1024), at: at, late: !!(late && at.slice(0, 10) > late) }); } } catch (e) {} }
+    out.push({ key: _rfKeyOfName(f.getName()), label: RF_KEYS[_rfKeyOfName(f.getName())] || RF_PREP[_rfKeyOfName(f.getName())] || '', id: f.getId(), name: f.getName(), kb: Math.round(f.getSize() / 1024), at: at, late: !!(late && at.slice(0, 10) > late) }); } } catch (e) {} }
   out.sort(function (a, b) { return a.at < b.at ? 1 : -1; });   // 최신이 위 · 같은 자리에 여러 개면 맨 위가 지금 쓰는 것
   var vc = null; try { vc = _vcSlots(); if (vc) { var vst = _vcSt(code); vc.me = { groom: _vcPub(vst.groom, code, vst), bride: _vcPub(vst.bride, code, vst) };
     /* ★[VC_ON_CODE 2026-10-08 목소리 1라운드 86] 칸 정보는 모든 예식이 같이 쓰는 10분 캐시라 on 도 «예식 없이» 잰 값이었다 — 스위치 studio(시험 예식만)면 시험 예식에서도 «스위치 꺼짐».
@@ -1557,6 +1675,7 @@ function adminRitualFiles(code) {
 function _rfStudioUps(code) { _gsr_(); try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('RFSTUDIO_' + code) || '{}') || {}; } catch (e) { return {}; } }
 function adminRitualFileUp(code, key, name, mime, data) {
   _requireAdmin('');   // [RF_STUDIO_UP]
+  // [MR_KEY_1129] 반주를 못 만든 기기 → 스튜디오가 PC 로 만들어 같은 열쇠 mumr 로 넣는다(이름 «입장 반주 · 스튜디오 · …» · 두 분 «지우기»가 건드리지 않는 줄)
   code = String(code || '').trim(); key = String(key || '').trim(); if (!code || !RF_KEYS[key]) return { ok: false, error: '자리를 알 수 없어요.' };
   mime = String(mime || '').trim().toLowerCase(); if (!/^audio\/[a-z0-9.+-]+$/.test(mime)) return { ok: false, error: '소리 파일만 올릴 수 있어요.' };
   var b64 = String(data || '').replace(/^data:[^,]*,/, '').replace(/\s+/g, ''); if (!b64) return { ok: false, error: '파일이 비어 있어요.' };
@@ -1960,7 +2079,7 @@ function handleVoiceClone(body) { _gsr_();
     if (js && js.job) { pp.job = js.job; st[who] = pp; if (st0[who]) st0[who].job = JSON.parse(JSON.stringify(js.job)); }   // [VC_STATE_MERGE] 합치기의 바탕에도 같은 표 — 끝난 표만 «이 요청이 바꾼 칸»이 된다
     var x = null, xe = null; try { x = _vcFetch(cfg, 'post', '/v1/custom-voices/instant-clone', { form: { name: (code + '-' + (who === 'groom' ? 'g' : 'b')).slice(0, 30), model: VC_MODEL, file: Utilities.newBlob(bytes, mime, mime === 'audio/mpeg' ? 'sample.mp3' : 'sample.wav') } }); } catch (e) { xe = e; }
     return _vcEnrollAfter({ code: code, cfg: cfg, who: who, st: st, pp: pp, save: save, jid: jid, js: js, t0: et0, bytes: bytes, mime: mime, WHO: WHO, ph: _phUse }, x, xe); }   // [PHRASE_SHOWN]   // 업체가 답한 뒤 — 실패는 두 분의 횟수에 세지 않고 까닭(HTTP · 업체 글)을 남긴다 [VC_WHY] · 저장 · 앞 목소리 지우기 · 작업표 끝
-  if (op === 'make') { var key = String(body.key || ''); if (!RF_KEYS[key]) return { ok: false, error: '어느 자리인지 알 수 없어요.' };
+  if (op === 'make') { var key = String(body.key || ''); if (!RF_KEYS[key] || RF_SONG_KEYS[key]) return { ok: false, error: '어느 자리인지 알 수 없어요.' };   // [MR_KEY_1129] 곡 · 반주 열쇠(mu · mumr)는 목소리로 만들지 않는다
     var text = String(body.text || '').trim().slice(0, 3000); if (!text) return { ok: false, error: '읽을 글이 없어요.' };   // [VC_LONG_SPLIT] 600 에서 자르지 않는다 — 아래에서 문장 사이로 나눠 읽는다
     var tempo = _vcTempo(body.tempo), pause = _vcPause(body.pause), one = String(body.one || ''), who2 = one && WHO[one] ? [one] : ['groom', 'bride'];
     var lines = Array.isArray(body.lines) ? body.lines.slice(0, 12) : null;   // 입장 인사처럼 문장마다 읽는 사람이 다르면 [[who,text],…]
@@ -2341,6 +2460,15 @@ function handleGuestPhoto(body) { _gsr_();
     }
   } catch (e) { try { _pp.setProperty('GPRECOUNT_' + token, '1'); } catch (e6) {} /* 집계 실패는 사진 유실이 아니다 · [B2_MA_82] 다시 맞추기 표시 */ }
   finally { try { lock.releaseLock(); } catch (e3) {} }
+  /* ★[GP_FILL_ALERT_1107 2026-11-07 대본 규칙 감사 ⑤] 하객 사진이 상한(GP_MAX_FILES)의 80% · 가득에 닿으면 관리자 메일 — 칸마다 예식당 한 번(GPALERT_<토큰>).
+     상한 숫자는 그대로(사장님 결정 대기). 사진 저장 결과에는 영향 없음(실패해도 성공으로 답한다) */
+  try {
+    var _lvl = n >= GP_MAX_FILES ? 'full' : (n >= Math.ceil(GP_MAX_FILES * 0.8) ? '80' : '');
+    if (_lvl) { var _ak = 'GPALERT_' + token, _was = String(_pp.getProperty(_ak) || '');
+      if (_was !== _lvl && !(_was === 'full')) { _pp.setProperty(_ak, _lvl);
+        var _cc = String(cust.get('개인코드') || '');
+        if (typeof _nfAdminLineEmail === 'function') _nfAdminLineEmail('하객 사진 ' + (_lvl === 'full' ? '가득' : '80%') + ' · ' + _cc + ' · ' + n + ' / ' + GP_MAX_FILES + '장' + (_lvl === 'full' ? ' · 더는 받지 않아요' : '')); } }
+  } catch (e9) {}
 
   return { ok: true, n: n };
 }
@@ -2874,7 +3002,8 @@ function buildProductionState(r) { _gsr_();
     snapDraft: draft.snapDraft || null,        // 스냅 사전기획 이어하기·요약·진행바 스텝 상태용
     photoFriendOk: true,                       // [PHOTO_FRIEND] 이 서버는 «친구들과 자유롭게»(photoFriend)를 안다 — 부부 화면은 이 표시가 있을 때만 그 칸을 연다(옛 서버는 버린다)
     snapZoneNoteOk: true,                      // ★[SNAP_ZONE_NOTE] 이 서버는 공간별 «사진작가에게 전할 말»(zones[k].note)을 안다 — 부부 화면은 이 표시가 있을 때만 그 칸을 연다(옛 서버는 버린다)
-    voice: _voicePub(String(r.get('개인코드') || '').trim()),   // ★[VOICE_UP_FROM 2026-09-28] 두 분 목소리 날짜 문 · 시험 예식 · AI 스위치(켜짐 여부만) — 빌더가 새 칸을 보일지 정한다
+    voice: _voicePub(String(r.get('개인코드') || '').trim()),
+    prepFiles: _rfPrepPub(String(r.get('개인코드') || '').trim()),   // ★[PREP_HUB_1123] «준비할 것» — 두 분이 올린 축가 반주 · 준비한 순서 · 덕담 · 축사 원고(열쇠 → 이름 · 때 · 상태) · 없으면(옛 GAS) 화면은 «받음»을 못 그린다   // ★[VOICE_UP_FROM 2026-09-28] 두 분 목소리 날짜 문 · 시험 예식 · AI 스위치(켜짐 여부만) — 빌더가 새 칸을 보일지 정한다
     snapPick: SNAP_V2.pick,                    // ★[SNAP_PICK_ALL] 고르기 상한 — 부부 화면은 min(목록 8, 이 값)을 쓴다 · 이 값이 없는 옛 서버(4)면 화면도 4
     snapV2: _snapV2Live(),                     // ★[SNAP_PICK_V2] 새 기획을 아는 서버 — 부부 화면은 이 표시가 있을 때만 새 기획을 연다(옛 서버는 새 칸을 걸러 버린다) · [SNAP_V2_FROM] 처리방침 시행일 전에는 false
     snapMeta: _snapMetaPublic(draft.snapMeta, r),   // 디렉터 확인·회신·잠금만(폴더·올린 목록·브리프 주소는 안 보낸다)

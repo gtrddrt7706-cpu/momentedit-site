@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ★★[PR_WAY_198 검토 198-1 · 사장님 «추천대로»] ③ 연습하기 두 길 — A «흐름 보기»(자동 · ② 와 같은 엔진 값) · B «직접 해보기»(두 분 차례만 기다림)
-   ① 첫 화면 두 단추 · 동선 칩 · 역할 한 줄 · 끝 화면 «두 분 차례 직접 해보기»
+   ① 첫 화면 두 시작 카드 · 동선 칩 · 칩 아래 한 줄([PR_CLEAN_1123] 당일 역할 한 줄은 걷음) · 끝 화면 «두 분 차례 직접 해보기»
    ② 말하는 차례 큰 글(24 ~ 28px) · «신랑이 읽어요» · 서약 순서 지금 차례 강조 · 장면 영상 접기
    ③ 긴 참고 예시 설명은 첫 참고 예시 줄에서만
    ④ 하단 셋(이전 줄 · 주버튼 · 멈춤 · 44px 이상 · 360 에서 안 넘침) · «n/N · 예식 순서» 목록
@@ -83,9 +83,9 @@ try {
   const s8 = await f.evaluate(() => ({ top: !!document.querySelector('[data-fk="ops:practice"]') }));
   ok('⑧ 코스를 고른 뒤 위 «연습하기»가 눌린다', s8.top, s8);
   await f.evaluate(async () => { idx = STEPS.findIndex((x) => x.k === 'practice'); render(); await new Promise((x) => setTimeout(x, 600)); });
-  const s1 = await f.evaluate(() => ({ flow: ((document.querySelector('[data-fk="prall"] .pr-hl b') || {}).textContent || ''), tr: ((document.querySelector('[data-fk="prtry"] b') || {}).textContent || ''),
-    chips: document.querySelectorAll('.pr-fcs .pr-fc').length, role: ((document.querySelector('.pr-role') || {}).textContent || ''), mu: !!document.querySelector('[data-fk="prmu"]') }));
-  ok('① 첫 화면 두 단추 «흐름 보기로 시작» · «직접 해보기로 시작» · 동선 칩 · 역할 한 줄', s1.flow === '흐름 보기로 시작' && s1.tr === '직접 해보기로 시작' && s1.chips >= 4 && s1.role === '재생은 디렉터가, 촬영은 현장에서 안내해요.' && s1.mu, s1);
+  const s1 = await f.evaluate(() => ({ a: !!document.querySelector('[data-fk="prall"]'), tr: ((document.querySelector('[data-fk="prtry"] .pr-hl b') || {}).textContent || ''),
+    flow: !!document.querySelector('.pr-flow, .pr-fcs'), role: !!document.querySelector('.pr-role'), home: /^집에서는 /.test((document.querySelector('.op.pr p.mk-one') || {}).textContent || ''), mu: !!document.querySelector('[data-fk="prmu"]') }));
+  ok('① 첫 화면 시작 카드 하나 «직접 소리 내어 해보기» · 머리 아래 «집에서는 …» 한 줄 · «오늘 흐름» 없음 [PR_SIMPLE_1124 · 옛 기대 = 두 카드 · 동선 칩(PR_CLEAN_1123)]', !s1.a && s1.tr === '직접 소리 내어 해보기' && !s1.flow && !s1.role && s1.home && s1.mu, s1);
   if (SHOT) await pg.screenshot({ path: SHOT.replace(/\.png$/, '') + '-start.png', fullPage: false });
   const q = await f.evaluate(async () => { prStart('try'); await new Promise((x) => setTimeout(x, 900)); const Q = LP.q;
     const cheer = Q.filter((x) => x.k === 'toast' && x.cheer);
@@ -103,7 +103,7 @@ try {
     const ctl = [...document.querySelectorAll('#lsFull .lf-ctl.pr3 button')].map((e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; });
     const say = document.querySelector('#lsFull .lf-txt.say'), fs = say ? parseFloat(getComputedStyle(say).fontSize) : 0, lab2 = ((document.querySelector('#lsFull .lf-lab.who') || {}).textContent || ''), vid = !!document.querySelector('#lsFull video, #lsFull .lf-vid');
     main && main.click(); await w(400); return { t, still, paused, src0, want0, want1, lab, ctl, fs, lab2, vid, moved: LP.i > j }; }, (waits.find((x) => x.talk2) || waits[0]).i);
-  ok('B 두 분 줄에서 멈춰 기다림(멈춤 아님) · 주버튼 «다 했어요 · …» · 누르면 다음 줄', b.still && !b.paused && /^다 했어요 · 다음 (줄|순서)$/.test(b.lab) && b.moved, b);
+  ok('B 두 분 줄에서 멈춰 기다림(멈춤 아님) · 주버튼 «다 했어요»([PR_CLEAR_1124 3]) · 누르면 다음 줄', b.still && !b.paused && /^다 했어요$/.test(b.lab) && b.moved, b);
   ok('B 기다리는 동안 음악은 그 줄 크기 그대로(올리거나 끊지 않음)', !b.src0 || b.want0 === b.want1, { src0: b.src0, want0: b.want0, want1: b.want1 });
   ok('④ 하단 셋 · 모두 44px 이상', b.ctl.length === 3 && b.ctl.every((x) => x.h >= 44 && x.w >= 44), b.ctl);
   ok('② 말하는 줄 큰 글 24 ~ 28px · «신랑이 읽어요» 꼴 머리 · 장면 영상 접힘', b.fs >= 20 && b.fs <= 28 && /^(신랑이 읽어요|신부가 읽어요|두 분 함께)$/.test(b.lab2) && !b.vid, { fs: b.fs, lab2: b.lab2, vid: b.vid });
@@ -125,8 +125,8 @@ try {
     const f = document.getElementById('lsFull'); f.scrollTop = 400; LP.paused = true; LP.i = Math.min(LP.i + 1, Q.length - 1); _lFull(); o.top = f.scrollTop;
     return o; });
   ok('② 서약 순서 줄 — 지금 차례 강조', m.vow === m.vowWant && !!m.vow, m);
-  ok('③ 긴 참고 예시 설명은 첫 참고 예시 줄에서만 · 작은 «참고 예시» 표시는 그대로', m.ref0 === true && m.ref1 === false && m.tag1 === true, m);
-  ok('⑤ 선언 · 덕담 요약 칸 고정 높이 없음', m.sumMin === '0px' && m.sumH < 140, m);
+  ok('③ 연습 참고 예시 안내는 한 줄(«참고 예시 · 실제 이름과 이야기로 바꿔 쓰는 글이에요») · 긴 설명(lf-refn) 없음 [PR_CLEAR_1124 5]', m.ref0 === false && m.ref1 === false && m.tag1 === true, m);
+  ok('⑤ 선언 · 덕담 요약 칸 고정 높이 없음 · [PR_CLEAR_1124 4] 연습은 «…말하는 자리예요» 글 자체가 없다', m.sumMin === 'x' || (m.sumMin === '0px' && m.sumH < 140), m);
   ok('④ «n/N · 예식 순서» 누르면 목록 · 고르면 그 순간 · 목록 닫힘', /^(\d+\/\d+|식전|식후|본식 뒤) · 예식 순서/.test(m.listLab) && m.listRows >= 4 && m.goK === true, m);
   ok('⑤ 다음 줄은 맨 위부터', m.top === 0, m);
   /* ⑦ 화면 잠금 */
@@ -149,7 +149,7 @@ try {
     prStart('try'); await new Promise((x) => setTimeout(x, 900)); LP.paused = true; clearTimeout(LP.t); _lFull(); await new Promise((x) => setTimeout(x, 60));
     const c = document.querySelector('#lsFull .lf-ctl.pr3'), r = c && c.getBoundingClientRect(); o.ctlW = r ? Math.round(r.width) : 0; o.sw = document.documentElement.scrollWidth; o.vw = innerWidth;
     o.bt = [...document.querySelectorAll('#lsFull .lf-ctl.pr3 button')].map((e) => { const q = e.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.right), Math.round(q.height)]; }); return o; });
-  ok('⑧ 그냥 연 미리보기 — «말 · 나레이션으로 연습» · 음악 토글 없음 · 음악 엔진 꺼짐', pv.lab === '말 · 나레이션으로 연습' && !pv.mu && !pv.on, pv);
+  ok('⑧ 그냥 연 미리보기 — 음악 토글 없음 · 음악 엔진 꺼짐([PR_SIMPLE_1124] «말 · 나레이션으로 연습» 덧말은 A 카드와 함께 은퇴)', !pv.mu && !pv.on, pv);
   ok('④ 360 폭 — 하단 셋이 화면 안 · 44px 이상 · 가로 넘침 없음', pv.bt.length === 3 && pv.bt.every((x) => x[0] >= 0 && x[1] <= pv.vw && x[2] >= 44) && pv.sw <= pv.vw, pv);
   if (SHOT) { await P.pg.screenshot({ path: SHOT.replace(/\.png$/, '') + '-360.png' }); }
   ok('페이지 오류 0(미리보기)', !P.errs.length, P.errs.slice(0, 3));

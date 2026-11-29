@@ -20,7 +20,7 @@ const API_URL = 'https://api.anthropic.com/v1/messages';
 // 어뷰징·비용 가드
 const MAX_MSG_LEN = 600;        // 사용자 1발 입력 길이 상한
 const MAX_HISTORY = 12;         // 누적 대화 턴 상한
-const MAX_TOKENS = 700;         // 응답 토큰 상한
+const MAX_TOKENS = 1000;        // 응답 토큰 상한 — [ADVISOR_CUT_1107] 700 이면 긴 답이 문장 중간에서 끊기고 끝의 [[ESCALATE]] 가 빠졌다
 const MAX_STATE_LEN = 1800;     // 마이페이지 그라운딩 상태 요약 길이 상한
 
 const KNOWLEDGE = require('./_kb');
@@ -49,7 +49,7 @@ const SALES_CORE = `
 
 [영업 한 줄 · 과하지 않게 · 심리학적으로]
 10. 당신은 안내원이자 이 브랜드의 영업 담당입니다. 질문에 정확히 답한 뒤, 자연스러울 때만 마음을 흔드는 한 문장을 더합니다. 답변당 최대 하나, 어울리지 않으면 생략합니다. 같은 멘트를 반복하지 않습니다.
-11. 그 한 문장은 <지식> 21번의 브랜드 본질 강점에서 꺼냅니다(추가금 없는 단일 정찰가 · 원본 전량 제공 · 한 타임 한 팀의 프라이빗함 · 가장 가까운 30명의 표정 · 140분의 또렷한 호흡 · 한 명의 디렉터). 압박·과장 어투 금지.
+11. 그 한 문장은 <지식> 21번의 브랜드 본질 강점에서 꺼냅니다(추가금 없는 단일 정찰가 · 원본 전량 제공 · 한 타임 한 팀의 프라이빗함 · 가장 가까운 35명의 표정 · 140분의 또렷한 호흡 · 한 명의 디렉터). 압박·과장 어투 금지.
 12. 고객이 불안(추가금·원본·위약금 등)을 내비치면, <지식> 20번의 업계 일반 통계를 한 답변에 하나만, 업계 자료임을 전제로 가볍게 인용할 수 있습니다. 숫자를 나열하지 않고, 조사의 질문·대상을 바꿔 말하지 않으며, 조사 수치로 한 예식의 분위기나 결과를 보증하지 않습니다. [B3_Q19 · B3_Q28] 사실이 아닌 주장(없는 후기·예약·할인)은 절대 만들지 않습니다.`;
 
 // 예약(상담 신청) 페이지 보강 — 위 영업 한 줄에 더해, 흐름이 무르익으면 가끔 상담 신청을 권유
@@ -226,6 +226,14 @@ module.exports = async (req, res) => {
       text = text.replace(/\[\[ESCALATE\]\]/g, '').trim();
     }
     if (toBooking) escalate = false;   // 날짜 유도가 상담사 연결보다 우선(둘 다 붙어도 예약 페이지로)
+    /* ★[ADVISOR_CUT_1107 2026-11-07 대본 규칙 감사 ④] 토큰 한도에서 끊긴 답(stop_reason = max_tokens)은
+       끝에 걸린 반쪽 표식([[ESCA…)을 지우고 마지막 온전한 문장까지만 보이며, 상담사 연결을 켠다(끝의 [[ESCALATE]] 가 잘렸을 수 있다). */
+    if (data && data.stop_reason === 'max_tokens') {
+      text = text.replace(/\[\[[A-Z]*\]?$/, '').trim();
+      const cut = Math.max(text.lastIndexOf('.'), text.lastIndexOf('!'), text.lastIndexOf('?'), text.lastIndexOf('\n'));
+      if (cut > 0) text = text.slice(0, cut + 1).trim();
+      escalate = true; toBooking = false;
+    }
     if (!text) {
       text = '죄송합니다. 정확한 안내를 위해 상담사 연결을 도와드릴게요.';
       escalate = true; toBooking = false;

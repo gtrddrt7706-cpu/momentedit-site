@@ -35,6 +35,47 @@ const G = [
 
   { n: 3, t: '고정 순간 진행 나레이션 (블록 시작·마무리)', tone: '차분하고 유려한 진행체', items: [
     ['G3-1', '환영 시작', 'narr-welcome-in', D.NARR.welcome.nar],
+    ['G3-1F', '감사 인사 시작 · 맞절 뒤 기본 (215#1 + 260#2 · SEAM_WORD_1107 J06)', 'narr-welcome-in-face', RC.EXTRA['narr-welcome-in-face']],
+    ['G3-MV1', '식중 영상 여는 말 ① 감사 영상(기본) (MID17_CLIPS_1107)', 'midvideo-in-thanks', RC.EXTRA['midvideo-in-thanks']],
+    ['G3-MV2', '식중 영상 여는 말 ② 두 사람 이야기 (MID17_CLIPS_1107)', 'midvideo-in-story', RC.EXTRA['midvideo-in-story']],
+    ['G3-MV3', '식중 영상 여는 말 ③ 어떤 영상이든 (MID17_CLIPS_1107)', 'midvideo-in-plain', RC.EXTRA['midvideo-in-plain']],
+    ['G3-MV4', '식중 영상 받는 말 · 감사(① 뒤) (MID17_CLIPS_1107)', 'midvideo-out-thanks', RC.EXTRA['midvideo-out-thanks']],
+    ['G3-MV5', '식중 영상 받는 말 · 이야기(②③ 뒤) (MID17_CLIPS_1107)', 'midvideo-out-story', RC.EXTRA['midvideo-out-story']],
+    ['G3-NR1', '덕담 한 분 · 신랑 아버님 (NARR_ROLE_1115)', 'bless-one-gf', RC.EXTRA['bless-one-gf']],
+    ['G3-NR2', '덕담 한 분 · 신부 아버님 (NARR_ROLE_1115)', 'bless-one-bf', RC.EXTRA['bless-one-bf']],
+    ['G3-NR3', '덕담 한 분 · 신랑 어머님 (NARR_ROLE_1115)', 'bless-one-gm', RC.EXTRA['bless-one-gm']],
+    ['G3-NR4', '덕담 한 분 · 신부 어머님 (NARR_ROLE_1115)', 'bless-one-bm', RC.EXTRA['bless-one-bm']],
+    ['G3-NR5', '덕담 여러 분 · 첫 분 신랑 아버님 (NARR_ROLE_1115)', 'bless-first-gf', RC.EXTRA['bless-first-gf']],
+    ['G3-NR6', '덕담 여러 분 · 첫 분 신부 아버님 (NARR_ROLE_1115)', 'bless-first-bf', RC.EXTRA['bless-first-bf']],
+    ['G3-NR7', '덕담 여러 분 · 첫 분 신랑 어머님 (NARR_ROLE_1115)', 'bless-first-gm', RC.EXTRA['bless-first-gm']],
+    ['G3-NR8', '덕담 여러 분 · 첫 분 신부 어머님 (NARR_ROLE_1115)', 'bless-first-bm', RC.EXTRA['bless-first-bm']],
+    ['G3-NR9', '축사 여는 말 · 신랑 친구 (NARR_ROLE_1115)', 'speech-gfr', RC.EXTRA['speech-gfr']],
+    ['G3-NR10', '축사 여는 말 · 신부 친구 (NARR_ROLE_1115)', 'speech-bfr', RC.EXTRA['speech-bfr']],
+    ['G3-NR11', '축사 여는 말 · 신랑 가족 (NARR_ROLE_1115)', 'speech-gfa', RC.EXTRA['speech-gfa']],
+    ['G3-NR12', '축사 여는 말 · 신부 가족 (NARR_ROLE_1115)', 'speech-bfa', RC.EXTRA['speech-bfa']],
+    ['G3-NR13', '축사 여는 말 · 두 사람 친구 (NARR_ROLE_1115)', 'speech-cfr', RC.EXTRA['speech-cfr']],
+    ['G3-NR14', '축가 여는 말 · 신랑 친구 (NARR_ROLE_1115)', 'song-who-gfr', RC.EXTRA['song-who-gfr']],
+    ['G3-NR15', '축가 여는 말 · 신부 친구 (NARR_ROLE_1115)', 'song-who-bfr', RC.EXTRA['song-who-bfr']],
+    ['G3-NR16', '축가 여는 말 · 신랑 가족 (NARR_ROLE_1115)', 'song-who-gfa', RC.EXTRA['song-who-gfa']],
+    ['G3-NR17', '축가 여는 말 · 신부 가족 (NARR_ROLE_1115)', 'song-who-bfa', RC.EXTRA['song-who-bfa']],
+    ['G3-NR18', '축가 여는 말 · 두 사람 친구 (NARR_ROLE_1115)', 'song-who-cfr', RC.EXTRA['song-who-cfr']],
+    ['G3-NR19', '축가 두 분 직접 · 신랑 (NARR_ROLE_1115)', 'song-self-g', RC.EXTRA['song-self-g']],
+    ['G3-NR20', '축가 두 분 직접 · 신부 (NARR_ROLE_1115)', 'song-self-b', RC.EXTRA['song-self-b']],
+    ['G3-NR21', '축가 두 분 직접 · 둘이 함께 (NARR_ROLE_1115)', 'song-self-c', RC.EXTRA['song-self-c']],
+    /* ★[ROLE_SHIP_1117] 9 ~ 21 은 대표님 11/17 고른 새 글(축사 S1 · 축가 G2 · 두 분 직접 E1) · 22 ~ 26 = 안 고른 날 둘 + 뒤 붙임 박수 셋 */
+    ['G3-NR22', '축사 여는 말 · 안 고른 날 · 그 밖의 분 (ROLE_SHIP_1117)', 'speech-none', RC.EXTRA['speech-none']],
+    ['G3-NR23', '축가 여는 말 · 안 고른 날 · 그 밖의 분 (ROLE_SHIP_1117)', 'song-none', RC.EXTRA['song-none']],
+    ['G3-NR24', '축사 뒤 붙임 박수 (ROLE_SHIP_1117)', 'clap-speech', RC.EXTRA['clap-speech']],
+    ['G3-NR25', '축가 뒤 붙임 박수 · 가족 · 친구 (ROLE_SHIP_1117)', 'clap-song', RC.EXTRA['clap-song']],
+    ['G3-NR26', '축가 뒤 붙임 박수 · 두 분 직접 (ROLE_SHIP_1117)', 'clap-self', RC.EXTRA['clap-self']],
+    /* ★[NARR_GO_1122] 384 · 385 — 받은 소리를 잘라 붙인 판(새 녹음 = 385 첫 문장 하나 · ONLINE_GREET_1119 우성 후보 a) · 조립은 scripts/splice-narr-go-1122.py(43 처럼 전용) */
+    ['G3-NG1', '혼인 서약 시작 · 맞절이 «마주 보고 서»라고 한 날 (13 둘째 문장 뺌 · NARR_GO_1122)', 'narr-vow-in-face', RC.EXTRA['narr-vow-in-face']],
+    ['G3-NG2', '개식 선언 · 온라인 날 (137 첫 문장만 새 녹음 · NARR_GO_1122)', 'narr-open-online', RC.EXTRA['narr-open-online']],
+    /* ★[CLOSE_C_GO_1122] 386 ~ 389 — 온라인 날 폐식 인사 · 판마다 구령 앞에 감사 한 줄(새 녹음 = 그 한 줄 · CLOSE_C_TUNE r1) · 조립 scripts/splice-close-c-1122.py */
+    ['G3-CC1', '닫는 인사 · 온라인 날 (108 구령 앞 감사 한 줄 · CLOSE_C_GO_1122)', 'narr-close-bow-online', RC.EXTRA['narr-close-bow-online']],
+    ['G3-CC2', '닫는 인사 예시 2 · 온라인 날 (185 · CLOSE_C_GO_1122)', 'narr-close-bow-ex2-online', RC.EXTRA['narr-close-bow-ex2-online']],
+    ['G3-CC3', '닫는 인사 예시 3 · 온라인 날 (186 · CLOSE_C_GO_1122)', 'narr-close-bow-ex3-online', RC.EXTRA['narr-close-bow-ex3-online']],
+    ['G3-CC4', '닫는 인사 예시 4 · 온라인 날 (187 · CLOSE_C_GO_1122)', 'narr-close-bow-ex4-online', RC.EXTRA['narr-close-bow-ex4-online']],
     ['G3-2', '환영 마무리', 'narr-welcome-out', D.NARR.welcome.end],
     ['G3-3', '혼인 서약 시작', 'narr-vow-in', D.NARR.vow.nar],
     ['G3-4', '혼인 서약 마무리', 'narr-vow-out', D.NARR.vow.end],
@@ -275,7 +316,7 @@ const G = [
     ['G13-6', '마지막 닫는 말', 'narr-photo-out', D.NARR.photoOut],
     ['G13-7', '자유 사진 여는 말(65 뒤 · PHOTO_FREE_OPEN_1019 검토 133-3)', 'narr-photo-free', D.NARR.photoFree],
     ['G13-8', '사진 전 안내 · 식사 없음(닫는 인사 뒤 · END_FLOW_1030 검토 167)', 'narr-photo-pre', RC.EXTRA['narr-photo-pre']],
-    ['G13-9', '사진 전 안내 · 식사 있음(애프터 웨딩 식사 · 하객 안내가 있는 날 · END_FLOW_1030 검토 167)', 'narr-photo-pre-meal', RC.EXTRA['narr-photo-pre-meal']],
+    ['G13-9', '사진 전 안내 · 식사 있음(예식 후 식사 · 하객 안내가 있는 날 · END_FLOW_1030 검토 167)', 'narr-photo-pre-meal', RC.EXTRA['narr-photo-pre-meal']],
   ], note: 'G13-4와 G13-5는 **한 클립으로 합치지 말 것** — 예고와 신호는 시간이 벌어져 있어야 사람이 모인다.\nG13-3은 디지털 참석이 있는 날만 나간다.' },
 
   { n: 14, t: '촬영 안내 · 골라 트는 판', tone: '짧고 분명하게 · 하객에게 배역을 시키지 않는다', items:
@@ -297,19 +338,23 @@ const G = [
   /* ★★[CLOSING_LINE_1031 검토 178 사장님 «사진은 작가님 몫»] 287 ~ 291 — 닫는 인사 뒤 마무리 멘트 · 새 녹음 0(이미 녹음된 문장을 빌려 이어 붙인다) ·
      줄마다 화자(안내 = 진희 · 진행 = 우성 · 빌려 오는 자리의 목소리 그대로) · 원천 RC.CLOSING_PARTS */
   { n: 17, t: '마무리 멘트 (닫는 인사 뒤 · 이미 녹음된 문장 이어 붙임)', tone: '받은 녹음 그대로 — 새로 받지 않는다', items:
-    Object.keys(RC.CLOSING_PARTS || {}).map((sl) => [`M-${sl}`, `마무리 멘트 · ${({ 'narr-closing': '애프터 웨딩 없음', 'narr-closing-guide': '애프터 웨딩 없음 · 하객 안내', 'narr-closing-soft': '식사 · 카페(조건 빔)', 'narr-closing-soft-guide': '식사 · 카페(조건 빔) · 하객 안내', 'narr-closing-meal': '식사 있음' })[sl.replace(/-nt(-nc)?$/, '')] || sl}${/-nt-nc$/.test(sl) ? ' · 감사 · 응원 없이(닫는 멘트 186 «다정하게» 고른 날 · CLOSING_CHEER_195)' : /-nt$/.test(sl) ? ' · 감사 없이(닫는 멘트 187 «격식 있게» 고른 날 · CLOSING_SRC_1031)' : ''}`, sl,
+    Object.keys(RC.CLOSING_PARTS || {}).map((sl) => [`M-${sl}`, `마무리 멘트 · ${({ 'narr-closing': '예식 후 식사 없음', 'narr-closing-guide': '예식 후 식사 없음 · 하객 안내', 'narr-closing-soft': '식사 · 카페(조건 빔)', 'narr-closing-soft-guide': '식사 · 카페(조건 빔) · 하객 안내', 'narr-closing-meal': '식사 있음' })[sl.replace(/-nt(-nc)?$/, '')] || sl}${/-nt-nc$/.test(sl) ? ' · 감사 · 응원 없이(닫는 멘트 186 «다정하게» 고른 날 · CLOSING_CHEER_195)' : /-nt$/.test(sl) ? ' · 감사 없이(닫는 멘트 187 «격식 있게» 고른 날 · CLOSING_SRC_1031)' : ''}`, sl,
       (new Set(RC.CLOSING_PARTS[sl].map((x) => x[0])).size > 1 ? RC.CLOSING_PARTS[sl].map((x) => `${x[0]}: ${x[1]}`).join('\n') : RC.CLOSING_PARTS[sl].map((x) => x[1]).join(' '))]),   // [CLOSING_SRC_1031] 한 사람만 읽는 판은 화자 없이
     note: '닫는 인사 박수 뒤(디지털 날은 온라인 인사 뒤) 한 번 · 사진 구간은 작가님이 이끈다(나레이션 없음).' },
   /* ★★[GUEST_WELCOME_191 · AFTER_PHOTO_191 검토 191] 297 ~ 324 — 새 코스 하객 맞이(입장 때 · 10분 전 · 5분 전 온라인 · 1분 전) · 촬영 후 안내 ·
      문장 창고 방식(같은 문장은 한 번 녹음 · 판마다 이어 붙임) · 전부 진희(안내) · 원천 RC.GUEST_PARTS */
   { n: 18, t: '하객 맞이 · 촬영 후 안내 (검토 191 · 문장 창고)', tone: '차분하고 친절하게 · 안내 방송처럼 또박또박 · 감정 수식 없이', items:
-    Object.keys(RC.GUEST_PARTS || {}).map((sl) => [`W-${sl}`, ({ 'guest-w-arrival': '하객 입장 때', 'guest-w-arrival-guide': '하객 입장 때 · 하객 안내', 'guest-w-5m-online': '5분 전 · 온라인', 'guest-w-1m': '1분 전', 'guest-w-1m-online': '1분 전 · 온라인', 'guest-w-10m-n10-short': '10분 전 · 본식 10분 미만(299s · K3_SHORT_1106)', 'guest-w-10m-n10-short-meal': '10분 전 · 본식 10분 미만 · 식사(345s · K3_SHORT_1106)' })[sl]
+    Object.keys(RC.GUEST_PARTS || {}).map((sl) => [`W-${sl}`, ({ 'guest-w-arrival': '하객 입장 때', 'guest-w-arrival-guide': '하객 입장 때 · 하객 안내', 'guest-w-5m-online': '5분 전 · 온라인', 'guest-w5-meal': '5분 전 · 식사(W5M_FIX_1107 · 03#0 + 321#4)', 'guest-w5-meal-online': '5분 전 · 식사 · 온라인(W5M_FIX_1107 · 03#0 + 321#4 + 314#1)', 'guest-w-1m': '1분 전', 'guest-w-1m-online': '1분 전 · 온라인', 'guest-w-10m-n10-short': '10분 전 · 본식 10분 미만(299s · K3_SHORT_1106)', 'guest-w-10m-n10-short-meal': '10분 전 · 본식 10분 미만 · 식사(345s · K3_SHORT_1106)' })[sl]
         || (/^guest-w-10m-n(\d+)(-(\w+))?$/.test(sl) ? sl.replace(/^guest-w-10m-n(\d+)(?:-(\w+))?$/, (m, n, x) => `10분 전 · 본식 약 ${n}분` + (x ? ' · 식사 ' + ({ mgr: '하객 안내 · 예약 시각', mg: '하객 안내', mr: '현장 디렉터 · 예약 시각', m: '현장 디렉터' })[x] : '')) : '')
         || '촬영 후 안내 · ' + ({ 'after-photo': '식사 없음', 'after-photo-guide': '식사 없음 · 하객 안내', 'after-photo-cafe': '카페 · 다과', 'after-photo-cafe-guide': '카페 · 다과 · 하객 안내', 'after-photo-resv-guide': '식사 · 예약 시각 · 하객 안내', 'after-photo-resv': '식사 · 예약 시각', 'after-photo-meal-guide': '식사 · 하객 안내', 'after-photo-meal': '식사' })[sl],
       sl, RC.GUEST_PARTS[sl].map((x) => x[1]).join(' ')]),
     note: '입장 때는 2분마다 다시(10분 전 안내가 시작되면 멈춤) · 판은 마이페이지 값(식사 · 예약 시각 · 하객 안내 · 디지털 참석)으로 갈린다 · 촬영 후 안내는 작가님이 촬영을 마치면 재생.' },
 ];
 
+/* ★★[CAKE_FILES_OFF_1110 사장님 11/10 12:42 «케이크는 없어졌잖아 삭제해»] 케이크 5클립(41 · 42 · 76 · 77 · 107)은 녹음 · 대장에서 지웠다 — 대본에서도 뺀다
+   번호는 ritual-cue FILES 자리 그대로라 뒤 번호는 안 밀린다 · 되살리기 금지 */
+const CAKE_FILES_OFF = new Set(['toast-cake', 'toast-both', 'toast-both-b', 'narr-cake-out', 'toast-both-pour-b']);
+for (const g of G) g.items = g.items.filter((it) => !CAKE_FILES_OFF.has(it[2]));
 // ── 조립
 let no = 0, totalSyl = 0;
 const md = [], txt = [];

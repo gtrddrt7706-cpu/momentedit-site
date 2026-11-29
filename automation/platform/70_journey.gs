@@ -220,7 +220,7 @@ function handleGetSignature(body) { _gsr_();
 // 계약서는 시착보다 무거운 게이트 — 서명 = 효력 발생·취소/파기 불가. 발송 +72h 기한, 미서명 자동 파기.
 var CONTRACT = {
   version: '계약서명-v1',
-  docVersion: 'v1.16',              // 계약서 '문서' 버전(시그니처) — ★[CONTRACT_V116] v1.16(2026-11-06): 제5조① 식순 수정 마감(순서 14일 · 글 7일 전) · 3조① Farewell «정리» · 3조② 식전 영상 협력 제작사 · 식당 안내만 · ★[CONTRACT_V115] v1.15(2026-10-13): 3조⑥ 별도 비용에서 «부모님께 드릴 꽃 · '을' 준비» 줄 걷음(부모님께 인사는 꽃 없이 인사 · 포옹 · FLOWER_OFF_1013) · ★[CONTRACT_V114] v1.14(2026-10-13): 3조⑥ 별도 비용에서 «케이크 · '을' 준비» 줄 걷음(식순 케이크 커팅을 새로 담지 않는다 · CAKE_OFF_1013) · 3조① 예시 기준 본식 약 7~25분 · Group Record 약 15~33분(TOAST_LAST_1013) · ★[CONTRACT_V113] v1.13(2026-10-11): 3조①-3 축가(가족 · 친구 · MR 반주 한 곡 · 악기 연주 없음) · ①-2 «라이브 노래·연주는 진행하지 않는다» 걷음 · [CONTRACT_V112] v1.12(2026-10-06): 3조①-2 준비한 순서 10분 안에서 두 분이 정함(길어지면 단체 사진이 줄어든다) · ⑥ 케이크 · 부모님께 드릴 꽃 = '을' 준비(별도) · 기본 조화 부케 포함 · 생화 부케 별도. ★[CONTRACT_V111] v1.11(2026-09-26): 3조① 스냅 60 · 본식 «예시 기준 약 8~25분» · GR «약 15~32분»(하객 전체와 가족 기념 촬영 · 남는 시간은 자유 촬영) · 배웅(두 분이 하객께 인사) · 합 40 · 테이블 인사 없음. ★[CONTRACT_V110] v1.10(2026-09-25 밤): ⑥ 별도 비용에 케이크 · 부모님께 드릴 꽃(직접 준비 또는 '을' 준비 · 별도) · «AI 성우 나레이션». v1.9 는 archive/v1-9.html. ★[CONTRACT_V19] v1.9(2026-09-25): 3조① 스냅 50 · 본식 «예시 기준 약 12~25분» · GR «약 25~38분» · 합 50 · ①-2 준비한 순서 3분 · ② 식전 영상·착장 도움 · 부케 = 협력 플로리스트 소개(비용 직지급) · ⑥ «부케·생화 커스텀» 뺌. v1.8 은 archive/v1-8.html. v1.8(2026-08-15): 평일 금액 인상(240→250만 · 계약 시 납입 14만→15만 · 주말 330만 무변경 · PRICE_2026_08_15 · 조항 무변경). v1.7(2026-08-14): 금액 인상(주말 280→330만·평일 210→240만 · 계약 시 납입 잔액 18만→23만·11만→14만 · PRICE_2026_08 · 조항 무변경). v1.6(2026-08-13): 서명란에 AI 음성 안내 확인 줄 신설(★AI고지_부부 승인 자리 · CONTRACT_V16 · 조항 무변경). v1.5(2026-08-09): 3조① Private Snap 45분(캔들존 20·이동 5·화이트존 20)·본식 16~25분·Group Record 30~39분(합 55분 고정). v1.4(2026-08-08): 본식 16~25·GR 36~44(합 60). v1.3(2026-06-12): 예약금 100,000·계약금 잔액 납입·시착 2벌/5만. 서명 시 동의기록.계약.docVersion 스냅샷, 열람은 그 버전 문서로
+  docVersion: 'v1.18',              // 계약서 '문서' 버전(시그니처) — ★[CONTRACT_V118] v1.18(2026-11-22 PAY_METHOD · MIDVIDEO_TERMS): 제3조 식중 영상(선택 · 쿠폰 무료 · 쿠폰 밖 · 협력사 밖 '갑' 부담 · 직접 만든 링크) · 제4조⑥ 결제 수단(예약금 계좌이체만 · 계약금·중도금·잔금 카드 또는 계좌이체) · ⑦ 카드 납입일 · ★[CONTRACT_V117] v1.17(2026-11-22): 하객 최대 30 → 35명(첫머리 · 3조① · 구성 표 · 8조③ · 캔들존 확정 배치 35석) · ★[CONTRACT_V116] v1.16(2026-11-06): 제5조① 식순 수정 마감(순서 14일 · 글 7일 전) · 3조① Farewell «정리» · 3조② 식전 영상 협력 제작사 · 식당 안내만 · ★[CONTRACT_V115] v1.15(2026-10-13): 3조⑥ 별도 비용에서 «부모님께 드릴 꽃 · '을' 준비» 줄 걷음(부모님께 인사는 꽃 없이 인사 · 포옹 · FLOWER_OFF_1013) · ★[CONTRACT_V114] v1.14(2026-10-13): 3조⑥ 별도 비용에서 «케이크 · '을' 준비» 줄 걷음(식순 케이크 커팅을 새로 담지 않는다 · CAKE_OFF_1013) · 3조① 예시 기준 본식 약 7~25분 · Group Record 약 15~33분(TOAST_LAST_1013) · ★[CONTRACT_V113] v1.13(2026-10-11): 3조①-3 축가(가족 · 친구 · MR 반주 한 곡 · 악기 연주 없음) · ①-2 «라이브 노래·연주는 진행하지 않는다» 걷음 · [CONTRACT_V112] v1.12(2026-10-06): 3조①-2 준비한 순서 10분 안에서 두 분이 정함(길어지면 단체 사진이 줄어든다) · ⑥ 케이크 · 부모님께 드릴 꽃 = '을' 준비(별도) · 기본 조화 부케 포함 · 생화 부케 별도. ★[CONTRACT_V111] v1.11(2026-09-26): 3조① 스냅 60 · 본식 «예시 기준 약 8~25분» · GR «약 15~32분»(하객 전체와 가족 기념 촬영 · 남는 시간은 자유 촬영) · 배웅(두 분이 하객께 인사) · 합 40 · 테이블 인사 없음. ★[CONTRACT_V110] v1.10(2026-09-25 밤): ⑥ 별도 비용에 케이크 · 부모님께 드릴 꽃(직접 준비 또는 '을' 준비 · 별도) · «AI 성우 나레이션». v1.9 는 archive/v1-9.html. ★[CONTRACT_V19] v1.9(2026-09-25): 3조① 스냅 50 · 본식 «예시 기준 약 12~25분» · GR «약 25~38분» · 합 50 · ①-2 준비한 순서 3분 · ② 식전 영상·착장 도움 · 부케 = 협력 플로리스트 소개(비용 직지급) · ⑥ «부케·생화 커스텀» 뺌. v1.8 은 archive/v1-8.html. v1.8(2026-08-15): 평일 금액 인상(240→250만 · 계약 시 납입 14만→15만 · 주말 330만 무변경 · PRICE_2026_08_15 · 조항 무변경). v1.7(2026-08-14): 금액 인상(주말 280→330만·평일 210→240만 · 계약 시 납입 잔액 18만→23만·11만→14만 · PRICE_2026_08 · 조항 무변경). v1.6(2026-08-13): 서명란에 AI 음성 안내 확인 줄 신설(★AI고지_부부 승인 자리 · CONTRACT_V16 · 조항 무변경). v1.5(2026-08-09): 3조① Private Snap 45분(캔들존 20·이동 5·화이트존 20)·본식 16~25분·Group Record 30~39분(합 55분 고정). v1.4(2026-08-08): 본식 16~25·GR 36~44(합 60). v1.3(2026-06-12): 예약금 100,000·계약금 잔액 납입·시착 2벌/5만. 서명 시 동의기록.계약.docVersion 스냅샷, 열람은 그 버전 문서로
   snapDocVersion: 'snap-v1.2',      // 웨딩스냅 계약서 문서 버전 — snap-v1.2(2026-06-12): 추가 착용 1벌당 50,000원. 구버전 서명자는 archive 보존본으로 열람
   서명기한시간: 72,                 // 발송 +72h 안에 서명
   리마인드시간: 24,                 // 마감 24h 전 리마인드(1차=마이페이지 표시, 알림톡 2차)
@@ -230,7 +230,7 @@ var CONTRACT = {
 /* ★[REFUND_TERMS_SAME 2026-11-06 대본 지시 3 · L20] 옛 판 서명 건은 «그 판 조건»으로 — 환불 조항(시그니처 4조⑧ · 7조 · 8조 · 9조 / 스냅 7조 · 8조 · 9조)이
    지금 판과 글자까지 같은 옛 판만 여기 적는다(지금 판은 따로 적지 않아도 같다). 목록에 없는 옛 판 서명 건은 견적에 «확인 필요 — 사장님 확정»이 붙는다.
    ★손으로 늘리지 말 것 — scripts/audit/refund-terms-same.mjs 가 보존본(contract/archive)을 조문째 대조해 이 목록과 맞는지 잰다(판을 올리면 같은 PR 에서 고친다). */
-var REFUND_TERMS_SAME = { sig: ['v1.8', 'v1.9', 'v1.10', 'v1.11', 'v1.12', 'v1.13', 'v1.14', 'v1.15'], snap: ['snap-v1.1'] };   // [CONTRACT_V116] v1.16 은 환불 조항(4조⑧ · 7 · 8 · 9조)을 안 바꿨다 → v1.15 도 같은 판
+var REFUND_TERMS_SAME = { sig: ['v1.8', 'v1.9', 'v1.10', 'v1.11', 'v1.12', 'v1.13', 'v1.14', 'v1.15', 'v1.16', 'v1.17'], snap: ['snap-v1.1'] };   // [CONTRACT_V118] v1.18 도 환불 조항(4조⑧ · 7 · 8 · 9조)을 안 바꿨다(결제 수단 4조⑥⑦만) → v1.17 도 같은 판   // [CONTRACT_V117] v1.17 도 환불 조항을 안 바꿨다(인원 한도만) → v1.16 도 같은 판   // [CONTRACT_V116] v1.16 은 환불 조항(4조⑧ · 7 · 8 · 9조)을 안 바꿨다 → v1.15 도 같은 판
 
 // [02-3] 계약서 서명(고객) → 계약서명일시 + 계약상태=서명완료 + 동의기록.계약 + 현재단계→계약완료.
 //   가드: 계약상태=발송 + 기한 내. 멱등(이미 서명완료). Lock + 최신 재읽기.
@@ -292,6 +292,8 @@ function handleSignContract(body) { _gsr_();
     prev.계약 = {
       type: '계약서명',
       version: CONTRACT.version,
+      /* [CONTRACT_V118] 이 파일이 옛것이면 v1.18 문서(카드 결제 선택 · 4조⑥)에 서명한 분이 'v1.17' 로 찍혀, 나중에 옛 보존본(계좌이체만)을 보게 된다 */
+      /* [CONTRACT_V117] 이 파일이 옛것이면 v1.17 문서(하객 최대 35명)에 서명한 분이 'v1.16' 으로 찍혀, 나중에 옛 보존본(최대 30명)을 보게 된다 */
       /* [CONTRACT_V116] 이 파일이 옛것이면 v1.16 문서(식순 수정 마감 · 식전 영상 협력 제작사)에 서명한 분이 'v1.15' 로 찍혀, 나중에 옛 보존본(예식 종료까지 자유 수정 · 사진으로 3분 영상)을 보게 된다 */
       /* [CONTRACT_V115] 이 파일이 옛것이면 v1.15 문서(별도 비용에 부모님께 드릴 꽃 줄 없음)에 서명한 분이 'v1.14' 로 찍혀, 나중에 옛 보존본(꽃 · '을' 준비 줄 있음)을 보게 된다 */
       /* [CONTRACT_V114] 이 파일이 옛것이면 v1.14 문서(별도 비용에 케이크 줄 없음)에 서명한 분이 'v1.13' 으로 찍혀, 나중에 옛 보존본(케이크 · '을' 준비 줄 있음)을 보게 된다 */
@@ -1228,7 +1230,7 @@ function adminConfirmWeddingChange(code) {
     touchCustomer(sheet, colOf, cust.num, updCols);
     if (_prodSyncFail) {   // 예식일은 바뀌었지만 제작 base가 옛 일시로 남은 상태 — 사람이 손으로 맞춰야 한다
       try { _recordHandler(code, '[예식일변경] 제작 base 동기화 실패 · ' + _prodSyncFail.slice(0, 200)); } catch (eR) {}
-      try { if (typeof _nfAdminLineEmail === 'function') _nfAdminLineEmail('[예식일변경] 제작 base 동기화 실패 · ' + code + ' · 청첩장·식순·애프터 웨딩이 옛 일시로 남을 수 있음 · 사유: '   /* [B2_MA_94] */  + _prodSyncFail.slice(0, 200)); } catch (eM) {}
+      try { if (typeof _nfAdminLineEmail === 'function') _nfAdminLineEmail('[예식일변경] 제작 base 동기화 실패 · ' + code + ' · 청첩장·식순·예식 후 식사가 옛 일시로 남을 수 있음 · 사유: '   /* [B2_MA_94] */  + _prodSyncFail.slice(0, 200)); } catch (eM) {}   /* [MEAL_NAME_1122] «애프터 웨딩» → «예식 후 식사» */
     }
     // ★wedchg-seat-inv 좌석 공개 조회 캐시 무효화 — 예식일이 바뀌면 하객 좌석 페이지의 '예식일'이 즉시 갱신되게(캐시 5분 대기 방지).
     //   handleSaveProductionTrack(80)과 동일한 6분 톰스톤(seatv_inv_) 패턴 — put-after-remove 레이스 차단.
@@ -1924,20 +1926,30 @@ function sendArchiveExpiryNotices() { _trigIn_(arguments[0]);
     // (1) 만료 7일 전~직후 1회 안내(메일·카톡) — 다운로드 유도. 이미 파기된 건엔 안내하지 않음(혼란 방지).
     if (!rec.보관만료통지 && !rec.결과물파기 && left <= 7) {
       notifyKakao('cust.archiveExpiring', code, { expires: expYmd, left: left });
-      var email = String(row[c('이메일') - 1] || '').trim();
+      /* ★[NOTICE_REACHED_1107 2026-11-07 대본 규칙 감사 ①] «보관만료통지»는 메일이 실제로 나갔을 때만 찍는다 — 종전엔 메일 주소가 없거나
+         보내기가 실패(catch 로 삼킴)해도 찍혀, 7일 뒤 원본이 영구 삭제됐다(계약서 12조③ «통지 후 삭제»). 실패하면 표시 없이 관리자 메일 · 다음 날 다시.
+         통지 표시가 없으면 결과물 · 하객 사진 정리(_pgResults_ · _pgGuestPhotos_)는 지우지 않는다. 안내 문구는 그대로(하객 사진 한 줄만 더함 · ②) */
+      var email = String(row[c('이메일') - 1] || '').trim(), sent = false, why = '';
+      var hasGuest = !!(c('하객사진폴더ID') && String(row[c('하객사진폴더ID') - 1] || '').trim());
       if (email) {
         var when = (left >= 0) ? (expYmd + '에 만료될 예정이에요') : (expYmd + '에 만료되었어요');
         try {
           GmailApp.sendEmail(email, '[Moment Edit] 결과물 보관 기간 안내 (' + expYmd + ')',
             '전달드린 사진·영상의 보관 기간(전달일부터 6개월)이 ' + when + '.\n' +
             '아직 내려받지 않으셨다면 미리 다운로드해 주세요. 만료 후에는 접근이 종료되고, 재발급이 어려울 수 있어요.\n' +
+            (hasGuest ? '하객분들이 올려 주신 사진도 이때 함께 지워져요.\n' : '') +   // [GUEST_WITH_NOTICE_1107] ②
             '이용계약서 제12조 제3항에 따른 안내입니다.\n\nMoment Edit');
-        } catch (e) {}
+          sent = true;
+        } catch (e) { why = String((e && e.message) || e).slice(0, 80); }
+      } else why = '메일 주소 없음';
+      if (sent) {
+        _stampConsentKey(sheet, colOf, rowNum, function (fresh) {   // 재읽기+병합 — 메일 발송 중 끼어든 영수증발행·계약정보 보존
+          fresh.보관만료통지 = fmtKST(new Date());
+        });
+        try { _recordHandler(code, '결과물 보관 만료(' + expYmd + ') 통지 발송'); } catch (e2) {}
+      } else {
+        try { if (typeof _nfAdminLineEmail === 'function') _nfAdminLineEmail('결과물 보관 만료 통지 실패 · ' + code + ' · ' + why + ' · 통지 전이라 삭제하지 않아요 · 내일 다시 보내요'); } catch (e3) {}
       }
-      _stampConsentKey(sheet, colOf, rowNum, function (fresh) {   // 재읽기+병합 — 메일 발송 중 끼어든 영수증발행·계약정보 보존
-        fresh.보관만료통지 = fmtKST(new Date());
-      });
-      try { _recordHandler(code, '결과물 보관 만료(' + expYmd + ') 통지 발송'); } catch (e2) {}
     }
     /* (2) 링크 · 원본 삭제는 매일 07시 정리(_pgResults_ · [PURGE_POLICY_1106])로 옮겼다 — 종전엔 여기서 링크만 비우고 «결과물파기»를 적어
        드라이브 원본과 원본폴더ID(고객 갤러리)가 남았다. 통지 뒤 7일 · 만료일 지남 · 원본까지 영구 삭제 · 다 지웠을 때만 «결과물파기». 되살리지 말 것 */
@@ -2054,6 +2066,9 @@ function _pgGuestPhotos_(live, today) {
     var fid = String(r.get('하객사진폴더ID') || '').trim(); if (!fid) continue;
     var dl = String(_parseJsonSafe(r.get('동의기록')).결과물전달일 || '').slice(0, 10); if (!dl) continue;   // 인도 전 = 대상 아님
     var due = _pgAddMonths_(dl, PG.MONTHS); if (!due || today < due) continue;
+    /* [GUEST_WITH_NOTICE_1107 2026-11-07 대본 규칙 감사 ②] 결과물과 같은 통지(보관만료통지) 뒤 7일 — 통지가 안 닿았으면 지우지 않는다 */
+    var _gn = _parseJsonSafe(r.get('동의기록')).보관만료통지, _gs = _gn ? _dayDiff(today, String(_gn).slice(0, 10)) : null;
+    if (_gs == null || _gs < 7) continue;
     var res = _pgGone_(fid, live); _pgHit_(o, res, r.get('개인코드'));
     if (live && (res === 'ok' || res === 'gone')) touchCustomer(sheet, colOf, r.num, { '하객사진폴더ID': '' });
   }
@@ -2081,6 +2096,7 @@ function _pgVoiceFiles_(live, today) {
     _pgHit_(o, okAll ? 'ok' : worst, code);
     if (!live || !okAll) return;
     if (!all['RFGONE_' + code]) { props.setProperty('RFGONE_' + code, today); props.setProperty('RFAIGONE_' + code, today); try { props.deleteProperty('RFSTUDIO_' + code); } catch (e) {} try { _vcPurge(code); } catch (e) {} }
+    try { props.deleteProperty('RFPREP_' + code); } catch (e) {}   // ★[PREP_HUB_1123] «준비할 것» 받은 파일 기록(파일은 같은 폴더라 위에서 함께 지웠다)
     props.setProperty('RFPERM_' + code, today);
   });
   return o;

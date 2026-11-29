@@ -622,7 +622,7 @@ function _nfAdminText(event, code, x) { _gsr_();
     case 'admin.resultPicked':   return tag + ' 보정할 사진 선택 완료' + c + ' (' + (x.count || 0) + '컷) / 보정 작업 시작';   // [B2_MA_68 2026-11-06 2차 B2-마68] «보정본 선택»은 완성 결과물을 고른 것처럼 읽혔다 · 결과물 도착 «보정본이 도착했습니다»는 그대로
     case 'admin.extraSignal':    return tag + ' 추가보정 입금신호' + c + ' (입금자 ' + (x.payer || '-') + ') / 확인 필요';
     case 'admin.cancelRefund':   return tag + ' 예약 취소 ' + (x.names || '') + c + (x.card ? ' / 예약금 카드 결제 취소 필요(토스)' : (' / 환불 송금 필요' + (x.acct ? (' (' + x.acct + ')') : '')));   // [DEPOSIT_CARD] 카드 예약금은 송금이 아니라 카드 취소
-    case 'admin.diningConsult':  return tag + ' 애프터 웨딩: 장소 미정' + c + ' / 장소 추천·예약 안내 필요';   // [B2_MA_94 2026-11-06 2차 B2-마94] 고객 화면 이름(애프터 웨딩)과 같게 · 코드 · 수 · 시트명은 그대로
+    case 'admin.diningConsult':  return tag + ' 예식 후 식사: 장소 미정' + c + ' / 장소 추천·예약 안내 필요';   // [B2_MA_94 2026-11-06 2차 B2-마94] 고객 화면 이름(예식 후 식사)와 같게 · 코드 · 수 · 시트명은 그대로   /* [MEAL_NAME_1122] «애프터 웨딩» → «예식 후 식사» */
     case 'admin.finalConfirm':   return tag + ' 예식 최종 확정' + (x.changed ? '(변경·재확인)' : '') + c + ' / 하객 ' + (x.head || '-') + '명'
       /* ADMIN_NOFEE_LINE 2026-09-19 — 초과단가 0(하객 30명까지 추가금 없음)이면 스탠딩이 있어도 청구가 없다.
          종전엔 standing 만 보고 문구를 켜서 26~30명 구간에서 «추가 0원 잔금 합산 청구»가 관리자 메일에 찍혔다
@@ -1287,20 +1287,21 @@ var ERR_AREA = {   // [ERR_CODE_GAS] 자리 글자 — assets/err-codes.js 의 a
   V: ['voiceClone'],
   U: ['ritualFile', 'snapRefUpload', 'pvPhoto'],
   D: ['ritualFileDel', 'ritualFilePurgeMine', 'snapWithdraw'],
-  S: ['saveProductionBase', 'saveProductionTrack', 'saveInvitationDraft', 'saveInvitationPreview', 'publishInvitation', 'pvSave', 'saveDressPick'],   // 시착 준비 저장(아래 _errArea 의 DRESS_ERR_AREA)
+  S: ['saveProductionBase', 'saveProductionTrack', 'saveInvitationDraft', 'saveInvitationPreview', 'publishInvitation', 'pvSave', 'pvCpnReq', 'pvCpnCancel', 'saveDressPick'],   // [FM_COUPON_1116] 협력사 쿠폰 요청 · 취소도 S(저장)   // 시착 준비 저장(아래 _errArea 의 DRESS_ERR_AREA)
   L: ['login', 'autologin', 'verify', 'getMyState', 'findCode', 'resetPw', 'doResetPw', 'ritualFileGet', 'snapThumbs', 'getSignature', 'getResultGallery', 'pvThumbs'],
   P: ['paymentSignal', 'midSignal', 'balanceSignal', 'extraRetouchSignal', 'cardConfirm', 'cardPayConfig', 'saveCashReceipt', 'saveRefundAccount'],
   C: ['weddingAvailability', 'changeWeddingHold', 'cancelWeddingHold', 'quoteWeddingChange', 'requestWeddingChange', 'cancelWeddingChange', 'requestContract', 'requestContractResend', 'signFittingConsent', 'signContract'],
-  B: ['signup', 'getAvailability', 'submitSchedule', 'cancelReservation', 'emailCancelInfo', 'emailCancel', 'acceptProposal', 'leadCapture', ''],   // [ERR_AREA_SIGNUP_B 2026-10-08] 신청서 보내기(signup)는 B — 종전 L 이라 같은 신청 화면에 L1 · L9 와 B5 · B6 이 섞였다
+  B: ['signup', 'getAvailability', 'submitSchedule', 'cancelReservation', 'emailCancelInfo', 'emailCancel', 'acceptProposal', 'leadCapture', 'openNotice', ''],   // [OPEN_NOTICE_1129] 오픈 소식 받기도 B   // [ERR_AREA_SIGNUP_B 2026-10-08] 신청서 보내기(signup)는 B — 종전 L 이라 같은 신청 화면에 L1 · L9 와 B5 · B6 이 섞였다
   A: ['aiHandoff', 'aiAvailability'],
   G: ['seatView', 'guideView', 'guestPhoto', 'guestLetter', 'getCouple'],
   R: ['submitResultSelection', 'requestExtraRetouch', 'confirmRetouch', 'requestRevision', 'submitSurvey']
 };
 function _errArea(a) { _gsr_();   // [ERR_CODE_GAS]
+  /* [OPEN_NOTICE_1129] 오픈 소식 받기(openNotice)도 B — 위 표가 옛 판이면 그 실패가 X 로 떨어진다 */
   // [PV_CAT_1031] 식전 영상 — pvPhoto(U) · pvSave(S) · pvThumbs(L) 를 ERR_AREA 에 적었다
   /* [DRESS_ERR_AREA 2026-10-23] 시착 준비 저장(saveDressPick)도 S — 위 표가 옛 판이면 그 실패가 X 로 떨어진다 */
   a = String(a == null ? '' : a);
-  for (var k in ERR_AREA) if (ERR_AREA[k].indexOf(a) > -1) return k;
+  for (var k in ERR_AREA) if (ERR_AREA[k].indexOf(a) > -1) return k;   // [FM_COUPON_1116] pvCpnReq · pvCpnCancel 도 S(위 표) — 협력사 쿠폰 요청 · 취소 실패 문구 «(코드 S#)»
   return 'X';
 }
 function _errId(act) { _gsr_();   // [ERR_CODE_GAS] 사고번호 — 헷갈리는 0 · O · 1 · I 는 뺀다

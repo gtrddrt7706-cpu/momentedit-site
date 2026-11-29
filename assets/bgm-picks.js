@@ -39,44 +39,51 @@
     B03: { t: 'August 10', a: 'Khruangbin', v: 'Con Todo El Mundo', why: '느긋하고 따뜻하게' },   /* [PICKS_THREE_1101] 구간 목록에서 뺐다(데이터만 둔다) */
     B04: { t: 'While You Were Sleeping', a: 'Laufey', v: 'Bewitched', why: '나른하고 포근하게', vocal: true },   /* [PICKS_THREE_1101] 구간 목록에서 뺐다(데이터만 둔다) */
     B05: { t: '인생의 회전목마', src: '하울의 움직이는 성', a: '히사이시 조', v: "Piano Stories Best '88–'08 (Piano Solo Ver.)", why: '익숙하고 우아한 왈츠' },
-    B06: { t: 'Photograph', a: 'Cody Fry', v: 'Photograph · 연주판(Instrumental)', why: '현악이 감싸듯 따뜻하게' },   /* [PICKS_THREE_1101] 구간 목록에서 뺐다(데이터만 둔다) */
+    B06: { t: 'Photograph', a: 'Cody Fry', v: 'Photograph · 연주판(Instrumental)', why: '현악이 감싸듯 따뜻하게' , len: 197.3},   /* [PICKS_THREE_1101] 구간 목록에서 뺐다(데이터만 둔다) */
     B07: { t: 'Summer', src: '기쿠지로의 여름', a: '피아노 연주', v: '세상에서 가장 아름다운 선율', why: '밝고 경쾌하게' },   // [PICKS_TRUE_1031] 받은 판 = 피아노 판
     // B08 은 비운다(2026-10-30 덧붙임 2 · Laufey «Nocturne (Interlude)» 1분 40초 — 화촉 2분 10초보다 짧다) · 이 번호는 다시 쓰지 않는다
-    B09: { t: 'Innocent in Sonatine', src: '우리들의 블루스', a: '조영민', v: '우리들의 블루스 OST', why: '말 아래 조용히' },
-    B10: { t: 'Song for Sienna', a: 'Brian Crain', v: 'Piano and Light · 피아노 독주', why: '잔잔한 피아노' },   // [PICKS_TRUE_1031] 받은 판 = Solo Piano Version
-    B11: { t: "One Summer's Day", src: '센과 치히로의 행방불명', a: '히사이시 조', v: 'ENCORE', why: '그리운 마음으로' },
-    B12: { t: 'Under the Willow', a: 'Brian Crain', v: 'Piano and Light', why: '부드럽고 담백하게' },
-    B13: { t: 'Moon River', src: '티파니에서 아침을', a: 'Tommy Emmanuel', v: 'The Guitar Mastery of Tommy Emmanuel · 연주판(Instrumental)', why: '익숙한 선율을 기타로' },
-    B14: { t: 'Softness and Light', a: 'Brian Crain', v: 'Piano and Light', why: '빛처럼 고요하게' },
-    B15: { t: 'Butterfly Waltz', a: 'Brian Crain', v: '피아노', why: '감싸 안듯 다정하게' },   // [PICKS_TRUE_1031] 받은 판 = 피아노 독주(바이올린 듀엣 아님)
-    B16: { t: 'The Rose', src: '추억은 방울방울', a: 'Kazumi Tateishi Trio', v: 'STUDIO GHIBLI meets JAZZ BEST', why: '서정적인 재즈 피아노' },   // [PICKS_TRUE_1031] 받은 판
-    B17: { t: 'Summer Montage / Madeline', src: '라라랜드', a: 'Justin Hurwitz', v: 'La La Land OST', why: '박수와 함께 힘 있게' },
+    B09: { t: 'Innocent in Sonatine', src: '우리들의 블루스', a: '조영민', v: '우리들의 블루스 OST', why: '말 아래 조용히' , start: 50.0, len: 117.9},
+    B10: { t: 'Song for Sienna', a: 'Brian Crain', v: 'Piano and Light · 피아노 독주', why: '잔잔한 피아노' , start: 120.0, len: 245.9},   // [PICKS_TRUE_1031] 받은 판 = Solo Piano Version
+    B11: { t: "One Summer's Day", src: '센과 치히로의 행방불명', a: '히사이시 조', v: 'ENCORE', why: '그리운 마음으로' , start: 62.5, len: 266.3},
+    B12: { t: 'Under the Willow', a: 'Brian Crain', v: 'Piano and Light', why: '부드럽고 담백하게' , start: 27.5, len: 253.8},
+    B13: { t: 'Moon River', src: '티파니에서 아침을', a: 'Tommy Emmanuel', v: 'The Guitar Mastery of Tommy Emmanuel · 연주판(Instrumental)', why: '익숙한 선율을 기타로' , len: 238.3},
+    B14: { t: 'Softness and Light', a: 'Brian Crain', v: 'Piano and Light', why: '빛처럼 고요하게' , start: 77.5, len: 330.1},
+    B15: { t: 'Butterfly Waltz', a: 'Brian Crain', v: '피아노', why: '감싸 안듯 다정하게' , len: 199.9},   // [PICKS_TRUE_1031] 받은 판 = 피아노 독주(바이올린 듀엣 아님)
+    B16: { t: 'The Rose', src: '추억은 방울방울', a: 'Kazumi Tateishi Trio', v: 'STUDIO GHIBLI meets JAZZ BEST', why: '서정적인 재즈 피아노' , len: 238.3},   // [PICKS_TRUE_1031] 받은 판
+    B17: { t: 'Summer Montage / Madeline', src: '라라랜드', a: 'Justin Hurwitz', v: 'La La Land OST', why: '박수와 함께 힘 있게' , len: 119.2},
     B18: { t: 'I Hear a Symphony', a: 'Cody Fry', v: '싱글 · 연주판(Instrumental)', why: '화사하게 차오르게' },   /* [PICKS_THREE_1101] 구간 목록에서 뺐다(데이터만 둔다) */
     B19: { t: 'Italian Summer', a: 'Brian Crain & Rita Chepurchenko', v: 'Piano and Violin Duet', why: '여름처럼 환하게' },
     B20: { t: 'Popcorn', a: '도경수', v: '성장', why: '톡톡 튀는 설렘', vocal: true },
     B21: { t: "Herman's Habit", src: '라라랜드', a: 'Justin Hurwitz', v: 'La La Land OST', why: '신나는 빅밴드 재즈' },   /* [PICKS_THREE_1101] 구간 목록에서 뺐다(데이터만 둔다) */
-    B22: { t: 'This Will Be (An Everlasting Love)', a: 'Natalie Cole', v: 'Best Of Natalie Cole', why: '누구나 아는 흥', vocal: true },   // [PICKS_TRUE_1031] 받은 판
+    B22: { t: 'This Will Be (An Everlasting Love)', a: 'Natalie Cole', v: 'Best Of Natalie Cole', why: '누구나 아는 흥', vocal: true , start: 31.0},   // [PICKS_TRUE_1031] 받은 판
     B23: { t: '둘의 대화', a: '윤석철트리오', v: 'SONGBOOK', why: '대화를 덮지 않는 재즈' },
     B24: { t: 'Take Me Home, Country Roads', src: '귀를 기울이면', a: 'Kazumi Tateishi Trio', v: 'STUDIO GHIBLI meets JAZZ BEST', why: '편안한 재즈 피아노' },   // [PICKS_TRUE_1031] 받은 판
     B25: { t: 'Nothing', a: 'Bruno Major', v: 'To Let a Good Thing Die', why: '나지막하고 다정하게', vocal: true },   /* [PICKS_THREE_1101] 구간 목록에서 뺐다(데이터만 둔다) */
     B26: { t: 'Bluebird', a: 'Alexis Ffrench', v: 'Evolution', why: '하루를 닫는 피아노' },
     B27: { t: 'At the Ivy Gate', a: 'Brian Crain', v: 'Piano and Light', why: '차분하게 마무리' },
     /* [BGM_FIX_1030 덧붙임 2] 축배는 «위하여» 뒤 크게 트는 자리 — 첫 소절부터 다 아는 밝은 팝(웨딩 BGM 자료 · 축배 · 퇴장은 밝은 팝이 압도적) · 화촉은 부모님 세대도 아는 드라마 OST */
-    B28: { t: 'Happy', a: 'Pharrell Williams', v: 'G I R L · 원곡', why: '다 같이 손뼉 치게', vocal: true },
-    B29: { t: 'Best Day Of My Life', a: 'American Authors', v: 'Oh, What a Life', why: '하루를 축하하듯 신나게', vocal: true },
-    B30: { t: '꽃바람 부는 길', src: '성균관 스캔들', a: '', v: '성균관 스캔들 OST · 연주곡', why: '단아하게 · 천천히 걷는 걸음' },   /* [BGM_FIX_1030] «어머님 걸음» → 화촉은 «두 분이 부탁한 분들»이 밝힌다(식순 화면) · 어머님으로 못 박지 않는다 */   /* [GHIBLI_ADD_1101] 구간 목록에서 뺐다(데이터만 둔다) */
+    B28: { t: 'Happy', a: 'Pharrell Williams', v: 'G I R L · 원곡', why: '다 같이 손뼉 치게', vocal: true , start: 24.0},
+    B29: { t: 'Best Day Of My Life', a: 'American Authors', v: 'Oh, What a Life', why: '하루를 축하하듯 신나게', vocal: true , start: 38.5},
+    B30: { t: '꽃바람 부는 길', src: '성균관 스캔들', a: '', v: '성균관 스캔들 OST · 연주곡', why: '단아하게 · 천천히 걷는 걸음' , len: 119.4},   /* [BGM_FIX_1030] «어머님 걸음» → 화촉은 «두 분이 부탁한 분들»이 밝힌다(식순 화면) · 어머님으로 못 박지 않는다 */   /* [GHIBLI_ADD_1101] 구간 목록에서 뺐다(데이터만 둔다) */
     /* ★[GHIBLI_ADD_1101 2026-11-01 사장님 «지브리 음악은 좀 더 추가했으면 좋겠어» · GPT 와 판 고름] 지브리 4곡 — 드라이브 ME_구간곡 B31_ ~ B34_(−23 LUFS · 끝 무음 자름 · 짧은 곡은 겹쳐 이어 7 ~ 9분) */
-    B31: { t: '언제나 몇 번이라도', src: '센과 치히로의 행방불명', a: 'Elizabeth Bright', v: 'Piano Ghibli', why: '단정한 피아노' },
-    B32: { t: '너를 태우고', src: '천공의 성 라퓨타', a: 'Elizabeth Bright', v: 'Piano Ghibli', why: '차분한 여운' },
-    B33: { t: '바람이 지나가는 길', src: '이웃집 토토로', a: 'Kazumi Tateishi Trio', v: 'GHIBLI meets JAZZ ~Beautiful Songs~', why: '산들바람 같은 재즈 피아노' },
-    B34: { t: '산책', src: '이웃집 토토로', a: 'Kazumi Tateishi Trio', v: 'GHIBLI meets JAZZ ~Memorable Songs~', why: '경쾌한 재즈 피아노' }
+    B31: { t: '언제나 몇 번이라도', src: '센과 치히로의 행방불명', a: 'Elizabeth Bright', v: 'Piano Ghibli', why: '단정한 피아노' , len: 320.9},
+    B32: { t: '너를 태우고', src: '천공의 성 라퓨타', a: 'Elizabeth Bright', v: 'Piano Ghibli', why: '차분한 여운' , len: 230.4},
+    B33: { t: '바람이 지나가는 길', src: '이웃집 토토로', a: 'Kazumi Tateishi Trio', v: 'GHIBLI meets JAZZ ~Beautiful Songs~', why: '산들바람 같은 재즈 피아노' , len: 268.3},
+    B34: { t: '산책', src: '이웃집 토토로', a: 'Kazumi Tateishi Trio', v: 'GHIBLI meets JAZZ ~Memorable Songs~', why: '경쾌한 재즈 피아노' , len: 166.5},
+    /* ★★[SONGS_5_1115 2026-11-15 대표님 구매 · BGM 결정 카드 ⑤] 하객 맞이 · 테이블 인사 배경 곡 다섯 — 같은 앨범(Peace of Mind - STUDIO GHIBLI meets JAZZ BEST - · 2021) · 파일은 저장소 밖(완성 폴더 · 드라이브 «ME_구간곡») ·
+         −23 LUFS · 피크 −2 dBTP 이하 · 앞뒤 무음 자름 · 한 번만(되풀이 편집 없음 · len 없음 = 파일 길이) · 고객이 고르는 3곡 목록(PICKS)에는 넣지 않고 fill 로만 */
+    B35: { t: '이웃집 토토로', src: '이웃집 토토로', a: 'Kazumi Tateishi Trio', v: 'Peace of Mind - STUDIO GHIBLI meets JAZZ BEST -', why: '밝고 반가운 재즈 피아노' },
+    B36: { t: '벼랑 위의 포뇨', src: '벼랑 위의 포뇨', a: 'Kazumi Tateishi Trio', v: 'Peace of Mind - STUDIO GHIBLI meets JAZZ BEST -', why: '가볍고 경쾌하게' , start: 18.2, startFirst: true},   /* ★[PONYO_HOOK_1122 2026-11-22 사장님 «포뇨 메인 부분이 흘러나오면» · BGM 방 파일 실측] 강조 자리 = 주제 선율(«포뇨 포뇨 포뇨» 세 번 내리는 3도 · 19.25초)의 한 마디 앞 박(18.2초) · 같은 대목이 곡 끝 190.5초에 다시 나온다(크로마 대조 0.95) · 목록 둘째 곡부터 · 다시 이을 때 이 자리에서(종전 40% = 86초 · 솔로 한가운데) */
+    B37: { t: '때로는 옛날 이야기를', src: '붉은 돼지', a: 'Kazumi Tateishi Trio', v: 'Peace of Mind - STUDIO GHIBLI meets JAZZ BEST -', why: '따뜻하고 차분하게' },
+    B38: { t: '안녕 여름', src: '코쿠리코 언덕에서', a: 'Kazumi Tateishi Trio', v: 'Peace of Mind - STUDIO GHIBLI meets JAZZ BEST -', why: '잔잔하게 오래' },
+    B39: { t: '비행기 구름', src: '바람이 분다', a: 'Kazumi Tateishi Trio', v: 'Peace of Mind - STUDIO GHIBLI meets JAZZ BEST -', why: '담백한 피아노 트리오' }
   };
   /* 구간 → 곡 번호(위가 1순위 · 2026-10-30 표 그대로) */
   /* ★★[PICKS_THREE_1101 사장님 «구간마다 노래를 3개로 추리고 너무 힙한 건 공감 못 하니 빼자» · GPT 확인 «없음»] 구간마다 3곡(위가 1순위) —
        목록에서 뺀 곡: B02 · B03 · B04 · B06 · B18 · B21 · B25(SONGS 데이터는 그대로 둔다 · 예전에 고른 저장값은 custK 가 «고르지 않음 = 1순위»로 읽는다) */
   /* ★[GHIBLI_ADD_1101] 지브리 4곡을 넣은 판 — 화촉 · 부모님께 인사 · 닫는 인사 · 마지막 곡을 바꿨다(B30 · B20 · B26 은 목록에서 빠지고 데이터만 남는다) */
   var PICKS = {
-    M1: ['B01', 'B24', 'B13'],     // 하객 맞이 — 바다가 보이는 마을 · Country Roads · Moon River(반복 목록 · 뒤에 FILL)
+    M1: ['B36', 'B01', 'B24'],     // 하객 맞이 — 벼랑 위의 포뇨 · 바다가 보이는 마을 · Country Roads(반복 목록 · 뒤에 FILL) · ★[PONYO_FIRST_1122 2026-11-22 사장님 «포뇨가 데모 듣기에서 흘러나왔으면 · 분위기가 맞아» · 대본 결정 «추천대로»] 1순위 포뇨(주제 18.2초부터 · startFirst) · Moon River 는 FILL 로 · 미리 듣기 = 당일(SCREEN_SOUND_1102) · 옛 1순위 B01 되돌리지 말 것
     M2: ['B05', 'B31', 'B07'],     // 화촉
     M4: ['B09', 'B10', 'B11'],     // 감사 인사 ~ 덕담
     /* ★★[ONE_FLOW_1106 2026-11-06 사장님 «이벤트가 짧아 이벤트마다 노래가 바뀌면 정신없다» · 대본 판정 «순간마다 곡 → 큰 덩어리마다 곡»] 축사 · 편지 «음악과 함께»(옛 M4S5 · M4S6)는 따로 곡을 두지 않는다 —
@@ -91,7 +98,9 @@
   /* ★★[BGM_FILL_1101 2026-11-01 사장님 «하객 맞이 음악은 계속 흐르는 건가? 한 곡만으로는 힘들지 않아?»] 목록 칸(multi · M1 · M8)은 30분을 채운다 —
        고객이 고르는 곡은 3곡 그대로 · 당일 콘솔이 트는 차례 끝에 «배경으로만 이어 트는 곡»(fill)을 붙인다(고객 화면 곡 줄 · 곡 카드 · 미리 듣기에는 없다 · 순서 줄에는 보인다)
        차례 = 고른 곡(없으면 1순위) → 그 구간 나머지 → fill · 한 바퀴 뒤 처음으로 · ★[GHIBLI_ADD_1101] fill 이 다른 구간에서 두 분이 고른 곡이면 건너뛴다(겹쳐 들리지 않게) */
-  var FILL = { M1: ['B16', 'B33'], M8: ['B13', 'B14'], M6: ['B07', 'B16'] };   /* ★[DAYLONG_1101] 닫는 인사 → 사진(약 15분) 뒤에 이어 트는 곡 */
+  var FILL = { M1: ['B13', 'B33', 'B35', 'B37'], M8: ['B38', 'B39', 'B12', 'B14', 'B13'], M6: ['B07', 'B16'], M4: ['B12', 'B14'], M8L: ['B26', 'B33'] };   /* ★[REPEAT_RULE_1107 ①] 본식 피아노(M4 · 약 18분 · 3곡)와 마지막 곡(M8L)에도 배경 곡 — 목록에 없던 피아노 B12 «Under the Willow» · B26 «Bluebird» 등 · 고객이 보는 3곡은 그대로 · 드라이브에 파일이 없으면 엔진이 건너뛴다(have) */   /* ★[DAYLONG_1101] 닫는 인사 → 사진(약 15분) 뒤에 이어 트는 곡 */
+  /* ★★[SONGS_5_1115] 하객 맞이 fill = B33 → 토토로 → 포뇨 → 때로는 옛날 이야기를(시작 직전 쪽) · 고른 곡 3 + fill 4 = 겹침 빼고 약 30분(부모님께 인사에 B16 을 골라도 그대로 · B16 은 하객 맞이 fill 에서 빼 테이블 인사 몫으로) ·
+       테이블 인사 fill = 안녕 여름 → 비행기 구름 → 본식 배경 피아노(B12 · B14 · 본식에서 안 들린 날) → B13 · 옛 fill(M1 B16 · B33 / M8 B13 · B14) 되살리지 말 것 · 검사 scripts/audit/fill-30-1115.mjs */
   /* 본식 차례(«앞 구간» · 같은 곡 두 구간 한 줄) — 테이블 인사 → 축배 → 닫는 인사(END_FLOW_1030) */
   var CORDER = ['M1', 'M2', 'M4', 'M5', 'M8', 'M7', 'M6', 'M8L'];   /* [AFTER_PHOTO_LOOP_1102] 마지막 곡(M8L)도 하루 계획 맨 끝 — 앞 칸에서 흐른 곡은 빼지 말고 뒤로 */
 
@@ -102,7 +111,7 @@
     { id: 'M1', nm: '하객 맞이', ks: ['guest'], multi: true, cust: true, need: '' },   /* need 글 = 아래 [GUEST_TIME_1102] getter */
     { id: 'M2', nm: '화촉', ks: ['candle'], cust: true, need: '2분 10초 이상' },
     { id: 'M3', nm: '입장 → 맞절', ks: ['entry', 'matjeol'], entry: true, need: '입장 음악 칸(두 분 · 스튜디오가 고른 곡) 그대로' },
-    { id: 'M4', nm: '감사 인사 ~ 덕담', ks: ['welcome', 'vow', 'ring', 'declare', 'bless', 'free', 'letter'], cust: true, loop: true, need: '6분 이상 · 반복 편집본' },
+    { id: 'M4', nm: '감사 인사 ~ 덕담', ks: ['welcome', 'vow', 'ring', 'declare', 'bless', 'free', 'midvid', 'letter'], cust: true, loop: true,   /* ★[SPEECH_SONG_1115] 식중 영상이 축가 뒤로 — 옛 free 와 같은 묶음(BGM 방 확인 대기) */ need: '6분 이상 · 반복 편집본' },
     /* [ONE_FLOW_1106] 옛 M4S5 · M4S6(축사 · 편지 «음악과 함께» 곡 칸)은 없다 — «음악과 함께»는 M4 가 잇는다 */
     { id: 'M5', nm: '부모님께 인사', ks: ['tribute'], cust: true, need: '5분 이상' },
     { id: 'M6', nm: '닫는 인사', ks: ['_close'], cust: true, loop: true, need: '신호 1 ~ 2분' },
@@ -116,7 +125,14 @@
   /* ★[ONE_FLOW_1106] 구간 이름 한 곳 — 옛 축사 · 편지 «음악과 함께» 칸(M4S5 · M4S6)은 본식 M4 로 읽는다(곡 계획 · 콘솔 · 미리 듣기 · 엔진이 이 함수 하나를 쓴다) */
   function oneSeg(seg) { seg = String(seg || ''); return /^M4S[56]$/.test(seg) ? 'M4' : seg; }
   /* ★[ONE_FLOW_1106 ②] 목록 곡 사이 겹침(초) — 본식 M4 는 8초(곡이 바뀌는 게 덜 들리게) · 그 밖은 3초 그대로 */
-  var XF = { M4: 8 }, XF0 = 3;
+  var XF = { M4: 8, M1: 6, M8: 6, M6: 6 }, XF0 = 3;
+  /* ★★[REPEAT_FIX_1107 ③ · BGM 섹션 11/07 측정] 완성 파일 15개는 원곡을 2 ~ 3번 이어 붙인 것(파형 상관 0.94 ~ 0.999) — len = 원곡이 다시 시작하는 초 ·
+       곡 끝 = min(파일 길이, len) · 콘솔 곡 끝 · 미리 듣기 곡 끝 · 계획 길이 · 한 곡 칸 다음 곡 · 다시 잇기 40% 가 모두 이 값 · ④ start = 강조 자리(완성 파일 초 · 파형 2.5초 크기 + 음성 인식 시각) */
+  function lenOf(f, d) { var s0 = SONGS[String(f || '').toUpperCase()], L = s0 && +s0.len > 0 ? +s0.len : 0; d = +d || 0; return L > 0 ? (d > 0 ? Math.min(d, L) : L) : d; }
+  /* ★[REPEAT_FIX_1107 · 안 1] 본식(M4)은 피아노 곡에서만 빌린다 — 서약 아래 오케스트라 · 재즈가 깔리지 않게(BGM 섹션 · 대본 찬성 11/07) */
+  var PIANO = { B05: 1, B09: 1, B10: 1, B11: 1, B12: 1, B14: 1, B15: 1, B26: 1, B27: 1, B31: 1, B32: 1 }, BORROW_ONLY = { M4: PIANO };
+  /* [REPEAT_FIX_1107 ①] 빌려 오기 칸 — 들어설 때 실제 들린 기록으로 다시 짠다(엔진 몫) */
+  var REPLAN = { M8: 1, M6: 1, M8L: 1 };   /* ★[REPEAT_RULE_1107 ⑤] 하객 맞이 · 테이블 인사 · 닫는 인사 → 사진 = 6초(장르가 다른 곡이 툭 바뀌지 않게) */
   function xfOf(seg) { var x = XF[oneSeg(seg)]; return x > 0 ? x : XF0; }
   var BY = {}; SEGS.forEach(function (s) { BY[s.id] = s; });
   Object.defineProperty(BY.M1, 'need', { enumerable: true, get: function () { var g = guestMin(); return (g ? g + '분 이상' : '하객 입장 동안') + ' · 개식이 늦어도 이어지게(반복 목록)'; } });   /* [GUEST_TIME_1102] 콘솔 구간 칸 글도 원천에서 */
@@ -124,10 +140,14 @@
   /* 곡 아이디 — [BGM_FIX_1030] 곡 번호 그대로(같은 곡은 어느 구간에서나 같은 아이디 · 콘솔이 그 기기에 넣은 파일을 구간마다 다시 넣지 않는다) ·
      번호가 없는 곡(콘솔 «곡 추가»는 own: 아이디를 따로 쓴다)만 옛 꼴(구간 · 곡 · 연주자) */
   function idOf(seg, p) { if (p && p.f) return p.f; return seg + ':' + String(p.t || '').toLowerCase().replace(/\s+/g, ' ').trim() + '|' + String(p.a || '').toLowerCase().trim(); }
-  function song(f) { var s = SONGS[f]; if (!s) return null; return { id: f, f: f, t: s.t, a: s.a || '', src: s.src || '', v: s.v || '', start: s.start == null ? null : +s.start, why: s.why || '', vocal: !!s.vocal }; }   /* src = 아는 영화 · 드라마(고객 화면 아랫줄 맨 앞 · 덧붙임 4) */
+  function song(f) { var s = SONGS[f]; if (!s) return null; return { id: f, f: f, t: s.t, a: s.a || '', src: s.src || '', v: s.v || '', start: s.start == null ? null : +s.start, why: s.why || '', vocal: !!s.vocal, startFirst: !!s.startFirst }; }   /* src = 아는 영화 · 드라마(고객 화면 아랫줄 맨 앞 · 덧붙임 4) */
   function list(seg) { seg = oneSeg(seg); return (PICKS[seg] || []).map(function (f, i) { var o = song(f); if (!o) return null; o.rank = i + 1; return o; }).filter(Boolean); }
   /* [BGM_FIX_1030] 곡 번호(f) — 'B05' 꼴(곡마다 하나) · 옛 구간 번호('M2_1')는 이 꼴이 아니라 «고르지 않음»으로 읽힌다 */
   var F_RE = /^B\d{2,3}$/;
+  /* ★[REPEAT_RULE_1107 ②③] 같은 곡을 다시 이을 자리 — 곡 성질의 강조 자리(SONGS.start · 파형으로 잰 초)가 있으면 거기 · 없으면 곡 길이의 40%(전주부터 다시 들리지 않게) · 콘솔 · 미리 듣기가 같이 쓴다 */
+  function hookAt(f, d) { var s0 = SONGS[String(f || '').toUpperCase()]; if (s0 && s0.start != null && isFinite(+s0.start)) return Math.max(0, +s0.start); d = lenOf(f, d); return d > 0 ? Math.round(d * 0.4 * 10) / 10 : 0; }   /* [REPEAT_FIX_1107 ③] 40% = 원곡 길이(len) 기준 */
+  /* ★[PONYO_FIRST_1122] 구간 첫 곡을 처음(0초)이 아니라 강조 자리에서 여는 곡(startFirst) — 콘솔 첫 곡 · 미리 듣기 첫 곡이 같이 쓴다 · 없으면 0 */
+  function firstAt(f) { var s0 = SONGS[String(f || '').toUpperCase()]; return (s0 && s0.startFirst && s0.start != null && isFinite(+s0.start)) ? Math.max(0, +s0.start) : 0; }
   function byF(f) { f = String(f || '').toUpperCase(); return F_RE.test(f) ? song(f) : null; }
   /* 고객이 고른 곡 번호 — 구간(M1 …)은 S.bgm[구간].k · 축사 · 편지 하위 칸(M4S5 · M4S6)은 S.bgm.S5 · S6 의 k(«음악과 함께»일 때만) · 그 구간 목록에 없으면 ''(1순위로 준비) */
   /* ★★[LIST_NO_PICK_1101 2026-11-01 사장님 «이러면 굳이 곡을 안 골라도 되잖아»] 목록 칸(multi · 하객 맞이 M1 · 테이블 인사 M8)은 고르지 않는다 — 다섯 곡이 다 흐르고 고르면 시작 곡만 바뀌었다 ·
@@ -157,6 +177,8 @@
          · 빼서 목록 합이 필요한 길이(NEED · 처리된 전체 파일 길이 o.dur · 모르면 곡당 LEN0 초) 밑으로 내려가면 빼지 않고 맨 뒤로(먼저 들은 때와 가장 멀리)
        · dup = 앞 담긴 한 곡 칸과 같은 곡(실제 소리 기준) — 화면 «…에서도 고른 곡이에요» 한 줄 */
   var NEED = { M8: 1800, M4: 1080, M6: 900, M8L: 1e9 }, LEN0 = 240;
+  /* ★[REPEAT_RULE_1107] 대략 시계(초) — 한 곡 칸 · 입장(M3) · 마지막 곡(추가 촬영 약 17분)의 칸 길이 · 직전 40분 */
+  var SPAN = { M2: 130, M3: 300, M5: 300, M7: 90, M8L: 1020 }, GAP40 = 2400;
   /* ★[GUEST_TIME_1102] 하객 맞이(M1) 길이 = 하객 입장 ~ 본식(ritual-data DAY.guestIn) — 손으로 적지 않는다. 식순 화면은 엔진(ENG.DAY) · 콘솔은 DAY 전역 · Node 는 require 로 읽는다 · 못 읽으면 0(«약 n분» 꼬리 없음) */
   function guestMin() { var D = null; try { if (typeof window !== 'undefined') D = (window.ENG && window.ENG.DAY) || (window.DAY && window.DAY.guestIn != null ? window.DAY : null); if (!D && typeof require === 'function') D = require('./ritual-data.js').DAY; } catch (e) { D = null; } return D && +D.guestIn > 0 ? +D.guestIn : 0; }
   Object.defineProperty(NEED, 'M1', { enumerable: true, get: function () { return guestMin() * 60; } });   /* [AFTER_PHOTO_LOOP_1102] M8L = 추가 촬영이 끝날 때까지 — 겹친 곡도 빼지 않고 뒤로(R3 ⑦ 보탬) */
@@ -168,15 +190,58 @@
     segs.forEach(function (sg) { if (loopy(sg)) return; var k = custK(S, sg), c = carryOf(S, sg, prevF(sg)), want = c || k || (PICKS[sg] || [])[0] || '', f = pick1(sg, want);
       var dup = ''; if (f && firstBy[f] && firstBy[f] !== sg && !c) dup = firstBy[f]; if (f && !firstBy[f]) firstBy[f] = sg;
       R[sg] = { seg: sg, want: want, first: f, pick: k, carry: c, list: f ? [f] : [], dup: dup }; if (f) rsv[f] = rsv[f] || sg; });
-    var seen = {};
-    segs.forEach(function (sg) { if (!loopy(sg)) return; var k = custK(S, sg), c = carryOf(S, sg, prevF(sg)), base = order(S, sg, c || '', function () { return false; }), L = base.filter(function (f) { return have(f); });
-      var lenOf = function (a) { return a.reduce(function (t, f) { var d = +dur(f); return t + (d > 0 ? d : LEN0); }, 0); }, need = NEED[sg] || 0, keep = [], back = [];
-      /* [DETAIL_R3_1101 ⑦ 보탬] 앞 칸에서 고른 배경 곡(fill)도 «빼기»가 아니라 같은 셈(예약 · 들은 곡)으로 — 빼면 모자랄 때 맨 뒤로(order 의 fill 빼기는 여기서 쓰지 않는다) */
-      L.forEach(function (f) { var taken = (f !== c) && (f !== k) && ((rsv[f] && rsv[f] !== sg) || seen[f]); if (taken) back.push(f); else keep.push(f); });   /* ★[B2_EUM07] 두 분이 이 칸에 고른 곡(k)은 다른 칸(편지 «음악과 함께» 등)에서 같은 곡을 써도 뒤로 밀지 않는다 — 식순 화면 · 연습 · 당일(segSel = 고른 곡부터) 첫 곡이 같다 · «…에서도 고른 곡이에요» 한 줄(dupSeg)은 그대로 */
-      var out = keep.slice(); back.forEach(function (f) { if (lenOf(out) < need) out.push(f); });   /* 빼서 모자라면 맨 뒤로 · 모자라지 않으면 뺀다 */
-      if (!out.length && L.length) out = L.slice();
-      out.forEach(function (f) { seen[f] = 1; });
+    /* ★★[REPEAT_RULE_1107 2026-11-07 BGM 섹션 → 입장 세션 묶음 H · 대본 판정] «한 번 나온 곡은 그날 다시 안 튼다»가 배경 칸엔 너무 엄격했다(테이블 인사 30분이 2곡 번갈아) —
+         ① 의미 곡(한 곡 칸 화촉 · 부모님께 인사 · 축배의 곡 · 마지막 곡 첫 곡) · 두 분이 고른 곡(본식 · 닫는 인사 포함)은 하루 한 번 — 다른 칸 목록 · fill 에서 «언제나» 뺀다(앞 칸 · 뒤 칸 모두 · ⓐ ⓑ)
+         ② 배경 목록 칸(하객 맞이 M1 · 본식 M4 · 테이블 인사 M8 · 닫는 인사 → 사진 M6 · 마지막 곡 M8L ⓒ)은 같은 칸 안에서 목록을 다 돌기 전엔 반복 없음 —
+            제 곡이 칸 길이(NEED)보다 모자라면 «같은 칸 처음으로» 대신 앞 배경 칸에서 나온 곡 중 가장 오래전에 나온 곡을 먼저 · 바로 앞 배경 칸(같은 시간대)에서 나온 곡과 직전 40분 안에 나온 곡은 뒤로(그래도 모자라면 엔진이 처음으로)
+         ③ 시간은 칸 길이(NEED · 한 곡 칸 SPAN)로 센 대략 시계 · 곡 길이 = o.dur(모르면 LEN0) · 이어받기(CARRY_SAME) · 두 분이 이 칸에 고른 곡(B2_EUM07)은 그대로 ·
+            곡 사이 겹침 · ONE_FLOW · 끊긴 곡 이어 듣기 · LIST_HOLD · 선언 뒤 새 곡은 엔진 몫 그대로(이 목록을 돈다) · 식순 화면 · 콘솔 순서 줄도 이 목록 하나 */
+    var dOf = function (f) { var d = lenOf(f, +dur(f)); return d > 0 ? d : LEN0; },   /* [REPEAT_FIX_1107 ③] 곡 길이 = min(파일, 원곡 len) */
+       okB = function (sg, f) { var b = BORROW_ONLY[sg]; return !b || !!b[f]; }, once = {}, lp = {}, lpSeg = {}, t = 0, prevBg = '';
+    segs.forEach(function (sg) { if (!loopy(sg)) { var r = R[sg]; if (r && r.first && !once[r.first]) once[r.first] = sg; } else { var k = custK(S, sg); if (k && !once[k]) once[k] = sg; } });   /* ① 의미 곡 · 고른 곡 */
+    if (on('M8L')) { var k8 = custK(S, 'M8L'), c8 = carryOf(S, 'M8L', prevF('M8L')), f8 = (c8 || k8 || (PICKS.M8L || [])[0] || ''); if (f8 && !have(f8)) f8 = (PICKS.M8L || []).filter(function (x) { return have(x); })[0] || ''; if (f8 && !once[f8]) once[f8] = 'M8L'; }   /* 마지막 곡 첫 곡도 의미 곡 */
+    var otherOnce = function (f, sg, c) { return !!(once[f] && once[f] !== sg && f !== c); };
+    segs.forEach(function (sg, si) {
+      if (!loopy(sg)) { var r1 = R[sg]; if (r1 && r1.first) { lp[r1.first] = t; lpSeg[r1.first] = sg; } t += SPAN[sg] || 0; if (sg === 'M2') t += SPAN.M3; return; }
+      var k = custK(S, sg), c = carryOf(S, sg, prevF(sg)), base = order(S, sg, c || '', function () { return false; }), L = base.filter(function (f) { return have(f); });
+      var need = NEED[sg] || 0, out = [], tt = t;
+      var put = function (f) { out.push(f); lp[f] = tt; lpSeg[f] = sg; tt += dOf(f); };
+      L.forEach(function (f) { if (out.indexOf(f) > -1) return; if (f === c || f === k) { put(f); return; } if (otherOnce(f, sg, c) || lp[f] != null) return; put(f); });   /* 제 곡 — 앞에서 나온 곡 · 다른 칸 의미 곡은 빼고(앞 곡은 아래 빌려 오기 후보) */
+      /* ★★[FILL_XF_1115 2026-11-15 BGM 섹션 · GPT 라운드 2 새 10] 칸 길이(NEED) 판정 = 곡 길이 합 − 곡 수 × 겹침(xfOf · M1 · M8 · M6 6초 · M4 8초) — 콘솔 · 미리 듣기는 곡마다 그만큼 일찍 다음 곡으로 겹쳐 넘기고(목록 끝 → 처음도) ·
+           종전 단순합은 합 30:29 인 테이블 인사 8곡이 29:41 에 첫 곡을 다시 틀었다(BGM_FILL_1101 «30분을 채운다» · REPEAT_RULE_1107 ⑤ 6초 겹침과 어긋남) · 빌려 오기 · 피아노 빌려 오기 · 들린 기록으로 다시 짜기가 모두 이 셈 */
+      var sum = function () { return out.reduce(function (a, f) { return a + dOf(f); }, 0) - out.length * xfOf(sg); };
+      while (sum() < need) {   /* ② 모자라면 앞 배경 칸에서 가장 오래전 곡부터 · 바로 앞 칸 · 40분 안은 뒤로 */
+        var best = '', bt = 9, bl = 1e12;
+        Object.keys(lp).forEach(function (f) { if (out.indexOf(f) > -1 || otherOnce(f, sg, c) || once[f] === sg || !have(f) || !SONGS[f] || !loopy(lpSeg[f]) || !okB(sg, f)) return;
+          var tier = (lpSeg[f] === prevBg) ? 2 : (tt - lp[f] < GAP40) ? 1 : 0; if (tier < bt || (tier === bt && lp[f] < bl)) { best = f; bt = tier; bl = lp[f]; } });
+        if (!best) break; put(best); }
+      if (BORROW_ONLY[sg]) Object.keys(BORROW_ONLY[sg]).forEach(function (f) { if (sum() < need && have(f) && SONGS[f] && !once[f] && out.indexOf(f) < 0 && lp[f] == null) put(f); });   /* ★[REPEAT_FIX_1107 안 1 · 대본 ②] 본식이 모자라면(B12 · B14 파일이 없을 때 등) 아직 안 쓴 다른 피아노 곡으로 — 하객 맞이 곡은 빌리지 않는다 */
+      if (!out.length && L.length) out = L.filter(function (f) { return !otherOnce(f, sg, c); }); if (!out.length && L.length) out = L.slice();
+      t += Math.min(need, 1e6) || SPAN[sg] || 0; prevBg = sg;
       R[sg] = { seg: sg, want: c || k || base[0] || '', first: out[0] || '', pick: k, carry: c, list: out, dup: '' }; });
+    /* ★★[REPEAT_FIX_1107 ①] 빌려 오기 칸(M8 · M6 · M8L)에 들어설 때 — 엔진이 실제 들린 기록(o.heard = {곡: {t0 처음 들린 시각, seg}} · o.now 같은 시계)으로 그 칸 목록만 다시 짠다 ·
+         «쓴 곡» = 실제 들린 곡만(계획 목록은 세지 않는다) · 빌려 오기 1순위 = 앞 배경 칸 계획에 있었지만 안 들린 곡(의미 곡 · 고른 곡 제외 · 계획 차례) · 그다음 들린 곡(바로 앞 배경 칸 · 40분 안은 뒤로 · 가장 오래전 먼저) */
+    if (o.heard && o.seg && REPLAN[o.seg] && R[o.seg] && loopy(o.seg)) (function () {
+      var sg = o.seg, Hd = o.heard, now = +o.now || 0, hp = {}, hs = {}; Object.keys(Hd).forEach(function (f) { var h = Hd[f], x = h && isFinite(+h.last) ? +h.last : (h ? +h.t0 : NaN); if (isFinite(x)) { hp[f] = x; hs[f] = h.lseg || h.seg || ''; } });   /* 40분 셈은 마지막으로 들린 때(last · 없으면 처음 t0) · 바로 앞 칸 = 마지막으로 들린 칸(lseg) */
+      var k = custK(S, sg), c = carryOf(S, sg, o.cur || ''), base = order(S, sg, c || '', function () { return false; }), L = base.filter(function (f) { return have(f); }), need = NEED[sg] || 0, out = [], tt = now;
+      var bgs = segs.filter(function (x) { return loopy(x); }), bi = bgs.indexOf(sg), prev = bi > 0 ? bgs[bi - 1] : '';
+      /* ★[CARRY_HEARD_1115 2026-11-15 BGM 섹션 · GPT 라운드 3 11] 이어받은 곡(CARRY_SAME · 앞 순간에서 흐르던 곡)은 다시 시작하지 않고 지금 자리(o.curAt 초)에서 잇는다 — 이 칸에서 남은 길이 = 곡 길이 − 지금 자리.
+           종전엔 곡 길이 전체로 세어 부모님께 인사 곡(B16)을 120 · 185초 듣고 테이블 인사로 이어지면 첫 반복이 29:05 · 28:00(30분 미만 · REPEAT_RULE_1107 · FILL_XF_1115) · o.curAt 이 없으면(미리 듣기 · 식순 화면) 종전 그대로 */
+      var cAt = (c && isFinite(+o.curAt) && +o.curAt > 0) ? Math.min(+o.curAt, dOf(c)) : 0;
+      var put = function (f) { out.push(f); hp[f] = tt; hs[f] = sg; tt += dOf(f) - (f === c ? cAt : 0); }, sum = function () { return out.reduce(function (a, f) { return a + dOf(f); }, 0) - out.length * xfOf(sg) - (cAt && out.indexOf(c) > -1 ? cAt : 0); };   /* [FILL_XF_1115] 겹침을 뺀 길이 */
+      Object.keys(Hd).filter(function (f) { return hs[f] === sg && have(f) && !otherOnce(f, sg, c); }).sort(function (a, b) { var ka = Hd[a].seg === sg ? +Hd[a].t0 : +(Hd[a].last != null ? Hd[a].last : Hd[a].t0), kb = Hd[b].seg === sg ? +Hd[b].t0 : +(Hd[b].last != null ? Hd[b].last : Hd[b].t0); return (ka || 0) - (kb || 0); })   /* 이 칸에서 처음 들린 곡은 처음 시각 · 앞 칸에서 와 이 칸에서 다시 들린 곡은 마지막 시각 */.forEach(function (f) { if (out.indexOf(f) < 0) { out.push(f); tt += dOf(f); } });   /* ★[REPEAT_FIX_1107 검토 I] 이 칸에서 이미 들린 곡은 들린 차례대로 맨 앞 — 지금 곡이 목록에 남아 다음 곡이 이어진다(다시 짠 목록에서 빠지면 엔진이 첫 곡을 건너뛰었다) */
+      L.forEach(function (f) { if (out.indexOf(f) > -1) return; if (f === c || f === k) { put(f); return; } if (otherOnce(f, sg, c) || hp[f] != null) return; put(f); });
+      var un = []; bgs.slice(0, Math.max(0, bi)).forEach(function (x) { (R[x] ? R[x].list : []).forEach(function (f) { if (hp[f] == null && !once[f] && have(f) && SONGS[f] && out.indexOf(f) < 0 && un.indexOf(f) < 0 && okB(sg, f)) un.push(f); }); });
+      while (sum() < need && un.length) put(un.shift());
+      while (sum() < need) { var best = '', bt = 9, bl = 1e15;
+        Object.keys(hp).forEach(function (f) { if (out.indexOf(f) > -1 || otherOnce(f, sg, c) || once[f] === sg || !have(f) || !SONGS[f] || !okB(sg, f) || (hs[f] && !loopy(hs[f]))) return;
+          var tier = (hs[f] === prev) ? 2 : (tt - hp[f] < GAP40) ? 1 : 0; if (tier < bt || (tier === bt && hp[f] < bl)) { best = f; bt = tier; bl = hp[f]; } });
+        if (!best) break; put(best); }
+      if (!out.length && L.length) out = L.filter(function (f) { return !otherOnce(f, sg, c); });
+      R[sg] = { seg: sg, want: c || k || base[0] || '', first: out[0] || '', pick: k, carry: c, list: out, dup: '', heard: true }; })();
+    /* ★[REPEAT_RULE_1107 ④] 한 곡 칸(화촉 · 부모님께 인사 · 축배)이 곡보다 길면 같은 곡 처음부터가 아니라 같은 칸 다음 곡으로 겹쳐 넘긴다 — 다른 칸 의미 곡 · 목록 칸에 쓰인 곡은 뺀다(하루 한 번) */
+    var used = {}; Object.keys(R).forEach(function (sg) { if (loopy(sg)) R[sg].list.forEach(function (f) { used[f] = 1; }); });
+    segs.forEach(function (sg) { if (loopy(sg) || !R[sg]) return; var f0 = R[sg].first; R[sg].alt = (PICKS[sg] || []).filter(function (f) { return f && f !== f0 && have(f) && SONGS[f] && !used[f] && !(once[f] && once[f] !== sg); }); R[sg].alt.forEach(function (f) { used[f] = 1; }); });   /* 한 곡은 한 칸의 다음 곡으로만 */
     return R; }
-  return { SONGS: SONGS, PICKS: PICKS, FILL: FILL, CORDER: CORDER, SEGS: SEGS, song: song, seg: function (id) { return BY[oneSeg(id)] || null; }, list: list, idOf: idOf, byF: byF, custK: custK, order: order, carryOf: carryOf, loopy: loopy, dupSeg: dupSeg, backSeg: backSeg, F_RE: F_RE, plan: plan, NEED: NEED, LEN0: LEN0, guestMin: guestMin, oneSeg: oneSeg, xfOf: xfOf, XF: XF };
+  return { SONGS: SONGS, PICKS: PICKS, FILL: FILL, CORDER: CORDER, SEGS: SEGS, song: song, seg: function (id) { return BY[oneSeg(id)] || null; }, list: list, idOf: idOf, byF: byF, custK: custK, order: order, carryOf: carryOf, loopy: loopy, dupSeg: dupSeg, backSeg: backSeg, F_RE: F_RE, plan: plan, NEED: NEED, LEN0: LEN0, SPAN: SPAN, GAP40: GAP40, hookAt: hookAt, firstAt: firstAt, lenOf: lenOf, PIANO: PIANO, BORROW_ONLY: BORROW_ONLY, REPLAN: REPLAN, guestMin: guestMin, oneSeg: oneSeg, xfOf: xfOf, XF: XF };
 });

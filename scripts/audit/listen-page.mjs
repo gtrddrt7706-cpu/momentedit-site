@@ -83,7 +83,7 @@ for (const w of [390, 1280]) {
   ok(`${w} ① 에 걸음 표시(① 고르기가 지금)`, await pg.evaluate(() => { const o = document.querySelector('.op-steps li.on'); return !!o && /고르기/.test(o.textContent); }));
   /* [PICK_V2 2026-09-26 코워크 최종판 3장] ① 은 예시 → 감동 흐름 → 네 막 칸 → 아래 막대. 판 칩 · 카드 · 자동 재생 영상은 없다. */
   ok(`${w} ① 칸에 판 칩이 없다(② 로 옮김)`, await pg.evaluate(() => document.querySelectorAll('.pk .op-chip').length === 0));
-  ok(`${w} ① 칸 열여섯(축배 · 테이블 인사 TABLE_GREET_1008 · 축가 SONG_BACK_1011 · 맞절 MATJEOL_SPLIT_1013 · 케이크 커팅은 옛 초안이 담아 둔 때만 CAKE_OFF_1013) · 칸마다 16:9 그림 자리 [TILE_PICK]`, await pg.evaluate(() => { const t = [...document.querySelectorAll('.pk-tile')]; return t.length === 16 /* [TABLE_GREET_1008] + 테이블 인사 · [SONG_BACK_1011] + 축가 · [CAKE_OFF_1013] − 케이크 커팅 · [MATJEOL_SPLIT_1013] + 맞절 */ && t.every((c) => c.querySelector('.pk-media')); }));
+  ok(`${w} ① 칸 열여섯(축배 · 테이블 인사 TABLE_GREET_1008 · 축사 · 축가 한 카드 SPEECH_SONG_1115 · 맞절 MATJEOL_SPLIT_1013 · 식중 영상 MID17_TILE · 케이크 커팅은 옛 초안이 담아 둔 때만 CAKE_OFF_1013) · 칸마다 16:9 그림 자리 [TILE_PICK]`, await pg.evaluate(() => { const t = [...document.querySelectorAll('.pk-tile')]; return t.length === 16 /* ★[SPEECH_SONG_1115 2026-11-15 대표님] 축사 · 축가 = 한 카드(옛 17 · 두 칸) */ /* ★[MID17_TILE 2026-11-07 의도한 변화] + 식중 영상 칸(옛 16) · */ /* [TABLE_GREET_1008] + 테이블 인사 · [SONG_BACK_1011] + 축가 · [CAKE_OFF_1013] − 케이크 커팅 · [MATJEOL_SPLIT_1013] + 맞절 */ && t.every((c) => c.querySelector('.pk-media')); }));
   ok(`${w} ① 빈 채 아래 막대 없음 · 흐름 판 한 줄만 «입장 · 맞절 · 닫는 인사로 시작해요…»([EMPTY_ONE_LINE_1023] · BAR_SUM)`, await pg.evaluate(() => { const c = document.getElementById('opCta'), e = document.querySelector('.pk-fp-empty'); return !c && !!e && /^입장 · 맞절 · 닫는 인사로 시작해요\./.test(e.textContent); }));
   await pg.click('[data-fk="opx:family"]'); await pg.waitForTimeout(400);
   ok(`${w} ① 담으면 아래 막대 «본식 · 단체 사진» 시간 둘 · 개수 없음 [BAR_SUM]`, await pg.evaluate(() => { const t = (document.getElementById('opCta') || {}).textContent || ''; return /본식\s약\s?\d+~\d+분\s·\s단체\s사진\s약\s?\d+~\d+분/.test(t) && !/담은 순간|고른 순간/.test(t); }));
@@ -129,7 +129,7 @@ for (const w of [390, 1280]) {
   // 서약 쪽 — 흐름 · 참고 예시 · 두 칸
   await pg.evaluate(() => mkGo('vow')); await pg.waitForTimeout(500);
   ok(`${w} ② 서약 쪽 — 참고 예시가 있으면 «서약 예시 보기» 접이를 또 두지 않는다 · 들어 보기 단추는 흐름 머리에 [MK_MIN]`, await pg.evaluate(() => !!document.querySelector('.mk-ref') && !/서약 예시 보기/.test(document.getElementById('stage').textContent) && !!document.querySelector('.mk-flow').closest('.mk-sec').querySelector('.mk-sech [data-fk="mkplay"]')));
-  ok(`${w} ② 서약 쪽 머리 = 번호 · 이름 · 흐름에 기본 «두 분 번갈아» 한 줄 · «각자 차례로»면 «신랑 차례 · 신부 차례» · 함께 읽는 한 문장은 글칸 맨 아래 «두 분 함께» [VOW_HOW · VOW_BOTH_ROWS · SOURCE_FIRST_1016 자료 서약서 한 문장]`, await pg.evaluate(() => { const f = () => document.querySelector('.mk-flow').textContent; const a = /혼인 서약/.test(document.getElementById('mkHead').textContent) && /두 분 번갈아/.test(f()) && !/신랑 차례/.test(f()) && /서로를 존중하고 아끼며/.test((document.querySelector('.mk-say .mk-vwboth') || {}).textContent || '') && !/번갈아 읽고/.test(document.querySelector('.mk-say').textContent); S.vowHow = 'each'; render(); const b = /신랑 차례/.test(f()) && /신부 차례/.test(f()); delete S.vowHow; render(); return a && b; }));
+  ok(`${w} ② 서약 쪽 머리 = 번호 · 이름 · 흐름에 기본 «두 분 번갈아» 한 줄 · «각자 차례로»면 «신랑 차례 · 신부 차례» · 함께 읽는 한 문장은 흐름 «마지막 한 문장은 …» 줄 아래 [SAY_INLINE_1123 · VOW_HOW · VOW_BOTH_ROWS · SOURCE_FIRST_1016 자료 서약서 한 문장]`, await pg.evaluate(() => { const f = () => document.querySelector('.mk-flow').textContent; const a = /혼인 서약/.test(document.getElementById('mkHead').textContent) && /두 분 번갈아/.test(f()) && !/신랑 차례/.test(f()) && /서로를 존중하고 아끼며/.test((document.querySelector('.mk-flow li.mk-sayq .mk-vwboth') || {}).textContent || '') && !/번갈아 읽고/.test((document.querySelector('.mk-flow li.mk-sayalt') || {}).textContent || '') && !document.querySelector('.mk-say');   /* ★[SAY_INLINE_1123 2026-11-23] «두 분이 할 말» 칸(.mk-say)이 걷혀 끝 문장은 흐름 «마지막 한 문장은 …» 줄 아래 · 번갈아 줄 편집기는 «두 분 번갈아» 줄 아래 */ S.vowHow = 'each'; render(); const b = /신랑 차례/.test(f()) && /신부 차례/.test(f()); delete S.vowHow; render(); return a && b; }));
   const rf = await pg.evaluate(() => ({ n: document.querySelectorAll('.mk-ref .mk-exc').length, sets: _lRefSets('vow').length, names: [...document.querySelectorAll('.mk-ref .mk-exc')].map((x) => x.getAttribute('aria-label')), pv: [...document.querySelectorAll('.mk-ref .mk-exc .cg-t')].map((x) => x.textContent), b: (document.querySelector('.mk-ref .mk-rsel .sr-only') || {}).textContent || '', bVis: !!document.querySelector('.mk-ref .lf-refb'),   /* [R8-14] 배지는 화면 읽기에만 */ note: (document.querySelector('.mk-ref .ls-gnote') || {}).textContent || '', play: document.querySelectorAll('.mk-ref button:not(.mk-exc):not(.mk-rstart)').length, len: (document.querySelector('.mk-ref .mk-rl') || {}).textContent || '', mood: /담백|다정|유머|격식|솔직|그리움|장면 하나|짧게/.test([...document.querySelectorAll('.mk-ref .lf-refb, .mk-ref .mk-rsel .sr-only')].map((x) => x.textContent).join('|')) }));
   ok(`${w} ② 참고 예시 칩 = 고른 네 벌(서약 4 · REF_BEST4) · 이름 «예시 N» · 배지 «참고 예시 N»(화면 읽기에만 · R8-14) · 무드 이름 없음 · 칩 아래 첫 마디 · 글로만 · «N자 · 약 N초»([R1-46]) · 카드 줄 아래 머리말 없음(누를 때 아래 알림 · NOTE_TOAST) [EX_MORE · REF_NO_KYEOL · CAST_TEXT_ONLY]`, rf.n === rf.sets && rf.sets === 4 && /^예시 1 · /.test(rf.names[0] || '') /* [EX_ROW] «예시 N»은 화면 읽기에만 · 칩 글은 느낌 이름 */ && rf.b === '참고 예시 1' && !rf.bVis && !rf.mood && rf.pv.every((t) => t.length > 3 && t.length <= 21 && !/^하윤아/.test(t)) && rf.note === '' /* [R4-04] → [CUE_FORM 2026-10-06] 카드가 곧 채우기 → [NOTE_TOAST 2026-10-08] 카드 줄 아래 머리말은 걷고 카드를 누를 때 아래 알림(«예시를 넣었어요 · 고쳐 써도 돼요» · TOAST_MIN) */ && rf.play === 0 && rf.len === '' /* [CUE_FORM] 예시 글은 미리보기가 아니라 아래 칸에 들어간다 */, JSON.stringify(rf));
   await pg.click('[data-fk="mkrc:vow:1"]'); await pg.waitForTimeout(250);
@@ -171,7 +171,7 @@ for (const w of [390, 1280]) {
   { const g = await pg.evaluate(() => { const a = document.querySelector('.pr-lead').getBoundingClientRect(), b = document.querySelector('.pr-pick').getBoundingClientRect(); return { side: b.left > a.right, wrap: Math.round(document.querySelector('.wrap').getBoundingClientRect().width), pr2: document.body.classList.contains('pr2') }; });
     ok(`${w} ③ ${w >= 1000 ? 'PC 좌우 두 단(넓은 폭)' : '폰 한 단'} [PR_WIDE]`, g.pr2 && (w >= 1000 ? g.side && g.wrap > 900 : !g.side), JSON.stringify(g)); }
   /* [PR_RAIL] 처음부터 끝까지 크게 보기 — PC 는 오른쪽에 예식 순서(지금 순간 표시 · 누르면 그 순간부터) · 폰은 숨김 */
-  { await pg.click('[data-fk="prall"]'); await pg.waitForTimeout(800);
+  { await pg.click('.pr-list [data-fk^="prj:"]'); await pg.waitForTimeout(800);
     const r0 = await pg.evaluate(() => { const r = document.querySelector('#lsFull .lf-rail'); const ks = []; LP.q.forEach((x) => { if (ks.indexOf(x.k) < 0) ks.push(x.k); }); return { vis: !!r && getComputedStyle(r).display !== 'none', n: r ? r.querySelectorAll('.lf-rr').length : 0, ks: ks.length, cur: (r && r.querySelector('[aria-current="step"]') || {}).getAttribute ? r.querySelector('[aria-current="step"]').getAttribute('data-fk') : '', k: (LP.q[LP.i] || {}).k }; });
     if (w >= 1000) {
       ok(`${w} ③ 크게 보기 오른쪽 예식 순서 — 순간마다 한 줄 · 지금 순간 표시 [PR_RAIL]`, r0.vis && r0.n === r0.ks && r0.cur === 'lfk:' + r0.k, JSON.stringify(r0));
@@ -181,7 +181,7 @@ for (const w of [390, 1280]) {
     } else ok(`${w} ③ 폰 크게 보기에는 예식 순서 목록이 안 보인다 [PR_RAIL]`, !r0.vis, JSON.stringify(r0));
     await pg.keyboard.press('Escape'); await pg.waitForTimeout(300); await pg.evaluate(() => lsStop()); await pg.waitForTimeout(300); }
   // 크게 보기 · Esc
-  await pg.click('[data-fk="prall"]'); await pg.waitForTimeout(700);
+  await pg.click('.pr-list [data-fk^="prj:"]'); await pg.waitForTimeout(700);
   ok(`${w} ③ «처음부터 끝까지» → 크게 보기 · 식전 표시 · 본식부터 단추 · 뒤는 inert`, await pg.evaluate(() => { const f = document.getElementById('lsFull'); return !f.hidden && /식전/.test(f.querySelector('.lf-h').textContent) && !!f.querySelector('[data-fk="lfskip"]') && f.querySelector('.lf-txt').textContent.length > 10 && document.querySelector('.wrap').hasAttribute('inert'); }));
   await pg.click('[data-fk="lfskip"]'); await pg.waitForTimeout(400);
   ok(`${w} ③ 본식부터 보기 → «연습 · 1 / N»(PRACTICE_CHOOSE 머리 이름)`, await pg.evaluate(() => /^연습 · 1 \/ \d+$/.test(document.querySelector('#lsFull .lf-h span').textContent.trim())));
@@ -299,7 +299,7 @@ for (const w of [390, 1280]) {
   const d = await pg.evaluate(() => ({ t: document.getElementById('stage').textContent, rows: [...document.querySelectorAll('.sumrow')].map((r) => r.querySelector('.sr-n').textContent.trim() + ' ' + r.querySelector('.sr-l').textContent.trim()), want: _lRows().map((k) => _lNo(k) + ' ' + _lName(k) + (k === RitualOpen.peakOf(S) ? ' · 가장 벅찬 순간' : '')), pkRow: !!document.querySelector('.sumrow .sr-l .op-pk'), star: /★/.test(document.getElementById('stage').textContent) }))   /* [R2-33] · [PEAK_COLOR 2026-10-07] ★ 대신 진사 이름(화면 읽기용 숨은 글 « · 가장 벅찬 순간») */;
   ok('3-1 ④ 순서 요약 = ② 줄 머리(번호 · 이름 · 벅찬 순간은 진사 · ★ 없음)', JSON.stringify(d.rows) === JSON.stringify(d.want) && d.pkRow && !d.star, JSON.stringify(d.rows) + ' vs ' + JSON.stringify(d.want));
   ok('④ 준비할 것 = 한 줄(이동 단추 없음 · DONE_NO_SUM_LINK) · 목록을 또 늘어놓지 않는다 · 담은 순간 = ② 와 같은 셈 [DONE_PREP_ONE · MOMENTS_ONE]', !/쓸 글/.test(d.t) && /준비할 것 \d+가지\(두 분 \d+ · 부모님께 부탁 \d+\)|두\s분\s\d+가지/.test(d.t)   /* ★[PREP_SUM_1019 검토 135-1] 줄 글이 «준비할 것 N가지(두 분 n · 부모님께 부탁 m)»가 됐다(부모님 몫이 없으면 종전 «두 분 N가지») */ && new RegExp('담은 순간 ' + mo.fn + ' ').test(d.t), d.t.slice(0, 400));
-  ok('3-1 ④ «담은 순간 N · 본식 · 단체 사진» [I1_HEAD] · 옛 준비 말(D-14 · 덕담 1~2분) 없음 · «한눈에 보기로 이동하기» 없음(DONE_NO_SUM_LINK)', /본식 순서 \d+개 · 본식 약\s\d+~\d+분 · 단체 사진 약\s\d+~\d+분/.test(d.t) && !/D-14 ?부모님께 덕담|1~2분|D-7/.test(d.t) && !/한눈에 보기로 이동하기/.test(d.t) /* [DONE_NO_SUM_LINK 2026-10-06 사용자 지시로 삭제] */ && !/②\s?한눈에 보기/.test(d.t), d.t.slice(0, 300));   /* [STEP_NONUM_OP 2026-10-03] 종전 «② 한눈에 보기로 이동하기» → 번호 없이 */
+  ok('3-1 ④ «담은 순간 N · 본식 · 단체 사진» [I1_HEAD] · 옛 준비 말(D-14 · 덕담 1~2분) 없음 · «한눈에 보기로 이동하기» 없음(DONE_NO_SUM_LINK)', /본식 순서 \d+개 · 본식 약\s\d+~\d+분 · 단체 사진 약\s\d+~\d+분/.test(d.t.replace(/\u00a0/g, ' '))   /* [N20_DONE_HEAD_1119] ④ 머리 줄은 NBSP 로 묶인다(«·» 앞 · 단체 사진) — 글자로 잴 때는 보통 공백으로(ghi-polish I1 과 같은 자) */ && !/D-14 ?부모님께 덕담|1~2분|D-7/.test(d.t) && !/한눈에 보기로 이동하기/.test(d.t) /* [DONE_NO_SUM_LINK 2026-10-06 사용자 지시로 삭제] */ && !/②\s?한눈에 보기/.test(d.t), d.t.slice(0, 300));   /* [STEP_NONUM_OP 2026-10-03] 종전 «② 한눈에 보기로 이동하기» → 번호 없이 */
   /* ★[GOODS_STUDIO 2026-10-06 사장님 «케이크 · 꽃 · 부케는 우리가 준비»] ② 칩(직접 준비 · 맡기기) 없음 · 옛 초안의 self 도 studio · 초안 summary.goods 에 실림 */
   const gd = await pg.evaluate(() => {
     const R = RitualOpen, T = JSON.parse(JSON.stringify(S)), keep = S, out = {};
@@ -377,7 +377,7 @@ for (const w of [390, 1280]) {
   ok('2-6 선언은 칩 없이 «읽어 주실 분» 칸 · 예시는 칸 안 «예) 아버님 · 친구 · 지인» [DECLARE_ANYONE] (옛 DECLARE_BY_PERSON 칩 셋)', await pg.evaluate(() => !RitualOpen.CHIPS.declare && RitualOpen.DECL_HINT === '예) 아버님 · 친구 · 지인'));
   // 크게 보기 · 끝 화면(③ 연습하기에서)
   await pg.evaluate(() => { for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'practice') { idx = i; render(); } }); await pg.waitForTimeout(800);
-  await pg.click('[data-fk="prall"]'); await pg.waitForTimeout(700);
+  await pg.click('.pr-list [data-fk^="prj:"]'); await pg.waitForTimeout(700);
   ok('3장 크게 보기 동안 상담 말풍선도 잠긴다(inert)', await pg.evaluate(() => { const b = document.getElementById('meAdvStack'); return !b || b.hasAttribute('inert'); }));
   await pg.evaluate(() => { LP.i = LP.q.length; _lShow(); }); await pg.waitForTimeout(300);
   ok('2-10 ③ 끝 화면 = [다시 보기] [다음 · 완성] 둘 · 큰 ↻ 없음 [FLOW_MAKE · STEP_NONUM_OP]', await pg.evaluate(() => { const f = document.getElementById('lsFull'); const n = f.querySelector('[data-fk="lfnextstep"]'); return !!f.querySelector('[data-fk="lfagain"]') && !!n && n.textContent.trim() === '다음 · 완성' && !f.querySelector('[data-fk="lfdone"]') && !f.querySelector('[data-fk="lftog"]'); }));
@@ -426,7 +426,7 @@ for (const w of [390, 1280]) {
   }
   await clickNext(pg); await pg.waitForTimeout(700);
   r = await m(); ok(`${w} C ③ 연습하기 대비 미달 0 · 44px 미만 0`, !r.bad.length && !r.small.length, rep(r));
-  await pg.click('[data-fk="prall"]'); await pg.waitForTimeout(700);
+  await pg.click('.pr-list [data-fk^="prj:"]'); await pg.waitForTimeout(700);
   r = await m('#lsFull'); ok(`${w} C 크게 보기 대비 미달 0 · 44px 미만 0`, !r.bad.length && !r.small.length, rep(r));
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(300); await pg.evaluate(() => lsStop());
   await ctx.close();

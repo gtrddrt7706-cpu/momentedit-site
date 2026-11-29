@@ -28,7 +28,7 @@
     /* ★[ENTRY_SCENE → LOOK_HOLD 2026-09-26] entryScene(첫 모습)을 싣는다 — 종전엔 소리가 같아 엔진이 안 읽는 죽은 키였는데,
        이제 콘솔의 사람 순간(바라보기 6초 · 맞절 8초)을 가른다(코워크 회신5 4-1). 소리는 여전히 같다. */
     /* ★[ENTRY_OUT_OFF 2026-10-02] entryScene 은 다시 죽은 키다 — 맞절 판을 걷어 엔진이 안 읽는다(STORY_COVER 가 잡았다). 싣지 않는다 */
-    'on', 'wine', 'tributeSay', 'candleWho', 'freeWhat', 'freeLen',
+    'on', 'wine', 'tributeSay', 'candleWho', 'freeWhat', 'freeLen', 'midLen', 'blessWho', 'speechWho', 'songWho', 'songSelf',   /* [NARR_ROLE_1115] 누가 */   /* [SPEECH_SONG_1115] 식중 영상 길이 */
     'guestEx',                                 // [GUEST_EX_NAR 2026-10-06] 하객 맞이 나레이션 예시(0~3 · 숫자 · 글 아님)
     'pvEx',                                    // [PV_EX_NAR 2026-10-07] 식전 영상 소개 나레이션 예시(0~3 · 숫자)
     /* [GROUP_PHOTO 2026-09-26] 가족 구도 수(숫자 · 글 아님) — 콘솔 narr-photo-split est(3분 × 구도 수). 미리듣기는 사진 큐를 안 흘리지만 엔진이 읽으니 싣는다 */
@@ -67,10 +67,11 @@
     /* ★[VOW_HOW 2026-10-02] 서약 읽는 방식 — 값은 'alt'|'each' 판 이름뿐(글 아님) · order-preview 의 «읽는 방식» 칩이 같은 커밋에서 만든다 */
     'vowHow',
     'vowFirst',                                // ★[VOW_FIRST 2026-10-06] 먼저 읽는 분 'g'|'b' — 여는 말 소리가 갈린다(127)
-    'vowKind',                                 // ★[THANKS_IN_VOW 2026-10-11] 무엇을 읽나요 'vow'|'thanks' — 감사문이면 여는 말이 133 · 맺는 말이 없다(값은 판 이름뿐 · 글 아님)
+    /* ★'vowKind'(옛 «무엇을 읽나요» · THANKS_IN_VOW 10-11) 금지 — 2026-11-22 사용자 지시로 삭제 [THANKS_SWAP_1122] · 엔진이 읽지 않는 죽은 키(STORY_COVER) · 감사문은 welcomeKind */
+    'welcomeKind',                             // ★[THANKS_SWAP_1122 2026-11-22] 감사 인사 ↔ 감사문 — 'thanks' = 감사문(여는 말 133 · 맺는 말 없음 · 값은 판 이름뿐 · 글 아님)
     /* ★[DECLARE_ANYONE 2026-10-12] declareWho 는 뺐다 — 이제 두 분이 칸에 적은 «읽는 분» 글(사람 이름일 수 있다)이라 공개 주소에 싣지 않는다(PREVIEW_KEYS 규칙).
        엔진은 빈칸이어도 같은 소리를 낸다(여는 말은 누가 읽든 하나 · 136). */
-    'valley', 'song', 'toast', 'tribute',      // 사이 순서 · 축가 · 축배 · 부모님 헌정
+    'valley', 'toast', 'tribute',              // 사이 순서 · 축배 · 부모님 헌정 · ★[NO_INSTRUMENT_1116] 'song'(옛 코스 축가 종류 family · live)은 죽은 키 — 엔진이 «어쿠스틱 라이브»를 걷어 안 읽는다(STORY_COVER [PREVIEW_KEYS])
     /* ★[DECL_TITLE_1031 검토 174] 성혼 선언 읽어 주실 분의 호칭 코드('gdad'|'bdad'|'gmom'|'bmom'|'other') · 덕담 이어 하기 답('yes'|'no') · 그 답의 열쇠(코드뿐) — 여는 말 · 자리로 소리가 갈린다.
        ★«그 밖의 분» 칸 글(declareWho · 이름일 수 있다)은 여전히 싣지 않는다 */
     'declTitle', 'declBless', 'declBlessKey',
@@ -96,7 +97,7 @@
     'guide',
     /* ★[PHOTO_PRE_PICK_1030 PAUSE_PREF_1030 · 대본 섹션 10/30] 사진 전 안내 266(«식사는 안내된 예약 시간에 …»)을 고르는 두 값 — ★INJECT · 식순 S 에는 없다 · 유무 boolean 뿐
        mealFull = 모일 곳이 식사 자리(카페 · 다과만이 아님) · resv = 식사 예약 시각이 적혀 있다(다이닝 값 우선 · 키 없을 때만 하객 안내 옛 저장분) */
-    'mealFull', 'resv'
+    'mealFull'   /* ★[NARR_DEPLOY_1116 검사 기대 갱신] resv(식사 예약 시각)는 뺐다 — NARR_FIX_1115_1(대표님 11/15 12:09 · 12:24) 식사 날 마무리도 287 판이라 엔진이 S.resv 를 더 읽지 않는다(죽은 키 · PREVIEW_KEYS) */
   ];
 
   /* ★INJECT = 엔진은 읽는데 식순 초안 S 에는 없는 키 [PREVIEW_DIGITAL]
@@ -107,7 +108,7 @@
      이 목록이 있어야 [PREVIEW_KEYS] 검사가 "엔진은 읽는데 아무도 값을 안 만드는 키"를 잡을 수 있다.
      (2026-08-02 실제 사고: digital 이 KEYS 에만 있고 값을 넣는 곳이 없어, 디지털 참석 예식도 미리듣기는
       늘 오프라인 배웅으로 흘렀다. 검사는 '목록에 있나'만 봤고 '값이 오나'는 안 봤다.) */
-  var INJECT = ['digital', 'photoShare', 'meal', 'guide', 'mealFull', 'resv', 'photoN', 'photoWishN'];   // [PHOTO_PRE_PICK_1030] mealFull · resv 도 밖에서   // [GUIDE_ON_1019] guide 도 밖에서   // [GROUP_PHOTO 2026-09-26] photoN(가족 구도 수)은 단체 사진 트랙 값 — 관리자 «당일 콘솔»이 얹는다   // [PHOTO_ASK] 사진 링크 유무 · [MEAL_GUIDE] 모일 식당 유무도 밖에서 받아 얹는다
+  var INJECT = ['digital', 'photoShare', 'meal', 'guide', 'mealFull', 'photoN', 'photoWishN'];   /* ★[NARR_DEPLOY_1116 검사 기대 갱신] resv 뺌(위 KEYS 와 같은 까닭) */   // [PHOTO_PRE_PICK_1030] mealFull · resv 도 밖에서   // [GUIDE_ON_1019] guide 도 밖에서   // [GROUP_PHOTO 2026-09-26] photoN(가족 구도 수)은 단체 사진 트랙 값 — 관리자 «당일 콘솔»이 얹는다   // [PHOTO_ASK] 사진 링크 유무 · [MEAL_GUIDE] 모일 식당 유무도 밖에서 받아 얹는다
 
   /* [BGM_INFO_1023] 음악 칸 — 축사(S5) · 편지(S6)의 'bed' 만 남긴다(assets/bgm-slots.js clean 과 같은 규칙 · 이 파일은 그 파일 없이도 돈다) */
   /* ★[PREVIEW_LINK_SONGS_1101] 구간 곡 선택도 싣는다 — 구간(M1 …)은 { k } · 축사 · 편지(S5 · S6)는 { m:'bed', k } · 곡 번호(B01 꼴)만 ·
@@ -155,7 +156,7 @@
       var k = KEYS[i];
       if (k === 'bgm') { var bg = bgmOf(S.bgm); if (bg) o.bgm = bg; continue; }   /* [BGM_INFO_1023] 'bed' 만 · 옛 곡 이름 · 다른 값은 버린다 */
       if (k === 'declTitle') { var dt = declPick(S); if (dt) o.declTitle = dt; continue; }   /* [B2_NA_01] 호칭 코드만 */
-      if (S[k] !== undefined && S[k] !== null) o[k] = (k === 'vowHow') ? (S[k] === 'each' ? 'each' : 'alt') : (k === 'vowFirst') ? (S[k] === 'b' ? 'b' : 'g') : (k === 'vowKind') ? (S[k] === 'thanks' ? 'thanks' : 'vow') : S[k];   /* [VOW_HOW] 판 이름 둘뿐 · 모르는 값은 'alt' */
+      if (S[k] !== undefined && S[k] !== null) o[k] = (k === 'vowHow') ? (S[k] === 'each' ? 'each' : 'alt') : (k === 'vowFirst') ? (S[k] === 'b' ? 'b' : 'g') : (k === 'welcomeKind') ? (S[k] === 'thanks' ? 'thanks' : 'greet') : S[k];   /* [THANKS_SWAP_1122] 모르는 값은 감사 인사 */   /* [VOW_HOW] 판 이름 둘뿐 · 모르는 값은 'alt' */
     }
     return o;
   }

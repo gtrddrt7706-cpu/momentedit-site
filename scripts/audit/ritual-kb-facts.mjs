@@ -38,7 +38,7 @@ const want = [
   ['Q09 저장 범위', '로그인 없이 만든 초안은 이 기기에 저장돼요. 마이페이지에서 열어 저장하면 다른 기기에서도 이어 만들 수 있어요.'],
   ['Q10 AI 목소리(FEATURE.voiceClone)', O.FEATURE.voiceClone ? 'AI로 두 분 목소리를 만들 수 있어요' : '현재 AI로 두 분 목소리 만들기 기능은 열려 있지 않아요.'],
   ['Q11 추가 촬영 음악', '추가 촬영 동안에도 음악이 계속 흘러요.'],
-  ['Q20 인원 상한', '하객은 양가 합산 최대 30명까지 모실 수 있어요.'],
+  ['Q20 인원 상한', '하객은 양가 합산 최대 35명까지 모실 수 있어요.'],   // [CAP_35 2026-11-22] 종전 30
   ['Q23 멘트 수', '멘트 수는 순간마다 달라요.'],
   ['Q24 축가 마무리', '축가를 마치면 마무리 나레이션이 박수를 안내하고, 다음 순간으로 이어져요.'],
   ['Q25 두 분 대기', '식전 영상이 시작되면 입장 문 앞으로 이동해요.'],
@@ -56,7 +56,7 @@ function checkKB(full, lite, tag) {
   return bad;
 }
 { const b = checkKB(KB.full, KB.lite); ok('① · ② 식순 지식 full · lite — 공통 사실 ' + want.length + '줄이 엔진 값 그대로 · 옛 문장 0 · 내부 표식 0 [B3_FACTS · B3_Q21]', !b.length, b.join(' / ')); }
-ok('Q05 하객 안내를 끈 예식도 사진 올리기 안내가 같은 시점에 나간다(PHOTO_ALWAYS_NI02)', offGuide.join() === photo.join() && photo.length >= 2, offGuide.join() + ' vs ' + photo.join());
+ok('Q05 하객 안내를 끈 예식도 사진 올리기 안내가 같은 시점에 나간다(PHOTO_ALWAYS_NI02)', offGuide.join() === photo.join() && photo.length >= 1 /* ★[W5M_FIX_1107] 식사 없는 날 5분 전은 «시작 오 분 전입니다»만(사진 올리기는 닫는 인사가 말한다) — 모든 판에 같이 나가는 시점은 입장 때 하나 · 옛 «2곳 이상» 기대 은퇴 */, offGuide.join() + ' vs ' + photo.join());
 ok('Q06 마무리 끝 문장에 모으기 · 시선 명령이 없다', !/모여|주목|앞으로 나와|바라봐/.test(clLast), clLast);
 ok('KB 크기 — full ≤ 18,181자 · lite ≤ 5,454자(check-ritual-mirror 캡)', KB.full.length <= 18181 && KB.lite.length <= 5454, KB.full.length + ' / ' + KB.lite.length);
 // 깨 보기 — 옛 문장을 되넣은 판 · 예시 서약을 바꾼 판은 빨강이어야 한다
@@ -88,7 +88,7 @@ ok('Q30 홈 메뉴 즉답이 AI 기록(apiHistory)에도 한 쌍으로 들어간
   ok('Q29 상태가 범위 본식 시간(엔진 span · «' + span + '»)을 받는다 · 단일 «약 20분»도', !!re && re.test(span) && re.test('약 20분') && !re.test('약 20분 무시하고'));
   ok('Q29 «감사 인사» 미작성이 상태에 실린다(화면 fillBlanks 이름)', /const BLANK_ENUM = \[[^\]]*'감사 인사'/.test(src) && rd('order-preview.html').includes("b.push(['write','감사 인사']);"));
   void r; }
-ok('Q01 오픈 시점 — 일반 KB · 즉답 · 홈 «2027년 4월»', /2027년 4월 오픈을 준비하고 있어요/.test(rd('api/_kb.js')) && /2027년 4월 오픈을 준비하고 있어요/.test(rd('assets/advisor-kb.js')) && !/2027년 하반기 정식 오픈을 앞두고/.test(rd('index.html')));
+ok('Q01 오픈 시점 — 일반 KB · 즉답 · 홈 «오픈일 미정 · 2027년 하반기 예상» [J48_OPEN_TBD_1129]', /오픈일은 아직 정해지지 않았어요\(2027년 하반기 예상\)/.test(rd('api/_kb.js')) && /오픈일은 아직 정해지지 않았어요\(2027년 하반기 예상\)/.test(rd('assets/advisor-kb.js')) && !/2027년 4월 오픈/.test(rd('index.html')) && !/2027년 하반기 정식 오픈을 앞두고/.test(rd('index.html')));
 ok('Q13 일정 상담 — 도착 시각과 본식 시각을 나눠 말한다', /두 분 도착은 오전 9시·오후 12시 20분·오후 3시 40분이고, 본식은 각각 오전 10시 20분·오후 1시 40분·오후 5시에 시작해요/.test(rd('api/schedule-advisor.js')));
 ok('Q17 · Q19 · Q27 · Q28 일반 KB 보증 문장이 걷혔다', !/이 금액이 끝이에요|어긋나는 장면이 없어요|가격 불만 1위|분쟁의 약 88%/.test(rd('api/_kb.js')) && !/열에 아홉|총액과 들이는 수고를 줄여 드립니다/.test(rd('assets/advisor-kb.js')));
 

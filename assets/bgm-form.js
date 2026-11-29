@@ -3,7 +3,7 @@
    · 자리 = 고르기 칸 맨 아래(입장 음악 줄 EntryMusic.rowHtml 과 같은 자리 · 같은 틀: 이름표 «음악» + 칸) · 새 섹션 · 머리글 · 색 · 아이콘을 만들지 않는다.
    · 고를 것이 없는 칸은 한 줄(맞절 «입장 곡이 이어져요»와 같은 꼴) — 카드 · 꺾쇠 · 칩 · 펼치기 없음.
    · 축사 · 편지만 칩 둘(«음악 없이» · «음악과 함께» · 기본이 먼저) — 같은 쪽의 다른 칩 줄과 똑같이 바로 보인다(접기 없음) ·
-     처음엔 안 눌린 모양(BOSS_WAY 1) · 아래 한 줄(12.5px)이 지금 상태를 말한다 · «음악과 함께»만 S.bgm 에 적힌다(엔진이 낭독 아래 −20 으로 깐다 · ritual-cue duckRead).
+     처음엔 안 눌린 모양(BOSS_WAY 1) · 아래 한 줄(12.5px)이 지금 상태를 말한다 · «음악과 함께»만 S.bgm 에 적힌다(엔진이 낭독 아래 −23 으로 깐다 · ritual-cue duckRead).
    ★★[BGM_R1_1023 2026-10-23 BGM 섹션 라운드 1 «안내는 ‹흐름›으로 · 고르기에는 고를 것만»] 고를 것이 없는 음악 한 줄은 «고르기»에서 빠지고 «흐름»의 채운 점 줄 하나(flowRow · 빌더 _mkFlow 가 그 자리에 끼운다) ·
      «고르기»에는 축사 · 편지 칩 줄만(이름표 «축사 음악 · 편지 음악» · 입장은 entry-music.js «입장 음악») · ④ 입장 곡을 안 골랐으면 «고르지 않으시면 스튜디오가 준비해요» + «이동하기»(미완료 셈에 안 넣는다).
    ★음악 칸의 «우리가 고른 곡»(칩 · 곡 파일 올리기 · 곡 카드 · 짧은 곡 안내 · 이 기기 보관 me-bgm-song · «보낼 것» 음악 줄 · 남은 할 일 셈) ·
@@ -31,7 +31,7 @@
   function onOf(k){ if(k==='guest'||k==='_close') return true; var R=RO(); try{ return !!(R&&R.onOf(St(),k))&&!off(k); }catch(x){ return false; } }
   function opt(){ var R=RO(), S=St(), sq=[]; try{ sq=R?R.bodySeq(S):[]; }catch(x){}
     var fk=''; try{ fk=(R&&R.FREE_KIND&&R.FREE_KIND[S.freeWhat||'speech'])||''; }catch(x){}
-    return {onOf:onOf, seq:sq, freeKind:fk, nameOf:function(k){ if(k==='vow'&&S.vowKind==='thanks') return '감사문'; try{ return R?R.nameOf(k,St()):k; }catch(x){ return k; } }, dayName:function(k){ try{ return window.BgmBed&&BgmBed.dayName?BgmBed.dayName(k):''; }catch(x){ return ''; } }, lastName:function(){ try{ return window.BgmBed&&BgmBed.lastName?BgmBed.lastName():''; }catch(x){ return ''; } }}; }   /* [SCREEN_SOUND_1102] 곡 이름 — 소리와 같은 함수 */
+    return {onOf:onOf, seq:sq, freeKind:fk, nameOf:function(k){ if(k==='welcome'&&S.welcomeKind==='thanks') return '감사문';   /* [THANKS_SWAP_1122] */ try{ return R?R.nameOf(k,St()):k; }catch(x){ return k; } }, dayName:function(k){ try{ return window.BgmBed&&BgmBed.dayName?BgmBed.dayName(k):''; }catch(x){ return ''; } }, lastName:function(){ try{ return window.BgmBed&&BgmBed.lastName?BgmBed.lastName():''; }catch(x){ return ''; } }}; }   /* [SCREEN_SOUND_1102] 곡 이름 — 소리와 같은 함수 */
 
   /* ── ② 순간 쪽 «고르기» 칸 음악 줄 — 축사 · 편지만(이름표 «축사 음악 · 편지 음악» [BGM_R1_1023]) ── */
   /* ★[BGM_PREVIEW_1024] 구간 곡 줄(assets/bgm-bed.js · 이 순간이 첫 담긴 순간인 구간) + 축사 · 편지 칩 줄(«음악과 함께» 아래 곡 고르기) */

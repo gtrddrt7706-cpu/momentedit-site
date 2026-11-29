@@ -31,7 +31,7 @@ const G = (t) => String(t).replace(/[«»]/g, '');   /* 화면은 «» 를 글�
 
 /* 명세 표 — 순간마다 흐름 줄 하나 · 자리 [BGM_R1_1023] */
 const CONT = '감사 인사부터 피아노가 조용히 이어져요';   /* [BGM_R2_1023] */
-const ONE = { guest: '하객이 앉는 동안 잔잔한 연주가 흘러요', candle: '화촉을 밝히는 동안 밝고 우아한 곡이 흘러요', matjeol: '두 분이 앞에 서시면 음악이 잦아들고, 맞절은 조용히 · 하객을 향해 서시면 본식 피아노가 잔잔하게 깔려요' /* [PIANO_WORD_1106] 옛 «감사 인사 곡이 시작돼요» */ /* ★[MEANING_R2_1102] */,
+const ONE = { guest: '하객이 앉는 동안 잔잔한 연주가 흘러요', candle: '화촉을 밝히는 동안 밝고 우아한 곡이 흘러요', matjeol: '두 분이 앞에 서시면 음악이 잦아들고, 맞절은 조용히 · 본식 피아노는 감사 인사부터 잔잔하게 깔려요' /* [PIANO_WORD_1106] 옛 «감사 인사 곡이 시작돼요» */ /* ★[MEANING_R2_1102] */,
   welcome: '이 순간부터 피아노가 아주 작게 흘러요', vow: CONT, ring: CONT, declare: '선언문을 읽는 동안은 음악 없이, 축하 박수와 함께 새 곡이 시작돼요' /* ★[MEANING_R1_1102 5] · [MEANING_R2_1102 DECLARE_LIFT] */, bless: CONT,
   song: '여는 말과 박수 때는 피아노가 작게 이어지고, 노래하는 동안은 보내 주신 MR 만 흘러요' /* ★[SCREEN_SOUND_1102] 소리가 나면 화면에 쓴다 */,
   tribute: '인사드리는 동안 밝고 따뜻한 곡이 흘러요', _close: '박수와 함께 힘 있는 곡이 시작돼요', toast: '«위하여!»에 맞춰 신나는 곡이 시작돼요', table: '테이블 인사 동안 재즈가 흘러요' /* ★[MEANING_R1_1102 11] */ };
@@ -88,29 +88,34 @@ const RC = require(RCM || path.join(ROOT, 'assets/ritual-cue.js')), RO = require
     && V('vow', { onOf: (k) => k !== 'welcome' }).t === ONE.welcome && V('ring', { onOf: (k) => k !== 'welcome' }).t === '혼인 서약부터 피아노가 조용히 이어져요');
   const r4 = B.slot('S4').ref, cl = B.SLOTS.flatMap((s) => (s.ref.clap || []).map((c) => c.no)).join();
   /* [BGM_CONSOLE1_1023] 131 박수 줄은 걷었다(대본 157 로 «큰 박수로 맞이해 주십시오»가 빠졌다) · 108 은 «목례 · 박수 뒤 힘 있게 시작»(엔진 narr-close-bow live 와 같은 차례) */
-  ok('0 참고 값 그대로 — S4 크기 단계 둘 · 박수 줄 57 · 108(목례 · 박수 뒤) · S2 이음말(263) · 개식 인사(137)',
-    r4.levels.length === 2 && r4.levels[0].lv === '작게' && r4.levels[1].lv === '아주 작게 · 거의 들리지 않게' && cl === '57,108' && B.slot('S8').ref.clap[0].up === '목례 · 박수 뒤 힘 있게 시작' && !B.slot('S10').ref.clap && /263/.test(B.slot('S2').ref.from) && /137/.test(B.slot('S1').ref.note), { r4, cl });
+  ok('0 참고 값 그대로 — S4 크기 단계 둘 · 박수 줄 57 · 108(목례 · 박수 뒤) · S2 영상 끝 · 91 앞(PREVIDEO_SONG_1122 · 옛 «이음말 263 뒤») · 개식 인사(137)',
+    r4.levels.length === 2 && r4.levels[0].lv === '작게' && r4.levels[1].lv === '아주 작게 · 거의 들리지 않게' && cl === '57,108' && B.slot('S8').ref.clap[0].up === '목례 · 박수 뒤 힘 있게 시작' && !B.slot('S10').ref.clap && /식전 영상이 끝나면/.test(B.slot('S2').ref.from) && /91/.test(B.slot('S2').ref.from) && /137/.test(B.slot('S1').ref.note), { r4, cl });
   const OLD = { S1: { m: 'own', own: { n: '옛 곡', a: '가수', d: 200 } }, S5: { m: 'studio' }, S6: { m: 'none' }, S7: { m: 'warm' }, S10: { m: 'own' } };
   ok('0 옛 값은 버린다 — get: own · studio · none · warm → 기본 · clean: «음악과 함께»만 남고 곡 이름은 사라진다',
     B.get({ bgm: OLD }, 'S5').m === 'none' && !B.get({ bgm: OLD }, 'S5').set && B.get({ bgm: OLD }, 'S1').m === null && B.clean(OLD) === undefined
     && JSON.stringify(B.clean(Object.assign({}, OLD, { S6: { m: 'bed', own: { n: 'x' } } }))) === '{"S6":{"m":"bed"}}' && B.get({ bgm: { S1: { m: 'bed' } } }, 'S1').m === null);
   /* 엔진 */
-  const ALL = {}; RO.PICKABLE.forEach((k) => { ALL[k] = 1; });
-  const bld = (bgm, x) => { const S = Object.assign({ course: 'open', on: Object.assign({}, ALL) }, x || {}); RO.setChip(S, 'free', (x && x.freeWhat) || 'speech'); if (bgm) S.bgm = bgm; return RC.build(S, { mode: 'console' }).cues; };
+  /* ★[SPEECH_SONG_1115 2026-11-15 대표님] 축사 · 축가는 함께 담지 못한다 — 옛 ALL(전부 담음 · 축사 → 축가 → 편지)을 둘로 나눈다(같은 이웃을 그대로 잰다):
+       ALL = 축사 쪽(축가 · 식중 영상 빼고 · 축사 → 편지 · 옛 nbS 판과 같은 이웃) · SONG = 축가 쪽(축사 · 식중 영상 빼고 · 축가 → 편지 · 옛 ALL 의 편지 이웃) */
+  const ALL = {}; RO.PICKABLE.forEach((k) => { if (k !== 'song' && k !== 'midvid') ALL[k] = 1; });
+  const SONG = {}; RO.PICKABLE.forEach((k) => { if (k !== 'free' && k !== 'midvid') SONG[k] = 1; });
+  const bld = (bgm, x) => { const S = Object.assign({ course: 'open', on: Object.assign({}, ALL) }, x || {}); if (S.on.free) RO.setChip(S, 'free', (x && x.freeWhat) || 'speech'); if (bgm) S.bgm = bgm; return RC.build(S, { mode: 'console' }).cues; };
   const pick = (cs) => { const fr = cs.find((c) => c.k === 'free' && c.live), l0 = cs.find((c) => c.k === 'letter' && c.live), le = cs.find((c) => c.slug === 'narr-letter-end');
     return { free: fr && fr.live.duck, l0: l0 && l0.duck, l0live: l0 && l0.live.duck, lt: l0 && l0.live.t, le: le && le.duck, post: le && JSON.stringify(le.post) }; };
-  const n0 = pick(bld(null)), nb = pick(bld({ S5: { m: 'bed' }, S6: { m: 'bed' } })), nbS = pick(bld({ S5: { m: 'bed' }, S6: { m: 'bed' } }, { on: Object.assign({}, ALL, { song: 0 }) })), n5 = pick(bld({ S5: { m: 'bed' } })), nOld = bld(OLD), nNone = bld(null);
-  ok('0 엔진 기본(음악 없이) — 축사 사람 구간 −90 · 편지 첫 큐 · 사람 구간 · 마무리 −90 · 마무리 뒤 2초 정적 → 다음 곡(next)',
-    n0.free === -90 && n0.l0 === -90 && n0.l0live === -90 && n0.le === -90 && n0.lt === '두 분이 직접 편지 낭독' && n0.post === '[{"wait":2000},{"music":"next","v":-16,"ms":4000,"nextMs":3000}]', n0);   /* ★[BGM_TIMING_1101] 정적 뒤 다음 순간 곡을 무음에서 3초(next) · 같은 곡이거나 없으면 종전 4초에 −16 */
+  const n0 = pick(bld(null)), n0g = pick(bld(null, { on: Object.assign({}, SONG) })), nb = pick(bld({ S5: { m: 'bed' }, S6: { m: 'bed' } }, { on: Object.assign({}, SONG) })), nbF = pick(bld({ S5: { m: 'bed' }, S6: { m: 'bed' } })), nbS = nbF, n5 = pick(bld({ S5: { m: 'bed' } })), n5g = pick(bld({ S5: { m: 'bed' } }, { on: Object.assign({}, SONG) })), nOld = bld(OLD), nNone = bld(null);
+  ok('0 엔진 기본(음악 없이) — 축사 사람 구간 −90 · 편지 첫 큐(앞이 축가) · 사람 구간 · 마무리 −90 · 마무리 뒤 2초 정적 → 다음 곡(next)',
+    n0.free === -90 && n0g.l0 === -90 && n0.l0live === -90 && n0.le === -90 && n0.lt === '두 분이 직접 편지 낭독' && n0.post === /* [LAYER7_DUCK_1108] 다음 곡 −15 · ★[DUCK20_1122] −20 */ '[{"wait":2000},{"music":"next","v":-20,"ms":4000,"nextMs":3000}]', n0);   /* ★[BGM_TIMING_1101] 정적 뒤 다음 순간 곡을 무음에서 3초(next) · 같은 곡이거나 없으면 종전 4초에 −16 */
   ok('0 엔진 «음악과 함께» — 축사 −20 · 편지 첫 큐 −16(앞 곡 아래) · 사람 구간 · 마무리 −20(duckRead) · 끝은 정적 없이 다음 곡으로 3초 겹침 · 편지 장면 글 판(«음악이 아주 작게») · 축사만 고르면 편지는 그대로',
-    RC.PARAM.duckRead === -20 && nb.free === -20 && nb.l0 === -90 && nbS.l0 === -16 && nb.l0live === -20 && nb.le === -20 && nb.post === '[{"music":"next","v":-16,"ms":4000,"nextMs":3000,"xf":true}]'   /* ★[BGM_TIMING2_1101] 여는 말은 앞 곡(M4) −16 아래 · 낭독 차례 −20 · 끝은 정적 없이 다음 곡으로 3초 겹침 */   /* ★[SEAM_BG02] 앞이 축가(정적 끝)면 여는 말 −90 · 축가가 없으면 −16 */
-    && nb.lt === '두 분이 직접 편지 낭독 (음악이 아주 작게)' && n5.free === -20 && n5.l0 === -90 && n5.lt === '두 분이 직접 편지 낭독', { nb, n5 });
+    RC.PARAM.duckRead === -23 /* ★[DUCK20_READ_1122] */ && nbF.free === -23 && nb.l0 === -90 && nbS.l0 === -20 /* ★[DUCK20_1122] −15 → −20 · ★[LAYER7_DUCK_1108] 말 아래 −16 → −15(옛 −16 기대 은퇴) */ && nb.l0live === -23 && nb.le === -23 && nb.post === '[{"music":"next","v":-20,"ms":4000,"nextMs":3000,"xf":true}]'   /* ★[BGM_TIMING2_1101] 여는 말은 앞 곡(M4) −16 아래 · 낭독 차례 −20 · 끝은 정적 없이 다음 곡으로 3초 겹침 */   /* ★[SEAM_BG02] 앞이 축가(정적 끝)면 여는 말 −90 · 축가가 없으면 −16 */
+    && nb.lt === '두 분이 직접 편지 낭독 (음악이 아주 작게)' && n5.free === -23 && n5g.l0 === -90 && n5.lt === '두 분이 직접 편지 낭독' && n5g.lt === '두 분이 직접 편지 낭독', { nb, nbF, n5, n5g });   /* [SPEECH_SONG_1115] «축사만 고르면 편지는 그대로» — 축사 쪽 n5 · 축가 쪽 n5g(앞이 축가) 둘 다 */
   const same = (a, b) => a.length === b.length && a.every((c, i) => JSON.stringify(c) === JSON.stringify(b[i]));
   const bedCs = bld({ S5: { m: 'bed' }, S6: { m: 'bed' } }), touched = bedCs.filter((c, i) => JSON.stringify(c) !== JSON.stringify(nNone[i])).map((c) => c.slug);
   ok('0 엔진 — 옛 값(own · studio · none · warm)은 기본과 한 글자도 같다 · «음악과 함께»가 바꾸는 큐는 축사(여는 말 · 맺는 말) · 편지 넷뿐(축가 여는 말은 어느 쪽이든 −90 · ONE_FLOW_1106 ⑤)',
-    same(nOld, nNone) && bedCs.length === nNone.length && touched.join() === 'narr-free-in-speech,bridge-b10-speech-clap,letter-each,narr-letter-end', touched);   /* ★[ONE_FLOW_1106 ⑤] «음악과 함께» 축사 · 편지 바로 뒤 축가 여는 말도 줄 시작에서 정적 → MR — «음악 없이»와 같은 −90 이라 바꾸는 큐에서 빠진다 */   /* ★[NO_RELIFT_1102] 축가 여는 말(narr-song)도 — 축사 «음악 없이» 뒤엔 정적 그대로(−90) · «음악과 함께» 뒤엔 −16 */   /* ★[BGM_TIMING_1101] 축사 맺는 말(b10)도 — «음악 없이» −90 · «음악과 함께» −16 */
-  const vid = pick(bld({ S5: { m: 'bed' } }, { freeWhat: 'video' }));
-  ok('0 엔진 — 옛 «영상» 축사는 «음악과 함께»가 남아 있어도 무음 그대로', vid.free === -90, vid);
+    same(nOld, nNone) && bedCs.length === nNone.length && touched.join() === 'clap-speech,bridge-b10-speech-clap,letter-each,narr-letter-end', touched);   /* ★[ROLE_SHIP_1117] 축사 여는 말을 역할 줄(안 고른 날 379)로 바꾸면 말씀(사람 구간)이 뒤 붙임 박수 381 큐로 옮겨 «음악과 함께»가 바꾸는 큐도 그쪽(옛 기대: narr-free-in-speech) */   /* ★[ONE_FLOW_1106 ⑤] «음악과 함께» 축사 · 편지 바로 뒤 축가 여는 말도 줄 시작에서 정적 → MR — «음악 없이»와 같은 −90 이라 바꾸는 큐에서 빠진다 */   /* ★[NO_RELIFT_1102] 축가 여는 말(narr-song)도 — 축사 «음악 없이» 뒤엔 정적 그대로(−90) · «음악과 함께» 뒤엔 −16 */   /* ★[BGM_TIMING_1101] 축사 맺는 말(b10)도 — «음악 없이» −90 · «음악과 함께» −16 */
+  /* ★[SPEECH_SONG_1115] 식중 영상(midvid · 옛 «영상» 축사가 옮겨 오는 곳)은 축사 «음악과 함께»가 남아 있어도 영상 동안 무음 그대로(옛 기대: free 영상 갈래 −90) */
+  const mvd = (cs) => { const c = cs.find((x) => x.k === 'midvid' && x.live && x.rescue); return c ? c.live.duck : null; };
+  const vidNew = mvd(bld({ S5: { m: 'bed' } }, { on: Object.assign({}, ALL, { midvid: 1 }) })), vidOld = mvd(bld({ S5: { m: 'bed' } }, { freeWhat: 'video' }));
+  ok('0 엔진 — 식중 영상(midvid · 옛 «영상» 축사도 옮겨서)은 «음악과 함께»가 남아 있어도 무음 그대로', vidNew === -90 && vidOld === -90, { vidNew, vidOld });
   const sc = ST.LIVE['두 분이 직접 편지 낭독 (음악이 아주 작게)'], s0 = ST.LIVE['두 분이 직접 편지 낭독'];
   ok('0 장면 글 — 편지 «음악과 함께» 판은 «이 자리에는 안내 음성이 없어요. 음악이 아주 작게 흐르고 두 분의 목소리가 주인공이에요.» · 기본 판은 그대로 · 팁 · 안심은 같다',
     !!sc && /이 자리에는 안내 음성이 없어요\. 음악이 아주 작게 흐르고 두 분의 목소리가 주인공이에요\.$/.test(sc.scene) && /음악도 안내 음성도 없어요/.test(s0.scene) && sc.tip === s0.tip && sc.safe === s0.safe && sc.who === s0.who);
@@ -126,7 +131,8 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const port = srv.address().port;
 let br; try { br = await pw.chromium.launch(); } catch (e) { console.log('skip bgm-form: 브라우저 ' + e.message); srv.close(); process.exit(fail ? 1 : 2); }
-const ALLK = ['candle', 'free', 'letter', 'tribute', 'toast', 'table', 'prevideo', 'song', 'ring', 'bless', 'declare', 'vow', 'welcome'];
+const ALLK = ['candle', 'free', 'letter', 'tribute', 'toast', 'table', 'prevideo', 'ring', 'bless', 'declare', 'vow', 'welcome'];   /* ★[SPEECH_SONG_1115] 축가는 축사와 함께 담지 못한다 — 축가 쪽은 그 자리에서 pairSet 으로 바꿔 잰다(옛 기대: 축사 · 축가 함께) */
+const PAIR = (pg, w) => pg.evaluate((w) => { RitualOpen.pairSet(S, w); try { opSync(); } catch (e) {} try { buildSteps(); } catch (e) {} _persist(); }, w);
 async function openPage(W, q, ctx0) {
   const ctx = ctx0 || await br.newContext({ viewport: { width: W, height: 900 }, hasTouch: W < 1000 }); const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', (e) => errs.push(e.message));
@@ -157,8 +163,8 @@ const look = (pg) => pg.evaluate(() => { const row = document.querySelector('.ls
         fbtn: q0 ? q0.querySelectorAll('button,[data-ml],svg').length : 0, flook: cs ? [cs.fontSize, cs.fontWeight, cs.color, lcs.paddingLeft, lcs.fontSize, getComputedStyle(q0, '::after').backgroundColor].join('|') : '',
         flines: qa ? Math.round(qa.getBoundingClientRect().height / parseFloat(getComputedStyle(qa).lineHeight)) : 0,
         nN: document.querySelectorAll('.mk-flow > li.n').length, pillN: m ? +m[1] : null }; })() }; });
-const eng = (pg) => pg.evaluate(async () => { const g = await engine(); const cs = g.RitualCue.build(JSON.parse(JSON.stringify(S)), { mode: 'console' }).cues, fr = cs.find((c) => c.k === 'free' && c.live), l0 = cs.find((c) => c.k === 'letter' && c.live), le = cs.find((c) => c.slug === 'narr-letter-end');
-  return { free: fr ? fr.live.duck : null, l0: l0 ? l0.live.duck : null, lt: l0 ? l0.live.t : '', le: le ? le.duck : null }; });
+const eng = (pg) => pg.evaluate(async () => { const g = await engine(); const cs = g.RitualCue.build(JSON.parse(JSON.stringify(S)), { mode: 'console' }).cues, fr = cs.find((c) => c.k === 'free' && c.live), l0 = cs.find((c) => c.k === 'letter' && c.live), le = cs.find((c) => c.slug === 'narr-letter-end'), mv = cs.find((c) => c.k === 'midvid' && c.live && c.rescue);
+  return { free: fr ? fr.live.duck : null, l0: l0 ? l0.live.duck : null, lt: l0 ? l0.live.t : '', le: le ? le.duck : null, mid: mv ? mv.live.duck : null }; });   /* [SPEECH_SONG_1115] mid = 식중 영상 영상 동안 */
 const hideFixed = (pg) => pg.evaluate(() => { const st = document.createElement('style'); st.id = 'bfShot'; st.textContent = '.nav,.nav *,.ls-mini{visibility:hidden!important;opacity:0!important}'; document.head.appendChild(st); });
 const showFixed = (pg) => pg.evaluate(() => { const st = document.getElementById('bfShot'); if (st) st.remove(); });
 async function shot(pg, W, name, sel) { if (!SHOT) return; fs.mkdirSync(SHOT, { recursive: true }); await hideFixed(pg);
@@ -185,7 +191,7 @@ try {
     const lookOk = (L) => !!quiet && ref[1] === '500' && ref[2] === 'rgb(58, 45, 34)' && L.flook === quiet;
     /* [BGM_R3_1023] 목례 · 위하여 자리는 글자가 아니라 줄 모양(행동 · 차례 줄 뒤 · 나레이션 앞)으로 — 큐 열쇠가 맞는지는 9(코스 · 조합 전부)가 잰다 · 대본이 글만 고쳐도 거짓 빨강이 안 난다 */
     const posOk = (k, L) => AT[k] === 'top' ? ((HEADB[k] && /넘어가며/.test(L.first)) ? (L.fi === 1 && /넘어가며/.test(L.prev)) : (L.fi === 0 && !/넘어가며/.test(L.next))) : AT[k] === 'video' ? /영상이 흘러요/.test(L.next) : AT[k] === 'bridge' ? (L.fi === 1 && /넘어가며/.test(L.prev)) : AT[k] === 'bow' ? (/\bq\b/.test(L.prevCls) && /\bn\b/.test(L.nextCls)) : AT[k] === 'cheers' ? (/\bt\b/.test(L.prevCls) && (/\bn\b/.test(L.nextCls) || (!L.next && !L.nextCls)))   /* ★[END_FLOW_1030] 축배가 닫는 인사 앞으로 와 56 을 안 튼다 — 위하여 음악 줄이 축배 쪽 마지막 줄일 수 있다 */ : false;
-    for (const k of ['entry', 'prevideo', ...Object.keys(ONE), 'song', 'free', 'letter']) { await go(pg, k); const L = await look(pg); seen[k] = L;
+    for (const k of ['entry', 'prevideo', ...Object.keys(ONE), 'song', 'free', 'letter']) { if (k === 'song') await PAIR(pg, 'song'); if (k === 'free') await PAIR(pg, 'free'); await go(pg, k); const L = await look(pg); seen[k] = L;
       if (['candle', 'welcome', 'vow', 'free', 'letter', '_close', 'toast', 'tribute'].includes(k)) await shot(pg, W, 'bgm-' + k.replace('_', ''));
       let good = !L.hz && !L.old && L.fq <= 1 && !L.gls.includes('음악');
       if (ONE[k]) good = good && !L.row && L.fq === 1 && L.ftxt === G(ONE[k]) && L.fbtn === 0 && /\bq\b/.test(L.fcls) && posOk(k, L) && lookOk(L) && (W > 1000 || L.flines === 1 || !['welcome', 'vow', 'ring', 'bless', 'tribute'].includes(k)) /* ★[MEANING_R1_1102 5] 선언 줄은 명세 글이 길어 폰 두 줄 */ && (L.pillN == null || L.pillN === L.nN);   /* [BGM_R2_1023] 문구 셋은 폰에서 한 줄 */
@@ -204,12 +210,12 @@ try {
     for (const [tag, i] of [['br', cdl.br], ['nb', cdl.nb]]) { if (i == null) continue; await pg.evaluate((i) => { S.narEx = Object.assign({}, S.narEx || {}); S.narEx.candle = i; try { buildSteps(); } catch (e) {} _persist(); }, i); await go(pg, 'welcome'); await go(pg, 'candle'); CDL[tag] = await look(pg); }
     await pg.evaluate(() => { if (S.narEx) delete S.narEx.candle; try { buildSteps(); } catch (e) {} _persist(); });
     ok(`${W} 1 [BGM_AUDIT_CANDLE_1023] 화촉 음악 줄 — 첫 줄이 이음말이면 그 바로 뒤(fi 1) · 아니면 맨 앞(fi 0) · 두 판 다 잼(예시 ${cdl.br} · ${cdl.nb})`,
-      cdl.br != null && cdl.nb != null && CDL.br && CDL.br.fi === 1 && /넘어가며/.test(CDL.br.prev) && /넘어가며/.test(CDL.br.first) && CDL.nb && CDL.nb.fi === 0 && !/넘어가며/.test(CDL.nb.first) && CDL.br.ftxt === G(ONE.candle) && CDL.nb.ftxt === G(ONE.candle),
+      cdl.br != null && cdl.nb != null && CDL.br && CDL.br.fi === 0 && /넘어가며/.test(CDL.br.next) /* ★[PREVIDEO_SONG_1122] 식전 영상이 있는 날 91 은 곡 위 첫 줄 — 음악 줄이 맨 앞 · 91 은 그 바로 뒤(영상 없는 날 정적 위 91 은 종전 fi 1 · bgm-slots head) */ && CDL.nb && CDL.nb.fi === 0 && !/넘어가며/.test(CDL.nb.first) && CDL.br.ftxt === G(ONE.candle) && CDL.nb.ftxt === G(ONE.candle),
       { cdl, br: CDL.br && [CDL.br.fi, CDL.br.first, CDL.br.prev], nb: CDL.nb && [CDL.nb.fi, CDL.nb.first, CDL.nb.next] });
     /* [BGM_R2_1023] 축가 바로 뒤 부모님께 인사(편지를 빼면) — 첫 줄이 «경건하게» 이음말 → 음악 줄은 그 바로 뒤 */
-    await pg.evaluate(() => { delete S.on.letter; try { opSync(); } catch (e) {} try { buildSteps(); } catch (e) {} _persist(); }); await go(pg, 'tribute'); const t12 = await look(pg);
+    await PAIR(pg, 'song'); await pg.evaluate(() => { delete S.on.letter; try { opSync(); } catch (e) {} try { buildSteps(); } catch (e) {} _persist(); }); await go(pg, 'tribute'); const t12 = await look(pg);
     const t12s = await pg.evaluate(() => { try { return String((_lSteps(ENG, ['tribute'])[0] || {}).slug || ''); } catch (e) { return 'ERR'; } });
-    await pg.evaluate(() => { S.on.letter = 1; try { opSync(); } catch (e) {} try { buildSteps(); } catch (e) {} _persist(); });
+    await pg.evaluate(() => { S.on.letter = 1; try { opSync(); } catch (e) {} try { buildSteps(); } catch (e) {} _persist(); }); await PAIR(pg, 'free');
     /* 9 [BGM_R3_1023 → PV_MYPAGE_1102 2026-11-02 사장님 «저기서 영상을 받을 필요도 없잖아»] 식전 영상 쪽 — 링크 칸 · «영상 소리 그대로» 줄은 받는 곳(마이페이지 «식전 영상»)으로 옮겼다.
          여기 남는 것: 흐름 음악 줄 없음 · 링크 칸 없음 · 이름 · 기한 줄 바로 아래 «마이페이지 «식전 영상»에서 준비해요»(12.5px · --sub) 한 줄 */
     await go(pg, 'prevideo'); const P9 = await pg.evaluate(() => { const box = document.querySelector('.mk-pvmy'), vr = box && box.querySelector('.mk-vr'), n = box && box.querySelector('.mk-pvmyt'), cs = n ? getComputedStyle(n) : null;
@@ -225,16 +231,16 @@ try {
     await go(pg, 'free'); const f0 = await look(pg), e0 = await eng(pg); await shot(pg, W, 'bgm-free-none');
     await pg.click('[data-fk="bgm:S5:bed"]'); await pg.waitForTimeout(300); const f1 = await look(pg), e1 = await eng(pg); await shot(pg, W, 'bgm-free-bed');
     await pg.click('[data-fk="bgm:S5:none"]'); await pg.waitForTimeout(300); const f2 = await look(pg), e2 = await eng(pg);
-    ok(`${W} 2 [BGM_R4_1023] 축사 한 줄 세 상태 — 안 누름 «${NOTE.S5.unset}»(칩 안 눌린 모양) → «음악과 함께» «${NOTE.S5.bed}» · S.bgm.S5 bed · 엔진 −90 → −20 → «음악 없이» «${NOTE.S5.none}» · 지운다 · 엔진 −90 · 칸 높이 그대로`,
-      f0.chips.join() === '음악 없이,음악과 함께' && f0.note === NOTE.S5.unset && e0.free === -90 && f1.chips.join() === '음악 없이,음악과 함께*' && f1.note === NOTE.S5.bed && f1.bgm === '{"S5":{"m":"bed"}}' && e1.free === -20
+    ok(`${W} 2 [BGM_R4_1023] 축사 한 줄 세 상태 — 안 누름 «${NOTE.S5.unset}»(칩 안 눌린 모양) → «음악과 함께» «${NOTE.S5.bed}» · S.bgm.S5 bed · 엔진 −90 → −23 → «음악 없이» «${NOTE.S5.none}» · 지운다 · 엔진 −90 · 칸 높이 그대로`,
+      f0.chips.join() === '음악 없이,음악과 함께' && f0.note === NOTE.S5.unset && e0.free === -90 && f1.chips.join() === '음악 없이,음악과 함께*' && f1.note === NOTE.S5.bed && f1.bgm === '{"S5":{"m":"bed"}}' && e1.free === -23 /* ★[DUCK20_READ_1122] */
       && f2.chips.join() === '음악 없이*,음악과 함께' && f2.note === NOTE.S5.none && f2.bgm === 'null' && e2.free === -90 && Math.abs(f0.rowH - f1.rowH) < 0.6 && Math.abs(f1.rowH - f2.rowH) < 0.6, { f0, f1, f2, e0, e1, e2 });
     ok(`${W} 2 [BGM_R5_1023] 축사 흐름 음악 줄 — 말씀(○) 바로 앞 · 안 누름 «${TALK.none}» → «음악과 함께» «${TALK.bed}» → «음악 없이» 다시 «${TALK.none}» · 한 줄 · 자리 그대로`,
       f0.fq === 1 && f0.ftxt === TALK.none && f1.fq === 1 && f1.ftxt === TALK.bed && f2.fq === 1 && f2.ftxt === TALK.none && f0.fi === f1.fi && f1.fi === f2.fi && /\bt\b/.test(f1.nextCls), { f0: [f0.ftxt, f0.fi, f0.next], f1: [f1.ftxt, f1.fi, f1.next], f2: [f2.ftxt, f2.fi] });
     await go(pg, 'letter'); const l0 = await look(pg);
     await pg.click('[data-fk="bgm:S6:bed"]'); await pg.waitForTimeout(300); const l1 = await look(pg), m1 = await eng(pg); await shot(pg, W, 'bgm-letter-bed');
     await pg.click('[data-fk="bgm:S6:none"]'); await pg.waitForTimeout(300); const l2 = await look(pg); await pg.click('[data-fk="bgm:S6:bed"]'); await pg.waitForTimeout(300);
-    ok(`${W} 2 [BGM_R4_1023] 편지 한 줄 세 상태 — 안 누름 «${NOTE.S6.unset}» · «음악과 함께» «${NOTE.S6.bed}» · S.bgm.S6 bed · 엔진 사람 구간 · 마무리 −20 · 장면 판 · «음악 없이» «${NOTE.S6.none}» · 칸 높이 그대로`,
-      l0.note === NOTE.S6.unset && l2.note === NOTE.S6.none && l2.chips.join() === '음악 없이*,음악과 함께' && l1.chips.join() === '음악 없이,음악과 함께*' && l1.note === NOTE.S6.bed && l1.bgm === '{"S6":{"m":"bed"}}' && m1.l0 === -20 && m1.le === -20 && m1.lt === '두 분이 직접 편지 낭독 (음악이 아주 작게)' && m1.free === -90
+    ok(`${W} 2 [BGM_R4_1023] 편지 한 줄 세 상태 — 안 누름 «${NOTE.S6.unset}» · «음악과 함께» «${NOTE.S6.bed}» · S.bgm.S6 bed · 엔진 사람 구간 · 마무리 −23 · 장면 판 · «음악 없이» «${NOTE.S6.none}» · 칸 높이 그대로`,
+      l0.note === NOTE.S6.unset && l2.note === NOTE.S6.none && l2.chips.join() === '음악 없이*,음악과 함께' && l1.chips.join() === '음악 없이,음악과 함께*' && l1.note === NOTE.S6.bed && l1.bgm === '{"S6":{"m":"bed"}}' && m1.l0 === -23 && m1.le === -23 /* ★[DUCK20_READ_1122] */ && m1.lt === '두 분이 직접 편지 낭독 (음악이 아주 작게)' && m1.free === -90
       && Math.abs(l0.rowH - l1.rowH) < 0.6 && !l1.hz, { l0, l1, m1 });
     ok(`${W} 2 [BGM_R5_1023] 편지 흐름 음악 줄 — 낭독(○) 바로 앞 · 안 누름 · 음악 없이 «${TALK.none}» · 음악과 함께 «${TALK.bed}»`,
       l0.fq === 1 && l0.ftxt === TALK.none && l1.ftxt === TALK.bed && l2.ftxt === TALK.none && /\bt\b/.test(l1.nextCls) && /차례/.test(l1.next) && l0.fi === l1.fi, { l0: [l0.ftxt, l0.fi, l0.next], l1: [l1.ftxt, l1.next], l2: l2.ftxt });
@@ -261,11 +267,11 @@ try {
     await pg.evaluate(() => { delete S.on.welcome; try { opSync(); } catch (e) {} try { buildSteps(); } catch (e) {} _persist(); }); await go(pg, 'vow'); const v3 = await look(pg); await go(pg, 'ring'); const r3 = await look(pg);
     await pg.evaluate(() => { S.on.welcome = 1; try { opSync(); } catch (e) {} try { buildSteps(); } catch (e) {} _persist(); });
     ok(`${W} 3 감사 인사를 빼면 혼인 서약이 첫 줄(«이 순간부터 피아노가 아주 작게 흘러요»)을 받고 반지는 «혼인 서약부터 피아노가 조용히 이어져요»`, v3.ftxt === ONE.welcome && r3.ftxt === '혼인 서약부터 피아노가 조용히 이어져요', { v3, r3 });
-    /* 6 옛 «영상» 축사 */
-    await pg.evaluate(() => { S.freeWhat = 'video'; S.bgm = { S5: { m: 'bed' } }; _persist(); }); await go(pg, '_sum'); await go(pg, 'free'); const v6 = await look(pg), e6 = await eng(pg); await go(pg, '_sum'); const s6 = await sumLook(pg);
-    await pg.evaluate(() => { S.freeWhat = 'speech'; delete S.bgm; _persist(); });
-    ok(`${W} 6 옛 «영상» 축사 — 흐름 줄 «영상에 입힌 소리로 흘러요» · 고르기 음악 줄 · 칩 없음 · 요약에 안 센다 · 엔진 무음 그대로`,
-      v6.ftxt === '영상에 입힌 소리로 흘러요' && !v6.row && v6.chips.length === 0 && s6.rows.join(' / ') === EN0 + ' / 편지 · 음악 없이 / ' + REST && e6.free === -90, { v6, s6, e6 });
+    /* 6 ★[SPEECH_SONG_1115] 식중 영상(midvid) — 옛 «영상» 축사 줄을 그대로 받는다(옛 기대: 축사 칸 영상 갈래 · 그 갈래는 빌더가 읽을 때 midvid 로 옮긴다) */
+    await pg.evaluate(() => { delete S.on.free; S.on.midvid = 1; S.midLen = '3'; S.bgm = { S5: { m: 'bed' } }; try { opSync(); } catch (e) {} try { buildSteps(); } catch (e) {} _persist(); }); await go(pg, '_sum'); await go(pg, 'midvid'); const v6 = await look(pg), e6 = await eng(pg); await go(pg, '_sum'); const s6 = await sumLook(pg);
+    await pg.evaluate(() => { delete S.on.midvid; S.on.free = 1; S.freeWhat = 'speech'; delete S.bgm; try { opSync(); } catch (e) {} try { buildSteps(); } catch (e) {} _persist(); });
+    ok(`${W} 6 [SPEECH_SONG_1115] 식중 영상 — 흐름 줄 «영상에 입힌 소리로 흘러요»(영상 줄 앞) · 고르기 음악 줄 · 칩 없음 · 요약에 안 센다 · 엔진 영상 동안 무음`,
+      v6.ftxt === '영상에 입힌 소리로 흘러요' && !v6.row && v6.chips.length === 0 && s6.rows.join(' / ') === EN0 + ' / 편지 · 음악 없이 / ' + REST && e6.mid === -90, { v6, s6, e6 });
     /* [BGM_R5_1023] 입장 칩만 누르고 곡이 없을 때 — 요약 첫 줄이 그 칩을 따라간다(이 탭에서만 · 저장 꼴 그대로) · 칩 상태가 탭에 남아 위 4 · 6 을 흔들지 않게 맨 끝 */
     await pg.evaluate(() => { S.freeWhat = 'speech'; _persist(); });
     await pg.evaluate(() => { delete S.bgm; delete S.mu; delete S.muUp; _persist(); }); await go(pg, 'entry');
@@ -311,14 +317,15 @@ try {
   /* 9 [BGM_R3_1023] 코스 · 조합 전부 — 음악 줄이 큐 열쇠로 자리를 찾았나(못 찾아 맨 앞으로 물러난 곳 0) · 첫 줄이 이음말이면 그 뒤 · 이음말 열쇠가 어긋나지 않았나 */
   { const { ctx, pg, errs } = await openPage(390); await walk(pg);
     const C9 = await pg.evaluate(() => { const R = RitualOpen, S0 = JSON.parse(JSON.stringify(S)), out = { n: 0, by: {}, miss: [], head: [], key: [], courses: 0 };
-      const base = [{ nm: '전부', on: R.PICKABLE.slice(), set: {} }].concat((R.EXAMPLES || []).map((x) => ({ nm: x.nm, on: x.on, set: x.set || {} })));
-      const vars = [{}, { vowKind: 'thanks' }, { candleWho: 'fathers' }, { candleWho: 'others' }, { _off: ['welcome'] }, { _off: ['letter'] }, { _off: ['welcome', 'letter'] }, { _off: ['candle'] }, { _off: ['toast'] }, { _off: ['table'] }, { _off: ['tribute'] },
-        { guestVoice: 'couple' }, { entryVoice: 'couple' }, { _chip: ['tribute', 'none'] }, { _chip: ['letter', 'parent'] }, { _chip: ['toast', 'toast'] }, { _chip: ['toast', 'cake'] }, { _chip: ['free', 'video'] }, { _on: ['song'], _off: ['letter'] }];
+      /* ★[SPEECH_SONG_1115] «전부»를 축사 쪽 · 축가 쪽 둘로(축사 · 축가는 함께 담지 못한다 · 둘 다 식중 영상 담음) · 옛 «영상» 갈래 대신 식중 영상 빼기 판 */
+      const base = [{ nm: '전부 · 축사', on: R.PICKABLE.filter((k) => k !== 'song'), set: {} }, { nm: '전부 · 축가', on: R.PICKABLE.filter((k) => k !== 'free'), set: {} }].concat((R.EXAMPLES || []).map((x) => ({ nm: x.nm, on: x.on, set: x.set || {} })));
+      const vars = [{}, { welcomeKind: 'thanks' } /* [THANKS_SWAP_1122] 감사문 = 감사 인사 자리의 판(옛 vowKind) */, { candleWho: 'fathers' }, { candleWho: 'others' }, { _off: ['welcome'] }, { _off: ['letter'] }, { _off: ['welcome', 'letter'] }, { _off: ['candle'] }, { _off: ['toast'] }, { _off: ['table'] }, { _off: ['tribute'] },
+        { guestVoice: 'couple' }, { entryVoice: 'couple' }, { _chip: ['tribute', 'none'] }, { _chip: ['letter', 'parent'] }, { _chip: ['toast', 'toast'] }, { _chip: ['toast', 'cake'] }, { _off: ['midvid'] }, { _on: ['song'], _off: ['letter'] }];
       Object.keys(R.NAR_EX || {}).forEach((k) => { const n = ((R.NAR_EX[k] || {}).lines || []).length; for (let i = 1; i <= n; i++) vars.push({ _ex: [k, i] }); });
-      const ks = ['guest', 'candle', 'matjeol', 'welcome', 'vow', 'ring', 'declare', 'bless', 'free', 'letter', 'tribute', '_close', 'toast', 'table', 'prevideo'];
+      const ks = ['guest', 'candle', 'matjeol', 'welcome', 'vow', 'ring', 'declare', 'bless', 'free', 'midvid', 'letter', 'tribute', '_close', 'toast', 'table', 'prevideo'];   /* [SPEECH_SONG_1115] + 식중 영상 */
       try { base.forEach((b) => { out.courses++; vars.forEach((v) => {
         const T = JSON.parse(JSON.stringify(S0)); T.course = 'open'; T.on = {}; b.on.forEach((k) => { T.on[k] = 1; }); Object.keys(b.set).forEach((k) => { T[k] = JSON.parse(JSON.stringify(b.set[k])); });
-        Object.keys(v).forEach((k) => { if (k[0] !== '_') T[k] = v[k]; }); (v._off || []).forEach((k) => { delete T.on[k]; }); (v._on || []).forEach((k) => { T.on[k] = 1; });
+        Object.keys(v).forEach((k) => { if (k[0] !== '_') T[k] = v[k]; }); (v._off || []).forEach((k) => { delete T.on[k]; }); (v._on || []).forEach((k) => { T.on[k] = 1; if (k === 'song') delete T.on.free; if (k === 'free') delete T.on.song; });   /* [SPEECH_SONG_1115] 둘 중 하나 */
         if (v._chip) { try { R.setChip(T, v._chip[0], v._chip[1]); } catch (e) {} } if (v._ex) { T.narEx = Object.assign({}, T.narEx || {}); T.narEx[v._ex[0]] = v._ex[1]; }
         S = T; const tag = b.nm + ' ' + JSON.stringify(v);
         ks.forEach((k) => { if (k !== '_close' && k !== 'guest' && k !== 'matjeol' && !R.onOf(S, k)) return; let st = []; try { st = _lSteps(ENG, [k]); } catch (e) { return; }
@@ -326,7 +333,8 @@ try {
           if (!f.hit) out.miss.push(tag + ' · ' + k + ' (' + f.by + ')');
           const s0 = st[0] || {}, isBr = /^bridge-/.test(String(s0.slug || '')), looksBr = s0.lab === '다음 순서로 넘어가며' || /^이음말/.test(String(s0.slab || ''));
           if (isBr !== looksBr) out.key.push(tag + ' · ' + k + ' · ' + (s0.slug || '') + ' / ' + (s0.lab || ''));
-          if (f.by === 'top' && f.at !== (isBr ? 1 : 0)) out.head.push(tag + ' · ' + k + ' at ' + f.at); }); }); }); }
+          const brMus = isBr && /^bridge-b14-candle-name$/.test(String(s0.slug || '')) && s0.dk != null && +s0.dk > -60;   /* ★[PREVIDEO_SONG_1122] 영상 뒤 91(곡 위 −15)은 화촉 장면 첫 줄 — 음악 줄이 맨 앞 */
+          if (f.by === 'top' && f.at !== (isBr && !brMus ? 1 : 0)) out.head.push(tag + ' · ' + k + ' at ' + f.at); }); }); }); }
       finally { S = S0; }
       out.miss = out.miss.slice(0, 12); out.head = out.head.slice(0, 12); out.key = out.key.slice(0, 12); return out; });
     ok(`9 [BGM_R3_1023] 코스 ${C9.courses} × 조합 전부(흐름 음악 줄 ${C9.n}곳 · ${JSON.stringify(C9.by)}) — 큐 열쇠로 자리를 못 찾아 맨 앞으로 물러난 곳 0 · 닫는 인사(목례) · 축배(위하여)를 한 번 이상 잼`,

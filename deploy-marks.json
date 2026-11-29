@@ -208,9 +208,40 @@
    "file": "89_prevideo",
    "fn": "_mvOn_",
    "why": "식중 영상 켜짐 판정"
+  },
+  {
+   "file": "80_production",
+   "fn": "_hourKey_",
+   "why": "시간당 셈 열쇠(이름_yyyyMMddHH)"
+  },
+  {
+   "file": "80_production",
+   "fn": "_rfPrepPut",
+   "why": "«준비할 것» 파일 받기(축가 반주 · 준비한 순서 · 덕담 · 축사 원고)"
+  },
+  {
+   "file": "80_production",
+   "fn": "_rfPrepPub",
+   "why": "«준비할 것» 받은 파일 → 두 분 화면"
+  },
+  {
+   "file": "80_production",
+   "fn": "_rfPrepGet",
+   "why": "«준비할 것» 받은 파일 기록 읽기"
+  },
+  {
+   "file": "80_production",
+   "fn": "_rfPrepForget",
+   "why": "«준비할 것» 지운 파일을 기록에서 빼기"
   }
  ],
  "marks": [
+  {
+   "file": "70_journey",
+   "fn": "handleSignContract",
+   "mark": "CONTRACT_V117",
+   "why": "계약서 v1.17(하객 최대 35명) — 이 파일이 옛것이면 새 문서 서명자가 v1.16 으로 찍혀 옛 보존본(30명)을 본다"
+  },
   {
    "file": "70_journey",
    "fn": "handleSignContract",
@@ -629,7 +660,7 @@
    "file": "80_production",
    "fn": "handleSaveProductionTrack",
    "mark": "GUEST30_NOFEE",
-   "why": "하객 30명까지 추가금 없음 — FINAL_CONFIRM.초과단가 0(2026-09-19 대표 지시). 옛 판이 배포돼 있으면 1인 5만 원이 계속 청구된다"
+   "why": "하객 35명까지 추가금 없음 — FINAL_CONFIRM.초과단가 0(2026-09-19 대표 지시). 옛 판이 배포돼 있으면 1인 5만 원이 계속 청구된다"
   },
   {
    "file": "95_notify",
@@ -642,6 +673,18 @@
    "fn": "_balanceExtraInfo",
    "mark": "STALE_EXTRA_FEE",
    "why": "저장된 extraFee 를 현행 단가로 상한 — 정책 변경 전에 확정한 고객이 잔금에서 15만 원을 더 내던 것을 막는다(하객 28명 실측 1,200,000→1,050,000). 옛 판이 배포돼 있으면 그 청구가 계속된다"
+  },
+  {
+   "file": "99_contractCheck",
+   "fn": "contractCheck",
+   "mark": "FALLBACK_SEAT35",
+   "why": "폴백 착석 · 최대 기대값 35(CAP_35) — 이 파일이 옛 판이면 점검이 30 을 정답이라 믿는다"
+  },
+  {
+   "file": "80_production",
+   "fn": "handleSaveProductionTrack",
+   "mark": "CAP_35",
+   "why": "하객 상한 35(FINAL_CONFIRM 착석 · 최대) — 이 파일이 옛것이면 31 ~ 35명 확정이 «최대 30명» 으로 거절된다"
   },
   {
    "file": "99_contractCheck",
@@ -2870,6 +2913,12 @@
    "why": "입장 음악 도입 10초 · 0 에서 서서히 · 문 열린 뒤 도착 64초(사장님 «처음 도입 부분을 좀 더 길게 … 모든 BGM 전부» · «도착까지 행진 이후 1분 이상» 10/19)에 맞춰 다시 자른 미리 듣기용 짧은 판 8 + 곡 목록의 지문 — 이 표에 있어야 새 판이 드라이브에 올라간다. 이 판이 안 올라가 있으면 옛 짧은 판이 남아 몇몇 곡은 곡 전체를 받느라 기다린다"
   },
   {
+   "file": "80_production",
+   "fn": "_recPut_",
+   "mark": "NEWSONG_LNOE_1107",
+   "why": "입장 «스튜디오가 고른 곡»에 r10 «Last Night On Earth»(Green Day)를 더한 지문 표(곡 · 짧은 판 · 새 목록) — 이 판이 안 올라가 있으면 서버가 r10 파일과 새 목록을 거절해 r10 이 안 나온다"
+  },
+  {
    "file": "consultation-booking",
    "fn": "handleSaveDressPick",
    "mark": "DRESS_PICK",
@@ -3518,10 +3567,358 @@
    "why": "다른 기기 사진 지키기 줄도 kind 를 넘겨 식중 줄은 링크만"
   },
   {
+   "file": "89_prevideo",
+   "fn": "handlePvSave",
+   "mark": "VIDEO_NAME_1114",
+   "why": "식중 영상 오류 글 이름을 빌더 칸과 같게"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvLiveK_",
+   "mark": "MID_OPEN_1114",
+   "why": "식중 영상 문을 처리방침 시행일에 연다"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvConsentGive_",
+   "mark": "MID_OPEN_1114",
+   "why": "식중 동의 처리이력도 동의한 처리방침 날짜로"
+  },
+  {
    "file": "80_production",
    "fn": "handleGuideView",
    "mark": "B2_FIX_MA_38_GAS",
    "why": "대표 장소를 이름 + 지도 장소 ID 로(옛 초안은 이름으로)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "sendArchiveExpiryNotices",
+   "mark": "NOTICE_REACHED_1107",
+   "why": "보관 만료 통지는 메일이 나간 때만 표시 · 실패면 관리자 메일 · 다음 날 다시"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pgGuestPhotos_",
+   "mark": "GUEST_WITH_NOTICE_1107",
+   "why": "하객 사진 정리도 결과물 통지 뒤 7일이 지났을 때만"
+  },
+  {
+   "file": "80_production",
+   "fn": "_recGet_",
+   "mark": "HOUR_BUCKET_1107",
+   "why": "추천곡 시간당 셈을 시각 칸 열쇠로 · 상한 200"
+  },
+  {
+   "file": "80_production",
+   "fn": "_bedGet_",
+   "mark": "HOUR_BUCKET_1107",
+   "why": "구간곡 시간당 셈을 시각 칸 열쇠로 · 상한 300"
+  },
+  {
+   "file": "80_production",
+   "fn": "handleGuestPhoto",
+   "mark": "GP_FILL_ALERT_1107",
+   "why": "하객 사진 80% · 가득 관리자 메일 · 칸마다 한 번"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "handlePvPhoto",
+   "mark": "HOUR_BUCKET_1107",
+   "why": "식전 영상 사진 시간당 셈을 시각 칸 열쇠로"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_mvOn_",
+   "mark": "SPEECH_SONG_1115",
+   "why": "식중 영상 켜짐 = S.on.midvid(따로 넣고 빼는 순간) · 옛 free + video 도"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "handlePvSave",
+   "mark": "SPEECH_SONG_1115",
+   "why": "관리자 알림 «식중 영상 도착» 자리 글 = 축사 · 축가 뒤 · 편지 앞"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "handlePvCpnReq",
+   "mark": "FM_COUPON_1116",
+   "why": "협력사(필메이커) 쿠폰 요청 — 세션 · 식중은 식순에 담긴 때만 · 한 시간 상한 · 같은 요청 한 번"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "handlePvCpnCancel",
+   "mark": "FM_COUPON_1116",
+   "why": "협력사 쿠폰 요청 취소(발급 전) · 발급 뒤 취소 표시(관리자 회수)"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvPublic",
+   "mark": "FM_COUPON_1116",
+   "why": "마이페이지 영상 상태에 협력사 쿠폰 상태(cpn) — 코드는 발급 뒤에만"
+  },
+  {
+   "file": "admin",
+   "fn": "adminPvCoupon",
+   "mark": "FM_COUPON_1116",
+   "why": "협력사 쿠폰 넣기(요청한 줄만) · 회수 — 관리자 전용"
+  },
+  {
+   "file": "admin",
+   "fn": "adminHome",
+   "mark": "FM_COUPON_1116",
+   "why": "처리할 일 «협력사쿠폰» · «협력사쿠폰회수»(시트 식전영상 m.cpn)"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "doPost",
+   "mark": "FM_COUPON_1116",
+   "why": "pvCpnReq · pvCpnCancel 길"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_errArea",
+   "mark": "FM_COUPON_1116",
+   "why": "pvCpnReq · pvCpnCancel 실패 코드 자리 S"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvRitOk_",
+   "mark": "COUPON_GATE_1116",
+   "why": "식중 쿠폰 문 — 식순 순서 확정(tracks.ritual 완료 · 예식 14일 전 순서 마감 지남)"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvWaySave_",
+   "mark": "COUPON_GATE_1116",
+   "why": "고르는 카드 저장(m.way) · 직접 준비하기면 발급 전 쿠폰 요청 거둠"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvWayOf_",
+   "mark": "COUPON_GATE_1116",
+   "why": "고른 길 읽기 · 옛 줄은 안 고름(쿠폰 요청 · 받은 줄은 필메이커)"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "handlePvSave",
+   "mark": "COUPON_GATE_1116",
+   "why": "pvSave op way(고르는 카드) 길"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvPublic",
+   "mark": "COUPON_GATE_1116",
+   "why": "rok · way 싣기 · 식순에서 식중 뺌 → 발급 전 쿠폰 요청 자동 취소"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvCpnState_",
+   "mark": "COUPON_GATE_1116",
+   "why": "회수 뒤 used(한 편에 한 장)"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvCpnPub_",
+   "mark": "COUPON_GATE_1116",
+   "why": "used 상태 싣기"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvCpnDo_",
+   "mark": "COUPON_GATE_1116",
+   "why": "식중 요청은 식순 확정 뒤만 · 두 번 요청 · 받은 뒤 · 회수 뒤 거절(S0)"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvCpnQueue_",
+   "mark": "COUPON_GATE_1116",
+   "why": "관리자 재료 — 식중 rok · 뺀 발급 전 요청 숨김 · 발급 뒤 뺌 gone"
+  },
+  {
+   "file": "admin",
+   "fn": "adminPvCoupon",
+   "mark": "COUPON_GATE_1116",
+   "why": "식중 쿠폰 넣기는 식순 확정 뒤만"
+  },
+  {
+   "file": "admin",
+   "fn": "adminHome",
+   "mark": "COUPON_GATE_1116",
+   "why": "협력사 쿠폰 요청 줄 «식전/식중 · 식순 확정 ✓/✗» · 넣기 흐림 fmOk · 식순에서 뺀 발급 뒤 회수 줄"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvCpnOff_",
+   "mark": "PRE_CPN_RECLAIM_1119",
+   "why": "쿠폰 거두기 · 회수 판정 한 곳 — 식중 = 식순에서 뺌 · 식전 = 사용하지 않기(off)"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvPublic",
+   "mark": "PRE_CPN_RECLAIM_1119",
+   "why": "식전도 사용하지 않기면 발급 전 쿠폰 요청을 읽는 때 거둠(식중과 같은 길)"
+  },
+  {
+   "file": "89_prevideo",
+   "fn": "_pvCpnQueue_",
+   "mark": "PRE_CPN_RECLAIM_1119",
+   "why": "식전 사용하지 않기 — 발급 전 요청은 줄 없음 · 발급 뒤는 회수 줄(gone)"
+  },
+  {
+   "file": "admin",
+   "fn": "adminPvCoupon",
+   "mark": "PRE_CPN_RECLAIM_1119",
+   "why": "식전 사용하지 않기면 쿠폰 넣기 거절 · 회수 줄 까닭 «사용하지 않기»"
+  },
+  {
+   "file": "80_production",
+   "fn": "_seatRowNum",
+   "mark": "SEAT_PLAN_9",
+   "why": "좌석 번호 좌 1~4 · 우 5~9 (캔들존 확정 배치 · 내 자리만 검색 결과 번호)"
+  },
+  {
+   "file": "80_production",
+   "fn": "handleSaveProductionTrack",
+   "mark": "DRINK_TWO",
+   "why": "좌석 저장에 자리 준비(chair: 유아용 의자 · 휠체어)를 남긴다 · 빠지면 저장 때 지워진다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_prodPack",
+   "mark": "MEAL_NAME_1122",
+   "why": "고객 · 운영 글 이름 «애프터 웨딩» → «예식 후 식사»(사장님 11/22)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "adminConfirmWeddingChange",
+   "mark": "MEAL_NAME_1122",
+   "why": "고객 · 운영 글 이름 «애프터 웨딩» → «예식 후 식사»(사장님 11/22)"
+  },
+  {
+   "file": "88_place_audit",
+   "fn": "awMonthlyAudit",
+   "mark": "MEAL_NAME_1122",
+   "why": "고객 · 운영 글 이름 «애프터 웨딩» → «예식 후 식사»(사장님 11/22)"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_nfAdminText",
+   "mark": "MEAL_NAME_1122",
+   "why": "고객 · 운영 글 이름 «애프터 웨딩» → «예식 후 식사»(사장님 11/22)"
+  },
+  {
+   "file": "98_pay_card",
+   "fn": "_depositCardBlock",
+   "mark": "DEPOSIT_BANK_ONLY_1122",
+   "why": "예약금은 계좌 입금만(대표님 11/22 PAY_METHOD) — 이 파일이 옛것이면 카드결제를 켰을 때 예약 화면에 예약금 «카드결제» 탭이 다시 뜬다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "submitSchedule",
+   "mark": "DEPOSIT_BANK_ONLY_1122",
+   "why": "예약금은 계좌 입금만(대표님 11/22 PAY_METHOD) — 이 파일이 옛것이면 카드로 낼 신청이 «카드 결제 대기»로 적혀 관리자가 승인을 미룬다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleSignContract",
+   "mark": "CONTRACT_V118",
+   "why": "계약서 v1.18(식중 영상 · 결제 수단) — 이 파일이 옛것이면 새 문서 서명자가 v1.17 로 찍혀 옛 보존본을 본다"
+  },
+  {
+   "file": "80_production",
+   "fn": "handleRitualFile",
+   "mark": "PREP_HUB_1123",
+   "why": "«준비할 것»(PREP_HUB_1123) — 이 파일이 옛것이면 마이페이지 «준비할 것»에서 올린 축가 반주 · 덕담 · 축사 원고가 «어느 자리의 녹음인지 알 수 없어요»로 거절된다"
+  },
+  {
+   "file": "80_production",
+   "fn": "buildProductionState",
+   "mark": "PREP_HUB_1123",
+   "why": "«준비할 것»(PREP_HUB_1123) — 이 파일이 옛것이면 올린 파일이 «받음»으로 안 바뀌고 줄이 계속 «남음»을 센다"
+  },
+  {
+   "file": "80_production",
+   "fn": "handleRitualFileDel",
+   "mark": "PREP_HUB_1123",
+   "why": "«준비할 것»(PREP_HUB_1123) — 이 파일이 옛것이면 지운 파일이 받은 기록(RFPREP_)에 남는다"
+  },
+  {
+   "file": "80_production",
+   "fn": "handleRitualFilePurgeMine",
+   "mark": "PREP_HUB_1123",
+   "why": "«준비할 것»(PREP_HUB_1123) — 이 파일이 옛것이면 «목소리 파일 모두 지우기» 뒤에도 받은 파일 기록이 남는다(개인정보 약속)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pgVoiceFiles_",
+   "mark": "PREP_HUB_1123",
+   "why": "«준비할 것»(PREP_HUB_1123) — 이 파일이 옛것이면 예식 뒤 지우기 때 받은 파일 기록(RFPREP_)이 남는다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_prodUiStrip",
+   "mark": "CONFIRM_CHECK_KEEP_1129",
+   "why": "이 파일이 옛것이면 확정 뒤 «준비할 것» 체크 하나에도 예식 확인서가 풀려 «재확인 필요»가 뜬다"
+  },
+  {
+   "file": "80_production",
+   "fn": "handleRitualFile",
+   "mark": "MR_KEY_1129",
+   "why": "입장 반주 열쇠 mumr(MR_KEY_1129) — 이 파일이 옛것이면 빌더가 만든 반주 구간을 «어느 자리의 녹음인지 알 수 없어요»로 거절한다"
+  },
+  {
+   "file": "80_production",
+   "fn": "adminRitualFileUp",
+   "mark": "MR_KEY_1129",
+   "why": "입장 반주 열쇠 mumr(MR_KEY_1129) — 이 파일이 옛것이면 스튜디오가 PC 로 만든 반주를 관리자 올리기로 넣지 못한다"
+  },
+  {
+   "file": "80_production",
+   "fn": "handleVoiceClone",
+   "mark": "MR_KEY_1129",
+   "why": "곡 · 반주 열쇠(mu · mumr)는 AI 목소리로 만들지 않는다(MR_KEY_1129) — 옛것이면 RF_KEYS 에 든 mumr 를 목소리 자리로 받는다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_recSongFile_",
+   "mark": "REC_MR_1129",
+   "why": "추천 곡 반주 받기 rN-ai · rN-soft(REC_MR_1129) — 옛것이면 반주 받기가 «곡 파일을 찾을 수 없어요»(L3)"
+  },
+  {
+   "file": "80_production",
+   "fn": "_recPut_",
+   "mark": "REC_MR_1129",
+   "why": "추천 곡 반주 18개 받기 표(REC_MR_1129) — 옛것이면 문서 저장소 push.py 가 반주에서 «아직»으로 멈춰 드라이브에 반주 · 새 목록이 안 올라간다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "submitApplication",
+   "mark": "UTM_KEEP_1129",
+   "why": "상담 신청의 유입 꼬리표(인스타 등) — 옛것이면 «유입꼬리표» 칸이 안 생겨 인스타에서 온 상담 신청을 셀 수 없다"
+  },
+  {
+   "file": "admin",
+   "fn": "_consultDetail",
+   "mark": "UTM_KEEP_1129",
+   "why": "관리 화면 상담 정보의 «유입꼬리표» 줄 — 옛것이면 꼬리표가 시트에만 있고 화면에 안 보인다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "handleOpenNotice",
+   "mark": "OPEN_NOTICE_1129",
+   "why": "오픈 소식 받기(관심 등록) — 옛것이면 openNotice 가 «모르는 동작»으로 떨어진다(스위치를 켜도 안 받는다)"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_errArea",
+   "mark": "OPEN_NOTICE_1129",
+   "why": "오픈 소식 받기 실패 코드 자리 B — 옛것이면 X 로 떨어진다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_recPut_",
+   "mark": "REC_SOFT_C_1129",
+   "why": "추천 곡 잔잔하게 9개 지문(REC_SOFT_C_1129) — 옛것이면 push.py 가 새 rNsoft 에서 «아직»으로 멈춰 드라이브의 잔잔하게가 옛 판(원곡보다 6 ~ 9dB 작음)으로 남는다"
   }
  ],
  "fns": {
@@ -3770,6 +4167,10 @@
    "_voiceStudio",
    "_voiceUpLive",
    "_voicePub",
+   "_rfPrepGet",
+   "_rfPrepPub",
+   "_rfPrepPut",
+   "_rfPrepForget",
    "_rfFolderFor",
    "_rfMailQueue",
    "_rfMailFlush",
@@ -3783,6 +4184,7 @@
    "_bedFolder_",
    "_bedFiles_",
    "_bedClip_",
+   "_hourKey_",
    "_bedGet_",
    "_recPutFolder_",
    "_recPutHas_",
@@ -3993,6 +4395,7 @@
    "_pvKey_",
    "_pvName_",
    "_mvOn_",
+   "_pvRitOk_",
    "_pvLiveK_",
    "_pvLive_",
    "_pvSheet_",
@@ -4011,7 +4414,16 @@
    "_pvSess_",
    "_pvConsentGive_",
    "_pvAdminMail_",
+   "_pvWaySave_",
+   "_pvWayOf_",
    "handlePvSave",
+   "_pvCpnState_",
+   "_pvCpnPub_",
+   "_pvCpnDo_",
+   "_pvCpnOff_",
+   "_pvCpnQueue_",
+   "handlePvCpnReq",
+   "handlePvCpnCancel",
    "handlePvPhoto",
    "handlePvThumbs",
    "purgePrevideo_",
@@ -4285,6 +4697,7 @@
    "adminMarkDelivered",
    "adminIssueCoupon",
    "adminRevokeCoupon",
+   "adminPvCoupon",
    "adminSurveySeen",
    "adminSkipSurvey",
    "_rbPaidAny",
@@ -4458,6 +4871,7 @@
    "_maskPII",
    "handleAdvisorLog",
    "handleLeadCapture",
+   "handleOpenNotice",
    "adminListLeads",
    "adminResolveLead",
    "handleLeadClick",
@@ -4523,6 +4937,10 @@
    "VOICE_UP",
    "RF_ROOT_FOLDER",
    "RF_KEYS",
+   "RF_PREP",
+   "RF_PREP_TXT",
+   "RF_PREP_MIME",
+   "RF_PREP_HOUR_MAX",
    "REC_ROOT_FOLDER",
    "BED_ROOT_FOLDER",
    "REC_PUT_HASH",
@@ -4596,7 +5014,8 @@
    "AIH_HEADERS"
   ],
   "98_pay_card": [
-   "PAY_LOG_SHEET"
+   "PAY_LOG_SHEET",
+   "DEPOSIT_CARD_OPEN"
   ],
   "99_contractCheck": [
    "CONTRACT_FALLBACK"
@@ -4718,11 +5137,12 @@
    "file": "ScreenA_apply",
    "marks": [
     "BUSY_ONE",
+    "CAP_35",
     "SEATED30",
     "LOADING_ONE",
     "PHONE_AUTOFILL_82"
    ],
-   "bytes": 143047
+   "bytes": 143076
   },
   {
    "file": "ScreenB_schedule",
@@ -4742,7 +5162,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-11-07 08:25 · 4dff67d",
+ "_생성": "2026-11-29 22:02 · 5283dee",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -4961,6 +5381,12 @@
    "b": ""
   },
   {
+   "key": "OPEN_NOTICE_ON",
+   "kind": "switch",
+   "a": "오픈 소식 받기(관심 등록) · true 면 받는다 · 켜기 전에 처리방침 · 문구 확인 [OPEN_NOTICE_1129]",
+   "b": ""
+  },
+  {
    "key": "PAY_CARD_ENABLED",
    "kind": "switch",
    "a": "카드결제 (true 면 켜짐)",
@@ -5004,6 +5430,12 @@
   },
   {
    "key": "RFOK_",
+   "kind": "state",
+   "a": "",
+   "b": ""
+  },
+  {
+   "key": "RFPREP_",
    "kind": "state",
    "a": "",
    "b": ""
@@ -5274,21 +5706,21 @@
    "kind": "gas",
    "expr": "FINAL_CONFIRM.초과단가",
    "eq": 0,
-   "why": "하객 30명까지 추가금 없음(2026-09-19 대표 지시). 50000 이면 28명 계약자에게 15만 원이 청구된다",
+   "why": "하객 35명까지 추가금 없음(2026-09-19 대표 지시). 50000 이면 33명 계약자에게 15만 원이 청구된다",
    "file": "80_production"
   },
   {
    "kind": "gas",
    "expr": "FINAL_CONFIRM.최대",
-   "eq": 30,
-   "why": "하객 상한 30명 — 계약서 제1조·제8조와 같은 값이어야 한다",
+   "eq": 35,
+   "why": "하객 상한 35명 — 계약서 v1.17 제3조①·제8조③과 같은 값이어야 한다(2026-11-22 CAP_35 · 종전 30)",
    "file": "80_production"
   },
   {
    "kind": "gas",
    "expr": "FINAL_CONFIRM.착석",
-   "eq": 30,
-   "why": "서른 분 전원 착석 — 2026-09-13 대표 지시(검토38). 25 로 되돌아가면 계약서·신청서·좌석 편집기(6테이블×5석=30)와 모두 어긋난다",
+   "eq": 35,
+   "why": "전원 착석 35석 — 캔들존 확정 배치(원형 9테이블 · 35석 · assets/seat-plan.js). 줄면 계약서 · 신청서 · 좌석 편집기와 어긋난다(CAP_35 · 종전 30)",
    "file": "80_production"
   },
   {
@@ -5306,7 +5738,7 @@
   {
    "kind": "web",
    "path": "/",
-   "present": "하객 30명까지 추가금 없음",
+   "present": "하객 35명까지 추가금 없음",
    "why": "가격 블록의 공개 약속 — 이 문장이 사라지면 계약서 쪽과 갈린다"
   },
   {
@@ -5316,5 +5748,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "57baccccaab1"
+ "_표식서명": "de0a50646f37"
 }

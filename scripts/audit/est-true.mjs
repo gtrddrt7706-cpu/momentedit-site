@@ -41,7 +41,7 @@ const live = (S, re) => { const c = cues(S).filter((x) => x.live && re.test(x.sl
   ok(hug && hug.est === 35, `E2 포옹 ${hug && hug.est} (35 그대로)`);
   ['long', 'none'].forEach((t) => { const p = O.partsOf('tribute', Object.assign(J(BASE), { tributeSay: t })); ok(p[2] === 40, `E2 본식 합 · ${t} 말 없는 시간 ${p[2]} (40)`); }); }
 /* E3 */
-[1, 2, 3].forEach((n) => { const S = Object.assign(J(BASE), { freeLen: String(n) }); const l = live(S, /^narr-free-in-speech$/), p = O.partsOf('free', S);
+[1, 2, 3].forEach((n) => { const S = Object.assign(J(BASE), { freeLen: String(n) }); delete S.on.song;   /* ★[SPEECH_SONG_1115] 축사 · 축가는 둘 중 하나 — 축사 쪽으로 잰다(BASE 는 둘 다 켜 엔진이 축사를 걷는다) */ const l = live(S, /^(narr-free-in-speech|clap-speech)$/)   /* ★[ROLE_SHIP_1117] 축사 여는 말을 역할 줄로 바꾸는 날은 축사(사람 순간)가 뒤 붙임 박수(381) 큐로 옮겨 간다 */, p = O.partsOf('free', S);
   ok(l && l.est === 60 * n + 20, `E3 축사 ${n}분 · ${l && l.est} (${60 * n + 20})`); ok(p[2] === 26, `E3 본식 합 · 축사 걸음 ${p[2]} (26)`); });
 /* E4 */
 ok(/est: 120, showT: '두 분이 정한 만큼'/.test(SRC), 'E4 자유 순서 120 · «두 분이 정한 만큼»');
@@ -52,13 +52,13 @@ ok((CON.match(/c\.live\.showT \|\| fmt\(c\.live\.est\)/g) || []).length === 2, '
   ok(l && l.est === w, `E5 단체 사진 모임 · 하객 ${n == null ? '칸 없음' : n + '명'} · ${l && l.est} (${w})`); });
 /* E6 */
 { const S = J(BASE); const pv = live(S, /^narr-prevideo-in$/); ok(pv && pv.est === 180, `E6 식전 영상 ${pv && pv.est} (180 그대로)`);
-  const sg = live(S, /^narr-song$/), sg0 = live(S, /^narr-song$/); ok(sg && sg.est === sg0.est && sg.est >= 210, `E6 축가 ${sg && sg.est} (그대로)`); }
+  const sg = live(S, /^(narr-song|clap-song|clap-self)$/), sg0 = live(S, /^(narr-song|clap-song|clap-self)$/);   /* ★[ROLE_SHIP_1117] 축가(사람 순간)는 여는 말을 바꾼 날 뒤 붙임 박수(382 · 383) 큐로 */ ok(sg && sg.est === sg0.est && sg.est >= 210, `E6 축가 ${sg && sg.est} (그대로)`); }
 /* E7 · E8 */
 { const syl = (n) => '가'.repeat(n);
   const T = [
     ['welcome', /^narr-welcome-in$/, { 'welcome.g': syl(60), 'welcome.b': syl(40) }, {}, 46, 100],
     ['vow', /^narr-vow-in$/, { 'vow.g': syl(150), 'vow.b': syl(150) }, {}, 70, 300],
-    ['vow', /^narr-thanks-in$/, { 'vow.g': syl(120) }, { vowKind: 'thanks' }, 70, 120],
+    ['welcome', /^narr-thanks-in$/, { 'welcome.g': syl(120) }, { welcomeKind: 'thanks' }, 70, 120],   // [THANKS_SWAP_1122] 감사문 = 감사 인사 자리의 판(글칸 welcome.g · b)
     ['letter', /^letter-/, { 'letter.g': syl(240), 'letter.b': syl(240) }, {}, 165, 480],
     ['bless', /^narr-bless-/, { 'bless.p': syl(300) }, {}, 100, 300],
     ['tribute', /^tribute-in$/, { 'tribute.g': syl(80), 'tribute.b': syl(80) }, {}, 160, 160]
@@ -66,8 +66,8 @@ ok((CON.match(/c\.live\.showT \|\| fmt\(c\.live\.est\)/g) || []).length === 2, '
   T.forEach(([k, re, tx, extra, d, n]) => {
     const S0 = Object.assign(J(BASE), extra), S1 = Object.assign(J(S0), { tx: tx }), want = Math.round(n / 4 + 5);
     const l0 = live(S0, re), l1 = live(S1, re), adj = k === 'tribute' ? 20 : 0;
-    ok(l0 && l0.est === d, `E7 ${k}${extra.vowKind ? '(감사문)' : ''} 글 없음 · ${l0 && l0.est} (${d})`);
-    ok(l1 && l1.est === want + adj, `E7 ${k}${extra.vowKind ? '(감사문)' : ''} 글 ${n}음절 · ${l1 && l1.est} (${want + adj})`);
+    ok(l0 && l0.est === d, `E7 ${k}${extra.welcomeKind ? '(감사문)' : ''} 글 없음 · ${l0 && l0.est} (${d})`);
+    ok(l1 && l1.est === want + adj, `E7 ${k}${extra.welcomeKind ? '(감사문)' : ''} 글 ${n}음절 · ${l1 && l1.est} (${want + adj})`);
     const p = O.partsOf(k, S1); ok(k === 'bless' ? p[1] >= want : p[1] === want, `E8 본식 합 · ${k} 말하는 시간 ${p[1]} (${want})`);
   });
   ok(O.textSec({ tx: { 'vow.g': '가 나, 다. 라!' } }, 'vow') === Math.round(4 / 4 + 5), 'E7 띄어쓰기 · 문장부호는 세지 않는다');

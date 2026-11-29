@@ -173,6 +173,7 @@ body:not(.guest) .tm{min-height:26px;align-items:center}   /* [BLESS_PER_SPEAKER
 }
 .sub3 button small{display:block;font-size:10px;font-weight:400;color:var(--dim);margin-top:2px}
 .sub3 button.on{background:var(--gold);border-color:var(--gold);color:#20180F}
+.sub3 button.on small{color:inherit}   /* [MUTE_PRESSED_1115] 켜진 단추의 아랫줄 — 금색 바탕 위 흐린 글(--dim)은 읽히지 않는다 */
 .sub3 button:disabled{opacity:.38;cursor:default}   /* [WAIT_CLIP_OFF_1016] «재생 안 됨»은 영상 · 음원 순서에서만 */
 .vol{display:flex;align-items:center;gap:12px;margin-top:12px}
 .vol span{font-size:11px;color:var(--dim);flex:0 0 auto}
@@ -218,6 +219,7 @@ body.guest #setup{display:none !important}
 body.guest #bPos, body.guest #bClock, body.guest #bSheet, body.guest #bExit,
 body.guest .sub3, body.guest .vol, body.guest .now .no{display:none !important}
 body.guest .ctl .inner{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:stretch}   /* [GUEST_PREV] 왼쪽 '이전' + [GUEST_PAUSE] '멈춤' + 오른쪽 '다음으로' */
+body.guest .ctl .inner>div{grid-column:1/-1}   /* ★[CTL_ROW_N20_04X_1119 R3X #04] 단추 셋 아래 칸(빨간 «곡 파일을 열지 못했어요.» 등)은 한 줄 전체 — 첫 칸에 끼면 그 글 폭(133px)만큼 «이전» 칸이 넓어져 320 에서 «다음 순서로»가 79px 로 줄고 두 줄로 꺾였다 · PC 는 «이전» 133 · «멈춤» 96 으로 [GUEST_PC_BAL] 한 자가 깨졌다 */
 body.guest .main{background:var(--bg3);color:var(--text);font-size:17px;font-weight:600;padding:20px 16px}
 body.guest .main small{opacity:.72;font-weight:400}
 body.guest .now h2{font-size:clamp(21px,5.4vw,30px)}
@@ -711,7 +713,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
       <div>
         <div class="sub3">
           <button id="bWait" disabled>재생 안 됨<small>사진 시간으로 미룸</small></button><!-- ★[WAIT_CLIP_OFF_1016] 대기 클립(49 · WAIT_BRIDGE_RETIRED 9/6) 판 없음 · 되살리지 말 것 -->
-          <button id="bMute">음악만 멈춤<small>말은 그대로</small></button>
+          <button id="bMute" aria-pressed="false">음악만 멈춤<small>말은 그대로</small></button><!-- [MUTE_PRESSED_1115] 누름 상태 = aria-pressed · 켜진 동안 아랫줄 «지금 멈춰 있음» -->
           <button id="bBack">뒤로<small>한 칸 되돌림</small></button>
         </div>
         <p class="bed-err" id="bedErr" role="status" hidden></p><!-- [DETAIL_R3_1101 ②] 곡 파일을 못 열면 빨간 한 줄 -->
@@ -751,7 +753,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 <script src="/assets/narration-pad.js"></script><!-- [KNOBS_1031] 나레이션 앞뒤 무음 표(쉼 = 말끝 → 말머리) -->
 <script src="/assets/ritual-story.js"></script>
 <script src="/assets/bgm-picks.js"></script><!-- [BGM_PICKS_1023] 구간 음악 추천 곡(콘솔만 싣는다 · 고객 화면은 싣지 않는다) -->
-<script src="/assets/rec-process.js?v=1007u"></script><script src="/assets/entry-scene.js?v=1106wk"></script><!-- [ENTRY_SCENE_DAY] 입장 음악 — 식순 화면과 같은 계산(entry-scene.js) · 소리 크기(rec-process.js) -->
+<script src="/assets/rec-process.js?v=1007u"></script><script src="/assets/entry-scene.js?v=1115e5"></script><script src="/assets/mr-center.js?v=1129a"></script><!-- [MR_CONSOLE_1129] 입장 곡 «잔잔하게»(① 가운데 소리 지우기) 식 한 곳 --><!-- [ENTRY_SCENE_DAY] 입장 음악 — 식순 화면과 같은 계산(entry-scene.js) · 소리 크기(rec-process.js) -->
 <script>
 (function(){
 'use strict';
@@ -772,6 +774,17 @@ var MODE = (QS.get('mode') === 'preview') ? 'preview' : 'console';
 var EMBED = QS.get('embed') === '1';
 var GUEST = EMBED;
 if (GUEST) MODE = 'preview';              // 고객 화면은 언제나 저절로 흐른다
+/* ★[PREVIEW_LOGIN_1122 2026-11-22 대표님 «로그인해야 확인할 수 있게 · 신랑 신부는 아이디 공유»] 예식 미리 듣기는 로그인한 두 분만 연다.
+   이 기기에 두 분 로그인(me_token) 또는 관리자 로그인(me_admin_token)이 없으면 마이페이지 로그인으로 보내고, 로그인 뒤 이 주소로 돌아온다(mypage ?next=).
+   현장 진행(관리자 · 디렉터 판 · mode 없음)은 그대로 · 주소의 S 는 그대로 쓴다(빌더에서 아직 저장 안 한 초안도 들을 수 있게) */
+/* 로컬 검사 서버(localhost · 127.0.0.1)는 관문을 건너뛴다 — 미리 듣기를 여는 검사 수십 개가 로그인 없이 돈다 · 관문 자체는 ?gate=1 로 잰다(scripts/audit/preview-login.mjs) */
+var _PV_GATE = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || QS.get('gate') === '1';
+if (MODE === 'preview' && _PV_GATE && !(function(){ try { return !!(localStorage.getItem('me_token') || localStorage.getItem('me_admin_token')); } catch (e) { return false; } })()) {
+  var _pvBack = location.pathname + location.search + location.hash;
+  try { document.documentElement.style.visibility = 'hidden'; } catch (e) {}
+  try { (window.top || window).location.replace('/mypage.html?next=' + encodeURIComponent(_pvBack)); } catch (e) { location.replace('/mypage.html?next=' + encodeURIComponent(_pvBack)); }
+  return;
+}
 
 var S = { course:'damback', entry:'A', declareWho:'', declare:'1',   // [DECLARE_ANYONE] 읽을 분 = 두 분이 적은 글(빈칸 = 아직 안 정함)
          
@@ -1014,6 +1027,7 @@ function rfPrefetch(){ var code = QS.get('rf') || '', tok = ''; try { tok = loca
         .catch(function(e){ if (e === 1 || RF_GEN[k] !== gen) return; if (e !== 0) RF_WHY[k] = (e && e.__rfNet) ? rfWhy(null, e) : '받은 파일을 이 기기에서 열지 못했어요 (코드 M6)'; RF_ST[k] = (e && e.__rfNet && typeof rfOwnFall === 'function') ? 'look' : 'fail'; rfPaint(); if (RF_ST[k] === 'look') rfOwnFall(k, id, gen, isUp); }); });   // [RF_LOOK_WAIT] 찾는 동안은 'look'(시작이 기다린다)
     if (L && L.ok && typeof rfOwnSupPut === 'function') rfOwnSupPut(supMap);   // [RF_SUP_OFF]   // [RF_GEN] · [VC_DEC_1030_8] 연결이 끊겨 못 받았으면 이 기기에 받아 둔 같은 파일로
     /* ★[ENTRY_SCENE_DAY] 입장 음악 — 초안의 곡 id(S.mu.fid · 목록에 있으면) · 없으면(곡을 보낸 뒤 저장 전에 열었을 때) 같은 이름의 가장 새 곡(목록은 최신이 위) */
+    if (typeof ESD !== 'undefined') { ESD.mrCtx = { call: call, code: code, L: L }; if (esdWant() && ESD.st === 'ok') { try { esdMrPrep(); } catch (e) {} } }   // [MR_CONSOLE_1129] 곡을 이미 받아 둔 채 다시 받으면 반주만 다시 본다(목록이 새로 왔다 · 스튜디오가 올린 반주)
     if (esdWant() && ESD.st !== 'ok' && ESD.st !== 'busy') { var mu = S.mu, mid = mu.src === 'rec' ? 'rec:' + mu.k : (mu.fid && (!L || !L.ok || have[mu.fid])) ? mu.fid : '';   // [REC_SONG_1012] 추천 곡은 드라이브 ME_추천곡 폴더에서(adminRitualFileGet 'rec:<곡 키>')
       if (!mid && L && L.ok) ((L.files) || []).forEach(function(f){ if (!mid && f.key === 'mu' && (!mu.name || String(f.name || '').indexOf(mu.name) >= 0)) mid = f.id; });
       if (!mid) { ESD.st = listWhy ? 'fail' : ''; ESD.why = listWhy; rfPaint(); }
@@ -1021,7 +1035,7 @@ function rfPrefetch(){ var code = QS.get('rf') || '', tok = ''; try { tok = loca
         call('adminRitualFileGet', [code, mid]).then(function(d){ if (ESD.gen !== eg) throw 1; if (!d || !d.ok || !d.data) { ESD.why = rfWhy(d); throw 0; }
             var bin = atob(d.data), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
             return esdDecode(u.buffer).catch(function(){ if (ESD.gen === eg) ESD.why = '받은 곡을 이 기기에서 열지 못했어요 (코드 M6)'; throw 0; }); })
-          .then(function(b){ if (ESD.gen !== eg) throw 1; var Sg = ES.prepSong(b); delete Sg.x; ESD.Sg = Sg; ESD.st = 'ok'; rfPaint(); esdPrepVoice(); try { render(); } catch (e) {} })
+          .then(function(b){ if (ESD.gen !== eg) throw 1; var Sg = ES.prepSong(b); delete Sg.x; ESD.Sg = Sg; ESD.st = 'ok'; try { esdMrPrep(); } catch (e) {} rfPaint(); esdPrepVoice();   /* [MR_CONSOLE_1129] 곡을 받으면 «멘트 아래» 반주를 챙긴다 */ try { render(); } catch (e) {} })
           .catch(function(e){ if (e === 1 || ESD.gen !== eg) return; if (e !== 0) ESD.why = (e && e.__rfNet) ? rfWhy(null, e) : '받은 곡을 이 기기에서 열지 못했어요 (코드 M6)'; ESD.st = 'fail'; rfPaint(); }); } } };
     if ((x.L && x.L.ok) || !need || typeof rfOwnSupGet !== 'function') go(null); else {   /* [RF_NOWAIT_EMPTY] 받을 것이 없으면 기기 표도 읽지 않는다(그동안 «시작»을 잡지 않게) */ var lk = typeof rfLookBegin === 'function' ? rfLookBegin() : null; rfOwnSupGet().then(function(sm){ try { if (lg === RF_FRESH.lgen) go(sm); } finally { if (lk) lk(); } }); } }); }   // [RF_LOOK_ALL] 스튜디오 파일 표를 읽는 동안도 «확인 중»(그 뒤 줄마다 찾기가 이어서 잡는다)   // [RF_SUP_OFF] 목록을 못 받았으면 이 기기의 스튜디오 파일 표를 먼저 읽는다(그동안 시작은 잠긴 채 · 4초 한도)
 function fmt(s){ s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ':' + ('0' + (s%60)).slice(-2); }
@@ -1127,6 +1141,7 @@ $('#fBgm').onchange = function(e){
   BGMURL = URL.createObjectURL(f);
   $('#lbBgm').classList.add('has');
   $('#lbBgm').firstChild.nodeValue = '🎵 ' + f.name.slice(0, 22) + ' ';
+  try { var _n1 = document.querySelector('.sg[data-seg="M1"] .sg-need'), _d1 = segDef('M1'); if (_n1 && _d1) _n1.textContent = segNeedTxt(_d1, segPlan('M1')); } catch (x) {}   /* [SEG_FIRST_FAIL_1114] 하객 맞이 머리 글만 다시(칸 전체를 다시 그리지 않는다) */
 };
 $('#tClear').onclick = function(){ $('#tStart').value = ''; };
 
@@ -1171,7 +1186,7 @@ function fbFade(from, to, ms){ if (gBgm && AC) return; var tk = ++FBF.tk, t0 = D
 /* ★[BGM_VOL_ONE_1106 검토 D] Web Audio 로 이어 붙인 재생기는 볼륨 1 — AC 가 생기기 전에 대체 경로(bedVolFb · bedFade)가 쉬는 재생기(aBgm2 · aBgm3)를 0 으로 두면
      이어 붙인 뒤에도 그 재생기로 간 곡이 무음이었다(새로 연 콘솔 첫 «시작» · 짧은 곡 인계) · 크기는 xg · gBgm 마디가 맡는다 */
 function volOne(){ var L = (typeof BED === 'undefined') ? [aBgm] : BED.el; L.forEach(function(el){ if (!el) return; try { el.volume = 1; } catch (e) {} }); }
-function bedVolFb(){ if (gBgm && AC) return; var L = (typeof BED === 'undefined') ? [aBgm] : BED.el; L.forEach(function(el, k){ if (!el) return; var on = (typeof BED === 'undefined') ? k === 0 : k === BED.on; try { el.volume = on ? fbVol() : 0; } catch (e) {} }); }
+function bedVolFb(){ if (gBgm && AC) return; var L = (typeof BED === 'undefined') ? [aBgm] : BED.el; L.forEach(function(el, k){ if (!el) return; var on = (typeof BED === 'undefined') ? k === 0 : (k === BED.on && k !== BED.hushK); try { el.volume = on ? fbVol() : 0; } catch (e) {} }); }
 $('#vol').oninput = function(){ $('#volV').textContent = $('#vol').value; applyMaster(); };
 
 /* ★PREVIEW_BED — 고지 줄은 소리가 실제로 난 뒤에 뜬다.
@@ -1213,21 +1228,46 @@ function segFill(id){ var d = segDef(id); if (!BP || !BP.FILL || !d || !(d.multi
      목록 칸 차례(예약 · 앞 목록 곡 빼기/맨 뒤로)는 여기서 · 지금 흐르는 곡 잇기(CARRY_SAME)는 segSel 이 그 위에 */
 function segOnC(id){ var d = segDef(id); if (d && id === 'M8L' && !d.ks) d = Object.assign({}, d, { ks: ['_goodbye'] });   /* [AFTER_PHOTO_LOOP_1102] 마지막 곡 = 촬영 후 안내(_goodbye) 큐가 있는 날 */ if (!d || !d.ks) return false; if (d.slot && !(S && S.bgm && S.bgm[d.slot] && S.bgm[d.slot].m === 'bed')) return false; var cs = (typeof R !== 'undefined' && R && R.cues) || null; if (!cs) return true; return cs.some(function(c){ return d.ks.indexOf(c.k) > -1; }); }
 function segPlanAll(){ if (!BP || !BP.plan) return null; try { return BP.plan(S, { on: segOnC, have: function(f){ return !!SEGF[f]; }, dur: function(f){ var m = SEGST.meta[f]; return m && m.dur ? +m.dur : 0; } }); } catch (e) { return null; } }
-function segListOf(id, cur){ var pa = segPlanAll(), b = (pa && pa[id] && pa[id].list.length) ? pa[id].list.slice() : (BP.order ? BP.order(S, id, '') : []); var c = (cur && BP.carryOf) ? BP.carryOf(S, id, cur) : ''; if (c) b = [c].concat(b.filter(function(x){ return x !== c; })); return b; }
-function segSel(id, cur){ var d = segDef(id), L = segSongs(id), v = SEGST.sel[id], have = function(x){ return L.some(function(s){ return s.id === x; }); };
+/* ★★[REPEAT_FIX_1107 ①] 들린 기록 — 곡 · 처음 들린 시각 · 들린 초(배경 구간 · 소리가 −60 위일 때만 센다) · 빌려 오기 칸(M8 · M6 · M8L)에 들어설 때 이 기록으로 그 칸 목록을 다시 짠다(BgmPicks.plan heard · now) */
+/* ★★[HEARD_AUDIBLE_1115 2026-11-15 BGM 섹션 · GPT 라운드 2 기존 07 확장] 들린 초는 하객에게 실제로 나갈 때만 — «음악만 멈춤»(muted) · 전체 볼륨 0 · 실효 출력(전체 음악 크기 × 마스터 × 이 곡 재생기 크기) −60 dB 아래 동안은 쌓지 않는다(재생 위치는 그대로 흐른다).
+     종전엔 곡 끝 감시기가 «재생 중 · 청한 크기 −60 위»만 보아, 음악만 멈춤 동안에도 쌓여 한 번도 안 들린 곡이 «쓴 곡»(빌려 오기 칸 다시 짜기 · REPEAT_FIX_1107 ①)이 됐다 */
+function bedHeardOn(k){ if (k == null) k = BED.on; if (muted || !(vol() > 0)) return false; var g = 0;
+  if (gBgm && AC) { var x = BED.xg[k], _b = (BED.hr && BED.hr[k] && BED.hx[k]) ? BED.hx[k].gain.value : gBgm.gain.value; g = _b * (gMaster ? gMaster.gain.value : 1) * (x ? x.gain.value : 1);   /* [DUCK_SKIP_3S_OWNER_1115] 따로 내리는 길에 있는 재생기는 그 길 크기로 */ } else { var e = BED.el[k]; g = e ? e.volume : 0; }
+  return g > 0.001; }   /* −60 dB */
+/* ★★[HEARD_XF_1115 2026-11-15 BGM 섹션 · GPT 라운드 4 07] 들린 초는 겹침(BED.xing) 동안에도 센다 — 재생기마다 실효 출력(위 셈 · 그 재생기 크기)이 −60 dB 위인 곡을 0.25초씩 · 같은 곡이 두 재생기로 이어지면(같은 곡 강조 자리 잇기) 한 번만.
+     종전: 곡 끝 감시기의 «겹치는 중이면 쉰다»(BED.xing · 목록 넘김을 두 번 걸지 않으려는 것) 뒤에서 «지금 곡» 한 대만 세어, 본식 피아노 자연 넘김(8초 겹침) 동안 들어오는 곡 · 나가는 곡이 모두 빠졌다
+     (재 본 값: B09 → B10 겹침 시작에서 22.6초 동안 B10 −60 dB 위 22.2초 · 기록 14.25초 · B09 겹침 8.1초 · 기록 0.5초 → 20초 문턱 미달로 테이블 인사 목록에 B10 이 안 들린 B12 앞에 다시 들어갔다) · 결정 기록 REPEAT_FIX_1107 ①(하객에게 실제로 나간 곡) · HEARD_AUDIBLE_1115(실효 출력) · 목록 넘김 감시는 종전대로 겹침 동안 쉰다 */
+function heardTick(){ if (BED.mode !== 'seg' || BED.fin || (duckWant != null && duckWant <= -60)) return; var n = nowS(), seen = {};
+  for (var k = 0; k < BED.el.length; k++) { var el = BED.el[k], s = el && !el.paused && el.getAttribute('src'), f = ''; if (!s) continue; for (var x in SEGF) { if (SEGF[x] === s) { f = x; break; } }
+    if (!f || seen[f] || !bedHeardOn(k)) continue; seen[f] = 1; var h = HEARD[f] || (HEARD[f] = { t0: n, seg: BED.seg, sec: 0 }); h.sec += 0.25; h.last = n; h.lseg = BED.seg; } }
+var HEARD = {}; function nowS(){ return (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000; }
+function heardMap(){ var o = {}; Object.keys(HEARD).forEach(function(f){ var h = HEARD[f]; if (h && h.sec >= 20) o[f] = { t0: h.t0, seg: h.seg, sec: h.sec, last: h.last, lseg: h.lseg }; }); return o; }
+function segPlanFor(id, cur){ if (!BP || !BP.plan) return null; try { return BP.plan(S, { on: segOnC, have: function(f){ return !!SEGF[f]; }, dur: function(f){ var m = SEGST.meta[f]; return m && m.dur ? +m.dur : 0; }, heard: heardMap(), now: nowS(), seg: id, cur: cur || '', curAt: (cur && BED.id === cur && BED.el[BED.on]) ? (+BED.el[BED.on].currentTime || 0) : 0 }); } catch (e) { return null; } }   /* [CARRY_HEARD_1115] 이어받는 곡의 지금 자리 */
+window.__heard = function(){ return JSON.parse(JSON.stringify(HEARD)); }; window.__heardSet = function(o){ HEARD = o || {}; };
+function segListOf(id, cur){ var pa = (BP && BP.REPLAN && BP.REPLAN[id]) ? segPlanFor(id, cur) : segPlanAll(), b = (pa && pa[id] && pa[id].list.length) ? pa[id].list.slice() : (BP.order ? BP.order(S, id, '') : []); var c = (cur && BP.carryOf) ? BP.carryOf(S, id, cur) : ''; if (c) b = [c].concat(b.filter(function(x){ return x !== c; })); return b; }
+/* ★★[TABLE_BORROW_PLAY_1114 2026-11-14 BGM 섹션 · GPT 라운드 1 검증 06] 테이블 인사(M8) — 계획(BgmPicks.plan · REPEAT_RULE_1107 ② · REPEAT_FIX_1107 ①)이 30분을 채우려고 앞 배경 칸에서 빌려 온 곡을 재생 목록에 남긴다.
+     종전: 아래 «계획 차례» 줄이 .filter(have) — have = 이 구간 제 곡(추천 + 배경 곡 + 직접 더한 곡)이라 빌려 온 곡이 재생 직전에 전부 빠졌다(테이블 인사가 있는 판 · 곡 파일 24개: 계획 7곡 31분 → 실제 3곡 13분 · 30분에 두 바퀴 넘게).
+     11/07 에 빌려 오기를 넣으며 이 줄(BGM_FILL_1101 · 그때는 계획에 제 곡만 있었다)을 안 봤다 · 미리 듣기(bgm-bed.js lfNext = playOrd.filter(has))는 «파일이 있나»로만 걸러 남겼다 → 연습 ≠ 당일.
+     고침: 재생 목록을 만들 때(segPlan 이 play 로 부른다)만 «곡 목록에 있고 이 기기에 파일이 있는» 빌려 온 곡을 남긴다 · 설정 화면 곡 칩(segRow · 고르기)은 종전대로 제 곡만(play 없이 부른다) ·
+     이 기기에서 목록을 직접 고른 날(SEGST.sel 배열)은 고른 곡만(종전 그대로) · 이어 트는 칸(M4 · M6 · M8L)은 다른 길(segPlan loop)이라 그대로 */
+function segSel(id, cur, play){ var d = segDef(id), L = segSongs(id), v = SEGST.sel[id], have = function(x){ return L.some(function(s){ return s.id === x; }); };
   /* ★[BGM_PREVIEW_1024 2026-10-24 사장님 «고객이 고름»] 이 기기에서 아직 안 골랐으면 고객이 식순 화면에서 고른 곡(S.bgm · 곡 번호 f)이 기본 — 목록 칸(M1 · M8)은 그 곡을 맨 앞에 */
   var ck = (BP && BP.custK) ? BP.custK(S, id) : '', cs = ck ? L.filter(function(s){ return s.f === ck; })[0] : null;
-  if (d && d.multi) { if (Array.isArray(v)) { var a = v.filter(have); return (cur && a.indexOf(cur) > 0) ? [cur].concat(a.filter(function(x){ return x !== cur; })) : a; } if (BP.order) return segListOf(id, cur).filter(have);   /* [DETAIL_R5_1101] 계획 차례 */   /* ★[BGM_FILL_1101] 차례 = 식순 화면 순서 줄과 같은 함수(고른 곡 → 나머지 → fill · 다른 구간에서 고른 곡은 건너뜀) */
+  if (d && d.multi) { if (Array.isArray(v)) { var a = v.filter(have); return (cur && a.indexOf(cur) > 0) ? [cur].concat(a.filter(function(x){ return x !== cur; })) : a; } if (BP.order) return segListOf(id, cur).filter(function(x){ return have(x) || !!(play && SEGF[x] && BP.SONGS && BP.SONGS[x]); });   /* [DETAIL_R5_1101] 계획 차례 · [TABLE_BORROW_PLAY_1114] 재생 목록은 빌려 온 곡도 */   /* ★[BGM_FILL_1101] 차례 = 식순 화면 순서 줄과 같은 함수(고른 곡 → 나머지 → fill · 다른 구간에서 고른 곡은 건너뜀) */
     var all = L.filter(function(s){ return !s.own; }).map(function(s){ return s.id; }); return cs ? [cs.id].concat(all.filter(function(x){ return x !== cs.id; })) : all; }
   if (typeof v === 'string' && have(v)) return v; if (cs) return cs.id; var cc = (cur && BP && BP.carryOf) ? BP.carryOf(S, id, cur) : ''; if (cc && have(cc)) return cc; return L[0] ? L[0].id : null; }
 /* 소리 낼 수 있는 곡(파일이 있는 것)만 — 없으면 null(앞 곡이 이어진다) */
-function segPlan(id, cur){ var s = segSel(id, cur), d0 = segDef(id);
+function segPlan(id, cur){ var s = segSel(id, cur, 1), d0 = segDef(id);   /* [TABLE_BORROW_PLAY_1114] 재생 목록 */
   /* ★★[DAYLONG_1101] 감사 인사 ~ 덕담(M4) · 닫는 인사(M6) = 고른 곡(이 기기 · 두 분 · 앞 곡 잇기 · 없으면 1순위) → 나머지 → (M6) fill 이어 트는 목록 · 끝 3초 전 타이머가 다음 곡으로 겹쳐 넘긴다 */
   if (d0 && d0.loop && s && !Array.isArray(s) && BP && BP.order) { var lo = [s].concat(segListOf(id, cur).filter(function(x){ return x !== s; })).filter(function(x){ return !!SEGF[x]; });   /* [DETAIL_R5_1101] */ return lo.length ? lo : null; }
-  var L = (Array.isArray(s) ? s : (s ? [s] : [])).filter(function(x){ return !!SEGF[x]; }); if (L.length) return L;
+  var L = (Array.isArray(s) ? s : (s ? [s] : [])).filter(function(x){ return !!SEGF[x]; });
+  if (L.length === 1 && !Array.isArray(s) && !(d0 && (d0.multi || d0.loop))) { var _pa = segPlanAll(), _al = (_pa && _pa[id] && _pa[id].alt) || []; L = L.concat(_al.filter(function(x){ return !!SEGF[x] && x !== L[0]; })); }   /* ★[REPEAT_RULE_1107 ④] 한 곡 칸(화촉 · 부모님께 인사 · 축배)이 곡보다 길면 같은 곡 처음 대신 같은 칸 다음 곡으로 겹쳐 넘긴다(BgmPicks.plan alt) */
+  if (L.length) return L;
   /* ★[GHIBLI_ADD_1101] 한 곡 칸 — 고른 곡(없으면 1순위)의 파일이 이 기기에 없으면 그 구간 목록에서 파일이 있는 다음 곡(식순 화면 미리 듣기와 같은 차례) · 그것도 없으면 null(앞 곡이 이어진다) */
   if (s && !Array.isArray(s) && BP && BP.order) { var o = BP.order(S, id, cur), i = o.indexOf(s), c = i < 0 ? o : o.slice(i + 1).concat(o.slice(0, i)); for (var j = 0; j < c.length; j++) { if (SEGF[c[j]]) return [c[j]]; } }
   return null; }
+/* ★[REPEAT_RULE_1107 ②③] 같은 곡을 다시 이을 자리 — 이 예식에서 적은 강조 시작(SEGST.start) > 곡 성질 강조 자리(SONGS.start) > 곡 길이 40%(전주부터 다시 들리지 않게 · 미리 듣기 reHook 과 같은 BgmPicks.hookAt) · 앞 무음(head)보다 앞으로 가지 않는다 */
+function reHookC(id){ var m = SEGST.meta[id] || {}, st = segStartOf(id), _d0 = +m.end || +m.dur || 0; if (st != null && _d0 > 0 && +st > _d0 - 20) return m.head || 0;   /* [PONYO_FIT_1122] 넣은 파일이 정한 자리 + 20초보다 짧으면 처음부터(끝 너머로 감지 않는다) */ if (st != null) return Math.max(+st, m.head || 0); var d = +m.end || +m.dur || 0, h = (BP && BP.hookAt) ? BP.hookAt(id, d) : 0; return Math.max(h || 0, m.head || 0); }
 function segStartOf(sid){ var v = SEGST.start[sid]; if (v != null && v !== '' && isFinite(+v)) return +v; var p = null; if (BP) BP.SEGS.some(function(s){ var q = BP.list(s.id).filter(function(x){ return x.id === sid; })[0]; if (q) { p = q; return true; } return false; }); return p && p.start != null ? p.start : null; }
 
 /* ── 이 기기 보관(IndexedDB) — 못 쓰는 브라우저면 이 탭에서만(종전과 같다) ── */
@@ -1239,7 +1279,7 @@ function segMeasure(blob){ return blob.arrayBuffer().then(function(ab){ var O = 
   return new Promise(function(ok){ var p = dc.decodeAudioData(ab, function(b){ ok(b); }, function(){ ok(null); }); if (p && p.then) p.then(ok, function(){ ok(null); }); }); }).then(function(b){ if (!b) return null;
   var x = b.getChannelData(0), sr = b.sampleRate, n = x.length, th = 0.003, i = n - 1, j = 0; while (i > 0 && Math.abs(x[i]) < th) i--; while (j < n - 1 && Math.abs(x[j]) < th) j++;
   return { dur: Math.round(b.duration * 100) / 100, end: Math.round((i / sr) * 100) / 100, head: Math.round((j / sr) * 100) / 100 }; }).catch(function(){ return null; }); }
-function segAddFile(sid, f){ var u = URL.createObjectURL(f); SEGF[sid] = u; SEGST.meta[sid] = { name: f.name, dur: null, end: null, head: 0 }; segSave(); segPaint();
+function segAddFile(sid, f){ var u = URL.createObjectURL(f); SEGF[sid] = u; SEGST.meta[sid] = { name: f.name, dur: null, end: null, head: 0 }; if (BED.bad) delete BED.bad[sid];   /* ★[BED_BAD_RESET_1114] 파일을 새로 넣으면 그 곡의 «못 연 곡» 표시를 지운다(아래 resetRun 주석) */ segSave(); segPaint();
   segPut(sid, f, f.name); segMeasure(f).then(function(m){ if (m && SEGST.meta[sid]) { SEGST.meta[sid].dur = m.dur; SEGST.meta[sid].end = m.end; SEGST.meta[sid].head = m.head; segSave(); segStPaint(sid); } }); }
 /* 길이를 다 재면 그 곡의 상태 글만 바꾼다 — 칸 전체를 다시 그리면 그사이 다음 파일을 넣던 칸이 떨어져 나가 그 파일이 사라졌다 */
 function segStOf(sid){ var m = SEGST.meta[sid]; return SEGF[sid] ? '✓ ' + ((m && m.name) || '파일') + (m && m.end ? ' · ' + fmt(m.end) : '') : '곡 파일 필요'; }
@@ -1250,13 +1290,13 @@ segAll().then(function(all){ Object.keys(all || {}).forEach(function(k){ var v =
      ★[DETAIL_R3_1101 ③] 셋째 재생기 — 겹침 중(앞 곡이 아직 들린다)에 GO 가 또 오면 들리는 재생기의 src 를 바꾸지 않고 비어 있는 재생기에서 새 곡을 연다(앞 곡 꼬리는 제 겹침대로 잦아든다) ── */
 var aBgm2 = document.createElement('audio'); aBgm2.id = 'aBgm2'; aBgm2.preload = 'auto'; document.body.appendChild(aBgm2);
 var aBgm3 = document.createElement('audio'); aBgm3.id = 'aBgm3'; aBgm3.preload = 'auto'; document.body.appendChild(aBgm3);
-var BED = { el: [aBgm, aBgm2, aBgm3], xg: [null, null, null], fade: [0, 0, 0], on: 0, seg: '', list: [], li: 0, id: '', xing: 0, mode: '' };
+var BED = { el: [aBgm, aBgm2, aBgm3], xg: [null, null, null], fade: [0, 0, 0], gen: [0, 0, 0], hushK: -1, on: 0, seg: '', list: [], li: 0, id: '', xing: 0, mode: '' };
 function bedWire(){ if (!AC || BED.xg[0]) return; try { /* audioOn 이 aBgm 을 gBgm 에 바로 이었다 — 그 사이에 크기 마디를 끼운다 */
   var s2 = AC.createMediaElementSource(aBgm2), s3 = AC.createMediaElementSource(aBgm3); BED.xg[0] = AC.createGain(); BED.xg[1] = AC.createGain(); BED.xg[2] = AC.createGain(); BED.xg[0].gain.value = 1; BED.xg[1].gain.value = 0.0001; BED.xg[2].gain.value = 0.0001;
   if (bedSrcNode) { try { bedSrcNode.disconnect(); } catch (e) {} bedSrcNode.connect(BED.xg[0]); } BED.xg[0].connect(gBgm); s2.connect(BED.xg[1]); BED.xg[1].connect(gBgm); s3.connect(BED.xg[2]); BED.xg[2].connect(gBgm); volOne(); } catch (e) { BED.xg = [null, null, null]; } }   /* [BGM_VOL_ONE_1106] */
 /* ★★[EAR_D_1106 ①] 겹침 곡선 한 곳 — 들어오는 소리 = 사인 · 나가는 소리 = 코사인(등전력) · 두 소리 합이 겹치는 동안 3 dB 넘게 비지 않는다 ·
      입장 곡 → 본식 곡(M4) 인계 · 같은 곡 강조 자리 잇기(LONG · esdRelay) · 목록 곡 넘김 · 같은 곡 다시 잇기(LIST_HOLD · bedFade)가 이 함수 하나를 쓴다 · 걸리는 시간은 그대로 */
-function xfCurve(param, to, sec, now){ var a = AC; if (!param) return; now = now != null ? now : (a ? a.currentTime : 0); var from = Math.max(0.0001, param.value), T = Math.max(0.05, sec), n = 64, v = new Float32Array(n), up = to > from;
+function xfCurve(param, to, sec, now, fromV){ var a = AC; if (!param) return; now = now != null ? now : (a ? a.currentTime : 0); var from = Math.max(0.0001, fromV != null ? fromV : param.value), T = Math.max(0.05, sec), n = 64, v = new Float32Array(n), up = to > from;
   for (var i = 0; i < n; i++) { var p = i / (n - 1); v[i] = Math.max(0.0001, up ? from + (to - from) * Math.sin(p * Math.PI / 2) : to + (from - to) * Math.cos(p * Math.PI / 2)); }
   try { param.cancelScheduledValues(now); param.setValueAtTime(from, now); param.setValueCurveAtTime(v, now, T); } catch (e) { try { param.linearRampToValueAtTime(Math.max(0.0001, to), now + T); } catch (e2) {} } }
 function bedFade(k, to, sec){ var g = BED.xg[k], el = BED.el[k]; if (g && AC) { xfCurve(g.gain, Math.max(0.0001, to), sec); }   /* [EAR_D_1106 ①] 등전력 곡선 */
@@ -1270,17 +1310,26 @@ var BED_OPEN_MS = 4000;
 function bedErr(m){ var e = $('#bedErr'); if (!e) return; e.textContent = m || ''; e.hidden = !m; BED.err = m || ''; }
 function bedPlay(sid, xf, at){ if (!SEGF[sid]) return false;
   if (BED.opening) { var po = BED.opening; BED.opening = null; try { BED.el[po.nx].pause(); } catch (e) {} }   /* [DETAIL_R3_1101 ③] 아직 소리 없는 «여는 중» 재생기는 새 요청이 쓴다(마지막 요청이 이긴다) */
+  bedHush();   /* [NO_RELIFT_ALL_1115] 정적 뒤 새 곡 — 소리가 남은 재생기를 모두 정리한 뒤에 빈 재생기를 고른다(아래 미뤄 두는 길도 같은 처리) */
   var nx = bedFree(); if (nx < 0) { BED.later = [sid, xf, at]; return true; }   /* 셋 다 들린다(겹침 둘이 겹쳤다) — 겹침이 끝난 뒤에 */
+  BED.later = null;   /* ★[LATER_DROP_1115 2026-11-15 BGM 섹션 · GPT 라운드 3 01] 이 요청이 재생기를 얻었다 — 앞서 미뤄 둔 요청은 버린다(DETAIL_R3_1101 ③ «마지막 요청이 이긴다»).
+       종전: 세 대가 차 미뤄 둔 본식 · 테이블 곡 요청이 남은 채 정적 뒤 화촉 곡이 비워진 재생기를 받으면, 옛 겹침 끝 타이머(bedLater)가 그 옛 요청을 틀어 화면은 화촉인데 옛 곡이 화촉 곡을 밀어냈다 */
+  BED.gen[nx] = (BED.gen[nx] || 0) + 1;   /* ★[GEN_ON_OPEN_1115 2026-11-15 BGM 섹션 · GPT 라운드 2 검증 중 찾음] 이 재생기를 새 곡이 쓴다 — 앞 겹침의 뒷정리 타이머(아래 setTimeout · was)는 손을 뗀다.
+       종전: 소리 없던 재생기는 «잦아드는 중»(BED.fade)이 안 걸려 겹침 3초 안에 다음 곡이 그 재생기를 받을 수 있었고, 그 곡이 늦게 열리는 중이면 뒷정리가 여는 재생기를 세워 «곡 파일을 열지 못했어요» + 앞 곡 되돌림(하객 맞이 시작 3초 안 화촉 GO) · NO_RELIFT_ALL_1115 의 BED.gen 을 같이 쓴다 */
   BED.plays = (BED.plays || 0) + 1; var el = BED.el[nx], m = SEGST.meta[sid] || {}, tk = BED.tk = (BED.tk || 0) + 1;
-  bedWire(); BED.opening = { sid: sid, tk: tk, nx: nx }; var _ofl = BED.onFail; BED.onFail = null;   /* [DETAIL_R5_1101 규칙 5] 이 재생 차례의 «실패하면 다음 곡»만 — 다른 재생으로 새지 않는다 */
+  bedWire(); var _ofl = BED.onFail; BED.onFail = null; BED.opening = { sid: sid, tk: tk, nx: nx, bk: BED.bkNow || null, xf: xf, at: at, ofl: _ofl };   /* [PAUSE_REOPEN_1115] xf · at · ofl = 멈춤 뒤 같은 요청으로 다시 열 때 */   /* [BACK_DROP_ORIGIN_1115] bk = 이 요청을 건 큐의 «바꾸기 전 자리»(GO 로 건 요청만) */   /* [DETAIL_R5_1101 규칙 5] 이 재생 차례의 «실패하면 다음 곡»만 — 다른 재생으로 새지 않는다 */
+  xgHome(nx);   /* [DUCK_SKIP_3S_OWNER_1115] 따로 내리던 재생기를 받으면 원래 길로 */
   try { if (BED.xg[nx] && AC) { BED.xg[nx].gain.cancelScheduledValues(AC.currentTime); BED.xg[nx].gain.setValueAtTime(0.0001, AC.currentTime); } else el.volume = 0; } catch (e) {}
   el.loop = false; el.src = SEGF[sid]; try { el.currentTime = (at != null ? at : (m.head || 0)); } catch (e) {}
   var t0 = null, done = false, fin = function(ok){ if (done) return; done = true; clearTimeout(to); clearInterval(iv); el.removeEventListener('playing', onPl); el.removeEventListener('error', onEr);
       if (BED.tk !== tk) { if (BED.opening && BED.opening.tk === tk) BED.opening = null; return; }   /* 그사이 다른 재생(정지 · 새 곡)이 왔다 — 버린다 */
       BED.opening = null;
-      if (!ok) { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} (BED.bad = BED.bad || {})[sid] = 1; if (_ofl) { _ofl(sid); return; } var _pe = BED.el[BED.on], _keep = !!(_pe && _pe !== el && !_pe.paused && _pe.getAttribute('src')); bedErr(_keep ? '곡 파일을 열지 못했어요 · 재생 중인 곡은 그대로 이어집니다.' : '곡 파일을 열지 못했어요.'); bedLater(); return; }   /* [B2_NA_65] 이어질 곡이 실제로 흐를 때만 «그대로 이어집니다» */   /* ★[DETAIL_R5_1101 규칙 5] 못 연 곡은 이 예식에서 다시 시도하지 않는다 · 목록이 넘길 때 실패하면 그다음 곡으로(listGo) */
-      if (sid !== BED.id) BED.keepErr = ''; bedErr(BED.keepErr || ''); var xm = Math.round(xf * 1000) + 120;   /* [DETAIL_R5_1101 규칙 5] 같은 곡을 이어 트는 동안은 상태 한 줄을 남긴다 */ BED.xing = Date.now(); bedFade(nx, 1, xf); bedFade(BED.on, 0, xf);
-      var was = BED.on, wel = BED.el[was]; if (wel && !wel.paused && wel.getAttribute('src')) BED.fade[was] = Date.now() + xm;   /* 소리 나던 재생기만 «잦아드는 중» */ setTimeout(function(){ if (BED.on !== was) { try { BED.el[was].pause(); } catch (e) {} } if (BED.fade[was] <= Date.now() + 5) BED.fade[was] = 0; if (!BED.fade.some(function(t){ return t > Date.now(); })) BED.xing = 0; bedLater(); }, xm);
+      /* ★[PV_BED_QUIET_N06 2026-11-19 NIGHT20 #06 R3 · 대기 · 대표님 결정 · 안 A] 미리듣기 예시 음악(@PV · PREVIEW_BED)이 없으면 빨간 줄 없이 조용히 — 위 PREVIEW_BED 머리말 «파일이 없으면 조용히 무음으로 끝까지 · 없다고 깨지지 않는다» 그대로.
+           종전엔 로그인 없는 식순 미리 보기에서 첫 화면부터 «다 들으셨어요»까지 «곡 파일을 열지 못했어요.»가 붙어 있었다(고른 곡을 못 받아 @PV 로 내려앉는데 그 파일이 아직 없다 · docs A14). 고른 곡 · 디렉터 곡이 못 열린 때의 빨간 줄은 그대로 */
+      if (!ok && sid === '@PV') { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} (BED.bad = BED.bad || {})[sid] = 1; bedUnhush(); bedErr(''); bedLater(); return; }
+      if (!ok) { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} (BED.bad = BED.bad || {})[sid] = 1; if (_ofl) { _ofl(sid); return; } bedUnhush(); var _pe = BED.el[BED.on], _keep = !!(_pe && _pe !== el && !_pe.paused && _pe.getAttribute('src')); bedErr(_keep ? '곡 파일을 열지 못했어요 · 재생 중인 곡은 그대로 이어집니다.' : '곡 파일을 열지 못했어요.'); bedLater(); return; }   /* [B2_NA_65] 이어질 곡이 실제로 흐를 때만 «그대로 이어집니다» */   /* ★[DETAIL_R5_1101 규칙 5] 못 연 곡은 이 예식에서 다시 시도하지 않는다 · 목록이 넘길 때 실패하면 그다음 곡으로(listGo) */
+      if (sid !== BED.id) BED.keepErr = ''; bedErr(BED.keepErr || ''); var xm = Math.round(xf * 1000) + 120;   /* [DETAIL_R5_1101 규칙 5] 같은 곡을 이어 트는 동안은 상태 한 줄을 남긴다 */ BED.xing = Date.now(); bedFade(nx, 1, xf); if (BED.hushK === BED.on && BED.hushK != null && BED.hushK > -1) xm = Math.max(150, (BED.hushEnd || 0) - Date.now() + 60); else bedFade(BED.on, 0, xf);   /* [NO_RELIFT_WANT_1115] 내리는 중이면 다 내린 뒤에 멈춘다(DUCK_SKIP_3S_OWNER_1115 = 3초) */   /* [NO_RELIFT_XF_1114] 꺼 둔 앞 곡은 겹치지 않고 바로 멈춘다 */ BED.hushK = -1; clearTimeout(BED.hushT);
+      var was = BED.on, wel = BED.el[was], wgen = BED.gen[was]; if (wel && !wel.paused && wel.getAttribute('src')) BED.fade[was] = Date.now() + xm;   /* 소리 나던 재생기만 «잦아드는 중» */ setTimeout(function(){ var _own = BED.gen[was] === wgen;   /* [NO_RELIFT_ALL_1115] bedHush 가 먼저 멈추고 내준 재생기는 이 타이머가 손대지 않는다(그사이 새 곡이 그 재생기를 쓸 수 있다) */ if (_own && BED.on !== was) { try { BED.el[was].pause(); } catch (e) {} xgHome(was); } if (_own && BED.fade[was] <= Date.now() + 5) BED.fade[was] = 0; if (!BED.fade.some(function(t){ return t > Date.now(); })) BED.xing = 0; bedLater(); }, xm);
       var _v0 = bedVocal(); BED.on = nx; BED.id = sid; BED.mode = 'seg'; songGainSet(sid !== '@PV'); pvsNote(); applyMaster(); if (bedVocal() !== _v0 && duckWant != null) duckTo(duckWant, Math.round(xf * 1000)); },   /* [BGM_FIX_1030] 노래 곡 ↔ 연주 곡이 바뀌면 지금 크기를 다시 건다(vocalExtra) */
     onPl = function(){ if (t0 == null) t0 = el.currentTime; }, onEr = function(){ fin(false); },
     iv = setInterval(function(){ if (!el.paused && t0 != null && el.currentTime > t0 + 0.05) fin(true); }, 60),
@@ -1288,23 +1337,75 @@ function bedPlay(sid, xf, at){ if (!SEGF[sid]) return false;
   el.addEventListener('playing', onPl); el.addEventListener('error', onEr);
   var p = el.play(); if (p && p.catch) p.catch(function(){ fin(false); });
   return true; }
+/* ★★[NO_RELIFT_XF_1114 2026-11-14 BGM 섹션 · 직접 넘겨 보기에서 잡음 · 대본 «2번 먼저»] 정적 뒤 새 곡 — 꺼져 있던 앞 곡을 겹쳐 넘기지 않는다.
+     전체 음악 크기(gBgm)가 −60 dB 아래(정적 · 입장 장면 동안)일 때 앞 곡 재생기는 «안 들릴 뿐 크기 1 로 돌고» 있다 → 새 곡 큐가 전체 크기를 올리면 3초 겹침 동안 앞 곡이 1.5~2초 되살아났다
+     (화촉 · 감사 인사 · 부모님께 인사 · 닫는 인사 목례 · 선언 뒤 박수 — LIVE −9.5 dB · 7층 판 −13 dB · NO_RELIFT_1102 «정적 뒤 앞 곡을 되살리지 않는다»와 어긋남 · 미리 듣기는 안 그랬다).
+     고침 = 요청이 온 그 순간(새 파일을 여는 동안 전체 크기가 먼저 오르기 전) 앞 곡 재생기 크기를 바로 0 으로 · 새 곡만 겹침 시간에 걸쳐 오른다 ·
+     새 곡을 끝내 못 열면 앞 곡 크기를 0.8초에 되돌린다(bedUnhush · DETAIL_R3 «앞 곡 그대로» 유지 · 한 번에 켜면 −88 → −8 계단) · 꺼 둔 재생기 번호는 BED.hushK 에(실패하면 다음 곡 · 여는 중 새 요청으로 넘어가도 이어 간다)
+   ★★[NO_RELIFT_ALL_1115 2026-11-15 BGM 섹션 · GPT 라운드 2 새 01] 꺼 둘 것은 «지금 곡» 한 대만이 아니다 — 본식 피아노 목록 넘김(두 재생기 8초 겹침 · ONE_FLOW_1106 ②) 중에 정적이 오면
+     먼저 잦아들던 재생기도 «안 들릴 뿐» 곡선을 따라 내려가는 중이라(정적 때 크기 0.96), 정적 뒤 새 구간 곡(부모님께 인사 등)이 전체 크기를 올리면 그 재생기가 되살아났다(종전엔 BED.on 한 대만 막았다 · 잰 값 −6.3 dB · 5.5초 −60 위).
+     고침 = 정적에서 새 곡을 걸 때 소리가 남은 모든 재생기를 정리 — 지금 곡은 꺼 두고(못 열면 되돌림 · 위 그대로) · 잦아들던 재생기는 바로 멈추고 비워 준다(새 곡이 그 재생기를 쓸 수 있다 ·
+     그 재생기의 겹침 끝 타이머는 BED.gen 으로 손을 뗀다) · 세 대가 다 쓰여 요청을 BED.later 로 미룰 때도 미루기 전에 같은 처리(종전엔 미루는 길에서 아무것도 꺼 두지 않았다 · 되돌림 bedUnhush 도 미뤄 둔 요청을 기다린다) · 결정 기록 NO_RELIFT_1102 · DETAIL_R3_1101 ② */
+/* ★★[NO_RELIFT_WANT_1115 2026-11-15 BGM 섹션 · GPT 라운드 2 새 07] «정적인가»를 지금 크기(gBgm −60 dB 아래)만으로 가르지 않는다 — 정적으로 내려가는 중(청한 크기 duckWant −60 아래 ·
+     반지 뒤 선언 4초 내림 2.5초째 gBgm −57.7 dB)에 큐 목록으로 다른 구간(부모님께 인사)에 점프하면 조건이 안 맞아 앞 곡이 겹침 동안 −8.9 dB 로 되돌아왔다(3.2초 −60 위 · 조금 뒤였으면 꺼졌다).
+     고침 = 청한 크기가 −60 아래면 정적으로 본다 · 아직 들리는 크기에서 내려가던 중이면 바로 끊지 않고 0.5초에 걸쳐 끈다(HUSH_SOFT · 정적으로 가던 길을 줄인 것) · 결정 기록 NO_RELIFT_1102 */
+var HUSH_SOFT = 0.5;
+/* ★★[DUCK_SKIP_3S_OWNER_1115 2026-11-15 대표님 «추천대로» · BGM 결정 카드 ④ B] 정적으로 내려가는 도중(반지 뒤 선언 4초 내림 등) 디렉터가 다른 순간으로 건너뛰면 —
+     앞 곡은 «지금 크기에서 3초에 걸쳐 계속 내린다»(새 곡이 오르는 3초와 겹치며 내려간다 · 되살아남 없음). 종전(NO_RELIFT_WANT_1115)은 0.5초에 껐다.
+     새 큐가 전체 음악 크기(gBgm)를 다시 올리므로, 앞 곡 재생기는 그 길에서 떼어 «따로 내리는 길»(BED.hx · 점프 때 gBgm 크기에서 시작)로 옮겨 내린다 — gBgm 이 올라가도 앞 곡은 오르지 않는다.
+     잦아들던 겹침 재생기도 같은 길로 옮기되 0.5초에 끈다(HUSH_SOFT · 미뤄 둔 요청을 늦추지 않는다 HUSH_SOFT_FREE_1115). 다 내리면(새 곡이 자리를 잡고 겹침이 끝나면) 원래 길로 돌린다(xgHome).
+     Web Audio 가 없는 대체 경로는 그대로(바로 0 · NO_RELIFT_FB_1115). 검사 console-relift ⑦ ⑩ */
+var HUSH_ON = 3.0;
+function xgAway(k, g0){ var x = BED.xg[k]; if (!x || !AC || !gSong) return false; BED.hx = BED.hx || [null, null, null]; BED.hr = BED.hr || [0, 0, 0];
+  try { var h = BED.hx[k]; if (!h) { h = BED.hx[k] = AC.createGain(); h.connect(gSong); } var t = AC.currentTime; h.gain.cancelScheduledValues(t); h.gain.setValueAtTime(Math.max(0.0001, g0), t); if (!BED.hr[k]) { x.disconnect(); x.connect(h); } BED.hr[k] = 1; return true; } catch (e) { return false; } }
+function xgHome(k){ if (!BED.hr || !BED.hr[k]) return; var x = BED.xg[k], h = BED.hx[k], t = AC ? AC.currentTime : 0; BED.hr[k] = 0;
+  try { x.gain.cancelScheduledValues(t); x.gain.setValueAtTime(0.0001, t); x.disconnect(); x.connect(gBgm); if (h) { h.gain.cancelScheduledValues(t); h.gain.setValueAtTime(0.0001, t); } } catch (e) {} }   /* 원래 길로 · 재생기 크기는 0 에서(다음 곡이 제 곡선으로 올린다) */
+function bedHush(){ if (BED.mode !== 'seg') return; if (!gBgm || !AC) { bedHushFb(); return; } var off = 20 * Math.log10(Math.max(1e-6, gBgm.gain.value)) <= -60, soft = !off && duckWant != null && duckWant <= -60; if (!off && !soft) return;
+  var t = AC.currentTime, on = BED.on, n = 0, sk = [], g0 = gBgm.gain.value; BED.hushEnd = soft ? Date.now() + HUSH_SOFT * 1000 : 0;
+  for (var k = 0; k < BED.el.length; k++) { var el = BED.el[k], g = BED.xg[k]; if (!el || !g || el.paused || !el.getAttribute('src')) continue;
+    if (soft) { var _xv = Math.max(0.0001, g.gain.value); if (k === on && xgAway(k, g0)) { try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(_xv, t); } catch (e) {} xfCurve(BED.hx[k].gain, 0.0001, HUSH_ON, t, g0); BED.hushEnd = Date.now() + HUSH_ON * 1000; BED.hushK = k; n++; continue; }   /* [DUCK_SKIP_3S_OWNER_1115] 지금 곡 = 따로 내리는 길에서 3초 */
+      xgAway(k, g0); xfCurve(g.gain, 0.0001, HUSH_SOFT, t); if (k === on) { BED.hushK = k; n++; } else sk.push([k, BED.gen[k]]); continue; }   /* [NO_RELIFT_WANT_1115] 잦아들던 재생기는 제 타이머가 멈춘다 · 길을 옮겨 둬 0.5초 동안도 오르지 않는다 */
+    try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(0.0001, t); } catch (e) {}
+    if (k === on) { BED.hushK = k; n++; continue; }
+    try { el.pause(); } catch (e) {} BED.gen[k] = (BED.gen[k] || 0) + 1; BED.fade[k] = 0; }   /* 잦아들던 재생기 — 멈추고 비운다 */
+  if (n) { clearTimeout(BED.hushT); BED.hushT = setTimeout(bedUnhush, BED_OPEN_MS * 2 + 600); }
+  /* ★[HUSH_SOFT_FREE_1115 2026-11-15 BGM 섹션 · GPT 라운드 3 04] 0.5초에 다 끈 뒤 — 지금 곡 밖의 조용해진 재생기(잦아들던 겹침)를 비우고 미뤄 둔 요청을 바로 낸다(그사이 새 곡이 그 재생기를 받았으면 BED.gen 이 달라 손대지 않는다).
+       종전: 세 곡 겹침 중 정적으로 내리다 다른 구간으로 점프하면 세 대가 모두 −95 dB 아래인데 옛 겹침의 자리 예약(BED.fade)이 남아 새 요청이 2.5초(본식 8초 겹침이면 더) 늦게 나갔다 · 결정 기록 NO_RELIFT_WANT_1115 · DETAIL_R3_1101 ③ */
+  if (sk.length) setTimeout(function(){ sk.forEach(function(q){ var j = q[0]; if (BED.gen[j] !== q[1] || j === BED.on) return; try { BED.el[j].pause(); } catch (e) {} xgHome(j); BED.gen[j] = (BED.gen[j] || 0) + 1; BED.fade[j] = 0; }); if (!BED.fade.some(function(x){ return x > Date.now(); })) BED.xing = 0; bedLater(); }, HUSH_SOFT * 1000 + 30); }   /* 어느 길로도 새 곡이 자리를 못 잡으면(정지 · 버려진 요청) 마지막에 한 번 되돌린다 */
+/* ★[NO_RELIFT_FB_1115 2026-11-15 BGM 섹션 · GPT 라운드 2 새 03] Web Audio 가 없는 대체 경로(el.volume)에도 같은 «차단» — 종전엔 hush 가 gain 마디(BED.xg)를 전제로 해 아예 안 걸려,
+     정적 뒤 새 곡을 여는 동안 다음 크기 명령(그 큐의 −15 등)이 bedVolFb 로 옛 재생기 볼륨을 바로 올렸다(화촉 곡을 여는 데 1.5초 · 하객 맞이 곡 −11.1 dB 1.6초) · 꺼 둔 재생기는 bedVolFb 가 0 으로 둔다(BED.hushK) · 되돌림은 bedUnhush 그대로 */
+function bedHushFb(){ var on = BED.on, el = BED.el[on]; if (!el || el.paused || !el.getAttribute('src') || !(duckG <= 0.001 || (duckWant != null && duckWant <= -60))) return;
+  BED.hushK = on; BED.hushEnd = 0; try { el.volume = 0; } catch (e) {} clearTimeout(BED.hushT); BED.hushT = setTimeout(bedUnhush, BED_OPEN_MS * 2 + 600); }
+/* [NO_RELIFT_XF_1114] 정적 뒤 새 곡을 걸며 꺼 둔 앞 곡 — 새 곡이 끝내 자리를 못 잡았을 때만 0.8초에 되돌린다(새 곡이 잡으면 bedPlay 가 BED.hushK 를 비운다) */
+function bedUnhush(){ var k = BED.hushK; if (k == null || k < 0) return; clearTimeout(BED.hushT); if (BED.opening || BED.later) { BED.hushT = setTimeout(bedUnhush, 1000); return; }   /* 아직 여는 중 · 미뤄 둔 요청이 남았다(NO_RELIFT_ALL_1115) — 그 결과를 기다린다 */ BED.hushK = -1; if (k !== BED.on) return; if (BED.xg[k] && AC) { xgHome(k); bedFade(k, 1, 0.8); } else bedVolFb(); }   /* [NO_RELIFT_FB_1115] 대체 경로는 지금 크기로 */
 /* [DETAIL_R3_1101 ③] 비어 있는 재생기 — 지금 곡도 · 잦아드는 중도 아닌 것 */
 function bedFree(){ var now = Date.now(); for (var k = 0; k < BED.el.length; k++) { if (k === BED.on) continue; if (BED.fade[k] && BED.fade[k] > now) continue; return k; } return -1; }
 /* [DETAIL_R3_1101 ③] 미뤄 둔 요청 하나 */
 function bedLater(){ var q = BED.later; BED.later = null; if (q && BED.mode !== 'off') bedPlay(q[0], q[1], q[2]); }
 /* ★★[PREVIEW_LINK_SONGS_1101 2026-11-01 BGM 섹션] 미리듣기(preview) · 손님 판(GUEST · 식순 화면 · 마이페이지 «연습 · 준비»)도 두 분이 고른 구간 곡 —
      곡 계획은 당일 콘솔과 같은 함수(segPlan → BgmPicks.plan · 이어짐 · 목록) · 파일은 부모(식순 화면 · 마이페이지)가 두 분 계정으로 받아 준다(key bed · 받기만)
-     · 곡을 못 받은 구간만 예시 음악(PREVIEW_BED · '@PV')으로 내려앉고 고지 줄이 «곡을 불러오지 못해 예시 음악이 흘러요» · 다른 구간은 고른 곡
+     · (옛) 곡을 못 받은 구간만 예시 음악(@PV)으로 내려앉던 갈래는 PREVIEW_BGM2_1122 로 걷음 — 이제 빨간 한 줄 · 다른 구간은 고른 곡
      · 디렉터가 고른 배경 음악 파일(BGMURL)이 있으면 그 파일이 이긴다(종전 그대로) · 크기 = 미리듣기 감쇠(BED_TRIM_DB) · 곡 보정(+songGain · 예시 음악은 0 dB) */
-var PVS = { wait: {}, fail: {}, want: '', missAny: false };
+var PVS = { wait: {}, fail: {}, err: {}, dir: {}, want: '', missAny: false };
 function pvsOn(){ return (MODE === 'preview' || GUEST) && !BGMURL; }
-function pvsGet(f){ if (!pvsOn() || !f || f === '@PV' || SEGF[f] || PVS.wait[f] || PVS.fail[f]) return; if (window.parent === window) { PVS.fail[f] = 1; return; }
-  PVS.wait[f] = setTimeout(function(){ if (PVS.wait[f]) { delete PVS.wait[f]; PVS.fail[f] = 1; pvsArrive(f); } }, 20000);
+function pvsGet(f){ if (!pvsOn() || !f || f === '@PV' || SEGF[f] || PVS.wait[f] || PVS.fail[f]) return; if (window.parent === window) { pvsDirect(f); return; }   /* ★[PREVIEW_BGM2_1122] 혼자 열린 미리듣기(로그인한 두 분) — 부모 중계 없이 두 분 계정으로 직접 받는다 */
+  PVS.wait[f] = setTimeout(function(){ if (PVS.wait[f]) { delete PVS.wait[f]; PVS.fail[f] = 1; PVS.err[f] = 'L5'; pvsArrive(f); } }, 60000);   /* [PREVIEW_BGM2_1122] 20 → 60초 — 마이페이지 중계는 서버를 180초까지 기다린다(곡 한 곡 base64) · 20초에 먼저 포기하면 받던 곡을 버렸다 */
   try { window.parent.postMessage({ type: 'momentedit:ritualFileGet', data: { key: 'bed', id: f } }, location.origin); } catch (e) { clearTimeout(PVS.wait[f]); delete PVS.wait[f]; PVS.fail[f] = 1; } }
 window.addEventListener('message', function(ev){ var d = ev.data || {}; if (!pvsOn() || ev.origin !== location.origin || ev.source !== window.parent || d.type !== 'momentedit:ritualFileData' || d.key !== 'bed' || !d.id) return;
   var f = String(d.id); if (!PVS.wait[f]) return; clearTimeout(PVS.wait[f]); delete PVS.wait[f];
-  if (d.ok && d.data) { try { var bin = atob(d.data), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); SEGF[f] = URL.createObjectURL(new Blob([u8], { type: d.mime || 'audio/mpeg' })); } catch (e) { PVS.fail[f] = 1; } } else PVS.fail[f] = 1;
+  if (d.ok && d.data) { try { var bin = atob(d.data), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); SEGF[f] = URL.createObjectURL(new Blob([u8], { type: d.mime || 'audio/mpeg' })); } catch (e) { PVS.fail[f] = 1; PVS.err[f] = 'L7'; } } else { if (!PVS.dir[f] && pvsTok()) { PVS.dir[f] = 1; pvsDirect(f); return; } PVS.fail[f] = 1; PVS.err[f] = /^L\d$/.test(String(d.ecode || '')) ? d.ecode : 'L4'; }   /* [PREVIEW_BGM2_1122] 중계가 못 받아 주면(로그인 없는 식순 화면 등) 이 기기의 두 분 로그인으로 한 번 직접 · 실패 코드 = 중계가 준 코드 */
   pvsArrive(f); });
+/* ★★[PREVIEW_BGM2_1122 2026-11-22 대표님 23:02] 예식 미리듣기는 로그인한 두 분만 · 배경 음악 = 마이페이지 «전체 듣기» · 당일과 같은 스튜디오 곡(같은 함수 segPlan · 같은 자리 · 엔진 크기) —
+     부모(식순 화면 · 마이페이지)가 없는 판(주소로 바로 연 미리듣기)은 이 기기에 저장된 두 분 로그인(me_token)으로 서버에서 직접 받는다(ritualFileGet · key bed · 받기만 · 마이페이지 중계와 같은 서버 길) ·
+     로그인이 없으면 받지 않는다(PVS.err L8 · 화면 막기는 로그인 확인이 맡는다) · 예시 음악(옛 preview-bed.mp3 · '@PV')으로 내려앉지 않는다 · 곡을 정말 못 받은 때만 빨간 한 줄 */
+function pvsTok(){ try { return localStorage.getItem('me_token') || ''; } catch (e) { return ''; } }
+function pvsDirect(f){ var tok = pvsTok(); if (!tok) { PVS.fail[f] = 1; PVS.err[f] = 'L8'; return; }
+  PVS.wait[f] = setTimeout(function(){ if (PVS.wait[f]) { delete PVS.wait[f]; PVS.fail[f] = 1; PVS.err[f] = 'L5'; pvsArrive(f); } }, 60000);
+  fetch(RF_EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ritualFileGet', token: tok, key: 'bed', id: f }) }).then(function(r){ return r.json(); }).then(function(r){
+    if (!PVS.wait[f]) return; clearTimeout(PVS.wait[f]); delete PVS.wait[f];
+    if (r && r.ok && r.data) { try { var bin = atob(r.data), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); SEGF[f] = URL.createObjectURL(new Blob([u8], { type: r.mime || 'audio/mpeg' })); } catch (e) { PVS.fail[f] = 1; PVS.err[f] = 'L7'; } }
+    else { PVS.fail[f] = 1; PVS.err[f] = (r && /^L\d$/.test(String(r.ecode || ''))) ? r.ecode : 'L4'; }
+    pvsArrive(f); }, function(){ if (!PVS.wait[f]) return; clearTimeout(PVS.wait[f]); delete PVS.wait[f]; PVS.fail[f] = 1; PVS.err[f] = 'L6'; pvsArrive(f); }); }
 /* 이 판에서 흐를 곡을 미리 받는다 — 한 곡 칸은 첫 곡 · 목록 칸은 앞 두 곡 */
 function pvsWarm(){ var pa = segPlanAll(); if (!pa) return; var all = BP.plan(S, { on: segOnC }); Object.keys(all || {}).forEach(function(id){ (all[id].list || []).slice(0, BP.loopy && BP.loopy(id) ? 2 : 1).forEach(pvsGet); }); }
 /* 구간 곡이 아직 없다 — 받는 중이면 기다렸다가(pvsArrive) · 받을 곡이 다 실패했으면 그 구간만 예시 음악 */
@@ -1312,11 +1413,11 @@ function pvsMiss(id, cur){ if (!pvsOn()) return false; var all = BP.plan(S, { on
   var c = cur && BP.carryOf ? BP.carryOf(S, id, cur) : ''; if (c) want = [c].concat(want.filter(function(x){ return x !== c; }));
   if (!want.length) return false; want.slice(0, 2).forEach(pvsGet);
   if (want.some(function(f){ return PVS.wait[f]; })) { PVS.want = id; return false; }
-  if (want.slice(0, 2).every(function(f){ return PVS.fail[f]; })) { PVS.missAny = true; SEGF['@PV'] = PREVIEW_BED; BED.seg = id; BED.list = ['@PV']; BED.li = 0; return bedPlay('@PV', SEG_XF); }
+  if (want.slice(0, 2).every(function(f){ return PVS.fail[f]; })) { PVS.missAny = true; var _ec = PVS.err[want[0]] || PVS.err[want[1]] || 'L4'; BED.seg = id; if (BED.id) { BED.list = [BED.id]; BED.li = 0; } BED.keepErr = '곡을 불러오지 못했어요 (코드 ' + _ec + ')'; bedErr(BED.keepErr); return false; }   /* ★[PREVIEW_BGM2_1122] 예시 음악(@PV)으로 내려앉지 않는다 — 고른 곡을 정말 못 받은 때만 빨간 한 줄(keepErr · 이 구간 동안 남는다) · 지금 곡(있으면)은 그 한 곡으로 잇고(목록이 다른 곡으로 넘어가 줄을 지우지 않게) · 이 구간은 다시 받지 않는다(BED.seg) */
   return false; }
 function pvsArrive(f){ var id = PVS.want; if (!id) { pvsNote(); return; } if (BED.seg === id) { PVS.want = ''; return; } var L = segPlan(id, segCur()); if (L) { PVS.want = ''; segGo(id); return; } pvsMiss(id, segCur()); }
 /* 고지 줄 — 고른 곡이 흐를 때 «두 분이 고른 곡» · 예시 음악으로 내려앉았을 때 «곡을 불러오지 못해» (소리가 실제로 날 때만 · 종전 규칙) */
-function pvsNote(){ var e = $('#gBed'); if (!e || !pvsOn()) return; e.textContent = (BED.id === '@PV') ? '곡을 불러오지 못해 예시 음악이 흘러요' : '두 분이 고른 곡으로 흘러요 · 고르지 않은 칸은 저희가 정한 곡이에요'; }
+function pvsNote(){ var e = $('#gBed'); if (!e || !pvsOn()) return; e.textContent = '두 분이 고른 곡으로 흘러요 · 고르지 않은 칸은 저희가 정한 곡이에요'; }   /* [PREVIEW_BGM2_1122] 예시 음악 갈래 걷음 */
 [aBgm2, aBgm3].forEach(function(el){ el.addEventListener('playing', function(){ var e = $('#gBed'); if (e && GUEST && BED.el[BED.on] === el) { pvsNote(); e.classList.add('on'); } }); });
 /* 구간 바꾸기 — 같은 구간이면 그대로 · 곡이 없으면 지금 곡을 잇는다(돌려준 값 = 바꿨나) */
 function segGo(id){ if (!id || ((MODE === 'preview' || GUEST) && !pvsOn())) return false; if (BED.seg === id) return false; var cur = segCur(), L = segPlan(id, cur); if (!L) return pvsMiss(id, cur);   /* [PREVIEW_LINK_SONGS_1101] 미리듣기 = 고른 곡을 받아 온다 */
@@ -1327,26 +1428,50 @@ function segGo(id){ if (!id || ((MODE === 'preview' || GUEST) && !pvsOn())) retu
   else if (rs && rs.id === id && rs.list.length) { BED.res = null; L = rs.list.filter(function(x){ return !!SEGF[x]; }); if (!L.length) return false; li = Math.max(0, L.indexOf(rs.f)); if (L[li] === rs.f) rat = rs.t; if (cur && L.indexOf(cur) > -1) { li = L.indexOf(cur); rat = null; } }   /* [DETAIL_R3_1101 ⑥] 돌아오면 그 곡 그 자리(82초 등)에서 잇는다 · 지금 흐르는 곡이 본식 목록에 있으면 그대로(CARRY_SAME) · 처음부터 · 새 예식이면 BED.res 가 비어 처음 */
   BED.seg = id; BED.list = L; BED.li = li; if (id !== 'M4') BED.cut = null;   /* [ONE_FLOW_1106 ⑥] */
   if (cur && L[li] === cur) { bedFade(BED.on, 1, SEG_XF); return false; }   /* ★[CARRY_SAME_1101] 같은 곡 — 다시 시작하지 않는다(끝 3초 전 타이머가 이 구간 목록의 다음 곡으로 잇는다) */
-  return bedPlay(L[li], SEG_XF, rat); }
+  /* ★★[SEG_FIRST_FAIL_1114 2026-11-14 BGM 섹션 · GPT 라운드 1 검증 05 · 첫 구간 몫만] 흐르는 곡이 하나도 없을 때(그날 첫 음악 하객 맞이 등 · 재생기가 멈춰 있다) 구간 첫 곡이 안 열리면 —
+       그 구간 목록의 다음 곡을 한 번씩 열어 본다(segFirstFail · 목록 넘김 listGo 와 같은 규칙 DETAIL_R5_1101 규칙 5) · 종전엔 빨간 한 줄만 남기고 그 구간 내내 무음이었다
+       (같은 구간이라 다음 큐에서도 다시 시도하지 않았다 · 하객 맞이 20분 무음 · 설정 화면엔 깨진 파일도 ✓).
+       앞 곡이 흐르는 중이면(안 들리게 낮춰 둔 정적 자리 포함) 종전 그대로 — DETAIL_R3_1101 ② «앞 곡 그대로 · 빨간 한 줄» · 꺼 둔 앞 곡 되돌림(NO_RELIFT_XF_1114 bedUnhush)도 그대로 */
+  var _pe0 = BED.el[BED.on], _h4 = !!BED.m4h; if (_h4 || !(_pe0 && !_pe0.paused && _pe0.getAttribute('src'))) BED.onFail = function(){ segFirstFail(id, _h4); };   /* [M4_HANDOFF_NEXT_1115] 짧은 입장 곡 인계(esdEnd)는 앞 곡(꺼 둔 화촉 곡)이 있어도 다음 곡을 연다 */
+  if (rat == null && BP && BP.firstAt) { var _fa = BP.firstAt(L[li]), _fm = SEGST.meta[L[li]] || {}, _fd = +_fm.end || +_fm.dur || 0; if (_fa > 0 && (!_fd || _fd > _fa + 20)) rat = _fa; }   /* ★[PONYO_FIRST_1122] 구간 첫 곡이 startFirst 곡(하객 맞이 포뇨)이면 강조 자리(주제 18.2초)부터 · 미리 듣기 첫 곡과 같다 */   /* [PONYO_FIT_1122] 넣은 파일이 그 자리 + 20초보다 짧으면(다른 판 · 잘린 파일) 처음부터 — 끝 너머로 감아 «못 연 곡»이 되지 않게 */
+  var _r0 = bedPlay(L[li], SEG_XF, rat); BED.onFail = null;   /* 미뤄진 요청(BED.later)으로 새지 않게 */ return _r0; }
+/* [SEG_FIRST_FAIL_1114] 구간 첫 곡이 안 열렸고 흐르는 앞 곡도 없다 — 목록의 다음 곡(파일이 있고 못 연 적 없는 곡)을 한 번씩 · 다 안 되면 꺼 둔 재생기를 되돌리고(bedUnhush) 종전 한 줄 */
+function segFirstFail(id, h4){ if (BED.seg !== id) return; var L = BED.list || [], bad = BED.bad || {};
+  for (var k = 1; k < L.length; k++) { var j = (BED.li + k) % L.length, s = L[j]; if (s && SEGF[s] && !bad[s]) { BED.li = j; BED.onFail = function(){ segFirstFail(id, h4); }; bedPlay(s, SEG_XF); BED.onFail = null; return; } }
+  if (h4) { m4None(); return; }   /* [M4_HANDOFF_NEXT_1115] 인계에서 다 못 열면 음악 없이(M4_HANDOFF_NONE_1115 와 같은 끝) */
+  bedUnhush(); bedErr('곡 파일을 열지 못했어요.'); bedLater(); }
 /* [CARRY_SAME_1101] 지금 들리는 구간 곡 — 입장 곡 · 식전 영상 · 축가처럼 배경음이 꺼져 있던 자리(−60 아래)는 «흐르던 곡»이 아니다 */
 function segCur(){ var el = BED.el[BED.on]; if (BED.mode !== 'seg' || !BED.id || !el || el.paused || (ESD && ESD.run)) return ''; if (duckWant != null && duckWant <= -60) return ''; return BED.id; }
 /* 끝 3초 전 — 목록의 다음 곡 · 한 곡이면 그 곡 처음으로 겹쳐 넘어간다(끊기지 않게) */
 /* ★[ONE_FLOW_1106 ②] 목록 곡 사이 겹침 — 본식 M4 8초 · 그 밖 3초(BgmPicks.xfOf 한 곳 · 미리 듣기 listArm 과 같은 값) */
 function segXf(){ return (BP && BP.xfOf && BED.mode === 'seg') ? BP.xfOf(BED.seg) : SEG_XF; }
-function segXfFor(sid){ var X = segXf(), m = SEGST.meta[sid] || {}, d = +m.end || +m.dur || 0; return (d > 0 && !(d > X * 2 + 1)) ? SEG_XF : X; }   /* 아주 짧은 곡(17초 이하)은 3초 겹침 그대로 · 검토 A-2 */
+function segXfFor(sid){ var X = segXf(), m = SEGST.meta[sid] || {}, d = (BP && BP.lenOf) ? BP.lenOf(sid, +m.end || +m.dur || 0) : (+m.end || +m.dur || 0); return (d > 0 && !(d > X * 2 + 1)) ? SEG_XF : X; }   /* 아주 짧은 곡(17초 이하)은 3초 겹침 그대로 · 검토 A-2 */
 setInterval(function(){ if (BED.lfWant && !talkNow()) BED.lfGo = 1;   /* ★[LF_GO_1102] 말하는 자리 사이 짧은 나레이션 줄(겹침 3초보다 짧다)도 놓치지 않는다 — 겹치는 동안 본 «말이 끊긴 때»를 적어 둔다 */
-  if (BED.mode !== 'seg' || BED.xing) return; var el = BED.el[BED.on], m = SEGST.meta[BED.id] || {}, end = m.end || el.duration;
+  heardTick();   /* [REPEAT_FIX_1107 ①] 들린 초 — [HEARD_XF_1115] 겹침 동안에도(아래 «겹치는 중이면 쉰다» 앞) */
+  if (BED.mode !== 'seg' || BED.xing || BED.fin) return; var el = BED.el[BED.on], m = SEGST.meta[BED.id] || {}, end = (BP && BP.lenOf) ? BP.lenOf(BED.id, m.end || el.duration) : (m.end || el.duration);   /* [REPEAT_FIX_1107 ③] 곡 끝 = min(파일, 원곡 len) — 파일 안 되풀이를 듣지 않는다 */
   var _X = segXf(); if (isFinite(end) && !(end > _X * 2 + 1)) _X = SEG_XF;   /* [ONE_FLOW_1106 ②] 아주 짧은 곡은 3초 겹침 그대로 */ if (!isFinite(end) || !(end > _X + 1) || el.paused) return;
   if (end - el.currentTime <= 20 && BED.pre !== BED.id + '>' + BED.li) { BED.pre = BED.id + '>' + BED.li; listProbe(); }   /* [DETAIL_R5_1101 규칙 5] 끝 20초 전 — 다음 곡 파일을 미리 열어 본다 */
-  if (BED.lfWant && (BED.lfGo || !talkNow())) { BED.lfWant = 0; BED.lfGo = 0; listGo(1); return; }   /* [MEANING_R1_1102 19] 말하는 줄이 끝나고 다음 나레이션 · 박수 · 이동 줄에서 다음 곡으로 */
-  if (el.currentTime >= end - _X) { if (talkNow() && BED.list.length > 1) { BED.lfWant = 1; BED.lfGo = 0; var _m19 = SEGST.meta[BED.id] || {}; bedPlay(BED.id, _X, _m19.head || 0); return; } listGo(1); } }, 250);
+  /* ★★[LIST_OPEN_ONCE_1114 2026-11-14 BGM 섹션 · GPT 라운드 1 검증 04] 다음 곡을 «여는 중»이면 이 감시기는 다시 요청하지 않는다 — 그 결과(열림 · 실패 · 4초 한도 BED_OPEN_MS)를 기다린다.
+       종전: 250ms 마다 같은 조건이 참이라 listGo → bedPlay 가 «여는 중» 재생기를 멈추고 새로 요청(DETAIL_R3_1101 ③ «마지막 요청이 이긴다»가 감시기 자신의 요청을 취소) —
+       열기가 250ms 를 넘으면(400ms 흉내) 14초에 요청 24회 · 목록 곡 둘을 건너뜀 · 무음 0.4초 · 2곡 목록은 같은 곡을 다시 틀며 거짓 «다음 곡을 열지 못해» · 말하는 자리(LIST_HOLD)는 22초에 82회 + 원곡 끝을 12초 지남.
+       디렉터 GO(segGo · segLive · segCheer)는 bedPlay 를 바로 부르므로 종전대로 여는 중 요청을 이긴다 · 들린 초 세기 · 끝 20초 전 미리 열어 보기는 위에서 그대로 */
+  if (BED.opening) return;
+  if (BED.lfWant && (BED.lfGo || !talkNow())) { BED.lfWant = 0; BED.lfGo = 0; if (BED.seg === 'M4' && hushNowC()) return; listGo(1); return; }   /* [REPEAT_FIX_1107 ②] 미룬 넘김도 — 60초 안 무음(지금 큐 포함)이면 넘기지 않고 지금 곡 그대로(끝나면 강조 자리부터) */   /* [MEANING_R1_1102 19] 말하는 줄이 끝나고 다음 나레이션 · 박수 · 이동 줄에서 다음 곡으로 */
+  if (el.currentTime >= end - _X) { if (talkNow() && BED.list.length > 1) { BED.lfWant = 1; BED.lfGo = 0; bedPlay(BED.id, _X, reHookC(BED.id)); return; } if (BED.seg === 'M4' && BED.list.length > 1 && hushSoonC(HUSH_NEAR)) { bedPlay(BED.id, _X, reHookC(BED.id)); return; } listGo(1); } }, 250);   /* [REPEAT_RULE_1107 ③] 말하는 동안 · 60초 안 무음 앞 = 같은 곡을 강조 자리(없으면 40%)부터 */
 /* ★[MEANING_R1_1102 19] 두 분 · 손님이 직접 말하는 자리(live doing 'say' · 서약 · 덕담 · 낭독) — 곡 끝 3초 전에 다음 곡으로 넘기면 새 멜로디가 말 한가운데 들어온다 ·
      그 자리 동안은 같은 곡을 강조 자리부터 3초 겹쳐 잇고, 말이 끝난 뒤 줄에서 넘긴다(미리 듣기 bgm-bed listArm 과 같은 규칙) */
 function talkNow(){ var c = cur >= 0 ? cueAt(cur) : null; return !!(phase === 'live' && c && c.live && (c.live.doing === 'say' || c.live.doing === 'sing' || (BED.seg === 'M4' && c.live.doing === 'move'))); }   /* ★[MEANING_R2_1102 LIST_HOLD] 본식 곡 목록(M4)에선 두 분의 행동(반지 · 포옹 · 인사 …)도 GO 까지 같은 곡 — 곡은 장면 경계(GO 뒤 줄)에서만 넘긴다 · 테이블 · 사진 목록은 그대로 돈다 */
-window.__talkNow = talkNow;   /* [MEANING_R1_1102 19] 검사 창구 — talkNow 는 전역이 아니라 검사가 늘 «안 말함»으로 읽었다 */
+window.__talkNow = talkNow;
+/* ★[REPEAT_RULE_1107 ③ · ONE_FLOW_1106 ④] 60초 안에 의도적 무음(크기 −60 이하 · 축가 MR · «조용히» · 선언)이 오면 본식 곡 목록을 넘기지 않는다 — 미리 듣기 hushSoon 과 같은 규칙(HUSH_NEAR) ·
+     다음 큐부터 세어(나레이션 est · 사람 구간 live.est · 없으면 30초) 다른 구간 순간이 먼저 오면 아니다 */
+var HUSH_NEAR = 60;
+function hushSoonC(sec){ if (!R || cur < 0) return false; var t = 0; for (var j = cur + 1; j < R.cues.length; j++) { var c = cueAt(j); if (!c) continue; var sg = segOfCue(c); if (sg && sg !== 'M4') return false;
+  if ((c.duck != null && c.duck <= -60) || (c.live && c.live.duck !== undefined && c.live.duck <= -60)) return t <= sec; t += (+c.est || 3) + (c.live ? (+c.live.est || 30) : 0); if (t > sec) return false; } return false; }
+window.__hushSoonC = hushSoonC;
+function hushNowC(){ var c = cur >= 0 ? cueAt(cur) : null; if (c && ((c.duck != null && c.duck <= -60 && phase !== 'live') || (phase === 'live' && c.live && c.live.duck !== undefined && c.live.duck <= -60))) return true; return hushSoonC(HUSH_NEAR); }   /* [REPEAT_FIX_1107 ②] 지금 큐가 무음이거나 60초 안에 무음 */   /* [MEANING_R1_1102 19] 검사 창구 — talkNow 는 전역이 아니라 검사가 늘 «안 말함»으로 읽었다 */
 /* ★★[DETAIL_R5_1101 규칙 5] 목록 다음 곡 — 파일이 있고 못 연 적 없는 곡만 · 열다 실패하면 그다음 곡 · 틀 곡이 하나도 없으면 지금 곡을 처음부터 이어 틀고 상태 한 줄(곡 끝 처리는 이 한 곳 · DAYLONG 판 그대로) */
 function listNext(from){ var L = BED.list, n = L.length, bad = BED.bad || {}; for (var k = 1; k < n; k++) { var j = (from + k) % n, s = L[j]; if (s && SEGF[s] && !bad[s] && s !== BED.id) return j; } return -1; }
-function listGo(step){ var j = listNext(BED.li); if (j < 0) { if (BED.list.length > 1) { BED.keepErr = '다음 곡을 열지 못해 지금 곡을 이어 틀어요'; bedErr(BED.keepErr); } BED.onFail = null; var cur = BED.id, m = SEGST.meta[cur] || {}; bedPlay(cur, segXfFor(cur), m.head || 0); return; }
+function listGo(step){ var j = listNext(BED.li); if (j < 0) { if (BED.list.length > 1) { BED.keepErr = '다음 곡을 열지 못해 지금 곡을 이어 틀어요'; bedErr(BED.keepErr); } BED.onFail = null; var cur = BED.id; bedPlay(cur, segXfFor(cur), reHookC(cur)); return; }   /* [REPEAT_RULE_1107 ③] */
   BED.li = j; BED.onFail = function(){ listGo(step); }; bedPlay(BED.list[j], segXfFor(BED.list[j])); }   /* [ONE_FLOW_1106 ②] */
 function listProbe(){ var j = listNext(BED.li); if (j < 0) return; var sid = BED.list[j]; try { var a = new Audio(); a.preload = 'auto'; a.muted = true; var t = setTimeout(function(){ a.removeAttribute('src'); }, 8000);
   a.addEventListener('error', function(){ clearTimeout(t); (BED.bad = BED.bad || {})[sid] = 1; }); a.addEventListener('canplay', function(){ clearTimeout(t); a.removeAttribute('src'); }); a.src = SEGF[sid]; a.load(); } catch (e) {} }   /* 열지 못하면 이번 순환에서 건너뛴다 */
@@ -1354,12 +1479,17 @@ function listProbe(){ var j = listNext(BED.li); if (j < 0) return; var sid = BED
 var PRE_HOLD = -1;
 var ARRIVE_LEAD_MS = 1000;   // [EAR_D_1106 ②] 도착 GO → 멘트 앞 쉼   // [BRIDGE_FIRST_1101] 꺼진 채 내보낸 이음말 큐 번호
 function segOfCue(c){ if (!c || !BP) return ''; var k = c.k, sl = String(c.slug || ''), bed = function(id){ return !!(S && S.bgm && S.bgm[id] && S.bgm[id].m === 'bed'); };
+  if (sl === 'bridge-b14-candle-name' && c.leadDb != null) return 'M2';   /* ★[PREVIDEO_SONG_1122] 영상 뒤 91 = 화촉 장면 첫 줄 — 화촉 곡을 무음에서(6초 앞 −8 · 엔진 leadDb) · 정적 위 91(개식 뒤)은 아래 종전대로 */
   if (/^bridge-(b8-face-guests|b12-tribute-calm|b14-candle-name)$/.test(sl)) return '';   /* ★[BRIDGE_FIRST_1101] 다음 순간 몫 이음말은 앞 장면을 닫는 말 — 앞 곡이 잇는다(덕킹은 그대로) · 구간 곡은 그다음 큐에서(화면 «이 순간부터» 줄 자리 · 미리 듣기와 같게) */
   if (k === 'guest') return 'M1';
   if (k === 'candle') return 'M2';
+  if (k === 'entry' && esdNone(c)) return 'M4';   /* ★[ENTRY_NONE_1116 2026-11-16 대본 결정 · GPT 라운드 3] «입장 곡이 아예 없는 날»(S.mu 빈 날 · 두 분도 스튜디오도 곡을 안 넣음)도 같은 길 — 종전엔 esdWant 조건 때문에 화촉 곡이 그대로 걷기 곡이 됐다(멘트 아래 −12 · 구호 뒤 걷기 크기) */   /* ★★[ENTRY_NOFILE_OWNER_1115 2026-11-15 대표님 결정 A · BGM 결정 카드 ①] 두 분이 입장곡을 골랐는데 당일 그 파일(또는 입장 대사)을 받지 못해 입장 장면이 못 서는 날 —
+       종전(ENTRY_SCENE_DAY «못 받으면 배경음»)은 정적으로 꺼 둔 화촉 곡이 걷기 크기(0 dB)로 되살아나 걷는 내내 흘렀다(NO_RELIFT_1102 · ENTRY_HUSH 와 부딪힘).
+       이제 본식 피아노(M4) 목록의 첫 곡을 새로 시작해 걷기 크기로 — 짧은 입장곡이 끝났을 때 이어받는 길(ENTRY_SHORT)과 같은 곡 · 맞절('')과 감사 인사(M4)는 그 곡을 그대로 잇는다. 되살리지 말 것 · 검사 scripts/audit/entry-nofile-1115.mjs */
   if (k === 'entry' || k === 'matjeol') return '';   /* M3 = 입장 곡(장면이 맡는다 · 배경음은 −90) · ★[BGM_FIX_1030] 맞절도 입장 곡이 잇는다 — M4 는 감사 인사부터(옛 «곡이 짧은 날 맞절에서 피아노를 미리 깐다» 걷음) */
   /* ★[BGM_TIMING2_1101] 축사 · 편지 — 여는 말은 M4(앞 곡) · «음악과 함께»면 사람 구간(낭독 · 말씀) 시작에서 segLive 가 M4S5 · M4S6 로 3초 겹친다 · 맺는 말 · 마무리는 그 곡 그대로('') · 축가는 M4 로 못 박는다(축사 곡이 새지 않게) */
   if (k === 'free') return /^narr-free-in/.test(sl) ? 'M4' : '';
+  if (k === 'midvid') return /^midvideo-in-/.test(sl) ? 'M4' : '';   /* ★[SPEECH_SONG_1115 · NARR_ROLE_1115] 식중 영상 = 따로 넣고 빼는 순간 · 여는 말(353 · 352 · 351)은 앞 곡 M4 · 맺는 말은 바꾸지 않는다(옛 free 영상 갈래 58 과 같은 몫 · BGM 방 확인 대기) */
   if (k === 'letter') return /^letter-/.test(sl) ? 'M4' : '';
   if (k === 'song') return 'M4';
   if (/^(welcome|vow|ring|declare|bless)$/.test(k)) return 'M4';
@@ -1378,8 +1508,15 @@ function segCheer(){ if ((MODE === 'preview' || GUEST) && !pvsOn()) return; var 
 /* [BGM_FIX_1030] 사람 순간이 시작될 때 바꾸는 구간 — 닫는 인사의 목례 · 박수(narr-close-bow) → M6 */
 function segLive(c){ if (c && c.slug === 'narr-close-bow') segGo('M6');
   /* ★[MEANING_R2_1102 DECLARE_LIFT] 선언 뒤 축하 박수 = 새 곡 — 목록 다음 곡을 강조 자리(BgmPicks start)에서 0.6초에(앞 곡을 멈춘 자리부터 되살리지 않는다 · 크기는 아래 duckTo live −8 · upMs 600) */
-  if (c && c.live && c.live.newSong && BED.mode === 'seg' && BED.seg === 'M4' && BED.list && BED.list.length) { var _hz = BED.hushId || BED.id, _j = -1, _c = BED.li; for (var _n = 0; _n < BED.list.length; _n++) { _c = listNext(_c); if (_c < 0) break; if (BED.list[_c] !== _hz) { _j = _c; break; } } if (_j < 0 && BED.id !== _hz) _j = BED.li;   /* 선언 전에 들리던 곡이 아닌 목록 다음 곡(없으면 지금 곡을 강조 자리부터 · 엄숙 → 기쁨 · 새 곡) */
-    if (_j >= 0) { var _sid = BED.list[_j], _sg = BP && BP.song ? BP.song(_sid) : null; BED.cut = null;   /* [ONE_FLOW_1106 ⑥] 선언 뒤 = 새 곡(끊긴 곡 잇기 예외) */ BED.li = _j; BED.onFail = null; bedPlay(_sid, 0.6, (_sg && _sg.start != null) ? +_sg.start : ((SEGST.meta[_sid] || {}).head || 0)); } }
+  /* ★★[DECLARE_PLAYABLE_1115 2026-11-15 BGM 섹션 · GPT 라운드 4 01] 박수 곡은 «본식 목록 ∩ 이 기기 파일 − 못 연 곡(BED.bad)» 안에서만 — 0곡이면 정적(요청 0) · 1곡이면 그 곡을 강조 자리부터 ·
+       못 열면 되돌아가는 곡도 그 안의 곡(선언 전 본식 곡)만 · 정적에 꺼진 다른 곡(입장 동안 꺼 둔 화촉 곡 등)은 어떤 길로도 되살리지 않는다.
+       종전: 짧은 입장 곡 인계에서 본식 곡을 다 못 열어 음악 없이(m4None) 이은 날, 목록 넘김이 −1 이라 «지금 자리 곡»(못 연 곡)을 다시 열고 실패 뒤 «지금 곡»(꺼 둔 화촉 곡)을 −8 dB 로 틀었다 ·
+       결정 기록 NO_RELIFT_1102 · M4_HANDOFF_NONE_1115 · DECLARE_ONE_1115(1곡이면 강조 자리부터 그대로) · DETAIL_R5_1101 규칙 5(못 연 곡은 다시 시도하지 않는다) */
+  var _dbd = BED.bad || {}, _dok = function(f){ return !!(f && SEGF[f] && !_dbd[f] && BED.list.indexOf(f) > -1); };
+  if (c && c.live && c.live.newSong && BED.mode === 'seg' && BED.seg === 'M4' && BED.list && BED.list.some(_dok)) { var _hz = BED.hushId || BED.id, _j = -1, _c = BED.li; for (var _n = 0; _n < BED.list.length; _n++) { _c = listNext(_c); if (_c < 0) break; if (BED.list[_c] !== _hz) { _j = _c; break; } } if (_j < 0) _j = _dok(BED.list[BED.li]) ? BED.li : BED.list.findIndex(_dok);   /* 선언 전에 들리던 곡이 아닌 목록 다음 곡(없으면 지금 곡을 강조 자리부터 · 엄숙 → 기쁨 · 새 곡) */
+    /* ★[DECLARE_ONE_1115 2026-11-15 BGM 섹션 · GPT 라운드 3 10] 위 괄호(«없으면 지금 곡을 강조 자리부터»)대로 — 틀 수 있는 본식 곡이 선언 전에 들리던 그 곡 하나뿐이어도 강조 자리부터 새로(미리 듣기 bgm-bed 도 같은 곡을 강조 자리에서 연다) ·
+         다음 곡을 끝내 못 열면 지금 곡을 강조 자리부터(실패 뒤 다음 곡 onFail) · 종전엔 «BED.id !== 들리던 곡»일 때만이라 한 곡뿐이면 새 곡 요청 0회 · 정적 동안 흐른 자리에서 −8 dB 로 그대로 올랐다(ONE_FLOW_1106 ⑥ 선언 뒤 = 새 곡) */
+    if (_j >= 0) { var _sid = BED.list[_j], _sg = BP && BP.song ? BP.song(_sid) : null; BED.cut = null;   /* [ONE_FLOW_1106 ⑥] 선언 뒤 = 새 곡(끊긴 곡 잇기 예외) */ BED.li = _j; BED.onFail = (_sid !== BED.id && _dok(BED.id)) ? function(){ if (BED.seg === 'M4' && _dok(BED.id)) bedPlay(BED.id, 0.6, reHookC(BED.id)); } : null;   /* [DECLARE_PLAYABLE_1115] */ bedPlay(_sid, 0.6, reHookC(_sid)); BED.onFail = null; } }   /* [REPEAT_RULE_1107 ②] 강조 자리(이 예식 값 > 곡 성질 SONGS.start > 40%) */
   /* ★[ONE_FLOW_1106 · 옛 BGM_TIMING2_1101 걷음] «음악과 함께» 축사 · 편지 — 따로 곡을 걸지 않는다(옛 M4S5 · M4S6 로 3초 겹침 걷음) · 흐르던 본식 곡(M4)이 사람 구간 크기(live −20)로 그대로 잇는다 · 되살리지 말 것 */ }
 /* [BGM_FIX_1030] 지금 깔린 곡이 가사가 있는 곡인가(assets/bgm-picks.js vocal) — duckTo 가 나레이션 · 사람 구간을 vocalExtra 만큼 더 낮춘다 */
 function bedVocal(){ if (!BP || !BP.song || BED.mode !== 'seg' || !BED.id) return false; var s = BP.song(BED.id); return !!(s && s.vocal); }
@@ -1393,11 +1530,13 @@ function segRow(id, s, d){ var sel = segSel(id), on = Array.isArray(sel) ? sel.i
     + '<label class="filebtn sm' + (has ? ' has' : '') + '">' + (has ? '파일 바꾸기' : '파일 넣기') + '<input type="file" accept="audio/*" data-seg-file="' + esc(s.id) + '"></label>'
     + (id === 'M7' ? '<input type="text" inputmode="decimal" class="sg-at" data-seg-start="' + esc(s.id) + '" placeholder="강조 시작(초)" value="' + esc(SEGST.start[s.id] != null ? String(SEGST.start[s.id]) : '') + '">' : '')
     + '<span class="sg-st' + (has ? ' ok' : '') + '" data-seg-st="' + esc(s.id) + '">' + st + '</span></div>'; }
+/* ★[SEG_FIRST_FAIL_1114] 구간 머리 글 — 파일이 없는 구간은 «앞 곡이 이어져요» · 그날 첫 음악인 하객 맞이(M1)는 이어질 앞 곡이 없다 → «음악 없이 진행돼요»(위 «배경 음악 파일»을 넣었으면 그 파일이 흐른다) */
+function segNeedTxt(d, pl){ return d.need + (d.multi ? ' · 여러 곡을 고르면 차례로 이어 틀어요' : '') + (pl ? '' : (d.id === 'M1' ? (BGMURL ? ' · 지금 파일이 없어 위 «배경 음악 파일»이 흘러요' : ' · 지금 파일이 없어 음악 없이 진행돼요') : ' · 지금 파일이 없어 앞 곡이 이어져요')); }
 function segPaint(){ var box = $('#segList'); if (!box) return; if (!BP) { box.innerHTML = '<p class="note">추천 곡 목록을 못 읽었어요 · 배경 음악 파일 하나로 진행합니다.</p>'; return; }
   box.innerHTML = '<p class="note sg-mine" id="segMine">' + esc(segMine()) + '</p>' + BP.SEGS.map(function(d){ var id = d.id;
     if (d.entry) return '<div class="sg"><h3>' + esc(d.nm) + '</h3><p class="sg-need">' + esc(d.need) + ' · 위 «소리 파일 확인»의 입장 음악</p></div>';
     var L = segSongs(id), pl = segPlan(id);
-    return '<div class="sg" data-seg="' + id + '"><h3>' + esc(d.nm) + (d.parent ? '' : '') + '</h3><p class="sg-need">' + esc(d.need) + (d.multi ? ' · 여러 곡을 고르면 차례로 이어 틀어요' : '') + (pl ? '' : ' · 지금 파일이 없어 앞 곡이 이어져요') + '</p>'
+    return '<div class="sg" data-seg="' + id + '"><h3>' + esc(d.nm) + (d.parent ? '' : '') + '</h3><p class="sg-need">' + esc(segNeedTxt(d, pl)) + '</p>'
       + L.filter(function(s){ return !s.own; }).map(function(s){ return segRow(id, s, d); }).join('')
       + (L.some(function(s){ return s.own; }) ? '<p class="sg-sub">직접 더한 곡</p>' + L.filter(function(s){ return s.own; }).map(function(s){ return segRow(id, s, d); }).join('') : '')
       + '<div class="sg-add"><input type="text" data-seg-addt="' + id + '" placeholder="곡 이름"><input type="text" data-seg-adda="' + id + '" placeholder="아티스트"><label class="filebtn sm" data-seg-addl="' + id + '">파일<input type="file" accept="audio/*" data-seg-addf="' + id + '"></label><button class="chip" type="button" data-seg-add="' + id + '">곡 추가</button></div></div>'; }).join(''); }
@@ -1461,9 +1600,11 @@ function duckTo(db, ms, xf){   /* [EAR_D_1106 ①] xf = 입장 곡 인계 — �
   var g = dbGain(db + (MODE === 'preview' ? BED_TRIM_DB : 0)); duckG = g;   // ★PREVIEW_BED · [DETAIL_R4_1101 ③]
   if (gBgm && AC) {
     if (xf) xfCurve(gBgm.gain, Math.max(0.0001, g), Math.max(.02, (ms||400)/1000)); else {
+    if (RitualCue.dbRamp && PARAM.duck && PARAM.duck.curve === 'dbcos' && RitualCue.dbRamp(gBgm.gain, AC, Math.max(0.0001, g), Math.max(.02, (ms||400)/1000))) {}   /* ★[LAYER7_DUCK_1108] dB 코사인(내림 1.6초 · 올림 2.0초 · 미리 듣기와 한 원천) */
+    else {
     gBgm.gain.cancelScheduledValues(AC.currentTime);
     gBgm.gain.setValueAtTime(Math.max(0.0001, gBgm.gain.value), AC.currentTime);
-    gBgm.gain.exponentialRampToValueAtTime(Math.max(0.0001, g), AC.currentTime + Math.max(.02, (ms||400)/1000)); }
+    gBgm.gain.exponentialRampToValueAtTime(Math.max(0.0001, g), AC.currentTime + Math.max(.02, (ms||400)/1000)); } }
   } else {
     bedVolFb();   // [DETAIL_R4_1101 ③] 두 재생기 모두
   }
@@ -1476,6 +1617,7 @@ function duckTo(db, ms, xf){   /* [EAR_D_1106 ①] xf = 입장 곡 인계 — �
    입장 전용 트랙(Web Audio · 배경음과 따로) — 입장 동안 배경음은 내려 두고, 같은 입장 묶음의 맞절에서는 곡이 그 큐의 덕 값으로 낮게 이어지고,
    다음 묶음(첫인사 등)을 누르면 곡은 4초에 걸쳐 잦아들고 배경음이 돌아온다. 곡이 먼저 끝나면 배경음이 이어받는다.
    곡 · 목소리 둘 중 하나라도 못 받으면 종전 방식(입장 멘트 뒤 배경음 음량만 올림)으로 저절로 간다. 고객 미리 듣기(preview)는 종전 그대로.
+   ★[ENTRY_NOFILE_OWNER_1115 2026-11-15 대표님 결정 A] 위 «배경음»은 이제 본식 피아노(M4) 첫 곡을 새로 시작한 것 — 꺼 둔 화촉 곡을 되살리지 않는다(segOfCue 의 entry 줄).
    ★일시정지(setPaused · #gPause)는 고객 화면(GUEST)에만 있어 이 장면과 만나지 않는다 — 디렉터 화면에 일시정지를 붙이면 장면(Web Audio)도 함께 멈추고 대사 끝 타이머를 다시 걸 것 ── */
 var ES = window.EntryScene || null, ESD = { Sg: null, st: '', why: '', V0: null, vurl: '', vBusy: null, run: null };
 /* ★[B2_NA_16 2026-11-06 BATCH2 나16] 입장 앞(B7) 지문은 실제 재생 방식에 맞춘다 — 음악 연동 입장(곡을 받았다)은 한 번의 GO 뒤 «문 열기 시작» 표시에 맞춰 문을 연다 ·
@@ -1495,13 +1637,67 @@ function esdPrepVoice(){ if (!esdWant()) return; var c = esdEntryCue(); if (!c) 
   var isNar = !(RF_OWN[c.slug] && url === CLIPS[c.slug]), ek = String(c.slug || '').replace(/^entry-/, ''),
       txt = (isNar && c.own && window.ENTRY && ENTRY[ek] && ENTRY[ek].nar) || c.text;
   ESD.vurl = url; ESD.V0 = null; var my = ESD.vBusy = fetch(url).then(function(r){ if (!r.ok) throw new Error('http'); return r.arrayBuffer(); }).then(esdDecode)
-    .then(function(b){ if (ESD.vBusy !== my) return; ESD.V0 = ES.prepVoice(b, ES.sentN(txt), isNar); ESD.vBusy = null; try { render(); } catch (e) {} },
+    .then(function(b){ if (ESD.vBusy !== my) return; ESD.V0 = ES.prepVoice(b, ES.sentN(txt), isNar); ESD.vBusy = null; try { rfPaint(); } catch (e) {} try { render(); } catch (e) {} },   /* [MR_CONSOLE_1129] 목소리 길이가 정해지면 점검 줄의 «반주가 구간을 덮나»도 다시 잰다 */
           function(){ if (ESD.vBusy !== my) return; ESD.vBusy = null; ESD.vurl = ''; ESD.V0 = null;
             /* ★[ESD_OWN_FALL 2026-10-30 GPT 4차 점검(당일 4) · VC_FIX4_1030] 받아 둔 두 분 입장 인사를 이 기기에서 못 풀면 그 자리를 나레이션으로 되돌리고 그 소리로 장면(곡 · 하이라이트 · 문 열기)을 다시 잰다 —
                종전엔 장면이 빠지고 성우만 일반 재생으로 나가 고른 입장곡이 시작되지 않았다 · 칸은 «받지 못함 · 나레이션으로 나감» */
             if (RF_OWN[c.slug] && CLIPS[c.slug] === url) { delete RF_OWN[c.slug]; if (RF_ORIG[c.slug]) CLIPS[c.slug] = RF_ORIG[c.slug]; else delete CLIPS[c.slug]; RF_ST.entry = 'fail'; RF_WHY.entry = '받은 파일을 이 기기에서 열지 못했어요 (코드 M6)'; try { rfPaint(); } catch (e) {} esdPrepVoice(); return; }
             try { render(); } catch (e) {} }); }
+function esdNone(c){ return !!(esdMain(c) && MODE !== 'preview' && !GUEST && !esdReady(c)); }   /* ★[ENTRY_NONE_1116] 입장 장면이 서지 않는 날(곡을 골랐는데 못 받음 · 곡이 아예 없음) — 본식 피아노(M4) 첫 곡 · 멘트 아래 −15(ENTRY_NOFILE_OWNER_1115 · ENTRY_NOFILE_DUCK15_1115) · 고객 미리 듣기 · 하객 화면은 그대로 */
 function esdReady(c){ return !!(esdMain(c) && esdWant() && ESD.Sg && ESD.V0 && ESD.vurl === srcOf(c) && wired && AC && AC.state !== 'closed'); }
+/* ★★[MR_CONSOLE_1129 2026-11-29 대표님 결정 «원곡 그대로 · 가사 빼고 · 잔잔하게»] 입장 곡 «멘트 아래» — 음악 시작(off) ~ 하이라이트 0.3초 전은 두 분이 고른 소리,
+     H − 0.3 ~ H 0.3초 동안 같은 힘(sin · cos) 크로스페이드로 원곡 스테레오로 넘긴다(같은 곡 시각 · 같은 원점 · 문이 열리며 «활짝 펼쳐지는» 연출) · 그 뒤는 종전 그대로.
+     S.mu.mr = 'orig'(없음도) · 'ai'(③ 가사 빼고 · AI 반주 · 스테레오) · 'soft'(① 잔잔하게 · 가운데 소리 지우기 · 모노 · assets/mr-center.js 한 곳 · 크기 맞춤 없음).
+     반주 파일: 두 분이 올린 곡 = 마이페이지 파일 키 'mumr'(S.mu.mrf = { fid, a, b, st } · 파일 0초 = 곡 a초) · 목록에서 fid 가 없으면 key 'mumr' 가장 새 파일(스튜디오가 대신 올린 것) ·
+     추천 곡 = 'rec:<곡 키>-ai' · 'rec:<곡 키>-soft'(원곡과 같은 길이 · 같은 시각 · 원곡 받기 'rec:<곡 키>' 와 같은 길).
+     대체: 반주 파일이 없음 · 받지 못함 · 음악 시작 ~ H 를 덮지 못함 → 그 자리에서 원곡으로 «잔잔하게»를 만든다(멘트 구간만 · 오프라인 한 번) · 원곡이 한 채널이면 원곡 그대로.
+     반주도 원곡과 같은 장면 곡선(eg) · 곡 크기(mg) · 덕킹(dk) · 리미터 아래로 들어간다 · 검사 scripts/audit/entry-mr-console.mjs */
+var ESD_MR_XF = 0.3;
+function esdMrWant(){ var m = String((S && S.mu && S.mu.mr) || ''); return (m === 'ai' || m === 'soft') ? m : 'orig'; }
+function esdMrPrep(){ var X = ESD.mrCtx, mu = (S && S.mu) || {}, w = esdMrWant(), mrf = (mu.mrf && typeof mu.mrf === 'object') ? mu.mrf : {}, id = '', own = false;
+  if (!X || !esdWant() || ESD.st !== 'ok' || !ESD.Sg) return;
+  if (w !== 'orig') { try { esdMrLive(null); } catch (e) {} }   /* 대체(실시간 잔잔하게)는 미리 만들어 둔다 — GO 순간에 셈하지 않게 */
+  if (w === 'orig' || (mu.src === 'up' && w === 'soft')) { ESD.mr = { sig: w, want: w, st: 'none' }; return; }
+  if (mu.src === 'rec') { var rk = String(mu.k || '') + '-' + w; if (/^[A-Za-z0-9_-]{1,16}$/.test(rk)) id = 'rec:' + rk; }
+  else { var L = X.L, fs = (L && L.ok && L.files) || [];
+    if (mrf.fid && (fs.some(function(f){ return f.id === mrf.fid; }) || (!(L && L.ok) && mrf.st === 'ok'))) { id = String(mrf.fid); own = true; }   /* 목록을 못 받았으면 초안의 id 그대로(입장 곡과 같은 규칙) */
+    else fs.forEach(function(f){ if (!id && f.key === 'mumr') id = f.id; }); }   /* 목록은 최신이 위 — 스튜디오가 대신 올린 반주도 같은 키 */
+  var sig = w + '|' + id + '|' + JSON.stringify(mrf) + '|' + ESD.Sg.dur, M0 = ESD.mr;
+  if (M0 && M0.sig === sig && (M0.st === 'ok' || M0.st === 'busy' || M0.st === 'none')) return;
+  var M = ESD.mr = { sig: sig, want: w, id: id, st: id ? 'busy' : 'none', buf: null, a: 0, own: own }, g0 = ESD.gen; if (!id) return;
+  X.call('adminRitualFileGet', [X.code, id]).then(function(d){ if (ESD.mr !== M || ESD.gen !== g0) throw 1; if (!d || !d.ok || !d.data) throw 0;
+      var bin = atob(d.data), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return esdDecode(u.buffer); })
+    .then(function(b){ if (ESD.mr !== M || ESD.gen !== g0) throw 1; var sd = ESD.Sg ? ESD.Sg.dur : 0;
+      /* 파일 0초 = 곡 몇 초 — 추천 곡 · 원곡 길이와 같은 파일은 0 · 두 분이 만든 구간 파일은 mrf.a · 스튜디오가 만든 파일은 길이로 가린다(원곡과 1초 안이면 통째) */
+      M.a = (mu.src === 'rec' || Math.abs(b.duration - sd) < 1) ? 0 : Math.max(0, +mrf.a || 0); M.buf = b; M.st = 'ok'; rfPaint(); })
+    .catch(function(e){ if (e === 1 || ESD.mr !== M) return; M.st = 'fail'; rfPaint(); }); }   /* 받지 못하면 실시간 잔잔하게로(아래 esdMrPick) */
+/* 실시간 «잔잔하게» — 원곡 처음 ~ (하이라이트 + 1초)까지만 · 같은 원곡이면 한 번 만든 것을 쓴다 · 원곡이 한 채널이면 만들지 않는다 */
+function esdMrLive(PL, dry){ var Sg = ESD.Sg, b = Sg && Sg.buf; if (!b || b.numberOfChannels < 2 || !window.MrCenter) return null; if (dry) return true;
+  var mu = S.mu || {}, hs = [+mu.hook || 0].concat(Array.isArray(mu.hooks) ? mu.hooks.map(Number) : []).filter(isFinite), H = PL ? PL.H : Math.max.apply(null, hs), sr = b.sampleRate, n = Math.min(b.length, Math.ceil((H + 1) * sr)), C = ESD.mrLive;
+  if (C && C.src === b && C.n >= n) return C.buf;
+  var m = MrCenter.center(b.getChannelData(0), b.getChannelData(1), sr, n), o = null;
+  try { o = new AudioBuffer({ length: n, numberOfChannels: 1, sampleRate: sr }); } catch (e) { o = AC ? AC.createBuffer(1, n, sr) : null; } if (!o) return null;
+  o.copyToChannel(m, 0); ESD.mrLive = { src: b, n: n, buf: o }; return o; }
+/* 이번 GO 에 낼 «멘트 아래» 소리 하나 — 점검 줄(esdLab)과 장면(esdTry)이 같은 판단을 쓴다 · dry = 점검 줄(만들지는 않는다) */
+function esdMrPick(PL, dry){ var w = esdMrWant(), M = ESD.mr || {}, mu = S.mu || {}, mrf = (mu.mrf && typeof mu.mrf === 'object') ? mu.mrf : {};
+  if (w === 'orig') return { kind: 'orig', line: '멘트 아래 · 원곡 그대로' };
+  if (M.want === w && M.st === 'ok' && M.buf && (!PL || (M.a <= PL.off + 0.05 && M.a + M.buf.duration >= PL.H - 0.05)))
+    return { kind: w, file: true, buf: M.buf, a: M.a, line: w === 'ai' ? '멘트 아래 · 가사 빼고' : '멘트 아래 · 잔잔하게' };
+  var lv = esdMrLive(PL, dry); if (!lv) return { kind: 'orig', line: '잔잔하게 못 만듦 · 원곡 그대로' };
+  var line = w === 'soft' ? '멘트 아래 · 잔잔하게'
+    : M.st === 'busy' ? '가사 빼고 반주 받는 중 · 지금은 잔잔하게로'
+    : (mu.src === 'up' && M.st === 'none' && (mrf.st === 'studio' || !mrf.fid)) ? '가사 빼기 · 스튜디오가 만들 것 · 지금은 잔잔하게로'
+    : '가사 빼고 반주 없음 · 잔잔하게로';
+  return { kind: 'soft', file: false, buf: dry ? null : lv, a: 0, line: line }; }
+/* 원곡(src)을 dest 에 잇는다 — 반주가 있으면 원곡은 0 · 반주는 1 로 두었다가 곡 시각 H − 0.3 에서 0.3초 같은 힘 크로스페이드 · when = 원곡이 pos 초에서 소리 나는 시각 */
+function esdMrWire(a, pk, src, dest, when, pos, H){ if (!pk || pk.kind === 'orig' || !pk.buf || !(pos < H - ESD_MR_XF)) { src.connect(dest); return null; }
+  var XF = ESD_MR_XF, N = 64, co = new Float32Array(N), cm = new Float32Array(N), i, xo = a.createGain(), xm = a.createGain(), ms = a.createBufferSource(), tx = when + (H - XF - pos), now = a.currentTime;
+  for (i = 0; i < N; i++) { var u = i / (N - 1); co[i] = Math.sin(u * Math.PI / 2); cm[i] = Math.cos(u * Math.PI / 2); }
+  xo.gain.setValueAtTime(0, now); xo.gain.setValueCurveAtTime(co, tx, XF); xm.gain.setValueAtTime(1, now); xm.gain.setValueCurveAtTime(cm, tx, XF);
+  src.connect(xo); xo.connect(dest); ms.buffer = pk.buf; ms.connect(xm); xm.connect(dest);
+  var mo = pos - (pk.a || 0); if (mo < 0) ms.start(when - mo, 0); else ms.start(when, mo); try { ms.stop(tx + XF + 0.05); } catch (e) {}
+  return { ms: ms, xo: xo, xm: xm, tx: tx, mo: mo, kind: pk.kind, file: !!pk.file }; }
+function esdMrHalt(r, at){ var x = r && r.mx; if (!x) return; try { x.ms.stop(at); } catch (e) {} }
 /* 시작 — 곡은 t0 + tm 에서 off 자리부터(곡선 = 식순 화면과 같은 envCurve · 처음 SP.fade 6초에 걸쳐 0 에서 · 멘트 10초 앞 · 1.5초 전부터 낮춤 [ENTRY_BGM_1019] · 종전 2.5초 [SOFT_START_1013]) · 대사는 t0 + tv 에서 · 대사가 끝나면 큐를 넘긴다(뒤처리 · 걸음은 종전 그대로)
    t0 = 누르고 0.15초 — 식순 화면은 0.3초(PRE_ROLL · 씹힘 방지)지만 여기는 배경음이 늘 흘러 소리 장치가 깨어 있다 · 아래 차례(대사 끝 +150ms)가 이 값에 묶여 있다 */
 function esdTry(c, done){ if (!esdReady(c)) return false;
@@ -1512,10 +1708,10 @@ function esdTry(c, done){ if (!esdReady(c)) return false;
     var dk = a.createGain(); dk.gain.value = 1; dk.connect(lim);
     var mg = a.createGain(); mg.gain.value = Sg.gain; mg.connect(dk);
     var eg = a.createGain(); eg.gain.setValueAtTime(0, t0); eg.gain.setValueCurveAtTime(ES.envCurve(PL, PL.tm, x1), t0 + PL.tm, Math.max(0.05, x1 - PL.tm)); eg.connect(mg);
-    var src = a.createBufferSource(); src.buffer = Sg.buf; src.connect(eg); src.start(t0 + PL.tm, PL.off);
+    var src = a.createBufferSource(); src.buffer = Sg.buf; var pk = esdMrPick(PL), mx = esdMrWire(a, pk, src, eg, t0 + PL.tm, PL.off, PL.H); src.start(t0 + PL.tm, PL.off);   /* ★[MR_CONSOLE_1129] 멘트 아래 = 고른 소리 · H − 0.3 에서 원곡으로(반주도 eg 아래 · 덕킹 dk 그대로) */
     var vg = a.createGain(); vg.gain.value = V0.gain; vg.connect(a.destination);
     var vv = ES.voiceStart(a, V0, vg, t0, PL.tv, 0);   /* [ENTRY_CALL_PAUSE_1013] 목소리는 엔진이 끊어 건다 — «신랑 신부, 입장!» 앞 쉼(SP.call · 식순 화면 미리 듣기와 같은 자리) */
-    var run = ESD.run = { i: cur, t0: t0, PL: PL, src: src, vs: vv.nodes, vgs: vv.gains, eg: eg, dk: dk, mg: mg, lim: lim, vg: vg, a: a, sT0: t0 + PL.tm, sOff: PL.off };   /* [B2_K16] sT0 · sOff = 지금 소리의 곡 자리(멈춘 자리부터 잇기) */
+    var run = ESD.run = { i: cur, t0: t0, PL: PL, src: src, pk: pk, mx: mx, vs: vv.nodes, vgs: vv.gains, eg: eg, dk: dk, mg: mg, lim: lim, vg: vg, a: a, sT0: t0 + PL.tm, sOff: PL.off };   /* [B2_K16] sT0 · sOff = 지금 소리의 곡 자리(멈춘 자리부터 잇기) */
     /* ★[BGM_SEG8_1023 ENTRY_SHORT] 입장 곡이 짧으면 — 하이라이트(H) 뒤 ESD_NEED(90초 · WALK_HALF_1106 · 옛 180)가 안 되면 받는 말 · 맞절에서 피아노(M4)를 미리 깔고,
        곡이 끝나기 3초 전부터 배경음이 겹쳐 이어받는다(종전엔 곡이 다 끝난 뒤 3초에 걸쳐 올라와 그사이가 비었다) */
     ESD.short = (Sg.dur - PL.H) < ESD_NEED; var _tail = esdTail(Sg), _endIn = PL.tm + (Sg.dur - PL.off) - _tail;
@@ -1529,11 +1725,33 @@ function esdTry(c, done){ if (!esdReady(c)) return false;
   } catch (e) { esdStop(0.05); return false; } }   /* 무엇이든 실패하면 종전 방식(나레이션 + 배경음) */
 function esdDuck(db, ms){ var r = ESD.run; if (!r || cur === r.i) return; var a = r.a, now = a.currentTime;
   try { r.dk.gain.cancelScheduledValues(now); r.dk.gain.setValueAtTime(Math.max(0.0001, r.dk.gain.value), now); r.dk.gain.exponentialRampToValueAtTime(Math.max(0.0001, dbGain(db)), now + Math.max(0.02, (ms || 400) / 1000)); } catch (e) {} }
+/* ★★[ENTRY_VOICE_CUT_1115 2026-11-15 대본 «입장 장면 콘솔 5 를 #1655 에 같이» · 음성 쉼 방 1] 도착 GO 를 일찍(입장 멘트 2초째) 누르면 앞 입장 목소리와 도착 멘트가 7.3초 겹쳤다 —
+     10/30 «앞 소리 멈춤»(aNarr · PLAY_GEN)은 나레이션 재생기만 멈추고 장면 목소리(Web Audio 마디)는 못 멈췄다. 고침 = 입장 묶음 안 다음 큐가 나가면 장면 목소리만 0.15초에 거둔다(곡 · 배경은 입장 장면 규칙 그대로) · 검사 entry-five-1115 ① */
+function esdVoiceCut(r){ if (!r || r.vcut) return; r.vcut = true; var a = r.a, n = a.currentTime;
+  try { r.vg.gain.cancelScheduledValues(n); r.vg.gain.setValueAtTime(Math.max(0.0001, r.vg.gain.value), n); r.vg.gain.linearRampToValueAtTime(0.0001, n + 0.15); } catch (e) {}
+  (r.vs || []).forEach(function(x){ try { x.stop(n + 0.2); } catch (e) {} }); }
+/* ★★[ENTRY_FADE_CUT_1115 2026-11-15 · 음성 쉼 방 4] 짧은 입장 곡 → 본식 피아노 3초 인계(esdEnd · ESD.fadeRun) 중 전체 정지 · 뒤로를 누르면 입장 곡 끝부분이 3초 더 흘렀다(ESD.run 이 이미 비어 esdStop 이 못 잡음) —
+     고침 = 정지 · 뒤로가 잦아드는 입장 곡(ESD.fadeRun)도 0.3초에 거둔다 · 검사 entry-five-1115 ④ */
+function esdFadeCut(sec){ var r = ESD.fadeRun; if (!r || !r.a) return; ESD.fadeRun = null; var a = r.a, n = a.currentTime, f = Math.max(0.05, sec || 0.3);
+  try { r.dk.gain.cancelScheduledValues(n); r.dk.gain.setValueAtTime(Math.max(0.0001, r.dk.gain.value), n); r.dk.gain.linearRampToValueAtTime(0.0001, n + f); } catch (e) {}
+  try { r.src.onended = null; r.src.stop(n + f + 0.05); } catch (e) {} esdMrHalt(r, n + f + 0.05); (r.vs || []).forEach(function(x){ try { x.stop(n + f); } catch (e) {} }); }
 /* ★[B2_EUM04] 입장 곡 끝 — 끝 3초 전 타이머와 실제 onended 가 같은 정책: ① 긴 곡(하이라이트 뒤 ESD_NEED 90초(옛 180) 이상)이 입장 묶음(걷기 · 받는 말 · 맞절 · b8) 안에서 끝나면
    같은 곡 강조(H) 자리에서 새로 걸고 3초 겹쳐 잇는다(미리 듣기 entArm · LIST_HOLD 와 같은 방식 · 앞 장면 곡 M1 · M2 로 돌아가지 않는다) ② 짧은 곡은 종전 그대로 M4 인계 ·
    떠난 run(ESD.run 이 바뀜) · 이미 인계한 끝(run.ending)은 다시 하지 않는다 */
 function esdEnd(run, ended){ if (ESD.run !== run || run.ending) return; if (!ESD.short && esdRelay(run)) return; run.ending = true;
-  if (ESD.short) segGo('M4'); if (ended) { ESD.run = null; if (run.tEnd) clearTimeout(run.tEnd); esdBedBack(3000); } else { esdStop(SEG_XF, true); esdBedBack(SEG_XF * 1000, true); } try { render(); } catch (e) {} }
+  /* ★[M4_HANDOFF_NEXT_1115 2026-11-15 BGM 섹션 · GPT 라운드 3 02] 인계에서 첫 본식 곡을 못 열면 목록의 다음 곡을 한 번씩(SEG_FIRST_FAIL_1114 segFirstFail 과 같은 규칙) · 다 못 열면 m4None —
+       종전엔 앞 곡(입장 동안 꺼 둔 화촉 곡)이 «흐르는 중»이라 실패 뒤 다음 곡 요청이 0회였고 꺼 둔 화촉 곡이 0.8초에 되살아나 배경과 함께 올랐다(DETAIL_R3_1101 ② «앞 곡 그대로»보다 NO_RELIFT_1102 가 앞선다 · 정적에 꺼진 곡) */
+  var _go = true; if (ESD.short) { BED.m4h = 1; segGo('M4'); BED.m4h = 0; _go = BED.mode !== 'seg' || m4Flows(); if (!_go) m4None(); }   /* [M4_HANDOFF_NONE_1115] 구간 곡을 안 쓰는 날(배경 음악 파일 하나)은 종전 그대로 */
+  if (ended) { ESD.run = null; if (run.tEnd) clearTimeout(run.tEnd); if (_go) esdBedBack(3000); } else if (_go) { esdStop(SEG_XF, true); esdBedBack(SEG_XF * 1000, true); } else esdStop(SEG_XF, true); try { render(); } catch (e) {} }
+/* ★★[M4_HANDOFF_NONE_1115 2026-11-15 BGM 섹션 · GPT 라운드 2 새 02] 짧은 입장 곡의 인계(ENTRY_SHORT · 10/23) — 배경을 올리는 것은 이어받을 본식 피아노(M4)가 실제로 흐르거나 새로 열릴 때만.
+     종전엔 재생할 수 있는 M4 파일이 하나도 없으면 새 곡 요청이 0회인데 배경(전체 크기)만 올라가, 입장 동안 꺼져 있던 화촉 곡이 −76 → +3.9 dB 로 돌아왔다(6초 −60 위 · NO_RELIFT_1102 «정적 뒤 앞 곡을 되살리지 않는다»와 어긋남).
+     판정은 segGo 의 반환값 하나로 하지 않는다 — 같은 곡을 이을 때(CARRY_SAME) · 이미 M4 일 때도 false 다 · 지금 구간이 M4 이고 여는 중 · 미뤄 둔 요청 · 그 목록의 곡이 흐르는 중이어야 «흐른다».
+     구간 곡이 흐르던 날(BED.mode 'seg')에만 — 배경 음악 파일 하나로 진행하는 날은 그 곡이 종전대로 돌아온다 ·
+     없으면 음악 없이 잇는다 — 앞 곡 재생기는 멈추고(다음 큐가 크기를 올려도 되살아나지 않게 · 다음 구간 곡이 열리면 그때부터 음악) · 디렉터에게 상태 한 줄 */
+function m4Flows(){ if (BED.mode !== 'seg' || BED.seg !== 'M4') return false; if (BED.opening || BED.later) return true; var el = BED.el[BED.on]; return !!(BED.id && el && !el.paused && el.getAttribute('src') && BED.list.indexOf(BED.id) > -1); }
+function m4None(){ var _op = BED.opening; BED.tk = (BED.tk || 0) + 1; BED.opening = null; BED.onFail = null; BED.later = null; if (_op) { try { BED.el[_op.nx].pause(); } catch (e) {} }   /* ★[M4_NONE_DROP_1115 2026-11-15 BGM 섹션 · GPT 라운드 3 03] 음악 없이 이을 때 여는 중이던 곡 · 실패 뒤 다음 곡 · 미룬 요청을 함께 거둔다(재생 번호를 올려 늦은 결과를 버린다 · DETAIL_R5_1101 규칙 7) — 종전엔 다시 여는 중이던 화촉 곡이 멈춤에 걸려 «못 연 곡»(BED.bad)이 되고 글이 «곡 파일을 열지 못했어요»로 바뀌었다(늦게 열리면 꺼 둔 뒤에 되살아났다 · NO_RELIFT_1102) · 우리가 멈춘 것은 실패로 적지 않는다 */
+  BED.el.forEach(function(el, k){ xgHome(k); if (!el.paused) { try { if (BED.xg[k] && AC) { BED.xg[k].gain.cancelScheduledValues(AC.currentTime); BED.xg[k].gain.setValueAtTime(0.0001, AC.currentTime); } el.pause(); } catch (e) {} } });
+  BED.hushK = -1; clearTimeout(BED.hushT); BED.keepErr = ''; bedErr('이어받을 본식 피아노 파일이 없어 음악 없이 이어 가요'); }
 function esdRelay(run){ var Sg = ESD.Sg, a = run.a; if (ESD.run !== run || !Sg || !Sg.buf || !a || a.state === 'closed' || !esdIn(cueAt(cur))) return false;
   try { var n = a.currentTime, h = Math.max(0, Math.min(Sg.dur - SEG_XF * 2 - 1, +run.PL.H || 0)), cg = run.cg || run.eg, lv = Math.max(0.0001, cg.gain.value), os = run.src;
     var s2 = a.createBufferSource(), g2 = a.createGain(); s2.buffer = Sg.buf; g2.gain.value = 0.0001; xfCurve(g2.gain, lv, SEG_XF, n); s2.connect(g2); g2.connect(run.mg); s2.start(n, h);   /* [EAR_D_1106 ①] 같은 곡선 */
@@ -1548,11 +1766,14 @@ function esdRelay(run){ var Sg = ESD.Sg, a = run.a; if (ESD.run !== run || !Sg |
 function esdPause(){ var r = ESD.run; if (!r) return false; var a = r.a, n = a.currentTime, cg = r.cg || r.eg, lv = Math.max(0.0001, cg.gain.value), dkv = Math.max(0.0001, r.dk.gain.value), pos = (+r.sOff || 0) + Math.max(0, n - (+r.sT0 || n)); if (!isFinite(pos)) pos = 0;
   try { r.dk.gain.cancelScheduledValues(n); r.dk.gain.setValueAtTime(dkv, n); r.dk.gain.linearRampToValueAtTime(0.0001, n + 0.3); } catch (e) {}
   try { r.vg.gain.cancelScheduledValues(n); r.vg.gain.setValueAtTime(r.vg.gain.value, n); r.vg.gain.linearRampToValueAtTime(0.0001, n + 0.2); } catch (e) {}
-  try { r.src.onended = null; r.src.stop(n + 0.35); } catch (e) {} (r.vs || []).forEach(function(x){ try { x.stop(n + 0.25); } catch (e) {} }); if (r.tEnd) clearTimeout(r.tEnd);
-  ESD.run = null; ESD.paused = { run: r, pos: pos, lv: lv, dkv: dkv, at: Date.now() }; ESD.pzKeep = true; return true; }
+  try { r.src.onended = null; r.src.stop(n + 0.35); } catch (e) {} esdMrHalt(r, n + 0.35); (r.vs || []).forEach(function(x){ try { x.stop(n + 0.25); } catch (e) {} }); if (r.tEnd) clearTimeout(r.tEnd);   /* [MR_CONSOLE_1129] 반주도 함께 멈춘다 */
+  var _sc = n - (+r.t0 || n), _vf = null;   /* ★[ENTRY_CALL_RESUME_1115 · 음성 쉼 방 2] 장면 목소리(입장 멘트 · «입장!» 구호)가 아직 다 안 나갔으면 이어 낼 자리 — 말이 시작된 조각의 머리부터(말을 중간에서 자르지 않는다) · 시작 전이면 그 자리 */
+  try { if (!r.vcut && ESD.V0 && r.PL && _sc < r.PL.tv + r.PL.V) { _vf = _sc; ES.voiceSegs(ESD.V0).forEach(function(sg){ var st = r.PL.tv + sg.t; if (st <= _sc && _sc < st + sg.d) _vf = st; }); } } catch (e) { _vf = null; }
+  ESD.run = null; ESD.paused = { run: r, pos: pos, lv: lv, dkv: dkv, at: Date.now(), vFrom: _vf }; ESD.pzKeep = true; return true; }
 function esdResume(){ var P = ESD.paused, Sg = ESD.Sg; ESD.paused = null; if (!P || !Sg || !Sg.buf) return false; var r = P.run, a = r.a; if (!a || a.state === 'closed') return false;
-  try { var n = a.currentTime, pos = Math.max(0, Math.min(Sg.dur - 0.5, P.pos)), s2 = a.createBufferSource(), g2 = a.createGain(); s2.buffer = Sg.buf; g2.gain.setValueAtTime(P.lv, n); s2.connect(g2); g2.connect(r.mg); s2.start(n, pos); try { var cg0 = r.cg || r.eg; if (cg0 && cg0 !== g2) { cg0.gain.cancelScheduledValues(n); cg0.gain.setValueAtTime(0.0001, n); } r.dk.gain.cancelScheduledValues(n); r.dk.gain.setValueAtTime(0.0001, n); r.dk.gain.linearRampToValueAtTime(P.dkv || 1, n + 0.6); } catch (e) {}   /* 0.6초에 올려 잇는다 */
+  try { var n = a.currentTime, pos = Math.max(0, Math.min(Sg.dur - 0.5, P.pos)), s2 = a.createBufferSource(), g2 = a.createGain(); s2.buffer = Sg.buf; g2.gain.setValueAtTime(P.lv, n); r.mx = esdMrWire(a, r.pk, s2, g2, n, pos, r.PL.H); g2.connect(r.mg); s2.start(n, pos);   /* ★[MR_CONSOLE_1129] 하이라이트 전에 멈췄으면 고른 소리로 잇고 H − 0.3 에서 원곡으로 */ try { var cg0 = r.cg || r.eg; if (cg0 && cg0 !== g2) { cg0.gain.cancelScheduledValues(n); cg0.gain.setValueAtTime(0.0001, n); } r.dk.gain.cancelScheduledValues(n); r.dk.gain.setValueAtTime(0.0001, n); r.dk.gain.linearRampToValueAtTime(P.dkv || 1, n + 0.6); } catch (e) {}   /* 0.6초에 올려 잇는다 */
     (r.xg = r.xg || []).push(g2); r.src = s2; r.cg = g2; r.sT0 = n; r.sOff = pos; r.ending = false; s2.onended = function(){ esdEnd(r, true); }; ESD.run = r;
+    if (P.vFrom != null && ESD.V0 && r.vg) { try { r.vg.gain.cancelScheduledValues(n); r.vg.gain.setValueAtTime(ESD.V0.gain, n); var _vv = ES.voiceStart(a, ESD.V0, r.vg, n + 0.6, r.PL.tv, P.vFrom); r.vs = _vv.nodes; r.vgs = (r.vgs || []).concat(_vv.gains); } catch (e) {} }   /* ★[ENTRY_CALL_RESUME_1115] 종전엔 곡만 이어지고 «신랑 신부, 입장!» 구호가 사라졌다(B2_K16 이 구호 전 · 후를 가르지 않음) — 곡이 0.6초에 올라온 뒤 멈춘 조각 머리부터 · 검사 entry-five-1115 ② */
     var left = (Sg.dur - pos) - esdTail(Sg); if (left > SEG_XF + 1) r.tEnd = setTimeout(function(){ esdEnd(r); }, Math.round((left - SEG_XF) * 1000));
     duckTo(duckWant != null ? duckWant : -90, 200);   /* 배경은 입장 장면이 맡는다(ESD.run 이면 −90) */ return true; } catch (e) { return false; } }
 function esdBedBack(ms, xf){ var c = cueAt(cur), db = (phase === 'live' && c && c.live && c.live.duck !== undefined) ? c.live.duck : (c ? c.duck : PARAM.duckMusic); duckTo(db, ms, xf); }   /* [EAR_D_1106 ①] xf = 인계 곡선(등전력) */
@@ -1561,10 +1782,12 @@ function esdTail(Sg){ if (Sg.tail != null) return Sg.tail; var t = 0; try { var 
 function esdStop(sec, xf){ var r = ESD.run; if (!r) { if (!ESD.pzKeep) ESD.paused = null; ESD.pzKeep = false; return; } ESD.paused = null; ESD.pzKeep = false;   /* [B2_K16] 멈춘 자리 기록은 정지 직후 한 번만 지킨다 */ ESD.run = null; ESD.fadeRun = r; setTimeout(function(){ if (ESD.fadeRun === r) ESD.fadeRun = null; }, Math.round(Math.max(0.02, sec || 0) * 1000) + 400);   /* [EAR_D_1106] 잦아드는 입장 곡(검사 창구 __earD 가 합산 크기를 잰다) */ if (r.tEnd) clearTimeout(r.tEnd); var a = r.a, now = a.currentTime, f = Math.max(0.02, sec || 0), fv = Math.min(f, 0.3);
   try { if (xf) xfCurve(r.dk.gain, 0.0001, f, now); else { r.dk.gain.cancelScheduledValues(now); r.dk.gain.setValueAtTime(Math.max(0.0001, r.dk.gain.value), now); r.dk.gain.linearRampToValueAtTime(0.0001, now + f); } } catch (e) {}   /* [EAR_D_1106 ①] 인계는 등전력 곡선 · 정지 · 끝내기는 종전 그대로 */
   try { r.vg.gain.cancelScheduledValues(now); r.vg.gain.setValueAtTime(r.vg.gain.value, now); r.vg.gain.linearRampToValueAtTime(0.0001, now + fv); } catch (e) {}
-  try { r.src.onended = null; r.src.stop(now + f + 0.05); } catch (e) {} (r.vs || []).forEach(function(n){ try { n.stop(now + fv + 0.05); } catch (e) {} });   /* [ENTRY_CALL_PAUSE_1013] 목소리 마디는 둘일 수 있다 */
-  setTimeout(function(){ [r.eg, r.mg, r.dk, r.lim, r.vg].concat(r.vgs || [], r.xg || []).forEach(function(n){ try { n.disconnect(); } catch (e) {} }); }, Math.round((f + 0.4) * 1000)); }
+  try { r.src.onended = null; r.src.stop(now + f + 0.05); } catch (e) {} esdMrHalt(r, now + f + 0.05); (r.vs || []).forEach(function(n){ try { n.stop(now + fv + 0.05); } catch (e) {} });   /* [ENTRY_CALL_PAUSE_1013] 목소리 마디는 둘일 수 있다 */
+  setTimeout(function(){ [r.eg, r.mg, r.dk, r.lim, r.vg].concat(r.vgs || [], r.xg || [], r.mx ? [r.mx.xo, r.mx.xm] : []).forEach(function(n){ try { n.disconnect(); } catch (e) {} }); }, Math.round((f + 0.4) * 1000)); }
+/* [MR_CONSOLE_1129] 점검 줄 — 지금 GO 하면 멘트 아래에 무엇이 나가나(장면과 같은 판단 esdMrPick · 목소리를 아직 못 쟀으면 구간은 GO 때 다시 본다) */
+function esdMrLine(){ var PL = null; try { if (ESD.V0 && ESD.Sg) PL = ES.plan(ESD.V0, ESD.Sg, ES.clamp(+S.mu.hook || 0, 0.5, ESD.Sg.dur - 0.5), { after: 1e5, hooks: Array.isArray(S.mu.hooks) ? S.mu.hooks : null }); } catch (e) { PL = null; } return esdMrPick(PL, true).line; }
 function esdLab(){ var mu = S.mu || {}, nm = mu.t || mu.name || '두 분이 고른 곡';
-  if (ESD.st === 'ok') return '✓ ‹' + nm + '› · ' + fmt(+mu.hook || 0) + ' 하이라이트 · 받아 둠' + ((ESD.Sg && (ESD.Sg.dur - (+mu.hook || 0)) < ESD_NEED) ? ' · 곡 길이 모자람 · 곡이 끝나면 피아노가 이어요' : '');   // [BGM_SEG8_1023 ENTRY_SHORT] · [BGM_FIX_1030] 맞절은 입장 곡이 잇고, 곡이 다 끝나면(그때만) 피아노(M4)가 겹쳐 이어받는다
+  if (ESD.st === 'ok') return '✓ ‹' + nm + '› · ' + fmt(+mu.hook || 0) + ' 하이라이트 · 받아 둠 · ' + esdMrLine() + ((ESD.Sg && (ESD.Sg.dur - (+mu.hook || 0)) < ESD_NEED) ? ' · 곡 길이 모자람 · 곡이 끝나면 피아노가 이어요' : '');   // [BGM_SEG8_1023 ENTRY_SHORT] · [BGM_FIX_1030] 맞절은 입장 곡이 잇고, 곡이 다 끝나면(그때만) 피아노(M4)가 겹쳐 이어받는다
   if (ESD.st === 'busy') return '받는 중…';
   if (ESD.st === 'fail') return '받지 못함 · 배경음으로 나감' + (ESD.why ? ' · ' + ESD.why : '');
   if (RF_SKIP === 'norf') return '받지 않음 · 배경음으로 나감 · 관리 화면 «당일 콘솔» 단추로 열어야 받아요';
@@ -1607,6 +1830,17 @@ var blkNow = '', blkFresh = false;        // 블록 머리말은 블록이 바�
 function resetRun(){
   cur = -1; phase = 'idle'; fired = {}; CLK_SKIP = {}; GONE_SIG = ''; shown = {}; liveT0 = 0; RESCUED = []; TAKE_USED = {}; STALL = -1; MAN_HOLD = false;   // [STALL_HOLD_CLOCK] 새로 시작하면 앞 판의 멈춤은 걷는다
   castNow = null; blkNow = ''; blkFresh = false;
+  /* ★[HEARD_RESET_1114 2026-11-14 BGM 섹션 · GPT 라운드 1 검증 07] 새로 시작하면 들린 곡 기록(HEARD · REPEAT_FIX_1107 ①)을 비운다 — 종전엔 같은 탭에서 «■ 나가기 → 시작»(리허설 뒤 본 예식)을 해도 앞 판 기록이 남아
+       아무 곡도 안 들린 새 판의 테이블 인사 목록 차례가 달라졌다(들린 기록 8 → 8 그대로) · 이 함수는 시작 · 끝난 뒤 다시 · 나가기에서만 불린다(음악만 멈춤 · 전체 정지 → GO 는 기록을 그대로 둔다) */
+  HEARD = {};
+  /* ★[BED_BAD_RESET_1114 2026-11-14 BGM 섹션 · 검증 중 찾음] «못 연 곡» 표시(BED.bad · DETAIL_R5_1101 규칙 5 «이 예식에서 다시 시도하지 않는다»)는 그 판 안에서만 — 새로 시작하면 비우고, 파일을 바꿔 넣으면 그 곡만 지운다(segAddFile).
+       종전엔 지우는 곳이 없어 깨진 파일을 멀쩡한 파일로 바꿔 넣어도(설정 글 ✓) · 끝내고 다시 시작해도 그 탭 내내 그 곡을 건너뛰었다 */
+  BED.bad = {};
+  /* ★[RESET_PLAYERS_1115 2026-11-15 BGM 섹션 · GPT 라운드 3 07 · 08] 새 판은 빈 재생기에서 — 앞 판 재생기 셋을 멈추고 크기(BED.xg)를 처음 값(0번 1 · 나머지 0)으로 · 재생 번호를 올려 늦은 결과 · 미룬 요청 · 꺼 둔 곡 되돌림을 버린다.
+       종전 ① 끝내고 바로 «처음으로» → 첫 GO 면 끝내기의 3.2초 정리 타이머가 GO(clearT)에 지워져 앞 판 사진곡이 새 판 하객 맞이(곡 파일 없음) 크기 −15 dB 로 돌아왔다(AFTER_PHOTO_LOOP_1102 · HEARD_RESET_1114)
+       ② 구간 곡으로 진행 → 나가기 → 공용 «배경 음악 파일» 한 곡으로 새로 시작하면 0번 재생기 크기가 앞 판 겹침에서 내려간 채(0.0001)라 재생 중인데 −88 dB(PREVIEW_LINK_SONGS_1101 · 새 탭은 −8) */
+  try { BED.el.forEach(function(e, k){ e.pause(); xgHome(k); var g = BED.xg[k]; if (g && AC) { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(k ? 0.0001 : 1, AC.currentTime); } }); } catch (e) {}
+  FBF.tk++; clearInterval(FBF.iv); clearTimeout(BED.hushT); BED.on = 0; BED.hushK = -1; BED.tk = (BED.tk || 0) + 1; BED.later = null; BED.opening = null; BED.onFail = null; BED.reopen = null; BED.fade = [0, 0, 0]; BED.xing = 0; BED.fin = 0; BED.seg = ''; BED.mode = ''; BED.id = ''; BED.list = []; BED.li = 0; BED.res = null; BED.cut = null; BED.goBk = null;
 }
 
 /* ★ALT_CLIP — 바로 앞 사람 구간이 overSec을 넘었으면 문안을 바꿔 내보낸다.
@@ -1857,7 +2091,7 @@ function runPost(list, i, done){
     else if (_ns && _ns !== BED.seg && segPlan(_ns) && st.xf) { segGo(_ns); duckTo(st.v, st.nextMs || 3000); later(function(){ runPost(list, i+1, done); }, st.nextMs || 3000); }   /* ★[BGM_TIMING2_1101] «음악과 함께» 편지 끝 — 흐르던 곡에서 다음 곡으로 3초 겹침(정적 없음) */
     else if (_ns && _ns !== BED.seg && segPlan(_ns)) { try { bedFade(BED.on, 0, 0.05); } catch (e) {} duckTo(PARAM.duckOff, 10); segGo(_ns); duckTo(st.v, st.nextMs || 3000); later(function(){ runPost(list, i+1, done); }, st.nextMs || 3000); }
     else { duckTo(st.v, st.ms); later(function(){ runPost(list, i+1, done); }, st.ms || 0); } }
-  else if (st.music) { duckTo(st.v, st.ms); later(function(){ runPost(list, i+1, done); }, st.ms || 0); }
+  else if (st.music) { duckTo(st.v, st.ms); later(function(){ runPost(list, i+1, done); }, st.free ? 0 : (st.ms || 0)); }   /* ★[TRIBUTE_GAP_1122] free = 내림은 걸어 두고 기다리지 않는다(다음 사슬 쉼이 말끝부터 · 248 → 이름 줄 1.2초) */
   else if (st.wait) { later(function(){ runPost(list, i+1, done); }, st.wait); }
   else runPost(list, i+1, done);
 }
@@ -1874,11 +2108,16 @@ function fire(i, opt){
   if (!opt.clock && typeof MAN_HOLD !== 'undefined') { if (MAN_HOLD && startAt) { var _now = Date.now(); for (var _k = 0; _k < R.cues.length; _k++) { var _ck = R.cues[_k]; if (_k !== i && _ck.fire === 'clock' && !fired[_k] && _ck.atMin != null && _now >= startAt + _ck.atMin * 60000) fired[_k] = true; } } MAN_HOLD = false; }   // [B2_NA_02] 디렉터가 낸 순서 = 손 대기 풂 · 지난 시각 안내 버림
   cur = i; fired[i] = true; GWHY = null;   // [GUEST_WHY] 새 순서 — 앞 판(다시 듣기 · 이전)의 까닭이 남지 않게
   var c = resolve(R.cues[i]);
+  try { $('#nProg').firstElementChild.style.width = '0%'; $('#nEl').textContent = fmt(0); $('#nTo').textContent = fmt(c.est || 0); } catch (e) {}   /* ★[CARD_PROG_RESET_N20_1118 NIGHT20 #04] 새 순서 = 새 막대 — 종전엔 소리가 나기 전(음악이 먼저 오르는 3 ~ 6초 · 개식 · 화촉 등)과 첫 0.2초 동안 앞 순서 값이 남아 «0:25 / 0:04» · 막대 가득이 새 카드 아래 보였다 · clearT 가 앞 막대 타이머는 이미 멈췄다 */
   if (ESD.paused && !ESD.run) { if (esdIn(c) && !esdMain(c)) esdResume(); else ESD.paused = null; }   /* ★[B2_K16] 정지 뒤 입장 묶음의 다음 큐(도착 · 맞절)를 바로 내면 곡을 이어 그 큐 크기로(도착 = 잦아듦) · 묶음 밖이면 버린다 */
-  if (ESD.run && (!esdIn(c) || esdMain(c))) esdStop(esdMain(c) ? 0.3 : (ES ? ES.OUTF : 4));   // [ENTRY_SCENE_DAY] 입장 묶음을 떠나면 곡은 4초에 걸쳐 잦아든다(배경음은 아래 duckTo 로 돌아온다)
+  if (ESD.run && (!esdIn(c) || esdMain(c))) esdStop(esdMain(c) ? 0.3 : (ES ? ES.OUTF : 4));
+  else if (ESD.run && i !== ESD.run.i) esdVoiceCut(ESD.run);   /* ★[ENTRY_VOICE_CUT_1115] 입장 묶음 안의 다음 큐(도착 · 맞절)로 넘기면 장면 목소리(입장 멘트 · 구호)는 0.15초에 멈춘다 — 곡은 그대로(입장 장면 규칙) */   // [ENTRY_SCENE_DAY] 입장 묶음을 떠나면 곡은 4초에 걸쳐 잦아든다(배경음은 아래 duckTo 로 돌아온다)
   if (!esdMain(c)) doorMark(null);   // [DOOR_LEAD] 입장 장면이 아니면 걷는다
-  PRE_HOLD = (/^bridge-(b12-tribute-calm|b14-candle-name)$/.test(String(c.slug || '')) && !ESD.run && duckWant != null && duckWant <= -60) ? i : -1;   /* ★[BRIDGE_FIRST_1101] 배경음이 꺼져 있던 자리(축가 · 영상 뒤)의 이음말은 꺼진 채로 — 앞의 앞 곡이 이음말 아래로 되살아나지 않게(미리 듣기와 같다) · 구간 곡은 다음 큐에서 */
-  segGo(segOfCue(c));   // [BGM_SEG8_1023] 구간의 첫 큐가 나가는 순간 3초에 걸쳐 그 구간 곡으로(곡이 없으면 앞 곡이 잇는다 · 새 GO 없음)
+  PRE_HOLD = (/^bridge-(b12-tribute-calm|b14-candle-name)$/.test(String(c.slug || '')) && c.leadDb == null && !ESD.run && duckWant != null && duckWant <= -60) ? i : -1;   /* [PREVIDEO_SONG_1122] 새 곡을 뜨는 91(leadDb)은 꺼 두지 않는다 */   /* ★[BRIDGE_FIRST_1101] 배경음이 꺼져 있던 자리(축가 · 영상 뒤)의 이음말은 꺼진 채로 — 앞의 앞 곡이 이음말 아래로 되살아나지 않게(미리 듣기와 같다) · 구간 곡은 다음 큐에서 */
+  var _bk = { i: i, seg: BED.seg, list: BED.list.slice(), li: BED.li, cut: BED.cut, res: BED.res, id: BED.id, tk: BED.tk || 0, later: BED.later };   /* [BACK_DROP_OPEN_1115] 이 큐가 곡을 바꾸기 전 자리 — «뒤로»가 아직 안 열린 요청을 거둘 때 */
+  BED.fin = 0;   // [FINISH_NO_NEXT_1115] 큐가 다시 나가면(끝낸 뒤 뒤로 → GO) 목록 감시를 다시 켠다
+  BED.bkNow = _bk; segGo(segOfCue(c)); BED.bkNow = null;   // [BACK_DROP_ORIGIN_1115] 이 큐가 연 요청에 자리를 붙인다   // [BGM_SEG8_1023] 구간의 첫 큐가 나가는 순간 3초에 걸쳐 그 구간 곡으로(곡이 없으면 앞 곡이 잇는다 · 새 GO 없음)
+  BED.goBk = _bk;
   liveT0 = 0;                          // 방금 판정에 썼다 · 다음 큐로 새지 않게 여기서 끊는다
   castNow = null;                      // ★배역 예시는 큐를 넘어가지 않는다(배지가 다음 자리로 새는 것을 막는다)
   blkFresh = (c.blockN || '') !== blkNow;
@@ -1896,12 +2135,14 @@ function fire(i, opt){
   /* ★[BGM_CONSOLE2_1023 PRE_DUCK] 음악을 내려야 하는 큐는 음성보다 leadMs(0.4초) 먼저 내린다 — 종전엔 음성과 동시에 0.4초 동안 내려 첫 음절이 큰 음악 위에 놓였다.
      이어지는 큐는 사이 끝 0.4초 전에 이미 내려 두어(아래 preDuck) 여기서 기다리지 않는다 · 입장 장면은 제 시계(10초 앞 음악)가 맡아 빼고 · 고객 미리 듣기는 종전 그대로 */
   /* ★[BGM_FIX_1030 GPT③ R1-3] 미리 낮추기 = 보통 0.8초(leadMs) · 박수 뒤 큐는 1.5초(fadeMs) · 이미 그 크기 이하면 낮추지 않는다 · 음성은 실제 내림이 끝난 뒤에(대기 = 내림 시간) */
-  var _need = (MODE !== 'preview' && !esdMain(c) && !c.fadeWith && duckWant > c.duck + 0.5),   /* [MEANING_R2_1102 ENTRY_SETTLE] fadeWith = 멘트와 함께 잦아듦(도착 멘트 4.5초 · 음성은 기다리지 않는다) */ _dms = c.fadeMs || (PARAM.duck && PARAM.duck.leadMs) || PARAM.fadeDownMs;
-  var _lead = Math.max(_need ? _dms : 0, c.goLeadMs || 0); if (c.fadeWith && MODE !== 'preview') _lead = Math.max(_lead, ARRIVE_LEAD_MS);   /* ★[EAR_D_1106 ②] 도착 멘트 — 잦아듦(4.5초)은 GO 에서 바로 · 멘트는 1초 뒤(첫 단어가 입장 곡에 묻히지 않게 · −18 dB 아래) · 나머지 R2 그대로 */   // ★[PHOTO_PRE_GAP_1030] goLeadMs = 손으로 연 큐를 그만큼 쉬고 튼다(디지털 참석 날 온라인 인사 끝 → 사진 전 안내 2초)
+  var _cdk = esdNone(c) ? PARAM.duckSpeech : c.duck;   /* [ENTRY_NONE_1116] 못 받은 날 · 아예 없는 날 둘 다 */   /* ★[ENTRY_NOFILE_DUCK15_1115 2026-11-15 대본 판단] 입장곡을 못 받은 날(ENTRY_NOFILE_OWNER_1115 · 본식 피아노로 걷는 날) 입장 멘트(약 20초) 아래는 말 아래 표준 −15 — 입장 큐 값 −12 는 입장 장면(곡이 무음에서 구호 아래로)의 값이다.
+       보통 날(장면 · 실측 걷기보다 13.9 dB 아래) 귀와 맞춘다: 종전 −12 = 걷기보다 12 dB 아래 → −15 = 15 dB 아래 · 보통 날 값은 그대로 */
+  var _need = (MODE !== 'preview' && !esdMain(c) && !c.fadeWith && duckWant > c.duck + 0.5),   /* [MEANING_R2_1102 ENTRY_SETTLE] fadeWith = 멘트와 함께 잦아듦(도착 멘트 4.5초 · 음성은 기다리지 않는다) */ _dms = c.fadeMs || PARAM.fadeDownMs, _aft = (PARAM.duck && PARAM.duck.afterMs != null) ? +PARAM.duck.afterMs : 0;   /* ★[LAYER7_DUCK_1108] 내리는 시간(1.6초 · 박수 뒤 큐는 fadeMs) + 다 낮아진 뒤 0.4초에 첫 말 */
+  var _lead = Math.max(_need ? _dms + _aft : 0, c.goLeadMs || 0); if (c.fadeWith && MODE !== 'preview') _lead = Math.max(_lead, ARRIVE_LEAD_MS);   /* ★[EAR_D_1106 ②] 도착 멘트 — 잦아듦(4.5초)은 GO 에서 바로 · 멘트는 1초 뒤(첫 단어가 입장 곡에 묻히지 않게 · −18 dB 아래) · 나머지 R2 그대로 */   // ★[PHOTO_PRE_GAP_1030] goLeadMs = 손으로 연 큐를 그만큼 쉬고 튼다(디지털 참석 날 온라인 인사 끝 → 사진 전 안내 2초)
   cheerAt = -1;   // [TOAST_GO] 축배 오름은 그 큐에서 한 번
-  var _ldb = (c.leadDb != null && _lead > 800) ? c.leadDb : null;   // ★[PREVIDEO_AFTER_1101] 무음에서 새 곡을 먼저 −8 로 올리고(goLeadMs 동안) 멘트 0.8초 앞에서 말 아래로
-  duckTo(PRE_HOLD === i ? -90 : (_ldb != null ? _ldb : c.duck), _ldb != null ? (PARAM.fadeUpMs || 1200) : (_need ? _dms : (c.fadeMs || PARAM.fadeDownMs)));   // [BRIDGE_FIRST_1101] PRE_HOLD · [CLAP_GO] 박수(사람 순간) 뒤 큐는 1.5초에 걸쳐 내린다(엔진이 fadeMs 를 싣는다)
-  if (_ldb != null) later(function(){ duckTo(c.duck, 800); }, _lead - 800);   // [BRIDGE_FIRST_1101] PRE_HOLD · [CLAP_GO] 박수(사람 순간) 뒤 큐는 1.5초에 걸쳐 내린다(엔진이 fadeMs 를 싣는다)
+  var _ldL = PARAM.fadeDownMs + _aft, _ldb = (c.leadDb != null && _lead > _ldL) ? c.leadDb : null;   /* [LAYER7_DUCK_1108] 말 크기로 내리는 끝 구간 = 내림 1.6초 + 0.4초(종전 0.8초) */   // ★[PREVIDEO_AFTER_1101] 무음에서 새 곡을 먼저 −8 로 올리고(goLeadMs 동안) 멘트 0.8초 앞에서 말 아래로
+  duckTo(PRE_HOLD === i ? -90 : (_ldb != null ? _ldb : _cdk), _ldb != null ? (PARAM.fadeUpMs || 1200) : (_need ? _dms : (c.fadeMs || PARAM.fadeDownMs)));   // [BRIDGE_FIRST_1101] PRE_HOLD · [CLAP_GO] 박수(사람 순간) 뒤 큐는 1.5초에 걸쳐 내린다(엔진이 fadeMs 를 싣는다)
+  if (_ldb != null) later(function(){ duckTo(c.duck, PARAM.fadeDownMs); }, _lead - _ldL);   // [BRIDGE_FIRST_1101] PRE_HOLD · [CLAP_GO] 박수(사람 순간) 뒤 큐는 1.5초에 걸쳐 내린다(엔진이 fadeMs 를 싣는다)
 
   var _run = function(){ playClip(c, function(){
     phase = 'post';
@@ -1910,14 +2151,14 @@ function fire(i, opt){
         phase = 'live';
         liveT0 = Date.now();
         if (c.live.cheer && MODE === 'preview') duckTo(c.live.cheer.level, c.live.cheer.upMs);   // [BGM_CONSOLE2_1023 TOAST_GO] 미리 듣기는 종전처럼 «위하여»와 함께 오른다(GO 가 없다)
-        else { segLive(c); duckTo(c.live.duck === undefined ? c.duck : c.live.duck, c.live.upMs || PARAM.fadeUpMs); }   // [HOLD_LIVE] ⓑ 사람 구간은 GO 까지 이 크기(낭독 −20 · 무음 −90 을 풀지 않는다) · [BGM_FIX_1030] 선언 박수는 1.5초(upMs) · 닫는 인사 목례부터 M6
+        else { var _lv = c.live.duck === undefined ? c.duck : c.live.duck, _lms = c.live.upMs || ((duckWant != null && _lv < duckWant - 0.5) ? PARAM.fadeDownMs : PARAM.fadeUpMs); segLive(c); duckTo(_lv, _lms); }   /* ★[LIVE_DOWN_MS_1115 2026-11-15 BGM 섹션 · GPT 라운드 2 새 08] 사람 구간이 지금보다 낮은 크기로 시작하면(축사 · 편지 «음악과 함께» 안내 −15 → 낭독 −20 · 감사 인사 · 서약 · 부모님께 인사 −20 · 무음 −90) 내림 시간 1.6초(LAYER7_DUCK_1108 «내림 1.6초 · 올림 2.0초») · 종전엔 올림 2.0초로 내려 첫 구절 아래가 0.4초 −15.5 · 1초 −17.5 dB 였다 · 오르는 쪽 · 박수(upMs)는 그대로 */   // [HOLD_LIVE] ⓑ 사람 구간은 GO 까지 이 크기(낭독 −20 · 무음 −90 을 풀지 않는다) · [BGM_FIX_1030] 선언 박수는 1.5초(upMs) · 닫는 인사 목례부터 M6
         render();
         if (MODE === 'preview') {
           // ★사람이 말하는 자리 — 고객 화면에서는 배우 예시 목소리가 그 시간을 채운다.
           //   음원이 아직 없으면(조립 전) 종전대로 est 만큼 장면 카드를 띄우고 넘어간다.
           var cl = (GUEST && STORY) ? (STORY.castLivePlayOf ? STORY.castLivePlayOf(c) : []) : [];   // ★[CAST_TEXT_ONLY 2026-09-27] 대역 목소리는 틀지 않는다 — 장면 카드 + est 로 흐른다
           if (cl.length) playCastList(cl, advance, function(){ runProg(c.live.est || 10, advance); });
-          else later(function(){ advance(); }, (c.live.est || 10) * 1000);
+          else runProg(c.live.est || 10, advance);   /* ★[LIVE_PROG_N20_1118 NIGHT20 #04] 장면 카드도 제 시간 막대를 그린다 — 종전 later 는 막대 · 시간을 그리지 않아 앞 소리 값(«0:09 / 0:08» · 막대 가득)이 장면 카드 10초 내내 남았다(CAST_TEXT_ONLY 뒤 모든 사람 순간) · 멈춤 · 이어 듣기는 progS 가 잇는다 · 위 대역 목소리 없을 때 길과 같은 꼴 */
         }
         else {
           runProg(c.live.est || 30, null);
@@ -1949,7 +2190,9 @@ function holdLink(c, nx, gap){ var H = PARAM.duck && PARAM.duck.holdMs || 0;
   return !!(MODE !== 'preview' && H && c && nx && nx.fire === 'chain' && gap <= H && !esdMain(nx) && nx.k !== 'toast' && !(c.post || []).some(function(p){ return p && p.music; })); }
 /* [BGM_CONSOLE2_1023 PRE_DUCK] 이어지는 큐 — 사이 끝 leadMs 전에 그 큐 크기로 미리 내린다(내려야 할 때만 · 입장 장면은 빼고) */
 function preDuck(nx, gap){ var L = (PARAM.duck && PARAM.duck.leadMs) || 0; if (MODE === 'preview' || !L || !nx || esdMain(nx)) return;
-  later(function(){ if (duckWant > nx.duck + 0.5) duckTo(nx.duck, Math.min(L, gap)); }, Math.max(0, gap - L)); }
+  /* ★[LAYER7_DUCK_1108] 사이 끝 2초 전(내림 1.6초 + 0.4초)부터 내려 첫 말 0.4초 앞에 다 낮아지게 · 사이가 짧으면(1.25초 사슬 등) 사이 − 0.4초 동안(최소 0.3초) · 사이 길이는 그대로 */
+  var A = (PARAM.duck.afterMs != null) ? +PARAM.duck.afterMs : 0, F = Math.min(PARAM.fadeDownMs || L, Math.max(300, gap - A));
+  later(function(){ if (duckWant > nx.duck + 0.5) duckTo(nx.duck, F); }, Math.max(0, gap - F - A)); }
 /* [BGM_CONSOLE2_1023 TOAST_GO] 지금 «위하여» 사람 구간이고 아직 축배 음악을 안 올렸나 */
 var cheerAt = -1;
 function cheerPending(){ var c = cur >= 0 ? cueAt(cur) : null; return !!(MODE !== 'preview' && !GUEST && phase === 'live' && c && c.live && c.live.cheer && cheerAt !== cur); }
@@ -1974,11 +2217,16 @@ function setPaused(on){
     HELD_LATER = (LATER || []).map(function(o){ return { fn: o.fn, left: Math.max(0, o.at - now) }; });   // [B2_NA_63] 남은 시간째
     clearT();                                              // clearT 가 stopProg 까지 한다
     progS = keep;
+    /* ★[PAUSE_REOPEN_1115 2026-11-15 BGM 섹션 · GPT 라운드 3 09] 곡 파일을 여는 중 멈춤 — 그 요청을 거두어 두었다가(재생 번호를 올려 늦은 결과를 버린다) 이어 들을 때 같은 요청으로 다시 연다 · 꺼 둔 앞 곡 되돌림 타이머도 멈춘 동안은 쉰다.
+         종전: 멈춤이 여는 재생기를 세워 play() 가 중단(AbortError)으로 끝나 멀쩡한 화촉 곡이 «못 연 곡»(BED.bad)이 되고, 이어 들으면 꺼 둔 하객 맞이 곡이 되살아났다(GUEST_PAUSE «같은 자리에서 잇는다» · NO_RELIFT_1102) */
+    var _op = BED.opening; if (_op) { BED.tk = (BED.tk || 0) + 1; BED.opening = null; BED.reopen = _op; try { BED.el[_op.nx].pause(); } catch (e) {} } clearTimeout(BED.hushT);
     bgmWas = BED.el.map(function(e){ return !e.paused; });   // [PREVIEW_LINK_SONGS_1101] 구간 곡 재생기 셋 모두
     try { aNarr.pause(); } catch (e) {}
     try { BED.el.forEach(function(e){ e.pause(); }); } catch (e) {}
   } else {
     if (bgmWas) { BED.el.forEach(function(e, k){ if (bgmWas[k]) { try { var pp = e.play(); if (pp && pp.catch) pp.catch(function(){}); } catch (x) {} } }); }
+    var _ro = BED.reopen; BED.reopen = null; if (_ro && BED.mode !== 'off') { BED.onFail = _ro.ofl || null; BED.bkNow = _ro.bk; bedPlay(_ro.sid, _ro.xf, _ro.at); BED.bkNow = null; BED.onFail = null; }   /* [PAUSE_REOPEN_1115] */
+    if (BED.hushK > -1) { clearTimeout(BED.hushT); BED.hushT = setTimeout(bedUnhush, BED_OPEN_MS * 2 + 600); }
     var hl = HELD_LATER || [], hs = HELD_SETTLE; HELD_LATER = null; HELD_SETTLE = null;
     var reLater = function(){ hl.forEach(function(h){ later(h.fn, h.left); }); };   // [B2_NA_63] 남은 시간만 · 한 번
     if (hs) { reLater(); hs(); render(); return; }   // [B2_NA_63] 멈춤 중에 끝난 소리 — 이제 한 번 마무리한다
@@ -2000,6 +2248,9 @@ function finish(){
   clearT(); phase = 'end'; esdStop(2); conMarkOff();   // [ENTRY_SCENE_DAY] · [CON_RELOAD_GUARD]
   try { aNarr.pause(); } catch(e){}
   var _g0 = duckG; duckTo(PARAM.duckOff, 3000);   /* ★[AFTER_PHOTO_LOOP_1102] ■ 끝내기 = 3초에 잦아듦(추가 촬영까지 이어 틀던 마지막 곡 · 자동 소거는 없다) */
+  /* ★[FINISH_NO_NEXT_1115 2026-11-15 BGM 섹션 · GPT 라운드 3 06] 끝내기 = 마지막 곡이 3초에 잦아들 뿐 — 그 3초 동안 목록 감시(곡 끝 겹침)가 다음 곡을 열지 않는다 · 여는 중 · 실패 뒤 다음 곡 · 미룬 요청도 거둔다(재생 번호 · DETAIL_R5_1101 규칙 7) ·
+       종전: 마지막 곡이 3.1초 남았을 때 끝내면 0.1초 뒤 다음 곡을 열어 잦아드는 동안 −40 dB 로 들어왔다(AFTER_PHOTO_LOOP_1102) · 새로 시작(resetRun)이 BED.fin 을 지운다 */
+  BED.fin = 1; BED.tk = (BED.tk || 0) + 1; BED.onFail = null; BED.later = null; if (BED.opening) { try { BED.el[BED.opening.nx].pause(); } catch (e) {} BED.opening = null; }
   fbFade(_g0, 0, 3000);   /* ★[B2_EUM08] Web Audio 를 못 쓰는 기기도 지금 크기에서 3초에 걸쳐(종전엔 바로 0) */
   later(function(){ FBF.tk++; clearInterval(FBF.iv); try { BED.el.forEach(function(e){ e.pause(); }); } catch(e){} BED.seg = ''; BED.mode = ''; BED.res = null; BED.tk = (BED.tk || 0) + 1; BED.later = null; BED.opening = null; BED.fade = [0, 0, 0]; BED.xing = 0; songGainSet(false); }, 3200);   // [BGM_SEG8_1023] 두 재생기 다
   render();
@@ -2061,6 +2312,8 @@ function gBlock(bn){
 
 function render(){
   if (!R) return;
+  /* [MID17_CONSOLE 2026-11-07 MID17-10] 재생 순서 기록 — 점검이 window.__playLog 를 켰을 때만 적는다(__bgmLog 와 같은 꼴 · 화면 · 동작은 그대로) · 순서마다 «소리 → 사람 순간» 바뀔 때 한 줄 */
+  if (window.__playLog && cur >= 0 && R.cues[cur]) { var _plc = R.cues[cur], _plk = cur + '|' + phase; if (window.__playLog.k !== _plk) { window.__playLog.k = _plk; window.__playLog.push({ i: cur, slug: _plc.slug || '', name: _plc.name || '', blockN: _plc.blockN || '', phase: phase }); } }
   gWhyPaint();   // [GUEST_WHY] 지금 순서의 까닭 한 줄만(다음 순서로 가면 걷힌다)
   // [FREE_RESCUE] 사람 구간이 «재생 안 됨»을 가진 큐(식전 영상 · 준비한 순서의 영상 · 음원)에서만 이 단추가 눌린다.
   // ★[WAIT_CLIP_OFF_1016 라운드 6] 그 밖에서 틀던 대기 클립(49 «잠시 이대로 두겠습니다»)은 9/6 사장님 결정(WAIT_BRIDGE_RETIRED · 감정 멈춤엔 목소리 없음)으로 폐지됐는데 단추가 남아 있었다 — 판을 걷고 흐리게 둔다(자리 · 크기 그대로 · 화면이 흔들리지 않게).
@@ -2361,6 +2614,8 @@ function panic(){
   var _pc = cueAt(cur), _esd = !!ESD.run, _hush = !_esd && duckWant != null && duckWant <= -60, _hold = !!(_pc && MODE !== 'preview' && (_pc.endHold || _pc.k === '_photo' || _pc.k === '_goodbye'));
   PANIC_AT = { esd: _esd, want: duckWant, slug: _pc ? _pc.slug : '' };   /* ★[B2_EUM06] 정지 순간 기록 — 입장 곡이 따로 흐르던 중인가 · 배경음 목표 */
   if (_esd && MODE !== 'preview' && !GUEST) esdPause();   /* ★[B2_K16] 입장 곡 도중이면 곡을 멈추고 멈춘 자리를 적어 둔다(아래 esdStop 은 그 기록을 지우지 않는다) */
+  if (!_esd && ESD.paused && !ESD.run) ESD.pzKeep = true;   /* ★[ENTRY_PAUSE_TWICE_1115 · 음성 쉼 방 3] 입장 곡을 멈춘 채 전체 정지를 한 번 더 — 멈춘 자리 기록을 지키고(아래 esdStop 이 지우지 않게) 다음 GO 가 곡을 잇는다 · 종전엔 기록이 지워져 다음 GO 가 다음 큐로 갔다 · 검사 entry-five-1115 ③ */
+  esdFadeCut(0.3);   /* [ENTRY_FADE_CUT_1115] 인계 중 잦아드는 입장 곡 */
   esdStop(0.6);   // ★[DETAIL_R3_1101 ④] 입장 장면(Web Audio 곡 · 예약 멘트)도 함께 — 종전엔 aNarr 만 멈춰 입장 곡 · 멘트가 계속 나갈 수 있었다
   if (!_hush && !_hold && !_esd) duckTo(PARAM.duckMusic, 600);   /* ★[B2_K16] 입장 곡 도중 정지 = 배경까지 조용히(−8 복귀 0) */   /* ★[B2_EUM06] 일부러 정적(−90)인 자리에서 멈추면 정적 그대로 — 다음 큐가 제 크기를 연다 · 사진 · 촬영 후 안내 · 추가 촬영 음악은 그 크기 그대로 · 끝내기 3초 페이드는 따로(■) */
   phase = 'done';
@@ -2440,16 +2695,33 @@ $('#bWait').onclick = function(){
 $('#bMute').onclick = function(){
   muted = !muted;
   $('#bMute').classList.toggle('on', muted);
+  /* ★[MUTE_PRESSED_1115 2026-11-15 BGM 섹션 · GPT 라운드 2 새 12] 켜짐 · 꺼짐이 같은 글이고 aria-pressed 가 없었다 — 누름 상태를 화면 읽기에도 알리고 켜진 동안 아랫줄 한 줄이 상태를 말한다(알림은 3초 뒤 사라진다) · 글 길이는 비슷하게(단추 높이 고정) */
+  $('#bMute').setAttribute('aria-pressed', String(muted)); var _ms = $('#bMute small'); if (_ms) _ms.textContent = muted ? '지금 멈춰 있음' : '말은 그대로';
   if (gMaster && AC) gMaster.gain.setTargetAtTime(muted ? 0.0001 : vol(), AC.currentTime, .4);
   else bedVolFb();   // [DETAIL_R4_1101 ③]
   toast(muted ? '음악만 멈췄습니다 · 말은 그대로 나갑니다' : '음악을 다시 올립니다');
 };
 
+/* ★★[BACK_DROP_OPEN_1115 2026-11-15 BGM 섹션 · GPT 라운드 2 새 04] «뒤로» — 떠난 큐가 건 구간 곡 요청이 아직 열리는 중이면(파일이 늦게 열림 · 예: 정적 뒤 화촉 곡 1.3초) 거둔다.
+     종전엔 화면은 앞 큐 손 대기(B2_NA_02 · K09 «뒤로는 직접 GO 까지 손 대기»)인데 늦게 열린 그 곡이 다음 GO 없이 −8 dB 로 올랐다(재생 번호가 그대로라 DETAIL_R5_1101 규칙 7 의 확인을 지났다).
+     거두기 = 재생 번호(BED.tk)를 올려 늦은 응답 · 실패 뒤 다음 곡(onFail)을 버리고 · 여는 재생기를 세우고 · 미뤄 둔 요청(later)을 그 큐 전으로 · 구간 자리(seg · 목록 · 순번)를 그 큐 전으로 되돌린다.
+     그 큐가 정적 뒤라 앞 곡을 꺼 두었으면(NO_RELIFT_XF_1114 hushK) 앞 곡은 되살리지 않는다 — 되돌림 타이머(bedUnhush)를 거두고 그 재생기를 세운다 · 구간 자리는 비워 다음 GO 가 그 구간 곡을 처음부터 다시 연다(bedUnhush 함수는 그대로 · 부르는 쪽에서 막는다).
+     이미 열려 흐르는 곡은 종전 그대로(뒤로는 소리를 바꾸지 않는다) */
+/* ★[BACK_DROP_ORIGIN_1115 2026-11-15 BGM 섹션 · GPT 라운드 3 05] 거둘 자리는 «방금 떠난 큐»만이 아니다 — 여는 요청은 저를 건 큐의 자리(bk)를 들고 있어, 같은 구간의 다음 큐(화촉 둘째 큐)를 지나 «뒤로»를 거듭해 그 큐 밖으로 나가면 그때 거둔다.
+     종전: 첫 화촉 큐의 곡이 늦게 열리는 중 둘째 화촉 큐 → 뒤로 두 번이면 BED.goBk 가 둘째 큐 것이라 거두지 못해, 식전 영상 마무리 손 대기(B2_NA_02)에서 화촉 곡이 −15 dB 로 시작했다 */
+function bedBackDrop(i){ var g = BED.goBk; BED.goBk = null; var _o = BED.opening; if ((!g || g.i !== i) && _o && _o.bk && _o.bk.i === i) g = _o.bk; if (!g || g.i !== i || BED.id !== g.id) return;
+  var op = BED.opening, pend = !!((op && op.tk > g.tk) || (BED.later && BED.later !== g.later)); if (!pend) return;
+  BED.tk = (BED.tk || 0) + 1; BED.onFail = null; BED.later = g.later || null;
+  if (op) { BED.opening = null; try { BED.el[op.nx].pause(); } catch (e) {} }
+  if (BED.hushK != null && BED.hushK > -1) { var k = BED.hushK; clearTimeout(BED.hushT); BED.hushK = -1; try { BED.el[k].pause(); } catch (e) {} BED.seg = ''; BED.list = []; BED.li = 0; BED.cut = null; BED.res = g.res; return; }
+  BED.seg = g.seg; BED.list = g.list; BED.li = g.li; BED.cut = g.cut; BED.res = g.res; }
 $('#bBack').onclick = function(){
+  bedBackDrop(cur);   // [BACK_DROP_OPEN_1115] 떠나는 큐의 아직 안 열린 곡 요청
   clearT();
   try { aNarr.pause(); aNarr.currentTime = 0; } catch(e){}
   aNarr._pg = (aNarr._pg || 0) + 1;   // [PLAY_GEN] 되돌린 순서의 늦은 재생 결과가 대신 나레이션을 내지 않게
-  esdStop(0.6);   // ★[DETAIL_R3_1101 ④] 뒤로도 입장 장면까지 · [DETAIL_R5_1101 규칙 7 ③] 당일 정지 · 뒤로 = 모두 멈춤
+  esdStop(0.6);   // ★[DETAIL_R3_1101 ④] 뒤로도 입장 장면까지
+  esdFadeCut(0.3);   // [ENTRY_FADE_CUT_1115] 인계 중 잦아드는 입장 곡도 · [DETAIL_R5_1101 규칙 7 ③] 당일 정지 · 뒤로 = 모두 멈춤
   cur = Math.max(-1, cur - 1);
   phase = cur < 0 ? 'idle' : 'done';
   MAN_HOLD = true;   // [B2_FIX_NA_02_ORDER] 그리기 전에
@@ -2601,6 +2873,7 @@ var _goKbAt = 0, _goPuAt = 0;
 function _goOther(t){ if (!t || t === document.body || t === document.documentElement || t === mBtn) return false; var g = String(t.tagName || ''); return g === 'INPUT' || g === 'SELECT' || g === 'TEXTAREA' || g === 'BUTTON' || g === 'A' || !!t.isContentEditable || (t.getAttribute && /^(slider|button|textbox|spinbutton)$/.test(t.getAttribute('role') || '')); }
 mBtn.addEventListener('click', function(){ var n = Date.now(); if (n - _goPuAt < 700 || n - _goKbAt < 700) return; mainTap(); });   /* 화면 읽기 프로그램 등 포인터 없는 클릭 */
 document.addEventListener('keydown', function(e){
+  if (GUEST && e.key === 'Escape' && !e.repeat && window.parent !== window) { try { window.parent.document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true })); } catch (_) {} return; }   /* ★[RP_ESC_IN_N20_04X_1119 R3X #04] 미리듣기 창 안(듣기 시작 · 다음 순서로를 누른 뒤)에 손이 있으면 Esc 가 바깥 창에 닿지 않아 닫히지 않고 소리도 계속 났다 — 바깥 창(식순 화면 · 마이페이지)의 Esc 길로 그대로 넘긴다(✕ · 뒤로와 같은 닫기) */
   if (!$('#run').classList.contains('on')) return;
   if (_goOther(e.target) && e.code !== 'Escape') return;   /* [B2_NA_13] */
   if (e.repeat && (e.code === 'Space' || e.code === 'PageDown' || e.code === 'ArrowRight' || e.code === 'Enter' || e.code === 'NumpadEnter')) { e.preventDefault(); return; }
@@ -2621,13 +2894,16 @@ window.__rfState = function(){ return { st: JSON.stringify(RF_ST), clip: String(
 window.__earD = function(){ var r = ESD.run || ESD.fadeRun, e = 0, b = 0, gb = gBgm ? gBgm.gain.value : 0; try { if (r) { var sq = 0; [r.eg].concat(r.xg || []).forEach(function(g){ if (g) sq += g.gain.value * g.gain.value; }); e = r.mg.gain.value * Math.sqrt(sq) * r.dk.gain.value; } } catch (x) {}   /* 이어 잇기(LONG) 동안 두 소리의 합 */ for (var k = 0; k < 3; k++) { var el = BED.el[k], g = BED.xg[k]; if (g && el && !el.paused && el.getAttribute('src')) b += Math.pow(g.gain.value * gb, 2); } return { e: e, b: Math.sqrt(b), cur: cur, run: !!ESD.run, short: !!ESD.short, seg: BED.seg, id: BED.id, nar: !!(aNarr && !aNarr.paused && aNarr.currentTime > 0.02), ac: AC ? AC.currentTime : 0 }; };
 window.__esd = { s: function(){ var r = ESD.run; return { st: ESD.st, why: ESD.why, sg: !!ESD.Sg, v0: !!ESD.V0, vp: ESD.V0 ? ESD.V0.pieces.length : null, run: !!r, ri: r ? r.i : null, relay: r ? (r.relay || 0) : null, short: !!ESD.short, paused: ESD.paused ? Math.round(ESD.paused.pos * 100) / 100 : null, spos: r && r.a ? Math.round((r.sOff + Math.max(0, r.a.currentTime - r.sT0)) * 100) / 100 : null, sbuf: r && r.src && r.src.buffer ? Math.round(r.src.buffer.duration) : null, dkg: r ? Math.round(r.dk.gain.value * 10000) / 10000 : null, cur: cur, phase: phase, duck: duckNow,
     pl: r ? { tv: r.PL.tv, tm: r.PL.tm, off: r.PL.off, th: r.PL.th, V: r.PL.V, H: r.PL.H, H0: r.PL.H0 } : null, dk: r ? r.dk.gain.value : null, ac: AC ? AC.state : null,
-    vsn: r ? (r.vs || []).length : null, cut: ESD.V0 && ESD.V0.cut ? { at: ESD.V0.cut.at, add: ESD.V0.cut.add, was: ESD.V0.cut.was } : null }; },   /* [ENTRY_CALL_PAUSE_1013] 목소리 마디 수 · 끊은 자리 */
+    vsn: r ? (r.vs || []).length : null, vg: r && r.vg ? Math.round(r.vg.gain.value * 10000) / 10000 : null, fdk: ESD.fadeRun && ESD.fadeRun.dk ? Math.round(ESD.fadeRun.dk.gain.value * 10000) / 10000 : null, pzv: ESD.paused ? ESD.paused.vFrom : null, cut: ESD.V0 && ESD.V0.cut ? { at: ESD.V0.cut.at, add: ESD.V0.cut.add, was: ESD.V0.cut.was } : null,
+    mr: { want: esdMrWant(), st: ESD.mr ? ESD.mr.st : '', id: ESD.mr ? ESD.mr.id || '' : '', line: ESD.st === 'ok' ? esdMrLine() : '', lab: (function(){ var e = $('#rfMu'); return e ? e.textContent : ''; })(), run: r && r.mx ? { kind: r.mx.kind, file: r.mx.file, tx: r.mx.tx - r.t0, mo: r.mx.mo, dur: r.mx.ms.buffer.duration, ch: r.mx.ms.buffer.numberOfChannels, xo: r.mx.xo.gain.value, xm: r.mx.xm.gain.value, sc: r.a.currentTime - r.t0 } : null } }; },   /* [MR_CONSOLE_1129] 멘트 아래 소리 · 크로스페이드 자리(장면 시각) */
+  mrBuf: function(n){ var b = ESD.mrLive && ESD.mrLive.buf, S0 = ESD.Sg && ESD.Sg.buf; if (!b || !S0) return null; n = Math.min(n || 4096, b.length); var o = { sr: S0.sampleRate, m: Array.from(b.getChannelData(0).subarray(0, n)), L: Array.from(S0.getChannelData(0).subarray(0, n)), R: Array.from(S0.getChannelData(1).subarray(0, n)) }; return o; },   /* [MR_CONSOLE_1129] 점검용 · 읽기 전용 — 실시간 잔잔하게가 식 그대로인가 */   /* [ENTRY_CALL_PAUSE_1013] 목소리 마디 수 · 끊은 자리 */
   idx: function(){ var cs = (R && R.cues) || [], e = -1, bow = -1, next = -1; cs.forEach(function(c, i){ if (e < 0 && esdMain(c)) e = i; }); for (var i = e + 1; e >= 0 && i < cs.length; i++) { if (esdIn(cs[i]) && bow < 0) { bow = i; continue; } if (!esdIn(cs[i])) { next = i; break; } } return { e: e, bow: bow, next: next, n: cs.length }; },
-  duckOf: function(i){ return R && R.cues[i] ? R.cues[i].duck : null; }, fire: function(i){ fire(i); } };
+  duckOf: function(i){ return R && R.cues[i] ? R.cues[i].duck : null; }, fire: function(i){ fire(i); },
+  panic: function(){ panic(); }, hand: function(){ return !!(ESD.fadeRun && !ESD.run); }, frHold: function(){ var r = ESD.fadeRun; window.__fr = r; return r && r.dk ? r.dk.gain.value : null; }, frNow: function(){ var r = window.__fr; return r && r.dk ? r.dk.gain.value : null; } };   /* [ENTRY_FIVE_1115] 점검 창구 — 전체 정지 · 인계 중 잦아드는 입장 곡 */
 /* [BGM_CONSOLE2_1023] 점검용 · 읽기 전용 — bgm-console2 가 본다(지금 순서 · 단계 · 청한 음악 크기 · 축배 오름 · 큰 단추 글) */
 window.__bgmSt = function(){ var c = cur >= 0 ? cueAt(cur) : null, m = $('#mBtn'); return { cur: cur, slug: c ? c.slug : null, phase: phase, want: duckWant, now: duckNow, cheerAt: cheerAt, main: m ? m.textContent : '' }; };
 window.__bgmR = function(){ return ((R && R.cues) || []).map(function(c){ return { k: c.k, slug: c.slug, actId: c.actId || '', fire: c.fire, duck: c.duck, live: !!c.live, goLeadMs: c.goLeadMs || 0, leadDb: c.leadDb }; }); };   /* [MEANING_R1_1102 12] 검사가 머무름(goLeadMs · leadDb)을 읽는다 */   // [CLOSING_LINE_1031] actId = 소리 없는 동작 큐
-window.__seg = { st: function(){ var g = function(k){ return BED.xg[k] ? Math.round(BED.xg[k].gain.value * 1000) / 1000 : null; }; return { seg: BED.seg, id: BED.id, on: BED.on, mode: BED.mode, short: !!ESD.short, src: BED.el.map(function(e){ return String(e.getAttribute('src') || ''); }), paused: BED.el.map(function(e){ return e.paused; }), xg: [g(0), g(1), g(2)], files: Object.keys(SEGF).length, sel: SEGST.sel, plays: BED.plays || 0, list: BED.list.slice(), li: BED.li, res: BED.res ? BED.res.id : '', t: BED.el[BED.on].currentTime, err: BED.err || '', opening: BED.opening ? BED.opening.sid : '', later: BED.later ? BED.later[0] : '', ck: SEGST.ck, mine: segMine(), vol: BED.el.map(function(e){ return Math.round(e.volume * 1000) / 1000; }), esd: !!ESD.run }; },   /* [DETAIL_R3_1101] · [DETAIL_R4_1101 ③] */
+window.__seg = { st: function(){ var g = function(k){ return BED.xg[k] ? Math.round(BED.xg[k].gain.value * 1000) / 1000 : null; }; return { seg: BED.seg, id: BED.id, on: BED.on, mode: BED.mode, short: !!ESD.short, src: BED.el.map(function(e){ return String(e.getAttribute('src') || ''); }), paused: BED.el.map(function(e){ return e.paused; }), xg: [g(0), g(1), g(2)], files: Object.keys(SEGF).length, sel: SEGST.sel, plays: BED.plays || 0, list: BED.list.slice(), li: BED.li, res: BED.res ? BED.res.id : '', t: BED.el[BED.on].currentTime, err: BED.err || '', bad: Object.keys(BED.bad || {}),   /* [BED_BAD_RESET_1114] 점검용 */ opening: BED.opening ? BED.opening.sid : '', later: BED.later ? BED.later[0] : '', ck: SEGST.ck, mine: segMine(), vol: BED.el.map(function(e){ return Math.round(e.volume * 1000) / 1000; }), esd: !!ESD.run }; },   /* [DETAIL_R3_1101] · [DETAIL_R4_1101 ③] */
   song: function(){ return { mode: BED.mode, g: gSong ? Math.round(gSong.gain.value * 1000) / 1000 : null, lim: gLim ? [gLim.threshold.value, gLim.ratio.value, Math.round(gLim.attack.value * 1000), Math.round(gLim.release.value * 1000)] : null, reh: REH_F.some(function(f){ return f[0] === 'songGain' && f[1] === '곡 보정'; }), p: PARAM.songGain }; } };   // [BGM_SEG8_1023] 점검용 · 읽기 전용 · [LISTEN_LOOK_LEVEL_1101] song = 곡 보정 · 리미터
 window.__bgmGo = { fire: function(i){ fire(i); }, tap: function(){ lastGo = 0; mainTap(); }, duck: function(db, ms){ duckTo(db, ms); }, post: function(i, p){ if (R && R.cues[i]) R.cues[i].post = p; }, bedAs: function(m, id){ var o = { m: BED.mode, id: BED.id }; BED.mode = m; BED.id = id; return o; } };   /* [BGM_TIMING2_1101] bedAs = 점검용(지금 곡이 노래 곡인 자리를 흉내 · 단체 사진 −24) */   // [BGM_FIX_1030] post = 점검용(마지막 큐의 긴 뒤처리를 비워 «−8 올림 없음»을 빨리 잰다)
 window.__esdT = { set: function(r){ ESD.run = r; }, panicAt: function(){ return PANIC_AT; }, need: function(n){ ESD_NEED = n; }, run: function(){ return !!ESD.run; }, later: function(fn, ms){ return later(fn, ms); }, panic: function(){ panic(); } };   /* [DETAIL_R3_1101 ④] 점검용 — 입장 장면 자리를 흉내 낸다 */

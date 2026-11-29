@@ -11,7 +11,7 @@
 // ★이 파일은 «화면이 무엇을 말하나 · 무엇을 고를 수 있나»만 말한다(곡 · 음원 · 가사는 없다 — 저장소가 공개라서다 · 스튜디오 곡은 아직 안 정했다).
 //   화면(assets/bgm-form.js · order-preview.html ② 순간 쪽 «음악» 줄 · ④ 한눈에 보기)이 읽는다.
 //   ref(역할 · 길이 · 크기 단계 · 박수 줄)는 «참고 값» — 다음 단계(곡 고르기 · 콘솔)가 쓴다.
-//   축사 · 편지의 «음악과 함께»만 지금 엔진이 읽는다(assets/ritual-cue.js 가 S.bgm 을 직접 본다 · 낭독 아래 −20 · duckRead).
+//   축사 · 편지의 «음악과 함께»만 지금 엔진이 읽는다(assets/ritual-cue.js 가 S.bgm 을 직접 본다 · 낭독 아래 −23 · duckRead · [DUCK20_READ_1122]).
 //   S3(입장 · 맞절)는 지금의 입장 음악(assets/entry-music.js · S.mu) 그대로다 — 이 파일은 그 칸을 바꾸지 않는다.
 //
 // 저장 — 초안 S.bgm = { S5:{m:'bed'}, S6:{m:'bed'} } 만(마이페이지 저장과 함께 서버로 · S.mu 와 같은 길) [BGM_INFO_1023]
@@ -29,7 +29,7 @@
 
   /* ★★[BGM_INFO_1023 2026-10-23 사장님 «BGM 까지는 ‹우리가 고른 곡›으로 안 해도 될 것 같아» · «입장곡은 지금 세팅처럼 직접 할 수 있게» · «최선인지 한 번 더 검토해 보고 제안대로 구현»]
      음악 칸은 «안내 한 줄»이 기본이다 — 고를 것이 없는 칸은 이름표 «음악» + 글 한 줄(맞절 «입장 곡이 이어져요»와 같은 꼴 · 카드 · 꺾쇠 · 칩 · 펼치기 없음).
-     진짜 고르기는 축사(S5) · 편지(S6) 둘뿐 — «음악 없이»(기본 · 엔진 지금 그대로 무음) · «음악과 함께»(엔진이 낭독 아래 −20 으로 아주 작게 깐다 · ritual-cue duckRead).
+     진짜 고르기는 축사(S5) · 편지(S6) 둘뿐 — «음악 없이»(기본 · 엔진 지금 그대로 무음) · «음악과 함께»(엔진이 낭독 아래 −23 으로 아주 작게 깐다 · ritual-cue duckRead).
      ★음악 칸의 «우리가 고른 곡»(칩 · 곡 파일 올리기 · 곡 카드 · 짧은 곡 안내 · 이 기기 보관 me-bgm-song · «보낼 것» 음악 줄) 금지 — 2026-10-23 사장님 지시로 삭제 [BGM_INFO_1023] ·
        부모님께 인사 칩(밝고 따뜻한 곡 · 감동적인 곡) · 테이블 인사 «마지막 곡만 고르기»도 같은 날 뺐다(인사 멘트 분위기와 같은 질문을 두 번 묻는다 · 대본 판정 «뭉클한 여는 말에도 밝고 따뜻한 곡») ·
        입장 음악(S3 · assets/entry-music.js · S.mu)은 그대로다 */
@@ -65,7 +65,7 @@
     { id: 'S2', ks: ['candle'], picks: [], at: 'top',
       one: '화촉을 밝히는 동안 밝고 우아한 곡이 흘러요',   /* [BGM_R4_1023] «걸음에 맞춰»는 걸음마다 박자를 맞추는 것처럼 읽혔다 */
       ref: { role: '메인', sec: 240, level: LEVEL.main,
-        from: '화촉 이음말(263) 뒤부터 · 식전 영상이 없는 날은 개식 끝 박수 뒤부터' } },
+        from: '식전 영상이 끝나면(GO) 바로 무음에서 · 첫 줄(91 또는 화촉 여는 말) 6초 앞 · 식전 영상이 없는 날은 개식 끝 박수 뒤부터' } },   /* [PREVIDEO_SONG_1122] 종전 «화촉 이음말(263) 뒤부터» */
     /* S3 = 입장 음악(entry-music.js) 그대로 — 고르기 · 저장은 그 칸(S.mu)이 한다 · 맞절에는 한 줄만 */
     { id: 'S3', ks: ['entry', 'matjeol'], entry: true, picks: [],
       one: '입장 음악',
@@ -110,7 +110,7 @@
   var TALK = { none: '말씀하시는 동안은 음악 없이 목소리만 들려요', bed: '말씀하시는 동안 잔잔한 연주곡이 아주 작게 흘러요' };   /* ★[REVIEW_166_1030 검토 166 C9] 축사 · 편지 칸(S5 · S6)과 같은 말로 */
   var LINE = {
     prevideo: '영상에 입힌 소리로 흘러요',
-    matjeol: '두 분이 앞에 서시면 음악이 잦아들고, 맞절은 조용히 · 하객을 향해 서시면 본식 피아노가 잔잔하게 깔려요',   /* ★[PIANO_WORD_1106 2026-11-06 사장님 «감사인사곡? 그런 거 없이 하는 거지»] 따로 «감사 인사 곡»은 없다 — 본식 피아노(S4)가 이어지는 것 · 소리는 그대로 · 옛 «감사 인사 곡이 시작돼요» 되살리지 말 것 */   /* ★[MEANING_R2_1102 ENTRY_SETTLE] 입장 곡은 도착에서 잦아듦 · 맞절 정적 · b8 끝에서 감사 인사 곡(종전 «입장 곡이 이어져요» · ENTRY_UNDER 맞절 끝까지) */
+    matjeol: '두 분이 앞에 서시면 음악이 잦아들고, 맞절은 조용히 · 본식 피아노는 {at}부터 잔잔하게 깔려요',   /* ★[MATJEOL_WORD_1122 2026-11-22 사장님 «맞절 음악이 안 들리는데 잘못된 거야?» · 대본 OK] 맞절 듣기 안에서 안 나는 소리를 약속하지 않게 — 피아노는 감사 인사 첫 줄부터(소리는 그대로 · MATJEOL_PILL_R2) */   /* ★[PIANO_WORD_1106 2026-11-06 사장님 «감사인사곡? 그런 거 없이 하는 거지»] 따로 «감사 인사 곡»은 없다 — 본식 피아노(S4)가 이어지는 것 · 소리는 그대로 · 옛 «감사 인사 곡이 시작돼요» 되살리지 말 것 */   /* ★[MEANING_R2_1102 ENTRY_SETTLE] 입장 곡은 도착에서 잦아듦 · 맞절 정적 · b8 끝에서 감사 인사 곡(종전 «입장 곡이 이어져요» · ENTRY_UNDER 맞절 끝까지) */
     declare: '선언문을 읽는 동안은 음악 없이, 축하 박수와 함께 새 곡이 시작돼요',   /* ★[MEANING_R2_1102 DECLARE_LIFT] 박수 = 새 곡(앞 곡을 멈춘 자리부터 되살리지 않는다) */   /* ★[MEANING_R1_1102 5] 성혼 선언 낭독은 정적 · 박수(−8)부터 음악 — «피아노가 이어져요»는 소리와 달랐다 */
     song: '여는 말과 박수 때는 피아노가 작게 이어지고, 노래하는 동안은 보내 주신 MR 만 흘러요',   /* ★[SCREEN_SOUND_1102] 축가 — 칸이 없어도 소리가 나면 한 줄(MEANING_R1 8 소리와 같이) */
     last: '촬영 후 안내부터 마지막 곡 ‹{f}›{j} 흐르고, 추가 촬영이 끝날 때까지 이어져요',   /* ★[POST_FLOW_200 보충 BGM] 대본 200 보충 문구 · {j} = 이/가(곡 이름 끝 받침) */   /* ★[AFTER_PHOTO_LOOP_1102] 추가 촬영 동안 이어 튼다(M8L 목록) */   /* [SCREEN_SOUND_1102] 닫는 인사 둘째 줄 */
@@ -154,9 +154,10 @@
   function viewOf(k, o) {
     o = o || {};
     if (k === 'prevideo') return null;   /* ★[BGM_R3_1023] 식전 영상 흐름 음악 줄 없음 — 다음 줄 «여기서 두 분의 영상이 흘러요»와 같은 말 두 번 · 안내는 링크 칸 아래 한 줄 · 되살리지 말 것 */
+    if (k === 'midvid') return { kind: 'flow', t: LINE.prevideo, at: 'video' };   /* ★[SPEECH_SONG_1115] 식중 영상(따로 넣고 빼는 순간) — 옛 free 영상 갈래와 같은 줄 · BGM 방 확인 대기 */
     if (k === 'free' && o.freeKind === 'video') return { kind: 'flow', t: LINE.prevideo, at: 'video' };   /* 옛 초안 «영상» 갈래(FREE_KIND video) */
     if (k === 'free' && o.freeKind && o.freeKind !== 'speech') return null;                  /* 옛 초안 선물 · 기타 — 엔진도 그대로 무음 */
-    if (k === 'matjeol') return { kind: 'flow', t: LINE.matjeol, at: 'top' };
+    if (k === 'matjeol') { var _m1 = chooser(BY.S4, o), _mn = ''; try { _mn = (_m1 && typeof o.nameOf === 'function') ? String(o.nameOf(_m1) || '') : ''; } catch (e) {} return { kind: 'flow', t: LINE.matjeol.replace('{at}', _mn || '다음 순서'), at: 'top' }; }   /* ★[MATJEOL_AT_1122 2026-11-22 THANKS_SWAP_BGM_1122] {at} = 본식 피아노(S4)가 처음 깔리는 순간 이름(감사 인사 · 그 자리를 감사문으로 고른 날은 감사문 · 감사 인사를 뺀 날은 혼인 서약 …) · 글을 «감사 인사»로 박지 않는다 */
     if (k === 'entry') return { kind: 'entry' };
     if (k === 'song') return { kind: 'flow', t: LINE.song, at: 'top' };   /* [SCREEN_SOUND_1102] */
     var s = slotOfKey(k); if (!s || s.entry) return null;   /* 축가(MR 흐름) · 케이크(은퇴) 등은 없다 */
@@ -175,11 +176,11 @@
      x.skip = 영상 상영 줄 · x.talk = 차례 줄 · x.quiet = 행동 줄 · x.slug 'bridge-…' = 넘어가는 이음말
      ★[BGM_R2_1023] head = 쪽의 첫 줄이 이음말이면 1(그 바로 뒤) · 아니면 0 — top 과 못 찾은 자리(영상 · 목례 · 위하여 줄이 없을 때)가 다 이것을 쓴다.
        ★음악 줄을 이음말 앞(쪽의 맨 위)에 다시 두지 말 것 — 2026-10-23 사용자 지시 [BGM_R2_1023] */
-  function head(st) { return (st && st[0] && /^bridge-/.test(String(st[0].slug || ''))) ? 1 : 0; }
+  function head(st) { var x = st && st[0]; if (!x || !/^bridge-/.test(String(x.slug || ''))) return 0; if (/^bridge-b14-candle-name$/.test(String(x.slug)) && x.dk != null && +x.dk > -60) return 0; return 1; }   /* ★[PREVIDEO_SONG_1122] 영상 뒤 91(곡 위 말 아래 −15)은 앞 장면을 닫는 이음말이 아니라 화촉 장면 첫 줄 — 음악 줄 · 뜸이 91 앞(정적 위 b14 −90 은 종전대로 닫는 말) */
   /* ★[BGM_R3_1023] 자리를 찾는 열쇠 = 줄이 나온 큐(빌더 _lSteps 의 of · 엔진 slug) — 글자(«목례» · «위하여»)로 찾지 않는다
      bow = 끝 선언 큐(narr-close-bow)에서 나온 말 없는 줄 바로 뒤 · cheers = 잔 드는 축배 큐(toast-…)에서 나온 «위하여» 차례 줄 바로 뒤 · video = 영상 상영 줄(skip) 바로 앞 */
   var AT_OF = { bow: { quiet: true, of: /^narr-close-bow/, after: 1 }, cheers: { talk: true, of: /^toast-/, after: 1 }, video: { skip: true, after: 0 },
-    speech: { talk: true, of: /^narr-free-in-speech/, after: 0 }, letter: { talk: true, of: /^letter-/, after: 0 } };   /* [BGM_R5_1023] 말하는 ○ 줄(차례 줄) 바로 앞 */
+    speech: { talk: true, of: /^(narr-free-in-speech|clap-speech)/, after: 0 },   /* ★[ROLE_SHIP_1117] 축사 여는 말을 역할 줄로 바꾼 날은 말씀(○)이 뒤 붙임 박수(381) 큐에 붙는다 */ letter: { talk: true, of: /^letter-/, after: 0 } };   /* [BGM_R5_1023] 말하는 ○ 줄(차례 줄) 바로 앞 */
   function flowFind(at, st) {
     st = st || []; var i, h = head(st), m = AT_OF[at];
     if (!m) return { i: h, hit: true };   /* top(옛 bridge 도 같다) */

@@ -19,11 +19,13 @@ try {
     S = JSON.parse(S0); R.applyExample(S, 'family'); S.on.letter = 1; R.setChip(S, 'letter', 'parent'); R.setChip(S, 'tribute', 'long'); buildSteps();
     S.tx = Object.assign({}, S.tx || {}, { 'letter.g': '신랑 편지.', 'letter.b': '신부 편지.', 'tribute.g': '신랑 인사.', 'tribute.b': '신부 인사.' });
     LS.ref = { letter: 3, tribute: 3 }; out.b1l = q('letter'); out.b1t = q('tribute');
-    S = JSON.parse(S0); R.applyExample(S, 'family'); S.on.free = 1; S.on.vow = 1; S.freeWhat = 'speech'; buildSteps();   /* [COURSE_ONE_PROMISE_1030] 가족 코스에 서약이 없어 B3 는 담아서 잰다 */ S.tx = Object.assign({}, S.tx || {}, { 'bless.p': '덕담 원고.', 'free.p': '축사 원고.' }); out.b2 = q('bless').concat(q('free'));
+    S = JSON.parse(S0); R.applyExample(S, 'family'); R.pairSet(S, 'free'); S.on.vow = 1; S.freeWhat = 'speech'; buildSteps();   /* ★[SPEECH_SONG_1115] 가족 예시는 축가를 켠다 — 옛 «S.on.free = 1» 은 축사 · 축가 둘 다라 midMigrate 가 축사를 떨군다 · 축사 쪽으로(덕담 · 축사 원고를 함께 재는 뜻 그대로) */   /* [COURSE_ONE_PROMISE_1030] 가족 코스에 서약이 없어 B3 는 담아서 잰다 */ S.tx = Object.assign({}, S.tx || {}, { 'bless.p': '덕담 원고.', 'free.p': '축사 원고.' }); out.b2 = q('bless').concat(q('free'));
     S.tx['vow.g'] = '신랑 서약.'; S.tx['vow.b'] = '신부 서약.'; S.mkc = Object.assign({}, S.mkc || {}, { 'vow.g': 1 }); S.vowHow = 'each'; out.b3 = q('vow'); const t3 = scriptTextOpen(); out.b3s = !/신랑 서약\./.test(t3) && /신부 서약\./.test(t3);
     S = JSON.parse(S0); R.applyExample(S, 'family'); R.setChip(S, 'tribute', 'none'); buildSteps(); S.tributeText = '옛 인사 글ZZ'; out.b4 = !/ZZ/.test(scriptTextOpen());
     S = JSON.parse(S0); R.applyExample(S, 'standard'); S.vow = 'ok'; S.vowHow = 'alt'; buildSteps(); LS.ref = { vow: 2 }; out.b7 = q('vow');
     out.b8 = R.prepOf('song', { on: { song: 1 }, songBy: 'self' }).every((x) => !/부르실 분 정하기/.test(x[1])) && R.prepOf('song', { on: { song: 1 } }).some((x) => /부르실 분 정하기/.test(x[1]));
+    out.b8w = [R.prepOf('song', { on: { song: 1 }, songWho: 'gfr' })[0][1], R.prepOf('song', { on: { song: 1 }, songWho: 'etc' })[0][1], R.prepOf('song', { on: { song: 1 } })[0][1]].join(' / ');   /* ★[N20_SONG_ASK_1119] */
+    S = JSON.parse(S0); S.speechWho = 'bfr'; out.swn = _swName(); S.speechWho = 'etc'; out.swn += '|' + _swName();   /* ★[N20_SPEECH_WHO_ROW_1119] */
     S = JSON.parse(S0); S.on = { declare: 1, tribute: 1 }; R.setChip(S, 'tribute', 'long'); buildSteps(); out.b12 = R.narExList(S, 'tribute').map((x) => x[1]).join(',');
     S = JSON.parse(S0); S.on = { declare: 1 }; buildSteps(); out.b11 = _declNoWho();
     S = JSON.parse(S0); R.applyExample(S, 'standard'); buildSteps(); idx = STEPS.findIndex((x) => x.k === 'listen'); render(); LP.q = [{ k: 'declare', txt: 'x' }]; LP.paused = false; LP.cur = 'declare'; out.b13ok = R.narExOk(S, 'declare', 2); mkNarEx('declare', 2); out.b13 = LP.paused === true;
@@ -40,6 +42,8 @@ try {
   const b7w = W(r.b7).split(',').filter((w) => w !== '두 분');
   ok('[REVIEW_166_1030 B7] «한 줄씩 번갈아» — 인용으로 시작하는 줄은 앞 문장과 한 칸 · 같은 사람 줄 연달아 없음', !r.b7.some((x) => /\|["“]/.test(x)) && b7w.every((w, i) => !i || w !== b7w[i - 1]), JSON.stringify(r.b7));
   ok('[REVIEW_166_1030 B8] 축가 «두 분이 직접» = «부르실 분 정하기» 없음 · MR 은 그대로', r.b8);
+  ok('[N20_SONG_ASK_1119] 축가 «누가»를 고르면 «… 께 부탁드리기» · 안 고르면 «부르실 분 정하기»', r.b8w === '신랑 친구께 축가 부탁드리기 / 부르실 분께 축가 부탁드리기 / 축가 부르실 분 정하기', r.b8w);
+  ok('[N20_SPEECH_WHO_ROW_1119] 축사 흐름 «말씀하실 차례» 줄 = 고른 분 · 그 밖의 분은 이름 없음', r.swn === '신부 친구|', r.swn);
   ok('[REVIEW_166_1030 B9 · B10] 한눈에 보기 — 축사 «축사하실 분이 현장에서» · 끝 신호는 칸이 있는 분에게만', r.b9 && r.b10);
   ok('[REVIEW_166_1030 B11] 서약 없는 날 선언 읽는 분 안 적음 = «… 이 순간을 빼 주세요» (서약으로 마무리 아님)', /성혼 선언을 하지 않으려면 이 순간을 빼 주세요\.$/.test(r.b11), r.b11);
   ok('[REVIEW_166_1030 B12] 선언 바로 뒤 부모님께 인사 — 기본과 같은 소리가 되는 칩 숨김', r.b12 === '뭉클하게,담백하게,감사하게', r.b12);

@@ -100,7 +100,9 @@ try {
     const { ctx, pg, f, errs } = await open(W, true);
     /* P2 est — 모든 순간의 행동 줄 · 당일 엔진 값과 같다 */
     const T = await f.evaluate((ks) => { const S2 = JSON.parse(JSON.stringify(S)); S2.on = S2.on || {}; ks.forEach((k) => { if (RitualOpen.PICKABLE.indexOf(k) > -1) S2.on[k] = 1; });   /* _lSteps 처럼 그 순간을 켜고 */
-      const rc = ENG.RitualCue.build(S2, { mode: 'console' }).cues, rp = ENG.RitualCue.build(S2, { mode: 'preview' }).cues, by = {}; rc.forEach((c) => { if (c.live) by[c.slug] = { live: { est: c.live.showEst || c.live.est } }; }); rp.forEach((c) => { if (c.live) by[c.slug] = { live: { est: c.live.showEst || c.live.fullEst || c.live.est } }; });   /* [EST_TRUE_1031] showEst = 화면 값 */   /* 제품과 같은 차례 — 미리 듣기 빌드의 원래 값(fullEst) · 없으면 당일 빌드 */
+      /* ★[SPEECH_SONG_1115] 축사 · 축가는 둘 중 하나 — 다 켠 판에서 엔진이 축사를 걷으니 엔진 값은 축가 쪽 · 축사 쪽 두 판에서 뽑아 합친다(같은 순간 값은 같다) */
+      const by = {}; [['free', 'song'], ['song', 'free']].forEach(([off]) => { const S3 = JSON.parse(JSON.stringify(S2)); delete S3.on[off];
+        const rc = ENG.RitualCue.build(S3, { mode: 'console' }).cues, rp = ENG.RitualCue.build(S3, { mode: 'preview' }).cues; rc.forEach((c) => { if (c.live) by[c.slug] = { live: { est: c.live.showEst || c.live.est } }; }); rp.forEach((c) => { if (c.live) by[c.slug] = { live: { est: c.live.showEst || c.live.fullEst || c.live.est } }; }); });   /* [EST_TRUE_1031] showEst = 화면 값 */   /* 제품과 같은 차례 — 미리 듣기 빌드의 원래 값(fullEst) · 없으면 당일 빌드 */
       const out = []; ks.forEach((k) => _lSteps(ENG, [k]).forEach((x, i) => { if (!x.quiet && !x.talk) return; const sl = x.talk ? x.of : (LP_EST_FROM[x.of] || x.of), base = by[sl] && by[sl].live ? by[sl].live.est : null,
         want = x.talk ? (base == null ? null : Math.max(0, base + (LP_TALK_ADJ[x.of] || 0))) : (LP_EST_NOTE[k] && !x.of) ? 0 : base;
         out.push({ k, i, kind: x.talk ? '○ 차례' : '● 행동', txt: x.txt, of: x.of || '', est: x.est, want, ms: _lpMs(x.est), t: _lpEstT(x.est) }); })); return out; }, ['guest', 'candle', 'entry', 'matjeol', 'welcome', 'vow', 'ring', 'declare', 'bless', 'free', 'song', 'letter', 'tribute', 'table', 'toast', '_close']);
@@ -118,7 +120,7 @@ try {
       if (k === 'toast') ok(`${W} P2 ${k} 행동 줄 없음(잔 내려놓기는 «위하여» 칸 안)`, !acts.length, acts.map((x) => x.li));
       else ok(`${W} P2 ${k} 행동 줄마다 머무는 시간 표(TURN_GAP_1102 · 미리 듣기 화촉 · 반지 · 부모님께 인사 6초)`, acts.length > 0 && acts.every((a) => { const want = 6000, d = a.b - a.a; return d >= want - 450 && d <= want + 1400;   /* 머문 뒤 쉼(행동 끝 → 말 1.2초)까지 그 줄로 잡힌다 */ }), acts.map((a) => [a.li, a.est, Math.round(a.b - a.a)]));
       if (acts.length) { const a = acts[0], mid = a.s[Math.floor(a.s.length / 2)];
-        const aw = k === 'ring' ? -12 : k === 'tribute' ? -12 : -8;   /* ★[MEANING_R2_1102 TRIBUTE_WALK] 부모님께 걸어가는 첫 행동 줄 −12(이동은 음악이 받침 · 엔진 walkDuck · 말하는 차례는 −20 그대로) */   /* ★[MEANING_R1_1102 10] 행동 줄 크기 = 당일 콘솔 live.duck(부모님께 인사 첫 행동 tribute-in −20 · 두 분이 고마운 말을 하는 자리) */   /* ★[BGM_TIMING_1101] 반지 끼우는 동작은 −12(«피아노가 아주 작게» · 엔진 narr-ring-in live) · 다른 행동 줄은 큐 사이 −8 */
+        const aw = k === 'ring' ? -12 : k === 'tribute' ? await f.evaluate(() => { const c = (ENG.RitualCue.build(S, { mode: 'console' }).cues || []).find((x) => /^tribute-in/.test(x.slug || '')); return c && c.live ? (c.live.duck === undefined ? c.duck : c.live.duck) : -12; }) : -8;   /* ★[WALK_PREVIEW_MATCH_1123] 부모님께 걸어가는 첫 행동 줄 = 당일 콘솔 그 큐 사람 구간 값(«말로» 인사 = 낭독 아래 · «말없이» = 걷기 −12) */   /* ★[MEANING_R2_1102 TRIBUTE_WALK] 부모님께 걸어가는 첫 행동 줄 −12(이동은 음악이 받침 · 엔진 walkDuck · 말하는 차례는 −20 그대로) */   /* ★[MEANING_R1_1102 10] 행동 줄 크기 = 당일 콘솔 live.duck(부모님께 인사 첫 행동 tribute-in −20 · 두 분이 고마운 말을 하는 자리) */   /* ★[BGM_TIMING_1101] 반지 끼우는 동작은 −12(«피아노가 아주 작게» · 엔진 narr-ring-in live) · 다른 행동 줄은 큐 사이 −8 */
         ok(`${W} P2 ${k} 행동 줄 동안 음악 ${aw === -8 ? '큐 사이 크기(−8)' : aw + '(당일 콘솔 live.duck)'}`, a.s.slice(-3).every((x) => x.src && Math.abs(x.want - aw) < 0.6), a.s.slice(-3).map((x) => [x.f, x.want]));
         const want = await f.evaluate((e) => _lpEstT(e), a.est);
         ok(`${W} P3 ${k} 행동 줄이 흐를 때만 «실제로는 ${want}»`, mid.estT === '· 실제로는 ' + want || mid.estT === '실제로는 ' + want, mid.estT);
@@ -170,7 +172,7 @@ try {
         await new Promise((res) => { const iv = setInterval(() => { try { const st = LP.q[LP.i], B = BgmBed._t.BED; o.push({ t: performance.now() - t0, k: st && st.k, i: LP.i, src: !!B.cur.src, who: B.who, want: B.cur.want, f: B.cur.f }); if ((st && st.k === 'ring' && st.src && LP.i > 0 && LP.q.slice(0, LP.i).some((x) => x.k === 'ring' && x.src)) || performance.now() - t0 > 70000) { clearInterval(iv); res(); } } catch (x) {} }, 100); });
         try { lsStop(); } catch (x) {} try { lsCloseBig(); } catch (x) {} return o; });
       const s0 = r13.findIndex((x) => x.src), bi = r13.findIndex((x) => x.k === 'ring'), gap = r13.slice(s0 > -1 ? s0 : 0).filter((x) => !x.src), atB = r13.slice(Math.max(0, bi - 2), bi + 3);
-      ok(`${W} P13 이어 듣기 — 화촉 → 반지 사이 음악이 끊기지 않는다 · 경계에서 말 아래 크기(−16 · 입장 앞 이음말 b7 · MEANING_R2_1102 ENTRY_HUSH) 이상`, s0 > -1 && bi > s0 && !gap.length && atB.every((x) => x.src && x.want >= -16.5), { s0, bi, gapN: gap.length, gap: gap.slice(0, 3), atB }); }
+      ok(`${W} P13 이어 듣기 — 화촉 → 반지 사이 음악이 끊기지 않는다 · 경계에서 말 아래 크기(−16 · 입장 앞 이음말 b7 · MEANING_R2_1102 ENTRY_HUSH) 이상`, s0 > -1 && bi > s0 && !gap.length && atB.every((x) => x.src && x.want >= -20.5 /* ★[DUCK20_1122] 말 아래 −20 */), { s0, bi, gapN: gap.length, gap: gap.slice(0, 3), atB }); }
     /* P5 손으로 스크롤하면 따라가기 멈춤 */
     await go(f, 'tribute'); await f.evaluate(() => { window.scrollTo(0, 0); lsPlay('tribute'); }); await wait(f, 4200);
     await f.evaluate(() => { window.dispatchEvent(new WheelEvent('wheel', { deltaY: 40 })); window.scrollTo(0, 0); }); const y0 = await f.evaluate(() => scrollY); await wait(f, 6000);
@@ -191,7 +193,7 @@ try {
       ok(`${W} P8 순간마다 첫 멘트 앞 뜸 — 새 곡 6초 · 이어지는 곡 3초(곡을 받는 중이었으면 온 뒤의 뜸)`, lead8[0] === 6000 && (lead8[1] === 6000 || lead8[1] === 3000), { lead8, L: b8.L });
       ok(`${W} P8 크게 보기 행동 줄이 흐를 때 «실제로는 약 …» · 다른 줄엔 없음`, b8.E.length > 0 && b8.E.every((x) => /^실제로는 약/.test(x.est)) && b8.noEst === 0, { E: b8.E, noEst: b8.noEst }); }
     /* P1 곡 없는 순간 — 테이블 인사(드라이브에 곡 없음) · 뜸 없음 */
-    await go(f, 'table'); await f.evaluate(() => { delete BgmBed._t.AV.set.B13; });   /* ★[DETAIL_R3_1101 ⑦ 보탬] 테이블 목록 맨 뒤 B13(빼면 30분이 안 돼 맨 뒤로)이 이 드라이브의 유일한 테이블 곡 — 곡이 없는 순간을 만들려고 목록에서 뺀다 */ const rt = await trace(f, 'table', 4000); await f.evaluate(() => lsStop()); const ntT = narT(rt) == null ? null : narT(rt) - q0T(rt);
+    await go(f, 'table'); await f.evaluate(() => { window.__avKeep = Object.assign({}, BgmBed._t.AV.set); Object.keys(BgmBed._t.AV.set).forEach((k) => { delete BgmBed._t.AV.set[k]; }); });   /* ★[REPEAT_RULE_1107] 테이블 곡이 없으면 이제 앞 배경 칸 곡을 빌려 온다 — «곡이 없는 순간»을 만들려고 드라이브 곡을 잠시 전부 뺀다(아래에서 되돌린다) */   /* ★[DETAIL_R3_1101 ⑦ 보탬] 테이블 목록 맨 뒤 B13(빼면 30분이 안 돼 맨 뒤로)이 이 드라이브의 유일한 테이블 곡 — 곡이 없는 순간을 만들려고 목록에서 뺀다 */ const rt = await trace(f, 'table', 4000); await f.evaluate(() => { lsStop(); Object.assign(BgmBed._t.AV.set, window.__avKeep || {}); }); const ntT = narT(rt) == null ? null : narT(rt) - q0T(rt);
     ok(`${W} P1 곡이 없는 순간(테이블 인사)은 뜸 없음`, ntT != null && ntT < 2200, { ntT });
     ok(`${W} P6 쪽 오류 0`, !errs.length, errs.slice(0, 3));
     await ctx.close();

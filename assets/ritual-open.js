@@ -57,7 +57,7 @@
        뼈대만 세웠다: 줄(132 «두 분, 서로 마주 보고 맞절해 주세요.») · 시간(15초 · 본식 합은 그대로) · 이야기 장면(3초 숙이고 · 3초 멈추고 · 3초 일어나기) · 장면 영상(entry-look)은 입장 끝에 있던 것을 그대로 옮겼다.
        대본 · 포즈 자료가 오면 자료표 «맞절» 줄에 자료를 더한 뒤 CARDS.matjeol · TILE · NARR.entryBow · ritual-story 장면 · 빌더 맞절 쪽을 채운다.
        키는 bow 가 아니라 matjeol — bow 는 옛 코스 부모님께 인사 «큰절»(MODE · TONE · S.tribute) 값 이름이라 겹친다. 입장 끝 맞절(입장 몫 +15초)로 되돌리지 말 것 */
-  var ORDER = ['guest', 'prevideo', 'candle', 'entry', 'matjeol', 'welcome', 'vow', 'ring', 'declare', 'bless', 'free', 'song', 'letter', 'tribute', 'cake', 'toast', 'table'];
+  var ORDER = ['guest', 'prevideo', 'candle', 'entry', 'matjeol', 'welcome', 'vow', 'ring', 'declare', 'bless', 'free', 'song', 'midvid', 'letter', 'tribute', 'cake', 'toast', 'table'];   // ★[SPEECH_SONG_1115 2026-11-15 대표님] 식중 영상 = 따로 넣고 빼는 순간(midvid) · 축사 · 축가 뒤 · 편지 앞
   /* ★★[TOAST_LAST_1013 2026-10-13 사장님 «축배는 마지막에 하는 게 좋을 것 같아» · «축배 코스 한 곳에 넣어 볼까? 제안 있어?» → 우선 시킨 것 전부 진행]
        축배는 닫는 인사 뒤 · 테이블 인사 앞이다(자료 D · S · AA 다섯 릴스 모두 «1부를 닫은 뒤 2부의 축배 → 테이블 인사») · 우리는 2부가 없어 닫는 인사가 1부의 끝이다.
        ★차례만 닫는 인사 뒤다 — 시간 셈 · 화면의 «본식 n / N» · 흐름 곡선은 축배를 본식 안에 둔다(APART 는 테이블 인사 하나 · TABLE_APART 그대로).
@@ -93,7 +93,7 @@
   var SECTIONS = [
     { n: '여는 순간', d: '예식이 시작되는 자리', ks: ['prevideo', 'candle', 'entry', 'matjeol'] },   // [MATJEOL_SPLIT_1013] 맞절은 입장 바로 뒤 칸
     { n: '약속의 순간', d: '인사를 드리고, 말과 반지로 부부가 되는 자리', ks: ['welcome', 'vow', 'ring', 'declare'] },   // [ACTS_SHIFT_1013] 감사 인사가 이 막 첫 칸 · 종전 ★[HEART_ORDER_1012] «덕담은 이 막의 끝 칸»(선언 바로 뒤 · 자료 B · P · Py · Q 는 선언과 덕담을 한 덩어리)은 PC 칸 맞춤이었다 — 덕담의 차례는 그대로 선언 바로 뒤
-    { n: '마음의 순간', d: '부부가 되어 처음 건네는 마음', ks: ['bless', 'free', 'song', 'letter'] },   // [ACTS_SHIFT_1013] 덕담이 이 막 첫 칸(10/12 BLESS_AFTER_DECLARE 때 이 막이 다섯 칸이라 약속의 순간 끝으로 옮겼던 것을 되돌림) · [SONG_BACK_1011] 축가는 선언 뒤 · [HEART_ORDER_1012] 차례는 덕담 → 축사 → 축가 → 편지 → 부모님께 인사 그대로
+    { n: '마음의 순간', d: '부부가 되어 처음 건네는 마음', ks: ['bless', 'free', 'song', 'midvid', 'letter'] },   // [ACTS_SHIFT_1013] 덕담이 이 막 첫 칸(10/12 BLESS_AFTER_DECLARE 때 이 막이 다섯 칸이라 약속의 순간 끝으로 옮겼던 것을 되돌림) · [SONG_BACK_1011] 축가는 선언 뒤 · [HEART_ORDER_1012] 차례는 덕담 → 축사 → 축가 → 편지 → 부모님께 인사 그대로
     /* [ACTS_SHIFT_1013] 닫는 막 — 첫 칸이 부모님께 인사 · 케이크 칸은 옛 초안이 담아 뒀을 때만([CAKE_OFF_1013] · [CAKE_TOAST_SPLIT]) · 테이블 인사는 닫는 인사 뒤([TABLE_GREET_1008]) · 칸 차례 = 실제 차례(닫는 인사 → 축배 → 테이블 인사 · [TOAST_LAST_1013])
        ★[TABLE_APART 2026-10-08 사장님 «그냥 두고 문구만 조금»] 테이블 인사 줄은 그대로 */
     { n: '축하 · 닫는 순간', d: '부모님께 인사하고, 테이블 인사와 축배로 본식을 닫는 자리', ks: ['tribute', 'cake', 'table', 'toast', '_close'] }   // ★[CARD_ORDER_1031 식순 걷기 1라운드 GPT 3] 칸 차례 = 실제 차례(END_FLOW_1030 · 테이블 인사 → 축배 → 닫는 인사) — 옛 칸 차례(닫는 인사 → 축배 → 테이블 인사)가 남아 고르는 화면과 하나씩 만들기 차례가 달랐다
@@ -107,9 +107,9 @@
     candle: { n: '화촉', sn: '화촉', one: '두 집을 대표해 초에 불을 붙이고, 두 분이 걸어올 길을 먼저 밝혀요.',   /* ★[OPEN_WORDS_1013] «예식의 시작을 알려요» 금지 — 화촉은 영상 뒤 · 시작은 1분 전 안내 · 개식이 알린다(나레이션 2판 «길을 밝혀»와 같은 뜻) */ shot: '초에 불이 옮겨붙는 순간 · 불빛에 비친 얼굴',   /* [DETAIL_0925 B15] 서는 분에 따라 «누가»는 빌더가 바꾼다 */ who: '양가 어머님(누가 서실지는 두 분이 정해요)' },
     entry: { n: '입장', sn: '입장', one: '두 분이 함께 걸어 들어와, 나란히 서는 첫 장면을 남겨요.',   /* [MATJEOL_SPLIT_1013] 맞절은 바로 다음 순간 — 입장 글은 10/11 전 글로(MATJEOL_1011 때 «…맞절해요»를 붙였던 자리) */ shot: '문이 열리는 순간 · 두 분의 첫 장면', who: '두 분' },
     matjeol: { n: '맞절', sn: '맞절', one: '앞에 나란히 선 두 분이 서로 마주 보고 무도회 맞절로 인사해요.', shot: '마주 보고 고개 숙인 두 분의 옆모습', who: '두 분' },   // ★[MATJEOL_SPLIT_1013] 뼈대 글 — 대본 · 포즈 자료가 오면 고친다(자료표 «맞절» · 동작 팁 J · O «사진이 남는 순간»)
-    welcome: { n: '감사 인사', sn: '감사 인사', one: '두 분이 하객께 짧게 감사 인사를 드려요.', shot: '하객을 바라보며 인사하는 두 분', who: '두 분' },   // ★[THANKS_GREET_1013 2026-10-13 사장님 «첫인사가 감사인사 부분이잖아» → «적절한 이름으로»] 이름 «첫인사» → «감사 인사» — «감사문»은 서약 카드 선택지 이름이라 겹친다 · 키 welcome · 녹음된 나레이션 글(«첫인사를 직접 드리겠습니다»)은 3단계 녹음이 바꾼다
+    welcome: { n: '감사 인사', sn: '감사 인사', one: '두 분이 하객께 짧게 감사 인사를 드려요.', nT: '감사문', oneT: '두 분이 오늘 와 주신 분들께 드리는 감사문을 직접 읽어요(한 분 1분쯤).' /* ★[THANKS_SWAP_1122] 감사문 판(S.welcomeKind 'thanks')의 이름 · 설명 */, shot: '하객을 바라보며 인사하는 두 분', who: '두 분' },   // ★[THANKS_GREET_1013 2026-10-13 사장님 «첫인사가 감사인사 부분이잖아» → «적절한 이름으로»] 이름 «첫인사» → «감사 인사» — «감사문»은 서약 카드 선택지 이름이라 겹친다 · 키 welcome · 녹음된 나레이션 글(«첫인사를 직접 드리겠습니다»)은 3단계 녹음이 바꾼다
     bless: { n: '부모님 덕담', sn: '덕담', one: '부모님이 두 분께 덕담을 전해요(한 분 1분쯤).'   /* [B2_GEUL_23] 설명은 설명형 — 요청형 «들려주세요»가 부모님께 하는 부탁처럼 읽혔다 */, shot: '말씀하시는 부모님과 듣는 두 분', who: '부모님 한 분~네 분', why: '성혼 선언 바로 뒤예요. 부부가 된 두 분께 부모님이 건네는 첫 말씀이에요.' },   /* [BLESS_AFTER_DECLARE] 선언을 읽은 아버님이 이어서 하셔도 돼요(자료 B · P · Q) */
-    vow: { n: '혼인 서약', sn: '서약', one: '두 분이 서로에게 하는 약속을 직접 읽어요(한 분 1분쯤).', oneT: '두 분이 오늘 와 주신 분들께 드리는 감사문을 직접 읽어요(한 분 1분쯤).',   /* [THANKS_IN_VOW] 감사문을 고르면 ② 머리 줄이 이 글(oneOf) */   /* ★[VOW_DECL_DIFF 2026-10-11 사장님 «서약과 성혼선언 차이를 헷갈릴 수 있으니 · 조사한 자료를 참고해서 · 이벤트 클릭하면 나오는 설명에»] 자료 R(혼인서약서 vs 성혼선언문 · «누가 읽느냐로 구분한다») · I(성혼선언문 다섯 판 · 낭독자 = 하객 대표 · 양가 아버지) — 서약 = 두 분이 서로에게 · 본인이 읽는다 / 선언 = 하객 앞에서 부부가 되었음을 · 두 분 대신 다른 분이 읽는다. 두 설명이 «누가 · 누구에게»를 같은 자리에서 말한다(① 미리 보기 PV_DESC 와 같은 뜻) */ shot: '서로를 보며 약속하는 옆얼굴', who: '두 분' },
+    vow: { n: '혼인 서약', sn: '서약', one: '두 분이 서로에게 하는 약속을 직접 읽어요(한 분 1분쯤).',   /* ★[THANKS_SWAP_1122] 서약 카드는 늘 서약 — 감사문 설명(oneT)은 감사 인사 카드(welcome)로 옮겼다 */   /* ★[VOW_DECL_DIFF 2026-10-11 사장님 «서약과 성혼선언 차이를 헷갈릴 수 있으니 · 조사한 자료를 참고해서 · 이벤트 클릭하면 나오는 설명에»] 자료 R(혼인서약서 vs 성혼선언문 · «누가 읽느냐로 구분한다») · I(성혼선언문 다섯 판 · 낭독자 = 하객 대표 · 양가 아버지) — 서약 = 두 분이 서로에게 · 본인이 읽는다 / 선언 = 하객 앞에서 부부가 되었음을 · 두 분 대신 다른 분이 읽는다. 두 설명이 «누가 · 누구에게»를 같은 자리에서 말한다(① 미리 보기 PV_DESC 와 같은 뜻) */ shot: '서로를 보며 약속하는 옆얼굴', who: '두 분' },
     ring: { n: '반지 교환', sn: '반지', one: '서로의 손에 반지를 끼워 줘요.', shot: '반지를 끼워 주는 두 손', who: '두 분' },   // [RING_STAGE] 건네는 사람 없음(반지는 단상 위)
     declare: { n: '성혼 선언', sn: '선언', one: '두 분이 정하신 한 분이 성혼 선언문을 읽어, 부부가 되었음을 하객께 알려요.',   /* [B2_GEUL_26] «읽으면 … 알려요» 조건 관계 · 읽는다는 말 두 번 고침 */   /* ★[DECLARE_ANYONE 2026-10-12 사장님 «특정한 인물을 넣어 놓지는 말자»] 누구인지는 ② «읽어 주실 분» 칸에 두 분이 적는다 · 예시는 그 칸에만 */   /* ★[DECLARE_BY_PERSON 2026-10-12 사장님] 나레이션은 선언문을 읽지 않는다 · 읽을 분이 없으면 선언을 빼고 서약으로 */   /* [VOW_DECL_DIFF] 누가 읽는지(두 분이 아니다)가 서약과 가르는 기준 · 어떤 판으로 읽을지는 ② 칩이 말한다 */   /* ★[STAGE_LINES 2026-10-06 사장님] 종전 «부부가 되었음을 알려요» → «선언은 따로 있고 이 줄은 알림인가?»로 읽혔다 · 선언문이 곧 선언 */   /* [R1-35] «누가 · 말투»는 ② 칩이 말한다 */ shot: '하객 모두가 박수 치는 넓은 장면', who: '두 분이 정하신 한 분 · 하객은 박수' },   // [DECLARE_BY_PERSON] · [DECLARE_ANYONE]
     song: { n: '축가', sn: '축가', one: '가까운 분이 부르거나, 두 분 중 한 분 또는 함께 부를 수 있어요. 반주는 보내 주신 MR로 저희가 틀어요 · 악기 연주는 받지 않아요.', shot: '부르는 모습과 듣는 얼굴들', who: '노래하실 분(가까운 분 · 두 분 중 한 분 또는 함께)' }   /* ★[NARROW_170_1030 검토 170 N1] «가족 · 친구 / 두 분이 직접» → 넓게(칩 이름은 짧게 그대로) */,   // [SONG_BACK_1011] · [SONG_SELF_1011 2026-10-11 사장님 «추천대로»] 두 분이 직접 부르는 축가도(자료 C 신랑 축가 · G 신랑이 신부에게 · Q 두 분 듀엣)
@@ -150,8 +150,9 @@
     /* [DETAIL_0925 E] 여섯 → 넷(FREE_KIND 네 갈래와 같게). 옛 값 dance · show · hand 는 chipOf · norm 이 갈래로 옮긴다 */
     /* ★★[FREE_ETC 2026-10-06 사장님 «기타 칸 만들자 · 직접 적을 수 있게 · 길이도 직접 · 춤 공연은 빼고»] 춤 · 공연(stage) 걷음 → 기타(etc) — 무엇을 글칸(S.freeEtc) · 길이 분 칸(S.freeLen 1~10).
        옛 값 stage · dance · show 는 기타로 읽는다(FREE_OLD) · ★«춤 · 공연» 칩 되살리지 말 것 */
-    free: [['video', '영상'], ['gift', '깜짝 선물 · 전달'], ['speech', '축사'], ['etc', '기타']],   // ★[R2_SPEECH_LABEL_1014] «친구 · 가족의 축사» → «축사»(칸 이름과 같게 · TERM_BY_SPEAKER_1013 덕담 = 부모님 · 콘솔 배지 «여기는 고를 수 있어요 · 축사 · 3분»)
+    free: [['speech', '축사']],   /* ★★[NO_SHOW_1116 2026-11-16 대표님 16:53 «공연은 빼자»] 무대 칩(stage)은 다시 걷었다 — 축사 · 축가 둘 중 하나(SHOW_PAIR_1116 은퇴) · ★무대 칩 되살리지 말 것 · 옛 초안 stage · dance · show 는 midMigrate 가 축사로 */   /* ★[SHOW_PAIR_1116] 선물 · 기타 칩은 걷었다(옛 초안은 midMigrate 가 정리) */   /* ★[SPEECH_SONG_1115] 영상 갈래(video)는 걷었다 — 식중 영상은 따로 넣고 빼는 순간(midvid) · 옛 초안의 free + video 는 midMigrate 가 midvid 로 옮긴다 */   /* ★[MID17_NAME 2026-11-07 재검증 재수정 · 사장님 «식중 영상» 타일] 영상 갈래 이름 = «식중 영상»(nameOf · chipLabel · 띠가 같은 말) */   // ★[R2_SPEECH_LABEL_1014] «친구 · 가족의 축사» → «축사»(칸 이름과 같게 · TERM_BY_SPEAKER_1013 덕담 = 부모님 · 콘솔 배지 «여기는 고를 수 있어요 · 축사 · 3분»)
     freeLen: [['3', '3분'], ['2', '2분'], ['1', '1분']],
+    midLen: [['3', '3분'], ['2', '2분'], ['1', '1분']],   // ★[SPEECH_SONG_1115] 식중 영상 길이(1~10분 · 분을 적는다) — 축사 길이(freeLen)와 따로
     /* ★[ENTRY_SCENE 2026-09-25 코워크 회신 4-3 · 추가 전달 B7] 입장의 «첫 모습»(새 키 하나) — 서로 바라보기 · 맞절.
        소리는 같다(모습 · 영상만 달라진다) · 시간표 그대로. 새 코스에만 · 옛 코스는 norm 이 look 으로 둔다. */
     entryScene: [['look', '서로 바라보기'], ['bow', '맞절']],
@@ -163,8 +164,8 @@
        키 둘(cakeBy · flowerBy)은 옛 초안 호환으로 남기되 늘 studio 다(chipOf). 두 분 «챙길 것»에 케이크 · 꽃이 다시 들어가지 않는다. */
   };
   // 준비한 순서의 무엇을 → 여는 말 · 준비할 것 · 남는 장면의 갈래(영상 / 무대 / 건네기)
-  var FREE_KIND = { video: 'video', etc: 'etc', stage: 'etc', dance: 'etc', show: 'etc', gift: 'gift', hand: 'gift', speech: 'speech' };   // [FREE_ETC] 무대 갈래 → 기타
-  var FREE_OLD = { dance: 'etc', show: 'etc', stage: 'etc', hand: 'gift' };   // 옛 칩 값 → 갈래 · [FREE_ETC] 춤 · 공연은 기타로
+  var FREE_KIND = { video: 'video', etc: 'etc', gift: 'gift', hand: 'gift', speech: 'speech' };   // ★[NO_SHOW_1116] 무대 갈래(stage) 걷음 — 옛 값은 아래 FREE_OLD 가 축사로 읽는다
+  var FREE_OLD = { stage: 'speech', dance: 'speech', show: 'speech', hand: 'gift' };   // ★[NO_SHOW_1116 대표님 «공연은 빼자»] 옛 무대 값(stage · dance · show) = 축사로 읽는다(옛 [FREE_ETC] 기타 · [SHOW_PAIR_1116] 축하 공연 둘 다 은퇴) · 옛 칩 값 → 갈래
   // 칩 값 ↔ S
   function chipOf(k, S) {
     S = S || {};
@@ -174,7 +175,8 @@
     if (k === 'toast') return 'toast';   // ★[CAKE_OLD_OFF_1017] 축배 판은 «축배» 하나 — 케이크가 든 판(both · cake)은 옛 초안에도 없다(종전: 담은 두 칸에서 따라 · 안 담으면 S.toast · 기본 both)
     if (k === 'wine') return 'none';   // [WINE_POUR_OFF]
     if (k === 'free') { var fv = FREE_OLD[S.freeWhat] || S.freeWhat; return CHIP_OK('free', fv) ? fv : 'speech'; }   // [SPEECH_TILE_1012] 모르는 값 · 빈 값은 축사(옛 기본 video)
-    if (k === 'freeLen') return /^(10|[1-9])$/.test(String(S.freeLen)) ? String(S.freeLen) : '3';   // [FREE_LEN10 2026-10-06 사장님] 분을 직접 적는다 · 1~10분(계약서 v1.12 ①-2 «10분 안 · 길어진 만큼 단체 사진이 준다»)
+    if (k === 'freeLen') return /^(10|[1-9])$/.test(String(S.freeLen)) ? String(S.freeLen) : '3';
+    if (k === 'midLen') return /^(10|[1-9])$/.test(String(S.midLen)) ? String(S.midLen) : '3';   // [SPEECH_SONG_1115] 식중 영상 길이   // [FREE_LEN10 2026-10-06 사장님] 분을 직접 적는다 · 1~10분(계약서 v1.12 ①-2 «10분 안 · 길어진 만큼 단체 사진이 준다»)
     if (k === 'entryScene') return S.entryScene === 'bow' ? 'bow' : 'look';
     if (k === 'cakeBy' || k === 'flowerBy') return 'studio';   // [GOODS_STUDIO] 늘 저희가 준비 · 옛 초안의 self 도 studio
     return '';
@@ -229,6 +231,7 @@
     else if (k === 'wine') S.wine = v;
     else if (k === 'free') S.freeWhat = v;
     else if (k === 'freeLen') S.freeLen = v;
+    else if (k === 'midLen') S.midLen = v;   // [SPEECH_SONG_1115]
     else if (k === 'freeEtc') S.freeEtc = String(v || '').slice(0, 40);   // [FREE_ETC]
     else if (k === 'entryScene') S.entryScene = v;
     else if (k === 'cakeBy' || k === 'flowerBy') S[k] = 'studio';   // [GOODS_STUDIO] 고르는 칸 없음
@@ -246,6 +249,7 @@
   function chipLabel(k, S) {
     if (k === 'tribute' && crossTribute(S)) return '서로의 부모님께 말로 인사';   // [TRIB_ONE_SAY]
     if (k === 'free') return (chipOf('free', S) === 'etc' ? (String(S.freeEtc || '').trim() || '기타') : labelOf('free', chipOf('free', S))) + ' · ' + chipOf('freeLen', S) + '분';   // [FREE_ETC] 기타는 적은 이름 · 길이는 분 그대로
+    if (k === 'midvid') return MID_NAME + ' · ' + chipOf('midLen', S) + '분';   // [SPEECH_SONG_1115]
     return labelOf(k, chipOf(k, S));
   }
   function labelOf(k, v) { var c = (CHIPS[k] || []).filter(function (x) { return x[0] === v; })[0]; return c ? c[1] : ''; }
@@ -255,7 +259,7 @@
      새로고침하면 _applySaved 가 '1'(엄숙하게)로 말없이 바꿔 그대로 저장했다. */
   var SAVED_OK = { declare: ['1', '2', 'clap'] };   // [DECLARE_BY_PERSON] 옛 초안의 S.declare 값 — 더 안 쓰지만 옛 판이 읽어도 멈추지 않게 남긴다
   function savedOk(key, v) { return !!SAVED_OK[key] && SAVED_OK[key].indexOf(String(v)) > -1; }
-  var DEF = { entry: 'A', declareWho: '', declare: '1', tributeSay: 'long', letter: 'each', toast: 'both', wine: 'none', candleWho: 'mothers', freeWhat: 'speech', freeLen: '3', entryScene: 'look' };   // [SPEECH_TILE_1012] freeWhat 기본 = 축사
+  var DEF = { entry: 'A', declareWho: '', declare: '1', tributeSay: 'long', letter: 'each', toast: 'both', wine: 'none', candleWho: 'mothers', freeWhat: 'speech', freeLen: '3', midLen: '3', entryScene: 'look' };   // [SPEECH_TILE_1012] freeWhat 기본 = 축사
 
   /* ── 화촉 서는 분(연출 단계 · S.candleWho) ── */
   /* ★★[PARENTS_ENTRY_OFF 2026-10-12 사장님 «양가부모님 입장은 생략»] 화촉 «서는 분»은 10/11 전 차례로 되돌렸다 — 양가 어머님(기본) · 양가 아버님 · 양가 부모님 네 분 · 다른 두 분.
@@ -300,9 +304,9 @@
          간결에는 첫인사가 없어 «귀한 걸음 해 주신 여러분» 감사 한마디가 입장에서 한 번 나간다(자료 M «참석 감사 멘트는 필수»).
          옛 짝(정석 격식 있게 · 기록 담백하게 · 간결 담백하게 = 가장 긴 23초)은 걷었다.
          ★멘트 글은 그대로다 — 사장님 «멘트는 대대적으로 한번 개선 작업을 할 거야 따로»(3단계) · 그때 이 짝도 함께 다시 본다. */
-    { k: 'standard', nm: '정석', title: '실제 예식에서 가장 많이 하는 순서', feel: '익숙하고 편안하게 · 가장 많이 하는 순서', on: ['prevideo', 'candle', 'welcome', 'vow', 'free', 'song', 'tribute'], set: { entry: 'A', tribute: 'long', free: 'speech', narEx: { speech: 1 } } }   /* ★[REVIEW26_1023 검토 150-2 2)] 축사 «격식 있게»(174) — 선언 여는 말 136 «오늘의 성혼선언은 … 부탁드린 분께서» 1분 뒤 103 «오늘의 축사는요, … 부탁드린 분께서»(같은 틀)를 피한다 */,   // [EX_STD_1012] · [EX_ENTRY_FEEL_1012] 입장 담백하게(빌더 기본값과 같다 · 옛 격식 있게)
-    { k: 'record', nm: '기록', title: '부부가 되는 순간, 모두의 박수', feel: '밝고 경쾌하게 · 하객과 가까이' /* [TABLE_GREET_1008 사장님 «기록에 넣고 소개를 바꾼다»] 옛 «단체 사진을 넉넉히» — 테이블 인사 9분이 들어 단체 사진 15~20 → [EX_STD_1012] 반지 · 케이크가 빠져 18~22 */, on: ['prevideo', 'candle', 'welcome', 'vow', 'tribute', 'toast', 'table'], set: { entry: 'B', tribute: 'none', narEx: { close: 3 } } }   /* ★[REVIEW26_1023 검토 150-2 6)] 닫는 멘트 «격식 있게»(187 · «마지막까지» 없음) — 기록은 닫는 인사 뒤에 축배 · 테이블 인사가 이어진다 */,
-    { k: 'family', nm: '가족', title: '부모님과 나누는 순간', feel: '격식 있고 뭉클하게 · 부모님이 말씀하세요', on: ['prevideo', 'candle', 'welcome', 'declare', 'bless', 'song', 'tribute'], set: { entry: 'E', tribute: 'long', narEx: { open: 1, candle: { mothers: 1 }, bless: 1 } } }   /* ★[BASE_SWAP_1023 검토 156] 가족은 뭉클이 결이라 화촉 «뭉클하게»(91 · 지금까지 나가던 글)를 따로 고른다 */   /* ★[REVIEW26_1023 검토 150-2 3)] 덕담 «격식 있게»(232 · 박수 청 없음) — 덕담 맺는 말 24 박수 청 → 축가 → 250 박수 청이 잇달았다 */,   // ★[EX_CHIP_DEF_1019 검토 137-3] 개식 «격식 있게»(148 · U1 · «격식 있고 뭉클하게»와 맞다)   // [EX_STD_1012] + 축가 · − 반지 · 케이크
+    { k: 'standard', nm: '정석', title: '실제 예식에서 가장 많이 하는 순서', feel: '익숙하고 편안하게 · 가장 많이 하는 순서', on: ['prevideo', 'candle', 'welcome', 'vow', 'song', 'tribute'], set: { entry: 'A', tribute: 'long', free: 'speech', narEx: { speech: 1, matjeol: 4 } } }   /* ★[NARR_GO_1122 ⑦ · NARR_종합 #7 · 대표님 11/22 «나레이션 추천대로»] 맞절 = 252 «담백하게»(간결과 같은 자료 줄) — 160 «… 맞절이 있겠습니다. 맞절은 … 인사인데요»는 예고 + 뜻풀이 + «인데요»로 말투가 가벼워졌다 · 칩 차례 · 이름은 그대로(«격식 있게» 칩을 누르면 160) */   /* ★[SPEECH_SONG_1115 2026-11-15 대표님 «축사 · 축가는 둘 중 하나»] 정석은 축가만(자료 축가 19.5/23 · 축사 13.5/23 · 대본 확인 대기) */   /* ★[REVIEW26_1023 검토 150-2 2)] 축사 «격식 있게»(174) — 선언 여는 말 136 «오늘의 성혼선언은 … 부탁드린 분께서» 1분 뒤 103 «오늘의 축사는요, … 부탁드린 분께서»(같은 틀)를 피한다 */,   // [EX_STD_1012] · [EX_ENTRY_FEEL_1012] 입장 담백하게(빌더 기본값과 같다 · 옛 격식 있게)
+    { k: 'record', nm: '기록', title: '부부가 되는 순간, 모두의 박수', feel: '밝고 경쾌하게 · 하객과 가까이' /* [TABLE_GREET_1008 사장님 «기록에 넣고 소개를 바꾼다»] 옛 «단체 사진을 넉넉히» — 테이블 인사 9분이 들어 단체 사진 15~20 → [EX_STD_1012] 반지 · 케이크가 빠져 18~22 */, on: ['prevideo', 'candle', 'welcome', 'vow', 'tribute', 'toast', 'table'], set: { entry: 'B', tribute: 'none', narEx: { close: 3, matjeol: 4 } } }   /* [NARR_GO_1122 ⑦] 맞절 252 */   /* ★[REVIEW26_1023 검토 150-2 6)] 닫는 멘트 «격식 있게»(187 · «마지막까지» 없음) — 기록은 닫는 인사 뒤에 축배 · 테이블 인사가 이어진다 */,
+    { k: 'family', nm: '가족', title: '부모님과 나누는 순간', feel: '격식 있고 뭉클하게 · 부모님이 말씀하세요', on: ['prevideo', 'candle', 'welcome', 'declare', 'bless', 'song', 'tribute'], set: { entry: 'E', tribute: 'long', narEx: { open: 1, candle: { mothers: 1 }, matjeol: 4, bless: 1 } } }   /* [NARR_GO_1122 ⑦] 맞절 252 */   /* ★[BASE_SWAP_1023 검토 156] 가족은 뭉클이 결이라 화촉 «뭉클하게»(91 · 지금까지 나가던 글)를 따로 고른다 */   /* ★[REVIEW26_1023 검토 150-2 3)] 덕담 «격식 있게»(232 · 박수 청 없음) — 덕담 맺는 말 24 박수 청 → 축가 → 250 박수 청이 잇달았다 */,   // ★[EX_CHIP_DEF_1019 검토 137-3] 개식 «격식 있게»(148 · U1 · «격식 있고 뭉클하게»와 맞다)   // [EX_STD_1012] + 축가 · − 반지 · 케이크
     { k: 'brief', nm: '간결', title: '짧게, 핵심만', feel: '짧고 단정하게 · 두 분의 약속에 집중', on: ['prevideo', 'candle', 'vow', 'tribute'], set: { entry: 'C', tribute: 'none', narEx: { open: 2, matjeol: 4 } } }   /* ★[BASE_SWAP_1023 검토 156] 화촉 «담백하게»는 이제 기본(옛 mothers: 1) */   /* ★[REVIEW26_1023 검토 150-1 1)] 간결 화촉 = 151 «담백하게»(단상 · 점화 안내로 끝남) — 137-3 의 «잔잔하게»는 B7 «이제»를 피하려던 것인데 ENTRY_READY_1019 로 까닭이 없어졌다 · «먼저» 두 번(149 · 152)도 풀린다 */   // ★[EX_CHIP_DEF_1019 검토 137-3] 개식 «담백하게»(149) · 화촉 «잔잔하게»(152 · 어머님일 때만) · 맞절 «담백하게»(252) — 개식 137 «박수와 함성» · 입장 C «큰 박수와 함성» 5분 안 둘을 풀었다 · 화촉 «담백하게»(«이제 …»)는 B7 «이제 …»와 85초라 «잔잔하게»   // [EX_ENTRY_FEEL_1012] 입장 격식 있게(옛 담백하게 23초) · [EX_STD_1012] + 화촉 · 부모님께 인사(말 없이) · − 반지 · 케이크(본식 8~12 그대로)
   ];
   /* ★★[COURSE_ONE_PROMISE_1030 검토 169 2026-10-30 사장님 «둘을 같이 하는 건 아니다» · 주례 없는 우리 예식] 추천 코스는 서약 · 선언 가운데 하나만 —
@@ -314,6 +318,7 @@
     var ex = exampleOf(k); if (!ex) return S;
     S.exv = 2;   // [BASE_SWAP_1023] 예시가 넣는 칩 번호는 새 차례
     S.on = {}; ex.on.forEach(function (x) { S.on[x] = 1; });
+    thanksSet(S, false);   // [THANKS_SWAP_1122] 예시의 감사 인사는 감사 인사 판(감사문 글은 보관 칸으로)
     S.entry = ex.set.entry || DEF.entry;
     /* [DECLARE_BY_PERSON · DECLARE_ANYONE] 예시는 읽을 분을 정하지 않는다(두 분이 적는다) · 적어 둔 분은 그대로 둔다 */
     setChip(S, 'tribute', ex.set.tribute || DEF.tributeSay);
@@ -329,6 +334,63 @@
     S.pickFrom = k;
     return S;
   }
+
+  /* ★★[SPEECH_SONG_1115 2026-11-15 대표님 23:05] ① 축사 · 축가는 한 카드 · 둘 중 하나 ② 식중 영상은 따로 넣고 빼는 순간(midvid · 축사 · 축가와 상관없이).
+       옛 초안 — free 한 칸의 영상 갈래(S.on.free + S.freeWhat 'video' · 길이 S.freeLen) → S.on.midvid + S.midLen(free 는 빈 축사 칸으로) ·
+       축사(free · speech)와 축가(song)를 둘 다 담은 초안 → 축가를 남긴다(정석 예시와 같은 쪽 · 대본 확인 대기) · 깜짝 선물 · 기타(옛 갈래)는 축가와 함께 둘 수 있다(축사가 아니다).
+       부르는 곳: 엔진 norm(RitualCue) · 빌더가 초안을 읽을 때 · 담을 때(pairOn) — 저장 값을 바꾸는 곳은 여기 한 곳 */
+  var PAIR = ['free', 'song'];   // ★[NO_SHOW_1116] 축사 · 축가 둘 중 하나(옛 SHOW_PAIR_1116 셋째 갈래 걷음 · 되살리지 말 것)   // 축사 · 축가 한 카드(① 칸 이름 «축사 · 축가»)
+  function isSpeech(S) { return FREE_KIND[FREE_OLD[S && S.freeWhat] || (S && S.freeWhat) || DEF.freeWhat] === 'speech'; }
+  function midMigrate(S) {
+    if (!S || typeof S !== 'object') return S; if (!S.on) S.on = {};
+    var fw = FREE_OLD[S.freeWhat] || S.freeWhat;
+    if (FREE_KIND[fw] === 'video') {
+      if (S.on.free) { S.on.midvid = 1; if (/^(10|[1-9])$/.test(String(S.freeLen))) S.midLen = String(S.freeLen); delete S.on.free; }
+      S.freeWhat = 'speech'; if (S.freeLen != null && !S.on.free) S.freeLen = DEF.freeLen;
+    }
+    if (FREE_OLD[S.freeWhat] === 'speech') S.freeWhat = 'speech';   // ★[NO_SHOW_1116] 옛 무대 초안(stage · dance · show) = 축사 칸으로(켜짐 그대로 · 축가와 함께면 아래 줄이 축가를 남긴다)
+    var fk2 = FREE_KIND[FREE_OLD[S.freeWhat] || S.freeWhat];
+    if (fk2 === 'gift' || fk2 === 'etc') { delete S.on.free; S.freeWhat = 'speech'; }   // ★[SHOW_PAIR_1116] 선물 · 기타 = 상담 메모(빌더 칸 없음) · 옛 초안은 꺼 둔다
+    if (S.on.free && S.on.song) delete S.on.free;   // 축사 · 축가 둘 중 하나 — 둘이 켜진 옛 초안은 축가를 남긴다
+    return S;
+  }
+  /* 한 카드 안 고르기 — which = 'free'(축사) | 'song'(축가) | '' (둘 다 빼기) · 다른 쪽은 늘 꺼진다 */
+  function pairSet(S, which) { if (!S.on) S.on = {}; delete S.on.free; delete S.on.song; if (which === 'free') { S.on.free = 1; S.freeWhat = 'speech'; } else if (which === 'song') S.on.song = 1; return S; }   // ★[NO_SHOW_1116] 셋째 갈래(stage) 걷음
+  /* ★★[THANKS_SWAP_1122 2026-11-22 사장님 «추천대로»] 감사 인사 ↔ 감사문 둘 중 하나(축사 · 축가 PAIR 와 같은 꼴) — 엔진 순간은 welcome 하나 · 판 S.welcomeKind 'thanks' = 감사문(그 밖 = 감사 인사).
+       서약 카드는 늘 서약(옛 S.vowKind · «무엇을 읽나요 · 서약 / 감사문» 칩 금지 — 2026-11-22 사용자 지시로 삭제) · 서약과 감사문은 함께 담을 수 있다 · 감사문은 신랑 먼저, 신부 다음으로([VOW_GROOM_FIRST_1122]).
+       글칸은 감사 인사 칸(S.tx['welcome.g' · 'welcome.b'] · 옛 한 칸 welcomeText) — 판을 바꾸면 다른 판 글은 S.tx['welcomeAlt.g' · 'welcomeAlt.b']에 보관했다 되돌린다(현장 체크 mkc · 끝 신호 cueSig · 줄 표시 txLn 도 같이).
+       옛 초안(서약 카드에서 감사문을 고른 S.vowKind 'thanks') → thanksMigrate 가 감사문 판(welcome · thanks)으로 옮긴다(서약은 빠지고 · 서약 글칸 = 감사문 글). 부르는 곳: 엔진 norm(RitualCue) · 빌더가 초안을 읽을 때 */
+  var WALT = 'welcomeAlt';
+  function thanksOn(S) { return !!(S && S.welcomeKind === 'thanks'); }
+  function _wSwap(o, a, b) { if (!o || typeof o !== 'object') return; ['g', 'b'].forEach(function (w) { var x = o[a + '.' + w], y = o[b + '.' + w]; if (y != null && y !== '' && y !== 0) o[a + '.' + w] = y; else if (x != null) o[a + '.' + w] = (typeof x === 'string' ? '' : 0); if (x != null && x !== '' && x !== 0) o[b + '.' + w] = x; else if (y != null) o[b + '.' + w] = (typeof y === 'string' ? '' : 0); }); }
+  function thanksSet(S, want) { if (!S) return S; want = !!want; if (thanksOn(S) === want) return S;
+    ['tx', 'mkc', 'cueSig', 'txLn'].forEach(function (f) { if (S[f] && typeof S[f] === 'object') _wSwap(S[f], 'welcome', WALT); });
+    if (want) S.welcomeKind = 'thanks'; else delete S.welcomeKind; return S; }
+  function thanksMigrate(S) {
+    if (!S || typeof S !== 'object') return S;
+    if (S.vowKind === 'thanks' && S.on && S.on.vow) { var on = {}, tx = {}, k; for (k in S.on) on[k] = S.on[k]; for (k in (S.tx || {})) tx[k] = S.tx[k];
+      delete on.vow; on.welcome = 1; S.on = on;
+      ['g', 'b'].forEach(function (w) { if (tx['welcome.' + w]) tx[WALT + '.' + w] = tx['welcome.' + w]; if (tx['vow.' + w] != null) { tx['welcome.' + w] = tx['vow.' + w]; tx['vow.' + w] = ''; } }); S.tx = tx;
+      if (S.vowText) { S.welcomeText = S.vowText; S.vowText = ''; }
+      S.welcomeKind = 'thanks'; }
+    delete S.vowKind; if (S.welcomeKind !== 'thanks') delete S.welcomeKind;
+    return S; }
+  function pairOf(S) { if (onOf(S, 'song')) return 'song'; if (!onOf(S, 'free')) return ''; var k = FREE_KIND[FREE_OLD[S.freeWhat] || S.freeWhat]; return k === 'speech' ? 'free' : ''; }   // [NO_SHOW_1116]
+
+  /* ★★[NARR_ROLE_1115 2026-11-15 대본 · 릴스 방 교통정리 2차(docs runbook 나레이션_교통정리_NARR_ROLE_1115 4절 · 3351677)] «누가» — 하객이 어느 분이 나오는지 듣게.
+       덕담 = 말씀하실 분 · 순서(S.blessWho 'bf,gf' · 첫 분이 먼저) · 축사 = 하시는 분(S.speechWho) · 축가 = 부르시는 분(S.songWho · 두 분 직접이면 S.songSelf).
+       안 고른 날은 지금 판 줄 그대로(엔진 RitualCue 가 고른 날만 역할 줄로) · 이름은 소리로 읽지 않는다(역할만) · 새 녹음 21문장(음성 방 11/16) */
+  var BLESS_WHO = [['gf', '신랑 아버님'], ['bf', '신부 아버님'], ['gm', '신랑 어머님'], ['bm', '신부 어머님']];
+  var GUEST_WHO = [['gfr', '신랑 친구'], ['bfr', '신부 친구'], ['gfa', '신랑 가족'], ['bfa', '신부 가족'], ['cfr', '두 사람 친구']];
+  var SONG_SELF = [['g', '신랑'], ['b', '신부'], ['c', '둘이 함께']];
+  var MID_TONE = { plain: ['midvideo-in-plain', 'midvideo-out-story'], story: ['midvideo-in-story', 'midvideo-out-story'], thanks: ['midvideo-in-thanks', 'midvideo-out-thanks'] };   // 353 → 355 기본 · 352 → 355 · 351 → 354
+  function _whoOk(list, v) { return list.some(function (c) { return c[0] === v; }); }
+  function blessWhoOf(S) { var seen = {}; return String((S && S.blessWho) || '').split(',').filter(function (x) { if (!_whoOk(BLESS_WHO, x) || seen[x]) return false; seen[x] = 1; return true; }).slice(0, 4); }
+  function speechWhoOf(S) { return S && _whoOk(GUEST_WHO, S.speechWho) ? S.speechWho : ''; }
+  function songWhoOf(S) { return S && S.songBy !== 'self' && _whoOk(GUEST_WHO, S.songWho) ? S.songWho : ''; }
+  function songSelfOf(S) { return S && S.songBy === 'self' && _whoOk(SONG_SELF, S.songSelf) ? S.songSelf : ''; }
+  function midToneOf(S) { return (S && S.midTone && MID_TONE[S.midTone]) ? S.midTone : 'plain'; }   /* [SPEECH_SONG_1115] 식중 영상 소개 결 · 기본 plain(353 → 355) */
+  function whoLabel(list, v) { var c = list.filter(function (x) { return x[0] === v; })[0]; return c ? c[1] : ''; }
 
   /* ── 순서 계산 ── */
   function onOf(S, k) { return !!(ALWAYS[k] || (!RETIRED[k] && S && S.on && S.on[k])); }   // [CAKE_OLD_OFF_1017] 걷은 순간은 담아 둔 옛 초안에서도 «안 담김»
@@ -374,7 +436,8 @@
     declare: [12, 15, 8, 20],   // ★[DECLARE_BY_PERSON 2026-10-12] 누가 읽든 같다 — 여는 말 · 맺는 말 12초(136 24음절 · [DECLARE_ANYONE] 여는 말은 하나 + 57 26음절 · 쉼 포함) · 선언문 낭독 15초(66자 글 기준 · ★[DECL_REF_PRINT 2026-10-23] 지금 선언문은 참고 예시 1 · 2 = 104 · 110자라 분당 300자로 약 22초 — 모자란 7초는 뒤 여유 20초 안에서 · 늘리면 예시 시각 · 단체 사진 표 · 근거 장부가 함께 움직인다) · 마이크 · 카드 건네기 8초 · 여유 20초(읽을 분은 정면 가까운 자리 · 걸어 나오고 들어가기). 옛 나레이션 판(엄숙 16 · 따뜻 12 · 박수 30) 걷음
     tribute: { one: [26, 34.7, 40, 30], long: [26, 138.8, 40, 30], none: [26, 0, 40, 30] },   /* ★[EST_TRUE_1031] 말 없는 시간 25 → 40 — 인사 동작 15 → 30(양가 각각) */   // [SOURCE_FIRST_1016] 이름 줄 = 자료 FF 2-1(45음절 9초 · +6.2) · 구호 GG 1(−0.2)   // ★[TRIB_TIME_1014] 대본을 지금 소리로 다시 쟀다 — 이름 줄 2.8(짝 줄 3.4) + 사이 1 + 여는 말 7.4 + 구호 2.6 + 맺는 말 6.2 = 20초(옛 38 · 42.5 는 꽃 헌정 때 대본 · 말 없이 판도 대본은 같다)
     song: [8, 0, 210, 20],   // [SONG_BACK_1011] 여는 말 8초(19 narr-song · 32음절) · 노래 3분 30초(옛 실측 «축가 1곡» 210 · 자료 중앙값 3분) · 오가는 여유 20초(부르실 분이 앞으로 · MR 시작 · 인사)
-    free: [12, 0, 188, 5],   // [FREE_WHAT] 말 없는 시간은 길이 칩에서 — 60 × 분 + 8(3분 188 · 2분 128 · 1분 68)
+    free: [12, 0, 188, 5],
+    midvid: [12, 0, 188, 5],   // [SPEECH_SONG_1115] 식중 영상 — 여는 말 · 60 × 분 + 8(옛 free 영상 갈래와 같은 셈)   // [FREE_WHAT] 말 없는 시간은 길이 칩에서 — 60 × 분 + 8(3분 188 · 2분 128 · 1분 68)
     letter: { each: [21, 122, 16, 10], parent: [17, 138.8, 16, 10] },   // [SOURCE_FIRST_1016] 여는 말 첫 문장 = 자료 G1 62 · GG 1
     /* [CAKE_TOAST_SPLIT] 종전 «케이크와 축배»(both.none [41, 0, 63, 106])를 두 순간에 나눈다 — 합은 그대로.
        축배 몫 = 축배만 판(여는 말 + 잔 안내 + 선창 + 마무리 · [22, 0, 20, 40]) · 케이크 몫 = 나머지. 한쪽만이면 종전 «케이크만» · «축배만» 줄. */
@@ -390,8 +453,8 @@
   /* [MATJEOL_1011 2026-10-11 사장님 «입장 끝에 늘 넣기»] 맞절 몫 15초 — 청하는 한 줄 3초(14음절) · 마주 보기 · 3초 숙이고 · 3초 멈추고 · 3초 일어나기 · 다시 앞 보기 12초.
      따로 여유를 두지 않는다 — 걸어 들어와 서는 차이는 입장 여유(42초)가 이미 맡는다. ★기록 예시 단체 사진이 15분 경계(넉넉 합 25.49분)라 2단계(예시 다시 짜기)에서 숫자를 한 번에 맞춘다 → [EX_STD_1012 2026-10-12] 반지 · 케이크가 빠져 기록 단체 사진 18~22(넉넉 합 21.6분 · 알림 없음) → [EX_ENTRY_FEEL_1012] 입장 힘차게(12초)로 19~22 */
   var BOW = TIME.matjeol;   // [MATJEOL_SPLIT_1013] 따로 순간이 되어 입장 몫에 더하지 않는다 — 값은 TIME.matjeol 한 곳
-  /* ★[THANKS_IN_VOW 2026-10-11 사장님 «서약 카드 안에서 고르기»] 감사문 몫 — 여는 말 7초(133 · 29음절)뿐이고 맺는 말이 없다(서약은 여는 말 + 맺는 말 21초).
-     두 분이 읽는 시간(한 분 300자쯤) · 말 없는 시간 · 여유는 서약과 같다 */
+  /* ★[THANKS_SWAP_1122 2026-11-22 · 옛 THANKS_IN_VOW 10-11] 감사문 몫 — 여는 말 7초(133 · 29음절)뿐이고 맺는 말이 없다.
+     두 분이 읽는 시간(한 분 300자쯤) · 말 없는 시간 · 여유는 서약과 같다 · 이제 감사 인사 자리(welcome)의 감사문 판이 쓴다 */
   var THANKS_TIME = [7, 100, 8, 10];   // ★[REVIEW29_1023 검토 153] 다시 쟀다 — 133 = 25음절 5초 + 문장 사이 1.25 = 6.3 → 7 그대로   // [SOURCE_FIRST_1016] 읽는 시간은 글 안내(한 분 300자쯤 · 서약과 같은 칸)를 따른다 — 자료 Z 1 은 «약 1분»(글을 짧게 쓰면 그만큼 짧다)
   /* ★★[EST_TRUE_1031] 두 분이 적어 둔 글의 읽는 시간 — 음절 ÷ 4 + 5초(분당 240음절 · 사람이 소리 내 읽는 속도) · 글이 없으면 0(종전 값을 쓴다).
        엔진(ritual-cue live.est)과 본식 합(partsOf 의 말하는 시간)이 같은 값을 쓴다 · 신랑 · 신부 칸(S.tx)을 더하고 없으면 옛 한 칸 */
@@ -404,7 +467,7 @@
        한 분만 적은 글이면 두 분 몫을 따로 셈해 더한다 · 둘 다 현장이면 기본 시간 · 보관 글 · 체크를 풀었을 때의 글은 그대로 */
   var SITE_TX = { welcome: 1, vow: 1, letter: 1 };
   function _txN(t) { return String(t || '').replace(/[\s.,!?·…~'"“”‘’()\[\]«»<>:;\-]/g, '').length; }
-  function _talkBase(S, k) { var t = TIME[k]; if (k === 'vow') return (S.vowKind === 'thanks' ? THANKS_TIME : t)[1]; if (k === 'letter') return (t[chipOf('letter', S)] || t.each)[1]; return t && t[1] || 0; }
+  function _talkBase(S, k) { var t = TIME[k]; if (k === 'welcome' && thanksOn(S)) return THANKS_TIME[1];   /* [THANKS_SWAP_1122] */ if (k === 'letter') return (t[chipOf('letter', S)] || t.each)[1]; return t && t[1] || 0; }
   function textSec(S, k) {
     var mk = (S && S.mkc) || {}, sg = SITE_TX[k] && !!mk[k + '.g'], sb = SITE_TX[k] && !!mk[k + '.b'];
     if (sg || sb) { if (sg && sb) return 0; var n1 = _txN(((S && S.tx) || {})[k + '.' + (sg ? 'b' : 'g')]); return n1 ? Math.round(n1 / 4 + 5) + Math.round(_talkBase(S, k) / 2) : 0; }   // [B2_NA_22]
@@ -415,8 +478,8 @@
     var t = TIME[k], i = seq.indexOf(k);
     switch (k) {
       case 'entry': return t[String(S.entry || 'A').toUpperCase()] || t.A;   // [MATJEOL_SPLIT_1013] 맞절 몫(BOW)은 matjeol 순간이 진다 — 종전 [MATJEOL_1011] 입장 끝 +15초
-      case 'vow': return withTx(S.vowKind === 'thanks' ? THANKS_TIME : t, S, 'vow');   // [THANKS_IN_VOW] · [EST_TRUE_1031] 적은 글 길이
-      case 'welcome': return withTx(t, S, 'welcome');   // [EST_TRUE_1031]
+      case 'vow': return withTx(t, S, 'vow');   // [EST_TRUE_1031] 적은 글 길이 · [THANKS_SWAP_1122] 서약은 늘 서약
+      case 'welcome': return withTx(thanksOn(S) ? THANKS_TIME : t, S, 'welcome');   // [EST_TRUE_1031] · [THANKS_SWAP_1122] 감사문 판은 감사문 몫
       case 'ring': return seq[i + 1] === 'declare' ? t.toDeclare : t.other;
       case 'declare': return t;   // [DECLARE_BY_PERSON] 판 없이 하나
       case 'bless': {   /* ★★[COMBO_171_1030 검토 171 C04] 덕담 시간 = 말씀하실 분 수 × 한 분 1분쯤(76.5초 · 옛 고정 153 = 두 분) · 받은 원고가 더 길면 원고(300자 ≈ 1분) — 안 고르면 종전 그대로(153) · 사람별 타이머는 콘솔 그대로 */
@@ -430,6 +493,7 @@
       case 'letter': return withTx(t[chipOf('letter', S)], S, 'letter');   // [EST_TRUE_1031]
       case 'free': { var fl = +chipOf('freeLen', S);   // 축사 판: 여는 말 14 · 사람 말 60×분−20 · 걸음 12 · 여유 10(2분이면 대본 126 · 넉넉 161)
         return FREE_KIND[chipOf('free', S)] === 'speech' ? [14, 60 * fl - 20, 26, 10] : [t[0], t[1], 60 * fl + 8, t[3]]; }   /* ★[EST_TRUE_1031] 축사 걸음 12 → 26(엔진 live 60 × 분 + 20 과 같은 셈) */
+      case 'midvid': { var ml = +chipOf('midLen', S); return [t[0], t[1], 60 * ml + 8, t[3]]; }   // [SPEECH_SONG_1115]
       case 'cake': return onOf(S, 'toast') ? t.both : t.only;   // [CAKE_TOAST_SPLIT]
       case 'toast': return onOf(S, 'cake') ? t.both : t.only;
       case '_close': return seq.indexOf('tribute') > -1 ? t.withTribute : t.noTribute;
@@ -444,8 +508,8 @@
      규칙 안인데 본식 상한(capSec = 단체 사진 16분을 남긴 몫)을 넘는 드문 조합(테이블 인사 + 짧은 순간 넷 꼴)은 막지 않고
      테이블 인사 시간을 넘는 만큼만 줄인다(tableSecOf · 30초 단위 · 두 테이블 몫 아래로는 안 줄인다) — 빌더 · 콘솔 · 시간표가 같은 값을 본다.
      길이 칩을 늘리는 쪽(축사 길게 …)은 줄이기 전 값(bodyRaw)으로 재서 넘으면 무엇을 할지 말하는 창(capMsg)으로 막는다. scripts/audit/body-cap.mjs */
-  var CNT_PICK = ['candle', 'welcome', 'vow', 'ring', 'declare', 'bless', 'free', 'song', 'letter', 'tribute', 'toast', 'table'];
-  var CNT_LONG = { bless: 1, free: 1, song: 1, letter: 1, tribute: 1, table: 2 };
+  var CNT_PICK = ['candle', 'welcome', 'vow', 'ring', 'declare', 'bless', 'free', 'song', 'midvid', 'letter', 'tribute', 'toast', 'table'];
+  var CNT_LONG = { bless: 1, free: 1, song: 1, midvid: 1, letter: 1, tribute: 1, table: 2 };   // [SPEECH_SONG_1115] 식중 영상도 긴 순간 하나
   var CNT_MAX = 6, CNT_LONG_MAX = 3;
   function countOf(S) { var n = 0, l = 0; CNT_PICK.forEach(function (k) { if (onOf(S, k)) { n++; l += CNT_LONG[k] || 0; } }); return { n: n, long: l, max: CNT_MAX, longMax: CNT_LONG_MAX }; }
   /* 늘리는 쪽만 막는다(이미 넘은 옛 초안은 그대로 두고 빼기는 늘 된다) · '' = 통과 · 'n' = 7번째 · 'long' = 긴 순간 넷째 */
@@ -460,6 +524,11 @@
     return Math.min(full, Math.max(Math.min(full, TABLE_SEC * 2), room)); }
   function bodyRaw(S) { _NOFIT = 1; try { return bodySec(S); } finally { _NOFIT = 0; } }   // 테이블 인사를 줄이기 전 본식 합(길이 칩 확인용)
   function tableCut(S) { return onOf(S, 'table') ? Math.max(0, tableFull(S) - tableSecOf(S)) : 0; }   // 줄인 초(0 = 그대로)
+  /* ★[RA5_TABLE_EACH 2026-11-07 규칙 감사 · 재검증 재수정] 테이블마다 몇 초 — 콘솔 지문 · 순서 카드가 같은 원천(tableSecOf)을 읽는다 ·
+       줄지 않은 날 «1분 30초쯤»(종전 글 그대로) · 줄었으면 5초 단위 «약 45초 · 약 1분 20초» */
+  function tableEachTxt(S, seq) { var n = tableN(S), sec = tableSecOf(S, seq) / n; if (!(n >= 1) || sec >= TABLE_SEC) return '1분 30초쯤';
+    sec = Math.max(5, Math.round(sec / 5) * 5); var m = Math.floor(sec / 60), r = sec % 60;
+    return '약 ' + (m ? m + '분' + (r ? ' ' + r + '초' : '') : r + '초'); }
   function lohi(p) { return [p[0] + p[1] + p[2], p[0] + 1.25 * p[1] + p[2] + p[3]]; }
   // 본식 합(초) — a = 대본 합 · b = 넉넉 합. 식전(하객 맞이·식전 영상)은 넣지 않는다.
   function bodySec(S) {
@@ -495,7 +564,7 @@
   /* ★★[END_FLOW_1030 · BODY_CAP_1030 검토 167 2026-10-30 사장님] 닫는 인사 뒤 몫 — 40분 셈에 넣는다(본식 + 테이블 인사 + 이 몫 + 단체 사진 = 40).
        pre = 사진 전 안내(265 · 266)가 옛 사진 안내(26 · 닫는 인사 몫 46초 안)보다 긴 초(식사 있음 21 · 없음 9 · 엔진 글 길이 셈 · open-course 가 대조) ·
        online = 디지털 참석 날 온라인 인사(62 + 두 분 2분 · 엔진 live 와 같은 값). 빌더는 S 에 digital · meal 이 없어 마이페이지가 준 값을 setPost 로 싣는다 */
-  var POST_SEC = { none: 5, noneNt: 0, noneNc: 0, meal: 12, mealNt: 6, mealNc: 2, mealNr: 10, mealNrNt: 5, mealNrNc: 0, online: 120 };   // ★[INFO_SPLIT_200 검토 200 수정 2] 마무리 멘트 판 = 식사 없음 · 식사 + 예약 시각 · 식사 + 예약 시각 없음 × 칩(Nt · Nc) — 엔진 셈 그대로(body-cap 이 대조)
+  var POST_SEC = { none: 5, noneNt: 0, noneNc: 0, meal: 5, mealNt: 0, mealNc: 0, mealNr: 5, mealNrNt: 0, mealNrNc: 0, online: 0 };   /* ★[CLOSE_C_GO_1122] 폐식 카메라 인사 2분(62 + 두 분) 걷음 — 온라인 날 구령 앞 감사 한 줄은 닫는 인사 큐(본식) 안이라 여기 몫 0 */   /* ★[NARR_DEPLOY_1116 검사 기대 갱신] NARR_FIX_1115_1 식사 날 마무리도 287 · 292 · 325 판 → 식사 판 몫 = 식사 없는 판 몫(엔진 셈 · body-cap 대조 · 옛 meal 12 · mealNt 6 · mealNc 2 · mealNr 10 · mealNrNt 5) */   // ★[INFO_SPLIT_200 검토 200 수정 2] 마무리 멘트 판 = 식사 없음 · 식사 + 예약 시각 · 식사 + 예약 시각 없음 × 칩(Nt · Nc) — 엔진 셈 그대로(body-cap 이 대조)
   var _POST = {};
   function setPost(o) { _POST = o || {}; }
   function _postOf(S, f) { if (S && typeof S[f] === 'boolean') return S[f]; if (f === 'guide') return S && S.guide != null ? !!S.guide : _POST.guide !== false; return !!_POST[f]; }   // ★[GUIDE_ALWAYS_202] 하객 안내는 기본 켜짐(ritual-cue gOn 과 같은 규칙)
@@ -513,7 +582,7 @@
   function capNeed(S1) { return Math.max(1, Math.ceil((bodySec(S1)[1] - capSec(S1)) / 60)); }
   function capMsg(S1, add, k) { if (add) return { title: '이 순간을 담으려면 본식을 약 ' + capNeed(S1) + '분 덜어 주세요', body: '다른 순간을 빼거나 길이를 줄여 주세요 · 사진 시간을 지키기 위해서예요.' };
     /* ★[EVENT_COUNT_CAP 6] 길이 칩 — «몇 분 덜기» 대신 할 일을 말한다(짧게 할 수 있는 다른 긴 순간 하나를 이름으로) */
-    var cand = ['free', 'bless'].filter(function (x) { return x !== k && onOf(S1, x) && (x === 'free' ? +chipOf('freeLen', S1) > 1 : +(S1.blessN || 2) > 1); })
+    var cand = ['free', 'midvid', 'bless'].filter(function (x) { return x !== k && onOf(S1, x) && (x === 'free' ? +chipOf('freeLen', S1) > 1 : x === 'midvid' ? +chipOf('midLen', S1) > 1 : +(S1.blessN || 2) > 1); })   /* [SPEECH_SONG_1115] */
       .sort(function (a, b) { return lohi(partsOf(b, S1))[1] - lohi(partsOf(a, S1))[1]; })[0];
     var nm = cand ? nameOf(cand, S1) : '';
     return { title: '이 길이로 하려면 다른 순간을 하나 빼' + (nm ? '거나 ' + nm + _jo(nm) + ' 짧게 해' : '') + ' 주세요', body: '사진 시간을 지키기 위해서예요.' }; }
@@ -572,7 +641,8 @@
   function flowLv(k, S) {
     var L = level(k, S); if (L === 5) return 5;
     if (k === 'tribute') return chipOf('tribute', S) === 'none' ? 4.5 : 4.8;
-    if (k === 'free') return chipOf('free', S) === 'video' ? 4.2 : 4;
+    if (k === 'free') return 4;
+    if (k === 'midvid') return 4.2;   // [SPEECH_SONG_1115] 옛 free 영상 갈래 값
     return FLOW_LV[k] != null ? FLOW_LV[k] : L;
   }
 
@@ -732,8 +802,9 @@
   function voiceLab(k, S, o) { var v = voiceKind(k, S, o); if (v !== 'live') return VOICE_KIND[v].lab;
     if (k === 'bless') return '당일 직접 · 부모님';   // [R1-36] 덕담은 부모님이 말한다 · «가족»은 범례에 없는 말
     if (k === 'declare') return '당일 직접 · ' + (declBy(S) || '선언하실 분');   // [DECLARE_ANYONE] 두 분이 적은 분 · 안 적었으면 «선언하실 분»
-    if (k === 'free') return '당일 직접 · 축사하시는 분';
+    if (k === 'free') return FREE_KIND[chipOf('free', S)] === 'speech' ? '당일 직접 · 축사하시는 분' : '당일 직접';   // ★[MID17_CONSOLE 2026-11-07 MID17-10] 축사 갈래만 «축사하시는 분» — 식중 영상(영상 상영 중 콘솔 갈래 칩)이 «축사하시는 분»으로 떴다 · 영상 · 선물 · 기타는 식전 영상 자리와 같은 «당일 직접»
     if (k === 'song') return '당일 직접 · 노래해 주실 분';   // [SONG_BACK_1011]
+    if (k === 'midvid') return '당일 직접';   // [SPEECH_SONG_1115] 식중 영상(옛 free 영상 갈래와 같은 말)
     return '당일 직접'; }
   function prepLine(S) { var n = prepCount(S), a = [];
     if (n.couple) a.push('두 분이 준비할' + NB + '것' + NB + n.couple + '가지'); if (n.parents) a.push('부모님께' + NB + '부탁드릴' + NB + '것' + NB + n.parents + '가지');   /* [R3-11] «부모님께 / 부탁드릴 것»으로 갈렸다 */   // 3-9 «준비할 것 N가지» · «부탁드릴 것 N가지»는 한 덩어리
@@ -751,9 +822,13 @@
     _close: '두 분이 인사하고 본식을 마쳐요',
     table: '두 분이 테이블을 돌며 하객께 인사해요'   // [TABLE_GREET_1008]
   };
+  /* ★[MID17_NAME 2026-11-07 재검증 재수정] 식중 영상 = free 한 칸의 영상 갈래(S.on.free + S.freeWhat 'video' · 길이 S.freeLen) — 이름 · 칸 글 · ② 머리 한 줄은 여기 한 곳(nameOf · tileOf · oneOf) */
+  var MID_NAME = '식중 영상', MID_TILE = '두 분이 준비한 영상을 함께 봐요', MID_ONE = '두 분이 준비한 영상을 함께 봐요.';
+  /* ★★[SPEECH_SONG_1115 2026-11-15 대표님] 식중 영상은 따로 넣고 빼는 순간(midvid) — 축사 · 축가와 함께 담을 수 있다 · 길이 S.midLen */
+  CARDS.midvid = { n: MID_NAME, sn: MID_NAME, one: MID_ONE, tile: MID_TILE, shot: '함께 보며 웃는 하객들', who: '두 분' };
   var TILE_CANDLE = { parents: '양가 부모님이 초에 불을 밝혀요', fathers: '양가 아버님이 초에 불을 밝혀요', others: '두 분이 부탁한 분들이 촛불을 밝혀요' };
   for (var _tk in TILE) if (CARDS[_tk]) CARDS[_tk].tile = TILE[_tk];
-  function tileOf(k, S) { if (k === 'candle') { var w = candleWhoOf(S); if (TILE_CANDLE[w]) return TILE_CANDLE[w]; if (w === 'mothers' && S && S.candleWho === 'mothers') return '양가 어머님이 초에 불을 밝혀요'; } return TILE[k] || ''; }   /* ★[NARROW_170_1030 검토 170] 고르기 전 카드는 «양가 대표 두 분»(169) · 어머님을 고르면 고른 분 호칭 */
+  function tileOf(k, S) { if (k === 'candle') { var w = candleWhoOf(S); if (TILE_CANDLE[w]) return TILE_CANDLE[w]; if (w === 'mothers' && S && S.candleWho === 'mothers') return '양가 어머님이 초에 불을 밝혀요'; } if (k === 'midvid' || (k === 'free' && FREE_KIND[chipOf('free', S)] === 'video')) return MID_TILE;   /* ★[MID17_NAME 2026-11-07] 식중 영상 칸 글 */ if (k === 'welcome' && thanksOn(S)) return '두 분이 하객께 감사문을 읽어요';   /* [THANKS_SWAP_1122] */ return TILE[k] || ''; }   /* ★[NARROW_170_1030 검토 170] 고르기 전 카드는 «양가 대표 두 분»(169) · 어머님을 고르면 고른 분 호칭 */
 
   /* ══ [SAMPLE_CUT 2026-09-26 코워크 최종판 4장] 대표 한 줄 — 칸 · 미리 보기 창에서 순간마다 고정(판 칩과 상관없이 · 화촉만 서는 분을 따라)
      짧은 여는 말(10초 안)은 클립을 통째로 · 긴 다섯은 **같은 부모 클립**을 처음부터 틀다 둘째 문장 끝에서 멈춘다(새 녹음 0).
@@ -765,11 +840,9 @@
     prevideo: { slug: 'narr-prevideo-in' }, candle: { slug: 'narr-candle-in-', who: 1 },
     entry: { slug: 'entry-A', cut: 2 }, matjeol: { slug: 'narr-entry-bow' } /* [MATJEOL_SPLIT_1013] 132 통째(14음절) · 녹음 전엔 글로 */, welcome: { slug: 'narr-welcome-in' }, bless: { slug: 'narr-bless-mid' } /* [BLESS_AFTER_DECLARE 10/12] 새 코스의 덕담 여는 말은 늘 가운데 문안(23) — «서약의 문을 여는»(22)은 옛 가족 코스만 */,
     vow: { slug: 'narr-vow-in', cut: 2 }, ring: { slug: 'narr-ring-in', cut: 2 },
-    declare: { slug: 'narr-declare-in-friend' } /* [DECLARE_BY_PERSON] 옛 30 나레이션 선언 걷음 · 여는 말(녹음 전 · 글로 먼저) */, song: { slug: 'narr-song' } /* [SONG_BACK_1011] 여는 말 통째(10초 안) */, tribute: { slug: 'tribute-in', cut: 2 },
-    free: { slug: 'narr-free-in-speech' } /* [SPEECH_TILE_1012] 103 축사 여는 말 */, letter: { slug: 'letter-each' },
-    /* ★[SAMPLE_CAKE 2026-10-07 사장님 «부분만 선택할 때 이것만 음성이 없었어»] 케이크 커팅 대표 줄 = 42 toast-both(«케이크가 준비되어 있습니다…» · 이미 녹음 · 새 녹음 0).
-       [CAKE_TOAST_SPLIT](09-27)로 케이크가 따로 순간이 될 때 이 표에 줄을 안 걸어, ① 창이 «처음부터»만 띄우고 소리가 없었다. slug 이름이 toast 인 것은 옛 «케이크와 축배» 시절 이름 그대로라서다(엔진 줄은 k=cake) */
-    cake: { slug: 'toast-both' },
+    declare: { slug: 'narr-declare-in-friend' } /* [DECLARE_BY_PERSON] 옛 30 나레이션 선언 걷음 · 여는 말(녹음 전 · 글로 먼저) */, song: { slug: 'narr-song' } /* [SONG_BACK_1011] 여는 말 통째(10초 안) */, tribute: { slug: 'tribute-in' } /* ★[TRIBUTE_GO_1122] 걷는 말 기본 소리가 236(한 문장)이 됐다 — 통째로(멈출 자리 cut2Ms 가 필요 없다) */,
+    free: { slug: 'narr-free-in-speech' } /* [SPEECH_TILE_1012] 103 축사 여는 말 */, midvid: { slug: 'midvideo-in-plain' } /* [SPEECH_SONG_1115] 58 식중 영상 여는 말(옛 free 영상 갈래 미리 보기와 같은 줄) */, letter: { slug: 'letter-each' },
+    /* ★[CAKE_FILES_OFF_1110 사장님 11/10 «케이크는 없어졌잖아 삭제해»] 케이크 대표 줄(옛 SAMPLE_CAKE · 42 toast-both)은 걷었다 — 케이크 순간 RETIRED · 소리 파일까지 지움 · 되살리기 금지 */
     /* ★[SAMPLE_TOAST_LIVE 2026-10-03] 축배 대표 줄 = 지금 예식에서 나는 76 toast-both-b(글자 그대로 · 화면은 따옴표).
        종전 107 toast-both-pour-b 는 [WINE_POUR_OFF](09-27)가 sampleS 를 «붓지 않음»으로 바꾼 뒤 미리 보기 엔진에 없는 줄이 되어
        ① 창 축배가 글 · 소리 · 영상 셋 다 비어 있었다(되살리지 말 것). */
@@ -778,7 +851,7 @@
     _close: { slug: 'narr-close-bow' },
     table: { slug: 'narr-table-in' }   // [TABLE_GREET_1008] 131 · 녹음 전엔 글로
   };
-  function sampleOf(k, S) { var sm = SAMPLE[k]; if (!sm) return null; var o = { slug: sm.slug, cut: sm.cut || 0, screen: sm.screen || '' };
+  function sampleOf(k, S) { var sm = SAMPLE[k]; if (k === 'welcome' && thanksOn(S)) sm = { slug: 'narr-thanks-in' };   /* [THANKS_SWAP_1122] 감사문 판 대표 줄 = 여는 말 133 통째 */ if (!sm) return null; var o = { slug: sm.slug, cut: sm.cut || 0, screen: sm.screen || '' };
     if (sm.who) o.slug = 'narr-candle-in-' + candleWhoOf(S); return o; }
   function firstSentences(t, n) { var parts = String(t || '').match(/[^.?!]+[.?!]+/g) || [String(t || '')]; return parts.slice(0, n).join(' ').replace(/\s+/g, ' ').trim(); }
   /* 대표 한 줄을 들을 때 엔진을 부를 S — 모든 순간을 담고 판은 표의 판(입장 A · 엄숙 · 서로에게 · 케이크와 축배 · 와인 두 병 · 영상) */
@@ -814,23 +887,26 @@
       case 'candle': { var cw = candleWhoOf(S);
         return cw === 'others' ? [['couple', '화촉을 밝혀 주실 두 분께 부탁드리기', 'ask', null, NOTE_ASK]] : [['parents', '화촉 · ' + (CANDLE_ASK[cw] || CANDLE_ASK.mothers) + ' 불을 밝히고 ' + (cw === 'parents' ? '' : '서로 한 번, ') + '하객께' + (cw === 'parents' ? '' : ' 한 번') + ' 인사해 주세요', 'ask', null, NOTE_ASK]]   /* [LINE_R1_1014] 두 분이면 «서로 한 번, 하객께 한 번»(CANDLE_BOW_1012) */   /* [OPEN_WORDS_1013] 부탁받는 분이 «인사까지»를 미리 안다(CANDLE_BOW_1012) */; }
       case 'entry': return S && S.entryVoice === 'couple' ? [['couple', FEATURE.upLive ? '두 분 목소리 준비 · 입장 인사 ' + voiceState(S, ['entry']) : '입장 인사 녹음 · 대본을 드려요(휴대폰 음성 메모로 충분해요)', 'send', 7]] : [];   // [LISTEN_PAGE] 말투 · 첫 모습은 ② 에서 고른다
-      case 'welcome': return [['couple', '감사 인사 한두 문장 · 적어 주시면 큰 글씨 카드로 드려요', 'write', 7]];   // ★[WELCOME_CARD_1014 라운드 3] 이야기 안심(«미리 적어 주신 인사말 카드를 저희가 바로 건네 드려요») · 콘솔 사다리가 약속한 카드를 준비 줄도 말한다 — 서약문 줄과 같은 말(VOW_CARD_PRINT_1014 · 실제로 인쇄)
+      case 'welcome': if (thanksOn(S)) return [['couple', '감사문 · 한 분 300자쯤(모두 600자쯤) · 적어 주시면 큰 글씨 카드로 드려요', 'write', 7]];   // [THANKS_SWAP_1122] 감사문 판(옛 서약 카드 감사문 줄 그대로)
+        return [['couple', '감사 인사 한두 문장 · 적어 주시면 큰 글씨 카드로 드려요', 'write', 7]];   // ★[WELCOME_CARD_1014 라운드 3] 이야기 안심(«미리 적어 주신 인사말 카드를 저희가 바로 건네 드려요») · 콘솔 사다리가 약속한 카드를 준비 줄도 말한다 — 서약문 줄과 같은 말(VOW_CARD_PRINT_1014 · 실제로 인쇄)
       case 'bless': return [['parents', '덕담 원고 · 한 분 300자 안팎(1분쯤) · 받으면 큰 글씨 카드로 돌려드려요', 'ask', 7, '덕담에 넣을 이야기 하나를 골라 건네 드리면 쓰기 쉬워요']];   // ★[BLESS_STORY_NOTE_1014 원고 9장 ③ · 자료 X 1 «재료 모으기»]   // [R1-20] 400자는 약 80초라 «1분쯤»과 안 맞았다 · 끊긴 괄호 말을 끝맺음
-      case 'vow': return [['couple', (S && S.vowKind === 'thanks' ? '감사문' : '서약문') + ' · 한 분 300자쯤(모두 600자쯤) · 적어 주시면 큰 글씨 카드로 드려요', 'write', 7]];   // ★[VOW_CARD_PRINT_1014 2026-10-14 사장님 «추천대로»] 실제로 인쇄한다 — 안심 «배우자분께 건네»는 종이가 있어야 된다   // [WC_LIMIT 2-5] ③ 칸과 같은 숫자 · [THANKS_IN_VOW] 감사문이면 이름만 바뀐다
+      case 'vow': return [['couple', '서약문' + ' · 한 분 300자쯤(모두 600자쯤) · 적어 주시면 큰 글씨 카드로 드려요', 'write', 7]];   // ★[VOW_CARD_PRINT_1014 2026-10-14 사장님 «추천대로»] 실제로 인쇄한다 — 안심 «배우자분께 건네»는 종이가 있어야 된다   // [WC_LIMIT 2-5] ③ 칸과 같은 숫자 · [THANKS_IN_VOW] 감사문이면 이름만 바뀐다
       case 'ring': return [['couple', '반지 두 개 · 평소 끼던 반지여도 괜찮아요', 'bring', 0]];
       case 'declare': { var dp = declBy(S);   // [DECLARE_BY_PERSON] 늘 사람이 읽는다 · [DECLARE_ANYONE] 적은 분께 부탁 · 안 적었으면 «정하기»가 할 일로 남는다(예시는 칸에만)
         return dp ? [['couple', '성혼 선언문 낭독 · ' + dp + '께 부탁드리기', 'ask', null, NOTE_ASK]] : [['couple', '성혼 선언문 읽어 주실 분 정하기', 'ask', null, NOTE_ASK]]; }
       /* [SONG_BACK_1011] 부르실 분께 부탁 · 반주(MR)는 두 분이 사흘 전까지 보낸다(준비한 순서 영상과 같은 마감) */
-      case 'song': return (S && S.songBy === 'self' ? [] : [['couple', '축가 부르실 분 정하기', 'ask', null, NOTE_ASK]]).concat([   /* ★[REVIEW_166_1030 검토 166 B8] «두 분이 직접»이면 섭외 할 일은 없다(MR 준비는 그대로) */   /* [SONG_ANYONE_WORDS_1013] «불러 주실 분께 부탁드리기»는 두 분이 직접 부르는 날 틀린 말 */ ['couple', '축가 반주(MR) 파일 · 곡 이름과 함께 · 3분 안팎 한 곡', 'send', 3]]);   // ★[SONG_3MIN 2026-10-12] 자료 B «하이라이트만 3분 안쪽» · C 3:00 · L 3분 · 시간 표 210초(TIME.song)
+      case 'song': { var sgw = songWhoOf(S), sgL = sgw ? whoLabel(GUEST_WHO, sgw) : (S && S.songWho === 'etc' ? '부르실 분' : '');   /* ★[N20_SONG_ASK_1119 R3 #05 · 대기·대표님 결정] «누가» 칩을 고른 날은 «정하기»가 아니라 «그분께 부탁드리기» — 성혼 선언([DECLARE_ANYONE] «… 께 부탁드리기»)과 같은 꼴 · 고른 뒤 «다음»의 «축가 부르실 분 정하기가 남아 있어요»가 이미 고른 것을 또 하라는 말로 읽혔다 · 안 고른 날 · 두 분 직접은 종전 그대로 */
+        return (S && S.songBy === 'self' ? [] : [['couple', sgL ? sgL + '께 축가 부탁드리기' : '축가 부르실 분 정하기', 'ask', null, NOTE_ASK]]).concat([   /* ★[REVIEW_166_1030 검토 166 B8] «두 분이 직접»이면 섭외 할 일은 없다(MR 준비는 그대로) */   /* [SONG_ANYONE_WORDS_1013] «불러 주실 분께 부탁드리기»는 두 분이 직접 부르는 날 틀린 말 */ ['couple', '축가 반주(MR) 파일 · 곡 이름과 함께 · 3분 안팎 한 곡', 'send', 3]]); }   // ★[SONG_3MIN 2026-10-12] 자료 B «하이라이트만 3분 안쪽» · C 3:00 · L 3분 · 시간 표 210초(TIME.song)
       case 'tribute': { var t = chipOf('tribute', S), tr = t === 'none' ? [] : [['couple', crossTribute(S) ? '서로의 부모님께 드릴 말 · 한마디부터 1분쯤까지' : '부모님께 드릴 말 · 한마디부터 1분쯤까지'   /* [TRIB_ONE_SAY] */, 'write', null, NOTE_TRIB]];
         return tr.concat(goodsPrep('tribute', S)); }
       case 'free': {   // [FREE_WHAT] 무엇을 · 길이가 곧장 반영된다
         var fk = FREE_KIND[chipOf('free', S)], n = chipOf('freeLen', S);
-        if (fk === 'video') return [['couple', '준비한 순서 영상(휴대폰으로 가로로 찍은 영상 · ' + n + '분 안)', 'send', 3]];   // [SEND_WORDS 2-8] 이름 없이 붙던 «영상 파일»
+        if (fk === 'video') return [];   /* ★★[MID17_PREP 2026-11-07 재검증 재수정 · 사장님 식중 영상 결정] 식중 영상은 마이페이지 «식중 영상»이 링크로 받는다 — 식전 영상 [PV_MYPAGE_1102] 와 같은 결정(같은 것을 두 번 세지 않게) · 옛 할 일 [SEND_WORDS 2-8] «준비한 순서 영상(휴대폰으로 가로로 찍은 영상 · n분 안)» 되살리지 말 것 */
         if (fk === 'etc') return [['couple', '준비한 순서 알려 주기 · ' + (String(S.freeEtc || '').trim() || '무엇을 할지') + ' · ' + n + '분 · 필요한 것(음악 · 마이크 · 화면)', 'send', 7]];   // [FREE_ETC]
         if (fk === 'speech') return [['couple', '축사 원고 · 1분에 300자쯤 · 받으면 큰 글씨 카드로 돌려드려요 · 전 연인 · 술자리 이야기는 빼 주세요'   /* [LINE_R1_1014] «부탁드리기»로 열면 사흘 전 마감이 «사흘 전에 부탁해도 된다»로 읽힌다 · 덕담 줄과 같은 꼴 */   /* [SPEECH_WORDS_1013] «분당» → «1분에» · 다른 순간과 같은 «큰 글씨 카드» */, 'ask', 3]];
         return [['couple', '무엇을 누가 건넬지 알려 주기(저희가 자리를 맞춰요)', 'send', 7]];
       }
+      case 'midvid': return [];   /* [SPEECH_SONG_1115] 식중 영상은 마이페이지 «상영 영상»이 링크로 받는다(옛 free 영상 갈래 MID17_PREP 와 같다) */
       case 'letter': return [['couple', chipOf('letter', S) === 'each' ? '서로에게 편지 · 한 분 400자쯤' : '부모님께 편지 · 한 분 400자쯤', 'write', null, NOTE_READ]];
       case 'cake': return goodsPrep('cake', S);   // [CAKE_TOAST_SPLIT] 케이크 준비만
       case 'toast': {
@@ -897,8 +973,7 @@
     heavyBack: '앉아서 듣는 순간이 셋 이어져요. 부모님께 인사를 «말없이»로 하면 중간에 숨 돌릴 틈이 생겨요.',
     /* ★[HEART_ORDER_1012 2026-10-12] 덕담 → 축사 → 편지(인사 없음)는 반지 · 선언도 «말 없이»도 못 푼다 — 그 사이 빈 자리는 축가 하나 */
     heavyMid: '앉아서 듣는 순간이 셋 이어져요. 축가를 담으면 중간에 숨 돌릴 틈이 생겨요.',
-    /* ★[REVIEW26_1023 검토 150-1 7)] 서약 카드를 «감사문»으로 고르고 감사 인사도 담은 날 — 두 분이 하객께 같은 감사를 1분 사이 두 번 한다 · 알림만(자동으로 끄지 않는다) */
-    thanksTwice: '감사문이 하객께 드리는 인사를 함께 해요. 감사 인사는 빼도 돼요.',
+    /* ★«감사문 · 감사 인사 겹침» 알림(thanksTwice) 금지 — 2026-11-22 사용자 지시로 삭제 [THANKS_SWAP_1122] · 감사 인사 ↔ 감사문은 이제 둘 중 하나라 함께 담길 수 없다 */
     /* [NOTICE_0925 코워크 4-1] 알림 ④ — 맨 뒤 차례. N 은 내림(«약 N분»은 그보다 줄지 않는다는 뜻) */
     /* ★[RANGE_40 2026-09-26] 테이블 인사가 없어졌다([NO_TABLE_ROUND]) — 줄이는 차례는 자유 사진 → 숨 고르기 → 뒤에 고른 구도 */
     /* ★[TABLE_GREET_1008] 테이블 인사가 본식 끝(사진 앞)에 돌아왔다 — 본식 합에 들어 단체 사진이 그만큼 준다. 사장님 «그대로 두고 알림» — 이 알림 ④가 그 일을 한다 */
@@ -925,7 +1000,6 @@
     if (best.length >= 3) L.push(best[0] === 'vow' ? NOTICE.heavy : best.indexOf('tribute') > -1 ? NOTICE.heavyBack : NOTICE.heavyMid);
     /* ★[TRIB_ONE_SAY 2026-10-06] «부모님께 드리는 말이 두 번» 알림 걷음 — 말로 인사 + 편지 «각자 부모님께»는 서로의 부모님께(crossTribute)라 겹치지 않는다 */
     /* [TOAST_LAST_1013] «끝이 조용한 편» 알림(QUIET_END_CLOSE)은 걷었다 — 위 NOTICE 주석 */
-    if (onOf(S, 'vow') && S.vowKind === 'thanks' && onOf(S, 'welcome')) L.push(NOTICE.thanksTwice);   // [REVIEW26_1023 검토 150-1 7)]
     var pa = span(S).pa;   // [DETAIL_0925 A2] 띠의 «단체 사진» 아래 값과 같은 반올림
     if (pa < SHORT_MIN) L.push(NOTICE.short(pa));
     return L;
@@ -947,8 +1021,7 @@
       else if (msg === NOTICE.heavyMid) n.acts.push(['축가 담기', 'on', 'song']);   // 축가를 담았으면 이 사슬은 생기지 않는다(축가가 축사와 편지 사이)
       else { if (!onOf(S, 'ring')) n.acts.push(['반지 교환 담기', 'on', 'ring']); if (!onOf(S, 'declare')) n.acts.push(['성혼 선언 담기', 'on', 'declare']); }
       n.key = 'heavy:' + three.join(',');
-    } else if (msg === NOTICE.thanksTwice) { n.acts.push(['감사 인사 빼기', 'off', 'welcome']); n.key = 'thanks2'; }   // [REVIEW26_1023 검토 150-1 7)] 알림 · 빼는 단추(누를 때만)
-    else { n.close = false; n.key = 'short'; }   // [TOAST_LAST_1013] 축배 알림 갈래는 걷었다
+    } else { n.close = false; n.key = 'short'; }   // [TOAST_LAST_1013] 축배 알림 갈래는 걷었다
     return n;
   }
   function noticeFull(S, shut) {
@@ -983,8 +1056,8 @@
       if (base[x] && !onOf(S, x)) bits.push('− ' + CARDS[x].sn);
     });
     var T = applyExample({}, ex.k);
-    ['declare', 'tribute', 'letter', 'free', 'freeLen'].forEach(function (c) {   // [CAKE_TOAST_SPLIT] 케이크 · 축배는 담은 칸이라 «+ · −»가 센다
-      var home = c === 'freeLen' ? 'free' : c;
+    ['declare', 'tribute', 'letter', 'free', 'freeLen', 'midLen'].forEach(function (c) {   // [CAKE_TOAST_SPLIT] 케이크 · 축배는 담은 칸이라 «+ · −»가 센다
+      var home = c === 'freeLen' ? 'free' : c === 'midLen' ? 'midvid' : c;   // [SPEECH_SONG_1115]
       if (onOf(S, home) && chipOf(c, S) !== chipOf(c, T)) diff++;
     });
     if (diff) bits.push('바꾼 것 ' + diff);   // [LISTEN_PAGE 코워크 4-2] 고객 화면에 «판»을 두지 않는다
@@ -1003,7 +1076,7 @@
     /* ★★[NAR_1006 2026-10-07 코워크 회신 · 사장님 확인 · 진희 다시 녹음] 128~130 글을 바꿨다(영상 내용 · 사연을 짐작하지 않는 말) — 녹음과 같은 글.
     ★★[PV_EX_NAR 2026-10-07 사장님 녹음(진희)] 식전 영상 소개 스튜디오 나레이션 예시 2~4 — 예시 1 은 prevideoIn(90 클립) 그대로.
        [0]=다정하게 · [1]=잔잔하게 · [2]=격식 있게(이름은 pvExNames · [REVIEW24_1019] 종전 유쾌하게 · 감사하게는 두 분 목소리 판 PV_EX 에만) · 녹음은 바꿀 수 없어 어느 예식에나 맞는 말로 · 녹음 클립 128~130. 글을 고치면 다시 녹음 — 손대지 말 것 */
-    pvEx: ["오늘의 두 주인공을 만나 뵙기 전에 먼저 영상으로 함께하겠습니다." /* [REVIEW28_1023 검토 152] 128 = NN «식중영상» 첫 문장(띄어쓰기만) */, "한 장면씩 여러분의 마음에도 남겨 보시길 바랍니다. 영상 함께 감상하시겠습니다.", "하객 여러분께서는 스크린에 주목해 주시기 바랍니다. 영상 함께 보시겠습니다."],   // [NAR_ENGINE_1014] 원고 4판(130) · ★[REVIEW24_1019 검토 132] 129 = 자료 T2 101~103 · 130 = 자료 G2 121 대안 2(옛 «예고편» · «고마움을 전합니다»는 영상 내용을 짐작하는 말 · 녹음 전 · 되살리지 말 것)   // [PV_REC_KEEP_1019 검토 137 덧] 137-2(두 문장 차례 바꾸기)는 걷었다 — #1307 로 지금 글 그대로 녹음이 들어왔고 이득이 작다 · 되살리지 말 것
+    pvEx: ["오늘의 두 주인공을 만나 뵙기 전에 먼저 영상으로 함께하겠습니다." /* [REVIEW28_1023 검토 152] 128 = NN «식중영상» 첫 문장(띄어쓰기만) */, "한 장면씩 여러분의 마음에도 남겨 보시길 바랍니다. 영상 함께 감상하시겠습니다.", "예식에 앞서 두 사람이 준비한 영상을 함께 보겠습니다." /* ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · MIDV_1114 v130n 새 녹음] 130 옛 글 «하객 여러분께서는 스크린에 주목해 …»(sypo0202 · 두 문장) */],   // [NAR_ENGINE_1014] 원고 4판(130) · ★[REVIEW24_1019 검토 132] 129 = 자료 T2 101~103 · 130 = 자료 G2 121 대안 2(옛 «예고편» · «고마움을 전합니다»는 영상 내용을 짐작하는 말 · 녹음 전 · 되살리지 말 것)   // [PV_REC_KEEP_1019 검토 137 덧] 137-2(두 문장 차례 바꾸기)는 걷었다 — #1307 로 지금 글 그대로 녹음이 들어왔고 이득이 작다 · 되살리지 말 것
     /* ★[REVIEW24_1019 검토 132] 스튜디오 «소개 멘트» 칩 이름 — 두 분 목소리 판(order-preview PV_EX · 예고편 · 고맙다는 인사)과 글이 갈라져 이름을 따로 둔다 · 0 = 90(PV_EX[0] 과 같은 «담백하게») */
     pvExNames: ['담백하게', '다정하게', '잔잔하게'],   // ★[B2_GEUL_01 2026-11-06 BATCH2 d-01] 예시 4(130 «하객 여러분께서는 스크린에 주목해 주시기 바랍니다» · 하객 시선 명령)는 고르는 목록에서 뺐다 — 저장된 그 선택은 기본(90 «두 사람의 이야기를 함께 만나보시겠습니다.»)으로(ritual-cue norm) · 글 · 녹음(pvEx[2] · 130)은 그대로 · 칩 되살리지 말 것
     /* ★★[NAR_1006 2026-10-07 코워크 지시 · 사장님 확인 · 진희 다시 녹음] 115 · 116 · 117 · 119 · 120 · 123 · 125 · 126 글을 바꿨다(118 · 121 · 122 · 124 는 그대로) — 녹음과 같은 글.
@@ -1016,22 +1089,22 @@
          소리는 받은 녹음 + 옛 통녹음에서 쉼으로 잘라 낸 문장(창고 대장 cut · 원고 7장 5) — 다시 받으면 sent-lib --patch 로 덮는다. 기립 말 되살리지 말 것 */
     guestEx: [   // ★[GUEST_TRIM_1019 검토 142 · 사장님 18:56 «(둘러보시라는) 멘트는 조금 과하다 · 절제하면서 센스 있게»] 01 둘째 «둘러보셔도 좋습니다»(하객이 할 일을 정해 주는 말 · G4 24~30) 걷고 «다시 알림» 한 문장(G4 40~48 · T2 · U1) · 02 셋째 «지켜보실 자리» 걷어 받은 녹음 글로(1분 전 착석이 맡는다) · 유쾌만 «못다 한 인사는 지금이 기회입니다»(10/10 사장님) · 되살리지 말 것 ·   // ★[GUEST_FLESH_1019 검토 138-1] 01 · 02 · 03 에 살을 붙였다(첫 문장은 녹음 글 그대로 · 기본과 같은 꼴을 말결만) ·   // ★[NAR_1007 2026-10-07 코워크 회신 · 사장님 확인] 다정하게 · 유쾌하게 여덟 줄 합쇼체(AI 글 EX_TEXT_1007 과 같은 글) · 115~122 다시 녹음(진희)
       [
-      '귀한 걸음 해 주신 여러분, 고맙습니다. 오늘 모든 안내는 신랑 신부가 정성껏 고른 목소리로 진행됩니다.',
-      '잠시 후 아름다운 두 사람의 시작을 함께하게 될 텐데요. 오늘 하루의 자연스러운 모습을, 곁에서 마음껏 사진으로 담아 주세요.',
+      '귀한 걸음 해 주신 여러분, 고맙습니다! 오늘 모든 안내는 신랑 신부가 정성껏 고른 목소리로 진행됩니다. 예식이 시작될 때까지 편안히 기다려 주세요.',   /* ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · 안내 = 문정] 115 «고맙습니다!» · 셋째 문장 더함 · 116 «될 텐데요» → «됩니다» · 118 · 122 · 126 · 89 «바꿔 주세요» · 119 · 123 «진행돼요» + 셋째 문장 · 120 «사진으로» 뺌 */
+      '잠시 후 아름다운 두 사람의 시작을 함께하게 됩니다. 오늘 하루의 자연스러운 모습을, 곁에서 마음껏 사진으로 담아 주세요.',
       '기다리시던 시작 오 분 전입니다.',
-      '곧 신랑 신부의 결혼식이 시작됩니다. 하객 여러분께서는 자리에 편안히 앉아 주시고, 휴대폰은 무음으로 바꿔 주시기 바랍니다.'   /* [REVIEW28_1023 검토 152] 118 = T2 15 ~ 17 둘째 · 셋째 문장(이름 ①) */],
+      '곧 신랑 신부의 결혼식이 시작됩니다. 하객 여러분께서는 자리에 편안히 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'   /* [REVIEW28_1023 검토 152] 118 = T2 15 ~ 17 둘째 · 셋째 문장(이름 ①) */],
       [
-      '귀한 걸음 해 주신 여러분, 고맙습니다. 오늘 모든 안내는 신랑 신부가 미리 준비한 안내 음성으로 진행됩니다.',   /* ★[WEEKDAY_SAFE_1030 GPT 점검 1 · 사장님 «추천대로»] «바쁜 주말»은 평일 예식에 틀린 말 — 첫 문장을 다정하게 판(115) 첫 문장 소리로 빌려 온다(같은 진희 · 새 녹음 없음) */
-      /* ★★[YUKWAE_MODERN_1024 · QUALITY_REVIEW_1024 사장님 2026-10-24 01:21 · 01:34 «자료에 있다고 무조건 붙이지 말고 좋은 글인지 검토해야지 · 유쾌는 너무 올드해»] 실제 자료에 있어도 옛 사회자 말투(«~하시길 바랍니다 · 간혹 ~ 하는데 · 너무나도 좋을 것 같습니다 · 사랑의 이름으로») · 청첩장 상투구는 고르지 않는다 · «유쾌하게» 칩 = 지금필름 «센스 미쳤다는 결혼식 하객 안내영상»(2025) 결 — 120 = T2 «잠시 후 예식이 시작됩니다» 시점만 · 122 = T2 + «핸드폰은 무음으로 부탁드려요»(영상 말 그대로) */ '십 분 뒤 예식이 시작됩니다. 오늘은 자연스러운 모습을 사진으로 남기니, 여러분도 곁에서 마음껏 사진으로 담아 주세요.',
+      '귀한 걸음 해 주신 여러분, 고맙습니다! 오늘 모든 안내는 신랑 신부가 미리 준비한 목소리로 진행돼요. 예식이 시작될 때까지 편안히 기다려 주세요.',   /* ★[WEEKDAY_SAFE_1030 GPT 점검 1 · 사장님 «추천대로»] «바쁜 주말»은 평일 예식에 틀린 말 — 첫 문장을 다정하게 판(115) 첫 문장 소리로 빌려 온다(같은 진희 · 새 녹음 없음) */
+      /* ★★[YUKWAE_MODERN_1024 · QUALITY_REVIEW_1024 사장님 2026-10-24 01:21 · 01:34 «자료에 있다고 무조건 붙이지 말고 좋은 글인지 검토해야지 · 유쾌는 너무 올드해»] 실제 자료에 있어도 옛 사회자 말투(«~하시길 바랍니다 · 간혹 ~ 하는데 · 너무나도 좋을 것 같습니다 · 사랑의 이름으로») · 청첩장 상투구는 고르지 않는다 · «유쾌하게» 칩 = 지금필름 «센스 미쳤다는 결혼식 하객 안내영상»(2025) 결 — 120 = T2 «잠시 후 예식이 시작됩니다» 시점만 · 122 = T2 + «핸드폰은 무음으로 부탁드려요»(영상 말 그대로) */ '십 분 뒤 예식이 시작됩니다. 오늘은 자연스러운 모습을 사진으로 남기니, 여러분도 곁에서 마음껏 담아 주세요.',
       '드디어 시작 오 분 전입니다.',   // [GUEST_FLESH_1019] 제안 «입장 신호를 기다리고 있습니다»는 자 W5(짐작 «기다리고 있습니다»)라 다른 판과 같은 서술어로
-      '잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주시기 바랍니다.'   /* [REVIEW28_1023 검토 152] 122 = G4 표 2 «유쾌» 원문 «곧바로» 되돌림 + P 97 + G4 둘째 문장 */],
+      '잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'   /* [REVIEW28_1023 검토 152] 122 = G4 표 2 «유쾌» 원문 «곧바로» 되돌림 + P 97 + G4 둘째 문장 */],
       [
-      '참석해 주신 하객 여러분, 고맙습니다. 오늘 모든 안내는 신랑 신부가 미리 준비한 목소리로 진행됩니다.',
+      '참석해 주신 하객 여러분, 고맙습니다. 오늘 모든 안내는 신랑 신부가 미리 준비한 목소리로 진행돼요. 예식이 시작될 때까지 편안히 기다려 주세요.',
       '잠시 후 신랑 신부의 예식이 시작될 예정입니다. 오늘은 자연스러운 모습을 사진으로 남기니, 하객 여러분께서도 마음껏 담아 주시길 바랍니다.',
       '본식 시작 오 분 전입니다.',   /* ★[REVIEW26_1023 검토 150-1 6)] 둘째 문장(현장 단정 · B7 243 과 겹침) 뺌 */
-      '잠시 후 신랑 신부의 결혼식이 시작될 예정입니다. 하객 여러분께서는 마련된 좌석에 앉아 주시고, 원활한 진행을 위해 휴대폰은 무음으로 바꿔 주시기 바랍니다.'   /* [REVIEW28_1023 검토 152] 126 = U1 «예식 10분 전 개식 예고» 둘째 · 셋째 문장(이름 ① · 띄어쓰기) */]
+      '잠시 후 신랑 신부의 결혼식이 시작될 예정입니다. 하객 여러분께서는 마련된 좌석에 앉아 주시고, 원활한 진행을 위해 휴대폰은 무음으로 바꿔 주세요.'   /* [REVIEW28_1023 검토 152] 126 = U1 «예식 10분 전 개식 예고» 둘째 · 셋째 문장(이름 ① · 띄어쓰기) */]
     ],
-    guest4Pre: '다시 한번 말씀드립니다. 잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주시기 바랍니다.'   /* [REVIEW28_1023 검토 152] 89 = 04 와 같은 글(T2 22 · 23) */,
+    guest4Pre: '다시 한번 말씀드립니다. 잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'   /* [REVIEW28_1023 검토 152] 89 = 04 와 같은 글(T2 22 · 23) */,
     prevideoOut: '두 사람의 진심이 여러분께 잘 전해졌기를 바랍니다.',   /* ★[PV_OUT_1019 검토 132] 식전 영상이 끝나면(디렉터 GO) 받는 한 줄 — 자료 RR 115 첫 문장 그대로 · 박수 청은 넣지 않는다(T2 105 · 개식 · 입장과 5분 안 셋 · CLAP_FEW) · 누가 만들었는지 말하지 않는다 · [PV_REC_KEEP_1019 검토 137 덧] 137-1(«믿습니다»)은 걷었다 — 139-1 이음말(263)이 261 과 화촉 여는 말 사이에 들어가 «생각» 두 번이 약 9초 · 한 문장 떨어졌다 · #1307 녹음 글 그대로 · 되살리지 말 것 */
     prevideoIn: '두 사람의 이야기를 함께 만나보시겠습니다.',   /* ★[SOURCE_FIRST_1016] 자료 WW28 감둥 실사용 그대로 · [REVIEW13_1018 검토 119 · 113] 종전 G2 121 대안 2 «본식에 앞서, …»는 개식 선언(«…시작하겠습니다!») 바로 뒤라 어긋났다 */   // ★[NAR_1006 2026-10-07 코워크 회신 · 사장님 확인] 종전 «두 분이 준비한 영상을 함께 보시겠습니다.» — «준비한»이 바로 앞 1분 전 고지(«미리 준비한 안내 음성»)와 겹쳤다 · 90 다시 녹음(진희)
     candleIn: {
@@ -1046,19 +1119,19 @@
     /* ★★[OPEN_DECL_1014 2026-10-14 사장님 «자료집 멘트를 식순에 녹이는 게 가장 중요 · 완성도 높게»] 개식 선언(137 · 우성) — 원고 3판 + 라운드 1 결정.
          자료 BB 개식사 아홉이 모두 «…예식을 시작하겠습니다»로 시작을 알리고 · «모든 분이 증인»은 BB 다섯 · S · U1 · 감사는 개식사 몫(U1 · Q · G · S · D · T4 · 1분 전 예고엔 착석 · 휴대폰만).
          자리 = 예식 시작 시각(1분 전 · 사진 부탁 뒤) → 식전 영상 · 화촉 · 입장 앞 · 새 코스에 늘(고르는 칸 없음) · 본식 앞(하객 맞이 묶음)이라 본식 시간에 들지 않는다 */
-    open: '오늘 두 사람을 축복해 주시기 위하여 먼 걸음 해 주신 하객분들께 양가를 대표하여 감사의 말씀을 드립니다. 오늘 결혼식은 하객 여러분께서 예식의 증인이 되는 주례 없는 결혼식으로 진행됩니다. 지금부터 신랑과 신부의 예식을 여러분의 박수로 시작하겠습니다!',   /* ★[SOURCE_FIRST_1016] 자료 글자 그대로 — ★[REVIEW28_1023 검토 152] 출처 바로잡음: OO 25 ~ 26 · II 16 · BB 1 ⑧(옛 주석 «BB 12 · 9 · 3»은 틀림 · 글 그대로) */   // ★[OPEN_WITNESS_R6_1016 라운드 6 · SOURCE_ALL_1016] 꼬리도 자료 BB 9 글자 «하객 한 분 한 분이 결혼식의 증인»(+«이») — 영상 · 화촉을 뺀 날 손 GO 입장 E «어른의 약속을»과 «약속» 두 번 · 3초 뒤 «두 사람» 되풀이를 함께 풂   // ★[OPEN_WITNESS_1015 라운드 5] 자료 BB 93 단어 바꿈 «하객 한 분 한 분이» — «이 자리에 계신 모든 분이»가 3초 뒤 화촉 여는 말 «…계셨던 분들이»와 같은 꼴(식전 영상을 뺀 날) · 입장 B «여기 계신 모든 분»과도 겹쳤다   // ★[OPEN_TODAY_1015 라운드 4] «오늘은» 금지 — 식전 영상을 뺀 날 3초 뒤 화촉 여는 말 «늘 … 오늘은 먼저 앞에 서십니다»(91 · 92 · 93 · «늘 → 오늘은»이 그 줄의 축)와 사슬로 붙어 같은 목소리로 «오늘은» 두 번(narr-words 사슬 이음 CHAIN_ECHO_1015) · 증인 정형구는 «오늘» 없이(자료 BB ④ · S · U1) · 녹음 대기라 글만   // ★[OPEN_NO_SHOUT 검토 187 · 사장님 12:28 «추천대로»] 끝 문장 «박수와 함성으로» → «박수로»(자료 BB 3 에서 «와 함성»만 뺌 · 차분한 저녁 · 촛불 무드에서 «함성»이 해야 하는 반응처럼 들림) · 뒤 박수 쉼 그대로 · 입장 «설레게»(07 «큰 박수와 함성»)는 고객이 고르는 활기찬 판이라 그대로
+    open: '오늘 두 사람을 축복해 주시기 위하여 먼 걸음 해 주신 하객분들께 양가를 대표하여 감사의 말씀을 드립니다. 오늘 예식은 하객 여러분께서 증인이 되어 주시는, 주례 없는 결혼식으로 진행됩니다. 지금부터 신랑과 신부의 예식을 여러분의 박수로 시작하겠습니다!',   /* ★[SOURCE_FIRST_1016] 자료 글자 그대로 — ★[REVIEW28_1023 검토 152] 출처 바로잡음: OO 25 ~ 26 · II 16 · BB 1 ⑧(옛 주석 «BB 12 · 9 · 3»은 틀림 · 글 그대로) */   // ★[OPEN_WITNESS_R6_1016 라운드 6 · SOURCE_ALL_1016] 꼬리도 자료 BB 9 글자 «하객 한 분 한 분이 결혼식의 증인»(+«이») — 영상 · 화촉을 뺀 날 손 GO 입장 E «어른의 약속을»과 «약속» 두 번 · 3초 뒤 «두 사람» 되풀이를 함께 풂   // ★[OPEN_WITNESS_1015 라운드 5] 자료 BB 93 단어 바꿈 «하객 한 분 한 분이» — «이 자리에 계신 모든 분이»가 3초 뒤 화촉 여는 말 «…계셨던 분들이»와 같은 꼴(식전 영상을 뺀 날) · 입장 B «여기 계신 모든 분»과도 겹쳤다   // ★[OPEN_TODAY_1015 라운드 4] «오늘은» 금지 — 식전 영상을 뺀 날 3초 뒤 화촉 여는 말 «늘 … 오늘은 먼저 앞에 서십니다»(91 · 92 · 93 · «늘 → 오늘은»이 그 줄의 축)와 사슬로 붙어 같은 목소리로 «오늘은» 두 번(narr-words 사슬 이음 CHAIN_ECHO_1015) · 증인 정형구는 «오늘» 없이(자료 BB ④ · S · U1) · 녹음 대기라 글만   // ★[OPEN_NO_SHOUT 검토 187 · 사장님 12:28 «추천대로»] 끝 문장 «박수와 함성으로» → «박수로»(자료 BB 3 에서 «와 함성»만 뺌 · 차분한 저녁 · 촛불 무드에서 «함성»이 해야 하는 반응처럼 들림) · 뒤 박수 쉼 그대로 · 입장 «설레게»(07 «큰 박수와 함성»)는 고객이 고르는 활기찬 판이라 그대로
     /* ★★[CANDLE_CALL_1014] 화촉 인사 부르기(138 두 분 · 139 네 분) — 맺는 말에 이어 사슬 · 자료 여섯(G «양가 어머님 맞절.» · T3 · T4 · U1 · S · Q)이 인사를 불러 준다 ·
          CANDLE_BOW_1012 «두 분이면 서로 한 번 · 하객께 한 번 · 네 분이면 하객께 한 번» · 10/10 지적 6-1(자리로)을 이 줄에 합쳤다(원고 3판 · 4판) */
     /* ★★[SOURCE_FIRST_1016 · CANDLE_CALL_SRC_1016] 인사는 실전 구호 그대로 — G 5 «양가 어머님 맞절.» · S 3 «양가 부모님 하객분들께 인사!» · G2 6 추천 1 «불을 밝혀 주신 두 분은, …» ·
          서는 분 이름만 판마다(어머님 · 아버님 · 다른 두 분 «두 분,» · 네 분) · 구호 뒤 4초는 조립기가 넣는다(build-typecast-import [CANDLE_CALL_HOLD_1016] · 맞절 · 인사 시간) */
     /* [REVIEW28_1023 검토 152] 138 · 146 · 147 셋째 문장 = U1 79 «(인사 후) 이제 양가 부모님께서는 자리에 착석해주시기 바랍니다»(OO 96 같은 글 · 서는 분 «두 분께서는» ① · 띄어쓰기) — 옛 «불을 밝혀 주신 두 분은, 이제 자리로 돌아가 …»(G2 AI 글) */
     /* ★[LISTEN_FIX_1031 검토 176 사장님 실청] 부르는 말 뒤 쉼 «양가 어머님, 맞절.» · «양가 아버님, 맞절.»(둘 같게) · 120 «셔터» 올드 → «곁에서 마음껏 사진으로 담아»(116 꼴) */
-    candleBow: { two: '양가 어머님, 맞절. 양가 어머님 하객분들께 인사! 이제 두 분께서는 자리에 착석해 주시기 바랍니다.', fathers: '양가 아버님, 맞절. 양가 아버님 하객분들께 인사! 이제 두 분께서는 자리에 착석해 주시기 바랍니다.', others: '양가 대표 두 분, 맞절. 하객분들께 인사! 이제 두 분께서는 자리에 착석해 주시기 바랍니다.', four: '양가 부모님 하객분들께 인사! 불을 밝혀 주신 네 분은, 이제 자리로 돌아가 예식을 지켜봐 주십시오.' },   /* ★[REVIEW5_1018 검토 35] «다른 두 분» 구호 첫머리 «두 분,»은 화면 · 나레이션에서 늘 신랑 신부를 부르는 말이라 «양가 대표 두 분,»으로(다른 판 «양가 어머님, 맞절.»과 같은 호칭 + 구호 꼴) · 147 다시 녹음 */
+    candleBow: { two: '양가 어머님, 맞절. 양가 어머님 하객분들께 인사! 이제 두 분께서는 자리에 착석해 주시기 바랍니다.', fathers: '양가 아버님, 맞절. 양가 아버님 하객분들께 인사! 이제 두 분께서는 자리에 착석해 주시기 바랍니다.', others: '양가 대표 두 분, 맞절. 하객분들께 인사! 이제 두 분께서는 자리에 착석해 주시기 바랍니다.', four: '양가 부모님, 하객분들께 인사! 불을 밝혀 주신 네 분은, 이제 자리로 돌아가 예식을 지켜봐 주십시오.' },   /* ★[REVIEW5_1018 검토 35] «다른 두 분» 구호 첫머리 «두 분,»은 화면 · 나레이션에서 늘 신랑 신부를 부르는 말이라 «양가 대표 두 분,»으로(다른 판 «양가 어머님, 맞절.»과 같은 호칭 + 구호 꼴) · 147 다시 녹음 */
     /* ★[CANDLE_TONE_1014] 말투 묶음(원고 3-3 · 140 맺는 말 대안) — 입장 멘트를 «격식 있게»(C)로 고른 날만 화촉 맺는 말이 따라온다 · 새 고르기 칸 없음(ENTRY_OUT_TONE 과 같은 까닭) */
     candleOutFormal: '두 가정의 따뜻한 마음이 하나의 불꽃이 되었습니다.',   /* ★[SOURCE_FIRST_1016] 자료 T1 그대로 · «따뜻한»을 다시 넣었다(W1 로 빼던 것은 지난 결정) */   // ★[SOURCE_BEST_1015 라운드 5] 자료 T1 에서 «따뜻한»(W1)만 뺐다 · 옛 «양가의 촛불이 모두 켜졌습니다»
     /* ★★[TRIB_NAME_1014] 부모님께 인사 — 이름 줄(141) · 선언 바로 뒤인 날 짝 줄(142)(PAIR_DRAFT_V3 10/10 «추천대로» · 원고 5판 · 38 첫 문장은 순간 이름을 말하지 않는다) ·
          구호(143 · 원고 4판 · 사장님 아침 확인 2 «추천대로» · 자료 S 12 · G 12 · FF 2-1 · O — 꽃이 빠져 «인사»가 이 순간의 동작이 됐다) */
-    tributeName: '기쁘면서도 섭섭하고, 대견하면서도 마음 한편이 뭉클하실 부모님께 신랑 신부가 감사의 마음을 전하겠습니다.', tributePair: '이제 정식으로 하나가 된 두 사람이 양가 부모님께 감사의 인사를 드리는 시간을 갖겠습니다.',   /* ★[REVIEW30_1023 검토 154] 142 = WW21(sypo0202) 그대로 · 옛 G1 60 «부부가 되어 처음 드리는 인사는, 부모님께 올리겠습니다.» */   /* ★[SOURCE_FIRST_1016] 자료 G1 60(선언 → 부모님 인사 · «유지» 판정 문장) 그대로 · 옛 «부부가 되어 처음으로, 부모님께 갑니다»(PAIR_DRAFT_V3)는 걷힘 */ tributeCall: '신랑 신부, 인사!', tributeCallSay: '그 마음을 담아 신랑 신부, 인사!', tributeHug: '부모님께서는 두 사람을 따뜻하게 안아주시길 바랍니다.',   /* [REVIEW19_1018 검토 127 보충] «따뜻한 포옹으로»를 뺐다 — 포옹 = 안다(같은 뜻 두 번) · 맺는 말 예시 2 «따뜻한 시간이었습니다»와 겹쳤다 · ★[TRIB_HUG_CALL_1018 검토 124] 인사 구호 뒤 포옹을 청하는 한 줄 — 자료 WW1(«…께서는 일어나셔서 따뜻한 포옹으로 두 사람을 안아주시기 바랍니다.») · f_olry · weddinggdh «포옹도 사회자가 하나씩 안내» · 우리 구호는 한 번 · 양가가 같은 정면 열이라 «양가» · 앉은 채로 안으셔도 맞게 «일어나셔서»는 뺐다(HUG_STAND_1014) · 분위기 판 없이 하나 */   /* ★[TRIB_CALL_SAY_1014 라운드 3] 말로 인사 날 구호(145) — 자료 GG 1 · FF 2-1 · EE 넷 자리 · T4 «마음을 담아 → 구호» 뼈대 · «그 마음»은 두 분이 방금 한 말을 받아 늘 참 · 말 없이 날은 구호만(143) */
+    tributeName: '기쁘면서도 섭섭하고, 대견하면서도 마음 한편이 뭉클하실 부모님께, 신랑 신부가 감사의 마음을 전하겠습니다.',   /* ★[TRIBUTE_GO_1122 대표님 11/22 «E가 좋은 거 같은데»] 한 문장 통째 다시 받기 테이크 5 · «부모님께,» 쉼표(소리도 거기서 쉰다) · scripts/rec141-1122.py */ tributePair: '이제 정식으로 하나가 된 두 사람이 양가 부모님께 감사의 인사를 드리는 시간을 갖겠습니다.',   /* ★[REVIEW30_1023 검토 154] 142 = WW21(sypo0202) 그대로 · 옛 G1 60 «부부가 되어 처음 드리는 인사는, 부모님께 올리겠습니다.» */   /* ★[SOURCE_FIRST_1016] 자료 G1 60(선언 → 부모님 인사 · «유지» 판정 문장) 그대로 · 옛 «부부가 되어 처음으로, 부모님께 갑니다»(PAIR_DRAFT_V3)는 걷힘 */ tributeCall: '신랑 신부, 인사!', tributeCallSay: '그 마음을 담아 신랑 신부, 인사!', tributeHug: '부모님께서는 두 사람을 따뜻하게 안아 주시기 바랍니다.',   /* [REVIEW19_1018 검토 127 보충] «따뜻한 포옹으로»를 뺐다 — 포옹 = 안다(같은 뜻 두 번) · 맺는 말 예시 2 «따뜻한 시간이었습니다»와 겹쳤다 · ★[TRIB_HUG_CALL_1018 검토 124] 인사 구호 뒤 포옹을 청하는 한 줄 — 자료 WW1(«…께서는 일어나셔서 따뜻한 포옹으로 두 사람을 안아주시기 바랍니다.») · f_olry · weddinggdh «포옹도 사회자가 하나씩 안내» · 우리 구호는 한 번 · 양가가 같은 정면 열이라 «양가» · 앉은 채로 안으셔도 맞게 «일어나셔서»는 뺐다(HUG_STAND_1014) · 분위기 판 없이 하나 */   /* ★[TRIB_CALL_SAY_1014 라운드 3] 말로 인사 날 구호(145) — 자료 GG 1 · FF 2-1 · EE 넷 자리 · T4 «마음을 담아 → 구호» 뼈대 · «그 마음»은 두 분이 방금 한 말을 받아 늘 참 · 말 없이 날은 구호만(143) */
     clapAsk: '여러분은 방금 두 사람의 약속을 함께 지켜보셨습니다. 이 약속의 증인이 되어 주신다면, 큰 박수로 답해 주십시오.',
     clapDeclare: '오늘 이 자리에서, 두 사람은 서로의 평생이 되었습니다. 이제 두 사람은 부부입니다.',
     pourMix: '두 분이 각자 고른 와인을 한 잔에 붓습니다. 한 번 어우러진 맛은 다시 나뉘지 않지요.',
@@ -1124,11 +1197,11 @@
     /* ★[REVIEW24_1019 검토 132 덧 2] 6 «차분하게» = 자료 OO 22~44(실제 예식 사회 대본) — 사회자 자기소개 · «신랑과 오랜 시간 …» · «정말 기쁩니다»(사회자 1인칭 ②) · «두 사람의 행복한 시작을 진심으로 축복합니다»(바로 뒤 화촉 «행복한 앞날 … 축복» 같은 자리 겹침)를 뺐다 · 나머지 원문 그대로 */
     open: { lab: '예식 시작 안내', at: 'guest',   /* [EASY_WORDS_1023 코워크 묶음 A-5] «개식 멘트» → «예식 시작 안내» */ names: ['힘차게', '격식 있게', '담백하게', '다정하게', '뭉클하게', '차분하게'],
       lines: { 'narr-open': [
-        '바쁘신 일정 속에서도 두 사람의 결혼을 축하해 주시기 위해 먼 걸음 해 주신 가족, 친구, 그리고 지인분들께 신랑 신부를 대신하여 깊은 감사의 말씀을 전합니다. 하객 여러분께서도 소중한 자리의 증인이신 만큼 진심 어린 마음으로 두 사람을 축복해 주시기 바랍니다. 그럼, 지금부터 신랑 신부의 결혼식을 시작하겠습니다.',
+        '바쁘신 일정 속에서도 두 사람의 결혼을 축하해 주시기 위해 먼 걸음 해 주신 친지, 하객 여러분께 신랑 신부를 대신하여 깊은 감사의 말씀을 전합니다. 여러분께서도 소중한 자리의 증인이신 만큼 진심 어린 마음으로 두 사람을 축복해 주시기 바랍니다. 그럼, 지금부터 신랑 신부의 결혼식을 시작하겠습니다.',
         '먼저 바쁜 일정 속에서도 한 걸음 와 주신 모든 하객 여러분께 신랑 신부를 대신해 깊은 감사의 마음을 전합니다. 지금 이 자리는 두 사람이 사랑으로 다져온 시간을 한 결실로 이어주는 소중한 순간입니다. 오늘 함께하신 여러분도 이들의 다음 장을 함께 여는 증인이십니다. 그럼 지금부터 신랑 신부의 결혼식을 시작하겠습니다.'   /* [REVIEW28_1023 검토 152] 149 = T2 «1부 개식 선언» 27 ~ 36 네 문장 그대로(끝말 원문 «거행하겠습니다» · 151-2 의 «거행하도록»은 출처를 U1 로 잘못 잡은 것) */,
-        '여러분, 안녕하세요. 바쁘신 가운데 두 사람을 축복해 주시기 위해 이 자리에 참석해 주신 하객 여러분께 진심으로 감사의 말씀을 드립니다. 두 사람 처음 마주했을 때의 설렘이 오늘 이 자리까지 이어졌고, 그 사랑이 여러분의 축복 속에서 하나의 길로 이어지려 합니다. 그럼 지금부터 신랑 신부의 행복한 결혼식을 시작하겠습니다.',
+        '여러분, 안녕하세요. 바쁘신 가운데 두 사람을 축복해 주시기 위해 이 자리에 참석해 주신 하객 여러분께 진심으로 감사의 말씀을 드립니다. 두 사람이 처음 마주했던 날의 설렘이 오늘 이 자리까지 이어졌고, 이제 두 사람은 여러분의 축복 속에서 같은 길을 걸어가려 합니다. 그럼 지금부터 신랑 신부의 행복한 결혼식을 시작하겠습니다.',
         '정연복 시인의 부부의 인연이라는 시에는 이런 말이 나옵니다. 두 사람이 만나는 것은 참으로 기막힌 인연이고, 그리고 참 기적 같은 일이라고 말합니다. 오늘 두 사람의 기적 같은 시작을 함께해 주신 여러분, 진심으로 고맙습니다. 그럼 지금부터 신랑 신부의 아름다운 예식을 시작하겠습니다.',
-        '바쁘신 와중에도 두 사람의 결혼식을 빛내 주시기 위해 이 자리에 참석해 주신 친지, 하객 여러분께 양가의 가족을 대신하여 깊은 감사의 말씀을 드립니다. 오늘 예식은 조금 특별하게 진행됩니다. 신랑 신부가 진정한 주인공이 되는, 주례가 없는 예식으로 진행되는데요. 주례가 없는 것이 아니라, 이 자리에 계신 가족 친지 여러분과 함께해 주시는 모든 분들이 오늘의 주례 선생님이자 사랑의 증인으로 함께하시는 것입니다. 그럼 지금부터 신랑 신부의 결혼식을 시작하겠습니다.'
+        '바쁘신 와중에도 두 사람의 결혼식을 빛내 주시기 위해 이 자리에 참석해 주신 친지, 하객 여러분께 양가의 가족을 대신하여 깊은 감사의 말씀을 드립니다. 오늘 예식은 조금 특별하게 진행됩니다. 신랑 신부가 진정한 주인공이 되는, 주례가 없는 예식으로 진행되는데요. 주례가 없는 것이 아니라, 이 자리에 계신 가족과 친지, 그리고 함께해 주시는 모든 분들이, 오늘의 주례 선생님이자 사랑의 증인이 되어 주시는 것입니다. 그럼 지금부터 신랑 신부의 결혼식을 시작하겠습니다.'
       ] } },
     /* 화촉 여는 말(91 ~ 94) — 서는 분마다 · 2 = G 원본(애봉네 대본) «화촉점화» · 3 = U1 원본 «화촉점화» 첫 문장 · 4 = 어머님 FF 1-1(«멈춘 시계» · 혼주 입장 구호는 지금 부르는 말로 ③) · 네 분 G 원본 «양가 부모님 입장».
        끝 «단상 위로 올라와 주십시오. 준비된 초에 함께 불을 붙여 주십시오.»는 지금 글 그대로(나와서 할 일). 예시 1 의 결이 서는 분마다 달라 이름도 판마다 · 빈 이름('')은 그 판에 없는 예시 */
@@ -1138,7 +1211,7 @@
         'narr-candle-in-mothers': [
           '우리는 늘 엄마가 당연히 그 자리에 있는 존재라고 생각하지만, 사실 그 자리는 누군가의 수많은 포기와 사랑으로 지켜진 자리입니다. 그 시간 속에서 두 분은 한 번도 자신을 앞세우지 않고 늘 자식의 길에서 빛이 되어 주셨습니다. 양가 어머님께서 화촉에 불을 밝히실 때, 내빈 여러분들도 같은 마음으로 행복을 빌어 주시면 대단히 감사하겠습니다. 단상 위로 올라와 주십시오. 두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.',   /* ★[BASE_SWAP_1023 검토 156] 예시 2 = 옛 기본 «뭉클하게»(91 · FF 1-2 · 37초) · 기본은 «담백하게»(151 · G 원본 · 사장님 «‹이런 역할이다›가 보이게 짧게») */
           '먼저 신랑, 신부의 앞날에 사랑과 행복의 빛을 밝히는 축복의 촛불을 점화하겠습니다. 촛불 점화를 도와주실 양가 어머님을 앞으로 모시겠습니다. 단상 위로 올라와 주십시오. 두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.',
-          "하객 여러분, 어릴 땐 엄마가 좋다며 엄마 뒤만 졸졸 쫓아다니던 우리 어린아이들이 지금은 전화 한 통도 참 쉽지 않습니다. 세월은 빠르게 흘러 어느덧 결혼할 나이가 되었지만, 아직도 '차 조심해라' 말씀하시는 우리 어머님들의 시간은 아직도 두 사람의 어린 시절에 멈춰 있는 듯합니다. 오늘 그 멈춰 있던 시간이 다시 흐르길, 그리고 두 분을 위해 흐르길 바라며, 하객분들의 따뜻한 박수와 함께 모시겠습니다. 단상 위로 올라와 주십시오. 두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다."
+          "하객 여러분, 어릴 땐 엄마가 좋다며 엄마 뒤만 졸졸 쫓아다니던 우리 어린아이들이 지금은 전화 한 통도 참 쉽지 않습니다. 세월은 빠르게 흘러 어느덧 결혼할 나이가 되었지만, 아직도 '차 조심해라' 말씀하시는 우리 어머님들의 시간은 아직도 두 사람의 어린 시절에 멈춰 있는 듯합니다. 오늘은 그 멈춰 있던 시간이 어머님들을 위해 다시 흐르길 바라며, 하객분들의 따뜻한 박수와 함께 두 분을 모시겠습니다. 단상 위로 올라와 주십시오. 두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다."
         ],
         'narr-candle-in-fathers': [
           '이제 양가 아버님께서 두 사람의 행복한 앞날을 기원하며 축복의 불을 밝혀 주시겠습니다. 단상 위로 올라와 주십시오. 두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.',
@@ -1167,10 +1240,10 @@
     matjeol: { lab: '맞절 멘트', names: ['격식 있게', '잔잔하게', '뭉클하게', '다정하게', '담백하게', '설레게'],
       lines: { 'narr-entry-bow': [
         '이어서 신랑 신부의 맞절이 있겠습니다. 맞절은 단순한 인사가 아닌, 기쁠 때나 어려울 때나 서로의 곁을 지키며 살아가겠다는 약속이며 서로를 평생의 동반자로 존중하겠다는 깊은 다짐의 표현입니다. 서로에게 예를 갖춰 그 마음을 담아 인사하겠습니다. 신랑 신부, 인사!',   /* ★[BASE_SWAP_1023 검토 156] 예시 2 = 153 의 EE A-2(«잔잔하게» · 29초 + 쉼 · 132) · 기본은 «격식 있게»(160 · 예고 → 맞절 뜻 → 구호) */
-        '바로 이어서 두 사람이 부부가 되는 예를 갖추는 신랑, 신부의 맞절이 있겠습니다. 긴 시간 동안 내 곁에 있어 준 나의 사랑하는 사람이 바로 앞에 서 있습니다. 깊게 사랑하고 존경하는 나의 연인이 이제는 나의 평생 반려자가 되는 순간입니다. 이 깊은 마음을 눈과 미소에 담아 예를 갖추어 맞절하겠습니다. 신랑 신부, 맞절.',
-        '신랑 신부, 처음 만났던 날, 함께 웃으면서 행복했던 지난 시간들을 회상해 주시기 바랍니다. 이제 우리 두 사람은 지난 아름다운 시간을 지나 부부라는 이름으로 새로운 여정을 시작하려 합니다. 인생에서 만날 그 어떤 순간일지라도 늘 감사하고 아껴 주며 사랑할 것을 다짐하며 서로에게 인사하겠습니다. 신랑 신부, 맞절.',
-        '신랑 신부, 서로 마주 보고 서 주십시오. 평생을 함께할 동반자로서, 서로를 아끼고 존중하는 마음을 담아 인사하겠습니다. 신랑 신부, 맞절.',
-        "처음 마주한 순간부터 '이 사람이면 좋겠다' 싶었던 마음, 그 마음이 오늘까지 단 한 번도 흔들리지 않았습니다. 그때의 확신 그대로 앞으로의 시간도 함께 걸어가겠다는 마음을 담아, 오늘의 첫 인사를 나누겠습니다. 신랑 신부, 맞절."
+        '바로 이어서 두 사람이 부부가 되는 예를 갖추는 신랑, 신부의 맞절이 있겠습니다. 긴 시간 동안 내 곁에 있어 준 나의 사랑하는 사람이 바로 앞에 서 있습니다. 깊게 사랑하고 존경하는 나의 연인이 이제는 나의 평생 반려자가 되는 순간입니다. 이 깊은 마음을 눈과 미소에 담아 예를 갖추어 맞절하겠습니다. 신랑 신부… 맞절.',
+        '신랑 신부, 처음 만났던 날, 함께 웃으면서 행복했던 지난 시간들을 회상해 주시기 바랍니다. 이제 우리 두 사람은 지난 아름다운 시간을 지나 부부라는 이름으로 새로운 여정을 시작하려 합니다. 인생에서 만날 그 어떤 순간일지라도 늘 감사하고 아껴 주며 사랑할 것을 다짐하며 서로에게 인사하겠습니다. 신랑 신부… 맞절.',
+        '신랑 신부, 서로 마주 보고 서 주십시오. 평생을 함께할 동반자로서, 서로를 아끼고 존중하는 마음을 담아 인사하겠습니다. 신랑 신부… 맞절.',
+        "처음 마주한 순간부터 '이 사람이면 좋겠다' 싶었던 마음, 그 마음이 오늘까지 단 한 번도 흔들리지 않았습니다. 그때의 확신 그대로 앞으로의 시간도 함께 걸어가겠다는 마음을 담아, 오늘의 첫 인사를 나누겠습니다. 신랑 신부… 맞절."
       ] } },
     /* ★[REVIEW1_1018 2026-10-18 · 인스타 섹션 검토 8] 감사 인사 여는 말(11) — 2 = 자료 PP 14(사회자 박요한 릴스 · 하객께 드리는 감사 인사) 여는 문장 ·
        «버진로드 중앙에 서서»는 뺐다(③ · 우리는 두 분이 앞 중앙에서 하객 쪽으로 돌아선다 · 큐 hint) · 띄어쓰기 · 뒤 감사문 대독은 우리 동선이 아니다(두 분이 직접 말한다) */
@@ -1179,15 +1252,16 @@
        4 = 자료 II 맞절 뒤 두 줄(«신랑 신부는 하객을 향해 서주시기 바랍니다 · 이 자리에 와주신 하객분들께 인사!») — 구호 «인사!»는 «감사 인사를 드리겠습니다»로(③ 같은 까닭) · 띄어쓰기 ·
        앞 «오늘 두 주인공이 한자리에 섰습니다»는 맞절 앞에 하는 말이라 뺐다(④) */
     welcome: { lab: '감사 인사 멘트', names: ['담백하게', '다정하게', '뭉클하게', '격식 있게'],
+      when: [function (S) { return !thanksOn(S); }, function (S) { return !thanksOn(S); }, function (S) { return !thanksOn(S); }],   // [THANKS_SWAP_1122] 감사문 판에는 감사문 멘트(thanks)가 선다
       lines: { 'narr-welcome-in': [
         '이제 신랑 신부가 이 자리를 가득 채워 주신 하객 여러분께 감사 인사를 올리겠습니다.',
         '여러분, 우리가 사랑하는 사람에게 줄 수 있는 가장 큰 선물은 우리의 시간이라는 말이 있습니다. 오늘 이 자리에는 신랑 신부의 새로운 출발을 축복하기 위해 귀한 시간 내어 함께해 주신 소중한 분들이 계십니다. 바로 여러분입니다. 바쁜 일정 속에서도 두 사람의 결혼을 축하하기 위해 참석해 주신 하객 여러분께 신랑 신부가 감사 인사를 드리겠습니다.',
-        '이어서 하객 여러분께 감사의 인사가 있겠습니다. 신랑 신부는 하객을 향해 서주시기 바랍니다.'
+        '이어서 두 사람이 하객 여러분께 감사의 인사를 드리겠습니다. 신랑 신부는 하객을 향해 서주시기 바랍니다.'
       ] } },
     /* 혼인 서약 여는 말(13 · 신부부터 127) — 첫 문장만 자료: 2 = G 원본 «혼인 서약» · 3 = S 원본 «혼인서약» · 4 = U1 원본 «혼인 서약(낭독형)»(«오늘의 가장 중요한 순서죠»는 뺐다 — 정점은 선언 · 편지)
        뒤 «두 분, 한 걸음씩 다가서 주세요. 신랑(신부)부터 시작하겠습니다. 천천히 하셔도 괜찮습니다.»는 지금 글 그대로(다가서기 · 누가 먼저 · 안심) · 감사문 날은 칩이 없다 */
     vow: { lab: '서약 멘트', names: ['담백하게', '격식 있게', '다정하게', '잔잔하게'],
-      when: [function (S) { return S.vowKind !== 'thanks'; }, function (S) { return S.vowKind !== 'thanks'; }, function (S) { return S.vowKind !== 'thanks'; }],
+      /* [THANKS_SWAP_1122] 서약 카드는 늘 서약 — 옛 «감사문 날엔 칩 없음»(S.vowKind) 조건을 걷었다 */
       lines: {
         'narr-vow-in': [
           '이제 두 사람이 평생의 동반자가 될 것을 약속하는 혼인 서약이 있겠습니다. 신랑 신부는 서로 마주 보고 서주시기 바랍니다. 준비되었다면, 신랑과 신부는 낭독해 주십시오.',
@@ -1201,14 +1275,14 @@
         ],
         /* ★[REVIEW5_1018 검토 46 · 사장님 «최소 4개»] 맺는 말 예시 — 2 = 자료 U1 «(혼인 서약 후)» 두 줄 그대로 · 3 = 자료 II 혼인서약서 낭독 맺는 말 그대로 · 4 = 자료 RR(«(박수유도)» 표시만 뺌) ·
            박수를 청하는 판(2 · 4)은 맺는 말 뒤 4.5초 쉼이 있어 박수가 묻히지 않는다(VOW_OUT_GAP) · 셋 다 «부부가 되었다»를 말하지 않는다(선언은 뒤 순간 몫) */
-        'narr-vow-out': ['신랑, 신부 모두 서약을 마쳤습니다.', '아름다운 사랑의 서약이었습니다. 하객 여러분께서도 두 사람이 서약한 대로 행복하게 살 수 있도록 지켜봐 주시고 응원해 주세요.', '두 사람의 진심 어린 약속이었습니다. 큰 박수 부탁드립니다.']
+        'narr-vow-out': ['신랑, 신부 모두 서약을 마쳤습니다.', '아름다운 사랑의 서약이었습니다. 하객 여러분께서도 두 사람이 서약한 대로 행복하게 살 수 있도록 지켜봐 주시고 응원해 주시길 바랍니다.', '두 사람의 진심 어린 약속이었습니다. 큰 박수 부탁드립니다.']
       } },
     /* ★[REVIEW5_1018 검토 47 · 사장님 «최소 4개»] 감사문을 고른 날의 여는 말(133) — 서약 멘트 칩이 사라지는 날이라 따로 · 2 = 자료 Z(감사문 낭독 «이 순서를 넣은 이유: 보통 이 시간에는 혼인서약서를 낭독하지만 …») ·
        두 분의 1인칭(«저희는 … 마련했습니다»)을 나레이션 말(«오늘 두 사람은 … 마련했다고 합니다»)로 ② · 3 = 자료 VV 54 뒤 문장(감사 인사 순간이 없는 날만 · 같은 날 같은 말 두 번 막기) ·
        끝 «천천히 하셔도 괜찮습니다.»는 지금 글 */
     /* ★[REVIEW24_1019 검토 132 덧 2] 4 «뭉클하게» = 자료 PP 14(하객께 드리는 감사 · 원문 그대로) + 끝 «천천히 하셔도 괜찮습니다.» — «격식 있게»와 같은 조건(감사 인사를 끈 날만 · 켠 날은 방금 인사받은 하객께 또 감사) · 켠 날 2 · 끈 날 4 */
-    thanks: { lab: '감사문 멘트', at: 'vow', names: ['담백하게', '다정하게', '격식 있게', '뭉클하게'],
-      when: [function (S) { return S.vowKind === 'thanks' && !onOf(S, 'welcome'); }, function (S) { return S.vowKind === 'thanks' && !onOf(S, 'welcome'); }, function (S) { return S.vowKind === 'thanks' && !onOf(S, 'welcome'); }],   /* ★[REVIEW26_1023 검토 150-1 2)] 2 «다정하게»(228)도 감사 인사를 끈 날만 — 감사 인사 «뭉클하게»(214)와 같은 두 문장(PP 14)이라 켠 날은 1분 안에 두 번 나갔다 */
+    thanks: { lab: '감사문 멘트', at: 'welcome', names: ['담백하게', '다정하게', '격식 있게', '뭉클하게'],   /* ★[THANKS_SWAP_1122] 줄이 서는 자리 = 감사 인사 자리(감사문 판) · 감사 인사와 함께 담길 수 없어 옛 «감사 인사를 끈 날만» 조건은 늘 참 */
+      when: [function (S) { return thanksOn(S); }, function (S) { return thanksOn(S); }, function (S) { return thanksOn(S); }],   /* ★[REVIEW26_1023 검토 150-1 2)] 2 «다정하게»(228)도 감사 인사를 끈 날만 — 감사 인사 «뭉클하게»(214)와 같은 두 문장(PP 14)이라 켠 날은 1분 안에 두 번 나갔다 */
       lines: { 'narr-thanks-in': [
         '여러분, 우리가 사랑하는 사람에게 줄 수 있는 가장 큰 선물은 우리의 시간이라는 말이 있습니다. 오늘 이 자리에는 신랑 신부의 새로운 출발을 축복하기 위해 귀한 시간 내어 함께해 주신 소중한 분들이 계십니다. 이제 두 사람의 감사 인사를 듣겠습니다.',
         '바쁜 일정 속에서도 두 사람의 결혼을 축하하기 위해 참석해 주신 하객 여러분께 신랑 신부가 감사 인사를 드리겠습니다.',
@@ -1264,7 +1338,7 @@
       lines: { 'narr-bless-mid': [
         '다음은 정식으로 부부가 된 우리 신랑 신부의 빛나는 앞날을 축복하기 위한 덕담의 순서가 있겠습니다.',
         '다음으로 부모님께서, 사랑하는 두 사람의 앞날을 축복하기 위한 덕담을 준비하셨다고 합니다. 부부의 연을 맺은 두 사람에게, 귀한 덕담의 말씀을 부탁드리며 큰 박수로 맞아 주시기 바랍니다.',
-        '오늘 결혼식은 주례가 없는 대신, 부모님께서 두 사람에게 덕담을 해 주시겠습니다.'   /* [REVIEW5_1018 검토 33] «부모님께서 … 하겠습니다»는 높임이 빠져 나레이션이 덕담하겠다는 말처럼 들린다 — «해 주시겠습니다» 한 곳만(높임 맞춤) */   // [T3_OK_1017] T3 «덕담»(«신부님의 아버님» → «부모님» ①)
+        '오늘은 주례사 대신 부모님의 덕담을 듣겠습니다.'   /* ★[FINAL_APPLY_1115 대표님 11/14 21:18 «새 글 3» · 194 새 녹음 N194_1114 n194e_k3 · 옛 글 «오늘 결혼식은 주례가 없는 대신, 부모님께서 두 사람에게 덕담을 해 주시겠습니다.»(T3) — 뒤 절이 늘어짐 · «주례 대신»이 «줄에 대신»으로 들림] [REVIEW5_1018 검토 33] «부모님께서 … 하겠습니다»는 높임이 빠져 나레이션이 덕담하겠다는 말처럼 들린다 — «해 주시겠습니다» 한 곳만(높임 맞춤) */   // [T3_OK_1017] T3 «덕담»(«신부님의 아버님» → «부모님» ①)
       ],
       /* [T3_OK_1017] 덕담 받는 말 — T3 «(덕담 끝난 후)» 한 줄(«신부 아버님» → «부모님» ①) · 예시 4
          ★[R10_SRC_1018 라운드 10] 예시 1(기본 글 · D.NARR.blessEnd)은 U1 «덕담 끝난 후» 한 줄 — 예시 2(U1 여는 말)는 그 받는 말 그대로(null) ·
@@ -1276,7 +1350,7 @@
     speech: { lab: '축사 멘트', at: 'free', names: ['담백하게', '격식 있게', '다정하게', '힘차게'],
       when: [function (S) { return FREE_KIND[S.freeWhat || DEF.freeWhat] === 'speech'; }, function (S) { return FREE_KIND[S.freeWhat || DEF.freeWhat] === 'speech'; }, function (S) { return FREE_KIND[S.freeWhat || DEF.freeWhat] === 'speech'; }],
       lines: { 'narr-free-in-speech': [
-        '다음은 축하의 메시지를 전하는 축사 순서입니다.',
+        '다음은 두 사람을 위한 축사 순서입니다.',
         '다음은 두 사람을 위해 준비된 축사 순서입니다.',
         '다음은 축사입니다. 큰 박수로 맞아 주세요!'   // ★[REF_GUIDED_1024 검토 163] 4(196) = 빌린 대사(T3 «축사» · «큰 박수» · 순서 알림 «다음은 …입니다») · 옛 T3 «이어서, 축사를 진행하겠습니다. 큰 박수 부탁드립니다.»
       ] } },
@@ -1293,7 +1367,7 @@
         '이어서 두 사람이 하나가 된 특별한 순간을 위해 준비한 축가가 있겠습니다. 여러분 큰 박수 부탁드립니다.',
         null,   /* [SONG_DEF_NN_1023] 3(204)은 예시 1 이 됐다 */
         '이제 신랑, 신부의 결혼을 축하하고 두 사람의 앞날을 축복하는 축하 공연이 있겠습니다.',   // ★[REVIEW5_1018 검토 34] 첫머리 «네,»는 사회자가 앞사람 말 · 박수를 받아 넘길 때 붙이는 말이라 녹음 나레이션에선 뺐다(④ 받을 말이 없는 자리)
-        '여러분, 여기 서 있는 두 사람 참 잘 어울리죠? 서로가 있어 매일이 기대가 되고, 서로가 있기에 하루하루가 설렙니다. 지금껏 그래왔던 것처럼 행복한 시간은 더욱 행복하게 즐기고, 다투거나 힘든 날에는 언제나 대화로 잘 풀어가며, 앞으로의 그 모든 날들이 오늘 이 순간처럼 빛나길 바라겠습니다. 그럼 마음을 담아 준비한 노래, 큰 박수로 맞아 주세요.'
+        '여러분, 나란히 선 두 사람, 참 잘 어울리죠? 서로가 있어 매일이 기대가 되고, 서로가 있기에 하루하루가 설렙니다. 지금껏 그래왔던 것처럼 행복한 시간은 더욱 행복하게 즐기고, 다투거나 힘든 날에는 언제나 대화로 잘 풀어가며, 앞으로의 그 모든 날들이 오늘 이 순간처럼 빛나길 바라겠습니다. 그럼 마음을 담아 준비한 노래, 큰 박수로 맞아 주세요.'
       ]
       /* ★축가 맺는 말 예시(노래를 평하는 말 둘 · 자료 XX1 14. 축가) 금지 — 2026-10-18 인스타 섹션 바로잡기로 걷음 [SONG_END_NO_PRAISE_1018] ·
          녹음은 노래를 듣지 못해 평할 수 없다(검토 10 «노래 실력 평» 뺀 까닭과 같음 ④ · G2 1-1 평가 형용사) · 맺는 말은 부른 분에 따라 가르는 판(검토 63)에서 */
@@ -1303,17 +1377,17 @@
     /* ★[NARR_LOOP_1018 첫 판 2026-10-18] 4 = OO 원본(편지형 서약 · 실명 지운 판) 여는 말 둘째 문장 + S 원본 할 일 문장 · 첫 문장(«평생의 약속을 나누고자»)은 서약 있는 날과 부딪혀 뺐다 → 서약 있는 날도 나온다 ·
        맺는 말 = OO «지금 이 자리에서 … 편지로 나누었습니다»(«신랑 ( ) 군과 신부 ( ) 양은» → «두 사람은» ①) */
     letter: { lab: '편지 멘트', names: ['담백하게', '다정하게', '잔잔하게', '뭉클하게'],
-      when: [function (S) { return (S.letter || DEF.letter) === 'each'; }, function (S) { return (S.letter || DEF.letter) === 'each' && !(onOf(S, 'vow') && S.vowKind !== 'thanks'); }, function (S) { return (S.letter || DEF.letter) === 'each'; }],
+      when: [function (S) { return (S.letter || DEF.letter) === 'each'; }, function (S) { return (S.letter || DEF.letter) === 'each' && !onOf(S, 'vow'); }   /* [THANKS_SWAP_1122] 서약은 늘 서약 */, function (S) { return (S.letter || DEF.letter) === 'each'; }],
       lines: {
         'letter-each': [
           '두 사람의 아름다운 고백과 다짐을 따뜻한 마음으로 함께 들어 주시길 바랍니다. 그럼 지금부터 편지를 낭독해 주시기 바랍니다.',
-          '그동안 서로에게 전하고 싶었던 마음을 가득 담아, 직접 쓴 편지로 약속을 대신한다고 합니다. 그럼 지금부터 편지를 낭독해 주시기 바랍니다.',
-          '말보다 더 솔직한 마음으로, 다짐보다 더 깊은 사랑으로 전하는 두 사람의 이야기에 하객 여러분도 따뜻한 마음으로 함께해 주시기 바랍니다. 그럼 지금부터 편지를 낭독해 주시기 바랍니다.'
+          '그동안 서로에게 전하고 싶었던 마음을 담아, 직접 쓴 편지로 약속을 대신한다고 합니다. 그럼 지금부터 편지를 낭독해 주시기 바랍니다.',   /* ★[FINAL_APPLY_1115 대표님 FINAL2 «u177 N» · RX_1114 u177s1 새 녹음] 첫 문장 «가득» 뺌 */
+          '말보다 더 솔직한 마음으로, 다짐보다 더 깊은 사랑으로 전하는 두 사람의 이야기에, 하객 여러분도 따뜻한 마음으로 함께해 주시기 바랍니다. 그럼 지금부터 편지를 낭독해 주시기 바랍니다.'
         ],
         'narr-letter-end': [
           '서로가 서로에게 전한 그 약속을 꼭 지키셔서 행복만 가득한 결혼 생활이 되기를 바라겠습니다.',
           '서로가 서로에게 전한 그 약속을 꼭 지키셔서 행복만 가득한 결혼 생활이 되기를 바라겠습니다.',
-          '지금 이 자리에서 두 사람은 서로를 향한 진심 어린 마음과 약속을 편지로 나누었습니다.'
+          '지금 이 자리에서 두 사람은, 서로를 향한 진심 어린 마음과 약속을 편지로 나누었습니다.'
         ]
       } },
     /* ★[REVIEW5_1018 검토 41 · R6] 부모님께 편지 날의 여는 말 — 자료 PP(사회자가 대신 읽는 판)의 여는 말을 «두 사람이 직접»으로(② 읽는 사람이 다르다) ·
@@ -1339,18 +1413,18 @@
       lines: {
         'narr-tribute-name': [
           '다음은 양가 부모님께 감사의 인사를 드리는 순서입니다.',
-          '자 그럼 이제 부부로서 첫걸음을 내딛기 전, 지금까지 키워 주신 양가 부모님께 감사의 인사를 올리겠습니다.',
+          '자, 그럼 이제 부부로서 첫걸음을 내딛기 전, 지금까지 키워 주신 양가 부모님께, 감사의 인사를 올리겠습니다.',
           '이제 신랑, 신부 양가 부모님께 인사를 올리겠습니다.',
-          '이번에는 부모님의 은혜에 앞으로 평생 보답하겠다는 의미로 양가 부모님께 감사의 인사를 드리겠습니다.',
+          '이번에는 부모님의 은혜에 평생 보답하겠다는 마음을 담아, 양가 부모님께 감사의 인사를 드리겠습니다.',
           '이제 부모님께 인사드릴 시간입니다. 눈물보다 웃음으로 인사드리겠습니다.'   /* ★[REF_GUIDED_1024 검토 163] 6(259) = 빌린 대사(PP 22 «눈물보다는 기쁨으로» · 옛 글 세 문장을 두 문장으로) */
         ],
         /* ★[REVIEW5_1018 검토 42 · 43 · 사장님 «최소 4개»] 걸어가는 말 — 2 = 자료 WW1(블로그 «천천히 신랑 측 혼주석으로 이동해 주시기 바랍니다» · «신랑 측 혼주석으로» → «부모님 앞으로» ④ 양가를 한 번에) · 4 = 자료 WW2(블로그 13. 그대로) ·
            말 없이 날 구호 — 2 = 자료 PP 21 · 4 = 자료 WW6(블로그 «… 앞으로 잘 살겠습니다~ 라는 마음으로» → «잘 살겠다는 마음으로» 물결 · 따옴표 없는 인용을 말로) ·
            말로 인사 날 구호(145) — 2 = 자료 PP 19(«:)» 뺌) · 3 = PP 23 · 4 = U1(«신랑 부모님께 인사!» → «신랑 신부, 인사!» ③ 양가 한 번에) — 두 분이 방금 한 말을 «이 마음»으로 받는 말이라 말로 인사 날만 */
         'tribute-in': ['신랑 신부는 천천히 부모님 앞으로 이동해 주시기 바랍니다.', '신랑 신부는 부모님을 향하여 서주시기 바랍니다.', '신랑 신부는 부모님 앞으로 가서 서 주시기 바랍니다.'],
-        'tribute-call': ['신랑 신부, 사랑하는 부모님께 인사!', '존경과 감사의 마음을 담아 신랑 신부, 인사!', '오늘이 있기까지 낳아 주시고 길러 주신 은혜에 감사드리며, 앞으로 잘 살겠습니다, 라는 마음으로 인사하겠습니다. 신랑 신부, 부모님께 인사!'],
-        'tribute-call-say': ['이제 이 마음을 다해 인사를 드리겠습니다. 신랑 신부, 부모님께 인사!', '이제 이 감사의 마음을 담아서 두 사람 인사를 드리겠습니다. 신랑 신부, 부모님께 인사!', '존경과 감사의 마음, 더불어 앞으로 잘 부탁드린다는 의미를 담아 신랑 신부, 인사!'],
-        'tribute-out': [null, null, '양가 부모님께 부부로 처음 인사를 드리는 따뜻한 시간이었습니다. 이제 두 분께서는 중앙으로 오셔서 하객 여러분을 향해 서도록 하겠습니다.']   // [R11_SRC_1018] 둘째 문장 = 기본 글(D.TRIBUTE.end)과 같은 자료 PP 19(두 분을 가운데로 부르는 몫)
+        'tribute-call': ['신랑 신부, 사랑하는 부모님께 인사!', '존경과 감사의 마음을 담아 신랑 신부, 인사!', '오늘이 있기까지 낳아 주시고 길러 주신 은혜에 감사드리며, 앞으로 잘 살겠다는 마음을 담아 인사드리겠습니다. 신랑 신부, 부모님께 인사!'],
+        'tribute-call-say': ['이제 이 마음을 다해 인사를 드리겠습니다. 신랑 신부, 부모님께 인사!', '이제 이 감사의 마음을 담아, 두 사람이 인사드리겠습니다. 신랑 신부, 부모님께 인사!', '존경과 감사의 마음, 더불어 앞으로 잘 부탁드린다는 의미를 담아 신랑 신부, 인사!'],
+        'tribute-out': [null, null, '양가 부모님께 부부로 처음 인사를 드리는 따뜻한 시간이었습니다. 이제 두 분께서는 중앙으로 오셔서, 하객 여러분을 향해 서 주시기 바랍니다.']   // [R11_SRC_1018] 둘째 문장 = 기본 글(D.TRIBUTE.end)과 같은 자료 PP 19(두 분을 가운데로 부르는 몫)
       } },
     /* 닫는 인사(108) — 끝 선언 → (박수) → 구호 «신랑 신부, 하객 여러분께 인사!»는 넷 다 같다(CLOSE_BOW_CALL_1014) · 2 = 자료 DD 6(@seo.namu · 행진 뒤 조명 «이 빛처럼 …» 앞머리 ④ 뺌) ·
        3 = S 원본 «하객 인사» 두 문장 + «폐식»(«1부» ③ · 이름 ①) · 4 = G 원본 «폐식» 첫 문장 + «행진» 둘째 · 셋째 문장(행진 구호 → 지금 구호 ③ · «오랜 시간 서로를 아끼고 사랑해 온»은 모든 예식에 참이 아니라 뺐다 ④) */
@@ -1358,7 +1432,7 @@
       /* ★[REVIEW30_1023 검토 154] 186 첫 문장 «예식» → «결혼식»(G 원본 그대로) · 187 = OO «끝» 두 문장 + S 구호 · 219 «직장 동료분들» 되살림(WW3 그대로) · 184 뒤 문장 = 이상윤 «중앙으로 오셔서 …» */
       lines: { 'narr-close-bow': [
         '신랑 신부의 매일이 항상 행복하고 찬란하길 바라면서, 오늘 결혼식을 모두 마치겠습니다. 마지막까지 큰 박수 부탁드립니다. 신랑 신부, 하객 여러분께 인사!',
-        '살면서 이렇게 뜨거운 응원과 축하를 받는 일이 또 얼마나 있을까요? 오늘 이 순간을 빛내 주신 여러분, 진심으로 감사드립니다. 두 사람이 앞으로 행복하게 잘 사는 모습도 계속 지켜봐 주시고, 응원 많이 해 주시기 바랍니다. 신랑 신부, 하객 여러분께 인사!',   /* ★[IG_CLOSE_1024 사장님 릴스 · 검토 164] 186(다정하게) = 정현철 사회자 «마지막 인사» 릴스(2026-10-23 · 사장님 14:51) — «많은 분들에게» 뺌(작은 식에서 «많은» 단정 ④) · «이렇게 오늘» → «오늘» · «우리 두 사람 앞으로 … 그 모습도» → «두 사람이 앞으로 … 모습도» · 구호는 다른 칩과 같은 «신랑 신부, 하객 여러분께 인사!» · 띄어쓰기 · 옛 글(_OLD) «이것으로 신랑 신부의 결혼식을 모두 마치겠습니다. 이전에도 그랬듯이 앞으로 두 사람의 삶은 여러분의 사랑 덕분에 더욱 빛날 것입니다. 하객 여러분들께서 앞으로도 이 두 사람을 끝까지 지켜 주시고 아껴 주시길 바랍니다. …» */
+        '살면서 이렇게 뜨거운 응원과 축하를 받는 일이 또 얼마나 있을까요? 오늘 이 순간을 빛내 주신 여러분, 진심으로 감사드립니다. 두 사람이 앞으로 행복하게 잘 사는 모습도, 계속 지켜봐 주시고, 응원 많이 해 주시기 바랍니다. 신랑 신부, 하객 여러분께 인사!',   /* ★[IG_CLOSE_1024 사장님 릴스 · 검토 164] 186(다정하게) = 정현철 사회자 «마지막 인사» 릴스(2026-10-23 · 사장님 14:51) — «많은 분들에게» 뺌(작은 식에서 «많은» 단정 ④) · «이렇게 오늘» → «오늘» · «우리 두 사람 앞으로 … 그 모습도» → «두 사람이 앞으로 … 모습도» · 구호는 다른 칩과 같은 «신랑 신부, 하객 여러분께 인사!» · 띄어쓰기 · 옛 글(_OLD) «이것으로 신랑 신부의 결혼식을 모두 마치겠습니다. 이전에도 그랬듯이 앞으로 두 사람의 삶은 여러분의 사랑 덕분에 더욱 빛날 것입니다. 하객 여러분들께서 앞으로도 이 두 사람을 끝까지 지켜 주시고 아껴 주시길 바랍니다. …» */
         '이상으로 신랑 신부의 결혼식을 모두 마치겠습니다. 바쁘신 가운데 자리를 빛내 주신 하객 여러분께 양가 가족을 대신하여 진심으로 감사의 말씀을 드립니다. 신랑 신부, 하객 여러분께 인사!'
       ] } },   /* ★★[CLOSING_LINE_1031 검토 178 사장님 «사진은 작가님 몫»] 단체 사진 안내(26) 예시 줄(219 · 220 · 221)은 걷었다 — 새 코스는 닫는 인사 뒤 «마무리 멘트»(287 ~ 291)가 서고 사진 모으는 말은 작가님 몫 · 219 는 RETIRED(번호 · 파일 보존) · 되살리지 말 것 */
     /* 축배 여는 말(40) — 첫 문장만 자료: 2 = 자료 AA 2(구현우 · 격식 있는 호텔 예식 톤 · «잔을 채워 들어 달라»는 저희가 채워 뺐다 ④) · 3 = AA 4(정지윤 · «오늘의 하늘처럼» ④ 뺌 → «앞날도» → «앞날이») ·
@@ -1393,7 +1467,10 @@
   /* when[n − 1](S) = 그 예시가 «맞는 날» — 아닌 날은 칩에 없고 고른 값이 있어도 예시 1 로 흐른다(값은 지우지 않는다 · 다시 맞는 날이면 그대로) */
   /* names 는 배열 또는 함수(S) — 화촉처럼 서는 분마다 지금 글(예시 1)의 결이 달라 이름이 판마다 다를 때 · 빈 이름('')은 그 판에 없는 예시 */
   function narExNames(S, k) { var e = NAR_EX[k]; return !e ? [] : (typeof e.names === 'function' ? e.names(S || {}) : e.names); }
-  function narExOk(S, k, n) { var e = NAR_EX[k], nm = narExNames(S, k); if (!e || !(n >= 1) || n >= nm.length || !nm[n]) return false; var w = e.when && e.when[n - 1]; return (!w || !!w(S || {})) && (!e.need || !!e.need(S || {}, n)); }   // ★[REVIEW_166_1030 검토 166 B12] need = 이 판에서 실제로 쓰는 줄이 그 칩에 있나
+  /* ★★[EX_ROLE_HIDE_1122 2026-11-22 사장님 «축가 멘트 눌러도 변경이 없는데?»] 축가 · 축사에서 «누가»(부르시는 · 하시는 분)를 고른 날은 엔진이 역할 한 줄로 여는 말을 바꾼다(ROLE_SHIP_1117 roleSwapOf · 역할 줄이 이긴다) —
+       그날 멘트 예시 칩은 눌러도 소리 · 글이 안 바뀌어 칩 줄을 숨긴다(기본 판만 · 엔진 결과는 그대로) · 덕담은 고른 예시가 이기므로 해당 없음 */
+  function exRoleWins(S, k) { S = S || {}; if (S.course !== 'open') return false; if (k === 'song') return !!(songWhoOf(S) || songSelfOf(S)); if (k === 'speech') return !!speechWhoOf(S); return false; }
+  function narExOk(S, k, n) { var e = NAR_EX[k], nm = narExNames(S, k); if (!e || !(n >= 1) || n >= nm.length || !nm[n]) return false; if (exRoleWins(S, k)) return false; var w = e.when && e.when[n - 1]; return (!w || !!w(S || {})) && (!e.need || !!e.need(S || {}, n)); }   // ★[REVIEW_166_1030 검토 166 B12] need = 이 판에서 실제로 쓰는 줄이 그 칩에 있나
   /* ★[BASE_SWAP_1023 검토 156] 맞절 · 화촉(어머님) 기본과 예시 2 의 자리를 맞바꿨다 — exv 2 가 없는 옛 초안에서 고른 «1»(옛 예시 2 = 지금 기본)은 0 으로 읽는다.
      빌더는 불러올 때(_applySaved) 같은 옮기기를 하고 exv 2 를 적는다 · 고르지 않은 옛 초안은 새 기본을 따른다(사장님 뜻) */
   /* 옛 초안 = 식순 화면이 저장한 S(늘 entryScene 을 싣는다) 중 exv 2 가 없는 것 — 엔진 · 검사가 손으로 만든 S(entryScene 없음)와 미리듣기 주소는 새 차례로 읽는다 */
@@ -1511,10 +1588,11 @@
   };
   /* 판에 맞는 장면 열쇠(장면 id) — 없으면 '' (옛 «준비한 순서» 판 · 걷은 순간) */
   function sceneId(k, S) {
-    if (k === 'vow' && S && S.vowKind === 'thanks') return 'vow:thanks';
+    if (k === 'welcome' && thanksOn(S)) return 'vow:thanks';   // ★[THANKS_SWAP_1122] 감사문 장면(열쇠 · 그림 이름은 옛 판 그대로)
     if (k === 'letter' && chipOf('letter', S) === 'each') return 'letter:each';
     if (k === 'tribute' && hugOff(S)) return 'tribute:nohug';
     if (k === 'free' && FREE_KIND[chipOf('free', S)] !== 'speech') return '';
+    if (k === 'midvid') return '';   // [SPEECH_SONG_1115] 식중 영상 장면 표는 아직 없다(옛 free 영상 갈래와 같이 FREE_SHOT)
     return PSCENE[k] ? k : '';
   }
   function sceneImg(id) { var x = PSCENE[id]; if (!x || !x.img) return null; var n = x.img; return { src: '/assets/video/moments/scene/' + n + '.webp?v=' + SCENE_V, small: '/assets/video/moments/scene/' + n + '-640.webp?v=' + SCENE_V, asset: 'scene/' + n, from: SCENE_SRC_V }; }   // [SCENE_PHOTO_1101] 파일 이름 = PSCENE.img(장면 id 꼴) · from = 사진 판
@@ -1535,7 +1613,8 @@
     if (k === 'letter') return '받는 분 ' + chipOf('letter', S);
     if (k === 'tribute') return '인사 ' + (hugOff(S) ? '인사만' : '인사와 포옹') + (crossTribute(S) ? ' · 서로의 부모님께' : '');
     if (k === 'song') return '부르는 분 ' + (S && S.songBy === 'self' ? '두 분' : '가족 · 친구');
-    if (k === 'vow') return S && S.vowKind === 'thanks' ? '감사문' : '서약';
+    if (k === 'vow') return '서약';   // [THANKS_SWAP_1122] 서약 카드는 늘 서약
+    if (k === 'welcome' && thanksOn(S)) return '감사문';
     if (k === 'declare') return '읽는 분 ' + (declTitleOf(S) || '');   // [DECL_TITLE_1031] 호칭 코드(글자 없는 값 · «그 밖의 분» 글은 넣지 않는다)
     return ''; }
   /* ★★[SCENE_DRAMA_ONLY 검토 182 · 사장님 11/01 10:08 «극적인 장면이 연출되는 이벤트 말고는 사진 칸 굳이 다 넣을 필요 없다»]
@@ -1546,12 +1625,12 @@
   function sceneShow(k) { return SCENE_SHOW.indexOf(k) > -1; }
   function sceneSig(S) { return sceneList(S).map(function (x) { return x.id + (x.pick ? '=' + x.pick : ''); }).join('|'); }
   function shotOf(k, S) { var _sc = sceneOf(k, S); if (_sc) return _sc.rep;   /* ★[PHOTO_SCENE_1031] 남는 장면 = 대표 장면(원천 SCENE 하나) · 아래는 장면이 없는 옛 판만 */
-    if (k === 'vow' && S && S.vowKind === 'thanks') return '하객을 바라보며 읽는 두 분';   /* ★[THANKS_SHOT_1013] 감사문을 고른 날 «남는 장면»(마이페이지 summary.scenes)이 서약 장면(«서로를 보며 약속하는 옆얼굴»)이었다 — oneOf(oneT)와 같은 갈래 */
+    if (k === 'welcome' && thanksOn(S)) return '하객을 바라보며 읽는 두 분';   /* [THANKS_SWAP_1122] 감사문 판 */   /* ★[THANKS_SHOT_1013] 감사문을 고른 날 «남는 장면»(마이페이지 summary.scenes)이 서약 장면(«서로를 보며 약속하는 옆얼굴»)이었다 — oneOf(oneT)와 같은 갈래 */
     if (k === 'tribute' && hugOff(S)) return '부모님께 인사하는 두 분';   /* [TRIB_NO_HUG_1030] 인사만이면 «안기는 순간»이 없다 */
-    return k === 'free' ? FREE_SHOT[FREE_KIND[chipOf('free', S)]] : (CARDS[k] || {}).shot; }
+    return k === 'midvid' ? FREE_SHOT.video : k === 'free' ? FREE_SHOT[FREE_KIND[chipOf('free', S)]] : (CARDS[k] || {}).shot; }   // [SPEECH_SONG_1115]
 
   /* ── 도와주실 분(코워크 5-6) — 두 분 준비 · 마이페이지 준비 칸. [누가, 언제] ──
-     ★«식사 자리로 안내할 분»은 애프터 웨딩을 고른 날만이라 식순만으로는 모른다 — 마이페이지가 덧붙인다(mealGuide). */
+     ★«식사 자리로 안내할 분»은 예식 후 식사를 고른 날만이라 식순만으로는 모른다 — 마이페이지가 덧붙인다(mealGuide). */
   function helpersOf(S, opt) {
     opt = opt || {};
     var out = [];
@@ -1564,7 +1643,8 @@
        카드 이름은 «가족 · 친구 스냅»(#864 · GROUP_TIME_WORD) — 옛 이름 «단체 사진»으로 가리키지 않는다. */
     out.push(['가족사진 때 촬영하실 분들을 불러 모아 주실 분', '필요한 경우에만 · 한 분이 함께 맡아도 돼요 · 마이페이지 «가족' + NB + '·' + NB + '친구' + NB + '스냅»에 적어 두면 디렉터가 먼저 말씀드려요']);   // 카드 이름은 한 덩어리(1280 에서 «친구 / 스냅»으로 갈렸다)
     out.push(['축의 받을 분', '축의금을 받으실 때만 · 두 분이 정해요']);   // [HELPER_WORDS 3-4(f)]
-    if (opt.mealGuide) out.push(['식사 자리로 안내할 분', '애프터 웨딩을 고른 날']);
+    /* ★[MEAL_GUIDE_WORD_N06 2026-11-19 NIGHT20 #06 R3 · 대기 · 대표님 결정] 식사가 확인된 날(mealFull)만 «식사 자리» · 카페 · 미확인 날은 «예식 후 자리로 안내할 분» — 촬영 후 안내(319 · 카페 판)가 «식사»를 쓰지 않는 것과 같은 기준(meal 있음 · mealFull 아님) */
+    if (opt.mealGuide) out.push([opt.mealFull === false ? '예식 후 자리로 안내할 분' : '식사 자리로 안내할 분', '예식 후 식사를 고른 날']);
     return out;
   }
 
@@ -1579,7 +1659,7 @@
     free: '축하 순서가 한자리에 모이는 자리예요.'   // [HEART_ORDER_1012] 종전 «마지막 큰 순간이 앞에 몰리지 않도록 뒤쪽에»(인사 뒤 자리)는 걷었다
   };
   /* [HEART_ORDER_1012] 이웃은 하나 또는 여럿(그중 하나라도 담았으면 이웃이 있다) — 인사의 이웃은 앞의 마음의 순간들 */
-  var WHY_NEXT = { free: 'song' }, WHY_PREV = { bless: 'declare', tribute: ['bless', 'free', 'song', 'letter'] };   // [BLESS_AFTER_DECLARE] 덕담의 이웃은 이제 앞의 선언
+  var WHY_NEXT = { free: 'song' }, WHY_PREV = { bless: 'declare', tribute: ['bless', 'free', 'song', 'midvid', 'letter'] };   // [BLESS_AFTER_DECLARE] 덕담의 이웃은 이제 앞의 선언
   function _anyOn(S, ks) { return [].concat(ks).some(function (x) { return onOf(S, x); }); }
   function whyOf(k, S) {
     var c = CARDS[k]; if (!c || !c.why) return '';
@@ -1618,7 +1698,7 @@
   var VIDEO_DIR = '/assets/video/moments/';
   /* ★[VIDEO_V 2026-10-23 사장님 «영상이 안 움직이는데 · 직접 확인해봐 · 개선까지»] 장면 영상 파일(mp4 · webp · 640 · end)은 같은 이름으로 바꿔 넣는다 — 주소 끝에 판 표시를 붙여
      열어 둔 탭 · 휴대폰이 옛 파일(옛 영상 · 옛 끝 장면)을 섞어 쓰지 않게 한다. moments 폴더 파일을 바꾸면 이 값을 함께 올린다(scripts/audit/asset-v.mjs 가 잰다). */
-  var VIDEO_V = '?v=1025e';
+  var VIDEO_V = '?v=1116g';   /* ★[MID_OK_1116] 식중 영상(free.mp4 · webp · 640 · end) 새 판(L6 · 반지와 같은 마감) + 식중 첫 화면 그림을 한 값으로 · 옛 1116m:   /* ★[MID_OK_1116 2026-11-16 대표님 «좋아요»] 식중 첫 화면 그림 midvideo-640.webp(마이페이지 상영 영상 · 같은 폴더라 값을 올린다) · 옛 1115r:  ★[RING_OK_1115 2026-11-15 대표님 «손그림 좋네» · «영상도 완료하였으면 사이트 배포까지»] 반지 장면(ring.mp4 · webp · 640 · end)을 새 손 그림 영상으로 바꿨다 — 시작(반지가 약지 끝 마디) → 끝(약지 밑동 · 아래 손이 받침) · 카메라 고정 8초 · 다른 편은 그대로 */
   /* ★[VIDEO_IN_1003 2026-10-03 사장님 순간영상 v2 16편] 받은 mp4 그대로(H.264 High · 1280×720 · 30fps · 소리 없음 · faststart · 6~10초) +
      첫 장면 webp 두 벌(받은 표지 jpg = 첫 장면 · 1280 q80 · 640 q78 · encode-moment.sh 와 같은 값). 촬영표 17편 중 toast-pour 는 만들지 않았다(붓기 장면 없음 · 화면도 안 찾는다).
      _close 는 close · entry 는 entry → entry-look 차례(videoKeys). 이름을 빼면 그 순간은 글 한 줄(SCENE)로 돌아간다
@@ -1681,6 +1761,7 @@
     if (k === 'tribute') return ['tribute'];
     if (k === '_close') return ['close'];
     if (k === 'table') return ['table'];   // ★[TABLE_VIDEO_1009 2026-10-09 사장님 «table 넣어»] 테이블 인사도 영상 — 10/8 «영상 없음(장면 글 한 줄)»을 뒤집었다
+    if (k === 'midvid') return ['free'];   // [SPEECH_SONG_1115] 식중 영상 장면 = free.mp4(옛 영상 갈래 그대로)
     if (k === 'free') { var fk = FREE_KIND[chipOf('free', S)]; return fk === 'video' ? ['free'] : fk === 'speech' ? ['speech'] : []; }   // ★[VIDEO_SET_1023] 축사 갈래는 축사 장면 영상(speech.mp4) · 옛 «영상» 판만 free.mp4 · 선물 · 기타는 장면 글 — [SPEECH_TILE_1012] «축사에는 장면 영상이 없다»(10/12)는 영상이 생겨 뒤집었다
     if (AFTER_CLOSE[k]) return [];   // [TABLE_GREET_1008] 닫는 인사 뒤 순간 중 영상이 없는 것은 장면 글(SCENE) 한 줄 · table 은 바로 위에서 영상
     return [k];
@@ -1689,18 +1770,19 @@
   function videoOf(name) { return VIDEO_READY.indexOf(name) < 0 ? null : { mp4: VIDEO_DIR + name + '.mp4' + VIDEO_V, poster: VIDEO_DIR + name + '.webp' + VIDEO_V, small: VIDEO_DIR + name + '-640.webp' + VIDEO_V, rest: VIDEO_DIR + name + '-end.webp' + VIDEO_V }; }   /* ★[VID_REST_END 2026-10-23] rest = 끝 장면 사진 — 영상이 끝나면 첫 장면이 아니라 끝 장면에 머문다(입장 · 닫는 인사가 되감기처럼 보이지 않게 · order-preview _vidRest) */
   function firstVideo(k, S) { var ks = videoKeys(k, S); for (var i = 0; i < ks.length; i++) { if (videoOf(ks[i])) return videoOf(ks[i]); } return null; }
   function secTxt(x) { return x < 55 ? ('약 ' + Math.max(10, Math.round(x / 10) * 10) + '초') : ('약 ' + Math.round(x / 60) + '분'); }
-  /* [THANKS_IN_VOW] 순간 설명 한 줄 — 서약 카드에서 감사문을 고르면 감사문 설명(CARDS.vow.oneT) · 그 밖은 CARDS[k].one */
+  /* [THANKS_SWAP_1122] 순간 설명 한 줄 — 감사 인사 자리가 감사문 판이면 감사문 설명(CARDS.welcome.oneT) · 그 밖은 CARDS[k].one */
   function oneOf(k, S) { var c = CARDS[k]; if (!c) return ''; if (k === 'tribute' && hugOff(S)) return '부부가 되어 처음 부모님께 고마움을 전해요.';   /* [TRIB_NO_HUG_1030] 인사만 */
-    return (k === 'vow' && S && S.vowKind === 'thanks' && c.oneT) ? c.oneT : (c.one || ''); }
+    if (k === 'midvid' || (k === 'free' && FREE_KIND[chipOf('free', S)] === 'video')) return MID_ONE;   // [SPEECH_SONG_1115]   /* ★[MID17_NAME 2026-11-07] ② 머리 한 줄 — 축사 설명이 영상 날에 나오지 않게 */
+    return (k === 'welcome' && thanksOn(S) && c.oneT) ? c.oneT : (c.one || ''); }
   /* [SPEECH_TILE_1012] 칸 이름 — 축사 칸(free)에 옛 초안의 영상 · 선물 · 기타가 켜져 있으면 옛 이름 «준비한 순서»(새로 담으면 늘 축사 · 빌더 opTgl) */
-  function nameOf(k, S) { if (k === 'free' && S && onOf(S, 'free') && FREE_KIND[chipOf('free', S)] !== 'speech') return '준비한 순서'; return CARDS[k] ? CARDS[k].n : k; }
+  function nameOf(k, S) { if (k === 'free' && S && onOf(S, 'free') && FREE_KIND[chipOf('free', S)] !== 'speech') return FREE_KIND[chipOf('free', S)] === 'video' ? MID_NAME : '준비한 순서';   /* [NO_SHOW_1116] 무대 갈래 이름 걷음 */ if (k === 'welcome' && thanksOn(S)) return CARDS.welcome.nT;   /* [THANKS_SWAP_1122] */ return CARDS[k] ? CARDS[k].n : k; }   /* ★[MID17_NAME 2026-11-07 재검증 재수정] 영상 갈래 = «식중 영상»(옛 초안만 · [SPEECH_SONG_1115] 새 식중 영상은 따로 넣고 빼는 순간 midvid · midMigrate 가 옮긴다) · 선물 · 기타(옛 초안)는 «준비한 순서» 그대로 */
   function talkOf(k, S) {
     var fk, n, p = 0;
     try { p = (partsOf(k, S) || [])[1] || 0; } catch (e) { p = 0; }
     switch (k) {
-      case 'welcome': return '두 분이 하객께 감사 인사를 해요 · ' + secTxt(p || 30);
+      case 'welcome': return thanksOn(S) ? '두 분이 하객께 감사문을 읽어요 · ' + secTxt(p || 100) : '두 분이 하객께 감사 인사를 해요 · ' + secTxt(p || 30);   // [THANKS_SWAP_1122]
       case 'bless': return '부모님이 덕담을 전해요 · 약 1분씩';   // [B2_GEUL_23] 설명형   // ★[R2_BLESS_TALK_1014] ④ 는 끝의 «· 약 …»를 떼고 «말하는 시간 한 분 약 1분씩»을 붙인다 — «한 분 1분쯤»이면 시간을 두 번 말했다(«씩»이 한 분 몫) · [LINE_R1_1014] «약 3분»(시간 표 합)은 한 분이 하시는 날 3분으로 읽혔다 · 카드 · 준비 줄 · ④ 대본과 같은 말
-      case 'vow': return (S && S.vowKind === 'thanks' ? '두 분이 하객께 감사문을 읽어요 · ' : '두 분이 서약을 읽어요 · ') + secTxt(p || 100);   // [THANKS_IN_VOW]
+      case 'vow': return '두 분이 서약을 읽어요 · ' + secTxt(p || 100);   // [THANKS_SWAP_1122] 서약은 늘 서약
       case 'declare': { var dw = declBy(S); return (declParent(S) ? dw + '께서' : dw ? dw + josaOf(dw, '이', '가') : '선언하실 분이') + ' 성혼 선언문을 읽어요 · ' + secTxt(p || 15); }   // [DECL_TITLE_1031] 부모님은 «께서»   // [DECLARE_BY_PERSON] 늘 사람이 읽는다 · [DECLARE_ANYONE] 두 분이 적은 분
       case 'tribute': { var t = chipOf('tribute', S); if (t === 'none') return '';
         return (crossTribute(S) ? '두 분이 서로의 부모님께 고마운 말을 전해요' : '두 분이 부모님께 고마운 말을 전해요')   /* [TRIB_ONE_SAY] */ + ' · ' + secTxt(p || 30); }
@@ -1710,6 +1792,7 @@
         /* ★[B2_FIX_NA_51 2026-11-06 재검증 재수정] 적은 분 기준 — 두 분 다 · 한 분만(«신부 한마디 뒤 두 분이 …») · 아무도(한마디 말 없이) · 시간 값은 종전 그대로 */
         var _tg = !!String(_tx['toast.g'] || '').trim(), _tb = !!String(_tx['toast.b'] || '').trim();
         return _tg && _tb ? '두 분이 한마디와 함께 «위하여!»를 외치면 하객이 함께 답해요 · 약 20초' : (_tg || _tb) ? (_tg ? '신랑' : '신부') + ' 한마디 뒤 두 분이 «위하여!»를 외치면 하객이 함께 답해요 · 약 20초' : '두 분이 «위하여!»를 외치면 하객이 함께 답해요 · 약 10초'; }   // [TOAST_COUPLE 2026-09-26 코워크 회신5 3-2] ② 말하는 자리 카드
+      case 'midvid': return chipLabel('midvid', S) + ' · 연습에서는 건너뛰어요';   // [SPEECH_SONG_1115]
       case 'free': fk = FREE_KIND[chipOf('free', S)]; n = chipOf('freeLen', S);
         if (fk === 'speech') return '축사하실 분이 축하의 말을 전해요 · 약 ' + n + '분';   // [SPEECH_WORDS_1013] 카드 설명과 같은 «전해요»   // [SPEECH_TILE_1012]
         return chipLabel('free', S) + ' · 연습에서는 건너뛰어요';
@@ -1722,7 +1805,11 @@
     prepList: prepList, whyOf: whyOf, PREP_CAT: PREP_CAT, dueWord: dueWord, studioOf: studioOf, goodsOf: goodsOf, TRIB_ACT: TRIB_ACT, GOODS_COST: GOODS_COST, BOUQUET: BOUQUET, BOUQUET_LINE: BOUQUET_LINE, savedOk: savedOk,
     ORDER: ORDER, ALWAYS: ALWAYS, PRE: PRE, PICKABLE: PICKABLE, RETIRED: RETIRED, OFFER: OFFER, SECTIONS: SECTIONS, CARDS: CARDS, AFTER_CLOSE: AFTER_CLOSE, LATE_ORDER: LATE_ORDER, POST_SEC: POST_SEC, setPost: setPost, postSec: postSec, capEx: capEx, capSec: capSec, capOver: capOver, capLeft: capLeft, capNeed: capNeed, capMsg: capMsg, CAP_MSG: CAP_MSG, APART: APART, TABLE_SEC: TABLE_SEC, tableN: tableN, bodyOrder: bodyOrder,   // [TABLE_GREET_1008]
     CHIPS: CHIPS, DEF: DEF, CANDLE_WHO: CANDLE_WHO, candleWhoOf: candleWhoOf, exSwapped: exSwapped, EXAMPLES: EXAMPLES, TIME: TIME, WALK: WALK /* [WALK_HALF_1106] */, TOAST_SEC: TOAST_SEC /* [TOAST_EST60_1106] */, NOTICE: NOTICE, NAR: NAR, DAYMIN: DAYMIN, RANGE: RANGE,
-    FREE_KIND: FREE_KIND, SHORT_MIN: SHORT_MIN, heavy: heavy, chipLabel: chipLabel, labelOf: labelOf, crossTribute: crossTribute, hugOff: hugOff, HUG_SEC: HUG_SEC, shotOf: shotOf, countOf: countOf, countNo: countNo, COUNT_MSG: COUNT_MSG, CNT_PICK: CNT_PICK, CNT_LONG: CNT_LONG, CNT_MAX: CNT_MAX, CNT_LONG_MAX: CNT_LONG_MAX, bodyRaw: bodyRaw, tableSecOf: tableSecOf, tableFull: tableFull, tableCut: tableCut, PSCENE: PSCENE, SCENE_SHOW: SCENE_SHOW, sceneShow: sceneShow, SCENE_V: SCENE_V, SCENE_SRC_V: SCENE_SRC_V, SCENE_LABEL: SCENE_LABEL, sceneId: sceneId, sceneOf: sceneOf, sceneImg: sceneImg, sceneImgs: sceneImgs, SCENE_AT: SCENE_AT, SCENE_N: SCENE_N, sceneList: sceneList, sceneSig: sceneSig, helpersOf: helpersOf,
+    FREE_KIND: FREE_KIND, SHORT_MIN: SHORT_MIN, heavy: heavy, chipLabel: chipLabel, labelOf: labelOf, crossTribute: crossTribute, hugOff: hugOff, HUG_SEC: HUG_SEC, shotOf: shotOf, countOf: countOf, countNo: countNo, COUNT_MSG: COUNT_MSG, CNT_PICK: CNT_PICK, CNT_LONG: CNT_LONG, CNT_MAX: CNT_MAX, CNT_LONG_MAX: CNT_LONG_MAX, bodyRaw: bodyRaw, tableSecOf: tableSecOf, tableFull: tableFull, tableCut: tableCut, tableEachTxt: tableEachTxt, PSCENE: PSCENE, SCENE_SHOW: SCENE_SHOW, sceneShow: sceneShow, SCENE_V: SCENE_V, SCENE_SRC_V: SCENE_SRC_V, SCENE_LABEL: SCENE_LABEL, sceneId: sceneId, sceneOf: sceneOf, sceneImg: sceneImg, sceneImgs: sceneImgs, SCENE_AT: SCENE_AT, SCENE_N: SCENE_N, sceneList: sceneList, sceneSig: sceneSig, helpersOf: helpersOf,
+    MID_NAME: MID_NAME,
+    midMigrate: midMigrate, pairSet: pairSet, pairOf: pairOf, PAIR: PAIR,   /* [SPEECH_SONG_1115] */
+    thanksOn: thanksOn, thanksSet: thanksSet, thanksMigrate: thanksMigrate, WALT: WALT, THANKS_TIME: THANKS_TIME,   /* [THANKS_SWAP_1122] */
+    BLESS_WHO: BLESS_WHO, GUEST_WHO: GUEST_WHO, SONG_SELF: SONG_SELF, MID_TONE: MID_TONE, blessWhoOf: blessWhoOf, speechWhoOf: speechWhoOf, songWhoOf: songWhoOf, songSelfOf: songSelfOf, midToneOf: midToneOf, whoLabel: whoLabel,   /* [NARR_ROLE_1115] */   /* [MID17_NAME] 빌더 ① 식중 영상 칸 · 알림이 같은 이름을 쓴다 */
     chipOf: chipOf, setChip: setChip, nameOf: nameOf, exampleOf: exampleOf, applyExample: applyExample, sameAsExample: sameAsExample,
     onOf: onOf, toastMode: toastMode, migrateCakeToast: migrateCakeToast, seqOf: seqOf, bodySeq: bodySeq, picked: picked, partsOf: partsOf, textSec: textSec, bodySec: bodySec, span: span, spanText: spanText, tableSec: tableSec, POST_FLOW: POST_FLOW, postOf: postOf, postDur: postDur, postLine: postLine, rng: rng,
     momentLabel: momentLabel, peakOf: peakOf, level: level, prepOf: prepOf, noticeOf: noticeOf, noticeFull: noticeFull, noticeList: noticeList, slotText: slotText, originOf: originOf,

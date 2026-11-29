@@ -24,14 +24,16 @@
 })(typeof self !== 'undefined' ? self : this, function (D, O) {
 
   // ── 튜닝 상수 (큐시트·런북 §11-C 이관 · 숫자를 코드 본문에 흩지 않는다)
-  var DUCK_ENV = { downMs: 400, holdMs: 3500, upMs: 1200, leadMs: 800 };   // ★[BGM_FIX_1030] leadMs 0.4 → 0.8초(GPT③ R1-3 · 음성은 실제 내림이 끝난 뒤에 · 박수 뒤 큐는 fadeMs 1.5초가 그 자리)   // [BGM_CONSOLE1_1023] 아래 PARAM.duck · fadeDownMs · fadeUpMs 의 한 원천 · [BGM_CONSOLE2_1023] holdMs = 이음 보호(다음 이음 큐의 음성이 이 안에 시작하면 −8 로 올리지 않는다) · leadMs = 음성보다 먼저 내리는 시간
+  /* ★★[LAYER7_DUCK_1108 대본 확정 · 층설정표_1108 7층] 내림 1.6초 · 올림(말 끝난 뒤) 2.0초 — 둘 다 dB 코사인(dbCos) · 첫 말은 다 낮아진 뒤 0.4초(afterMs) → leadMs = downMs + afterMs = 2.0초 ·
+       현장 콘솔 · 미리 듣기 · 연습 같은 값(연습 ≠ 당일 방지) · 음악 → 말 자리마다 약 1.2초 늘어남(대본 수용) · 종전 0.4 · 1.2 · 0.8초 */
+  var DUCK_ENV = { downMs: 1600, holdMs: 3500, upMs: 2000, afterMs: 400, leadMs: 2000, curve: 'dbcos' };   // ★[BGM_FIX_1030] leadMs 0.4 → 0.8초(GPT③ R1-3 · 음성은 실제 내림이 끝난 뒤에 · 박수 뒤 큐는 fadeMs 1.5초가 그 자리)   // [BGM_CONSOLE1_1023] 아래 PARAM.duck · fadeDownMs · fadeUpMs 의 한 원천 · [BGM_CONSOLE2_1023] holdMs = 이음 보호(다음 이음 큐의 음성이 이 안에 시작하면 −8 로 올리지 않는다) · leadMs = 음성보다 먼저 내리는 시간
   var PARAM = {
     spm: 300,              // 낭독 속도(음절/분) — build-dubbing-script.mjs와 같은 값이어야 한다
     gapMs: 2000,           // 클립 간 침묵 1.5~2.5초의 가운데
-    duckSpeech: -16,       // 말이 주인공(서약·편지·안내) — 큐시트 -15~-18dB
+    duckSpeech: -20,       // 말이 주인공(서약·편지·안내) — ★[DUCK20_1122 2026-11-22 사장님 «BGM 조금 더 올리고 −20dB 까지 내려가게» · 식순 전체] −15 → −20 · 큐시트 -15~-18dB · ★[LAYER7_DUCK_1108] −16 → −15(보컬 곡은 vocalExtra −6 그대로 = −21)
     duckMusic: -8,         // 음악이 주인공(입장·축배) — 큐시트 -6~-10dB
     duckOff: -90,          // 사실상 무음
-    duckRead: -20,         // 낭독 아래 — 축사 · 편지에서 두 분이 «음악과 함께»를 고른 날만(S.bgm.S5 · S6 = 'bed') · 아니면 지금처럼 duckOff [BGM_INFO_1023]
+    duckRead: -23,         // ★[DUCK20_READ_1122 2026-11-22 대본 승인] −20 → −23 · 말 아래(duckSpeech)가 −20 이 된 뒤에도 두 분 · 부모님이 직접 읽는 자리는 그보다 한 칸 더 아래 · 낭독 아래 — 축사 · 편지에서 두 분이 «음악과 함께»를 고른 날만(S.bgm.S5 · S6 = 'bed') · 아니면 지금처럼 duckOff [BGM_INFO_1023]
                            // ★[BGM_CONSOLE1_1023] −20 은 «리허설 시작값» — 현장 PA 에서 귀로 다시 정한다(콘솔에는 아직 바꾸는 칸이 없다 · docs/handoff/BGM_CONSOLE_1023.md 제안)
     /* ★[BGM_CONSOLE1_1023] 낮춤 모양(엔벌로프) — 콘솔 duckTo 가 쓰는 값에 이름만 붙였다(동작 변화 0).
        downMs = 클립이 시작할 때 내리는 시간 · upMs = 클립 · 사람 구간이 끝나고 올리는 시간 · holdMs = 다음 큐가 이 안에 이어지면 올리지 않고 버티는 시간 —
@@ -46,7 +48,7 @@
     /* ★[LISTEN_LOOK_LEVEL_1101 ② 사장님 «나레이션에 나오는 BGM 소리가 좀 작은 것 같은데?»] 곡 보정 = 구간 곡 파일(−23 LUFS)을 나레이션(−16 LUFS) 기준으로 +7 dB ·
        엔진 크기(−16 · −8 · 0)는 시판 음원 기준으로 정한 값이라 −23 파일 아래서는 26 LU 아래(약 −42 LUFS)로 너무 작았다 → 나레이션 아래 ≈ −35 · 큐 사이 ≈ −27 · 축배 ≈ −19.
        그 길 끝에 리미터(−1 dB · 20:1 · 2ms · 150ms · 곡 카드와 같다) · 당일 콘솔 · 식순 화면 미리 듣기 같은 값 · 입장 곡(−12 LUFS 따로 체계)은 손대지 않는다 · 리허설 칸 «곡 보정» */
-    songGain: 7,
+    songGain: 10,   /* ★[DUCK20_1122 2026-11-22 사장님 «BGM 소리를 조금만 더 올리고»] 7 → 10(+3 dB) · 말 아래는 −20 으로 더 내려가 나레이션 아래 크기는 종전보다 2 dB 작다 */
     toastLevel: 0,         // [BGM_CONSOLE2_1023 TOAST_GO] 축배 «위하여!» 뒤 GO 로 오르는 크기(리허설 칸이 덮는다 · 시작값 0)
     toastUpMs: 600,        // 그 오름 시간
     entry: { doorLeadSec: 3.0 },   // ★[BGM_CONSOLE2_1023 DOOR_LEAD] 문 여는 시간(리허설 시작값) — 콘솔 진행 막대에 «입장!» 발화 끝(하이라이트 · 출발) − 이만큼 자리에 «문 열기 시작» 표시만(새 GO · 소리 없음)
@@ -68,7 +70,10 @@
     goodbye: { outroHoldMs: 90000, outroFadeMs: 20000 },
     guestRepeatMs: 120000,   // [GUEST_WELCOME_191] 입장 때 안내 — 2분마다 다시(10분 전 안내가 시작되면 멈춘다 · 콘솔)
     previewLiveCap: 10,    // 미리듣기에서 사람 구간을 이 초 이상 끌지 않는다(듣는 사람이 기다릴 이유가 없다)
-    previewWaitMs: 1200,   // 뒤처리의 침묵·페이드도 같은 이유로 줄인다(폐식 뒤 30초 대기 등)
+    previewWaitMs: 1200,   // 뒤처리의 침묵(wait)만 이 길이로 줄인다(폐식 뒤 30초 대기 등)
+    /* ★[RA5_PREVIEW_FADE 2026-11-07 규칙 감사 · 재검증 재수정] 음악 페이드(post 의 ms · 곡선 길이)는 줄이지 않고 이 값까지만 —
+         종전엔 페이드도 1.2초로 잘라 편지 뒤 오르기 4초 · 선언 앞 내리기 4초가 툭 끊겨 미리 듣기가 실제와 다르게 들렸다(사장님 실청) · 4초 넘는 것만 4초로 · 콘솔은 그대로 */
+    previewFadeMs: 4000,
     clipDir: '/assets/audio/narration/'
   };
 
@@ -85,7 +90,7 @@
     // [VEIL_RETIRED 2026-08-03] 베일 다운 폐지 — 전 예식 동시입장이라 실행 불가. 되살리지 말 것.
     'ringwarm-family', 'ringwarm-all',
     'tribute-in', 'tribute-out',
-    'toast-toast', 'toast-cake', 'toast-both',
+    'toast-toast', 'toast-cake', 'toast-both',   // [CAKE_FILES_OFF_1110] 41 · 42 지움 — 번호 자리만(되살리기 금지)
     'parents-letter',
     'end-0-photo', 'end-1a-farewell', 'end-1b-farewell-online', 'end-2-goodbye',
     'online-3-welcome', 'bridge-4-wait-emotion', 'bridge-5-wait-setup', 'bridge-6-resume',
@@ -105,7 +110,7 @@
        ★반드시 목록 **끝**이다 — 번호가 인덱스+1이라 중간에 끼우면 기존 74개가 전부 개명된다.
        toast-both-b : 나이프를 걷고 잔을 쥐여 드리는 사이를 덮는 두 번째 문안
        narr-cake-out: 케이크만 고른 자리의 마무리(잔 이야기가 나가던 자리) */
-    'toast-both-b', 'narr-cake-out',
+    'toast-both-b', 'narr-cake-out',   // [CAKE_FILES_OFF_1110] 76 · 77 지움 — 번호 자리만(되살리기 금지)
     /* [PHOTO_COUNT 2026-08-09] 단체촬영 셔터 신호 — 목록 **끝**(번호 = 인덱스+1). */
     'fx-count',
     /* ★[ENTRY_OUT_TONE 2026-08-11] 도착 직후 멘트를 입장 느낌 B~F 로 나누며 늘어난 다섯.
@@ -135,7 +140,7 @@
        하객은 «그래서 어디로 가나»를 모른 채 문을 나선다.
        ★코워크 표에는 87 로 적혀 왔다 — 저장소 87 은 이미 narr-toast-none 이다. **맨 끝(88)에 붙인다.**
        ★모일 곳을 고른 날만 나간다(S.meal). 조건은 하객 안내 페이지가 「여기로 모여요」를 띄우는 조건과 같다
-         (애프터 웨딩에서 실제 식당을 골랐나 · 위저드 자리표시 문구는 식당이 아니다). */
+         (예식 후 식사에서 실제 식당을 골랐나 · 위저드 자리표시 문구는 식당이 아니다). */
     'guide-meal',
     /* ★★[OPEN_COURSE 2026-09-25 설계 명세 1 · 7장] 새 코스의 새 줄 11개 — 번호 89~99. **맨 끝에 붙였다.**
        중간에 끼우면 앞 88개가 전부 개명된다(2026-08-11 에 실제로 당했다).
@@ -157,7 +162,7 @@
        107 toast-both-pour-b: 와인을 붓는 날의 선창(P2 · «두 사람에게 잔이 가는 동안»을 뺀 줄 · 붓는 동안 이미 잔이 가 있다)
        ★옛 코스는 이 여덟을 한 번도 부르지 않는다 — 새 코스(open)일 때만 나간다. */
     'narr-free-in-video', 'narr-free-in-stage', 'narr-free-in-gift', 'narr-free-in-speech', 'narr-free-out-clap', 'narr-free-fail',
-    'tribute-bow-groom', 'toast-both-pour-b',
+    'tribute-bow-groom', 'toast-both-pour-b',   // [CAKE_FILES_OFF_1110] 107 지움 — 번호 자리만(되살리기 금지)
     /* ★★[CLOSE_BOW 2026-09-26 코워크 회신5 4-2] 108 — 끝 선언 · 두 분 목례 · 마지막 박수. **맨 끝에 붙였다**(위 경고 그대로).
        녹음 전이라 텍스트 카드로 흐른다 · 재녹음은 사장님 대본 점검(7단계) 뒤 한 번에. */
     'narr-close-bow',
@@ -183,7 +188,7 @@
     /* ★★[MATJEOL_1011 2026-10-11 사장님 «입장 끝에 늘 넣기»] 132 — 입장 끝 맞절 한 줄. **맨 끝에 붙였다**(위 경고 그대로).
        원천 문안 assets/ritual-data.js NARR.entryBow · 녹음 전이라 텍스트 카드로 흐른다(녹음은 3단계) */
     'narr-entry-bow-ex2',   /* ★[BASE_SWAP_1023 검토 156] 132 = 이제 «잔잔하게» 칩(-ex2 · 153 의 EE A-2 글) · 기본 «격식 있게»는 160 */
-    /* ★★[THANKS_IN_VOW 2026-10-11 사장님 «서약 카드 안에서 고르기»(추천대로)] 133 — 서약 대신 감사문을 고르면 여는 말. **맨 끝에 붙였다**(위 경고 그대로).
+    /* ★★[THANKS_IN_VOW 2026-10-11 → THANKS_SWAP_1122 2026-11-22] 133 — 감사문 여는 말(이제 감사 인사 자리의 감사문 판 · S.welcomeKind 'thanks'). **맨 끝에 붙였다**(위 경고 그대로).
        원천 문안 assets/ritual-data.js NARR.thanksIn · 녹음 전이라 텍스트 카드로 흐른다(녹음은 3단계) */
     'narr-thanks-in',
     /* ★★[DECLARE_BY_PERSON 2026-10-12 사장님 «성혼 선언은 나레이션이 하지 않을 거야 · 아버지나 친구 지인분이 하게만»] 134 · 135 · 136 — 누가 선언하는지 알리는 여는 말.
@@ -252,10 +257,10 @@
     'narr-declare-in-friend-ex3-gdad', 'narr-declare-in-friend-ex3-bdad', 'narr-declare-in-friend-ex3-gmom', 'narr-declare-in-friend-ex3-bmom', 'narr-declare-in-friend-ex4-gdad', 'narr-declare-in-friend-ex4-bdad', 'narr-declare-in-friend-ex4-gmom', 'narr-declare-in-friend-ex4-bmom',
     'bridge-b9-declare-seat-end-gdad', 'bridge-b9-declare-seat-end-bdad', 'bridge-b9-declare-seat-end-gmom', 'bridge-b9-declare-seat-end-bmom',
     /* ★★[CLOSING_LINE_1031 검토 178 사장님 19:41 «사진은 작가님 몫»] 287 ~ 291 — 닫는 인사 뒤 «마무리 멘트»(새 녹음 0 · 이미 녹음된 문장만 이어 붙임 · 원천 CLOSING_PARTS) ·
-       287 애프터 웨딩 없음 · 288 + 하객 안내 · 289 식사 · 카페는 있지만 조건이 빈 날 · 290 + 하객 안내 · 291 식사 있음(식사 자리 + 예약 시각 + 하객 안내) */
+       287 예식 후 식사 없음 · 288 + 하객 안내 · 289 식사 · 카페는 있지만 조건이 빈 날 · 290 + 하객 안내 · 291 식사 있음(식사 자리 + 예약 시각 + 하객 안내) */
     'narr-closing', 'narr-closing-guide', 'narr-closing-soft', 'narr-closing-soft-guide', 'narr-closing-meal',
     /* ★★[CLOSING_SRC_1031 검토 179 사장님 21:09] 292 ~ 296 — 닫는 멘트 칩 186 · 187(«진심으로 감사») 을 고른 날의 마무리 멘트 · 47#0 «… 다시 한 번 진심으로 감사드립니다»를 빼고 시작(감사 두 번 겹침) ·
-       287 ~ 291 과 같은 순서(애프터 웨딩 없음 · + 하객 안내 · 조건 빔 · + 하객 안내 · 식사 있음) · 새 녹음 0 */
+       287 ~ 291 과 같은 순서(예식 후 식사 없음 · + 하객 안내 · 조건 빔 · + 하객 안내 · 식사 있음) · 새 녹음 0 */
     'narr-closing-nt', 'narr-closing-guide-nt', 'narr-closing-soft-nt', 'narr-closing-soft-guide-nt', 'narr-closing-meal-nt',
     /* ★★[GUEST_WELCOME_191 검토 191 · 사장님 14:50 «하객 맞이를 좀 더 친절하게 — 식사 · 하객 안내로 사진 올리는 법 · 식순»] 297 ~ 316 — 새 코스 · 나레이션 판 하객 맞이(진희) ·
        문장 창고 방식(GUEST_PARTS · 한 문장 한 번 녹음 · 판마다 이어 붙임) · 297 · 298 입장 때(± 하객 안내) · 299 ~ 313 10분 전(본식 십 · 십오 · 이십 분 × 식사 경로 다섯) ·
@@ -278,7 +283,23 @@
     'narr-closing-mealr', 'narr-closing-mealr-nt', 'narr-closing-mealr-nt-nc', 'guest-w-10m-n10-meal', 'guest-w-10m-n15-meal', 'guest-w-10m-n20-meal',
     /* ★★[K3_SHORT_1106 결정 K3 · D03 «10분 미만 본식 길이 안내»] 348 · 349 — 예상 본식이 10분 미만인 날의 10분 전(299 · 345 대신 · 부르는 이름 299s · 345s) ·
        «약 십 분간 진행되고» 대신 길이를 말하지 않는 새 문장 하나(진희 · 녹음 대기 · 화면 글 먼저) · 10분 이상은 299 ~ 313 · 345 ~ 347 그대로 */
-    'guest-w-10m-n10-short', 'guest-w-10m-n10-short-meal'
+    'guest-w-10m-n10-short', 'guest-w-10m-n10-short-meal',
+    /* ★[SEAM_WORD_1107 J06 · 대본 11/07] 350 — 맞절 → 감사 인사 기본 첫머리(215#1 «신랑 신부는 하객을 향해 서주시기 바랍니다.» → 돌아서는 1.0초 → 260#2 «이제 두 사람의 감사 인사를 듣겠습니다.» · 새 녹음 0) · 11 은 두고 쓰지 않는다 */
+    'narr-welcome-in-face',
+    /* ★[MID17_CLIPS_1107 대본 19:20 사장님 승인] 351 ~ 355 — 식중 영상 전용 대본(음성 쉼 MIDVIDEO_NARR_1107 새 녹음 · 우성 · 감사 단계 13 · 이야기 단계 8) */
+    'midvideo-in-thanks', 'midvideo-in-story', 'midvideo-in-plain', 'midvideo-out-thanks', 'midvideo-out-story',
+    /* ★[W5M_FIX_1107 대본 22:25 · 사장님 «이게 말이 안 되잖아»] 356 · 357 — 5분 전 식사 날(329 · 330 · 334 · 335 대신 · 351 ~ 355 는 식중 영상 #1635 · 대본 23:17 번호 옮김): 03#0 «시작 오 분 전입니다.» → 321#4 «식사 장소 확인과 사진 올리기는 …» (± 314#1 온라인) · 새 녹음 0 */
+    'guest-w5-meal', 'guest-w5-meal-online',
+    /* ★[NARR_ROLE_1115 2026-11-15 대본 · 릴스 방 교통정리 2차 확정 21문장] 358 ~ 378 — «누가» 줄(덕담 한 분 · 첫 분 · 축사 · 축가 · 두 분 직접) · 진행 우성 · 음성 방이 11/16 녹음해 넣는다(소리 오기 전엔 글로) */
+    'bless-one-gf', 'bless-one-bf', 'bless-one-gm', 'bless-one-bm', 'bless-first-gf', 'bless-first-bf', 'bless-first-gm', 'bless-first-bm', 'speech-gfr', 'speech-bfr', 'speech-gfa', 'speech-bfa', 'speech-cfr', 'song-who-gfr', 'song-who-bfr', 'song-who-gfa', 'song-who-bfa', 'song-who-cfr', 'song-self-g', 'song-self-b', 'song-self-c',
+    /* ★[ROLE_SHIP_1117 2026-11-17 대표님 «골랐어» · 대본 · 음성 방] 379 ~ 383 — 축사 · 축가를 안 고른 날 한 줄(5c · 11c) + 뒤 붙임 박수 한 줄 셋(A1 · B1 · C1 · 1.25초 사슬) · 366 ~ 378 은 새 멘트 글로 바뀜(옛 글은 소리 없이 쉬던 판) */
+    'speech-none', 'song-none', 'clap-speech', 'clap-song', 'clap-self',
+    /* ★★[NARR_GO_1122 대표님 11/22 10:02 «나레이션 추천대로» · 대본 NARR_GO_1122] 384 · 385 — 새 소리 둘(받은 소리 그대로 · 높이 · 빠르기 손대지 않음)
+         384 = 13 에서 둘째 문장(«신랑 신부는 서로 마주 보고 서주시기 바랍니다.»)만 뺀 판(13#0 · #2 · #3 · 새 녹음 0 · 350 과 같은 길) — 맞절이 이미 «마주 보고 서 주십시오»(252)라고 한 날
+         385 = 온라인 날 개식(우성 · 첫 문장만 새 녹음 ONLINE_GREET_1119 후보 a · 둘째 · 셋째는 137 소리 그대로 · 첫 문장 뒤 쉼 137 과 같은 1.17초) */
+    'narr-vow-in-face', 'narr-open-online',
+    /* ★★[CLOSE_C_GO_1122 대표님 11/22 19:17 «추천대로» · CLOSE_ONE_BOW_1122] 386 ~ 389 — 온라인 날 폐식 인사(108 · 185 · 186 · 187 판마다) 구령 앞에 감사 한 줄(CLOSE_C_TUNE r1 · 받은 소리 그대로 · 크기만) · 구령 앞 1.2초 · scripts/splice-close-c-1122.py */
+    'narr-close-bow-online', 'narr-close-bow-ex2-online', 'narr-close-bow-ex3-online', 'narr-close-bow-ex4-online'
   ];
   var SLUG = {};
   for (var _i = 0; _i < FILES.length; _i++) SLUG[FILES[_i]] = _i + 1;
@@ -300,12 +321,12 @@
        ★[PHOTO_ASK_R6_1016 라운드 6 · SOURCE_ALL_1016] 자료 G4 표 2 다정 «1분 전 바로 뒤» 글자에 단어 둘만 바꿈(«를 통해 → 로» · «전해 주실 → 보내실»).
          사진 허락(«마음껏 담아 …»)은 라운드 5 에서 10분 전으로 옮겼다 — 첫 문장만으로는 «무엇을 보내나»가 비어 «여러분의 시선이 담긴 장면을»이 그 자리를 채운다.
          옛 둘째 문장(«같은 장면도, 계신 곳마다 …» · 지적 4 · 플레이 01)의 뜻은 «여러분의 시선이 담긴»이 한 문장으로 말한다 · 되살리지 말 것 */
-    'narr-photo-ask': '안내 페이지의 사진 올리기를 통해, 간직하신 장면을 신랑 신부에게 보내실 수 있습니다.',
+    'narr-photo-ask': '모바일 청첩장의 하객 안내에서 사진 올리기를 누르시면, 담아 주신 장면을 신랑 신부에게 바로 보내실 수 있어요.',   /* ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · 안내 = 문정] 84 = MJ_1114 mj84n · 옛 글 «안내 페이지의 사진 올리기를 통해, 간직하신 장면을 신랑 신부에게 보내실 수 있습니다.» */
     /* ★[PHOTO_ASK] 버튼 이름을 낫표로 인용하지 않는다 — 타입캐스트가 괄호·낫표를 읽는다.
        이름을 부르는 대신 «보내 주시면 전해집니다»로 행동만 말한다. */
     /* ★[PHOTO_UP_1019 검토 138-2] 85 = 5분 전 안내와 같은 길 · 같은 이름(청첩장 속 하객 안내 → 사진 올리기)으로 한 번 더 · 바로 뒤 45 «받으신 … 에서» 되풀이를 풀었다 · 바깥 링크 날에도 맞는 말(«바로» 뺌)
        옛 글 «사진은, 받으신 안내 페이지에서 신랑 신부에게 바로 보내실 수 있습니다.» · 되살리지 말 것 */
-    'narr-photo-send': '찍어 주신 사진은 하객 안내의 사진 올리기로 공유해 주세요.'   /* ★[QUALITY_REVIEW_1024 검토 160 고침판] 85 = 지금필름 안내영상 «식권 QR로 예쁜 사진 공유해주세요» 뿌리 · «식권 QR» → 우리 메뉴 이름 · «예쁜» 뺌(잘 나온 사진만 보내야 할 부담) · «바로» 없음(바깥 링크 날에도 맞는 말) */,
+    'narr-photo-send': '찍어 주신 사진은 모바일 청첩장의 하객 안내에서 사진 올리기로 보내 주시면, 신랑 신부에게 바로 전해져요.'   /* ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · 안내 = 문정] 85 = MJT_1114 mj41n · 옛 글 «찍어 주신 사진은 하객 안내의 사진 올리기로 공유해 주세요.» */   /* ★[QUALITY_REVIEW_1024 검토 160 고침판] 85 = 지금필름 안내영상 «식권 QR로 예쁜 사진 공유해주세요» 뿌리 · «식권 QR» → 우리 메뉴 이름 · «예쁜» 뺌(잘 나온 사진만 보내야 할 부담) · «바로» 없음(바깥 링크 날에도 맞는 말) */,
     /* ★[PHOTO_UP_1019 검토 138-2] 264 — 우리 사진 올리기(하객 안내가 열린 날 · 바깥 링크가 없는 날) · [무엇] → [어디서] → [한 동작] → [안심](웹 조사 39곳 · G2 3-3 «가입 없이»)
        «담으신»은 10분 전 «마음껏 담아»를 받는다 · 앞 03 «신랑 신부도»와 겹치지 않게 «두 분께» · «예식이 끝난 뒤에도»(하객 안내는 예식 +30일까지 열린다) */
     'narr-photo-upload': '여러분이 받으신 모바일 청첩장의 하객 안내를 통해 오늘 찍으신 사진을 바로 올리실 수 있습니다.',
@@ -319,7 +340,7 @@
        ★둘째 문장이 첫째 문장의 근거다 — 하객 서른 명이 서로 아는 자리라는 이 예식의 전제.
          근거 없는 안심은 쓰지 않는다는 집 규칙에 맞춘다.
        ★「축사」를 한 번만 쓴다 — 없는 것을 두 번 부르면 오히려 크게 들린다. */
-    'narr-toast-none': '축사는 따로 두지 않았습니다. 여기 계신 분들이, 이미 두 사람을 잘 아시니까요.',
+    'narr-toast-none': '축사는 따로 두지 않았습니다. 두 사람을 가장 잘 아시는 분들이, 바로 여기 계신 여러분이니까요.',
     /* ★[MEAL_GUIDE] 진희(안내) · 합쇼체. 「입구에서 안내」의 근거는 문 앞 배웅 줄에 선 직원이었다.
        ★[PHOTO_THANKS 2026-09-26] 배웅 줄이 없어져 당일 흐름에서 틀지 않는다 — 식사 자리는 45 가 말한다. 번호(88)를 지키려 글은 남긴다. */
     'guide-meal': '식사하실 자리를, 가까운 곳에 마련해 두었습니다. 나가시는 길에, 입구에서 안내해 드리겠습니다.',
@@ -327,7 +348,7 @@
        「이제 사진으로 남기겠습니다」라고 말한다. 두 큐가 붙어 나가니 같은 말을 두 번 한 셈이었다.
        ★check-echo-inrun 이 잡아 줬다(6코스 전부). 내가 해요체를 고치다 만든 겹침이다.
        이 큐가 할 일은 «사진을 예고»가 아니라 «진행을 작가님께 넘기는 것» 하나다. */
-    'end-0-photo': '여기서부터는 작가님이 안내해 드립니다.',
+    'end-0-photo': '이제 안내에 따라 사진 촬영을 진행하겠습니다.',
     /* ★★[PHOTO_THANKS 2026-09-26 사장님 결정 · 코워크 «사장님 제안 둘» 1] 문 앞 «한 분 한 분 배웅»을 없앴다.
        전체 사진 바로 뒤에 두 분이 하객 모두께 함께 감사 인사(목례)를 드리고, 가실 분은 식사 자리로 · 가족 · 친구는 사진을 더 남긴다.
        ★둘째 문장 뒤 3초는 목례 자리다 — build-typecast-import 의 [THANKS_BOW] 가 무음으로 넣는다(다시 받을 필요 없음).
@@ -336,9 +357,9 @@
     /* ★[PHOTO_END_LINE_1018 사장님 10/18 18:04 «추천대로»(결정 대기함 [110] 끝맺음)] 첫 문장 «오늘의 예식은 여기까지입니다» → «다 함께하는 촬영은 여기까지입니다» —
        이 줄은 전체 사진 뒤 · 가족사진 · 테이블 전이라 «예식이 끝났다»는 앞선 닫는 인사 · 단체 사진 안내와 «끝»이 세 번 겹쳤다 · 45(식사 있는 날)도 같은 자리라 함께 맞춤 · 46(온라인)은 그대로 ·
        결정 글 «사진은» 대신 «촬영은» — 사진 보내기 날 바로 앞 85 «사진은, 받으신 안내 페이지에서 …»와 첫 낱말이 겹친다(narr-words CHAIN_ECHO_1015) */
-    'end-1a-farewell': '하객 여러분께 인사를 올리겠습니다. 곧이어 양가 직계 가족분들과의 기념 촬영이 이어집니다. 촬영에 함께하실 분들께서는 끝까지 자리를 함께해 주세요. 이후에는 안내에 따라 촬영과 피로연 장소로 이동해 주시면 됩니다.',   /* ★[MODERN_WORDS_1024 검토 164] 45 · 110 «~오니 · 촬영 대상이신 분들» → 요즘 말 · 뜻 그대로 */
+    'end-1a-farewell': '이제 두 사람이 하객 여러분께 감사 인사를 드리겠습니다. 곧이어 양가 직계 가족분들과 기념 촬영이 이어집니다. 촬영에 함께하실 분들께서는 끝까지 자리를 함께해 주시길 바랍니다. 이후에는 안내에 따라 촬영과 식사 장소로 이동해 주시면 됩니다.',   /* ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · 안내 = 문정] 45 · 110 첫 문장 = MJ36_1114 mj36b(누가 인사하는지 넣음) · «가족분들과의» → «가족분들과» · 옛 글 «하객 여러분께 인사를 올리겠습니다. … 끝까지 자리를 함께해 주세요. … 촬영과 피로연 장소로 …» */   /* ★[MODERN_WORDS_1024 검토 164] 45 · 110 «~오니 · 촬영 대상이신 분들» → 요즘 말 · 뜻 그대로 */
     /* ★★[THANKS_TEXT 2026-09-26 사장님 확인 · 코워크 제안 고친 판 · 덧 7] 식사 없는 날 판(110) — 1 · 2 · 3 · 4 · 7 뒤에 귀가 인사. 같은 글은 한 번 받아 두 판에 함께 쓴다([DUP_ONCE]). */
-    'end-1c-thanks-nomeal': '하객 여러분께 인사를 올리겠습니다. 곧이어 양가 직계 가족분들과의 기념 촬영이 이어질 예정입니다. 촬영하실 분들께서는 끝까지 자리를 함께해 주시기 바랍니다. 오늘 하루 행복한 추억 가득하시길 바랍니다.',
+    'end-1c-thanks-nomeal': '이제 두 사람이 하객 여러분께 감사 인사를 드리겠습니다. 곧이어 양가 직계 가족분들과 기념 촬영이 이어집니다. 촬영하실 분들께서는 끝까지 자리를 함께해 주시길 바랍니다. 오늘 하루 행복한 추억 가득하세요.',
     /* ★[ONLINE_ALREADY_ENDED 2026-08-16] 이 문안은 **더 이상 쓰이지 않는다.**
        마지막 문장(「화면으로 함께해 주신 분들께도, 두 사람이 곧 인사드리겠습니다」)이
        라이브가 이미 끝난 자리에서 나가던 말이라 갈래를 접었다(위 _farewell 주석 참고).
@@ -351,7 +372,12 @@
        자료 U1 «끝까지 함께 해주신 하객 여러분께»의 «끝까지 함께해 주신»으로 · 뒤는 T2 그대로 */
     /* ★[REVIEW30_1023 검토 154] 47 = U1 마지막 인사 + DD ⑦ 그대로 */
     'end-2-goodbye': '끝까지 함께해 주신 하객 여러분께 다시 한 번 진심으로 감사드립니다. 남은 하루 행복하게 보내세요.',
-    'online-3-welcome': '화면으로 함께해 주시는 여러분, 반갑습니다.',   // ★[LISTEN_FIX_1031 검토 176 사장님 실청] «보고 계신 분들» → «함께해 주시는 여러분»
+    'online-3-welcome': '화면으로 함께해 주신 여러분, 반갑고 고맙습니다.',   /* ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · 안내 = 문정] 48 = RX3_1114 m48a_t2 · 옛 글 «화면으로 함께해 주시는 여러분, 반갑습니다.» */   // ★[LISTEN_FIX_1031 검토 176 사장님 실청] «보고 계신 분들» → «함께해 주시는 여러분»
+    /* ★[NARR_GO_1122] 385 · 384 글 — 385 는 137 첫 문장만 «현장에 자리해 주신 하객분들과, 온라인으로 함께해 주시는 분들께»(ONLINE_GREET_1119 대표님 11/19 21:58 «추천대로» · 11/22 반영 승인) · 384 는 13 의 둘째 문장을 뺀 글(소리는 13 그대로 잘라 씀) */
+    'narr-open-online': '오늘 두 사람을 축복해 주시기 위하여 현장에 자리해 주신 하객분들과, 온라인으로 함께해 주시는 분들께 양가를 대표하여 감사의 말씀을 드립니다. 오늘 예식은 하객 여러분께서 증인이 되어 주시는, 주례 없는 결혼식으로 진행됩니다. 지금부터 신랑과 신부의 예식을 여러분의 박수로 시작하겠습니다!',
+    /* ★[CLOSE_C_GO_1122] 386 ~ 389 글 — 폐식 판 글의 구령 바로 앞에 «현장과 화면 너머에서 함께해 주신 모든 분들, 정말 고맙습니다.» */
+    'narr-close-bow-online': D.NARR.closeBow.replace('신랑 신부, 하객 여러분께 인사!', '현장과 화면 너머에서 함께해 주신 모든 분들, 정말 고맙습니다. 신랑 신부, 하객 여러분께 인사!'),
+    'narr-vow-in-face': '다음은 혼인 서약의 순서가 있겠습니다. 두 사람의 사랑의 서약을 함께 듣겠습니다. 신랑님, 혼인 서약을 읽어 주세요.',
     'bridge-4-wait-emotion': '잠시 이대로 두겠습니다. 이 시간도, 예식의 한 부분입니다.',
     'bridge-5-wait-setup': '다음 순서를 준비하고 있습니다. 끝나는 대로 이어 가겠습니다.',
     'bridge-6-resume': '기다려 주셔서 감사합니다. 이어서 진행하겠습니다.',
@@ -395,12 +421,48 @@
     'guest-ex4-4-1min': O.NAR.guestEx[2][3],
     'narr-table-in': D.NARR.tableIn,   // [TABLE_GREET_1008]
     'narr-entry-bow': D.NARR.entryBow,   // [MATJEOL_1011]
-    'narr-thanks-in': D.NARR.thanksIn,   // [THANKS_IN_VOW]
+    'narr-welcome-in-face': D.NARR.welcome.face,   // [SEAM_WORD_1107 J06]
+    'midvideo-in-thanks': "오늘 두 사람이 부모님께 꼭 전하고 싶은 마음이 있다고 합니다.",   // [MID17_CLIPS_1107] ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · MIDV_1114/RX2_1114 새 녹음] 351 = v351c2(반쯤 알림 · 따뜻) · 옛 글 «다음은 오늘 예식에서 … 함께 보시겠습니다.»(세 문장)
+    'midvideo-in-story': "두 사람이 함께 걸어온 이야기를 영상에 담았습니다. 함께 보시겠습니다.",   // [MID17_CLIPS_1107] ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · MIDV_1114/RX2_1114 새 녹음] 352 = v352n · 옛 글 «두 사람이 오늘을 위해 정성스레 준비한 영상이 있습니다. 두 사람이 함께 걸어온 이야기, 함께 보시겠습니다.»
+    'midvideo-in-plain': "두 사람이 준비한 영상 한 편, 함께 보시겠습니다.",   // [MID17_CLIPS_1107] ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · MIDV_1114/RX2_1114 새 녹음] 353 = v353n · 옛 글 «오늘의 특별한 순간을 더 특별하게 만들어 줄 영상을 두 사람이 준비했습니다. 함께 보시겠습니다.»
+    'midvideo-out-thanks': "두 사람의 마음이 부모님께 잘 전해졌으리라 생각합니다. 따뜻한 박수 부탁드립니다.",   // [MID17_CLIPS_1107] ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · MIDV_1114/RX2_1114 새 녹음] 354 = 글 그대로 · 다시 녹음 v354
+    /* ★[NARR_ROLE_1115] 358 ~ 378 «누가» 줄 — 자료 U1 176 ~ 180 · 185 ~ 187 · NN 186 · 12_축가 376 · 321 원문의 이름 칸에 역할만(SOURCE_FIRST_1016 ①) · ★[ROLE_SHIP_1117] 366 ~ 378 은 대표님 11/17 고른 새 글(축사 S1 · 축가 G2 · 두 분 직접 E1) */
+    'bless-one-gf': "이제 두 사람의 행복한 가정을 기원하는 신랑 아버님의 귀중한 덕담 말씀이 있겠습니다.",
+    'bless-one-bf': "이제 두 사람의 행복한 가정을 기원하는 신부 아버님의 귀중한 덕담 말씀이 있겠습니다.",
+    'bless-one-gm': "이제 두 사람의 행복한 가정을 기원하는 신랑 어머님의 귀중한 덕담 말씀이 있겠습니다.",
+    'bless-one-bm': "이제 두 사람의 행복한 가정을 기원하는 신부 어머님의 귀중한 덕담 말씀이 있겠습니다.",
+    'bless-first-gf': "먼저, 신랑 아버님의 따뜻한 덕담 말씀 듣겠습니다.",
+    'bless-first-bf': "먼저, 신부 아버님의 따뜻한 덕담 말씀 듣겠습니다.",
+    'bless-first-gm': "먼저, 신랑 어머님의 따뜻한 덕담 말씀 듣겠습니다.",
+    'bless-first-bm': "먼저, 신부 어머님의 따뜻한 덕담 말씀 듣겠습니다.",
+    'speech-gfr': "신랑의 친구분께서 진심 어린 축사를 준비해 주셨습니다.",
+    'speech-bfr': "신부의 친구분께서 진심 어린 축사를 준비해 주셨습니다.",
+    'speech-gfa': "신랑의 가족분께서 진심 어린 축사를 준비해 주셨습니다.",
+    'speech-bfa': "신부의 가족분께서 진심 어린 축사를 준비해 주셨습니다.",
+    'speech-cfr': "신랑 신부의 친구분께서 진심 어린 축사를 준비해 주셨습니다.",
+    'song-who-gfr': "신랑의 친구분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+    'song-who-bfr': "신부의 친구분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+    'song-who-gfa': "신랑의 가족분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+    'song-who-bfa': "신부의 가족분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+    'song-who-cfr': "신랑 신부의 친구분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+    'song-self-g': "신랑이 신부를 위해 직접 부르는 축가입니다.",
+    'song-self-b': "신부가 신랑을 위해 직접 부르는 축가입니다.",
+    'song-self-c': "신랑 신부가 직접 부르는 축가입니다.",
+    /* ★[ROLE_SHIP_1117] 대표님 11/17 고름 — 축사 S1 · 축가 G2 · 두 분 직접 E1 · 뒤 붙임 A1 · B1 · C1(릴스 방 ROLE_FOLLOW_1117) · 366 ~ 378 도 이 판 글 */
+    'speech-none': "신랑 신부가 부탁드린 분께서 진심 어린 축사를 준비해 주셨습니다.",
+    'song-none': "두 사람의 앞날을 축복하는 축가입니다.",
+    'clap-speech': "따뜻한 박수로 맞이해 주시기 바랍니다.",
+    'clap-song': "큰 박수로 모시겠습니다.",
+    'clap-self': "뜨거운 응원의 박수 부탁드립니다.",
+    'midvideo-out-story': "영상을 준비한 두 사람에게 따뜻한 박수 부탁드립니다.",   // [MID17_CLIPS_1107] ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · MIDV_1114/RX2_1114 새 녹음] 355 = v355n · 옛 글 «두 사람이 얼마나 정성스럽게 오늘을 준비했는지 알 수 있었던 시간이었습니다. 따뜻한 박수 부탁드립니다.»
+    'narr-thanks-in': D.NARR.thanksIn,   // [THANKS_SWAP_1122] 감사 인사 자리의 감사문 판
     'narr-declare-in-friend': D.NARR.declareIn   // [DECLARE_BY_PERSON] · [DECLARE_ANYONE] 여는 말은 하나(이름은 옛 판 그대로 · 134 · 135 는 RETIRED)
   };
   /* ★★[EX_MANY_1017] 나레이션 멘트 예시 2 ~ 4 의 글 — 원천은 ritual-open NAR_EX 하나(손으로 옮겨 적지 않는다 · narExClips 가 같은 글을 한 번만 낸다) ·
        slug = 지금 slug + «-ex2 ~ -ex4» · FILES 맨 끝에 같은 이름이 있어야 번호(파일)가 생긴다(scripts/audit/nar-ex.mjs 가 둘을 맞댄다) */
   (O.narExClips ? O.narExClips() : []).forEach(function (x) { EXTRA[x.slug] = x.text; });
+  /* ★[CLOSE_C_GO_1122] 폐식 칩 판(185 · 186 · 187)의 온라인 날 글 — 칩 글에서 구령 바로 앞에 감사 한 줄(386 은 위 기본 글) */
+  ['narr-close-bow-ex2', 'narr-close-bow-ex3', 'narr-close-bow-ex4'].forEach(function (k) { if (EXTRA[k]) EXTRA[k + '-online'] = EXTRA[k].replace('신랑 신부, 하객 여러분께 인사!', '현장과 화면 너머에서 함께해 주신 모든 분들, 정말 고맙습니다. 신랑 신부, 하객 여러분께 인사!'); });
   /* ★[DECL_TITLE_1031] 호칭 판 글 — 원천 ritual-open(declInText · declSeatText · 말투 앞 문장 DECL_TONE_HEAD) 하나 */
   if (O.DECL_TITLES) O.DECL_TITLES.slice(0, 4).forEach(function (t) {
     ['', '-ex2', '-ex3', '-ex4'].forEach(function (ex, i) { EXTRA[O.declInSlug('narr-declare-in-friend' + ex, t[0])] = O.declInText(i, t[1]); });
@@ -431,20 +493,25 @@
        살아 있는 판 = 식사 없음 287 · 292 · 325 / 식사 · 예약 시각 342 ~ 344 / 식사 · 예약 시각 없음 339 ~ 341 · 나머지 열한 판은 쉰다(RETIRED · 글 · 받은 소리 그대로 — 5분 전이 빌려 쓴다) */
   var CL_RESV = ['안내', '식사는 안내된 예약 시각에 두 분과 함께합니다.', '321_after-photo-resv-guide#3', '검토 191 · 검토 200 수정 2(촬영 후 안내에서 마무리로 옮김 · 받은 소리 빌림)'], CL_NORESV = ['안내', '식사는 두 분과 함께합니다.', null, '검토 200 수정 2'],
     CL_JOIN = ['안내', '두 분은 남은 촬영을 마친 뒤 합류합니다.', null, '검토 200 수정 2'];
+  /* ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · 안내 = 문정] 식사 날 마무리 글 — 예약 시각 있음(342 ~ 344) = «안내해 드린 시간 · 신랑 신부 · 두 사람은 … 자리합니다» 두 문장 · 없음(339 ~ 341) = 한 문장으로 합침 · 339 감사는 «진심으로» 없는 판(RX_1114 m339s1b · 342 는 47#0 그대로) ·
+       옛 CL_RESV · CL_NORESV · CL_JOIN 은 옛 녹음 기록(살아 있는 판에 쓰지 않는다) */
+  var CL_RESV2 = ['안내', '식사는 안내해 드린 시간에 시작됩니다.', null, '대표님 FINAL2 11/14 · [MJ_FINAL_1118] 문정 문구 확정 m7(342 · 343 · 344)'], CL_JOIN2 = ['안내', '두 사람은 남은 촬영을 마친 뒤에 자리합니다.', null, '대표님 FINAL2 11/14'],
+    CL_NJ = ['안내', '신랑 신부도 남은 촬영을 마친 뒤 식사 자리에 합류합니다.', null, '대표님 FINAL2 11/14 · RX_1114 m339s3b · [MJ_FINAL_1118] 문정 문구 m6(339 · 340 · 341)'],
+    CL_THX2 = ['안내', '끝까지 함께해 주신 하객 여러분께 다시 한 번 감사드립니다.', null, '대표님 FINAL2 11/14 · RX_1114 m339s1b'];
   var CLOSING_PARTS = {
     'narr-closing': [CL_THX, CL_CHEER, CL_GA], 'narr-closing-guide': [CL_THX, CL_CHEER, CL_UP, CL_GA],
     'narr-closing-soft': [CL_THX, CL_CHEER, CL_GA], 'narr-closing-soft-guide': [CL_THX, CL_CHEER, CL_UP, CL_GA],
     'narr-closing-meal': [CL_THX, CL_CHEER].concat(CL_MEAL, [CL_UP_MEAL, CL_GA]),   /* [CLOSING_MEAL_DUP] · [INFO_SPLIT_200] 쉬는 판(받은 «오늘 찍으신 사진도 …»를 5분 전이 빌린다) */
-    'narr-closing-mealr': [CL_THX, CL_CHEER, CL_RESV, CL_JOIN, CL_GA], 'narr-closing-mealnr': [CL_THX, CL_CHEER, CL_NORESV, CL_JOIN, CL_GA],   /* [INFO_SPLIT_200] 식사 날 · 예약 시각 ± */
+    'narr-closing-mealr': [CL_THX, CL_CHEER, CL_RESV2, CL_JOIN2, CL_GA], 'narr-closing-mealnr': [CL_THX2, CL_CHEER, CL_NJ, CL_GA],   /* [FINAL_APPLY_1115] */   /* [INFO_SPLIT_200] 식사 날 · 예약 시각 ± */
     /* [CLOSING_SRC_1031] 닫는 멘트 칩 187 «격식 있게»를 고른 날 — 47#0(감사) 없이 · [CLOSING_CHEER_195] 응원 문장이 맨 앞 */
     'narr-closing-nt': [CL_CHEER, CL_GA], 'narr-closing-guide-nt': [CL_CHEER, CL_UP, CL_GA],
     'narr-closing-soft-nt': [CL_CHEER, CL_GA], 'narr-closing-soft-guide-nt': [CL_CHEER, CL_UP, CL_GA],   /* ★[CLOSING_CHEER_195] 294 다시 쓴다 — 응원 한 문장(옛 판: 44 를 빼 남는 문장 0 이라 쉬었다 · [CLOSING_NO_CREW_1031] 44 는 여전히 없다 · CL_CREW 는 옛 녹음 기록) */
     'narr-closing-meal-nt': [CL_CHEER].concat(CL_MEAL, [CL_UP_MEAL, CL_GA]),   /* [CLOSING_MEAL_DUP] · 쉬는 판 */
-    'narr-closing-mealr-nt': [CL_CHEER, CL_RESV, CL_JOIN, CL_GA], 'narr-closing-mealnr-nt': [CL_CHEER, CL_NORESV, CL_JOIN, CL_GA],
+    'narr-closing-mealr-nt': [CL_CHEER, CL_RESV2, CL_JOIN2, CL_GA], 'narr-closing-mealnr-nt': [CL_CHEER, CL_NJ, CL_GA],
     /* [CLOSING_CHEER_195] 칩 186 «다정하게»를 고른 날 — 감사 없이 · 응원 없이(옛 292 · 293 · 295 · 296 글 그대로) */
     'narr-closing-nt-nc': [CL_GA], 'narr-closing-guide-nt-nc': [CL_UP, CL_GA],
     'narr-closing-soft-guide-nt-nc': [CL_UP, CL_GA],
-    'narr-closing-meal-nt-nc': CL_MEAL.concat([CL_UP_MEAL, CL_GA]), 'narr-closing-mealr-nt-nc': [CL_RESV, CL_JOIN, CL_GA], 'narr-closing-mealnr-nt-nc': [CL_NORESV, CL_JOIN, CL_GA]
+    'narr-closing-meal-nt-nc': CL_MEAL.concat([CL_UP_MEAL, CL_GA]), 'narr-closing-mealr-nt-nc': [CL_RESV2, CL_JOIN2, CL_GA], 'narr-closing-mealnr-nt-nc': [CL_NJ, CL_GA]
   };
   Object.keys(CLOSING_PARTS).forEach(function (k) { EXTRA[k] = CLOSING_PARTS[k].map(function (x) { return x[1]; }).join(' '); });
   /* ★★[GUEST_WELCOME_191 · AFTER_PHOTO_191 검토 191] 하객 맞이 · 촬영 후 안내 문장 창고 — 줄 하나 = [줄 주인 · 문장 · 빌려 오는 녹음 · 자료 판정] (CLOSING_PARTS 와 같은 모양) ·
@@ -455,19 +522,29 @@
   var gw = function (t, b) { return ['안내', t, b || null, GW_SRC]; };
   var GW = {
     hi: gw('발걸음해 주신 여러분, 고맙습니다.'), voice: gw('오늘 예식은 신랑 신부가 미리 준비한 목소리로 안내해 드립니다.'), snap: gw('사진은 편하게, 마음껏 담아 주세요.'),
-    up: gw('받으신 모바일 청첩장을 열고, 하객 안내에서 사진 올리기를 누르시면 두 분께 바로 보내실 수 있습니다.'),
-    ten: gw('십 분 뒤 본식을 시작하겠습니다.'),
-    n10: gw('약 십 분간 진행되고, 마친 뒤에는 기념 촬영이 있습니다.'), n15: gw('약 십오 분간 진행되고, 마친 뒤에는 기념 촬영이 있습니다.'), n20: gw('약 이십 분간 진행되고, 마친 뒤에는 기념 촬영이 있습니다.'),
-    nShort: gw('본식을 마친 뒤에는 기념 촬영이 있습니다.'),   /* [K3_SHORT_1106] 10분 미만 본식 — 길이를 말하지 않는다(새 문장 · 녹음 대기) */
-    meal: gw('식사는 촬영 뒤에 함께합니다.'),
+    up: gw('모바일 청첩장의 하객 안내에서 사진 올리기를 누르시면, 신랑 신부에게 바로 보내실 수 있습니다.'),   /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] R11 «있어요» → «있습니다»(안내 말투 하나로) */   /* ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · 안내 = 문정] 298 넷째 · 옛 글 «받으신 모바일 청첩장을 열고, 하객 안내에서 사진 올리기를 누르시면 두 분께 바로 보내실 수 있습니다.» */
+    ten: gw('십 분 뒤 예식이 시작됩니다.'), oTen: gw('십 분 뒤 본식을 시작하겠습니다.'),   /* [FINAL_APPLY_1115] «본식» → «예식» · oTen = 쉬는 판(-mgr · -mg · -mr · -m) 옛 글 */
+    seat: gw('천천히 자리를 잡아 주세요.'),   /* [MJ_FINAL_1118] 문정 문구 확정 m3(309 · 347) */   /* [FINAL_APPLY_1115] 본식 이십 분 판(309 · 347) 끝 */
+    n10: gw('약 십 분간 진행되고, 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다.'), n15: gw('약 십오 분간 진행되고, 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다.'), n20: gw('약 이십 분간 진행되고, 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다.'),   /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] R7 · R8 · R9 «기념 촬영이 있습니다» → «다 함께 단체 사진 한 장을 찍습니다»(299 · 304 · 309 · 345 ~ 347 · 형제 클립 같은 녹음) */
+    oN10: gw('약 십 분간 진행되고, 마친 뒤에는 기념 촬영이 있습니다.'), oN15: gw('약 십오 분간 진행되고, 마친 뒤에는 기념 촬영이 있습니다.'), oN20: gw('약 이십 분간 진행되고, 마친 뒤에는 기념 촬영이 있습니다.'),   /* [NARR_FIX_1115_1] 쉬는 판(-mgr · -mg · -mr · -m) 옛 글 — 받은 소리 기록 */
+    nShort: gw('마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다.'),   /* [MJ_FINAL_1118] 문정 문구 확정 m2(348 · 349) · 앞 «예식이 시작됩니다» 와 «예식» 겹침 뺌 */   /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] R10(348 · 349) */   /* [FINAL_APPLY_1115] 옛 글 «본식을 마친 뒤에는 …» */   /* [K3_SHORT_1106] 10분 미만 본식 — 길이를 말하지 않는다(새 문장 · 녹음 대기) */
+    meal: gw('식사는 단체 사진 뒤에 안내해 드립니다.'),   /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] R6(345 · 346 · 347 · 349 · 한 녹음) — 옛 «식사는 촬영을 마친 뒤, 신랑 신부와 함께합니다.»(기다리게 들림 · EARLY_EAT_OWNER_1115)는 되살리지 말 것 */ oMeal: gw('식사는 촬영 뒤에 함께합니다.'),   /* [FINAL_APPLY_1115] MJT_1114 mj32a · oMeal = 쉬는 판 옛 글 */
     mgr: gw('장소와 예약 시각은 모바일 청첩장의 하객 안내에서 확인해 주세요.'), mg: gw('장소는 모바일 청첩장의 하객 안내에서 확인해 주세요.'),
     mr: gw('장소와 예약 시각은 현장 디렉터에게 여쭤 주세요.'), m: gw('장소와 시간은 현장 디렉터에게 여쭤 주세요.'),
     five: gw('시작 오 분 전입니다.', '03_guest-3-5min#0'), online5: gw('온라인으로 함께하시는 분들은 화면과 소리를 확인해 주세요.'),
-    soon: gw('잠시 후 순서를 시작하겠습니다.'), sit: gw('자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'), sitOn: gw('현장에 계신 분들은 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'),
+    soon: gw('잠시 후 예식이 시작됩니다.'),   /* ★[MJ_FINAL_1118 대표님 11/18 «예식 중에도 … 사진 … 없어도 될 듯»] 315 · 316 셋째 사진 문장(옛 snapOk)은 뺐다 — 사진 허락은 도착 298 «사진은 편하게, 마음껏 담아 주세요»에서 이미 나간다 · 되살리지 말 것 */   /* [FINAL_APPLY_1115] 315 · 316 «순서를» → «예식을» · 315 셋째 문장 더함 */ sit: gw('자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'), sitOn: gw('현장에 계신 분들은 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'),
     /* ★★[END_FLOW_200 최종 · 사장님 17:16 ~ 17:19 «식당 · 사진 업로드 충분히 · 가도 되는 타이밍 · 더 찍고 싶으면 남으라는 멘트»] 촬영 후 안내는 전체 단체 사진 직후 · 가족 사진 전 —
          «단체 사진을 마쳤습니다 → 이어서 가족 사진 → 더 남기고 싶으신 분들은 편하게 남아» · 식사 · 사진 올리기는 마무리 멘트에서 여기로 모았다 · 이동 허락은 맨 끝 ·
          옛 «끝까지 함께해 주셔서 고맙습니다» · «기념 촬영을 모두 마쳤습니다» · «따로 사진을 … 잠시 남아 주세요» · «이어서 두 분과 함께 식사합니다»는 뺐다(되살리지 말 것) */
     done: gw('단체 사진을 마쳤습니다.'), fam: gw('이어서 가족 사진을 찍겠습니다.'), stay: gw('두 분과 사진을 더 남기고 싶으신 분들은 편하게 남아 주세요.'),
+    /* ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · 안내 = 문정] 317 = RX3_1114 «안내 밝게» 여섯 문장(한 톤) — 남기 → 이동 허락 → 물건 → 작별 · 옛 stay · things · goHome · day 는 319 · 324 · 쉬는 판이 쓴다 */
+    stay2: gw('신랑 신부와 사진을 더 남기실 분들은 잠시 남아 주세요.'), goHome2: gw('다른 분들은 편히 돌아가셔도 좋습니다.'),   /* ★[MJ_FINAL_1118 대표님 11/18 문장별 판 «골랐어»] 317 여섯 문장 · 319 · 324 앞 셋도 317 과 같은 글 · 같은 소리(대본 MJ_319_324_HEAD_1118) */
+    things2: gw('두고 가시는 물건이 없는지 한 번 살펴 주세요.'), day2: gw('남은 하루 행복하게 보내세요.'),   /* [MJ_FINAL_1118] 317 다섯째 · 여섯째 새 글(문장별 새 테이크 · 47 의 같은 글 소리를 빌리지 않는다) */
+    mealWhere: gw('식사 자리는 모바일 청첩장의 하객 안내에서 확인하실 수 있습니다.'),   /* [FINAL_APPLY_1115] 옛 324 끝 — [NARR_FIX_1115_1] 뒤로 쉬는 글(받은 소리 기록) */
+    /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] 촬영 후 안내 — 식사 날 324 = 앞 셋 + R1 · R2 · R3 · 카페 · 다과만 날 319 = 앞 셋 + R4 · R5 · 물건 문장(things2)과 «먼저 식사 자리로 이동하셔도»(goMeal)는 뺐다(되살리지 말 것) */
+    eatArr: gw('다른 분들은 먼저 가셔서 식사하셔도 좋습니다.'),   /* [MJ_FINAL_1118] 문정 문구 확정 m8(324) */ placeAt: gw('식사 장소는 모바일 청첩장의 하객 안내에서 확인하실 수 있습니다.'), visitAfter: gw('신랑 신부는 촬영과 정리를 마친 뒤 찾아뵙습니다.'),
+    teaWhere: gw('차 한잔 함께하실 분은 모바일 청첩장의 하객 안내에서 장소를 확인해 주세요.'), greetThere: gw('신랑 신부도 촬영과 정리를 마친 뒤 그곳에서 인사드립니다.'),   /* [MJ_FINAL_1118] 319 새 글 m8b */
+    mealUp5: gw('식사 장소 확인과 사진 올리기는 모바일 청첩장의 하객 안내에서 하실 수 있습니다.'),   /* [MJ_FINAL_1118] 문정 문구 확정 m5(356 · 357) */   /* [FINAL_APPLY_1115] 356 · 357 둘째 = MJ_1114 mj34b · 옛 oMealUp 은 쉬는 판(321 · 323)이 쓴다 */
     day: ['안내', '남은 하루 행복하게 보내세요.', '47_end-2-goodbye#1', '자료 — U1 마지막 인사 · DD ⑦ · [END_FLOW_200] 마무리 멘트에서 옮김(기존 소리)'],
     resv: gw('식사는 안내된 예약 시각에 두 분과 함께합니다.'), noResv: gw('식사는 두 분과 함께합니다.'),
     join: gw('두 분은 남은 촬영을 마친 뒤 합류합니다.'),
@@ -480,21 +557,21 @@
     things: gw('두고 가시는 물건이 없는지 한 번 살펴 주세요.'), bye: gw('조심히 돌아가세요.')
   };
   var GUEST_PARTS = { 'guest-w-arrival': [GW.hi, GW.voice, GW.snap], 'guest-w-arrival-guide': [GW.hi, GW.voice, GW.snap, GW.up],
-    'guest-w-5m-online': [GW.five, GW.online5], 'guest-w-1m': [GW.soon, GW.sit], 'guest-w-1m-online': [GW.soon, GW.sitOn],
+    'guest-w-5m-online': [GW.five, GW.online5], 'guest-w-1m': [GW.soon, GW.sit], 'guest-w-1m-online': [GW.soon, GW.sitOn],   /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] 316 + 315 셋째(새 녹음 0 · 315 와 같은 소리 · 같은 값) */
     /* ★[END_FLOW_200 최종] 앞 셋(마침 · 가족 사진 · 남아 주세요) → 식사(예약 시각 ±) → 경로(하객 안내: 장소 + 사진 · 예외 예식: 현장 디렉터 · 사진 줄 없음) → 식사 날 합류 → 물건 → 이동 허락(맨 끝) ·
          카페 · 다과만인 날은 «식사»라 하지 않고 함께 이동하니 이동 허락 · 귀가 말 없이 물건에서 끝(AFTER_PHOTO_191 그대로) */
     /* ★[INFO_SPLIT_200] 촬영 후 안내 = 남기 · 물건 · 이동 허락(+ 작별) — 식사 있음 324 · 없음 317 · 카페 · 다과만 319(함께 이동하는 날이라 이동 허락 · 귀가 말 없이 · AFTER_PHOTO_191 그대로) · 나머지 다섯 판은 쉰다(글은 옛 기록) */
-    'after-photo': [GW.done, GW.fam, GW.stay, GW.things, GW.goHome, GW.day], 'after-photo-meal': [GW.done, GW.fam, GW.stay, GW.things, GW.goMeal],
-    'after-photo-cafe': [GW.done, GW.fam, GW.stay, GW.things],
+    'after-photo': [GW.done, GW.fam, GW.stay2, GW.goHome2, GW.things2, GW.day2],   /* [FINAL_APPLY_1115] */ 'after-photo-meal': [GW.done, GW.fam, GW.stay2, GW.eatArr, GW.placeAt, GW.visitAfter],   /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] 324 */   /* ★[FINAL_APPLY_1115 대본 11/15 «319 · 324 읽은 방식 맞음»] 324 = 317 T3 1 · 2 · 3 · 5문장 + 식사 두 문장 */
+    'after-photo-cafe': [GW.done, GW.fam, GW.stay2, GW.teaWhere, GW.greetThere],   /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] 319 */   /* [FINAL_APPLY_1115] 319 = 317 T3 1 · 2 · 3 · 5문장 */
     'after-photo-guide': [GW.oDone, GW.oThx, GW.oStay, GW.pUp, GW.things, GW.day], 'after-photo-cafe-guide': [GW.oDone, GW.oThx, GW.oStay, GW.pUp, GW.things],   /* 쉬는 판 — 옛 글 그대로(받은 소리를 5분 전이 빌린다) */
     'after-photo-resv-guide': [GW.oDone, GW.oThx, GW.oStay, GW.resv, GW.oMealUp, GW.things], 'after-photo-resv': [GW.oDone, GW.oThx, GW.oStay, GW.resv, GW.oResv, GW.things],
     'after-photo-meal-guide': [GW.oDone, GW.oThx, GW.oStay, GW.oNoResv, GW.oMealUp, GW.things] };
   /* ★[INFO_SPLIT_200] 10분 전 = 시작 예고 + 본식 길이 + 식사 날 «식사는 촬영 뒤에 함께합니다.» 뿐 — 확인 경로는 5분 전으로 옮겼다(-mgr · -mg · -mr 는 쉬는 판 · 글은 -m 과 같게) */
-  [10, 15, 20].forEach(function (n) { var b = [GW.ten, GW['n' + n]];
-    GUEST_PARTS['guest-w-10m-n' + n] = b; GUEST_PARTS['guest-w-10m-n' + n + '-meal'] = b.concat([GW.meal]);
+  [10, 15, 20].forEach(function (n) { var b = [GW.ten, GW['n' + n]], e = n === 20 ? [GW.seat] : [], o = [GW.oTen, GW['oN' + n]];   /* [NARR_FIX_1115_1] 쉬는 판 옛 글 */   /* [FINAL_APPLY_1115] 이십 분 판만 끝에 «아직 자리에 …» */
+    GUEST_PARTS['guest-w-10m-n' + n] = b.concat(e); GUEST_PARTS['guest-w-10m-n' + n + '-meal'] = b.concat([GW.meal], e);
     /* 쉬는 판 — 옛 글 그대로(받은 경로 문장을 5분 전이 빌린다) */
-    GUEST_PARTS['guest-w-10m-n' + n + '-mgr'] = b.concat([GW.meal, GW.mgr]); GUEST_PARTS['guest-w-10m-n' + n + '-mg'] = b.concat([GW.meal, GW.mg]);
-    GUEST_PARTS['guest-w-10m-n' + n + '-mr'] = b.concat([GW.meal, GW.mr]); GUEST_PARTS['guest-w-10m-n' + n + '-m'] = b.concat([GW.meal, GW.m]); });
+    GUEST_PARTS['guest-w-10m-n' + n + '-mgr'] = o.concat([GW.oMeal, GW.mgr]); GUEST_PARTS['guest-w-10m-n' + n + '-mg'] = o.concat([GW.oMeal, GW.mg]);
+    GUEST_PARTS['guest-w-10m-n' + n + '-mr'] = o.concat([GW.oMeal, GW.mr]); GUEST_PARTS['guest-w-10m-n' + n + '-m'] = o.concat([GW.oMeal, GW.m]); });
   /* [K3_SHORT_1106] 299s · 345s = 10분 미만 본식 판(시작 예고 + 길이 없는 촬영 예고 ± 식사) */
   GUEST_PARTS['guest-w-10m-n10-short'] = [GW.ten, GW.nShort]; GUEST_PARTS['guest-w-10m-n10-short-meal'] = [GW.ten, GW.nShort, GW.meal];
   /* ★[INFO_SPLIT_200] 5분 전 = 시작 오 분 전 + 확인 경로(식사 날 · 하객 안내 / 현장 디렉터 × 예약 시각) + 사진(하객 안내) ± 온라인(맨 끝) · 식사도 하객 안내도 없는 날은 03 · 314 그대로 */
@@ -503,17 +580,39 @@
          식사 장소 경로(하객 안내 / 현장 디렉터)는 종전대로 gOn 이 고른다(gOn 을 늘 참으로 바꾸지 않는다) */
   var G5 = { '-mgr': [GW.mgr, GW.upThere], '-mg': [GW.mg, GW.upThere], '-mr': [GW.mr, GW.pUp], '-m': [GW.m, GW.pUp], '-g': [GW.pUp] };
   Object.keys(G5).forEach(function (x) { GUEST_PARTS['guest-w-5m' + x] = [GW.five].concat(G5[x]); GUEST_PARTS['guest-w-5m' + x + '-online'] = [GW.five].concat(G5[x], [GW.online5]); });
+  /* ★[W5M_FIX_1107 대본 22:25 · 사장님 «이게 말이 안 되잖아»] 5분 전은 본식 «전» — «장소와 예약 시각은 …»은 무엇의 장소인지가 없어 예식 장소로 들리고(10분 전 판엔 앞에 «식사는 …»이 있었다) ·
+       «오늘 찍으신 · 담으신 사진»은 아직 안 찍은 때라 시제가 어긋난다 → 식사 날은 «식사 장소 확인과 사진 올리기는 …»(321#4 · 받은 소리) · 식사 없는 날은 «시작 오 분 전입니다.»만(03 · 314 와 글이 같다 — 그 클립을 쓴다) ·
+       사진 올리기는 닫는 인사(288 · 326 등 · 본식 뒤라 «찍으신» 그대로)가 다시 말한다 · G5 판(329 ~ 338)은 파일을 두고 쓰지 않는다 */
+  GUEST_PARTS['guest-w5-meal'] = [GW.five, GW.mealUp5]; GUEST_PARTS['guest-w5-meal-online'] = [GW.five, GW.mealUp5, GW.online5];   /* [FINAL_APPLY_1115] */
   Object.keys(GUEST_PARTS).forEach(function (k) { EXTRA[k] = GUEST_PARTS[k].map(function (x) { return x[1]; }).join(' '); });
   /* 본식 길이(5분 단위 · 녹음 판 십 · 십오 · 이십) — 테이블 인사 · 축배까지(닫는 인사 앞에 선다) · 넉넉 합의 가운데 · 6천 조합 실측 10 ~ 20(검토 191) */
   /* ★[K3_SHORT_1106] 예상 본식(넉넉 합 가운데 · guestMinOf 와 같은 자)이 10분 미만인가 — 그날은 «약 십 분간»(299 · 345)을 말하지 않는다 · 길이를 모르면(옛 판) 아니다 */
-  function guestShort(S) { var b = null; try { b = O.bodySec(S); } catch (e) { b = null; } return !!b && (b[0] + b[1]) / 2 < 600; }
-  function guestMinOf(S) { var b = null; try { b = O.bodySec(S); } catch (e) { b = null; } if (!b) return 15; var n = Math.round(((b[0] + b[1]) / 120) / 5) * 5; return Math.max(10, Math.min(20, n)); }
+  /* ★★[NARR_GO_1122 ② · 릴스 방 NARR_종합_1119 #2 · 대표님 11/22 «나레이션 추천대로»] 10분 전 «약 N 분»은 녹음 길이로 잰다 —
+       글로 잰 예상(bodySec · 음절 ÷ 300)은 실제 녹음보다 짧다(정석 23줄 합 약 25초) · 정석은 개식 ~ 폐식 동작 15분 + 나레이션 약 3분 = 약 19분인데 «약 십오 분»이라 했다.
+       이 식순의 실제 줄(build) 그대로 · 개식(narr-open) ~ 닫는 인사(narr-close-bow · 목례 박수까지) · 줄마다 녹음 길이(REC_SEC · 없으면 글로 잰 값) + 사람 순간(live.est) + 쉼(gapMs) ·
+       10분 미만 판(K3_SHORT_1106)도 같은 자로 · 새 코스가 아니거나(개식 없음) 셈이 안 되면 종전 bodySec 가운데 · 화면 시간(띠 · 계약 범위 RANGE)은 그대로 bodySec(이 셈은 10분 전 판 고르기에만) */
+  /* [REC_SEC_TABLE] 나레이션 파일 길이(초 · 소수 한 자리) — node scripts/rec-sec.mjs --write 가 쓴다 · scripts/audit/rec-sec.mjs 가 파일과 대조(손으로 고치지 않는다) */
+  var REC_SEC = {"01_guest-1-arrival":16,"02_guest-2-10min":9.9,"03_guest-3-5min":2.5,"04_guest-4-1min":10.2,"05_entry-A":19.8,"06_entry-B":39.5,"07_entry-C":25.1,"08_entry-D":35.4,"09_entry-E":35.4,"10_entry-F":18.1,"11_narr-welcome-in":4.9,"12_narr-welcome-out":3.4,"13_narr-vow-in":16.2,"14_narr-vow-out":4.2,"15_narr-ring-in":15.9,"16_narr-ring-out":4,"17_narr-valley-wine":7.9,"18_narr-valley-cake":6.4,"19_narr-song":3.8,"20_narr-letter-end":2.1,"21_narr-declare-family-intro":6.7,"22_narr-bless-open":8.4,"23_narr-bless-mid":6.5,"24_narr-bless-end":4.1,"25_narr-bless-end-long":5.4,"26_narr-close":10.8,"27_letter-parent":8.7,"28_letter-each":8.3,"29_letter-both":9.2,"30_declare-1-solemn":13.7,"31_declare-2-warm":11.5,"32_declare-family":9.4,"33_declare-ask-a":6.2,"34_declare-ask-b":16.5,"35_declare-ask-c":5.7,"36_ringwarm-family":16.7,"37_ringwarm-all":16.9,"38_tribute-in":4.4,"39_tribute-out":11.8,"40_toast-toast":10.7,"43_parents-letter":237.3,"44_end-0-photo":3.8,"45_end-1a-farewell":20.7,"46_end-1b-farewell-online":13.5,"47_end-2-goodbye":9,"48_online-3-welcome":3.8,"49_bridge-4-wait-emotion":5.1,"50_bridge-5-wait-setup":5.3,"51_bridge-6-resume":5.6,"52_narr-entry-out":5.8,"54_narr-valley-out":3.5,"55_narr-song-out":5.7,"56_narr-toast-out":2.4,"57_narr-declare-family-out":3.2,"58_narr-free-in":5.4,"59_narr-free-out":6.9,"60_narr-photo-split":2.2,"61_narr-round-open":12.1,"62_narr-online-in":8.5,"63_narr-final-warn":4.4,"64_narr-final-call":2.4,"65_narr-photo-out":5.1,"66_call-family-all":7,"67_call-parents":7,"68_fx-seatrow":4.1,"69_fx-vshape":3.9,"70_fx-clink":3,"71_fx-wave":4.2,"72_fx-surround":3.7,"73_fx-lean":3,"74_fx-clap":2.6,"75_fx-selfie":3.4,"78_fx-count":4.3,"79_narr-entry-out-B":4.6,"80_narr-entry-out-C":6.3,"81_narr-entry-out-D":8,"82_narr-entry-out-E":7.4,"83_narr-entry-out-F":6.7,"84_narr-photo-ask":8.7,"85_narr-photo-send":8.8,"86_narr-round-mid":10.7,"87_narr-toast-none":8,"88_guide-meal":8.7,"89_guest-4-1min-pre":10.2,"90_narr-prevideo-in":3.6,"91_narr-candle-in-mothers-ex2":35.3,"92_narr-candle-in-parents":16.9,"93_narr-candle-in-fathers":15.7,"94_narr-candle-in-others":12.8,"95_narr-candle-out":4.5,"96_declare-clap-a":9,"97_declare-clap-b":7.6,"98_toast-pour-mix":7.1,"99_toast-pour-family":4.8,"100_narr-free-in-video":2.9,"101_narr-free-in-stage":5.4,"102_narr-free-in-gift":3,"103_narr-free-in-speech":10.1,"104_narr-free-out-clap":2.7,"105_narr-free-fail":6.2,"106_tribute-bow-groom":6.1,"108_narr-close-bow":10.7,"109_fx-free":5,"110_end-1c-thanks-nomeal":19.3,"111_bridge-b3-clap-thanks":2.1,"112_bridge-b4-breath":3.8,"113_bridge-b5-video-out":2.3,"114_bridge-b6-lighter":3.5,"115_guest-ex2-1-arrival":14.6,"116_guest-ex2-2-10min":10.9,"117_guest-ex2-3-5min":2.9,"118_guest-ex2-4-1min":10,"119_guest-ex3-1-arrival":14.4,"120_guest-ex3-2-10min":9.1,"121_guest-ex3-3-5min":3.1,"122_guest-ex3-4-1min":7.2,"123_guest-ex4-1-arrival":13.9,"124_guest-ex4-2-10min":11.7,"125_guest-ex4-3-5min":2.5,"126_guest-ex4-4-1min":12,"127_narr-vow-in-b":16.2,"128_narr-prevideo-in-ex2":5.8,"129_narr-prevideo-in-ex3":7.6,"130_narr-prevideo-in-ex4":4.3,"131_narr-table-in":7.2,"132_narr-entry-bow-ex2":24,"133_narr-thanks-in":3.3,"136_narr-declare-in-friend":5.7,"137_narr-open":20.7,"138_narr-candle-bow":16,"139_narr-candle-bow-four":11.9,"140_narr-candle-out-formal":4.5,"141_narr-tribute-name":8,"142_narr-tribute-pair":7,"143_tribute-call":2.7,"144_narr-entry-arrive":6.6,"145_tribute-call-say":3.8,"146_narr-candle-bow-fathers":15.9,"147_narr-candle-bow-others":15.4,"148_narr-open-ex2":23.2,"149_narr-open-ex3":25.3,"150_narr-open-ex4":25.5,"151_narr-candle-in-mothers":15,"152_narr-candle-in-mothers-ex3":19.6,"153_narr-candle-in-mothers-ex4":38.7,"154_narr-candle-in-fathers-ex2":14.7,"155_narr-candle-in-fathers-ex3":19.4,"156_narr-candle-in-parents-ex2":12.6,"157_narr-candle-in-parents-ex3":14.8,"158_narr-candle-in-parents-ex4":25.5,"159_narr-candle-in-others-ex3":19.9,"160_narr-entry-bow":12.8,"161_narr-entry-bow-ex3":27.6,"162_narr-entry-bow-ex4":27.6,"163_narr-vow-in-ex2":15.5,"164_narr-vow-in-ex3":16.7,"165_narr-vow-in-ex4":16.9,"166_narr-vow-in-b-ex2":15.5,"167_narr-vow-in-b-ex3":16.7,"168_narr-vow-in-b-ex4":16.8,"169_narr-ring-in-ex2":17.9,"170_narr-ring-in-ex3":19.8,"171_narr-declare-family-out-ex2":7,"172_narr-bless-mid-ex2":7.7,"173_narr-bless-mid-ex3":14.3,"174_narr-free-in-speech-ex2":3.3,"175_narr-free-in-speech-ex3":4.1,"176_letter-each-ex2":10.2,"177_letter-each-ex3":10.8,"178_narr-letter-end-ex2":7.3,"179_narr-tribute-name-ex2":4.6,"180_narr-tribute-name-ex3":7.8,"181_narr-tribute-name-ex4":4.2,"182_tribute-in-ex3":4,"183_tribute-call-ex3":4.3,"184_tribute-out-ex4":12,"185_narr-close-bow-ex2":13.9,"186_narr-close-bow-ex3":21.4,"187_narr-close-bow-ex4":16.5,"188_toast-toast-ex2":9.9,"189_toast-toast-ex3":8.9,"190_narr-table-in-ex2":16.7,"191_narr-candle-in-fathers-ex4":22.5,"192_narr-candle-in-others-ex2":12.3,"193_narr-ring-in-ex4":21.6,"194_narr-bless-mid-ex4":4,"195_narr-bless-end-ex4":4.2,"196_narr-free-in-speech-ex4":5.1,"197_narr-declare-family-out-ex3":6.6,"198_narr-declare-family-out-ex4":8.4,"199_letter-each-ex4":14,"200_narr-letter-end-ex4":6.5,"202_narr-song-ex2":9,"203_narr-table-in-ex3":13.4,"204_narr-song-ex3":9.9,"205_narr-song-ex4":6.7,"206_narr-bless-end-ex3":6.3,"207_toast-toast-ex4":8.2,"208_narr-welcome-in-ex2":6.8,"209_narr-song-ex5":27.3,"210_narr-song-end":4.1,"211_narr-candle-out-ex2":4.4,"212_narr-candle-out-ex3":7.3,"213_narr-candle-out-ex4":2.5,"214_narr-welcome-in-ex3":28.8,"215_narr-welcome-in-ex4":8.7,"216_narr-ring-out-ex2":10.2,"217_narr-ring-out-ex3":11.8,"218_narr-declare-in-friend-ex2":10.6,"219_narr-close-ex2":10.4,"220_narr-close-ex3":13.5,"221_narr-close-ex4":11.2,"222_narr-table-in-ex4":12.3,"223_narr-table-in-ex5":10.5,"224_narr-candle-in-others-ex4":15,"225_narr-vow-out-ex2":3,"226_narr-vow-out-ex3":10.7,"227_narr-vow-out-ex4":5.7,"228_narr-thanks-in-ex2":20.4,"229_narr-thanks-in-ex3":8.9,"230_narr-declare-in-friend-ex3":11.1,"231_narr-declare-in-friend-ex4":8.8,"232_narr-bless-end-ex2":3.1,"233_letter-parent-ex2":8.6,"234_letter-parent-ex3":13.4,"235_letter-parent-ex4":3.4,"236_tribute-in-ex2":4.6,"237_tribute-in-ex4":4.1,"238_tribute-call-ex2":3.5,"239_tribute-call-ex4":11.4,"240_tribute-call-say-ex2":7.2,"241_tribute-call-say-ex3":8.2,"242_tribute-call-say-ex4":7.3,"243_bridge-b7-entry-ready":4.2,"244_bridge-b8-face-guests":4.5,"245_bridge-b9-declare-seat":5.1,"246_bridge-b10-speech-clap":3.2,"248_bridge-b12-tribute-calm":5.5,"249_bridge-b13-toast-stay":3.5,"250_narr-song-end-friend":3.6,"251_narr-open-ex5":24,"252_narr-entry-bow-ex5":13.7,"253_narr-ring-out-ex9":8.6,"254_narr-tribute-name-ex5":7.6,"255_bridge-b9-declare-seat-end":4.3,"256_tribute-hug":4.3,"257_narr-open-ex6":36.1,"258_narr-entry-bow-ex6":19.2,"259_narr-tribute-name-ex6":6.6,"260_narr-thanks-in-ex4":21.4,"261_narr-prevideo-out":4.3,"262_narr-photo-free":6.3,"263_bridge-b14-candle-name":6.3,"264_narr-photo-upload":6.9,"265_narr-photo-pre":18.6,"266_narr-photo-pre-meal":30.1,"267_narr-declare-in-friend-gdad":4.9,"268_narr-declare-in-friend-bdad":4.8,"269_narr-declare-in-friend-gmom":4.7,"270_narr-declare-in-friend-bmom":4.8,"271_narr-declare-in-friend-ex2-gdad":9.7,"272_narr-declare-in-friend-ex2-bdad":9.8,"273_narr-declare-in-friend-ex2-gmom":9.7,"274_narr-declare-in-friend-ex2-bmom":9.7,"275_narr-declare-in-friend-ex3-gdad":10.6,"276_narr-declare-in-friend-ex3-bdad":10.4,"277_narr-declare-in-friend-ex3-gmom":10.3,"278_narr-declare-in-friend-ex3-bmom":10.5,"279_narr-declare-in-friend-ex4-gdad":8,"280_narr-declare-in-friend-ex4-bdad":8.1,"281_narr-declare-in-friend-ex4-gmom":8,"282_narr-declare-in-friend-ex4-bmom":8,"283_bridge-b9-declare-seat-end-gdad":4.2,"284_bridge-b9-declare-seat-end-bdad":4.2,"285_bridge-b9-declare-seat-end-gmom":4.3,"286_bridge-b9-declare-seat-end-bmom":4.2,"287_narr-closing":14.6,"288_narr-closing-guide":21.1,"289_narr-closing-soft":13.8,"290_narr-closing-soft-guide":21,"291_narr-closing-meal":29.7,"292_narr-closing-nt":8.9,"293_narr-closing-guide-nt":15.5,"294_narr-closing-soft-nt":8.2,"295_narr-closing-soft-guide-nt":15.5,"296_narr-closing-meal-nt":24.2,"297_guest-w-arrival":12.2,"298_guest-w-arrival-guide":20.1,"299_guest-w-10m-n10":8.2,"300_guest-w-10m-n10-mgr":16.1,"301_guest-w-10m-n10-mg":15.5,"302_guest-w-10m-n10-mr":15.3,"303_guest-w-10m-n10-m":15,"304_guest-w-10m-n15":8.7,"305_guest-w-10m-n15-mgr":16.4,"306_guest-w-10m-n15-mg":15.8,"307_guest-w-10m-n15-mr":15.6,"308_guest-w-10m-n15-m":15.3,"309_guest-w-10m-n20":12.4,"310_guest-w-10m-n20-mgr":16.4,"311_guest-w-10m-n20-mg":15.8,"312_guest-w-10m-n20-mr":15.6,"313_guest-w-10m-n20-m":15.3,"314_guest-w-5m-online":8.3,"315_guest-w-1m":6.6,"316_guest-w-1m-online":7.4,"317_after-photo":21.1,"318_after-photo-guide":18.1,"319_after-photo-cafe":21.5,"320_after-photo-cafe-guide":15.7,"321_after-photo-resv-guide":20.8,"322_after-photo-resv":19.2,"323_after-photo-meal-guide":19.6,"324_after-photo-meal":23.7,"325_narr-closing-nt-nc":3.5,"326_narr-closing-guide-nt-nc":10.3,"327_narr-closing-soft-guide-nt-nc":10.3,"328_narr-closing-meal-nt-nc":19,"329_guest-w-5m-mgr":12.1,"330_guest-w-5m-mg":11.5,"331_guest-w-5m-mr":12.3,"332_guest-w-5m-m":12,"333_guest-w-5m-g":7.8,"334_guest-w-5m-mgr-online":17.1,"335_guest-w-5m-mg-online":16.5,"336_guest-w-5m-mr-online":17.3,"337_guest-w-5m-m-online":17,"338_guest-w-5m-g-online":12.8,"339_narr-closing-mealnr":18.2,"340_narr-closing-mealnr-nt":13.7,"341_narr-closing-mealnr-nt-nc":8.3,"342_narr-closing-mealr":22.9,"343_narr-closing-mealr-nt":17.2,"344_narr-closing-mealr-nt-nc":11.8,"345_guest-w-10m-n10-meal":12.6,"346_guest-w-10m-n15-meal":12.6,"347_guest-w-10m-n20-meal":16.4,"348_guest-w-10m-n10-short":7.3,"349_guest-w-10m-n10-short-meal":10.9,"350_narr-welcome-in-face":7.3,"351_midvideo-in-thanks":4.7,"352_midvideo-in-story":5.6,"353_midvideo-in-plain":4.1,"354_midvideo-out-thanks":6.7,"355_midvideo-out-story":4.6,"356_guest-w5-meal":9.1,"357_guest-w5-meal-online":15,"358_bless-one-gf":5.7,"359_bless-one-bf":6.1,"360_bless-one-gm":6.1,"361_bless-one-bm":5.8,"362_bless-first-gf":4.1,"363_bless-first-bf":4.2,"364_bless-first-gm":4,"365_bless-first-bm":4.4,"366_speech-gfr":4.7,"367_speech-bfr":4.4,"368_speech-gfa":4.8,"369_speech-bfa":4.6,"370_speech-cfr":4.8,"371_song-who-gfr":5.5,"372_song-who-bfr":5.2,"373_song-who-gfa":5.4,"374_song-who-bfa":5.4,"375_song-who-cfr":5.8,"376_song-self-g":3.9,"377_song-self-b":3.7,"378_song-self-c":3.3,"379_speech-none":5.3,"380_song-none":3.3,"381_clap-speech":3.3,"382_clap-song":2.4,"383_clap-self":2.9,"384_narr-vow-in-face":11.6,"385_narr-open-online":21.5,"386_narr-close-bow-online":15.6,"387_narr-close-bow-ex2-online":18.9,"388_narr-close-bow-ex3-online":26.3,"389_narr-close-bow-ex4-online":21.4};   // [REC_SEC_DATA]
+  var _recPass = 0, _recMemo = {}, _recN = 0;
+  function bodyRecSec(S) {
+    if (_recPass || !S || !(D.COURSES[S.course] && D.COURSES[S.course].open)) return null;
+    var key; try { key = JSON.stringify(S); } catch (e) { return null; }
+    if (Object.prototype.hasOwnProperty.call(_recMemo, key)) return _recMemo[key];
+    var r = null; _recPass = 1;
+    try { var cs = build(S, { mode: 'console' }).cues, i0 = -1, i1 = -1, t = 0;
+      for (var i = 0; i < cs.length; i++) { if (i0 < 0 && /^narr-open(-|$)/.test(cs[i].slug || '')) i0 = i; if (cs[i].slug === 'narr-close-bow') i1 = i; }
+      if (i0 > -1 && i1 >= i0) { for (var j = i0; j <= i1; j++) { var c = cs[j], f = String(c.file || '').replace(/\.mp3$/, ''); t += (REC_SEC[f] != null ? REC_SEC[f] : (c.est || 0)) + ((c.live && c.live.est) || 0) + (c.gapMs || 0) / 1000; } r = t; }
+    } catch (e) { r = null; } finally { _recPass = 0; }
+    if (++_recN > 64) { _recMemo = {}; _recN = 1; }
+    _recMemo[key] = r; return r; }
+  function _bodyMid(S) { var b = null; try { b = O.bodySec(S); } catch (e) { b = null; } return b ? (b[0] + b[1]) / 2 : null; }
+  function guestShort(S) { var r = bodyRecSec(S); if (r == null) r = _bodyMid(S); return r != null && r < 600; }
+  function guestMinOf(S) { var r = bodyRecSec(S); if (r == null) r = _bodyMid(S); if (r == null) return 15; var n = Math.round((r / 60) / 5) * 5; return Math.max(10, Math.min(20, n)); }
   /* 판 고르기 — i = 0 입장 때 · 1 10분 전 · 2 5분 전 · 3 1분 전 */
   function guestPick(S, i) { S = S || {}; var mF = !!(S.meal && S.mealFull);
     if (i === 0) return 'guest-w-arrival-guide';   /* [PHOTO_ALWAYS_NI02] 입장 때 사진 방법은 늘(298) — 297 은 새 코스에서 안 쓴다(소리는 남김) */
     if (i === 1) return (guestShort(S) ? 'guest-w-10m-n10-short' : 'guest-w-10m-n' + guestMinOf(S)) + (mF ? '-meal' : '');   /* [INFO_SPLIT_200] 식사 줄만 · 경로는 5분 전 · [K3_SHORT_1106] 10분 미만 본식은 길이 없는 판(299s · 345s) */
-    if (i === 2) { var r5 = mF ? (gOn(S) ? (S.resv ? '-mgr' : '-mg') : (S.resv ? '-mr' : '-m')) : (gOn(S) ? '-g' : '');   /* [INFO_SPLIT_200] 경로 · 사진은 5분 전 */
-      return 'guest-w-5m' + (r5 || '-g') + (S.digital ? '-online' : ''); }   /* [PHOTO_ALWAYS_NI02] 식사 없는 날은 하객 안내와 상관없이 사진 판(333 · 334) — 03 · 314 는 이 자리에 안 쓴다 */
+    if (i === 2) return mF ? 'guest-w5-meal' + (S.digital ? '-online' : '') : (S.digital ? 'guest-w-5m-online' : 'guest-3-5min');   /* ★[W5M_FIX_1107] 식사 날 356 · 357 · 식사 없는 날 03 · 314(사진 줄 없이) · 옛 판 고르기(MEAL_NODIR_1107 mgr · mg · PHOTO_ALWAYS_NI02 -g)는 걷었다 */
     return S.digital ? 'guest-w-1m-online' : 'guest-w-1m'; }
   /* ★★[GUIDE_ALWAYS_202 검토 202 · 사장님 17:30 «사진 올리기는 그냥 안내해도 되는 거 아니야?»] 모바일 청첩장 하객 안내(사진 올리기 단추)는 모든 예식에 나간다 —
        하객 안내 줄은 기본 켜짐 · S.guide 를 «없음»(false · 0)으로 분명히 준 예외 예식만 끈다(관리자 당일 콘솔 «하객 안내» 칩) · 식사 경로 줄은 종전대로 식사 · 예약 조건 */
@@ -523,10 +622,10 @@
     if (S.meal) return 'after-photo-cafe';
     return 'after-photo'; }
 
-  /* 어느 판인가 — 식사 있음(266 이 서던 조건 그대로) · 식사 · 카페만(26 이 서던 자리) · 애프터 웨딩 없음(265 자리) · 하객 안내가 열린 날은 264 를 «여기서부터는 …» 앞에 */
+  /* 어느 판인가 — 식사 있음(266 이 서던 조건 그대로) · 식사 · 카페만(26 이 서던 자리) · 예식 후 식사 없음(265 자리) · 하객 안내가 열린 날은 264 를 «여기서부터는 …» 앞에 */
   /* ★[CLOSING_SRC_1031 검토 179] 닫는 멘트 칩 186 · 187(«진심으로 감사»)을 고른 날은 «-nt»(47#0 없이) — 108 · 185 를 고른 날은 그대로 */
   var CLOSE_THANKS_EX = { 'narr-close-bow-ex3': 1, 'narr-close-bow-ex4': 1 };
-  function closingOf(S) { S = S || {}; var b = (S.meal && S.mealFull) ? (S.resv ? 'narr-closing-mealr' : 'narr-closing-mealnr') : 'narr-closing';   /* ★[INFO_SPLIT_200] 식사 날(식사 자리) × 예약 시각 · 하객 안내 갈래 없음 · 카페 · 다과만은 식사 없는 판 */
+  function closingOf(S) { S = S || {}; var b = 'narr-closing';   /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] 식사 날도 식사 없는 판(287 · 292 · 325) — 식사 · 인사는 촬영 후 안내(324) 한 곳 · 옛 «식사 날 × 예약 시각» 판(339 ~ 344 · INFO_SPLIT_200 · FINAL_APPLY_1115 마무리 식사 줄)은 쉰다(글 · 소리 그대로) */   /* ★[INFO_SPLIT_200] 식사 날(식사 자리) × 예약 시각 · 하객 안내 갈래 없음 · 카페 · 다과만은 식사 없는 판 */
     var ex = ''; try { ex = (O.narExCue && O.narExCue(S, 'narr-close-bow')) || ''; } catch (e) { ex = ''; } var k = CLOSE_THANKS_EX[ex] ? b + (CLOSE_CHEER_EX[ex] ? '-nt-nc' : '-nt') : b; if (k === 'narr-closing-soft-nt-nc') k = 'narr-closing-nt-nc';   /* ★[END_FLOW_200] 186 + 카페만 + 하객 안내 없음 = 모이기 두 문장뿐(325 와 같은 글) — 판이 없어 모이기 말이 빠지던 자리 */
     return (RETIRED[k] || !CLOSING_PARTS[k]) ? '' : k; }   /* [CLOSING_CHEER_195] 186 + 카페만 + 하객 안내 없음 = 판 없음(남는 문장 0) */   /* [CLOSING_NO_CREW_1031] 쉬는 판(294 · 남는 문장 0)은 '' = 마무리 멘트 큐 없음 */
 
@@ -602,6 +701,8 @@
     var _dt0 = (S.declTitle || S.declareWho) && O.declTitleOf ? O.declTitleOf(S) : ''; if (_dt0) s.declTitle = _dt0; else delete s.declTitle;
     if (S.declBless === 'yes' || S.declBless === 'no') { s.declBless = S.declBless; s.declBlessKey = String(S.declBlessKey || ''); } else { delete s.declBless; delete s.declBlessKey; }
     if (S.tribHug === 'off') s.tribHug = 'off'; else delete s.tribHug;
+    if (O.thanksMigrate) O.thanksMigrate(s); else { delete s.vowKind; }   /* ★★[THANKS_SWAP_1122 2026-11-22 사장님 «추천대로»] 서약 카드 «무엇을 읽나요»(vowKind)는 걷었다 — 옛 초안의 감사문(vowKind 'thanks' · 서약 담음)은 감사 인사 자리의 감사문 판(welcomeKind 'thanks')으로 옮긴다(원천 ritual-open thanksMigrate · on · tx 는 새 사본) */
+    delete s.vowFirst;   /* ★★[VOW_GROOM_FIRST_1122 2026-11-22 사장님 «먼저 읽는 분은 신랑으로 고정»] 서약 · 감사문은 늘 신랑부터 — 옛 저장분 «신부부터»('b')도 여기서 지운다 · 'b' 갈래(127 · 166 ~ 168)는 이제 안 난다 */
     s.declareWho = O.declBy(s);   // ★[DECLARE_ANYONE 2026-10-12] 두 분이 적은 글(다듬어 30자) · 옛 gdad · bdad = 그 이름 · 옛 friend · narr · family · ask · chorus · clap = «아직 안 정함»('')
     if (!D.LETTER[s.letter]) s.letter = cd.letter;
     if (!s.extra) s.extra = {};
@@ -625,6 +726,7 @@
        ★옛 코스 초안에는 아무것도 안 바뀐다 — 아래는 open 일 때만 돈다(Q1 ② · 초안을 옮기지 않는다). */
     if (D.COURSES[s.course].open) {
       O.migrateCakeToast(s);   // [CAKE_TOAST_SPLIT] 옛 초안 on.toast + S.toast → on.cake · on.toast
+      if (O.midMigrate) O.midMigrate(s);   // ★[SPEECH_SONG_1115] 옛 free 영상 갈래 → 식중 영상(midvid) · 축사 · 축가 둘 다 담은 옛 초안은 하나로
       var on = {};
       if (s.on && typeof s.on === 'object') for (k in s.on) if (s.on[k] && O.PICKABLE.indexOf(k) > -1 && !(O.RETIRED && O.RETIRED[k])) on[k] = 1;   // [CAKE_OLD_OFF_1017] 걷은 순간(케이크)은 옛 초안에 담겨 있어도 거른다
       s.on = on; s.extra = {}; s.off = {}; s.ord = null;
@@ -636,6 +738,7 @@
       if (!O.CANDLE_WHO.some(function (c) { return c[0] === s.candleWho; })) s.candleWho = O.DEF.candleWho;
       s.freeWhat = O.chipOf('free', s);   // [FREE_WHAT] · [DETAIL_0925 E] 옛 칩 값(dance · show · hand)은 갈래(stage · gift)로 · 모르는 값은 기본
       s.freeLen = O.chipOf('freeLen', s);
+      s.midLen = O.chipOf('midLen', s);   // [SPEECH_SONG_1115] 식중 영상 길이
       s.guestEx = /^[0-3]$/.test(String(s.guestEx)) ? +s.guestEx : 0;
       s.pvEx = /^[0-2]$/.test(String(s.pvEx)) ? +s.pvEx : 0;   /* ★[B2_GEUL_01 d-01] 3(130 시선 명령 예시)은 고르는 목록에서 빠졌다 — 저장된 3 은 기본 90 으로 */   // [PV_EX_NAR] 식전 영상 소개 나레이션 예시(0 = 90 그대로)   // [GUEST_EX_NAR] 하객 맞이 나레이션 예시(0 = 01~04 그대로)   // [FREE_LEN10] 1~10분(직접 적는다 · 계약서 v1.12) · 모르는 값은 기본
       /* ★[EX_MANY_1017] 나레이션 멘트 예시(S.narEx[순간] = 1 ~ (예시 수 − 1) · 0 = 예시 1) — 모르는 순간 · 범위 밖 값만 지운다 · «맞는 날»(when)은 쓸 때 본다(서약 ↔ 감사문을 오가도 고른 값은 남는다) */
@@ -678,7 +781,10 @@
      그래서 자리는 남기고 여기 표시한다 — 안 하면 녹음 대기 목록이
      "소리가 없으니 녹음하라"고 하고, 폐지한 것을 다시 녹음하게 된다(실제로 한 번 그렇게 나왔다).
      ★되살리려면 여기서 빼는 것만으로는 안 된다. GADD 부터 되돌려야 하고 그건 사용자 지시에 반한다. */
-  var RETIRED = { 'narr-ringwarm-out': 1, 'ringwarm-family': 1, 'ringwarm-all': 1,
+  var RETIRED = { 'narr-prevideo-out': 1 /* ★[PV_OUT_OFF_1122] 261 영상 받는 말 — 2026-11-22 사용자 지시로 삭제 · 되살리지 말 것 */, 'narr-ringwarm-out': 1, 'ringwarm-family': 1, 'ringwarm-all': 1,
+    /* ★★[CAKE_FILES_OFF_1110 사장님 11/10 12:42 «케이크는 없어졌잖아 삭제해» · 대본 A] 케이크 5클립(41 toast-cake · 42 toast-both · 76 toast-both-b · 77 narr-cake-out · 107 toast-both-pour-b)은
+       mp3 · _src · 대장까지 지웠다 — FILES 에는 번호 자리만 남긴다(빼면 뒤 번호가 전부 밀린다) · 되살리기 금지 · 옛 초안 both → toast 옮기기는 그대로(CAKE_OLD_OFF_1017) */
+    'toast-cake': 1, 'toast-both': 1, 'toast-both-b': 1, 'narr-cake-out': 1, 'toast-both-pour-b': 1,
     /* ★★[CLOSING_LINE_1031 검토 178 사장님 «사진은 작가님 몫»] 사진 «모여 달라 · 앞을 봐 달라»를 자동 식순에서 걷었다 — 265 · 266(사진 전 안내) · 262(자유 사진 여는 말) · 219(닫는 멘트 칩의 사진 줄)는
        새 코스에서만 나던 자리라 쉰다(파일 · 문안 · 번호 그대로 · 266 · 47 · 264 · 44 의 문장은 마무리 멘트 287 ~ 291 이 빌려 쓴다) · 26 · 85 · 47 은 옛 코스가 그대로 틀어 clip-status 표에 legacy · 되살리지 말 것 */
     'narr-photo-pre': 1, 'narr-photo-pre-meal': 1, 'narr-photo-free': 1, 'narr-close-ex2': 1,
@@ -686,7 +792,11 @@
     'narr-closing-guide': 1, 'narr-closing-soft': 1, 'narr-closing-soft-guide': 1, 'narr-closing-guide-nt': 1, 'narr-closing-soft-nt': 1, 'narr-closing-soft-guide-nt': 1,
     'narr-closing-guide-nt-nc': 1, 'narr-closing-soft-guide-nt-nc': 1, 'narr-closing-meal': 1, 'narr-closing-meal-nt': 1, 'narr-closing-meal-nt-nc': 1,
     'guest-w-10m-n10-m': 1, 'guest-w-10m-n15-m': 1, 'guest-w-10m-n20-m': 1,
+    /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · EARLY_EAT_OWNER_1115] 식사 날 마무리 판(339 ~ 344 · 예약 시각 ±)은 쉰다 — 식사 날도 식사 없는 판(287 · 292 · 325) · 식사 · 인사는 촬영 후 안내(324) 한 곳(파일 · 문안 그대로 · 되살리지 말 것) */
+    'narr-closing-mealr': 1, 'narr-closing-mealnr': 1, 'narr-closing-mealr-nt': 1, 'narr-closing-mealnr-nt': 1, 'narr-closing-mealr-nt-nc': 1, 'narr-closing-mealnr-nt-nc': 1,
     'after-photo-guide': 1, 'after-photo-cafe-guide': 1, 'after-photo-resv-guide': 1, 'after-photo-resv': 1, 'after-photo-meal-guide': 1,
+    'guest-w-5m-mgr': 1, 'guest-w-5m-mg': 1, 'guest-w-5m-g': 1, 'guest-w-5m-mgr-online': 1, 'guest-w-5m-mg-online': 1, 'guest-w-5m-g-online': 1,   /* ★[W5M_FIX_1107] 329 · 330 · 333 · 334 · 335 · 338 — 본식 전 «장소» · «찍으신 사진» 판(파일은 둔다) */
+    'guest-w-5m-mr': 1, 'guest-w-5m-m': 1, 'guest-w-5m-mr-online': 1, 'guest-w-5m-m-online': 1,   /* ★[MEAL_NODIR_1107] 331 · 332 · 336 · 337 «현장 디렉터에게 여쭤 주세요» — 식사 날은 늘 mg · mgr(파일은 둔다) */
     'guest-w-10m-n10-mgr': 1, 'guest-w-10m-n10-mg': 1, 'guest-w-10m-n10-mr': 1, 'guest-w-10m-n15-mgr': 1, 'guest-w-10m-n15-mg': 1, 'guest-w-10m-n15-mr': 1, 'guest-w-10m-n20-mgr': 1, 'guest-w-10m-n20-mg': 1, 'guest-w-10m-n20-mr': 1,
     /* ★[CLOSING_CHEER_195 검토 195] 294 narr-closing-soft-nt 는 응원 한 문장 판으로 다시 쓴다(옛 판: 44 를 빼 남는 문장 0 이라 쉬었다 · CLOSING_NO_CREW_1031) */
     /* ★★[DECLARE_BY_PERSON 2026-10-12 사장님 «성혼 선언은 나레이션이 하지 않을 거야»] 나레이션이 선언문을 읽던 클립 다섯(30 엄숙 · 31 따뜻 · 32 가족 낭독 폴백 ·
@@ -868,6 +978,9 @@
   //       그래서 self가 있으면 doing은 필수다. check-ritual-cue.js가 전 조합에서 강제한다.
   /* [BGM_INFO_1023] 두 분이 이 음악 칸에 «음악과 함께»를 골랐나 — 저장 꼴은 { S5:{m:'bed'}, S6:{m:'bed'} } 만(assets/bgm-slots.js) · 옛 값(own · studio · warm · none)은 아니다 */
   function bgmBed(S, id) { return !!(S && S.bgm && S.bgm[id] && S.bgm[id].m === 'bed'); }
+  /* [MID17_ENGINE 2026-11-07] 식전 영상 소개 슬러그 한 곳 — 두 분 목소리 판은 90 자리(두 분 소리 · 없으면 90 나레이션) · 스튜디오 나레이션 판만 예시(S.pvEx 1 · 2 → 128 · 129 · [PV_EX_NAR]) ·
+       식전 영상(prevideo)과 식중 영상(free 영상 갈래 · 129 겹침)이 같은 값을 본다 */
+  function pvSlugOf(S) { var px = (S && S.pvVoice === 'couple') ? 0 : (+(S && S.pvEx) || 0); return px ? 'narr-prevideo-in-ex' + (px + 1) : 'narr-prevideo-in'; }
   function cue(o) {
     var c = {
       slug: o.slug || '', no: o.slug ? noOf(o.slug) : '', file: o.slug ? fileOf(o.slug) : '',
@@ -879,6 +992,7 @@
       note: o.note || '', alt: null, act: !!o.act, actId: o.actId || '', repeatMs: o.repeatMs || 0, endHold: !!o.endHold,   /* [AFTER_PHOTO_LOOP_1102] endHold = 마지막 큐여도 저절로 끝내지 않는다(■ 끝내기까지) */   // [GUEST_WELCOME_191] repeatMs = 끝나고 그만큼 뒤 다시(다음 시각 큐가 나가면 멈춘다 · 콘솔만)   // [CLOSING_LINE_1031] actId = 소리 없는 동작 큐 이름(photo-all · photo-family · photo-free · photo-end) · [END_FLOW_1030] act = 소리 없는 동작 큐(말 없음 · 문안 카드 아님 · 사람 구간만)
       rescue: o.rescue ? { slug: o.rescue.slug || '', no: o.rescue.slug ? noOf(o.rescue.slug) : '', file: o.rescue.slug ? fileOf(o.rescue.slug) : '', name: o.rescue.name || '', text: o.rescue.text || '' } : null   // [FREE_RESCUE] 콘솔이 사람 구간 동안 «재생 안 됨»으로 쓴다
     };
+    if (o.liveEnd) { c.liveEnd = true; c.note = (c.note ? c.note + ' · ' : '') + '온라인 날 · 이 멘트가 끝나면 송출 종료 · 마이크 off'; }   /* ★[CLOSE_C_GO_1122] 송출 종료 자리 */
     if (c.live && c.live.duck === undefined) c.live.duck = c.duck;
     if (c.live && !c.live.est) c.live.est = 30;
     // ★ALT_CLIP — 같은 자리에 문안이 둘인 큐. 어느 쪽이 나갈지는 앞 사람 구간이 얼마나 길었는지로 갈린다.
@@ -961,8 +1075,8 @@
                종전에는 하객 안내가 열린 날 264 하나뿐이라 식사 경로가 빠지고 guide=false 날은 사진 안내가 하루 어디에도 없었다 · 옛 코스는 아래 종전 그대로 */
           if (_openG) { var g5 = guestPick(S, 2);
             out.push(cue({
-              k: 'guest', blockN: '하객 맞이', slug: g5, name: '하객 맞이 · ' + D.GUEST[2][0], text: EXTRA[g5] || '', duck: PARAM.duckSpeech, fire: 'clock', atMin: at[2],
-              note: '예식 5분 전 시각에 · 식사 날은 장소 확인 경로 · 사진 올리기 안내는 늘(하객 안내를 끈 날도)'
+              k: 'guest', blockN: '하객 맞이', slug: g5, name: '하객 맞이 · ' + D.GUEST[2][0], text: EXTRA[g5] || (g5 === 'guest-3-5min' ? D.GUEST[2][1] : ''), duck: PARAM.duckSpeech, fire: 'clock', atMin: at[2],
+              note: '예식 5분 전 시각에 · 식사 날은 식사 장소 확인 · 사진 올리기 경로(하객 안내) · 식사 없는 날은 시작 예고만(W5M_FIX_1107 · 사진 올리기는 닫는 인사가 말한다)'
             }));
             continue; }
           if (_openG && gOn(S)) out.push(cue({
@@ -1002,7 +1116,7 @@
       /* ★[PV_INTRO 2026-10-02 사장님 «식전 영상에 두 분이 소개글을 적어서 AI 목소리로도 할 수 있게 · 예시도»] S.pvVoice==='couple' 이면
          이 큐는 두 분 목소리 자리다(own) — 콘솔이 두 분이 만든 소리(pv)를 같은 슬러그에 물린다 · 소리가 없으면 스튜디오 나레이션 그대로(아래 글).
          소개글 자체는 엔진이 읽지 않는다(글칸은 미리듣기 주소에 싣지 않는다 · PREVIEW_KEYS) — 빌더가 화면에 보여 준다. */
-      var own = !!(S && S.pvVoice === 'couple'), px = own ? 0 : (+S.pvEx || 0), pslug = px ? 'narr-prevideo-in-ex' + (px + 1) : 'narr-prevideo-in';   // [PV_EX_NAR] 스튜디오 나레이션 판만 예시를 따른다(두 분 목소리 판은 같은 슬러그에 두 분 소리를 물린다)
+      var own = !!(S && S.pvVoice === 'couple'), pslug = pvSlugOf(S);   // [MID17_ENGINE] 고르는 셈은 pvSlugOf 한 곳(식중 영상 129 겹침도 같은 값을 본다)   // [PV_EX_NAR] 스튜디오 나레이션 판만 예시를 따른다(두 분 목소리 판은 같은 슬러그에 두 분 소리를 물린다)
       return [cue({
         k: 'prevideo', blockN: '식전 영상', slug: pslug, name: '식전 영상 소개',
         text: EXTRA[pslug], duck: PARAM.duckSpeech, own: own, pick: own ? '두 분 소개글 · AI 두 분 목소리' : '',
@@ -1012,12 +1126,9 @@
         rescue: { slug: '', name: '재생 안 됨 · 사진 시간으로 미룸', text: '' } /* ★[FREE_FAIL_VOICE_OFF_1023 검토 151-1 4)] 녹음 한 줄(105)은 쉰다 — 안 나온 순간은 디렉터가 말로 알린다(자료 대본에 없는 글) · 단추는 남아 미룬 순서를 사진 시간에 적는다 */,
         live: { t: '두 분이 준비한 영상 상영 (3분 안 · 두 분은 문 밖에서 대기)', est: 180, duck: PARAM.duckOff,
           fallback: '영상이 안 나오면 [재생 안 됨] · 디렉터가 «사진 시간에 함께 보겠습니다» 한 줄로 알리고 곧장 다음 순간으로' }
-      }), cue({
-        /* ★[PV_OUT_1019 검토 132] 영상이 끝나면(디렉터 GO) 받는 한 줄 — 앞 큐에 사람 순간(상영)이 있어 손으로 나간다(CUE_FIRE_RULE) · 두 분 목소리 판에도 같다(진행자 몫) ·
-           다음 줄은 이어서 나간다(화촉) · 입장은 늘 손으로(entry 첫 줄 manual · B7) · [재생 안 됨]을 누른 날은 콘솔이 다음으로 넘긴다 */
-        k: 'prevideo', blockN: '식전 영상', slug: 'narr-prevideo-out', name: '영상이 끝나면', text: EXTRA['narr-prevideo-out'], duck: PARAM.duckSpeech,
-        hint: '영상이 끝나면'
       })];
+      /* ★«영상 받는 말»(261 narr-prevideo-out «두 사람의 진심이 여러분께 잘 전해졌기를 바랍니다») 금지 — 2026-11-22 사용자 지시로 삭제 [PV_OUT_OFF_1122]
+           대표님 17:16 «빼기» · 17:33 «식전 영상 이후 다음 순간에서 고른 BGM 이 바로 나오게 · 그 후 먼저 오늘의 멘트» — 영상 끝(디렉터 GO) → 다음 순간 곡 → 곡 위로 첫 줄(화촉 날 263) · 소리는 RETIRED(번호 · 파일 보존) */
     },
     /* ★[OPEN_COURSE] 화촉 — 입장 바로 앞. 서는 분(S.candleWho)에 따라 여는 말만 달라진다(명세 7장). */
     candle: function (S) {
@@ -1113,16 +1224,34 @@
     matjeol: function (S) {
       return [cue({
         k: 'matjeol', blockN: '신랑·신부 맞절', slug: 'narr-entry-bow', name: '맞절', text: D.NARR.entryBow, duck: -12,
-        fire: 'chain', gapMs: 1250,   // ★[ENTRY_ARRIVE_1014] 입장 받는 말(144)에 이어 사슬 · 옛 «두 분이 앞에 나란히 서면» 디렉터 GO 는 받는 말이 맡는다
+        fire: 'chain', gapMs: 2000,   // ★[LAYER7_DUCK_1108] 1.25 → 2초(대본 확정 · #1636 맞절 뒤 환영 goLeadMs 6000 · leadDb 와는 나레이션 층 가지 위에서 하나로) · ★[ENTRY_ARRIVE_1014] 입장 받는 말(144)에 이어 사슬 · 옛 «두 분이 앞에 나란히 서면» 디렉터 GO 는 받는 말이 맡는다
         live: { t: '두 분이 마주 보고 무도회 맞절 (신랑은 가슴에 손 얹고 숙이고 · 신부는 치맛자락 잡고 무릎 굽혀 · 서로 눈맞춤)', est: 12, self: true, doing: 'move', duck: -12, hintNext: '두 분이 다시 앞을 보면' }
       })];   // [MATJEOL_1011] 의 큐 그대로 · k 와 blockN 만 맞절
     },
 
     welcome: function (S) {
+      /* ★★[THANKS_SWAP_1122 2026-11-22 사장님 «추천대로»] 감사 인사 ↔ 감사문 둘 중 하나 — S.welcomeKind 'thanks' = 감사문(옛 서약 카드 감사문 큐를 이 자리로 옮겼다 · 옛 THANKS_IN_VOW).
+         여는 말 133 → 두 분이 하객 쪽을 본 채 신랑 먼저, 신부 다음으로 읽고([VOW_GROOM_FIRST_1122] · 번갈아 판 없음) 마지막 한 문장(THANKSBOTH)은 함께 · 맺는 말 없음.
+         맞절 바로 뒤라 옛 «감사 인사를 끈 날의 감사문»과 같은 이음(맞절 → 244 하객 쪽으로 → 133 · 디렉터 GO).
+         ★live.t 는 ritual-story.js 의 LIVE 키다(한 글자만 달라도 장면 안내가 끊긴다 · 같은 커밋에서 함께) */
+      if (S.welcomeKind === 'thanks') {
+        var tKey = '하객 쪽을 보고 신랑 먼저, 신부 다음으로 감사문 낭독 · 마지막 한 문장은 함께';
+        return [cue({
+          k: 'welcome', blockN: '감사문', slug: 'narr-thanks-in', name: '감사문 시작', text: D.NARR.thanksIn,
+          live: {
+            t: tKey, est: txSec(S, 'welcome', 70), self: true, doing: 'say', peak: true, duck: PARAM.duckRead,   // [BGM_FIX_1030] M4 사람 구간 −20
+            first: 'g', tv: tKey,
+            both: D.THANKSBOTH, hintNext: '마지막 한 문장을 함께 읽고 나면',   // 맺는 말이 없어 다음 순간이 디렉터 GO 로 연다
+            waitClipAt: PARAM.read.waitClipAt, handoffAt: PARAM.read.partnerHandoffAt,
+            fallback: '멈추면 소리 없이 기다린다 · 30초 넘으면 감사문을 배우자에게 건네 이어 읽기 · 마지막 한 문장이 어긋나면 신부가 반 박자 먼저'   // ★[VOW_FB_WORDS_R7_1016 라운드 7] «마지막 합창» → «마지막 한 문장»
+          }
+        })];
+      }
       var n = D.NARR.welcome;
-      return [
+      var _wf = function (a) { var c = a[0]; if (c && c.slug === 'narr-welcome-in') { c.ex = 'narr-welcome-in-face'; c.no = noOf(c.ex); c.file = fileOf(c.ex); } return a; };   // [SEAM_WORD_1107 J06] 기본 소리 = 350(예시 칩을 고르면 build 끝의 narExCue 가 덮는다)
+      return _wf([
         cue({
-          k: 'welcome', blockN: '감사 인사', slug: 'narr-welcome-in', name: '감사 인사 시작', text: n.nar,   /* [THANKS_GREET_1013] 옛 이름 «환영·첫인사» */
+          k: 'welcome', blockN: '감사 인사', slug: 'narr-welcome-in', name: '감사 인사 시작', text: n.face,   /* [THANKS_GREET_1013] 옛 이름 «환영·첫인사» · ★[SEAM_WORD_1107 J06] 기본 글 = 350(«…향해 서주시기 바랍니다» 가 있어 244 이음말이 붙지 않는다 · 예시 칩은 종전대로 208 · 214 · 215) */
           hint: '두 분이 중앙에서 하객 쪽으로 돌아서면 · 속으로 셋을 세고',
           live: { t: '두 분이 직접 인사 (디렉터가 핸드마이크 전달)', est: txSec(S, 'welcome', 46), self: true, doing: 'say', duck: PARAM.duckRead, fallback: '말이 막히면 미리 받아 둔 인사말 카드를 건넴' }   // [BGM_FIX_1030] M4 사람이 말하는 자리 = 낭독 아래(−20 · GPT③ R1-6) · 순간 끝까지
         })
@@ -1136,7 +1265,7 @@
            ★앞 큐(11)가 뜻을 나르도록 고쳤다: 「이 자리 첫마디는 두 사람 몫입니다」.
            ★되살릴 조건 — 실청에서 «인사가 끝난 줄 모르겠다»가 나오면. 그때는 이름이 아니라
              뜻을 더하는 문장으로 다시 쓴다. 옛 문면으로 되돌리지 말 것. */
-      ];
+      ]);
     },
 
     vow: function (S) {
@@ -1144,25 +1273,7 @@
          norm() 이 s.vow='off' 로 만들어 주는데, 여기서 안 보면 그 결정이 조용히 무시된다.
          (ring 은 원래부터 S.ring 을 본다 — 같은 규칙을 vow 에도 둔다) */
       if (S.vow !== 'ok') return [];
-      /* ★★[THANKS_IN_VOW 2026-10-11 사장님 «서약 카드 안에서 고르기»(추천대로)] S.vowKind — 'vow'(기본 · 서약) | 'thanks'(감사문).
-         감사문이면 여는 말 133 → 두 분이 하객 쪽을 본 채 읽고(읽는 방식 · 먼저 읽는 분은 서약과 같은 칩) 마지막 한 문장(THANKSBOTH)은 함께.
-         맺는 말(«약속은 말로 끝나지 않습니다»)은 서약의 말이라 싣지 않는다 — 두 분의 «감사합니다»가 맺고, 다음 순간은 종전대로 이어진다.
-         ★live.t 는 ritual-story.js 의 LIVE 키다(한 글자만 달라도 장면 안내가 끊긴다 · 같은 커밋에서 함께). 모르는 값은 서약 */
-      if (S.vowKind === 'thanks') {
-        var tEach = S.vowHow === 'each', tB = S.vowFirst === 'b';
-        var tKey = tEach ? '하객 쪽을 보고 신랑 먼저, 신부 다음으로 감사문 낭독 · 마지막 한 문장은 함께' : '하객 쪽을 보고 두 분이 한 줄씩 번갈아 감사문 낭독 · 마지막 한 문장은 함께';
-        return [cue({
-          k: 'vow', blockN: '감사문', slug: 'narr-thanks-in', name: '감사문 시작', text: D.NARR.thanksIn,
-          live: {
-            t: tKey, est: txSec(S, 'vow', 70), self: true, doing: 'say', peak: true, duck: PARAM.duckRead,   // [BGM_FIX_1030] M4 사람 구간 −20
-            first: tB ? 'b' : 'g',
-            tv: tEach ? (tB ? '하객 쪽을 보고 신부 먼저, 신랑 다음으로 감사문 낭독 · 마지막 한 문장은 함께' : tKey) : (tB ? '하객 쪽을 보고 두 분이 한 줄씩 번갈아 감사문 낭독(신부부터) · 마지막 한 문장은 함께' : tKey),
-            both: D.THANKSBOTH, hintNext: '마지막 한 문장을 함께 읽고 나면',   // 맺는 말이 없어 다음 순간이 디렉터 GO 로 연다
-            waitClipAt: PARAM.read.waitClipAt, handoffAt: PARAM.read.partnerHandoffAt,
-            fallback: '멈추면 소리 없이 기다린다 · 30초 넘으면 감사문을 배우자에게 건네 이어 읽기 · 마지막 한 문장이 어긋나면 신부가 반 박자 먼저'   // ★[VOW_FB_WORDS_R7_1016 라운드 7] «마지막 합창» → «마지막 한 문장»(같은 화면 제목 · 감사문 판과 같은 말)
-          }
-        })];
-      }
+      /* ★«서약 카드 안 감사문»(S.vowKind 'thanks' 갈래) 금지 — 2026-11-22 사용자 지시로 삭제 [THANKS_SWAP_1122] · 서약 카드는 늘 서약 · 감사문은 감사 인사 자리(welcome · S.welcomeKind 'thanks')로 옮겼다 */
       var n = D.NARR.vow;
       return [
         cue({
@@ -1278,7 +1389,7 @@
          ★pick 을 두지 않는다 — 고를 판이 없고, ② 이름표는 «…시작» 이름으로 «여는 말 → 시작할 때»가 된다(_lLabFix).
          ★live.t 는 장면 설명(ritual-story LIVE)의 열쇠다 — 한 글자만 바꿔도 그쪽을 같이 고친다(STORY_COVER). */
       if (D.COURSES[S.course] && D.COURSES[S.course].open) {
-        return [cue({
+        var _sa = [cue({
           k: 'song', blockN: '축가', slug: 'narr-song', name: '축가 시작', text: D.NARR.song, duck: PARAM.duckSpeech, post: [{ music: 'to', v: PARAM.duckOff, ms: 1500 }],   /* ★[MEANING_R1_1102 8] 여는 말 −16 · 줄 끝 1.5초에 정적 · 정적 1초 뒤 MR(빌더 뜸 · 콘솔 live 는 음악 없음) */
           live: { t: S.songBy === 'self' ? '축가 한 곡 (두 분이 노래할 자리로 · MR 은 디렉터가 튼다)' : '축가 한 곡 (부르실 분이 앞으로 · MR 은 디렉터가 튼다)', est: 230,   /* ★[COMBO_171_1030 N2 덧붙임] «두 분이 직접»이면 콘솔 지문도 두 분 */ duck: PARAM.duckOff, self: true, doing: 'sing',
             note: '부르실 분이 짧게 인사하거나 곡을 소개하면 끝날 때까지 기다렸다가, 준비됐다는 눈짓에 MR 을 튼다 · BGM 은 완전히 끈다 · MR 은 두 분이 예식 사흘 전까지 보낸 파일 · 악기 연주는 받지 않는다',   // ★[SONG_HELLO_WAIT_1015 라운드 4] 고객 이야기(SONG_HELLO_1014 «짧게 인사나 곡 소개를 하셔도 되고, 준비되시면 반주가 시작돼요»)의 약속을 디렉터 메모에도 — 서자마자 MR 을 틀면 인사가 전주에 묻힌다(자료 U1 · V 3-1 큐 · 연출 «자기소개 시간 주기» · M 11)
@@ -1289,10 +1400,16 @@
           hint: '마지막 음 · 잔향이 끝나면',   /* ★[COMBO_171_1030 검토 171 C03] 맺는 말이 «큰 박수 부탁드립니다»로 박수를 이끈다 — 박수가 잦아든 뒤 다시 청하지 않게 노래가 끝나는 순간에 */
           live: clapUp(applause('하객 박수 · 노래해 주신 분과 두 사람께', PARAM.declare.applauseMs / 1000))   // ★[SONG_END_1018 · CLAP_GO] 자료 글이 박수를 청한다 — 다음 순간은 디렉터 GO(박수가 여는 말에 묻히지 않게)
         })];
+        /* ★[NARR_ROLE_1115 → ★ROLE_SHIP_1117] 옛 «19 뒤 [역할]께서 축가를 준비해 주셨습니다» 사슬은 걷었다 — 이제 19 자체를 역할 줄로 바꾸고(빌드 끝 · roleSwapOf) 그 뒤 1.25초 사슬 박수 한 줄
+             가족 · 친구 = «큰 박수로 모시겠습니다.»(382) · 두 분 직접 = «뜨거운 응원의 박수 부탁드립니다.»(383) · 노래 · 정적(post) · 메모는 이 줄 뒤로 */
+        var _rc2 = roleClapOf(roleSwapOf(S, 'narr-song'));
+        if (_rc2 && EXTRA[_rc2]) { var _s0 = _sa[0], _sc = cue({ k: 'song', blockN: '축가', slug: _rc2, name: '축가 · 박수 청하기', text: EXTRA[_rc2], duck: _s0.duck, fire: 'chain', gapMs: 1250, post: _s0.post, live: _s0.live, note: _s0.note });
+          _s0.live = null; _s0.post = []; _s0.note = ''; _sa.splice(1, 0, _sc); }
+        return _sa;
       }
       return [cue({
         k: 'song', blockN: '축가', slug: 'narr-song', name: '축가 도입', text: D.NARR.song, duck: PARAM.duckMusic,
-        pick: S.song === 'live' ? '어쿠스틱 라이브' : '가족·지인이 직접',
+        pick: '가족·지인이 직접',   // ★[NO_INSTRUMENT_1116 2026-11-16 대표님 17:05 «악기 연주는 불가야»] 옛 초안 'live' 도 가족·지인(MR) · «어쿠스틱 라이브» 되살리지 말 것
         live: { t: '축가 1곡', est: 210, duck: PARAM.duckOff, self: true, doing: 'sing', note: 'BGM은 완전히 끈다' }
       }), cue({
         k: 'song', blockN: '축가', slug: 'narr-song-out', name: '축가 마무리',
@@ -1304,26 +1421,55 @@
        ★무엇이 올지 모르므로 문안이 **지목하지 않는다**. "노래를"·"영상을" 이라 적는 순간
          다른 것을 넣은 예식에서 거짓말이 된다. 그게 이 두 줄이 이렇게 밋밋한 이유다.
        ★길이도 모른다 → est 는 넉넉히 잡고 끝은 사람이 낸다(앞에 live 가 있어 다음 큐가 자동 manual). */
-    free: function (S) {
+    /* ★★[SPEECH_SONG_1115 2026-11-15 대표님] 식중 영상 = 따로 넣고 빼는 순간 — 소리 · 메모 · [재생 안 됨]은 옛 free 영상 갈래(58 → 129 → 영상) 그대로, 길이만 S.midLen · 큐 열쇠 midvid.
+         자리 = 축사 · 축가 뒤 · 편지 앞(ORDER) · 이음매 새 녹음 0(축사 246 · 축가 250 박수 → 58 · 영상 → 편지 28 · 닫는 인사 108 · 2026-11-15 엔진으로 잼) */
+    midvid: function (S, seq) {
+      var S2 = {}; for (var _k in S) S2[_k] = S[_k]; S2.freeWhat = 'video'; S2.freeLen = O.chipOf('midLen', S);
+      var cs = (BUILD.free(S2, seq) || []).map(function (c) { if (c.k === 'free') c.k = 'midvid'; return c; });
+      /* ★★[NARR_ROLE_1115 2026-11-15 대본 · 릴스 방 교통정리 2차] 58 + 129 대신 353 «두 사람이 준비한 영상 한 편, 함께 보시겠습니다.» → 영상 → 355 «영상을 준비한 두 사람에게 따뜻한 박수 부탁드립니다.»(새 녹음 0 · 대표님 11/14 FINAL2 승인 소리) ·
+           S.midTone story = 352 → 355 · thanks = 351 → 354 · ★부딪힘: 351 · 354 바로 뒤가 «부모님께» 편지(27 «신랑 신부가 부모님께 꼭 전하고 싶은 말이 있다고 합니다»)면 같은 말이 두 번 → 353 · 355 */
+      var tone = O.midToneOf ? O.midToneOf(S) : 'plain',   /* [SPEECH_SONG_1115] 고르는 칩은 아직 없다(대본 결정 4) — 화면이 값을 만들기 전까지 주소에 싣지 않는다 */ bi = seq ? seq.indexOf('midvid') : -1, nx = bi > -1 ? seq[bi + 1] : '';
+      if (tone === 'thanks' && nx === 'letter' && S.letter === 'parent') tone = 'plain';
+      var pr = O.MID_TONE ? O.MID_TONE[tone] : null; if (!pr || !EXTRA[pr[0]] || !EXTRA[pr[1]] || !cs.length) return cs;
+      var keep = cs.filter(function (c) { return c.live; })[0] || cs[0], ln = O.chipOf('midLen', S);
+      var cIn = cue({ k: 'midvid', blockN: '식중 영상', slug: pr[0], name: '식중 영상 시작 · ' + ln + '분', text: EXTRA[pr[0]], duck: cs[0].duck, pick: (cs[0].pick ? '식중 영상 · ' + ln + '분' : cs[0].pick),   /* [SPEECH_SONG_1115] 콘솔 칩이 «축사 · n분»으로 뜨지 않게 */ live: keep.live, rescue: keep.rescue, note: keep.note });
+      var cOut = cue({ k: 'midvid', blockN: '식중 영상', slug: pr[1], name: '식중 영상 마무리', text: EXTRA[pr[1]], duck: PARAM.duckOff, hint: '영상이 끝나면',
+        live: clapUp(applause('하객 박수 · 영상을 준비한 두 사람께', PARAM.declare.applauseMs / 1000)) });
+      return [cIn, cOut];
+    },
+    free: function (S, seq) {
       /* ★★[FREE_WHAT 2026-09-25 코워크 4-4] 새 코스는 무엇을 · 길이를 안다 — 여는 말이 그것을 지목해도 거짓말이 안 된다.
          (옛 판이 «지목하지 않았던» 까닭은 무엇이 올지 몰라서였다 · 옛 코스는 아래 그대로)
          ★재생이 안 되면 디렉터가 [재생 안 됨]을 누른다 — 한 줄 뒤 곧장 다음 순간으로(맺는 말은 건너뛴다 · FREE_RESCUE). */
       if (D.COURSES[S.course].open) {
-        var fk = O.FREE_KIND[S.freeWhat] || 'video', len = +S.freeLen || 3;   // norm 이 값을 이미 맞춰 둔다(FREE_WHAT)
+        var fk = O.FREE_KIND[{ stage: 'speech', dance: 'speech', show: 'speech' }[S.freeWhat] || S.freeWhat] || 'video', len = +S.freeLen || 3;   // ★[NO_SHOW_1116] 옛 무대 값은 norm 을 거치지 않은 빌드에서도 축사로(영상으로 떨어지지 않게)   // norm 이 값을 이미 맞춰 둔다(FREE_WHAT)
         var nm = O.chipLabel('free', S);
-        var play = (fk === 'video' || fk === 'stage');   // 파일을 트는 판만 «재생 안 됨»이 있다
-        var LT = { video: '준비한 영상 상영 (영상은 디렉터가 튼다)', stage: '준비한 무대 (음원은 디렉터가 튼다 · 설 자리 미리 비움)', etc: '두 분이 준비한 것 (디렉터는 필요한 것만 건넨다)',   // [FREE_ETC] 기타 = 옛 «자유 한 칸» 지문(장면 설명 열쇠 그대로)
+        var play = (fk === 'video');   // 파일을 트는 판만 «재생 안 됨»이 있다 · [NO_SHOW_1116] 무대 갈래 걷음
+        var LT = { video: '준비한 영상 상영 (영상은 디렉터가 튼다)',   /* ★[NO_SHOW_1116] 무대 지문(stage) 걷음 — 옛 무대 초안은 norm(midMigrate)이 축사로 */ etc: '두 분이 준비한 것 (디렉터는 필요한 것만 건넨다)',   // [FREE_ETC] 기타 = 옛 «자유 한 칸» 지문(장면 설명 열쇠 그대로)
           gift: '준비한 선물 건네기 (건넬 분이 앞으로 · 디렉터가 자리를 맞춘다)', speech: '준비한 축사 (디렉터가 마이크 전달 · 원고 큰 글씨 사본이 디렉터에게도 있다)' };
-        return [cue({
-          k: 'free', blockN: fk === 'speech' ? '축사' : '준비한 순서', slug: fk === 'speech' ? 'narr-free-in-speech' : 'narr-free-in',   /* ★[FREE_IN_RR_1023 검토 151-1 3)] 영상 · 선물 · 기타 = 여는 말 하나(58 · RR 109) · 100 · 102 는 쉰다 */ name: (fk === 'speech' ? '축사 시작 · ' + len + '분' : '준비한 순서 시작 · ' + nm),   /* ★[SPEECH_TILE_1012] 축사 칸(옛 준비한 순서) — 영상 · 선물 · 기타는 옛 초안에만 */   /* ★[FREE_ETC 2026-10-06] 기타는 무엇이 올지 모르는 판 — 지목하지 않는 옛 여는 말(58 · 녹음 있음) */
-          text: fk === 'speech' ? EXTRA['narr-free-in-speech'] : D.NARR.freeIn, duck: fk === 'speech' ? PARAM.duckSpeech : PARAM.duckMusic, pick: nm,   /* ★[BGM_TIMING_1101] 축사 여는 말(약 10초 긴 안내 · -ex 판 포함) −8 → −16 · 축가 여는 말(짧다)은 −8 그대로 */
+        var o = {
+          k: 'free', blockN: fk === 'speech' ? '축사' : fk === 'video' ? '식중 영상' : '준비한 순서',   /* [NO_SHOW_1116] 블록 «축하 공연» 걷음 */ slug: fk === 'speech' ? 'narr-free-in-speech' : 'narr-free-in',   /* ★[FREE_IN_RR_1023 검토 151-1 3)] 영상 · 선물 · 기타 = 여는 말 하나(58 · RR 109) · 100 · 102 는 쉰다 */ name: (fk === 'speech' ? '축사 시작 · ' + len + '분' : fk === 'video' ? '식중 영상 시작 · ' + len + '분' : '준비한 순서 시작 · ' + nm),   /* [SHOW_PAIR_1116] */   /* ★[SPEECH_TILE_1012] 축사 칸(옛 준비한 순서) — 영상 · 선물 · 기타는 옛 초안에만 */   /* ★[FREE_ETC 2026-10-06] 기타는 무엇이 올지 모르는 판 — 지목하지 않는 옛 여는 말(58 · 녹음 있음) */
+          text: fk === 'speech' ? EXTRA['narr-free-in-speech'] : D.NARR.freeIn, duck: fk === 'speech' ? PARAM.duckSpeech : PARAM.duckMusic, pick: nm,
+          /* ★[MID17_CONSOLE 2026-11-07 MID17-10 당일 콘솔] 식중 영상 디렉터 메모 — 식전 영상 큐의 note(D-7 · 상영 중 배경음)와 같은 꼴 · 영상 사람 순간을 든 큐에 싣는다(아래 둘로 나눌 때 129 로 옮긴다).
+               콘솔에 영상 파일 · 길이를 미리 여는 장치는 식전 영상에도 없다 — 새로 만들지 않고 이 한 줄로(상영본 자리 = 89_prevideo «개인코드_예식일_식중» 폴더 «미리보기…» · 식전 영상과 같다) · 불 낮추기는 식전 영상만(식중은 사장님 결정 전) */
+          note: fk === 'video' ? '영상 링크는 D-7 까지 받는다(마이페이지 «식중 영상» 확정 기한과 같다 · 길이 ' + len + '분 · 상영본은 드라이브 «ME_식전영상» 안 «개인코드_예식일_식중» 폴더의 «미리보기…» 파일 · 식전 영상과 같다) · 소개 말이 끝나면 영상을 튼다 · 상영 중 배경음은 끈다' : '',   /* ★[BGM_TIMING_1101] 축사 여는 말(약 10초 긴 안내 · -ex 판 포함) −8 → −16 · 축가 여는 말(짧다)은 −8 그대로 */
           rescue: play ? { slug: '', name: '재생 안 됨 · 사진 시간으로 미룸', text: '' } /* ★[FREE_FAIL_VOICE_OFF_1023 검토 151-1 4)] 녹음 한 줄(105)은 쉰다 — 안 나온 순간은 디렉터가 말로 알린다(자료 대본에 없는 글) · 단추는 남아 미룬 순서를 사진 시간에 적는다 */ : null,
           /* live.t 는 장면 설명(ritual-story LIVE)의 열쇠라 갈래마다 **고정 문장**이다 — 무엇을 · 길이는 pick · est 가 나른다. */
           live: { t: LT[fk], est: fk === 'speech' ? 60 * len + 20 : 60 * len + 8,   /* ★[EST_TRUE_1031] 축사 +6 → +20(축사하는 분이 자리에서 나와 마이크를 받는 판 · 본식 합 TIME free 걸음 12 → 26) */ duck: (fk === 'speech' && bgmBed(S, 'S5')) ? PARAM.duckRead : fk === 'gift' ? -12 : PARAM.duckOff, self: true,   /* ★[MEANING_R1_1102 6] 선물 전달 = 이동 · 전달을 받쳐 −12 · 영상 · 무대는 정적 그대로 */   /* [BGM_INFO_1023] 축사 «음악과 함께» = 낭독 아래 −20 · 아니면 무음 그대로 */
             doing: fk === 'video' ? 'watch' : fk === 'speech' ? 'say' : 'move',
             fallback: play ? '영상 · 음원이 안 나오면 [재생 안 됨] · 디렉터가 «사진 시간에 함께 보겠습니다» 한 줄로 알리고 곧장 다음 순간으로'
               : fk === 'speech' ? len + '분을 넘기면 디렉터가 곁으로 가 마무리를 청한다' : '' }   // ★[SPEECH_FB_LEN_R7_1016 라운드 7] 늘 «3분»이던 것을 고른 길이로(큐 이름 · 진행 막대 · 고객 안심 «정해 두신 시간»과 같은 값) · ritual-story fbSrc 는 기본 3분 판
-        })];
+        };
+        /* ★★[MID17_ENGINE 2026-11-07 사장님 결정 · 식중 영상 · 새 녹음 0] 영상 갈래 = 58 여는 말 → 129 «한 장면씩 … 영상 함께 감상하시겠습니다.»(식전 영상 소개 예시 3 녹음을 그대로) → 영상(사람 순간 · [재생 안 됨]도 이 큐).
+             58 → 129 는 한 소개라 사슬 1.25초([CHAIN_GAP_1014] 원고 «사슬 1.25초» · 말끝 → 말머리 · 콘솔 · 미리 듣기가 파일 앞뒤 무음을 뺀다) · 크기는 58 과 같다.
+             같은 날 식전 영상 소개로 129 가 나가면(스튜디오 나레이션 판 · pvEx 예시 3) 58 하나만 — 같은 말 두 번 금지 · 130(시선 명령 [B2_GEUL_01]) · 261(식전 영상 받는 말)은 쓰지 않는다 · 축사 · 선물 · 기타는 종전 그대로 */
+        /* ★[ROLE_SHIP_1117] 축사 여는 말을 역할 줄로 바꾸는 날 — 1.25초 사슬 «따뜻한 박수로 맞이해 주시기 바랍니다.»(381) · 축사(사람 순간) · 메모는 이 줄 뒤로 */
+        var _rc = fk === 'speech' ? roleClapOf(roleSwapOf(S, 'narr-free-in-speech')) : '';
+        if (_rc && EXTRA[_rc]) { var _oc = { k: 'free', blockN: o.blockN, slug: _rc, name: '축사 · 박수 청하기', text: EXTRA[_rc], duck: o.duck, fire: 'chain', gapMs: 1250, live: o.live, note: o.note }; o.live = null; o.note = ''; return [cue(o), cue(_oc)]; }
+        if (fk !== 'video' || (seq && seq.indexOf('prevideo') > -1 && pvSlugOf(S) === 'narr-prevideo-in-ex3')) return [cue(o)];
+        var o2 = { k: 'free', blockN: o.blockN, slug: 'narr-prevideo-in-ex3', name: '식중 영상 소개', text: EXTRA['narr-prevideo-in-ex3'], duck: o.duck, fire: 'chain', gapMs: 1250, rescue: o.rescue, live: o.live, note: o.note };   // [MID17_CONSOLE] 메모는 영상 사람 순간과 함께 129 로
+        o.rescue = null; o.live = null; o.note = '';
+        return [cue(o), cue(o2)];
         /* ★[CLAP_FEW 2026-09-26 사장님 · 코워크 회신5 3-1] 104 narr-free-out-clap(«따뜻한 박수 부탁드립니다»)은 흐름에서 뺐다.
            클립 · 번호 · EXTRA 는 둔다(되살리려면 박수 자리 셋이 넷이 된다 — 사장님 결정이 먼저). 다음 큐는 앞 live 로 GO. */
       }
@@ -1505,6 +1651,12 @@
         out.unshift(cue({ k: 'tribute', blockN: '부모님 헌정', slug: pairT ? 'narr-tribute-pair' : 'narr-tribute-name', name: '부모님께 인사 시작',
           text: EXTRA[pairT ? 'narr-tribute-pair' : 'narr-tribute-name'], pick: out[0].pick }));
         out[1].pick = '';
+        /* ★★[TRIBUTE_GO_1122 대표님 11/22 15:50 «E가 좋은 거 같은데» · 대본 TRIBUTE_GO_1122] 부모님께 인사 장면 «규칙 판» —
+             ② 걸어가는 말 기본 소리 38(«… 이동하겠습니다.») → 236(«… 이동해 주시기 바랍니다.» · 자료 WW1 · 예시 «담백하게»와 같은 소리) — 두 분께 청하는 말이 맞다 ·
+             예시 칩을 고르면 build 끝의 narExCue 가 덮는다(칩 3 · 4 는 그 칩 글 · 칩 5 · 6 은 걸어가는 말이 없어 이 기본) · 옛 코스는 38 그대로 ·
+             ③ 쉼 — 이름 줄(141 · 짝 줄 142 · 칩 판도 같은 자리) 뒤 1.0 → 1.7초(말끝 → 말머리 · 시범 판 pilot_1122 n141e) · 248 뒤 1.2초는 아래 B12 자리 */
+        out[1].ex = 'tribute-in-ex2'; out[1].no = noOf('tribute-in-ex2'); out[1].file = fileOf('tribute-in-ex2'); if (out[1].est === sylSec(out[1].text)) out[1].est = sylSec(EXTRA['tribute-in-ex2']); out[1].text = EXTRA['tribute-in-ex2'];
+        out[1].gapMs = 1700;
         out.splice(2, 0, cue({ k: 'tribute', blockN: '부모님 헌정', slug: sayT ? 'tribute-call-say' : 'tribute-call', name: '인사 구호', text: EXTRA[sayT ? 'tribute-call-say' : 'tribute-call'], duck: -12,   // ★[TRIB_CALL_SAY_1014] 말로 인사 날은 «그 마음을 담아,»로 두 분 말을 받아 구호(145)
           hint: sayT ? '인사말이 끝나면' : '두 분이 부모님 앞에 서면', live: act }));
         /* ★[TRIB_HUG_CALL_1018 검토 124] 구호 뒤 포옹을 소리로 청한다 — 그 전엔 콘솔만 «포옹이 끝나면»을 기다리고 아무도 포옹을 청하지 않아, 두 분은 서 있고 부모님은 앉아 계신 몇 초가 생겼다.
@@ -1564,9 +1716,33 @@
          새 코스의 덕담은 양가 누구나 한다(GROOM_PARENT_OPEN_OFF) · 부모님께 인사(TRIBUTE_BRIDE_FIRST · 신부 측 먼저)와 차례가 반대라 같은 자리(디렉터 메모 · 콘솔)에 둔다.
          고객 화면 글은 그대로 · 집안 뜻이 다르면 그대로 따른다 · 옛 코스는 그대로 */
       if (D.COURSES[S.course].open) out[0].note = '양가 모두 말씀하시면 보통 신랑 측 먼저, 이어서 신부 측(자료 O) · 집안 뜻이 다르면 그대로';
+      /* ★[NARR_ROLE_1115] 말씀하실 분을 둘 이상 고른 날 — 23(또는 고른 여는 말) 뒤 «먼저, [첫 분]의 따뜻한 덕담 말씀 듣겠습니다.»(U1 180) 사슬 1.25초 · 말씀(사람 순간)은 이 줄 뒤로 · 한 분이면 build 끝에서 23 을 역할 한 줄로 */
+      var _bw = (D.COURSES[S.course].open && !S.blessProxy && O.blessWhoOf) ? O.blessWhoOf(S) : [];
+      if (_bw.length >= 2 && EXTRA['bless-first-' + _bw[0]]) {
+        var _b0 = out[0], _bc = cue({ k: 'bless', blockN: '부모님 덕담', slug: 'bless-first-' + _bw[0], name: '부모님 덕담 · 첫 분(' + O.whoLabel(O.BLESS_WHO, _bw[0]) + ')', text: EXTRA['bless-first-' + _bw[0]], duck: _b0.duck, fire: 'chain', gapMs: 1250, live: _b0.live,
+          note: '말씀 차례: ' + _bw.map(function (x) { return O.whoLabel(O.BLESS_WHO, x); }).join(' → ') + ' · 다음 분께 마이크를 건네면 [다음 분]' });
+        _b0.live = null; out.splice(1, 0, _bc);
+      }
       return out;
     }
   };
+
+  /* ★★[ROLE_SHIP_1117 2026-11-17 대표님 «골랐어» · 대본 엔진 규칙 ② ~ ④] 축사 · 축가 여는 말 바꾸기 — 한 곳에서 정한다(빌드 끝 바꾸기 · 뒤 붙임 사슬이 같은 답을 본다)
+       축사(103) = 고른 날 «[역할]께서 진심 어린 축사를 준비해 주셨습니다.»(366 ~ 370) · 안 고름 · «그 밖의 분» = 379 «신랑 신부가 부탁드린 분께서 …»
+       축가 가족 · 친구(19) = 고른 날 371 ~ 375 · 안 고름 · 그 밖 = 380 «두 사람의 앞날을 축복하는 축가입니다.» · 두 분 직접 = 376 ~ 378(신랑 · 신부 · 둘이 함께를 고른 날)
+       ★다른 예시(여는 말 칩)를 고른 날 — «누가»를 고르면 역할 줄이 이긴다(더 구체적) · 안 고르면 고른 예시 그대로(바꾸지 않고 박수 한 줄도 붙이지 않는다) · 옛 코스는 그대로 */
+  function roleSwapOf(S, slug) {
+    if (!(S && D.COURSES[S.course] && D.COURSES[S.course].open)) return '';
+    var ex = (O.narExCue && O.narExCue(S, slug)) || ''; if (ex && !(SLUG[ex] && EXTRA[ex])) ex = '';
+    var s4 = '', w = '';
+    if (slug === 'narr-free-in-speech') { w = O.speechWhoOf ? O.speechWhoOf(S) : ''; s4 = w ? 'speech-' + w : (ex ? '' : 'speech-none'); }
+    else if (slug === 'narr-song') {
+      if (S.songBy === 'self') { w = O.songSelfOf ? O.songSelfOf(S) : ''; s4 = w ? 'song-self-' + w : ''; }
+      else { w = O.songWhoOf ? O.songWhoOf(S) : ''; s4 = w ? 'song-who-' + w : (ex ? '' : 'song-none'); } }
+    return (s4 && SLUG[s4] && EXTRA[s4]) ? s4 : '';
+  }
+  /* 바꾼 여는 말 뒤 1.25초 사슬 박수 한 줄(릴스 방 ROLE_FOLLOW_1117 · 대표님 A1 · B1 · C1) — 축사 381 · 축가 382 · 두 분 직접 383 */
+  function roleClapOf(s4) { return !s4 ? '' : /^speech-/.test(s4) ? 'clap-speech' : /^song-self-/.test(s4) ? 'clap-self' : 'clap-song'; }
 
   // ── 본체
   function build(S0, opts) {
@@ -1604,11 +1780,14 @@
       if (k === 'prevideo' && seq.indexOf('guest') > -1) return;
       var got = BUILD[k](S, seq) || [];   // [OPEN_COURSE] guest 가 seq 를 본다(04 판)
       for (var i = 0; i < got.length; i++) cues.push(got[i]);
+      /* ★[STREAM_AT_5_N20_19 2026-11-19 · 대표님 승인 11/19 17:18 «추천대로» · #19 보고 1(가)] 온라인 날 5분 전 안내(314 · 357)부터 온라인 하객에게 하는 말이 나온다(1분 전 316 · 환영 48 도 예식 전) —
+           디렉터 카드에 «송출을 먼저 켠다» 한 줄 · 소리 · 글 · 시각은 그대로 · 하객 화면 글(live.html «예식 5분 전부터»)과 운영 기획안 H-5 를 같은 PR 에서 맞춘다 */
+      if (k === 'guest' && S.digital) for (var si = 0; si < got.length; si++) { if (/^guest-w(-5m|5-meal)-online$/.test(got[si].slug || '') && !got[si].hint) got[si].hint = '온라인 날 · 이 안내 전에 송출 켜기'; }
       // 하객 맞이 뒤에는 식전 고정 클립 2개가 붙는다(코스와 무관)
       if (k === 'guest') {
         if (S.digital) cues.push(cue({
           k: 'guest', blockN: '식전 안내', slug: 'online-3-welcome', name: '온라인 참석자 환영',
-          text: EXTRA['online-3-welcome'], note: 'Couples 시트 digitalAttendance = Y인 날만'
+          text: EXTRA['online-3-welcome'], note: 'Couples 시트 digitalAttendance = Y인 날만'   /* ★[NARR_GO_48GAP_1122] 316 → 48 쉼은 콘솔 기본 2초(말끝 → 말머리 · 라이브 실측 11/19 0.88 + 앞뒤 무음 = 약 2.0초) 그대로 — gapMs 0 은 «0초»가 아니라 «기본 2초»다 · NARR_종합 #1 «0초로 붙음»은 이 값을 0초로 읽은 것(11/22 라이브에서 1초로 줄인 것을 되돌림) · 기본 개식 온라인 날은 385 가 인사해 이 줄이 빠진다 */
         }));
         if (askOn) cues.push(askCue());
         /* ★★[OPEN_DECL_1014] 개식 선언(137) — 새 코스에 늘 · 예식 시작 시각(청첩장 시각)에 · 하객 맞이 끝(1분 전 · 사진 부탁 · 식전 안내 클립 뒤) → 식전 영상 · 화촉 · 입장 앞(원고 7장 8).
@@ -1666,26 +1845,37 @@
         /* ★[B2_FIX_NA_35 2026-11-06 재검증 재수정] 축사 → 축가는 축가 여는 말이 박수를 청해도(«따뜻하게» · «다정하게») 246 «축사해 주신 분께 박수 부탁드립니다.» + 박수를 먼저 —
              여는 말의 박수는 축가 몫이라 축사하신 분 박수가 빠졌다 · 기존 녹음 246 · 그 밖의 다음 순간은 ⑤ 그대로(바로 뒤 줄이 박수를 청하면 뺀다) */
         if (bc.k === 'free' && O.FREE_KIND[S.freeWhat] === 'speech' && (bn.k === 'song' || !CLAP_ASK.test(_nxT))) _more.push('bridge-b10-speech-clap');
-        if (bc.k === 'matjeol' && (bn.k === 'welcome' || (bn.k === 'vow' && S.vowKind === 'thanks')) && _nxT.indexOf('향해 서') < 0) _more.push('bridge-b8-face-guests');   // ★[REVIEW26_1023 검토 150-2 8)] ① 은 «글 안에 ‹향해 서›가 있을 때만» 뺀다(«이제»로 열어도 돌아서라는 말이 없으면 선다) · 맞절 → 감사문(감사 인사 끈 날)에도
+        if (bc.k === 'matjeol' && bn.k === 'welcome' && _nxT.indexOf('향해 서') < 0 && !(bn.k === 'welcome' && O.narExCue && O.narExCue(S, bn.slug) === 'narr-welcome-in-ex2')) _more.push('bridge-b8-face-guests');   /* ★[SEAM_WORD_1107 b 대본 11/07] 감사 인사 예시 208(«이제 신랑 신부가 … 하객 여러분께») 앞에도 244 를 붙이지 않는다 — «이제 신랑 신부 · 하객 여러분»이 연달아 겹친다 · 돌아서기는 디렉터 힌트 «맞절을 마치면» · 214 는 그대로 */   // ★[REVIEW26_1023 검토 150-2 8)] ① 은 «글 안에 ‹향해 서›가 있을 때만» 뺀다(«이제»로 열어도 돌아서라는 말이 없으면 선다) · 맞절 → 감사문(감사 인사 끈 날)에도
         if (bc.k === 'song' && bn.k === 'tribute' && !BRIDGE_OPEN.test(_nxT) && !(O.narExCue && bn.slug && O.narExCue(S, bn.slug) === 'narr-tribute-name-ex6')) _more.push('bridge-b12-tribute-calm');   // ★[REVIEW26_1023 검토 150-2 4)] 인사 «밝게»(259 «… 눈물보다는 기쁨으로 …»)는 B12 «… 경건한 시간»과 부딪친다
-        if (bn.k === 'entry' && String(S.entry || 'A').toUpperCase() !== 'E') _more.push('bridge-b7-entry-ready');
+        if (bn.k === 'entry' && ['E', 'F'].indexOf(String(S.entry || 'A').toUpperCase()) < 0) _more.push('bridge-b7-entry-ready');   /* ★[SEAM_WORD_1107 c 대본 18:40] 입장 F(«드디어 오늘 결혼식의 주인공이 …»)도 243(«오늘의 주인공들을 …») 겹침 — E 와 같이 뺀다 · A ~ D 그대로 */
         /* ★★[CANDLE_NAME_1019 검토 139-1 · 사장님 10/19 17:28 «영상이 끝나고 바로 화촉 멘트가 나오면 어색하다»] B14 화촉 앞 «이어서, 화촉 점화가 있겠습니다.» —
              하객은 무슨 순서가 시작되는지 모른 채 긴 헌사를 들었다 · 순서 이름을 한 번(자료 G1 52 · G3 43 «명시적 식순명을 고지» · T2 40~56 · NN 54~70 · WW6 · WW11) ·
              서는 분과 상관없이 한 소리(누가 서는지는 바로 뒤 여는 말이 말한다) · 영상이 없는 날(개식 → 화촉)도 같은 자리 ·
              고른 화촉 멘트가 순서를 알리며 열면(«이제 …» · «먼저 …» · «그럼 먼저, …») BRIDGE_SKIP_1018 대로 안 끼운다 */
-        if (bn.k === 'candle' && bc.k !== 'candle' && !BRIDGE_OPEN.test(_nxT) && !/촛불|화촉/.test(String(_nxT).split(/[.!?]/)[0])) _more.push('bridge-b14-candle-name');   /* ★[B14_SKIP_CANDLE_1023 검토 152 엔진 2)] 고른 화촉 여는 말 첫 문장이 «촛불 · 화촉»을 이미 말하면 B14 를 끼우지 않는다(5초 안 «촛불» 두 번 · «밝히» 세 번) */
-        _bl.push(bc);
-        if (slugB) _bl.push(cue({ k: bc.k, blockN: bc.blockN, slug: slugB, name: '이음말 · ' + ({ 'bridge-b3-clap-thanks': '박수 뒤', 'bridge-b4-breath': '숨 고르기', 'bridge-b5-video-out': '영상 끝', 'bridge-b6-lighter': '가벼운 순서로' })[slugB],
-          text: EXTRA[slugB], duck: slugB === 'bridge-b3-clap-thanks' ? PARAM.duckSpeech : PARAM.duckMusic, note: '이음말 · 다음 순간이 무엇이든 맞는 한 줄(BRIDGE_LINK)' }));   /* ★[MEANING_R1_1102 5] 선언 박수 뒤 나레이션 −16(박수 −8 → 0.8초 미리 낮춤) */
-        _more.forEach(function (sm) {
+        /* ★[NARR_GO_1122 ⑤ · 릴스 방 NARR_종합_1119 #5 · 대표님 11/22 «나레이션 추천대로»] 식전 영상 바로 뒤에는 263 «먼저 …»을 끼우지 않는다 — 이미 순서가 지났는데 «먼저» ·
+             고른 화촉 여는 말이 글 안에서 «화촉 · 촛불»을 스스로 말할 때만(가족 91 «양가 어머님께서 화촉에 불을 밝히실 때») · 영상 받는 말 뒤 3초는 여는 말이 진다 · 개식 바로 뒤(영상 없는 날)는 종전대로 263 */
+        /* ★★[PV_OUT_OFF_1122 대표님 11/22 17:33 «식전 영상 이후 다음 순간에서 고른 BGM 이 바로 나오게 · 그 후 먼저 오늘의 멘트»] 식전 영상 바로 뒤 화촉이면 263 «먼저 오늘의 …»이 늘 첫 줄 —
+             NARR_GO ⑤(영상 뒤 263 걷기 · 여는 말 3초)는 이 결정이 덮는다 · 고른 여는 말이 «이제 …»로 열거나 글 안에서 «화촉 · 촛불»을 말해도(91) 영상 뒤는 263 으로 순서 이름을 먼저(영상 받는 말 261 이 빠져 순서를 알리는 줄이 이것뿐) · 첫 문장부터 «촛불»이면(93) 5초 안 두 번이라 종전대로 뺀다 ·
+             개식 바로 뒤(영상 없는 날)는 종전 그대로(BRIDGE_OPEN · B14_SKIP_CANDLE) */
+        var _b14Pv = bc.k === 'prevideo';
+        if (bn.k === 'candle' && bc.k !== 'candle' && (_b14Pv || !BRIDGE_OPEN.test(_nxT)) && !/촛불|화촉/.test(String(_nxT).split(/[.!?]/)[0])) _more.push('bridge-b14-candle-name');   /* B14_SKIP_CANDLE_1023(첫 문장이 «촛불 · 화촉» — 아버님 93 등)은 영상 뒤에도 그대로 · 그날은 여는 말이 곡 뜸 뒤 첫 줄 */   /* ★[B14_SKIP_CANDLE_1023 검토 152 엔진 2)] 고른 화촉 여는 말 첫 문장이 «촛불 · 화촉»을 이미 말하면 B14 를 끼우지 않는다(5초 안 «촛불» 두 번 · «밝히» 세 번) */
+        var pushMore = function (sm) {
           var _pre = sm === 'bridge-b8-face-guests' || sm === 'bridge-b12-tribute-calm' || sm === 'bridge-b14-candle-name', _at = _pre ? bn : bc;   // 다음 순간 앞에 서는 줄은 그 순간 몫(순간 쪽 · 미리 듣기 자르기가 그 순간에서 들린다) · B7 은 앞 순간 몫 — 입장 첫 줄은 디렉터가 손으로 낸다(CUE_FIRE_RULE · 신부 준비 완료 뒤)
           _bl.push(cue({ k: _at.k, blockN: _at.blockN, slug: sm, name: '이음말 · ' + ({ 'bridge-b7-entry-ready': '입장 앞', 'bridge-b8-face-guests': '하객 쪽으로', 'bridge-b9-declare-seat': '읽은 분 자리로', 'bridge-b9-declare-seat-end': '읽은 분 자리로',
               'bridge-b10-speech-clap': '축사 박수', 'bridge-b12-tribute-calm': '경건하게', 'bridge-b14-candle-name': '화촉 순서 알림' })[sm],
             text: EXTRA[sm], duck: sm === 'bridge-b10-speech-clap' ? (bgmBed(S, 'S5') ? PARAM.duckSpeech : PARAM.duckOff) : PARAM.duckMusic, note: '이음말 · 이 두 순간 사이에서만(BRIDGE_MORE_1018)',   /* ★[BGM_TIMING_1101] 축사 맺는 말 — «음악 없이»면 무음 · «음악과 함께»(M4S5)면 −16 · 박수에서 −8 */
             fire: sm === 'bridge-b7-entry-ready' ? 'manual' : '', hint: sm === 'bridge-b7-entry-ready' ? '신부 준비 완료 · 문 앞 대기 확인 후(이 줄 뒤 입장 멘트는 문이 열릴 때 한 번 더 GO)' : '',   // ★[CUE_FIRE_RULE] 입장 앞은 엔진이 손으로 내는 자리 — 입장 멘트와 같은 대기
-            gapMs: (sm === 'bridge-b14-candle-name' && bc.k === 'prevideo') ? 3000 : undefined,   /* [CANDLE_NAME_1019] 영상 받는 말(261) 뒤 3초(화제가 바뀌는 자리 · G2 5-2 · 영상 끝 조명이 오르는 사이 RR 115) · 개식 바로 뒤면 아래 OPEN_GAP 이 정한다 · 이음말 → 여는 말은 사슬 그대로 */
+            gapMs: undefined,   /* ★[PV_OUT_OFF_1122] 영상 뒤 263 은 디렉터 GO(영상이 끝나면) · 곡 뜸은 아래 영상 뒤 정리가 싣는다 — 옛 «261 뒤 3초»(CANDLE_NAME_1019)는 261 과 함께 걷음 */   /* [CANDLE_NAME_1019] 영상 받는 말(261) 뒤 3초(화제가 바뀌는 자리 · G2 5-2 · 영상 끝 조명이 오르는 사이 RR 115) · 개식 바로 뒤면 아래 OPEN_GAP 이 정한다 · 이음말 → 여는 말은 사슬 그대로 */
             live: sm === 'bridge-b10-speech-clap' ? clapUp(applause('하객 박수 · 축사해 주신 분께', PARAM.declare.applauseMs / 1000)) : null }));   // ★[CLAP_GO] 박수를 청하니 다음 줄은 디렉터 GO
-        });
+        };
+        _bl.push(bc);
+        /* ★[NARR_GO_1122 ④ · 릴스 방 NARR_종합_1119 #4 · 대표님 11/22 «나레이션 추천대로»] 성혼 선언 박수 뒤 — 255 «선언해 주신 분께서는 자리로 …»를 먼저, 111 «정말 고맙습니다»를 뒤에(순서만 · 소리 그대로) ·
+             «정말 고맙습니다»가 먼저 나오면 누구에게 고맙다는지 첫 귀에 모른다 · 자리로 안내 → 그분께 감사 · 호칭 판(283 ~ 286)도 같은 자리 · 디렉터 GO(자리로 돌아가면)는 그대로 다음 순간이 진다 */
+        var _seatFirst = slugB === 'bridge-b3-clap-thanks' && _more[0] === 'bridge-b9-declare-seat-end';
+        if (_seatFirst) { _more.shift(); pushMore('bridge-b9-declare-seat-end'); }
+        if (slugB) _bl.push(cue({ k: bc.k, blockN: bc.blockN, slug: slugB, name: '이음말 · ' + ({ 'bridge-b3-clap-thanks': '박수 뒤', 'bridge-b4-breath': '숨 고르기', 'bridge-b5-video-out': '영상 끝', 'bridge-b6-lighter': '가벼운 순서로' })[slugB],
+          text: EXTRA[slugB], duck: slugB === 'bridge-b3-clap-thanks' ? PARAM.duckSpeech : PARAM.duckMusic, note: '이음말 · 다음 순간이 무엇이든 맞는 한 줄(BRIDGE_LINK)' }));   /* ★[MEANING_R1_1102 5] 선언 박수 뒤 나레이션 −16(박수 −8 → 0.8초 미리 낮춤) */
+        _more.forEach(pushMore);
       }
       cues = _bl;
     }
@@ -1705,7 +1895,7 @@
       if (_cLast.k === 'free' && O.FREE_KIND[S.freeWhat] === 'speech') _cSeam = 'bridge-b10-speech-clap';
       else if (_cLast.k === 'declare' && _cLast.live && _cLast.live.applause) _cSeam = 'bridge-b9-declare-seat-end';   // [REVIEW13_1018 검토 112] 닫는 판(남은 순서 없음)
       /* ★[REVIEW26_1023 검토 150-1 5)] 마지막 순간이 서약(감사문 아님) · 편지(서로에게) · 반지인 날 — 두 분이 마주 본 채 108 «… 하객 여러분께 인사!»가 사슬로 2 ~ 4.5초 만에 나갔다 → B8 244 «… 하객 여러분을 향해 서시겠습니다.» 뒤 108 은 디렉터 GO */
-      else if ((_cLast.k === 'vow' && S.vowKind !== 'thanks') || (_cLast.k === 'letter' && S.letter === 'each') || _cLast.k === 'ring') _cSeam = 'bridge-b8-face-guests';
+      else if ((_cLast.k === 'vow' || (_cLast.k === 'letter' && S.letter === 'each') || _cLast.k === 'ring') && !O.onOf(S, 'table')) _cSeam = 'bridge-b8-face-guests';   /* ★[SEAM_WORD_1107 c 대본 18:40] 테이블 인사가 다음이면 244 를 빼다(곧 테이블로 걸어간다 · ex3 «하객 여러분을 직접 찾아뵙고»와 겹침) · 닫는 인사 · 축배 앞 244 는 그대로 */
       if (_cSeam) cues.push(cue({ k: _cLast.k, blockN: _cLast.blockN, slug: _cSeam, name: '이음말 · ' + (_cSeam === 'bridge-b9-declare-seat-end' ? '읽은 분 자리로' : _cSeam === 'bridge-b8-face-guests' ? '하객 쪽으로' : '축사 박수'),
         text: EXTRA[_cSeam], duck: _cSeam === 'bridge-b10-speech-clap' ? (bgmBed(S, 'S5') ? PARAM.duckSpeech : PARAM.duckOff) : PARAM.duckSpeech, note: '이음말 · 마지막 순간 → 닫는 인사(CLOSE_SEAM_1018)',   /* ★[MEANING_R1_1102 4 · 5 · 7] 나레이션 −16 · 축사 «음악 없이»면 부탁 문장 정적 · 박수부터 −8 */
         live: _cSeam === 'bridge-b10-speech-clap' ? applause('하객 박수 · 축사해 주신 분께', PARAM.declare.applauseMs / 1000) : null }));   // ★[CLAP_GO] 박수를 청하니 다음 줄은 디렉터 GO
@@ -1717,6 +1907,10 @@
       live: { t: '두 분이 함께 테이블을 돌며 하객께 인사 · 테이블마다 1분 30초쯤 · 다 돌면 GO → ' + (seq.indexOf('toast') > -1 ? '축배' : '닫는 인사'), est: (O.tableSecOf ? O.tableSecOf(S) : O.TABLE_SEC * O.tableN(S)), self: true,   /* ★[EVENT_COUNT_CAP 검토 183] 시간표 · 빌더와 같은 값(본식 상한을 넘는 드문 조합이면 그만큼 짧게) */ doing: 'move', duck: -12,
         fallback: '시간이 다 되면 디렉터 GO → ' + (seq.indexOf('toast') > -1 ? '축배' : '닫는 인사') + ' · 못 들른 테이블은 닫는 인사(목례)에서 함께' }   /* [CLOSE_WORDS_1013] 배웅 줄은 9/26 PHOTO_THANKS 로 없앴다 */   /* [TABLE_GREET_1008] 사장님 «두 분 자유 · 시간 다 되면 안내 한 줄» — 디렉터가 테이블을 넘기지 않는다 */
     }));
+    /* ★[RA5_TABLE_EACH 2026-11-07 규칙 감사 · 재검증 재수정] live.t 는 장면 열쇠(ritual-story LIVE)라 그대로 · 보여 줄 글(tv · 콘솔 #nName)만 실제 초로 —
+         본식이 길어 줄었으면 «테이블마다 약 45초»(ritual-open tableEachTxt = tableSecOf 와 같은 원천) · 안 줄었으면 tv 없음(종전 글) */
+    if (_openC && seq.indexOf('table') > -1 && O.tableEachTxt) { var _tq = cues[cues.length - 1], _te = O.tableEachTxt(S);
+      if (_tq && _tq.k === 'table' && _tq.live && _te !== '1분 30초쯤') _tq.live.tv = _tq.live.t.replace('테이블마다 1분 30초쯤', '테이블마다 ' + _te); }
     if (_openC && seq.indexOf('toast') > -1 && O.onOf(S, 'toast')) cues.push(cue({ k: 'toast', blockN: '축배', slug: 'bridge-b13-toast-stay',   /* ★[END_FLOW_1030] 축배 앞이라 축배 쪽(빌더 ② · 대본이 축배 순간에 싣는다) */ name: '이음말 · 축배 앞 자리 지키기',
       text: EXTRA['bridge-b13-toast-stay'], duck: PARAM.duckSpeech /* ★[MEANING_R1_1102 12] 말 −16 → 잔 나누는 40초 −8(live) */, note: '이음말 · 잔을 나눠 드리는 동안(BRIDGE_MORE_1018 · END_FLOW_1030 축배 앞)',
       live: { t: '잔을 나눠 드리는 동안 · 하객은 자리에서 기다림', est: 40, self: false, doing: 'move', duck: PARAM.duckMusic, consoleOnly: true, hintNext: '두 분 손에 잔이 들어가고 «잔 됨» 신호가 오면', previewPost: [] } }));
@@ -1737,24 +1931,23 @@
          닫는 인사가 사람 순간(박수)이라 축배 첫 줄은 디렉터 GO([CLAP_GO] 그대로) · 옛 코스는 위 차례 그대로(소리를 바꾸지 않는다) */
     /* ★[BRIDGE_MORE_1018 B13 · 인스타 섹션 검토 6판 64] «결혼식을 마치겠습니다» 박수 뒤 하객이 일어서기 전에 — 잔이 놓이는 사이(«잔 됨» 신호까지) 자리를 지켜 달라는 한 줄(자료 U1) */
     /* ★[END_FLOW_1030] 디지털 참석이 있는 날 — 닫는 인사 바로 뒤에 온라인 인사(두 분 약 2분) → 라이브 종료 · 마이크 off(종전엔 사진 구간 가운데) */
-    if (_openC && S.digital) cues.push(cue({
-      k: '_close', blockN: '폐식·단체촬영', slug: 'narr-online-in', name: '온라인 인사', text: D.NARR.onlineIn, duck: PARAM.duckSpeech,   /* [MEANING_R1_1102 15] 나레이션 −16 · 두 분이 카메라에 말하는 2분은 −20 */
-      note: '★[MIC_ROUTE] 두 분 마이크를 라이브로만 (현장 스피커 내림) · 끝나면 라이브 종료 + 마이크 off · 이후는 현장만',
-      live: { t: '온라인 인사 2분 → 라이브 종료 · 마이크 off', est: 120, self: true, doing: 'say', duck: -20 }
-    }));
-    /* ★★[END_FLOW_1030 검토 167] 사진 전 안내(새 녹음 · 한 클립 두 판) — 식사 있음(애프터 웨딩 식사 · 하객 안내가 있는 날) · 식사 없음(그 밖 · 카페만 포함).
+    /* ★«온라인 인사»(62 · 두 분 카메라 인사 2분) 금지 — 2026-11-22 사용자 지시로 삭제 [CLOSE_C_GO_1122 · CLOSE_ONE_BOW_1122]
+         대표님 15:57 «카메라 인사를 따로 두지 말고 포괄해서 같이 · 모두에게 한다는 느낌만» · 19:17 «추천대로» — 온라인 날은 폐식 인사 한 번(386 ~ 389 · 구령 앞 감사 한 줄)이 현장 · 화면 모두에게 ·
+         송출 종료는 마무리 멘트 끝(아래 liveEnd) · 옛 코스(_photo)의 62 는 그대로 · 소리 62 는 옛 코스가 쓰니 RETIRED 아님 */
+    /* ★★[END_FLOW_1030 검토 167] 사진 전 안내(새 녹음 · 한 클립 두 판) — 식사 있음(예식 후 식사 · 하객 안내가 있는 날) · 식사 없음(그 밖 · 카페만 포함).
          새 코스에서 26(narr-close)을 대신한다 · [PAUSE_PREF_1030] 10/30 녹음으로 소리 클립 · 사람 구간(모임 + 전체 하객 · 꼭 담고 싶은 사진)은 26 이 하던 그대로 */
     /* 식사는 있는데 하객 안내가 없는 날은 «모바일 청첩장의 하객 안내»도 «편히 귀가»도 틀린 말이라 26(옛 사진 안내 · 녹음 있음)으로 지난다 */
     /* ★[PHOTO_PRE_PICK_1030 PAUSE_PREF_1030 · 대본 섹션 10/30 14:22] 266 은 «식사는 안내된 예약 시간에»라고 말한다 — 식사 자리(카페 · 다과만 아님 · mealFull) + 예약 시각(resv) + 하객 안내(guide) 셋 다일 때만.
-         다이닝은 있는데 하나라도 비면 26(중립) · 애프터 웨딩을 안 고른 날 265 · 값은 RitualPreviewLink(mealFullOf · resvOf) 한 곳 · 콘솔 · 미리 듣기 · 연습하기가 같은 값을 넘긴다(console-inject) */
+         다이닝은 있는데 하나라도 비면 26(중립) · 예식 후 식사를 안 고른 날 265 · 값은 RitualPreviewLink(mealFullOf · resvOf) 한 곳 · 콘솔 · 미리 듣기 · 연습하기가 같은 값을 넘긴다(console-inject) */
     /* ★★[CLOSING_LINE_1031 검토 178 사장님 19:41 «사진은 작가님 몫»] 사진 전 안내(265 · 266 · 26)를 «마무리 멘트»로 바꿨다 — 사진 «모여 달라 · 앞을 봐 달라»는 나레이션이 말하지 않는다(작가님이 이끈다).
-         닫는 인사 «… 인사!» · 박수 → (디지털 날 온라인 인사 2분) → 마무리 → 작가님 촬영 · 판은 closingOf 하나(식사 있음 · 식사 · 카페만 · 애프터 웨딩 없음 × 하객 안내) ·
+         닫는 인사 «… 인사!» · 박수 → (디지털 날 온라인 인사 2분) → 마무리 → 작가님 촬영 · 판은 closingOf 하나(식사 있음 · 식사 · 카페만 · 예식 후 식사 없음 × 하객 안내) ·
          새 녹음 0 — 이미 녹음된 문장(47 · 266 · 264 · 44)을 이어 붙인다(CLOSING_PARTS) · 콘솔 간격: 박수 뒤 GO 에 바로 · 디지털 날은 온라인 인사 끝 2초 뒤 · 마무리 끝 → 사진(작가님 · 소리 없음) */
     var _ppre = closingOf(S);
     if (_openC && _ppre) cues.push(cue({   /* [CLOSING_NO_CREW_1031] 문장이 없는 판('')은 큐 없음 */
       k: '_close', blockN: '폐식·단체촬영', slug: _ppre, name: '마무리 멘트', text: EXTRA[_ppre],
       duck: PARAM.duckSpeech, note: '감사 · (식사 안내) · (사진 올리기) — 사진 구간은 작가님이 자연스럽게 이끈다(나레이션 없음 · 넘김 말 44 없음 · CLOSING_LINE_1031 · CLOSING_NO_CREW_1031)',
-      goLeadMs: (S.digital ? 2000 : 0),   /* ★[PHOTO_PRE_GAP_1030] 디지털 참석 날 — 온라인 인사 끝(마이크 off · 디렉터 GO) 뒤 2초 쉬고 · 닫는 인사 박수 뒤는 GO 에 바로 */
+      goLeadMs: 0,   /* ★[CLOSE_C_GO_1122] 옛 PHOTO_PRE_GAP_1030(온라인 인사 끝 뒤 2초)은 62 와 함께 걷음 — 온라인 날도 닫는 인사 박수 뒤 GO 에 바로 */
+      liveEnd: !!S.digital,   /* ★[CLOSE_C_GO_1122] 온라인 날 송출 종료 = 이 마무리 멘트가 끝난 뒤(콘솔 · 화면은 영상 방 CLOSE_ONE_BOW_SCREEN 이 이 값을 읽는다) */
       post: [{ music: 'to', v: PARAM.duckMusic, ms: 2000 }]
     }));
     // 폐식 — 목록 밖 고정 · ★[END_FLOW_1030] 옛 코스만(새 코스는 위 사진 전 안내가 대신한다)
@@ -1974,8 +2167,8 @@
     for (var bw = 0; bw < cues.length - 1; bw++) {
       var bwc = cues[bw], bwn = cues[bw + 1];
       if (!(bwc.k === 'matjeol' && bwc.live && bwn.fire === 'manual' && bwn.hint === bwc.live.hintNext)) continue;
-      if (bwn.slug === 'bridge-b8-face-guests') bwn.hint = '맞절을 마치면';
-      else if ((bwn.k === 'vow' && S.vowKind !== 'thanks') || bwn.k === 'ring' || (bwn.k === 'letter' && O.chipOf('letter', S) === 'each')) bwn.hint = '맞절을 마치고 서로 마주 선 자세를 바로 하면';
+      if (bwn.slug === 'bridge-b8-face-guests' || bwn.ex === 'narr-welcome-in-face' || /향해 서/.test(bwn.text || '')) bwn.hint = '맞절을 마치면';   // [SEAM_WORD_1107 J06] 하객 쪽으로 서는 안내가 감사 인사 첫머리(350 · 예시 215)에 들어왔다 — 244 와 같은 힌트
+      else if (bwn.k === 'vow' || bwn.k === 'ring' || (bwn.k === 'letter' && O.chipOf('letter', S) === 'each')) bwn.hint = '맞절을 마치고 서로 마주 선 자세를 바로 하면';
     }
     cues.forEach(function (c) { if (!/^letter-(each|parent)$/.test(c.slug || '') || /마주|바라보/.test(c.hint || '')) return; var _lfh = letterFaceHint(S); if (_lfh) c.hint = c.hint ? c.hint + ' · ' + _lfh : _lfh; });   // [B2_NA_14] 맞절 뒤 방향 힌트(BOW_NEXT_NI01)가 이미 말하면 그대로
 
@@ -2007,11 +2200,15 @@
         for (var mo = mr + 1; mo < cues.length; mo++) { var _mo = cues[mo];
           if (_mo.k === 'prevideo' || _mo.k === 'entry') break;
           if (/^bridge-/.test(_mo.slug || '')) { _mo.duck = PARAM.duckOff; continue; }
+          /* ★★[GAP_SWEEP_GO_1122 대표님 11/22 23:15 «나머지는 추천대로» ③] 개식 바로 뒤 사슬로 이어지는 화촉 여는 말(이음말 없이 · «담백하게» 등 · 영상 없는 날) — «음악만 6초 먼저»를 걷고
+               승인한 쉼(OPEN_GAP_CHIP_1019 3초 · 말끝 → 말머리) 그대로 · 화촉 곡은 여는 말 아래에서 3초에 걸쳐 오른다(248 → 141 TRIBUTE_GAP 과 같은 규칙) ·
+               이음말(263)이 사이에 있는 날(가족 판 ②)은 대표님 «지금 방식 유지 · 쉼만 조금 줄이고 · 곡은 하이라이트에서» — 판을 고른 뒤 따로(그때까지 종전 그대로) · 박수 뒤 GO 로 여는 날은 종전 그대로 */
+          if (_mo.k === 'candle' && _mo.fire === 'chain' && mo === mr + 1) { _mo.gapMs = Math.max(_mo.gapMs || 0, 1000); _mo.fadeMs = 3000; break; }
           if (_mo.k === 'candle') { _mo.goLeadMs = Math.max(_mo.goLeadMs || 0, 6000); _mo.leadDb = PARAM.duckMusic; _mo.gapMs = Math.max(_mo.gapMs || 0, 1000); break; } } }
       if (_ms === 'bridge-b8-face-guests') _mc.duck = PARAM.duckSpeech;
       if (_ms === 'bridge-b3-clap-thanks' || /^bridge-b9-declare-seat-end/.test(_ms)) { _mc.duck = PARAM.duckSpeech; _mc.fadeMs = 800; }
-      if (_ms === 'bridge-b12-tribute-calm') { _mc.duck = PARAM.duckSpeech; _mc.post = [{ music: 'to', v: PARAM.duckOff, ms: 1500 }];
-        var _mn = cues[mr + 1]; if (_mn && _mn.k === 'tribute') { _mn.goLeadMs = Math.max(_mn.goLeadMs || 0, 6000); _mn.leadDb = PARAM.duckMusic; _mn.gapMs = Math.max(_mn.gapMs || 0, 1000); } }
+      if (_ms === 'bridge-b12-tribute-calm') { _mc.duck = PARAM.duckSpeech; _mc.post = [{ music: 'to', v: PARAM.duckOff, ms: 1500, free: (cues[mr + 1] || {}).k === 'tribute' }];   /* ★[TRIBUTE_GAP_1122] 이름 줄로 이어지는 날 — 1.5초 내림은 걸어 두고 사슬 쉼(1.2초)을 바로 센다(기다리면 말 사이 2.7초였다) */
+        var _mn = cues[mr + 1]; if (_mn && _mn.k === 'tribute') { _mn.gapMs = Math.max(_mn.gapMs || 0, 1200); _mn.fadeMs = 3000; } }   /* ★★[TRIBUTE_GAP_1122 대본 · 대표님이 고른 시범 판 소리] 248 말끝 → 1.2초 → 이름 줄 — 옛 «음악만 6초 먼저(−8 · goLeadMs 6000 · leadDb)»는 걷었다(라이브 실측 말 사이 8.7초였다) · 곡은 이름 줄 아래에서 함께 3초에 걸쳐 오른다(fadeMs · 크기는 이름 줄 duck) · 크기 · 오르는 길이는 BGM 방과 맞춘다 */   // ★[TRIBUTE_GO_1122 ③] 248 → 이름 줄 1.0 → 1.2초(시범 판 pilot_1122 n141e · 말끝 → 말머리)
     }
     /* ★★[MEANING_R2_1102 원칙 · 사장님 «도착에서 잦아듦으로 고쳐» · «이런 포인트들을 식순 전체에 녹여»] (위 MEANING_R1 원칙에 더한다)
          행진 · 이동은 음악이 끌어올린다 / 두 분이 멈춰 서서 하는 의식(맞절 등)은 음악을 빼서 «조용한 고점»(박수가 빈자리를 채운다) ·
@@ -2026,11 +2223,17 @@
       if (_rs === 'narr-entry-arrive') { _rc.duck = PARAM.duckOff; _rc.fadeMs = 4500; _rc.fadeWith = true; }
       if (_rc.k === 'matjeol' && _rs === 'narr-entry-bow') { _rc.duck = PARAM.duckOff; if (_rc.live) _rc.live.duck = PARAM.duckOff; }
       /* [ENTRY_SETTLE] 하객을 향해 서시겠습니다(b8) = 정적 → 줄 끝에서 감사 인사 곡을 무음에서 뜸(6초 앞서 −8 · 종전 3초 겹침 대신) */
-      if (_rs === 'bridge-b8-face-guests' && _rp && _rp.k === 'matjeol') { _rc.duck = PARAM.duckOff;   /* 맞절 바로 뒤만 — 편지 끝 이음말(b8 · 편지 «음악과 함께» 곡 아래)은 그대로 */ var _rn = cues[r2 + 1]; if (_rn && _rn.k === _rc.k) { _rn.goLeadMs = Math.max(_rn.goLeadMs || 0, 6000); _rn.leadDb = PARAM.duckMusic; _rn.gapMs = Math.max(_rn.gapMs || 0, 1000); } }
+      if (_rs === 'bridge-b8-face-guests' && _rp && _rp.k === 'matjeol') { _rc.duck = PARAM.duckOff;   /* 맞절 바로 뒤만 — 편지 끝 이음말(b8 · 편지 «음악과 함께» 곡 아래)은 그대로 */ var _rn = cues[r2 + 1]; if (_rn && _rn.k === _rc.k) { _rn.gapMs = Math.max(_rn.gapMs || 0, 1200); _rn.fadeMs = 3000; } }   /* ★★[GAP_SWEEP_GO_1122 대표님 11/22 23:15 «추천대로» ①] 맞절 뒤 «하객 쪽으로»(244) → 다음 줄(감사문 133 · 감사 인사 여는 말) — «음악만 6초 먼저(−8)»를 걷고 말끝 → 1.2초(안내 흐름) → 다음 줄 · 곡은 그 줄 아래에서 3초에 걸쳐 오른다(TRIBUTE_GAP 과 같은 규칙 · 옛 7초) */
+      /* ★[SEAM_WORD_1107 J06 · FACE_LEAD_1107] 350(«…향해 서주시기 바랍니다» 가 첫머리)이 맞절 바로 뒤 — b8 이 하던 «무음에서 감사 인사 곡을 뜸(6초 앞서 −8 · 정적 1초)»을 350 이 받는다 */
+      /* ★[LAYER7_FACE_LEAD_1110] 7층과 하나로 — 6초 앞 −8(leadDb) 은 그대로 · 말 크기로 내리는 끝은 콘솔 · 미리 듣기 모두 «내림 1.6초 + 다 낮아진 뒤 0.4초»(_ldL · lpLead)라 첫 말 0.4초 앞에 −15 · 입장 받는 말 144 → 맞절 사슬 2초(LAYER7_DUCK_1108) */
+      if (_rc.k === 'welcome' && _rs !== 'bridge-b8-face-guests' && _rp && _rp.k === 'matjeol' && /향해 서/.test(_rc.text || '')) {   /* ★[THANKS_LEAD_FIX_1122] 감사문 날 이음말 244(k welcome · «향해 서»)는 이 규칙 밖 — 걸리면 피아노가 4초 켜졌다 6초 꺼지고 133 앞에서 다시 켜졌다(콘솔 실측) · 뜸은 위 b8 규칙이 133 에 싣는다 */ _rc.goLeadMs = Math.max(_rc.goLeadMs || 0, 6000); _rc.leadDb = PARAM.duckMusic; _rc.gapMs = Math.max(_rc.gapMs || 0, 1000); }
       /* [DECLARE_LIFT] 성혼 선언 뒤 축하 박수 = 새 곡 — 덕담(다음 순간) 곡 · 없으면 목록 다음 곡을 강조 자리에서 −8 로 0.6초에(엄숙 → 기쁨 · 앞 곡을 멈춘 자리부터 되살리지 않는다) */
       if (_rs === 'narr-declare-family-out' && _rc.live) { _rc.live.newSong = true; _rc.live.upMs = 600; }
       /* [TRIBUTE_WALK] 부모님께 걸어가는 동작 −12(이동은 음악이 받침) → 두 분이 말하는 차례 −20 그대로 */
+      /* ★[TRIBUTE_DUCK_OWNER_1115 2026-11-15 대표님 «추천대로» · BGM 결정 카드 ③ A] 부모님께 인사 구호(143 · 145) · 포옹을 청하는 줄(256) 아래 음악 −12 는 설계값 그대로 — 일반 말 아래 −15 로 맞추지 않는다(15초 견본에서 말소리가 음악보다 20 dB 넘게 위 · 걷기 · 인사로 이어지는 흐름) */
       if (/^tribute-in/.test(_rs) && _rc.live) _rc.live.walkDuck = PARAM.duckMove != null ? PARAM.duckMove : -12;
+      /* ★[WALK_LIVE_DUCK_1116 BGM 섹션 · GPT 라운드 2 새 1] «말없이» 인사(사람 구간 = 걷기 · 인사 · 포옹뿐 · doing move)는 사람 구간 크기도 걷기 값(−12) — 콘솔은 live.duck 을 읽어 종전엔 큐 값(−15)이 났고 미리 듣기(walkDuck)와 갈렸다 · «말로 인사»(−20 말하는 차례)는 그대로 */
+      if (/^tribute-in/.test(_rs) && _rc.live && _rc.live.doing === 'move') _rc.live.duck = _rc.live.walkDuck;   // 큐를 만들 때(:947) 비어 있던 live.duck 은 큐 값으로 채워져 있다 — 그 값을 걷기 값으로 바꾼다
     }
     for (var pa = 0; pa < cues.length; pa++) {
       var _pc = cues[pa]; if (_pc.k !== 'prevideo') continue;
@@ -2038,10 +2241,12 @@
            당일 콘솔에서 사슬 3초 + 뜸 3초가 겹쳐 약 6초 정적이었다(미리 듣기는 3초) · 박수를 청하는 개식(GO) · 그 밖 자리는 그대로(하객 맞이 곡 2초 내림 + 정적 1초) */
       var _pp = cues[pa - 1] || null, _pvNoClap = !!_pp && _pp.slug === 'narr-open' && _pc.fire === 'chain' && !(_pp.live && _pp.live.applause) && _pp.duck <= -60;   /* 박수 판은 여기서 아직 GO(manual) · live.applause — 미리 듣기 사슬 4.5초 전환은 이 뒤 */
       if (/^narr-prevideo-in/.test(_pc.slug || '')) { _pc.duck = PARAM.duckOff; _pc.fadeMs = 2000; if (!_pvNoClap) _pc.goLeadMs = Math.max(_pc.goLeadMs || 0, 3000); }
-      if (_pc.slug === 'narr-prevideo-out') { _pc.duck = PARAM.duckOff;
-        for (var pb = pa + 1; pb < cues.length; pb++) { var _pn = cues[pb]; if (_pn.k !== 'candle') break;
-          if (/^bridge-/.test(_pn.slug || '')) { _pn.duck = PARAM.duckOff; continue; }
-          _pn.goLeadMs = Math.max(_pn.goLeadMs || 0, 6000); _pn.leadDb = PARAM.duckMusic; break; } }
+      /* ★★[PV_OUT_OFF_1122 대표님 11/22 17:33] 영상 끝(디렉터 GO) → 다음 순간 곡이 바로(무음에서 −8 로 6초 앞서 · leadDb) → 곡 위로 첫 줄 — 화촉 날 = 263(말 아래 −15) → 여는 말 사슬 1.2초(안내 흐름 · 취향 프로필 6) ·
+           옛 «261(무음) → 이음말 무음 → 여는 말에서 곡»은 261 과 함께 걷음 · 화촉이 없는 날(입장)은 B7 이 정적을 이어받는다(SEAM_BG01 · 입장 곡은 입장 GO 에서) · 곡 크기 · 간격은 BGM 방과 맞춘다 */
+      var _pq = cues[pa + 1];
+      if (_pq && _pq.k !== 'prevideo' && /^narr-prevideo-in/.test(_pc.slug || '') && _pq.k === 'candle') {
+        _pq.fire = 'manual'; _pq.hint = '영상이 끝나면'; _pq.gapMs = 0; _pq.goLeadMs = Math.max(_pq.goLeadMs || 0, 6000); _pq.leadDb = PARAM.duckMusic; _pq.duck = PARAM.duckSpeech;
+        var _pr = cues[pa + 2]; if (_pr && _pr.k === 'candle' && /^bridge-/.test(_pq.slug || '')) { _pr.fire = 'chain'; _pr.gapMs = 1200; _pr.goLeadMs = 0; _pr.leadDb = null; } }
     }
     /* ★[SEAM_BG01 이음매 명세 · MEANING_R2_1102 ENTRY_HUSH] 입장 앞 이음말(b7) — 식전 영상 · 개식사 정리가 끝난 «뒤»에 정한다(앞 큐 크기가 확정된 뒤) ·
          앞이 정적으로 끝났으면(화촉 없는 날 영상 · 개식사 뒤) b7 도 정적을 이어받는다(−90 · 하객 맞이 곡이 다시 오르지 않는다 · 입장 GO 에서 입장 곡만) ·
@@ -2108,7 +2313,7 @@
       var m4 = function (k) { if (/^(welcome|vow|ring|declare|bless|song)$/.test(k)) return true; if (k === 'free') return !(b5.S5 && b5.S5.m === 'bed'); if (k === 'letter') return !(b5.S6 && b5.S6.m === 'bed'); if (k === 'toast') return prevM4; return false; };
       var P = []; cues.forEach(function (c) { P.push({ c: c, w: 'say', est: +c.est || 0 }); (c.post || []).forEach(function (p) { if (p.music === 'to') P.push({ c: c, w: 'post', p: p, est: 0 }); }); if (c.live && c.live.duck != null) P.push({ c: c, w: 'live', est: +(c.live.est || 0) }); });
       var lv = function (x) { return x.w === 'say' ? x.c.duck : x.w === 'live' ? x.c.live.duck : x.p.v; }, set = function (x, v) { if (x.w === 'say') x.c.duck = v; else if (x.w === 'live') x.c.live.duck = v; else x.p.v = v; };
-      var bedOpen = function (x) { return x.w === 'say' && ((x.c.k === 'letter' && b5.S6 && b5.S6.m === 'bed' && /^letter-/.test(x.c.slug || '')) || (x.c.k === 'free' && b5.S5 && b5.S5.m === 'bed' && x.c.slug === 'narr-free-in-speech')); };   /* ★[SEAM_BG02] «음악과 함께» 축사 · 편지 여는 말은 본식 곡(M4) 아래에서 말한다 — 앞이 정적이면 여는 말도 정적(M4 를 되살리지 않는다) · 낭독 · 축사(live)에서 고른 곡이 무음에서 */
+      var bedOpen = function (x) { return x.w === 'say' && ((x.c.k === 'letter' && b5.S6 && b5.S6.m === 'bed' && /^letter-/.test(x.c.slug || '')) || (x.c.k === 'free' && b5.S5 && b5.S5.m === 'bed' && (x.c.slug === 'narr-free-in-speech' || x.c.slug === 'clap-speech'))); };   /* ★[SEAM_BG02] «음악과 함께» 축사 · 편지 여는 말은 본식 곡(M4) 아래에서 말한다 — 앞이 정적이면 여는 말도 정적(M4 를 되살리지 않는다) · 낭독 · 축사(live)에서 고른 곡이 무음에서 */
       for (var j = 0; j < P.length; j++) { var x = P[j], k = x.c.k; if (k !== lastK) { prevM4 = lastK ? m4(lastK) : false; lastK = k; } var v = lv(x); if (v == null) continue;
         if (!m4(k) && !bedOpen(x)) { quiet = false; heard = false; continue; }   /* 다른 곡의 순간 — 그 곡은 무음에서 시작 · 본식 곡 정적은 여기서 끝 */
         if (v <= -60) { if (heard) quiet = true; continue; }
@@ -2133,10 +2338,11 @@
            «미리 듣기는 그대로»(코워크 회신5). 종전에 post 로 기다리던 자리는 previewPost 로 되돌린다(아래에서 같이 줄인다). */
         if (cues[m].live && cues[m].live.consoleOnly) { cues[m].liveDuck = cues[m].live.duck;   /* ★[NO_RELIFT_1102] 걷어도 크기는 남긴다 — 빌더의 박수 행동 줄이 콘솔과 같은 값(정적 뒤 −90)을 읽는다(없으면 기본 −8 로 되살아났다) */ cues[m].post = (cues[m].post || []).concat(cues[m].live.previewPost || []); cues[m].live = null; }
         if (cues[m].live) { cues[m].live.fullEst = cues[m].live.est; cues[m].live.est = Math.min(cues[m].live.est, PARAM.previewLiveCap); }
-        // 침묵·페이드도 같이 줄인다. 안 줄이면 폐식 뒤 30초 대기 같은 자리에서 듣는 사람이 앱을 닫는다.
+        // 침묵은 줄인다. 안 줄이면 폐식 뒤 30초 대기 같은 자리에서 듣는 사람이 앱을 닫는다.
+        /* ★[RA5_PREVIEW_FADE] 페이드(ms)는 실제 곡선 그대로 · 4초(previewFadeMs) 넘는 것만 4초로 — 옛 Math.min(st.ms, previewWaitMs) 로 되돌리지 말 것 */
         (cues[m].post || []).forEach(function (st) {
           if (st.wait) { st.fullWait = st.wait; st.wait = Math.min(st.wait, PARAM.previewWaitMs); }
-          if (st.ms) { st.fullMs = st.ms; st.ms = Math.min(st.ms, PARAM.previewWaitMs); }
+          if (st.ms) { st.fullMs = st.ms; st.ms = Math.min(st.ms, PARAM.previewFadeMs); }
         });
       }
       if (cues[0]) cues[0].fire = 'manual';   // 첫 재생만 사람이 시작(브라우저 자동재생 정책)
@@ -2156,6 +2362,32 @@
     if (_dp) cues.forEach(function (c) { var b = c.slug === 'narr-declare-in-friend' ? (c.ex || c.slug) : c.slug === 'bridge-b9-declare-seat-end' ? c.slug : ''; if (!b) return;
       var s3 = O.declInSlug(b, _dp); if (!SLUG[s3] || !EXTRA[s3]) return;
       var e1 = sylSec(c.text); c.ex = s3; c.no = noOf(s3); c.file = fileOf(s3); if (c.est === e1) c.est = sylSec(EXTRA[s3]); c.text = EXTRA[s3]; });
+
+    /* ★★[NARR_ROLE_1115] «누가» 한 줄 — 말투(narExCue) · 호칭 뒤에 끼운다 · 슬러그(큐 열쇠)는 그대로 · 소리 파일 · 글만 역할 판으로 ·
+         덕담 한 분 = 23(기본 여는 말일 때만 · 다른 예시를 고른 날은 그 예시 그대로) → 역할 한 줄 · 축사 = 여는 말(174 · 103 …) → 역할 한 줄(U1 185 ~ 187 = 103 꼴) ·
+         축사 · 축가는 ★[ROLE_SHIP_1117] roleSwapOf 한 곳(고름 → 역할 줄 · 안 고름 · 그 밖 → 379 · 380 · 다른 예시를 고른 날은 그 예시) · 덕담 안 고른 날은 지금 판 그대로 */
+    if (D.COURSES[S.course] && D.COURSES[S.course].open) { var _rb = O.blessWhoOf ? O.blessWhoOf(S) : [];
+      cues.forEach(function (c) { var s4 = '';
+        if (c.slug === 'narr-bless-mid' && !c.ex && _rb.length === 1 && !S.blessProxy) s4 = 'bless-one-' + _rb[0];
+        else if (c.slug === 'narr-free-in-speech' || c.slug === 'narr-song') s4 = roleSwapOf(S, c.slug);   /* ★[ROLE_SHIP_1117] 축사 · 축가(가족 · 친구 · 두 분 직접) — 고름 · 안 고름 모두 한 곳(roleSwapOf) */
+        if (!s4 || !SLUG[s4] || !EXTRA[s4]) return;
+        var e4 = sylSec(c.text); c.ex = s4; c.no = noOf(s4); c.file = fileOf(s4); if (c.est === e4) c.est = sylSec(EXTRA[s4]); c.text = EXTRA[s4]; }); }
+
+    /* ★★[NARR_GO_1122 대표님 11/22 10:02 «나레이션 추천대로» · 대본 NARR_GO_1122] 고른 말투 · 호칭 · 역할 «뒤»에 — 슬러그(큐 열쇠)는 그대로 · 소리 파일 · 글만(받은 소리 그대로 · 높이 손대지 않음)
+         ⑥ 화촉 맺는 말이 여는 말과 «밝히»를 겹치면(가족 91 «불을 밝히실 때» → 211 «촛불을 밝혔습니다») 맺는 말은 기본 95 «두 가정의 따뜻한 마음이 하나의 불꽃이 되었습니다»(같은 순간 자료 줄 · NARR_종합 #6)
+         ⑧ 맞절이 이미 «마주 보고 서»라고 한 날(252 «서로 마주 보고 서 주십시오») 바로 뒤 서약 여는 말 13 은 둘째 문장 «서로 마주 보고 서주시기 바랍니다»를 뺀 384(NARR_종합 #8 · 같은 지시 두 번)
+         ① 온라인 날 개식(기본 137 일 때만) = 385(«현장에 자리해 주신 하객분들과, 온라인으로 함께해 주시는 분들께» · ONLINE_GREET_1119) · 그날은 48 «화면으로 함께해 주신 여러분 …»을 뺀다(개식이 온라인 하객에게 인사한다) ·
+           다른 개식 예시를 고른 온라인 날은 48 그대로(1분 전 316 뒤 콘솔 기본 2초 · NARR_GO_48GAP_1122) */
+    (function () { var _txt = function (c) { return String((c && c.text) || ''); };
+      for (var ni = 0; ni < cues.length; ni++) { var nc = cues[ni], np = null, nsw = '';
+        for (var pj = ni - 1; pj >= 0; pj--) { if (cues[pj].slug) { np = cues[pj]; break; } }
+        if (nc.slug === 'narr-candle-out' && nc.ex && /밝히|밝혔/.test(_txt(nc)) && np && np.k === 'candle' && /밝히/.test(_txt(np))) nsw = 'narr-candle-out';
+        else if (nc.slug === 'narr-vow-in' && !nc.ex && np && np.k === 'matjeol' && /마주 보고 서/.test(_txt(np))) nsw = 'narr-vow-in-face';
+        else if (nc.slug === 'narr-open' && !nc.ex && S.digital && D.COURSES[S.course] && D.COURSES[S.course].open) nsw = 'narr-open-online';
+        else if (nc.slug === 'narr-close-bow' && S.digital && D.COURSES[S.course] && D.COURSES[S.course].open) nsw = (nc.ex || 'narr-close-bow') + '-online';   /* ★[CLOSE_C_GO_1122] 온라인 날 폐식 인사 = 구령 앞 감사 한 줄 판(386 ~ 389) · 오프라인 날은 그대로 */
+        if (!nsw || !SLUG[nsw] || !EXTRA[nsw]) continue;
+        var e5 = sylSec(nc.text); if (nsw === nc.slug) delete nc.ex; else nc.ex = nsw; nc.no = noOf(nsw); nc.file = fileOf(nsw); if (nc.est === e5) nc.est = sylSec(EXTRA[nsw]); nc.text = EXTRA[nsw]; }
+      if (cues.some(function (c) { return c.ex === 'narr-open-online'; })) cues = cues.filter(function (c) { return c.slug !== 'online-3-welcome'; }); })();
 
     /* [PREVIEW_UPTO] 자른 사실을 **결과에 실어** 보낸다 — 화면이 「이 뒤는 아직」이라고 말할 근거다.
        ★소리로는 아무 말도 만들지 않는다(새 음원 없음). 화면 글로만 닫는다. */
@@ -2219,7 +2451,7 @@
       if (b.slug === 'bridge-b3-clap-thanks' && cs[i + 2] && gap(b)) { via = true; b = cs[i + 2];
         /* ★[REVIEW22_1018 검토 130-4] 선언 박수 → «박수, 고맙습니다» → «선언해 주신 분께서는, …» → 다음 여는 말 — 사이 자리 줄이 하나 더 끼어도 박수 두 번은 같다(14초) */
         if (/^bridge-b9-declare-seat/.test(b.slug) && cs[i + 3]) b = cs[i + 3]; }
-      else if (/^bridge-b9-declare-seat/.test(b.slug) && cs[i + 2] && gap(b)) { via = true; b = cs[i + 2]; }   // ★[REVIEW26_1023 검토 150-2 5)] 선언이 마지막인 날 57 → 255 → 108 — B3 없이 B9 만 끼어도 박수 두 번은 같다(15초)
+      else if (/^bridge-b9-declare-seat/.test(b.slug) && cs[i + 2] && gap(b)) { via = true; b = cs[i + 2]; if (b.slug === 'bridge-b3-clap-thanks' && cs[i + 3]) b = cs[i + 3]; }   /* ★[NARR_GO_1122 ④] 255 → 111 차례가 된 뒤에도 사이 두 줄을 건너 다음 여는 말을 본다 */   // ★[REVIEW26_1023 검토 150-2 5)] 선언이 마지막인 날 57 → 255 → 108 — B3 없이 B9 만 끼어도 박수 두 번은 같다(15초)
       var k = O.narExKey ? O.narExKey(b.slug) : '';
       if (!k || (a.k === b.k && !/^bridge-/.test(a.slug))) continue;
       if (only && k !== only) continue;
@@ -2248,9 +2480,26 @@
     return T;
   }
 
+  /* ★★[LAYER7_DUCK_1108] 낮춤 · 올림 곡선 한 원천 — dB 가 (1 − cos πu) / 2 로 움직인다(시작 · 끝이 부드럽다 · 층설정표 7층 «dB 코사인»).
+     당일 콘솔 duckTo · 식순 화면 미리 듣기(bgm-bed ramp) · 연습이 같이 쓴다 · 지금 크기(prm.value)에서 이어 받는다 · 0.1초 미만 · 곡선이 안 되는 브라우저는 종전 지수 오름(dB 직선) */
+  function dbRamp(prm, ac, to, sec) {
+    if (!prm || !ac) return '';
+    var now = ac.currentTime, g0 = Math.max(1e-5, +prm.value || 1e-5), g1 = Math.max(1e-5, +to || 1e-5), s = Math.max(0.02, +sec || 0), d0 = 20 * Math.log10(g0), d1 = 20 * Math.log10(g1);
+    if (d0 <= -60 || d1 <= -60) return '';   /* 무음(−60 아래)에서 오르거나 무음으로 끄는 자리는 곡선 밖 — 부르는 쪽 종전 방식(dB 코사인은 무음 근처에서 1초 넘게 안 들린다 · 7층은 말 아래 낮춤 · 올림 몫) */
+    /* 곡선을 setValueCurveAtTime 대신 짧은 직선(약 0.08초) 이음으로 — 곡선이 도는 동안 다른 자리(종전 방식 · 곡 끄기 · 겹침)의 cancelScheduledValues + setValueAtTime 이 «겹침» 예외로 조용히 실패하지 않게 */
+    try {
+      prm.cancelScheduledValues(now); prm.setValueAtTime(g0, now);
+      if (s < 0.1) { prm.exponentialRampToValueAtTime(g1, now + s); return 'exp'; }
+      var n = Math.max(8, Math.min(48, Math.round(s / 0.08)));
+      for (var i = 1; i <= n; i++) { var w = (1 - Math.cos(Math.PI * i / n)) / 2; prm.linearRampToValueAtTime(Math.pow(10, (d0 + (d1 - d0) * w) / 20), now + s * i / n); }
+      return 'cos';
+    } catch (e) { return ''; }
+  }
+
+
   return {
     moodFit: moodFit, moodClash: moodClash, seamFit: seamFit, MOOD_SHIFT: MOOD_SHIFT,
-    build: build, norm: norm, seqOf: seqOf, PARAM: PARAM, FILES: FILES, EXTRA: EXTRA,
-    COURSE_DEF: COURSE_DEF, sylSec: sylSec, fileOf: fileOf, noOf: noOf, RETIRED: RETIRED, CLOSING_PARTS: CLOSING_PARTS, closingOf: closingOf, GUEST_PARTS: GUEST_PARTS, guestPick: guestPick, guestMinOf: guestMinOf, guestShort: guestShort, afterPhotoOf: afterPhotoOf, version: 'cue-v1'
+    build: build, norm: norm, seqOf: seqOf, PARAM: PARAM, dbRamp: dbRamp, FILES: FILES, EXTRA: EXTRA,
+    COURSE_DEF: COURSE_DEF, sylSec: sylSec, fileOf: fileOf, noOf: noOf, RETIRED: RETIRED, CLOSING_PARTS: CLOSING_PARTS, closingOf: closingOf, GUEST_PARTS: GUEST_PARTS, guestPick: guestPick, guestMinOf: guestMinOf, guestShort: guestShort, bodyRecSec: bodyRecSec, REC_SEC: REC_SEC, afterPhotoOf: afterPhotoOf, version: 'cue-v1'
   };
 });

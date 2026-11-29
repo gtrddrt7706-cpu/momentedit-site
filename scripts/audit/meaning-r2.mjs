@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /* ★★[MEANING_R2_1102 2026-11-02 사장님 «도착에서 잦아듦으로 고쳐» · «이런 포인트들을 식순 전체에 녹여»] 행진은 음악 · 의식은 조용한 고점 · 새 장면은 새 곡
-   E 엔진 한 표(미리 듣기 · 연습 · 당일 콘솔) — b7 −16 · 줄 끝 2초 −90 + 정적 1초 · 도착 멘트 −90 을 4.5초(fadeWith) · 맞절 안내 · 맞절 정적 · b8 정적 → 감사 인사 6초 앞 −8 ·
+   E 엔진 한 표(미리 듣기 · 연습 · 당일 콘솔) — b7 −15 · 줄 끝 2초 −90 + 정적 1초 · 도착 멘트 −90 을 4.5초(fadeWith) · 맞절 안내 · 맞절 정적 · b8 정적 → 감사 인사 6초 앞 −8 ·
      선언 뒤 박수 새 곡(newSong · 0.6초) · 부모님께 걸어가기 −12(walkDuck) · 말하는 차례 −20
    P 미리 듣기 이어 듣기(화촉 → 입장 → 맞절 → 감사 인사 → … → 덕담) —
      1 걷기 0 dB · 도착 멘트 동안 −90 · 맞절 · b8 동안 재생 0 · b8 뒤 감사 인사 곡이 무음에서(−8 뜸)
-     2 b7 −16 · 화촉 곡과 입장 곡 사이 정적 ≥ 1초(겹침 0)
+     2 b7 −15 · 화촉 곡과 입장 곡 사이 정적 ≥ 1초(겹침 0)
      3 곡 길이 9초(하네스) — 반지 · 두 분 차례 · 행동 줄 안에서 곡이 바뀌는 일 0(다음 나레이션 줄에서 넘김)
      4 선언 뒤 박수 = 앞 곡이 아닌 새 곡 · 강조 자리부터
      5 부모님께 걸어가는 줄 −12 · 말하는 차례 −20
@@ -92,16 +92,17 @@ try {
     { const E = await f.evaluate(() => { const cs = ENG.RitualCue.build(S, { mode: 'console' }).cues, by = (s) => cs.find((c) => c.slug === s) || {}, ix = (s) => cs.findIndex((c) => c.slug === s);
         const b8 = ix('bridge-b8-face-guests'), nx8 = cs[b8 + 1] || {}, mj = cs.find((c) => c.k === 'matjeol') || {};
         return { b7: [by('bridge-b7-entry-ready').duck, JSON.stringify(by('bridge-b7-entry-ready').post)], ar: [by('narr-entry-arrive').duck, by('narr-entry-arrive').fadeMs, !!by('narr-entry-arrive').fadeWith], mj: [mj.duck, mj.live && mj.live.duck],
-          b8: [by('bridge-b8-face-guests').duck, nx8.k, nx8.goLeadMs, nx8.leadDb], dl: (by('narr-declare-family-out').live || {}), ti: (by('tribute-in').live || {}) }; });
-      ok('E 입장 앞 b7 −16 · 줄 끝 2초에 −90 + 정적 1초', E.b7[0] === -16 && E.b7[1] === '[{"music":"to","v":-90,"ms":2000},{"wait":1000}]', E.b7);
-      ok('E 도착 멘트 −90 을 4.5초(멘트와 함께) · 맞절 안내 · 맞절 정적 · b8 정적 → 감사 인사 6초 앞 −8', E.ar.join() === '-90,4500,true' && E.mj.join() === '-90,-90' && E.b8[0] === -90 && E.b8[1] === 'welcome' && E.b8[2] >= 6000 && E.b8[3] === -8, E);
-      ok('E 선언 뒤 박수 = 새 곡(newSong · 0.6초 · −8) · 부모님께 걸어가기 −12 · 말하는 차례 −20', E.dl.newSong === true && E.dl.upMs === 600 && E.dl.duck === -8 && E.ti.walkDuck === -12 && E.ti.duck === -20, { dl: E.dl, ti: E.ti }); }
+          b8: [b8, (cs.find((c) => c.k === 'welcome') || {}).slug, (cs.find((c) => c.k === 'welcome') || {}).goLeadMs, (cs.find((c) => c.k === 'welcome') || {}).leadDb], dl: (by('narr-declare-family-out').live || {}), ti: (by('tribute-in').live || {}) }; });
+      ok('E 입장 앞 b7 −15 · 줄 끝 2초에 −90 + 정적 1초', E.b7[0] === -20 /* ★[DUCK20_1122] */ && E.b7[1] === '[{"music":"to","v":-90,"ms":2000},{"wait":1000}]', E.b7);
+      /* ★[SEAM_WORD_1107 J06 · 1층 · CI 5개 1층 조건 맞춤 11/10] 맞절 뒤 b8 이음말이 빠지고 350(narr-welcome-in)이 감사 인사 첫 줄 — b8 에 걸던 «다음 줄 6초 앞 −8 뜸»을 감사 인사 첫 줄에서 본다 */
+      ok('E 도착 멘트 −90 을 4.5초(멘트와 함께) · 맞절 안내 · 맞절 정적 · b8 없음 → 감사 인사 첫 줄(350) 6초 앞 −8', E.ar.join() === '-90,4500,true' && E.mj.join() === '-90,-90' && E.b8[0] === -1 && E.b8[1] === 'narr-welcome-in' && E.b8[2] >= 6000 && E.b8[3] === -8, E);
+      ok('E 선언 뒤 박수 = 새 곡(newSong · 0.6초 · −8) · 부모님께 걸어가기 −12 · 말하는 차례 −23', E.dl.newSong === true && E.dl.upMs === 600 && E.dl.duck === -8 && E.ti.walkDuck === -12 && E.ti.duck === -23 /* ★[DUCK20_READ_1122] */, { dl: E.dl, ti: E.ti }); }
     /* P 이어 듣기 */
     await go(f, 'candle');
     const o = await run(f, ['candle', 'entry', 'matjeol', 'welcome', 'vow', 'ring', 'declare', 'bless'], 150000);
     const b7 = segs(o, (x) => x.s === 'bridge-b7-entry-ready' && x.on && x.f !== '@ENT');
     const lastC = o.reduce((a, x, i) => (x.on && x.f && x.f !== '@ENT' && x.k !== 'welcome' && i < o.findIndex((y) => y.f === '@ENT' && y.on) ? i : a), -1), firstE = o.findIndex((x) => x.f === '@ENT' && x.on);
-    ok('P2 b7 줄 −16 · 화촉 곡과 입장 곡 사이 정적 ≥ 1초(겹침 0)', b7.length > 0 && b7[b7.length - 1].want === -16 && firstE > lastC && lastC >= 0 && o[firstE].t - o[lastC].t >= 1000 && !o.slice(lastC + 1, firstE).some((x) => x.on), { b7: b7.length && b7[b7.length - 1].want, gap: firstE > 0 && lastC >= 0 ? Math.round(o[firstE].t - o[lastC].t) : null });
+    ok('P2 b7 줄 −15 · 화촉 곡과 입장 곡 사이 정적 ≥ 1초(겹침 0)', b7.length > 0 && b7[b7.length - 1].want === -20 && firstE > lastC && lastC >= 0 && o[firstE].t - o[lastC].t >= 1000 && !o.slice(lastC + 1, firstE).some((x) => x.on), { b7: b7.length && b7[b7.length - 1].want, gap: firstE > 0 && lastC >= 0 ? Math.round(o[firstE].t - o[lastC].t) : null });
     const walk = segs(o, (x) => x.k === 'entry' && x.act && x.on), arr = segs(o, (x) => x.s === 'narr-entry-arrive'), arrQ = arr.filter((x) => !x.on);
     const mjb8 = segs(o, (x) => (x.k === 'matjeol' || x.s === 'bridge-b8-face-guests') && x.on), w1 = o.findIndex((x) => x.k === 'welcome' && x.on && x.f !== '@ENT');
     ok('P1 걷기 0 dB · 도착 멘트 동안 −90 으로 · 맞절 안내 · 맞절 · b8 재생 0 · 감사 인사 곡은 무음에서 −8 뜸', walk.length > 0 && walk[walk.length - 1].want === 0 && arrQ.length > 0 && !mjb8.length && w1 > 0 && !o[w1 - 1].on && o[w1].want === -8,
@@ -119,7 +120,7 @@ try {
   const Bq = async () => { const { ctx, f, errs } = await prep();
     /* 5 부모님께 걸어가기 */
     await go(f, 'tribute'); const ot = await run(f, ['tribute'], 16000), wk = ot.filter((x) => x.of === 'tribute-in' && x.act && !x.talk && x.on), tk = ot.filter((x) => x.of === 'tribute-in' && x.talk && x.on);
-    ok('P5 부모님께 걸어가는 줄 −12 · 말하는 차례 −20', wk.length > 0 && wk[wk.length - 1].want === -12 && tk.length > 0 && tk[tk.length - 1].want === -20, { wk: [...new Set(wk.map((x) => x.want))], tk: [...new Set(tk.map((x) => x.want))] });
+    ok('P5 부모님께 걸어가는 줄 · 말하는 차례 모두 −23(당일 콘솔과 같은 한 구간)', wk.length > 0 && wk[wk.length - 1].want === -23 /* ★[WALK_PREVIEW_MATCH_1123] «말로» 인사 날 걷는 줄 = 당일 콘솔 한 구간 값(낭독 아래) · «말없이»는 −12 그대로 */ && tk.length > 0 && tk[tk.length - 1].want === -23 /* ★[DUCK20_READ_1122] */, { wk: [...new Set(wk.map((x) => x.want))], tk: [...new Set(tk.map((x) => x.want))] });
     /* R 연습 */
     await f.evaluate(async () => { idx = STEPS.findIndex((x) => x.k === 'practice'); render(); await new Promise((x) => setTimeout(x, 600)); prStart('try'); await new Promise((x) => setTimeout(x, 900)); });
     const stay = (pick, ms) => f.evaluate(async ({ pick, ms }) => { const B = BgmBed._t, w = (t) => new Promise((x) => setTimeout(x, t)); const Q = LP.q, j = Q.findIndex((x) => pick === 'vow' ? (x.k === 'vow' && x.talk2 && x.who === '신랑') : (x.k === 'entry' && (x.act || x.quiet) && !x.talk2));
@@ -134,7 +135,12 @@ try {
     console.log(`note R 연습 걷기 크기 = ${fe.join(' ')} (엔진 0 dB · _prWaitLv 고침 뒤 0 이어야 한다)`);
     /* S 화면 글 */
     const SLx = await f.evaluate(() => ({ m: BgmSlots && BgmSlots.LINE ? BgmSlots.LINE.matjeol : '', d: BgmSlots && BgmSlots.LINE ? BgmSlots.LINE.declare : '' }));
-    ok('S 화면 글 — 맞절 · 선언', SLx.m === '두 분이 앞에 서시면 음악이 잦아들고, 맞절은 조용히 · 하객을 향해 서시면 본식 피아노가 잔잔하게 깔려요' /* [PIANO_WORD_1106] 옛 «감사 인사 곡이 시작돼요» */ && SLx.d === '선언문을 읽는 동안은 음악 없이, 축하 박수와 함께 새 곡이 시작돼요', SLx);
+    /* ★[MATJEOL_AT_1122 THANKS_SWAP_BGM_1122] 맞절 줄 {at} = 본식 피아노(S4)가 처음 깔리는 순간 이름 — 감사 인사 · 감사문(그 자리를 감사문으로) · 감사 인사를 뺀 날은 다음 S4 순간 · S4 가 하나도 없으면 «다음 순서» */
+    const MAT = await f.evaluate(() => { const V = (on, nm) => BgmSlots.viewOf('matjeol', { onOf: (k) => on.indexOf(k) > -1, seq: ['matjeol', 'welcome', 'vow', 'ring', 'declare', 'bless'], nameOf: nm || ((k) => ({ welcome: '감사 인사', vow: '혼인 서약', ring: '반지 교환' })[k] || '') }).t;
+      return { a: V(['welcome', 'vow']), b: V(['welcome', 'vow'], (k) => (k === 'welcome' ? '감사문' : '혼인 서약')), c: V(['vow', 'ring']), d: V([]) }; });
+    const MJ = (x) => '두 분이 앞에 서시면 음악이 잦아들고, 맞절은 조용히 · 본식 피아노는 ' + x + '부터 잔잔하게 깔려요';
+    ok('S 맞절 줄 {at} — 감사 인사 · 감사문 · 감사 인사 뺀 날(혼인 서약) · S4 없음(다음 순서) [MATJEOL_AT_1122]', MAT.a === MJ('감사 인사') && MAT.b === MJ('감사문') && MAT.c === MJ('혼인 서약') && MAT.d === MJ('다음 순서'), MAT);
+    ok('S 화면 글 — 맞절 · 선언', SLx.m === '두 분이 앞에 서시면 음악이 잦아들고, 맞절은 조용히 · 본식 피아노는 {at}부터 잔잔하게 깔려요' /* [MATJEOL_AT_1122] */ /* [PIANO_WORD_1106] 옛 «감사 인사 곡이 시작돼요» */ && SLx.d === '선언문을 읽는 동안은 음악 없이, 축하 박수와 함께 새 곡이 시작돼요', SLx);
 
     ok('쪽 오류 0(부모님께 · 연습)', !errs.length, errs.slice(0, 3)); await ctx.close(); };
   await Promise.all([A(), Bq()]);
