@@ -24854,6 +24854,13 @@ chk "url: '/assets/vendor/mdx/UVR-MDX-NET-Inst_HQ_3.onnx', bytes: 66759214, sha:
 chk "import \* as ort from '/assets/vendor/ort-1.22.0/ort.webgpu.min.mjs';" assets/entry-mr-worker.js 1
 nochk "cdn.jsdelivr.net\|huggingface.co" assets/entry-mr-worker.js
 nochk "MR_ON=true" assets/entry-music.js
+# ★★[MR_STICKY_1129 J-1129-30 · MU_UP_HINT_1129 J-1129-117 2026-11-29 부장 · COO 승인] 시험 스위치를 그 기기에 붙여 둔다(?mr=1 → me_mr_on=1 · ?mr=0 → 지움 · 손님 기기 기본은 꺼짐 그대로)
+#   · 입장 음악 아래 한 줄 «두 분이 고른 곡을 누르면 곡을 올릴 수 있어요»(안 골랐으면 «고르지 않으시면 스튜디오가 준비해요»와 한 줄 · «두 분이 고른 곡»이면 걷힘) · 실행 검사 scripts/audit/mr-sticky.mjs
+chk 'MR_STICKY_1129' assets/entry-music.js 1
+chk "localStorage.setItem('me_mr_on','1'); }catch(x){} return true; }" assets/entry-music.js 1   # ?mr=1 이면 이 기기에 붙여 둔다
+chk 'MU_UP_HINT_1129' assets/entry-music.js 1
+chk "var MU_UP_HINT='두 분이 고른 곡을 누르면 곡을 올릴 수 있어요';" assets/entry-music.js 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/mr-sticky.mjs >/dev/null 2>&1; _mrs=$?; if [ "$_mrs" = 1 ]; then echo 'FAIL mr-sticky: 시험 스위치 기기 기억 · 입장 음악 올리기 안내 [MR_STICKY_1129 · MU_UP_HINT_1129]'; fail=1; else echo "ok mr-sticky($_mrs)"; fi; fi
 for _v in assets/vendor/mdx/UVR-MDX-NET-Inst_HQ_3.onnx assets/vendor/ort-1.22.0/ort.webgpu.min.mjs assets/vendor/ort-1.22.0/ort-wasm-simd-threaded.jsep.mjs assets/vendor/ort-1.22.0/ort-wasm-simd-threaded.jsep.wasm; do if [ -f "$_v" ]; then echo "ok vendor $_v"; else echo "FAIL vendor 없음 $_v [MR_VENDOR_1129]"; fail=1; fi; done
 if command -v node >/dev/null 2>&1; then node scripts/audit/mr-chips.mjs >/dev/null 2>&1; _mrc=$?; if [ "$_mrc" = 1 ]; then echo 'FAIL mr-chips: 입장 곡 «멘트 아래» 칩 [MR_CHIPS_1129]'; fail=1; else echo "ok mr-chips($_mrc)"; fi; fi
 # ★★[MR_KEY_1129 2026-11-29 대표님 «원곡 그대로 · 가사 빼고 · 잔잔하게»] 입장 반주 파일 열쇠 mumr — 두 분이 올린 곡으로 «가사 빼고»를 고르면 빌더가 만든 반주 구간(WAV)이
