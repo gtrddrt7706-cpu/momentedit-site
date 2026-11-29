@@ -96,13 +96,14 @@ try {
   { const sha = (x) => createHash('sha256').update(Buffer.from(x)).digest('hex'), b64 = (x) => Buffer.from(x).toString('base64');
     const real = Object.assign({}, G.REC_PUT_HASH), SJ = JSON.stringify(SONGS);
     const nm = Object.keys(real), songs8 = nm.filter((n) => /^r\d+\.mp3$/.test(n)), clips8 = nm.filter((n) => /^r\d+p\.mp3$/.test(n));   // [NEWSONG_LNOE_1107] r10 — 두 자리 번호
-    ok('9 · 진짜 표는 파일 19개(곡 9 + 짧은 판 9 [REC_CLIP_1013] + songs.json) · 곡마다 짧은 판이 짝 · 지문은 64자리 · songs.json = r10 을 더한 목록 [NEWSONG_LNOE_1107 · 그 앞 ENTRY_BGM_1019 · LY_REALIGN_1014]', real['songs.json'] === 'b61c1f59a9d6a1ae963525b9c8d2ffe99e5b9f5592f427893e2f3b6c62b3761b' && nm.length === 19 && songs8.length === 9 && clips8.length === 9 && !!real['r10.mp3'] && !!real['r10p.mp3'] && songs8.every((n) => real[n.replace('.mp3', 'p.mp3')]) && real['songs.json'] && Object.values(real).every((h) => /^[0-9a-f]{64}$/.test(h)) && new Set(Object.values(real)).size === 19, nm);
+    const ai9 = nm.filter((n) => /^r\d+ai\.mp3$/.test(n)), soft9 = nm.filter((n) => /^r\d+soft\.mp3$/.test(n));   // [REC_MR_1129] 반주 18개(가사 빼고 · 잔잔하게)
+    ok('9 · 진짜 표는 파일 37개(곡 9 + 짧은 판 9 [REC_CLIP_1013] + 반주 18 [REC_MR_1129] + songs.json) · 곡마다 짧은 판 · 반주 둘이 짝 · 지문은 64자리 · songs.json = 반주 칸(af · sf)을 더한 목록 [REC_MR_1129 · 그 앞 NEWSONG_LNOE_1107 · ENTRY_BGM_1019 · LY_REALIGN_1014]', real['songs.json'] === '3a7f8be08a7753664391ab0ce4a7f60b9313887ddd841bbaa5b0dd423b1915ee' && nm.length === 37 && songs8.length === 9 && clips8.length === 9 && ai9.length === 9 && soft9.length === 9 && !!real['r10.mp3'] && !!real['r10p.mp3'] && songs8.every((n) => real[n.replace('.mp3', 'p.mp3')] && real[n.replace('.mp3', 'ai.mp3')] && real[n.replace('.mp3', 'soft.mp3')]) && real['songs.json'] && Object.values(real).every((h) => /^[0-9a-f]{64}$/.test(h)) && new Set(Object.values(real)).size === 37, nm);
     /* 9-1 ★[ENTRY_BGM_1019] 문서 저장소(operations/rec-songs/files)가 곁에 있으면 표의 지문 19개 = 그 파일들의 지문 — 판을 다시 자르고 표를 안 바꾸면(또는 반대) 서버가 새 판을 거절해 옛 판이 남는다.
        CI 에는 비공개 문서 저장소가 없어 건너뛴다(REC_DOCS 로 자리를 줄 수 있다) */
     { const DOC = process.env.REC_DOCS || new URL('../../../momentedit-docs/operations/rec-songs/files/', import.meta.url).pathname;
       const fs = await import('node:fs');
       if (fs.existsSync(DOC + 'songs.json')) { const bad = nm.filter((n) => { try { return sha(fs.readFileSync(DOC + n)) !== real[n]; } catch (e) { return true; } });
-        ok('9-1 [ENTRY_BGM_1019] 표의 지문 19개 = 문서 저장소 파일의 지문(곡 · 짧은 판 · songs.json)', bad.length === 0, bad); }
+        ok('9-1 [ENTRY_BGM_1019 · REC_MR_1129] 표의 지문 37개 = 문서 저장소 파일의 지문(곡 · 짧은 판 · 반주 · songs.json)', bad.length === 0, bad); }
       else console.log('skip 9-1 문서 저장소가 곁에 없다(' + DOC + ')'); }
     G.REC_PUT_HASH = { 'r1.mp3': sha('ID3-put-r1'), 'r9.mp3': sha('ID3-put-r9'), 'songs.json': sha(SJ) };
     FOLDERS = []; PROPS = {}; CACHE = {};
@@ -141,6 +142,15 @@ try {
     const n0 = +(RQV() || 0); get('r1-p'); ok('10c 짧은 판도 한 시간 셈에 든다', +(RQV() || 0) === n0 + 1, { n0, n1: RQV() });
     const c = G.adminRitualFileGet('ME0001', 'rec:r1'); ok('10d 콘솔은 곡 전체', c && c.ok && Buffer.from(c.data, 'base64').toString() === 'FULL-r1', c && c.ok);
     const d1 = get('r1-px'), d2 = get('-p'), d3 = get('r1-p-p'); ok('10e 이상한 꼬리 = 찾지 않는다', [d1, d2, d3].every((r) => r && r.ok === false && !r.data), [d1, d2, d3]); }
+  // 11 [REC_MR_1129] 미리 만든 반주 — '<키>-ai' = 목록 af · '<키>-soft' = 목록 sf · 콘솔 'rec:<키>-ai' · 목록에 칸이 없으면 L3 · 이상한 꼬리는 찾지 않는다
+  { const SJ3 = { v: 1, songs: [{ k: 'r1', t: 'Popcorn', hook: 38.1, len: 181.3, file: 'r1.mp3', pf: 'r1p.mp3', af: 'r1ai.mp3', sf: 'r1soft.mp3' }, { k: 'r9', t: 'Reality', hook: 39.5, len: 280.3, file: 'r9.mp3' }] };
+    FOLDERS = [mkFolder('FD_MR', [mkFile('songs.json', JSON.stringify(SJ3), 5e12, 'application/json'), mkFile('r1.mp3', 'FULL-r1', 5e12), mkFile('r1p.mp3', 'CLIP-r1', 5e12), mkFile('r1ai.mp3', 'AI-r1', 5e12), mkFile('r1soft.mp3', 'SOFT-r1', 5e12), mkFile('r9.mp3', 'FULL-r9', 5e12)])]; PROPS = {}; CACHE = {};
+    const txt = (r) => r && r.data && Buffer.from(r.data, 'base64').toString();
+    const a = get('r1-ai'), b = get('r1-soft'); ok('11a 반주 받기 = 목록 af · sf 파일 · id 그대로', a && a.ok && a.id === 'r1-ai' && txt(a) === 'AI-r1' && b && b.ok && b.id === 'r1-soft' && txt(b) === 'SOFT-r1', { a: a && a.id, b: b && b.id, ta: txt(a), tb: txt(b) });
+    const c = get('r9-ai'), d = get('r9-soft'); ok('11b 목록에 af · sf 가 없으면 L3', c && c.ok === false && c.ecode === 'L3' && d && d.ok === false && d.ecode === 'L3', [c, d]);
+    const e = G.adminRitualFileGet('ME0001', 'rec:r1-ai'), f = G.adminRitualFileGet('ME0001', 'rec:r1-soft'); ok('11c 콘솔 rec:<키>-ai · -soft 도 같은 파일', e && e.ok && txt(e) === 'AI-r1' && f && f.ok && txt(f) === 'SOFT-r1', [e && e.ok, f && f.ok]);
+    const g = get('r1-aix'), h = get('-ai'), i = get('r1-ai-ai'), j = get('r1-mr'); ok('11d 이상한 꼬리(-aix · -ai 만 · 겹꼬리 · 없는 꼬리) = 찾지 않는다', [g, h, i, j].every((r) => r && r.ok === false && !r.data), [g, h, i, j]);
+    const n0 = +(RQV() || 0); get('r1-soft'); ok('11e 반주 받기도 한 시간 셈에 든다', +(RQV() || 0) === n0 + 1, { n0, n1: RQV() }); }
 } catch (e) { ok('잴 수 없었다 — ' + (e && e.stack || e).split('\n').slice(0, 3).join(' | '), false); }
 G._rfFileIn = _rfIn;
 console.log(fail ? `rec-song-server: FAIL ${fail}` : 'rec-song-server: ok');

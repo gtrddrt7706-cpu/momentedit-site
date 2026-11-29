@@ -19790,7 +19790,7 @@ nochk '(예시 기준 약 8~25분)' contract/v1-1.html
 chk 'REC_LY_BI_1013' automation/platform/80_production.gs 2
 chk 'REC_LY_BI_1013' deploy-marks.json 1
 chk 'REC_LY_BI_1013' scripts/audit/rec-song-server.mjs 2
-chk "  'songs.json': 'b61c1f59a9d6a1ae963525b9c8d2ffe99e5b9f5592f427893e2f3b6c62b3761b'" automation/platform/80_production.gs 1   # [NEWSONG_LNOE_1107] r10 을 끝에 더한 목록의 지문(문서 저장소 files/songs.json 과 같다)
+# ~~chk "songs.json b61c1f59…" [NEWSONG_LNOE_1107]~~ → 은퇴 2026-11-29 [REC_MR_1129] — 목록에 반주 칸(af · sf)을 더해 지문이 바뀌었다 · 새 지문 검사는 맨 끝 REC_MR_1129 절(옛 지문은 nochk)
 chk "  'r10.mp3': '49234a36415c2563df09af4d2b4ba4c293f9b9fe3b0de89945384bdbaea6e4b6'," automation/platform/80_production.gs 1   # [NEWSONG_LNOE_1107] r10 곡 · 192k 머리말 없음
 chk "  'r10p.mp3': '275f7b118774f8f34bafc334fbc733636bc429b52dc39963d6db193c9f23ada4'," automation/platform/80_production.gs 1   # [NEWSONG_LNOE_1107] r10 짧은 판 0 ~ 188.03초
 nochk "'songs.json': 'c71efbaebcd98b93870002fb3e6e7346701b0663af910b0efad1afac39cb7bd5'" automation/platform/80_production.gs     # ★r10 이 없는 옛 목록 — 되살리지 말 것(r10 이 다시 빠진다)
@@ -24825,3 +24825,19 @@ nochk "cdn.jsdelivr.net\|huggingface.co" assets/entry-mr-worker.js
 nochk "MR_ON=true" assets/entry-music.js
 for _v in assets/vendor/mdx/UVR-MDX-NET-Inst_HQ_3.onnx assets/vendor/ort-1.22.0/ort.webgpu.min.mjs assets/vendor/ort-1.22.0/ort-wasm-simd-threaded.jsep.mjs assets/vendor/ort-1.22.0/ort-wasm-simd-threaded.jsep.wasm; do if [ -f "$_v" ]; then echo "ok vendor $_v"; else echo "FAIL vendor 없음 $_v [MR_VENDOR_1129]"; fail=1; fi; done
 if command -v node >/dev/null 2>&1; then node scripts/audit/mr-chips.mjs >/dev/null 2>&1; _mrc=$?; if [ "$_mrc" = 1 ]; then echo 'FAIL mr-chips: 입장 곡 «멘트 아래» 칩 [MR_CHIPS_1129]'; fail=1; else echo "ok mr-chips($_mrc)"; fi; fi
+# ★★[MR_KEY_1129 2026-11-29 대표님 «원곡 그대로 · 가사 빼고 · 잔잔하게»] 입장 반주 파일 열쇠 mumr — 두 분이 올린 곡으로 «가사 빼고»를 고르면 빌더가 만든 반주 구간(WAV)이
+#   마이페이지 → GAS ritualFile 로 mu 와 같은 길 · 같은 RF_<코드> 폴더 · 이름 «입장 반주 · …» · 못 만든 기기는 스튜디오가 관리자 올리기(adminRitualFileUp)로 같은 열쇠 ·
+#   AI 목소리 만들기는 곡 · 반주 열쇠(RF_SONG_KEYS = mu · mumr)를 받지 않는다 · 파기는 폴더째(70_journey _pgVoiceFiles_) · 실행 검사 scripts/audit/mr-key-server.mjs
+chk "mumr: '입장 반주' }, RF_SONG_KEYS = { mu: 1, mumr: 1 };" automation/platform/80_production.gs 1
+chk "|| RF_SONG_KEYS" automation/platform/80_production.gs 1
+chk 'MR_KEY_1129' automation/platform/80_production.gs 4
+chk "d.data.key==='mumr'" mypage.html 2
+chk 'MR_KEY_1129' scripts/audit/mr-key-server.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/mr-key-server.mjs >/dev/null 2>&1; _mrk=$?; if [ "$_mrk" = 1 ]; then echo 'FAIL mr-key-server: 입장 반주 열쇠 mumr(올리기 · 스튜디오 올리기 · 크기 · 목소리 만들기에서 뺌) [MR_KEY_1129] — node scripts/audit/mr-key-server.mjs'; fail=1; else echo "ok mr-key-server($_mrk)"; fi; fi
+# ★★[REC_MR_1129 2026-11-29 대표님 10:57] 추천 곡 9곡 반주 18개 미리 만들기 — «가사 빼고» rNai.mp3 · «잔잔하게» rNsoft.mp3(문서 저장소 operations/rec-songs/make_mr.py · 원곡과 같은 길이 · 0 샘플)
+#   받기 = key 'rec' · id 'rN-ai' · 'rN-soft'(짧은 판 'rN-p' 와 같은 꼴 · 목록 칸 af · sf) · 콘솔 'rec:rN-ai' · 표 REC_PUT_HASH 37개 · 실행 검사 rec-song-server 9 · 9-1 · 11a ~ 11e
+chk "REC_SUF = { p: 'pf', ai: 'af', soft: 'sf' }" automation/platform/80_production.gs 1
+chk 'REC_MR_1129' automation/platform/80_production.gs 3
+chk 'REC_MR_1129' scripts/audit/rec-song-server.mjs 3
+chk "  'songs.json': '3a7f8be08a7753664391ab0ce4a7f60b9313887ddd841bbaa5b0dd423b1915ee'" automation/platform/80_production.gs 1   # [REC_MR_1129] af · sf 칸을 더한 목록의 지문(문서 저장소 files/songs.json 과 같다)
+nochk "  'songs.json': 'b61c1f59a9d6a1ae963525b9c8d2ffe99e5b9f5592f427893e2f3b6c62b3761b'" automation/platform/80_production.gs   # [REC_MR_1129] 옛 목록 지문(반주 칸 없음)이 되살아나면 새 목록이 안 올라간다
