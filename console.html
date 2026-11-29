@@ -151,6 +151,40 @@ body:not(.guest) .tm{min-height:26px;align-items:center}   /* [BLESS_PER_SPEAKER
 .upc .nm{flex:1;font-size:15px;font-weight:600;line-height:1.4;min-width:0}
 .upc .nm small{display:block;font-weight:400;font-size:12px;color:var(--dim);margin-top:1px}
 .upc .es{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;flex:0 0 auto}
+/* ★[CONSOLE_NEXT_TEXT_1130 2026-11-30 6-0 명세 ③-1] 다음 칸 — 누를 때 한 줄(크게 · 두 줄 자리) + 다음 멘트 글(세 줄 자리) · 글 길이와 상관없이 칸 높이 그대로(누를 때 화면이 흔들리지 않게) · 전체 보기만 펼친다 */
+body.nx #u1{flex-wrap:wrap}
+body.nx .u1x{flex:0 0 100%;padding-left:48px;min-width:0}
+body.nx .u1x .hn{margin:6px 0 0;font-size:14px;font-weight:600;line-height:1.5;color:var(--gold-text);height:3em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:keep-all}
+body.nx .u1x .nxw{position:relative;margin-top:4px}
+body.nx .u1x .nx{margin:0;font-size:14px;line-height:1.6;color:var(--text);height:4.8em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:pre-wrap;word-break:keep-all}
+body.nx .u1x .nx.none{color:var(--dim)}
+body.nx .u1x .nx.open{display:block;height:auto;max-height:40vh;overflow-y:auto;-webkit-line-clamp:unset}
+body.nx .u1x .nxm{position:absolute;right:0;bottom:0;box-shadow:-18px 0 10px var(--bg2);font-size:11.5px;color:var(--sub);background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:2px 10px;line-height:1.5}
+body.nx .u1x .nx.open + .nxm{position:static;display:block;margin:6px 0 0 auto}
+body.nx .bar .eta{font-variant-numeric:tabular-nums;color:var(--gold-text);font-weight:600;white-space:nowrap}
+body.nx .bar .eta i{font-style:normal}
+/* [CONSOLE_NEXT_TEXT_1130 ③] 전체 순서(PC 1200 이상에서만 보인다 · 아래 @media) */
+body.nx .ord{display:none;flex-direction:column;flex:1 1 auto;min-height:0;border:1px solid var(--line);border-radius:12px;background:var(--bg2);overflow:hidden}
+body.nx .ord .oh{flex:0 0 auto;padding:10px 14px 8px;font-size:12px;font-weight:700;color:var(--sub);border-bottom:1px solid var(--line)}
+body.nx .ord .oh small{font-weight:400;color:var(--dim);margin-left:8px;font-size:11px}
+body.nx .ord .ol{flex:1 1 auto;min-height:0;overflow-y:auto;padding:4px 6px 8px}
+body.nx .ord .ob{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border-radius:8px;text-align:left;font-size:13.5px;color:var(--text);line-height:1.35}
+body.nx .ord .ob .t{flex:1;min-width:0}
+body.nx .ord .ob .d{flex:0 0 auto;font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+body.nx .ord .ob.done{color:var(--dim)}
+body.nx .ord .ob.cur{background:var(--bg3);outline:1px solid var(--gold);font-weight:600}
+body.nx .ord .ob.arm{background:var(--bg3)}
+body.nx .ord .ob.arm .d{color:var(--gold-text)}
+body.guest .u1x, body.guest .ord, body.guest .bar .eta{display:none !important}
+/* [CONSOLE_NEXT_TEXT_1130 ④] 폰 머리 줄 — 끝 예상이 들어오며 한 줄에 안 들어갔다(옛 판도 «≡ 큐 목록» · «3 / 24»가 두 줄로 꺾였다 · 390 실렌더) · 코스 이름만 말줄임 · 나머지는 한 줄 · «끝 예상» → «끝» · 시계 초는 숨김 */
+@media (max-width:559px){
+  body.nx .bar{gap:8px;padding:10px 12px}
+  body.nx .bar .sp{display:none}
+  body.nx #bCourse{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.nx #bPos, body.nx .bar .clk, body.nx .bar button{flex:0 0 auto;white-space:nowrap}
+  body.nx .bar button{padding:6px 8px}
+  body.nx .bar .eta i, body.nx .bar .clk .ss{display:none}
+}
 
 /* ── 조작부 ─────────────────────────────────────────── */
 .ctl{flex:0 0 auto;padding:10px 16px 16px;border-top:1px solid var(--line);background:var(--bg)}
@@ -520,6 +554,12 @@ body.guest .now .hint{font-size:12.5px}
   .sub3{margin-top:0}
   .main{padding:28px 16px}
 }
+@media (min-width:1200px){   /* [CONSOLE_NEXT_TEXT_1130 ③] 맥북 크롬(1280 안팎) — 오른쪽 줄 = 다음 · 그다음 · 전체 순서(남는 높이를 채우고 안에서만 굴린다) */
+  body.nx .stage{grid-template-rows:minmax(0,1fr)}
+  body.nx .up{display:flex;flex-direction:column;min-height:0}
+  body.nx .up>.upc{flex:0 0 auto}
+  body.nx .ord:not([hidden]){display:flex}
+}
 /* ★[NO_CARET_ALL 2026-10-06 사장님 «홈페이지 전체 커서 안 생기게 해 줘»] 글 칸이 아닌 곳을 누르면 깜빡이는 커서가 생기던 것(포커스 받는 틀 · 크롬 «캐럿 브라우징» F7) ·
    페이지 전체 커서를 투명하게 · 글을 적는 칸만 되돌린다(caret-color 는 물려받는다). 글 고르기(복사)는 그대로 된다 */
 html{caret-color:transparent}
@@ -653,6 +693,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     <span id="bCourse"></span>
     <span id="bPos"></span>
     <span class="sp"></span>
+    <span class="eta" id="bEta" hidden></span><!-- [CONSOLE_NEXT_TEXT_1130 ④] 끝 예상 HH:MM — 지금 시각 + 남은 큐 est(+ 사람 구간 est) · 시각 큐는 그 시각 앞으로 당기지 않는다 · 진행자 화면만 -->
     <span class="clk" id="bClock"></span>
     <button id="bSheet">≡ 큐 목록</button>
     <button id="bExit">나가기</button>
@@ -677,8 +718,13 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
       </div>
     </div>
     <div class="up">
-      <div class="upc" id="u1"><span class="lb">다음</span><span class="nm"></span><span class="es"></span></div>
+      <div class="upc" id="u1"><span class="lb">다음</span><span class="nm"></span><span class="es"></span>
+        <!-- ★[CONSOLE_NEXT_TEXT_1130 2026-11-30 6-0 명세 J-1129-126 ③-1] 진행자 화면만(GUEST 에는 없다) — ② 누를 때(hintOf) 한 줄을 크게 · ① 다음 멘트 글(그 큐의 c.text 글자 그대로 · 세 줄까지 · 전체 보기) · 높이 고정 -->
+        <div class="u1x" id="u1x" hidden><p class="hn" id="u1Hn"></p><div class="nxw"><p class="nx" id="u1Nx"></p><button type="button" class="nxm" id="u1More" hidden>전체 보기</button></div></div>
+      </div>
       <div class="upc dim" id="u2"><span class="lb">그다음</span><span class="nm"></span><span class="es"></span></div>
+      <!-- [CONSOLE_NEXT_TEXT_1130 ③] 전체 순서 — PC(1200 이상)에만 옆 줄에 늘 · 블록 이름 단위 · 지금 강조 · 지난 것 흐리게 · 두 번 누르면 큐 목록 점프와 같은 동작(fire) · 폰은 «≡ 큐 목록» 시트 그대로 -->
+      <div class="ord" id="ord" hidden><div class="oh">전체 순서<small>두 번 누르면 그 자리부터</small></div><div class="ol" id="ordL"></div></div>
     </div>
   </div>
 
@@ -774,6 +820,10 @@ var MODE = (QS.get('mode') === 'preview') ? 'preview' : 'console';
 var EMBED = QS.get('embed') === '1';
 var GUEST = EMBED;
 if (GUEST) MODE = 'preview';              // 고객 화면은 언제나 저절로 흐른다
+/* ★[CONSOLE_NEXT_TEXT_1130 2026-11-30 6-0 덧붙임 · COO 조건] 새 진행 화면(다음 멘트 · 누를 때 · 전체 순서 · 끝 예상)은 스위치를 끈 채 들어간다 —
+   꺼져 있으면 지금 화면 그대로(새 CSS 는 모두 body.nx 아래 · 새 칸은 hidden · 시계 · «다음» 칸 글도 종전 식) · 시험은 주소 ?nx=1 로만(기기에 기억하지 않는다) · 켜는 것은 녹화를 본 뒤 6-0 이 정한다 · 고객 화면에는 켜지지 않는다 */
+var NX_ON = !GUEST && QS.get('nx') === '1';
+if (NX_ON) document.body.classList.add('nx');
 /* ★[PREVIEW_LOGIN_1122 2026-11-22 대표님 «로그인해야 확인할 수 있게 · 신랑 신부는 아이디 공유»] 예식 미리 듣기는 로그인한 두 분만 연다.
    이 기기에 두 분 로그인(me_token) 또는 관리자 로그인(me_admin_token)이 없으면 마이페이지 로그인으로 보내고, 로그인 뒤 이 주소로 돌아온다(mypage ?next=).
    현장 진행(관리자 · 디렉터 판 · mode 없음)은 그대로 · 주소의 S 는 그대로 쓴다(빌더에서 아직 저장 안 한 초안도 들을 수 있게) */
@@ -2520,17 +2570,80 @@ function up(n1, n2){
     }
     var when = (c.fire === 'clock' && startAt) ? (clockGone(c) ? '직접 진행' : ('시각에 · ' + clockAt(c))) : fireLabel(c.fire);   // [B2_NA_61]
     el.querySelector('.nm').innerHTML = esc(c.name) + '<small>' + when
-      + (hintOf(c) ? ' · ' + esc(hintOf(c)) : '') + (c.no ? ' · ' + c.no + '번' : ' · 녹음 없음')   // [B2_NA_16]
+      + ((!(NX_ON && id === 'u1') && hintOf(c)) ? ' · ' + esc(hintOf(c)) : '') + (c.no ? ' · ' + c.no + '번' : ' · 녹음 없음')   // [B2_NA_16]   // [CONSOLE_NEXT_TEXT_1130 ②] «다음» 칸의 누를 때는 아래 한 줄로 크게(nxPaint) · «그다음»은 그대로 작게
       + (c.alt ? ' · ' + Math.round(c.alt.overSec / 60) + '분 넘으면 문안 자동 교체' : '') + '</small>';
     el.querySelector('.es').textContent = fmt(c.est) + (c.live ? ' +' + (c.live.showT || fmt(c.live.est)) : '');   // [EST_TRUE_1031] 자유 순서 = «두 분이 정한 만큼»(숫자 대신)
   }
   set('u1', n1, '다음'); set('u2', n2, '그다음');
+  nxPaint(n1); ordPaint(); etaPaint();   // [CONSOLE_NEXT_TEXT_1130] 진행자 화면만(셋 다 GUEST 면 바로 걷는다)
   /* ★[GUEST_FRAME 2026-08-16] 다 들은 뒤에는 레일이 「다음 마무리 / 그다음 마무리」로 같은 말을
      두 번 했다(끝 화면 실렌더). 카드는 '다 들으셨어요'라 말하는데 그 아래에서 아직 다음이
      있는 것처럼 읽힌다. 자리는 그대로 두고 **글자만 감춘다** — 지우면 레일 높이가 줄어
      카드가 그만큼 커지고, 방금 고정한 틀이 마지막 한 장면에서만 달라진다. */
   if (GUEST) $('.up').classList.toggle('blank', !n1 && !n2);
 }
+/* ★★[CONSOLE_NEXT_TEXT_1130 2026-11-30 6-0 명세 J-1129-126 · 기획서 ③-1] 진행자가 다음 GO 전에 읽는 셋 + 끝 예상 — 원천은 엔진 큐 하나(R.cues · 새 글을 짓지 않는다).
+   ① 다음 멘트 글 = 그 큐가 실제로 낼 글(nxText · 지금 카드 #nTxt 와 같은 식 · 두 분 소리가 물린 줄은 두 분이 고친 글 · 그 밖은 c.text 글자 그대로) · 글이 없는 큐(사진 동작 큐)는 «말 없음 · 음악만»
+   ② 누를 때 = hintOf(c) 한 줄을 크게(«그다음» 칸은 종전처럼 작은 글 안) · ③ 전체 순서 = 블록 이름 단위(이어진 큐 묶음) · ④ 끝 예상 = etaCalc
+   ★고객 화면(GUEST · embed=1)에는 한 줄도 내지 않는다 · 소리 · GO · 큐 순서는 건드리지 않는다 · 검사 scripts/audit/console-next-1130.mjs */
+function nxText(c){ return c ? (ownTxtFor(c) || c.text || '') : ''; }
+var NX_KEY = '';
+function nxPaint(c){
+  var bx = $('#u1x'); if (!bx) return;
+  if (GUEST || !NX_ON) { bx.hidden = true; return; }   // 스위치가 꺼져 있으면 종전 화면
+  bx.hidden = false;
+  var hn = $('#u1Hn'), nx = $('#u1Nx'), mo = $('#u1More'), h = c ? hintOf(c) : '', t = nxText(c);
+  hn.textContent = h ? '누를 때 · ' + h : '';
+  var key = c && R ? R.cues.indexOf(c) + '|' + t : '';
+  if (key !== NX_KEY) { NX_KEY = key; nx.classList.remove('open'); mo.textContent = '전체 보기'; }   // 다음 큐가 바뀌면 다시 접는다
+  nx.classList.toggle('none', !!c && !t);
+  nx.textContent = !c ? '' : (t || '말 없음 · 음악만');
+  mo.hidden = !(nx.classList.contains('open') || nx.scrollHeight > nx.clientHeight + 2);
+}
+$('#u1More').addEventListener('click', function(){ var nx = $('#u1Nx'), on = !nx.classList.contains('open'); nx.classList.toggle('open', on); this.textContent = on ? '접기' : '전체 보기'; });
+
+var ORD_B = [], ORD_SIG = '', ORD_ARM = null;
+function ordBlocks(){ var out = [], last = null;
+  R.cues.forEach(function(c, i){ var n = c.blockN || c.name; if (!last || last.n !== n) { last = { n: n, i: i, j: i, sec: 0 }; out.push(last); } last.j = i; last.sec += (c.est || 0) + (c.live ? (c.live.est || 0) : 0); });
+  return out; }
+function ordPaint(){
+  var box = $('#ord'), L = $('#ordL'); if (!box) return;
+  if (GUEST || !NX_ON || !R) { box.hidden = true; return; }
+  box.hidden = false;
+  var B = ordBlocks(), sig = B.map(function(b){ return b.n + '@' + b.i; }).join('|');
+  if (sig !== ORD_SIG) { ORD_SIG = sig; ORD_B = B; ORD_ARM = null; L.innerHTML = '';
+    B.forEach(function(b, k){ var e = document.createElement('button'); e.type = 'button'; e.className = 'ob'; e.dataset.k = k;
+      e.innerHTML = '<span class="t">' + esc(b.n) + '</span><span class="d"></span>';
+      e.onclick = function(){ ordTap(k); }; L.appendChild(e); }); }
+  var arm = ORD_ARM && Date.now() - ORD_ARM.t < 4000 ? ORD_ARM.k : -1, curEl = null;
+  ORD_B.forEach(function(b, k){ var e = L.children[k]; if (!e) return;
+    var isCur = phase !== 'end' && cur >= b.i && cur <= b.j, done = phase === 'end' || b.j < cur;
+    e.className = 'ob' + (isCur ? ' cur' : '') + (done && !isCur ? ' done' : '') + (k === arm ? ' arm' : '');
+    e.setAttribute('aria-current', isCur ? 'step' : 'false');
+    e.lastElementChild.textContent = k === arm ? '한 번 더 누르면 이동' : fmt(b.sec);
+    if (isCur) curEl = e; });
+  if (curEl && curEl.dataset.k !== String(ordPaint.k)) { ordPaint.k = curEl.dataset.k;   // 지금 블록이 바뀔 때만 목록 안에서 보이게(바깥 쪽은 굴리지 않는다)
+    var top = curEl.offsetTop - L.offsetTop, h = L.clientHeight; if (top < L.scrollTop || top + curEl.offsetHeight > L.scrollTop + h) L.scrollTop = Math.max(0, top - h / 3); }
+}
+/* 두 번 눌러야 움직인다 — 시트(≡ 큐 목록)는 여는 것이 첫 번째 누름이지만 이 줄은 늘 떠 있어 한 번 스친 손이 예식 중 큐를 내보내지 않게 · 움직임은 시트와 같은 fire(그 블록의 첫 큐) */
+function ordTap(k){ var b = ORD_B[k]; if (!b) return;
+  if (ORD_ARM && ORD_ARM.k === k && Date.now() - ORD_ARM.t < 4000) { ORD_ARM = null; fire(b.i); return; }
+  ORD_ARM = { k: k, t: Date.now() }; ordPaint();
+  setTimeout(function(){ if (ORD_ARM && ORD_ARM.k === k && Date.now() - ORD_ARM.t >= 4000) { ORD_ARM = null; ordPaint(); } }, 4100); }
+
+/* ④ 끝 예상 = 지금 + 지금 큐에 남은 몫(흐르는 막대) + 남은 큐 est(+ 사람 구간 est) · 시각 큐(개식 등)는 그 시각보다 앞당겨 나가지 않는다(앞이 일찍 끝나면 그 시각까지 기다린다 · 이미 지난 시각 큐는 손으로라 그대로 더한다) */
+function etaCalc(){
+  if (!R || GUEST || !NX_ON || phase === 'end') return null;
+  var now = Date.now(), t = now, c = cur >= 0 ? cueAt(cur) : null;
+  if (c && progS && (phase === 'clip' || phase === 'post' || phase === 'live')) t += Math.max(0, progS.sec * 1000 - (now - progS.t0));
+  if (c && c.live && (phase === 'clip' || phase === 'post')) t += (c.live.est || 0) * 1000;
+  for (var i = Math.max(0, cur + 1); i < R.cues.length; i++) { var q = R.cues[i];
+    if (q.fire === 'clock' && q.atMin != null && startAt && !clockGone(q)) t = Math.max(t, startAt + q.atMin * 60000);
+    t += ((q.est || 0) + (q.live ? (q.live.est || 0) : 0)) * 1000; }
+  return t; }
+function etaPaint(){ var e = $('#bEta'); if (!e) return; var t = (typeof R !== 'undefined') ? etaCalc() : null;
+  if (t == null) { e.hidden = true; e.textContent = ''; return; }
+  var d = new Date(t); e.hidden = false; e.innerHTML = '끝 <i>예상 </i>' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }   // <i> = 폰에서 숨는 «예상 »(글자 그대로 · 기울임 없음 아래 CSS)
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]; }); }
 /* ★[CODE_NOWRAP 2026-10-07 1라운드 점검] «(코드 L9 · 7KQ2)»가 괄호 안에서 줄이 갈리지 않게 한 덩어리(.ec-nw · white-space:nowrap)로 — 마이페이지 _errHtml · 식순 화면 _ecNw 와 같은 모양.
    h 는 이미 이스케이프한 HTML(코드 글자에는 &<>" 가 없다) · 글 자체는 그대로 */
@@ -2767,7 +2880,9 @@ function clockGone(c){ if (!R || !startAt || !c || c.fire !== 'clock' || c.atMin
   return !!CLK_SKIP[i] || i < cur || Date.now() >= startAt + c.atMin * 60000 + 90000; }
 function tick(){
   var d = new Date();
-  $('#bClock').textContent = ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2) + ':' + ('0'+d.getSeconds()).slice(-2);
+  if (NX_ON) $('#bClock').innerHTML = ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2) + '<span class="ss">:' + ('0'+d.getSeconds()).slice(-2) + '</span>';   // [CONSOLE_NEXT_TEXT_1130 ④] 스위치를 켜면 초는 폰에서 숨긴다(.ss) · PC 는 그대로 HH:MM:SS
+  else $('#bClock').textContent = ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2) + ':' + ('0'+d.getSeconds()).slice(-2);
+  try { etaPaint(); } catch (e) {}   // [CONSOLE_NEXT_TEXT_1130 ④] 끝 예상은 1초마다 다시 센다(흐르는 막대 · 기다리는 시간이 늘면 함께 밀린다)
   var SK = (typeof CLK_SKIP !== 'undefined') ? CLK_SKIP : {}, cu = (typeof cur !== 'undefined') ? cur : -1;   // [B2_NA_61]
   if (R && startAt && MODE !== 'preview' && typeof clockGone === 'function') { var gs = R.cues.map(function(c){ return clockGone(c) ? 1 : 0; }).join(''); if (gs !== GONE_SIG) { GONE_SIG = gs; try { render(); } catch (e) {} } }   // [B2_NA_61] 지나는 그 순간 표시를 바꾼다
   if (!R || !startAt || MODE === 'preview' || phase === 'clip' || phase === 'live' || STALL >= 0) return;   /* ★[STALL_HOLD_CLOCK 2026-10-30 GPT 6차 점검(당일 3) · VC_FIX6_1030] 소리가 멈춘 채면 시각 큐도 기다린다 — 풀리는 것은 디렉터가 순서를 직접 낼 때(fire · [뒤로] 뒤 다시 누름 포함)뿐 · 종전엔 개식 시각에 저절로 나가 복구 중에 끼어들었다 */
