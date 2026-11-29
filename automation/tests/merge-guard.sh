@@ -24786,3 +24786,10 @@ chk 'resolve/929e057b81aa49bc2e6490bef8671f47b2c120f6/models/MDXNet/' assets/mrl
 chk "sha: 'e02220e80d8253f4c2209f8924298b2b686bbdf2868b788ff5500fb9bd94aadc'" assets/mrlab-c41f-worker.js 1
 chk "sha: '317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc'" assets/mrlab-c41f-worker.js 1
 chk 'onnxruntime-web@1.22.0/dist/' assets/mrlab-c41f-worker.js 2
+# ★[MR_CHUNK_FIT_1129 · MR_WIN_SCENE_1129 2026-11-29 입장곡 가사 빼기 방 · 컨트롤 타워 «구간 딱 맞추고 다시 재기»] 시험실 구간 = 음악 시작 ~ 하이라이트(entry-scene plan 과 같은 식) · 청크 걸음 = 겹침 최소 10% · 끝에 딱 맞게
+#   정답판 대조(새 걸음) ② 상대 4.1e-7 · ③ 9.8e-7 · 합성 신호 SDR 옛 걸음보다 같거나 나음
+chk 'MR_CHUNK_FIT_1129' assets/mrlab-c41f-worker.js 1
+chk 'MIN_OV = 0.1' assets/mrlab-c41f-worker.js 1
+nochk 'STEP = 195840' assets/mrlab-c41f-worker.js
+chk 'MR_WIN_SCENE_1129' mrlab-c41f.html 2
+chk 'off=Math.max(0,hl-V-BREATH-LEAD)' mrlab-c41f.html 1

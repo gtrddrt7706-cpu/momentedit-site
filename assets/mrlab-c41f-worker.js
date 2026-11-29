@@ -2,7 +2,7 @@
    방법 셋: center(가운데 소리 지우기 · AI 없음 · 모노) · m9662(UVR_MDXNET_3_9662 · 출력 = 목소리 → 반주 = 원곡 − 1.035 × 출력) · hq3(UVR-MDX-NET-Inst_HQ_3 · 출력 = 반주 × 1.022).
    숫자는 docs 저장소 operations/plans/입장곡_가사빼기_결정_1128.md 의 시험실 절 · 파이썬 정답판 SPEC(같은 날 · 섹션 방 기준 실측)을 그대로 따른다:
      44.1 kHz 스테레오 · n_fft 6144 · hop 1024 · periodic hann · center(반사 덧대기 3072) · 아래부터 dim_f 칸 · [1, 4(좌실 · 좌허 · 우실 · 우허), dim_f, 256]
-     역변환 = 겹쳐 더하기 ÷ Σw² · 청크 261120 샘플 · 겹침 0.25(걸음 195840) · 앞 0 덧대기 3072 · 청크 이음 가중 = 대칭 hann(길이 261120).
+     역변환 = 겹쳐 더하기 ÷ Σw² · 청크 261120 샘플 · 겹침 최소 0.1(걸음은 끝에 딱 맞게 · [MR_CHUNK_FIT_1129]) · 앞 0 덧대기 3072 · 청크 이음 가중 = 대칭 hann(길이 261120).
    다른 웨딩 도구의 코드는 보지도 옮기지도 않았다 — 공개 모델(MIT · Politrees/UVR_resources)과 공개 설정값(UVR model_data.json)만 쓴다. FFT 는 여기서 새로 짰다. */
 import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.webgpu.min.mjs';
 
@@ -13,7 +13,7 @@ const MODELS = {
   hq3: { url: HF + 'UVR-MDX-NET-Inst_HQ_3.onnx', bytes: 66759214, sha: '317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc', dimF: 3072, out: 'inst', k: 1.022 }
 };
 const CACHE = 'me-mr-lab-v1';
-const N = 6144, HOP = 1024, HALF = 3072, T = 256, CH = HOP * 255, STEP = 195840, PADF = 3072;
+const N = 6144, HOP = 1024, HALF = 3072, T = 256, CH = HOP * 255, MIN_OV = 0.1, PADF = 3072;
 
 /* ── FFT 6144 = 3 × 2048(기수 2) — 한 번 만든 표를 계속 쓴다 ── */
 const M = 2048, LOG = 11;
@@ -89,10 +89,13 @@ async function session(key, want, say) {
 
 async function runModel(key, L, R, want, say, dbg) {
   const md = MODELS[key], n = L.length, ss = await session(key, want, say), S = SESS.s, t0 = performance.now();
-  const tot = PADF + n, nCh = 1 + Math.max(0, Math.ceil((tot - CH) / STEP)), len = (nCh - 1) * STEP + CH;
+  /* ★[MR_CHUNK_FIT_1129] 청크 걸음 = 겹침 최소 10% · 마지막 청크가 구간 끝에 딱 맞게(옛 고정 겹침 25%는 남는 꼬리까지 한 청크를 더 돌렸다) —
+     31초 구간 7 → 6청크 · 정답 성분이 있는 합성 신호로 품질 같거나 나음(SDR ② 6.4 → 7.2 dB · ③ 22.9 → 22.9 dB · 섹션 방 11/29 실측) */
+  const tot = PADF + n, nCh = tot <= CH ? 1 : 1 + Math.ceil((tot - CH) / (CH * (1 - MIN_OV))), len = Math.max(tot, CH);
+  const starts = []; for (let k = 0; k < nCh; k++) starts.push(nCh === 1 ? 0 : Math.round(k * (tot - CH) / (nCh - 1)));
   const pL = new Float32Array(len), pR = new Float32Array(len); pL.set(L, PADF); pR.set(R, PADF);
   const oL = new Float64Array(len), oR = new Float64Array(len), ws = new Float64Array(len); let mdl = 0, dsp = 0; const D = {};
-  for (let c = 0; c < nCh; c++) { if (STOP) throw new Error('STOP'); const s = c * STEP, a = performance.now();
+  for (let c = 0; c < nCh; c++) { if (STOP) throw new Error('STOP'); const s = starts[c], a = performance.now();
     const X = stftChunk(pL.subarray(s, s + CH), pR.subarray(s, s + CH), md.dimF), b = performance.now();
     const out = await S.run({ input: new ort.Tensor('float32', X, [1, 4, md.dimF, T]) }), Y = out.output.data, cc = performance.now();
     if (dbg && c === 0) { D.inStats = stats(X); D.outStats = stats(Y); D.in8 = slice8(X, md.dimF); D.out8 = slice8(Y, md.dimF); }

@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>가사 빼기 시험실 · 내부용</title>
-<!-- ★★[MR_LAB_1128 2026-11-28 대표님 «추천대로» · 입장곡 가사 빼기 방] 가사 빼기 시험실(내부용 · 어디에도 링크 없음 · noindex).
+<!-- ★[MR_WIN_SCENE_1129 · MR_CHUNK_FIT_1129 2026-11-29] 구간을 식순 장면과 같은 «음악 시작 ~ 하이라이트»로 · 청크 걸음 맞춤 · 시험 신호 단추
+     ★★[MR_LAB_1128 2026-11-28 대표님 «추천대로» · 입장곡 가사 빼기 방] 가사 빼기 시험실(내부용 · 어디에도 링크 없음 · noindex).
      고른 곡은 이 기기 안에서만 쓴다(서버로 보내지 않는다). 방법 셋을 같은 구간으로 만들어 걸린 시간 · 실시간 대비 배율을 적고, 귀로 비교한다.
      일꾼: assets/mrlab-c41f-worker.js · 모델은 Hugging Face 커밋 고정 주소에서 처음 한 번 받아 Cache Storage(me-mr-lab-v1)에 둔다(정식 판은 /assets/vendor/ · 대표님 결정 5). -->
 <style>
@@ -48,9 +49,10 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--go
   <div class="row"><label class="pick" for="file">곡 파일 고르기</label><input id="file" type="file" accept=".mp3,.m4a,.aac,.wav,.flac" style="position:absolute;left:-9999px"><span id="fname" class="note"></span></div>
   <div class="row" style="margin-top:10px">
     <label for="hl">하이라이트(분:초)</label><input id="hl" type="text" inputmode="numeric" value="1:00" autocomplete="off">
-    <label for="len">그 앞 몇 초</label><input id="len" type="number" min="5" max="60" step="1" value="25">
+    <label for="len">멘트 길이(초)</label><input id="len" type="number" min="3" max="60" step="0.1" value="20">
   </div>
-  <p class="note">멘트가 흐르는 구간 = 하이라이트 앞 N초. 실제 식순은 앞뒤 2초를 더 만들어요(여기서도 같게 만들어요).</p>
+  <p class="note">만드는 구간 = 음악 시작 ~ 하이라이트. 식순과 같은 식이에요(음악이 멘트보다 10초 먼저 · «입장!» 끝 0.3초 뒤 하이라이트 · 앞뒤 0.5초 여유). 입장 멘트 녹음은 18 ~ 39초예요.</p>
+  <div class="row" style="margin-top:8px"><button type="button" id="synth">시험 신호로 재기(곡 없이 속도만)</button></div>
 </section>
 
 <section class="card" aria-labelledby="h1b">
@@ -69,8 +71,8 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--go
 
 <section class="card" aria-labelledby="h1c">
   <h2 id="h1c">3. 기록</h2>
-  <table><thead><tr><th>방법</th><th>엔진</th><th>받기</th><th>준비</th><th>만들기</th><th>배율</th><th>누른 뒤</th><th>30초 안</th></tr></thead><tbody id="log"></tbody></table>
-  <p class="note">배율 = 만들기 시간 ÷ 구간 길이(작을수록 빠름). 누른 뒤 = 처음 받기를 뺀, 누르고 다 될 때까지.</p>
+  <table><thead><tr><th>방법</th><th>구간</th><th>엔진</th><th>받기</th><th>준비</th><th>만들기</th><th>배율</th><th>누른 뒤</th><th>30초 안</th></tr></thead><tbody id="log"></tbody></table>
+  <p class="note">구간 = 음악 시작 ~ 하이라이트. 배율 = 만들기 시간 ÷ 만든 길이(작을수록 빠름). 누른 뒤 = 처음 받기를 뺀, 누르고 다 될 때까지.</p>
   <div class="row" style="margin-top:8px"><button type="button" id="copy">기록 복사</button></div>
   <pre id="raw" hidden></pre>
 </section>
@@ -85,7 +87,7 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--go
 (function(){
 'use strict';
 var D=document, $=function(id){ return D.getElementById(id); };
-var SR=44100, PAD=2, XF=0.3, SONG=null, NAME='', LOG=[], RES={}, AC=null, PLAY=null, WK=null, RUNNING=false, SEQ=0;
+var SR=44100, PAD=0.5, LEAD=10, BREATH=0.3, XF=0.3, SONG=null, NAME='', LOG=[], RES={}, AC=null, PLAY=null, WK=null, RUNNING=false, SEQ=0;
 var LABEL={center:'① 가운데 지우기',m9662:'② AI 가벼운(30MB)',hq3:'③ AI 고급(67MB)'};
 function dev(){ var n=navigator, gpu=!!n.gpu; return {ua:n.userAgent, cores:n.hardwareConcurrency||0, mem:n.deviceMemory||0, webgpu:gpu, coi:!!self.crossOriginIsolated}; }
 $('dev').textContent=(function(d){ return '이 기기: 코어 '+(d.cores||'?')+' · 메모리 '+(d.mem?d.mem+'GB':'?')+' · 그래픽 칩 '+(d.webgpu?'있음':'없음')+' · 스레드 '+(d.coi?'여러 개 가능':'1개(헤더 없음)'); })(dev());
@@ -104,9 +106,13 @@ $('file').addEventListener('change',function(){ var f=this.files&&this.files[0];
     var L=b.getChannelData(0), R=b.numberOfChannels>1?b.getChannelData(1):L; if(b.sampleRate!==SR){ /* decodeAudioData 는 컨텍스트 표본율(44.1k)로 맞춰 준다 */ }
     SONG={L:new Float32Array(L),R:new Float32Array(R),dur:b.duration,ch:b.numberOfChannels}; $('fname').textContent='‹'+f.name+'› · '+fmt(b.duration)+' · '+(b.numberOfChannels>1?'스테레오':'모노(가운데 지우기는 소리가 사라져요)'); $('run').disabled=false; })
   .catch(function(){ $('fname').textContent='이 파일은 풀지 못했어요 · MP3 · M4A 로 골라 주세요'; }); });
-function seg(){ var hl=parseT($('hl').value), len=Math.max(5,Math.min(60,+$('len').value||25)); if(!SONG||!(hl>0)) return null;
-  hl=Math.min(hl,SONG.dur-1); var a=Math.max(0,hl-len-PAD), b=Math.min(SONG.dur,hl+PAD), s0=Math.floor(a*SR), s1=Math.floor(b*SR);
-  return {hl:hl,len:len,a:a,b:b,L:SONG.L.slice(s0,s1),R:SONG.R.slice(s0,s1),sec:(s1-s0)/SR}; }
+/* ★[MR_WIN_SCENE_1129] 만드는 구간 = 음악 시작 ~ 하이라이트(entry-scene.js plan 과 같은 식: off = H − V − breath − lead · 0 아래면 0) + 앞뒤 0.5초 */
+function seg(){ var hl=parseT($('hl').value), V=Math.max(3,Math.min(60,+$('len').value||20)); if(!SONG||!(hl>0)) return null;
+  hl=Math.min(hl,SONG.dur-1); var off=Math.max(0,hl-V-BREATH-LEAD), a=Math.max(0,off-PAD), b=Math.min(SONG.dur,hl+PAD), s0=Math.floor(a*SR), s1=Math.floor(b*SR);
+  return {hl:hl,len:V,off:off,a:a,b:b,L:SONG.L.slice(s0,s1),R:SONG.R.slice(s0,s1),sec:(s1-s0)/SR}; }
+$('synth').addEventListener('click',function(){ var n=SR*45, L=new Float32Array(n), R=new Float32Array(n), s=7, rnd=function(){ s=(s*16807)%2147483647; return s/2147483647-0.5; };
+  for(var i=0;i<n;i++){ var t=i/SR, v=0.15*Math.sin(2*Math.PI*(330+40*Math.sin(Math.PI*t))*t)*((t%0.5)<0.42?1:0); L[i]=0.12*Math.sin(2*Math.PI*220*t)+0.05*rnd()+v; R[i]=0.12*Math.sin(2*Math.PI*277*t)+0.05*rnd()+v; }
+  SONG={L:L,R:R,dur:45,ch:2}; FULL=null; NAME='시험 신호(45초)'; $('hl').value='0:40'; $('fname').textContent='시험 신호 45초 · 하이라이트 0:40 · 소리는 들을 거리가 아니에요(속도만)'; $('run').disabled=false; });
 var wl=null; function wake(on){ try{ if(on&&navigator.wakeLock&&!wl) navigator.wakeLock.request('screen').then(function(x){ wl=x; },function(){}); if(!on&&wl){ wl.release(); wl=null; } }catch(e){} }
 $('run').addEventListener('click',function(){ if(RUNNING) return; var S=seg(); if(!S){ say('곡을 고르고 하이라이트를 분:초로 적어 주세요',true); return; }
   var list=[]; if($('mC').checked) list.push('center'); if($('m9').checked) list.push('m9662'); if($('mH').checked) list.push('hq3'); if(!list.length){ say('방법을 하나 이상 골라 주세요',true); return; }
@@ -117,14 +123,14 @@ $('run').addEventListener('click',function(){ if(RUNNING) return; var S=seg(); i
       else if(p.phase==='prep'){ say(LABEL[k]+' · 준비하는 중이에요'); }
       else if(p.phase==='run'){ say(LABEL[k]+' · 가사를 빼는 중 '+p.done+' / '+p.total); bar(p.done/p.total); } })
     .then(function(d){ var wall=performance.now()-t0, m=d.m, after=wall-(m.cached?0:m.dl); RES[k]={L:d.L,R:d.R,S:S};
-      var row={method:k, ep:m.ep, threads:m.threads, why:m.why, dl:m.cached?0:m.dl, cached:m.cached, prep:m.prep, proc:m.proc, model:m.model, dsp:m.dsp, chunks:m.chunks, seg:+S.sec.toFixed(2), rtf:+(m.proc/1000/S.sec).toFixed(3), afterPress:+(after/1000).toFixed(2), pass30:after<=30000, at:new Date().toISOString(), file:NAME, hl:S.hl, len:S.len};
+      var row={method:k, win:+((S.hl-S.off)).toFixed(2), ep:m.ep, threads:m.threads, why:m.why, dl:m.cached?0:m.dl, cached:m.cached, prep:m.prep, proc:m.proc, model:m.model, dsp:m.dsp, chunks:m.chunks, seg:+S.sec.toFixed(2), rtf:+(m.proc/1000/S.sec).toFixed(3), afterPress:+(after/1000).toFixed(2), pass30:after<=30000, at:new Date().toISOString(), file:NAME, hl:S.hl, len:S.len};
       LOG.push(row); paintLog(); ear(k); next(); })
     .catch(function(e){ if(e.message==='STOP'){ say('그만뒀어요'); done(); return; } say(LABEL[k]+' · 만들지 못했어요 · '+e.message,true); LOG.push({method:k,error:e.message,at:new Date().toISOString()}); paintLog(); next(); }); })();
   function done(){ RUNNING=false; $('run').disabled=!SONG; $('stop').disabled=true; wake(false); bar(1); if(!/만들지 못했|그만뒀/.test($('st').textContent)) say('다 됐어요 · 목소리가 조금 남을 수 있어요. 아래에서 들어 보세요'); } });
 $('stop').addEventListener('click',function(){ if(!WK) return; WK.terminate(); WK=null; RUNNING=false; $('run').disabled=!SONG; $('stop').disabled=true; wake(false); say('그만뒀어요'); bar(0); });
 $('wipe').addEventListener('click',function(){ ask({type:'wipe'}).then(function(d){ say('저장한 AI 모델을 지웠어요('+d.n+'개) · 다음에 AI 방법을 쓰면 다시 받아요'); }); });
-function paintLog(){ $('log').innerHTML=LOG.map(function(r){ if(r.error) return '<tr><td>'+LABEL[r.method]+'</td><td colspan="7" class="no">'+esc(r.error)+'</td></tr>';
-  return '<tr><td>'+LABEL[r.method]+'</td><td class="n">'+r.ep+(r.ep==='wasm'?' ×'+r.threads:'')+'</td><td class="n">'+(r.cached?'저장본':ms(r.dl))+'</td><td class="n">'+ms(r.prep)+'</td><td class="n">'+ms(r.proc)+'</td><td class="n">'+r.rtf+'</td><td class="n">'+r.afterPress+'초</td><td class="'+(r.pass30?'ok':'no')+'">'+(r.pass30?'예':'아니요')+'</td></tr>'; }).join('');
+function paintLog(){ $('log').innerHTML=LOG.map(function(r){ if(r.error) return '<tr><td>'+LABEL[r.method]+'</td><td colspan="8" class="no">'+esc(r.error)+'</td></tr>';
+  return '<tr><td>'+LABEL[r.method]+'</td><td class="n">'+(r.win!=null?r.win+'초':'-')+'</td><td class="n">'+r.ep+(r.ep==='wasm'?' ×'+r.threads:'')+'</td><td class="n">'+(r.cached?'저장본':ms(r.dl))+'</td><td class="n">'+ms(r.prep)+'</td><td class="n">'+ms(r.proc)+'</td><td class="n">'+r.rtf+'</td><td class="n">'+r.afterPress+'초</td><td class="'+(r.pass30?'ok':'no')+'">'+(r.pass30?'예':'아니요')+'</td></tr>'; }).join('');
   $('raw').textContent=JSON.stringify({device:dev(),runs:LOG},null,1); }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 $('copy').addEventListener('click',function(){ var t=$('raw').textContent||JSON.stringify({device:dev(),runs:LOG}); var pr=$('raw');
@@ -138,7 +144,7 @@ function ear(k){ var r=RES[k], el=D.createElement('div'); el.className='res'; el
     if(m==='ab'&&PLAY&&PLAY.k===k&&PLAY.m==='ab'){ PLAY.flip(); b.textContent=PLAY.on?'번갈아 듣기 · 지금 반주':'번갈아 듣기 · 지금 원곡'; return; }
     var same=PLAY&&PLAY.k===k&&PLAY.m===m; stopPlay(); if(same) return; play(k,m,b); }); $('ears').appendChild(el); }
 function play(k,m,btn){ var r=RES[k], S=r.S, a=ac(), t=a.currentTime+0.08, srcs=[], g1, g2;
-  var orig=buf(S.L,S.R), mr=buf(r.L,r.R), off=Math.max(0,S.hl-S.len-S.a), hlAt=S.hl-S.a;   /* 구간 안 시각 — 앞 2초 덧댄 만큼 건너뛰고 멘트 구간부터 */
+  var orig=buf(S.L,S.R), mr=buf(r.L,r.R), off=Math.max(0,S.off-S.a), hlAt=S.hl-S.a;   /* 구간 안 시각 — 앞 여유만큼 건너뛰고 음악 시작부터 */
   if(m==='orig'||m==='mr'){ var s=a.createBufferSource(); s.buffer=m==='mr'?mr:orig; s.connect(a.destination); s.start(t,off); srcs.push(s); }
   else if(m==='ment'){ /* 반주 → 하이라이트 0.3초 전부터 원곡(같은 자리) · 하이라이트 뒤 8초까지 */
     var dur=(hlAt-off)+8, s1=a.createBufferSource(), s2=a.createBufferSource(); g1=a.createGain(); g2=a.createGain(); s1.buffer=mr; s2.buffer=fullOrig(S); s1.connect(g1); g1.connect(a.destination); s2.connect(g2); g2.connect(a.destination);
