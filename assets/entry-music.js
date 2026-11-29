@@ -181,7 +181,7 @@
   function upDel(){ ++UP_ID; hush(); UPS=null; var s=St(), r=upRec(), fid=r&&r.fid; if(r&&r.mrf&&r.mrf.fid) mrDel(r.mrf.fid); if(MJ.sig===mrSig(r)) mrStop();   /* ★[MR_CHIPS_1129] 반주 구간도 함께 */ if(upOn()){ scReset(); delete s.mu; } delete s.muUp; save(); fDel(); svReset(); if(fid) srvDel(fid); redraw(); toast('올린 곡을 뺐어요'); }   /* [ENTRY_SONG_UP] 스튜디오 파일도 지운다 · [REC_SONG_1012] 추천 곡을 고른 채면 그 곡은 그대로 */
   /* [HOOK_TYPE] 분:초 · 폰 숫자 자판에는 «:»이 없어 숫자만 적어도 읽는다(105 → 1:05 · 두 자리까지는 초) · 0:00 부터 곡 끝 5초 전까지 · 적은 때에서 1초 안 가장 크게 커지는 곳으로 당겨 맞춘다 */
   function upParse(s){ s=String(s||'').replace(/\s+/g,'').replace(/：/g,':'); if(!s) return null; var m=/^(\d{1,3})[:.,](\d{1,2})$/.exec(s), mi, se;
-    if(m){ mi=+m[1]; se=+m[2]; } else if(/^\d{1,4}$/.test(s)){ var n=+s; if(s.length<=2) return {t:n}; mi=Math.floor(n/100); se=n%100; } else return null;
+    if(m){ if(m[2].length<2) return {err:'초는 두 자리로 적어 주세요(예: 2:30)'}; mi=+m[1]; se=+m[2]; }   /* ★[PICK_NUM_MSG_1129 J-1129-93] «2:3»을 2:03으로 몰래 바꾸지 않는다 */ else if(/^\d{1,4}$/.test(s)){ var n=+s; if(s.length<=2) return {t:n}; mi=Math.floor(n/100); se=n%100; } else return null;
     if(se>59) return {err:'초는 59까지 적어 주세요'}; return {t:mi*60+se}; }
   function upSnap(Sg,t){ var p=Sg&&Sg.p20; if(!p||!p.length) return t; var a=Math.max(6,Math.floor((t-0.25)*20)), b=Math.min(p.length-1,Math.ceil((t+1)*20)), bi=-1, br=0;
     for(var i=a;i<=b;i++){ var pre=0; for(var j=i-6;j<i;j++) if(p[j]>pre) pre=p[j]; var r=p[i]/Math.max(pre,1e-4); if(r>br){ br=r; bi=i; } }
@@ -193,7 +193,14 @@
   var PK={pos:0,mark:null,num:false};
   function pkNow(){ var p=PREV; if(p&&p.key==='pick'&&AC){ return Math.max(0,p.x0+Math.max(0,AC.currentTime-p.t0)); } return PK.pos; }
   function pkTick(){ var el=D.getElementById('muPkNow'), u=upCur(); if(!el||!u||!(PREV&&PREV.key==='pick')) return; el.textContent='멈추기 · '+fmtMS(pkNow())+' / '+fmtMS(u.Sg.dur); requestAnimationFrame(function(){ setTimeout(pkTick,200); }); }
-  function ownDone(txt){ var was=!!(typeof MK!=='undefined'&&MK.muPick); if(was) MK.muPick=false; hush(); var ok=upOwnSet(txt); if(was) { if(!ok) MK.muPick=true; renderAll(); } return ok; }   /* 맞췄으면 빌더 render 로 창을 걷는다(redraw 는 카드만) */   /* 맞추면 창을 닫고 카드에서 «n:nn에 맞췄어요» · 틀리면 창은 그대로 */
+  function ownDone(txt){ var was=!!(typeof MK!=='undefined'&&MK.muPick), said=''; if(was) MK.muPick=false; hush(); var ok=upOwnSet(txt,function(m){ said=m; }); if(was) { if(!ok) MK.muPick=true; renderAll(); } if(said){ if(ok||!was) toast(said); else pkSay(said); } return ok; }   /* ★[PICK_NUM_MSG_1129] 창이 걷힌 뒤에 아래 알림(창이 떠 있으면 _noteToast 가 버린다) · 창에 남으면 창 안 한 줄 */
+  /* ★★[PICK_NUM_MSG_1129 J-1129-93 2026-11-29 0-2 시험 · 3-0 검증] 창(#mkRecDlg)이 떠 있으면 _noteToast 가 알림을 버려 «숫자로 맞추기»의 오류 · 성공이 말 없이 사라졌다.
+     창 안 «숫자로 맞추기» 줄 바로 아래 한 줄(#muOwnMsg · 12.5px · 진사 · aria-live polite · 자리는 늘 잡아 둠 = 창이 흔들리지 않게)에 띄운다 · 토스트는 쓰지 않는다 · 창 밖 _noteToast 는 그대로 */
+  function pkSay(m){ PK.msg=m||''; var el=D.getElementById('muOwnMsg'); if(!el) return; el.textContent=''; setTimeout(function(){ var e2=D.getElementById('muOwnMsg'); if(e2) e2.textContent=PK.msg; },40); }   /* 비웠다 채워 읽기 프로그램이 같은 말도 다시 읽게 */
+  function numSet(txt){ var u=upCur(); if(!u) return false; var r=upParse(txt);   /* 숫자로 맞추기 = «여기»처럼 고른 자리만 · 넣는 것은 «이 자리로»(창을 X 로 닫으면 안 들어간다 · 들으면서 고르기와 같은 약속) */
+    if(!r){ pkSay('분:초로 적어 주세요'); return false; } if(r.err){ pkSay(r.err); return false; }
+    if(r.t>u.Sg.dur-5){ pkSay('곡 끝 5초 전까지 적어 주세요'); return false; }
+    hush(); PK.mark=r.t; u.ownTxt=fmtMS(r.t); PK.msg=fmtMS(r.t)+'에 맞췄어요'; redraw(); pkSay(PK.msg); return true; }   /* 맞췄으면 빌더 render 로 창을 걷는다(redraw 는 카드만) */   /* 맞추면 창을 닫고 카드에서 «n:nn에 맞췄어요» · 틀리면 창은 그대로 */
   function pickBody(){ var u=upCur(); if(!u||!u.Sg) return '<p class="mk-note mk-dlg-c1">곡을 먼저 올려 주세요</p><button type="button" class="mk-dlg-go" data-fk="mupkok" onclick="mkDlgClose()">닫기</button>';
     var dur=u.Sg.dur, pl=!!(PREV&&PREV.key==='pick'), px=!!(PREV&&PREV.key==='pickx'), m=PK.mark, h='';
     h+='<p class="mk-note mk-dlg-c1 mk-two"><span>곡을 틀고, 두 분이 걸어 나왔으면 하는 순간에 «여기»를 눌러 주세요</span><span>누른 뒤 1초씩 옮길 수 있어요</span></p>';
@@ -205,12 +212,13 @@
         +'<div class="mk-dlg-sub"><button type="button" class="pk-link" data-fk="mupkm" onclick="emAct(\'pkmove\',-1)">−1초</button><button type="button" class="pk-link" data-fk="mupkp" onclick="emAct(\'pkmove\',1)">+1초</button><button type="button" class="pk-link" data-fk="mupkl" aria-pressed="'+px+'" onclick="emAct(\'pklisten\')">'+(px?'멈추기':'여기부터 듣기')+'</button></div>'
         +(after<UP_WALK?'<p class="mk-note mk-dlg-c1" data-fk="mupkwarn">걷는 중에 곡이 끝나요 · 커진 뒤 '+Math.max(0,Math.floor(after))+'초만 남아요. 끝나면 피아노가 이어받아요</p>':''); }
     h+='<div class="mk-dlg-sub mu-pkn">'+(PK.num?'<input id="muOwn" class="tin" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="6" placeholder="0:00" aria-label="분:초 · 이 곡은 '+fmtMS(Math.max(0,dur-5))+'까지" data-fk="muown" value="'+e(u.ownTxt||'')+'" oninput="emAct(\'owntxt\',this)"><button type="button" class="pk-link" data-fk="muownset" onclick="emAct(\'ownset\',this)">숫자로 맞추기</button>'
-      :'<button type="button" class="pk-link" data-fk="mupknum" onclick="emAct(\'pknum\')">숫자로 적기</button>')+'</div>';
+      :'<button type="button" class="pk-link" data-fk="mupknum" onclick="emAct(\'pknum\')">숫자로 적기</button>')+'</div>'
+      +(PK.num?'<p class="mu-msg" id="muOwnMsg" data-fk="muownmsg" role="status" aria-live="polite">'+e(PK.msg||'')+'</p>':'');   /* [PICK_NUM_MSG_1129] 알림 자리 한 줄 */
     return h+'<button type="button" class="mk-dlg-go" data-fk="mupkok"'+(m==null?' disabled':'')+' onclick="emAct(\'pkok\')">이 자리로</button>'; }
-  function upOwnSet(txt){ var uc=upCur(); if(!uc) return false; var r=upParse(txt);
-    if(!r){ toast('분:초로 적어 주세요'); return false; } if(r.err){ toast(r.err); return false; }
-    if(r.t>uc.Sg.dur-5){ toast('곡 끝 5초 전까지 적어 주세요'); return false; }   /* ★[OWN_END_1031 식순 걷기 2라운드 12] 안내 끝 시각과 받는 끝 시각을 같게(곡 끝 5초 전) */
-    var ts=upSnap(uc.Sg,r.t); uc.own={t:ts,typed:r.t,after:uc.Sg.dur-ts,own:true}; uc.ownTxt=fmtMS(r.t); uc.pick=upList(uc).length-1; keep(uc); redraw(); toast(fmtMS(r.t)+'에 맞췄어요'); return true; }
+  function upOwnSet(txt,say){ say=say||toast; var uc=upCur(); if(!uc) return false; var r=upParse(txt);
+    if(!r){ say('분:초로 적어 주세요'); return false; } if(r.err){ say(r.err); return false; }
+    if(r.t>uc.Sg.dur-5){ say('곡 끝 5초 전까지 적어 주세요'); return false; }   /* ★[OWN_END_1031 식순 걷기 2라운드 12] 안내 끝 시각과 받는 끝 시각을 같게(곡 끝 5초 전) */
+    var ts=upSnap(uc.Sg,r.t); uc.own={t:ts,typed:r.t,after:uc.Sg.dur-ts,own:true}; uc.ownTxt=fmtMS(r.t); uc.pick=upList(uc).length-1; keep(uc); redraw(); say(fmtMS(r.t)+'에 맞췄어요'); return true; }
 
   /* ── 미리 듣기(이 칸만의 소리 · 빌더 소리와 겹치지 않게) ── */
   function quietOthers(){ try{ _stopAud(); }catch(x){} try{ _stopMkOnly(); }catch(x){} try{ _lpHush(); }catch(x){} }
@@ -908,14 +916,14 @@
     if(a==='prev'){ var u=upCur(); if(u) play('up',upList(u)[u.pick]?upList(u)[u.pick].t:u.Sg.dur*0.3,CAR_PRE,CAR_LEN); return; }   /* [PREV_12_60_1013] 올린 곡도 추천 곡과 같은 값 — 숫자를 따로 적지 않는다 */
     if(a==='hookprev'){ var u2=upCur(), c=upList(u2)[arg]; if(c) play('up#'+arg,c.t,8,16); return; }
     if(a==='hookpick'){ var u3=upCur(), c3=upList(u3)[arg]; if(!c3||u3.pick===arg) return; u3.pick=arg; keep(u3); redraw(); toast(fmtMS(c3.typed!=null?c3.typed:c3.t)+'에 맞췄어요'); return; }
-    if(a==='owntxt'){ var u4=upCur(); if(u4&&arg) u4.ownTxt=arg.value; return; }   /* 적는 중인 글은 기억 — 다시 그려도 칸이 비지 않게 */
-    if(a==='ownset'){ var oi=D.getElementById('muOwn'); if(!ownDone(oi?oi.value:'')&&oi) try{ oi.focus({preventScroll:true}); }catch(x){} return; }
+    if(a==='owntxt'){ var u4=upCur(); if(u4&&arg) u4.ownTxt=arg.value; if(PK.msg){ PK.msg=''; var om=D.getElementById('muOwnMsg'); if(om) om.textContent=''; } return; }   /* [PICK_NUM_MSG_1129] 고쳐 적으면 앞 알림은 걷는다 */   /* 적는 중인 글은 기억 — 다시 그려도 칸이 비지 않게 */
+    if(a==='ownset'){ var oi=D.getElementById('muOwn'); if(!numSet(oi?oi.value:'')&&oi) try{ oi.focus({preventScroll:true}); }catch(x){} return; }   /* [PICK_NUM_MSG_1129] 창 안에서 맞추고 알림은 창 안 한 줄 */
     /* ★[PICK_LISTEN_1129] «들으면서 고르기» 창 — 곡 틀기 · ±10초 · 여기 · ±1초 · 여기부터 듣기(3초 전) · 숫자로 적기(작게) · 이 자리로 */
-    if(a==='pickopen'){ var pu=upCur(); if(!pu||!pu.Sg) return; var pc=upList(pu)[pu.pick]; PK={pos:Math.max(0,Math.min(pu.Sg.dur-6,(pc?pc.t:pu.Sg.dur*0.3)-15)),mark:null,num:false}; hush(); MK.muPick=true; renderAll(); return; }
+    if(a==='pickopen'){ var pu=upCur(); if(!pu||!pu.Sg) return; var pc=upList(pu)[pu.pick]; PK={pos:Math.max(0,Math.min(pu.Sg.dur-6,(pc?pc.t:pu.Sg.dur*0.3)-15)),mark:null,num:false,msg:''}; hush(); MK.muPick=true; renderAll(); return; }
     if(a==='pkplay'){ var pu2=upCur(); if(!pu2) return; if(PREV&&PREV.key==='pick'){ PK.pos=pkNow(); hush(); redraw(); return; } if(PK.pos>pu2.Sg.dur-6) PK.pos=0; play('pick',PK.pos,0,pu2.Sg.dur-PK.pos); pkTick(); return; }
     if(a==='pkseek'){ var pu3=upCur(); if(!pu3) return; var on3=!!(PREV&&PREV.key==='pick'); PK.pos=Math.max(0,Math.min(pu3.Sg.dur-6,pkNow()+arg)); if(on3){ hush(); play('pick',PK.pos,0,pu3.Sg.dur-PK.pos); pkTick(); } else redraw(); return; }
-    if(a==='pkhere'){ var pu4=upCur(); if(!pu4) return; PK.mark=Math.max(1,Math.min(pu4.Sg.dur-5,Math.round(pkNow()))); redraw(); return; }
-    if(a==='pkmove'){ var pu5=upCur(); if(!pu5||PK.mark==null) return; PK.mark=Math.max(1,Math.min(pu5.Sg.dur-5,PK.mark+arg)); if(PREV&&PREV.key==='pickx'){ hush(); play('pickx',PK.mark,3,8); } else redraw(); return; }
+    if(a==='pkhere'){ var pu4=upCur(); if(!pu4) return; PK.mark=Math.max(1,Math.min(pu4.Sg.dur-5,Math.round(pkNow()))); PK.msg=''; redraw(); return; }
+    if(a==='pkmove'){ var pu5=upCur(); if(!pu5||PK.mark==null) return; PK.mark=Math.max(1,Math.min(pu5.Sg.dur-5,PK.mark+arg)); PK.msg=''; if(PREV&&PREV.key==='pickx'){ hush(); play('pickx',PK.mark,3,8); } else redraw(); return; }
     if(a==='pklisten'){ if(PK.mark==null) return; if(PREV&&PREV.key==='pick') PK.pos=pkNow(); play('pickx',PK.mark,3,8); return; }   /* [PICK_LISTEN_1129] 고른 자리 3초 전부터 8초 · 같은 단추로 멈춤(play 가 같은 key 면 멈춘다) */
     if(a==='pknum'){ PK.num=true; redraw(); setTimeout(function(){ var n=D.getElementById('muOwn'); if(n) try{ n.focus(); }catch(x){} },30); return; }
     if(a==='pkok'){ if(PK.mark==null) return; ownDone(fmtMS(PK.mark)); return; }   /* 틀리면 칸으로 돌아가 고친다 */

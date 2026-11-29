@@ -24841,6 +24841,14 @@ nochk 'class="mu-own"><input id="muOwn"' assets/entry-music.js
 chk "c.own?'직접 고른 자리 · ':''" assets/entry-music.js 1
 chk "if(MK.muPick&&window.EntryMusic&&EntryMusic.pickBody) return {t:'들으면서 고르기'" order-preview.html 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/pick-listen.mjs >/dev/null 2>&1; _pkl=$?; if [ "$_pkl" = 1 ]; then echo 'FAIL pick-listen: 입장 음악 «들으면서 고르기» 창 [PICK_LISTEN_1129]'; fail=1; else echo "ok pick-listen($_pkl)"; fi; fi
+# ★★[PICK_NUM_MSG_1129 J-1129-93 2026-11-29 0-2 시험 · 3-0 검증 · 부장 지시] 곡 올리기 창 «숫자로 맞추기» 알림 — 창이 떠 있으면 _noteToast 가 버려 오류 · 성공이 말 없이 사라졌다.
+#   창 안 «숫자로 맞추기» 바로 아래 한 줄(#muOwnMsg · 12.5px · 진사 · aria-live polite · 자리 고정) · 토스트 안 씀 · «2:3»은 몰래 2:03 대신 «초는 두 자리로» · 숫자로 맞추기 = 고른 자리(넣는 것은 «이 자리로») · 창 밖 _noteToast 그대로
+chk 'PICK_NUM_MSG_1129' assets/entry-music.js 6
+chk 'PICK_NUM_MSG_1129' order-preview.html 1
+chk "function _noteToast(m){ if(m&&!_inDlg()) _lsToast(m); }" order-preview.html 1                 # 창 밖 동작 그대로(J-1129-93 4번) — 창 안 말은 #muOwnMsg 가 맡는다
+chk "if(m\[2\].length<2) return {err:'초는 두 자리로 적어 주세요(예: 2:30)'};" assets/entry-music.js 1   # «2:3» 을 2:03 으로 몰래 바꾸지 않는다
+nochk "if(a==='ownset'){ var oi=D.getElementById('muOwn'); if(!ownDone(" assets/entry-music.js         # ★옛 길(창이 떠 있는 채 toast → 버려짐) — 되살리지 말 것
+if command -v node >/dev/null 2>&1; then node scripts/audit/pick-num-msg.mjs >/dev/null 2>&1; _pnm=$?; if [ "$_pnm" = 1 ]; then echo 'FAIL pick-num-msg: 곡 올리기 창 «숫자로 맞추기» 알림이 창 안 한 줄에 안 뜬다 [PICK_NUM_MSG_1129]'; fail=1; else echo "ok pick-num-msg($_pnm)"; fi; fi
 # ★★★[MR_CHIPS_1129 2026-11-29 대표님 귀 판정 «추천대로»(docs handoff_1111/entry_mr_1128/DECISIONS_1128 · 11/29 10:52 · 10:57)] 입장 곡 «멘트 아래» 칩 «원곡 그대로 · 가사 빼고 · 잔잔하게»
 #   가사 빼고 = ③ AI 반주(HQ_3 · 스테레오 · 뒤에서 만들기 · 그동안 ①) · 잔잔하게 = ① 가운데 지우기(모노) · 하이라이트 0.3초 앞 같은 힘 교차로 원곡 스테레오 · 못 만든 기기는 스튜디오가 대신(mrf.st studio)
 #   엔진 · 모델은 /assets/vendor/ 판 고정 [MR_VENDOR_1129] · 스위치는 끈 채 들어간다 [MR_SWITCH_1129](켜기 = entry-music.js MR_ON 한 줄 · 시험 ?mr=1)

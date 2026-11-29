@@ -107,7 +107,7 @@ try {
     ok(`${W} 2 초안 S.mu.fid = 받은 id · 머리 «저장»이 켜지고 누르면 초안에 실려 간다 · 줄 파일 처리기는 mu 를 건너뛴다`, S1.mu && S1.mu.fid === (H1.files[0] || {}).id && !!S1.mu.sid && SB1 && SB1.on && SB1.t === '저장' && H1s.saved && H1s.saved.fid === S1.mu.fid && !S1.upLs.includes('mu') && !S1.rfErr.includes('mu'), { mu: S1.mu, SB1, saved: H1s.saved, upLs: S1.upLs, rfErr: S1.rfErr });
     // 3
     await pg.evaluate(() => { H.delay = 60; });
-    await f.click('[data-fk="mupick"]'); await f.waitForTimeout(300); await f.click('[data-fk="mupknum"]'); await f.waitForTimeout(200); await f.fill('#muOwn', '105'); await f.click('[data-fk="muownset"]'); await f.waitForTimeout(600);
+    await f.click('[data-fk="mupick"]'); await f.waitForTimeout(300); await f.click('[data-fk="mupknum"]'); await f.waitForTimeout(200); await f.fill('#muOwn', '105'); await f.click('[data-fk="muownset"]'); await f.waitForTimeout(250); await f.click('[data-fk="mupkok"]');   /* [PICK_NUM_MSG_1129] 숫자로 맞추기 = 고른 자리만(창 안 한 줄) · 넣는 것은 «이 자리로» */ await f.waitForTimeout(600);
     const S3 = await st(f), H3 = await H(pg);
     ok(`${W} 3 자리만 바꾸면(직접 적기 1:05) 다시 보내지 않는다 · fid · 곡 번호 그대로`, S3.mu && S3.mu.typed === 65 && S3.mu.fid === S1.mu.fid && S3.mu.sid === S1.mu.sid && H3.log.filter((x) => x === 'momentedit:ritualFile:mu').length === 1 && H3.files.length === 1 && H3.dels.length === 0, { mu: S3.mu, log: H3.log, dels: H3.dels });
     // 4

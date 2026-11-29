@@ -60,7 +60,7 @@ try {
     ok('B 다음 «다른 곡 올리기»는 창 없이 바로 파일 창', !!ch2 && !(await panel(pg)), { ch2: !!ch2 });
     if (ch2) await pg.keyboard.press('Escape');
     // D — 직접 적기 2:10 → 곡 길이 150초 · 커진 뒤 20초 안팎
-    await pg.click('[data-fk="mupick"]'); await pg.waitForTimeout(300); await pg.click('[data-fk="mupknum"]'); await pg.waitForTimeout(200); await pg.fill('#muOwn', '2:10'); await pg.click('[data-fk="muownset"]'); await pg.waitForTimeout(500);
+    await pg.click('[data-fk="mupick"]'); await pg.waitForTimeout(300); await pg.click('[data-fk="mupknum"]'); await pg.waitForTimeout(200); await pg.fill('#muOwn', '2:10'); await pg.click('[data-fk="muownset"]'); await pg.waitForTimeout(250); await pg.click('[data-fk="mupkok"]');   /* [PICK_NUM_MSG_1129] 숫자로 맞추기 = 고른 자리만(창 안 한 줄) · 넣는 것은 «이 자리로» */ await pg.waitForTimeout(500);
     const D = await pg.evaluate(() => { const u = EntryMusic._t.ups(), c = u.own; return { note: (document.querySelector('.ls-mu .mu-hks .mu-row.on .mu-a') || {}).textContent, after: c && c.after, rec: (document.querySelector('.ls-mu .mu-hks .mu-row .mu-a') || {}).textContent }; });
     const N = Math.floor(D.after || 0);
     ok(`D 걷는 중에 끝나는 자리 → «걷는 중에 곡이 끝나요 · 커진 뒤 ${N}초만 남아요»(파일에서 잰 값) · 이어지는 자리는 그대로 [WALK_WHY_1128]`, D.note === `직접 고른 자리 · 걷는 중에 곡이 끝나요 · 커진 뒤 ${N}초만 남아요. 끝나면 피아노가 이어받아요` && N >= 15 && N <= 25 && /걷는 동안 곡이 이어져요$/.test(D.rec || ''), D);
