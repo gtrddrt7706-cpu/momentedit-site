@@ -490,6 +490,29 @@ function _prodUiStrip(json, track) { _gsr_();
     //   별을 담거나 공개를 켜고 끄는 것만으로 재확인을 요구하면 근거 없는 재확인 피로만 남는다.
     //   ※ 위 언더바 규칙이 이미 지우지만, 그 규칙을 미래에 손대도 이 의도가 조용히 깨지지 않게 명시적으로 고정(회귀 방지).
     delete o._favs;
+    /* ★[CONFIRM_CHECK_KEEP_1129 2026-11-29 컨트롤 타워 지시 · 교차 검토 1번] 식순의 «준비할 것» 체크는 확인서 내용이 아니다 —
+         확정(예식 확인서) 뒤 마이페이지 «준비할 것»(PREP_HUB_1123 · _prhDraftSave)이나 빌더에서 체크 하나만 눌러도
+         S.mkc 값과 고친 시각(S.fAt)이 달라져 확인서가 풀리고 «재확인 필요»가 떴다.
+       뺀다: S.mkc 의 체크 값(숫자 · 참거짓 = 눌렀다 · 풀었다) · S.fAt(칸마다 고친 시각 · 글 칸 S.tx 는 그대로 비교) ·
+             CONFIRM_CHECK_SLOTS 에 적은 열쇠(앞으로 생길 준비 체크 기록 자리 · 지금은 'pck' 하나 · 아직 쓰는 곳 없음).
+       남긴다: S.mkc 의 글 값('site' = 덕담 · 축사 «원고 없이 현장에서 바로») — 관리 화면 · 역할 글이 읽는 식순 내용이라 바뀌면 지금처럼 풀린다.
+       ★체크 저장은 서버의 칸마다 합치기([TX_MERGE] _ritualTxMerge)를 지나며 초안을 다듬는다 — 빈 S.up({})을 붙이고 옛 한 칸 사본(vowText 등)을 S.tx 로 다시 짓는다.
+         그 다듬기만으로도 확인서가 풀렸다(시험 1 · 옛 초안) → 빈 S.up 은 없는 것과 같이 보고, S.tx 에 그 글 칸이 있는 옛 한 칸 사본은 뺀다(S.tx 를 그대로 비교하므로 글이 바뀌면 여전히 풀린다 ·
+         _ritualCapLen_ [RITUAL_CAP_OWN] 와 같은 규칙 · S.tx 가 없는 옛 코스 초안의 사본은 그대로 비교).
+       식순의 다른 내용(순간 · 칩 · 순서 · 글 S.tx)이 바뀌면 지금처럼 확인서가 풀린다(회귀 금지 · automation/tests/confirm-check.test.js). */
+    if (track === 'ritual' && o.S && typeof o.S === 'object') {
+      var CONFIRM_CHECK_SLOTS = ['fAt', 'pck'];
+      for (var ci = 0; ci < CONFIRM_CHECK_SLOTS.length; ci++) delete o.S[CONFIRM_CHECK_SLOTS[ci]];
+      if (o.S.up && typeof o.S.up === 'object' && !Object.keys(o.S.up).length) delete o.S.up;
+      if (o.S.tx && typeof o.S.tx === 'object') {
+        for (var lk in TX_MERGE_LEG) { if (Object.prototype.hasOwnProperty.call(o.S.tx, lk + '.g') || Object.prototype.hasOwnProperty.call(o.S.tx, lk + '.b')) delete o.S[TX_MERGE_LEG[lk]]; }
+      }
+      if (o.S.mkc && typeof o.S.mkc === 'object') {
+        var mk = {}, mn = 0;
+        for (var mid in o.S.mkc) { if (Object.prototype.hasOwnProperty.call(o.S.mkc, mid) && typeof o.S.mkc[mid] === 'string') { mk[mid] = o.S.mkc[mid]; mn++; } }
+        if (mn) o.S.mkc = mk; else delete o.S.mkc;   // 같은 규칙을 양쪽에 똑같이 적용하므로 열쇠 순서도 양쪽이 같다(JSON 문자열 비교)
+      }
+    }
     return JSON.stringify(o);
   } catch (e) { return String(json); }
 }
