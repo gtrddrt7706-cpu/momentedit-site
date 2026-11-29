@@ -1027,7 +1027,7 @@ function rfPrefetch(){ var code = QS.get('rf') || '', tok = ''; try { tok = loca
         .catch(function(e){ if (e === 1 || RF_GEN[k] !== gen) return; if (e !== 0) RF_WHY[k] = (e && e.__rfNet) ? rfWhy(null, e) : '받은 파일을 이 기기에서 열지 못했어요 (코드 M6)'; RF_ST[k] = (e && e.__rfNet && typeof rfOwnFall === 'function') ? 'look' : 'fail'; rfPaint(); if (RF_ST[k] === 'look') rfOwnFall(k, id, gen, isUp); }); });   // [RF_LOOK_WAIT] 찾는 동안은 'look'(시작이 기다린다)
     if (L && L.ok && typeof rfOwnSupPut === 'function') rfOwnSupPut(supMap);   // [RF_SUP_OFF]   // [RF_GEN] · [VC_DEC_1030_8] 연결이 끊겨 못 받았으면 이 기기에 받아 둔 같은 파일로
     /* ★[ENTRY_SCENE_DAY] 입장 음악 — 초안의 곡 id(S.mu.fid · 목록에 있으면) · 없으면(곡을 보낸 뒤 저장 전에 열었을 때) 같은 이름의 가장 새 곡(목록은 최신이 위) */
-    if (typeof ESD !== 'undefined') { ESD.mrCtx = { call: call, code: code, L: L }; if (esdWant() && ESD.st === 'ok') esdMrPrep(); }   // [MR_CONSOLE_1129] 곡을 이미 받아 둔 채 다시 받으면 반주만 다시 본다(목록이 새로 왔다 · 스튜디오가 올린 반주)
+    if (typeof ESD !== 'undefined') { ESD.mrCtx = { call: call, code: code, L: L }; if (esdWant() && ESD.st === 'ok') { try { esdMrPrep(); } catch (e) {} } }   // [MR_CONSOLE_1129] 곡을 이미 받아 둔 채 다시 받으면 반주만 다시 본다(목록이 새로 왔다 · 스튜디오가 올린 반주)
     if (esdWant() && ESD.st !== 'ok' && ESD.st !== 'busy') { var mu = S.mu, mid = mu.src === 'rec' ? 'rec:' + mu.k : (mu.fid && (!L || !L.ok || have[mu.fid])) ? mu.fid : '';   // [REC_SONG_1012] 추천 곡은 드라이브 ME_추천곡 폴더에서(adminRitualFileGet 'rec:<곡 키>')
       if (!mid && L && L.ok) ((L.files) || []).forEach(function(f){ if (!mid && f.key === 'mu' && (!mu.name || String(f.name || '').indexOf(mu.name) >= 0)) mid = f.id; });
       if (!mid) { ESD.st = listWhy ? 'fail' : ''; ESD.why = listWhy; rfPaint(); }
@@ -1035,7 +1035,7 @@ function rfPrefetch(){ var code = QS.get('rf') || '', tok = ''; try { tok = loca
         call('adminRitualFileGet', [code, mid]).then(function(d){ if (ESD.gen !== eg) throw 1; if (!d || !d.ok || !d.data) { ESD.why = rfWhy(d); throw 0; }
             var bin = atob(d.data), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
             return esdDecode(u.buffer).catch(function(){ if (ESD.gen === eg) ESD.why = '받은 곡을 이 기기에서 열지 못했어요 (코드 M6)'; throw 0; }); })
-          .then(function(b){ if (ESD.gen !== eg) throw 1; var Sg = ES.prepSong(b); delete Sg.x; ESD.Sg = Sg; ESD.st = 'ok'; esdMrPrep(); rfPaint(); esdPrepVoice();   /* [MR_CONSOLE_1129] 곡을 받으면 «멘트 아래» 반주를 챙긴다 */ try { render(); } catch (e) {} })
+          .then(function(b){ if (ESD.gen !== eg) throw 1; var Sg = ES.prepSong(b); delete Sg.x; ESD.Sg = Sg; ESD.st = 'ok'; try { esdMrPrep(); } catch (e) {} rfPaint(); esdPrepVoice();   /* [MR_CONSOLE_1129] 곡을 받으면 «멘트 아래» 반주를 챙긴다 */ try { render(); } catch (e) {} })
           .catch(function(e){ if (e === 1 || ESD.gen !== eg) return; if (e !== 0) ESD.why = (e && e.__rfNet) ? rfWhy(null, e) : '받은 곡을 이 기기에서 열지 못했어요 (코드 M6)'; ESD.st = 'fail'; rfPaint(); }); } } };
     if ((x.L && x.L.ok) || !need || typeof rfOwnSupGet !== 'function') go(null); else {   /* [RF_NOWAIT_EMPTY] 받을 것이 없으면 기기 표도 읽지 않는다(그동안 «시작»을 잡지 않게) */ var lk = typeof rfLookBegin === 'function' ? rfLookBegin() : null; rfOwnSupGet().then(function(sm){ try { if (lg === RF_FRESH.lgen) go(sm); } finally { if (lk) lk(); } }); } }); }   // [RF_LOOK_ALL] 스튜디오 파일 표를 읽는 동안도 «확인 중»(그 뒤 줄마다 찾기가 이어서 잡는다)   // [RF_SUP_OFF] 목록을 못 받았으면 이 기기의 스튜디오 파일 표를 먼저 읽는다(그동안 시작은 잠긴 채 · 4초 한도)
 function fmt(s){ s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ':' + ('0' + (s%60)).slice(-2); }
