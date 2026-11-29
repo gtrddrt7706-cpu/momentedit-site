@@ -73,6 +73,7 @@
 
   /* 창 */
   var S = null;   // { page, level, where:{}, groom, bride, busy, bk }
+  var OPENER = null;   // [PUB_FOCUS_BACK] 창을 연 단추 — 닫으면 초점을 돌려준다
   function names() { var d = window._mpStateD || {}; return { g: String(d.groom || ''), b: String(d.bride || '') }; }
   function layer() { var el = document.getElementById('mp_pubLayer'); if (!el) { el = document.createElement('div'); el.id = 'mp_pubLayer'; el.className = 'pub-layer'; document.body.appendChild(el); } return el; }
   function slot(html) { var s = document.getElementById('mp_pubSlot'); if (s) s.innerHTML = html || ''; }
@@ -110,6 +111,7 @@
   function open() {
     if (!PUBCONSENT_ON || S) return;
     css();
+    var ae = document.activeElement; OPENER = (ae && ae.getAttribute && ae.getAttribute('data-pubopen')) ? ae : null;
     S = { page: 1, level: '', where: {}, groom: false, bride: false, busy: false, bk: null };   // 미리 고른 칩 없음 · 빈 상태로 연다
     try { localStorage.setItem(seenKey(), '1'); } catch (e) {}
     render();
@@ -123,21 +125,48 @@
     document.removeEventListener('keydown', onKey);
     var el = layer(); el.classList.remove('on'); setTimeout(function () { if (!S) el.innerHTML = ''; }, 230);
     if (!fromBack && bk != null) try { if (typeof window.bkDone === 'function') window.bkDone(bk); } catch (e) {}
+    focusBack();
   }
-  function onKey(e) { if (e.key === 'Escape') close(false); }
+  /* [PUB_FOCUS_BACK] 닫으면 초점을 연 단추로(다시 그려져 사라졌으면 보이는 첫 «정하기 / 바꾸기») */
+  function focusBack() {
+    var b = (OPENER && document.contains(OPENER)) ? OPENER : null;
+    if (!b) { var all = document.querySelectorAll('[data-pubopen]'); for (var i = 0; i < all.length; i++) { if (all[i].offsetParent) { b = all[i]; break; } } }
+    OPENER = null;
+    if (b) try { b.focus({ preventScroll: true }); } catch (e) {}
+  }
+  /* [PUB_FOCUS_TRAP] 창이 열린 동안 Tab 은 창 안에서만 돈다 */
+  function onKey(e) {
+    if (e.key === 'Escape') { close(false); return; }
+    if (e.key !== 'Tab' || !S) return;
+    var sh = document.querySelector('#mp_pubLayer .pub-sheet'); if (!sh) return;
+    var f = [].filter.call(sh.querySelectorAll('button, a[href], input, [tabindex="-1"]'), function (x) { return x.offsetParent !== null || x === document.activeElement; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1], a = document.activeElement;
+    if (!sh.contains(a)) { e.preventDefault(); first.focus(); return; }
+    if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  }
+  /* [PUB_BUSY] 저장하는 동안 단추에 «저장하는 중…» · 끝나면 되돌린다 */
+  function busyLook(on) {
+    var b = document.querySelector('#mp_pubLayer [data-pubsave]');
+    if (b) { b.textContent = on ? '저장하는 중…' : '저장하기'; b.setAttribute('aria-busy', String(!!on)); b.setAttribute('aria-disabled', String(on ? true : !canSave())); }
+    [].forEach.call(document.querySelectorAll('#mp_pubLayer [data-publv]'), function (c) { c.setAttribute('aria-disabled', String(!!on)); });
+    if (on && !b) slot(dot('저장하는 중…'));   // 단추가 있는 2장은 단추가 말한다(같은 말 두 번 안 함) · 1장 «쓰지 않아요»만 알림 줄
+  }
   function save(pub, okText) {
     if (!S || S.busy) return;
-    S.busy = true;
+    S.busy = true; busyLook(true);
     var prev = ((window._mpStateD || {}).pubConsent) || null;
     var done = function (d) {
-      if (!S) return;
+      try { if (window._mpStateD) window._mpStateD.pubConsent = (d && d.pubConsent) || null; } catch (e) {}
+      /* [PUB_SAVED_CLOSED] 저장 중에 창을 닫았어도 서버가 저장했으면 줄을 새로 그린다(옛 글이 남지 않게) */
+      if (!S) { try { if (typeof window.loadMyState === 'function') window.loadMyState(); } catch (e) {} return; }
       var t = okText;
       if (pub.level === 'none' && prev && prev.level !== 'none') t = '저장했어요 · 이미 올린 사진도 내릴게요';   // 거둘 때 글
       slot(dot(t));
-      try { if (window._mpStateD) window._mpStateD.pubConsent = (d && d.pubConsent) || null; } catch (e) {}
       setTimeout(function () { close(false); try { if (typeof window.loadMyState === 'function') window.loadMyState(); } catch (e) {} }, 1400);
     };
-    var fail = function (line) { if (!S) return; S.busy = false; slot('<p class="pub-err">' + esc(line || '저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요') + '</p>'); };
+    var fail = function (line) { if (!S) return; S.busy = false; busyLook(false); slot('<p class="pub-err">' + esc(line || '저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요') + '</p>'); };
     var p = { action: 'savePubConsent', token: (typeof window.getToken === 'function' ? window.getToken() : ''), pub: pub };
     if (typeof window._act === 'function') {
       window._act({ p: p, L: 'S', base: '잠시 뒤 다시 눌러 주세요',
@@ -166,6 +195,7 @@
   });
   document.addEventListener('change', function (e) {
     if (!S || !e.target || !e.target.closest || !e.target.closest('#mp_pubLayer')) return;
+    if (S.busy) { e.target.checked = !e.target.checked; return; }   // [PUB_BUSY] 저장하는 동안은 고른 것을 바꾸지 않는다
     var w = e.target.getAttribute('data-pubwh'), who = e.target.getAttribute('data-pubwho');
     if (w) S.where[w] = !!e.target.checked;
     if (who) S[who] = !!e.target.checked;

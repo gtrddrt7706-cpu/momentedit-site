@@ -234,7 +234,11 @@
        추천 곡은 스튜디오가 9곡 × ③ · ① 를 미리 만들어 둔다(받기 rec · '<k>-ai' · '<k>-soft' · REC_MR_1129) — 못 받으면 ①을 이 자리에서 만든다.
        초안: S.mu.mr = 'orig' | 'ai' | 'soft'(없으면 원곡 그대로 · 칩은 안 눌린 모양) · 올린 곡 + 'ai' 면 S.mu.mrf = { fid, a, b, st:'ok'|'studio', c }(구간 = 곡 시각 a ~ b초).
        ★[MR_SWITCH_1129] 스위치를 끈 채 들어간다(결정 순서: 식순 화면 → GAS · 파기 · 콘솔 → 실기기 → 켜기) — 켜기는 이 줄의 MR_ON 하나(시험: 주소 ?mr=1 · localStorage me_mr_on=1). */
-  var MR_ON=(function(){ try{ if(window.ME_MR_ON===true) return true; if(/[?&]mr=1(&|$)/.test(location.search)) return true; return localStorage.getItem('me_mr_on')==='1'; }catch(x){ return false; } })();
+  var MU_UP_HINT='두 분이 고른 곡을 누르면 곡을 올릴 수 있어요';   /* ★[MU_UP_HINT_1129 J-1129-117 부장 · COO 승인] 입장 음악 아래 한 줄 — 대표님이 «스튜디오가 고른 곡»(공개 미리보기 · 목록 없음)에서 올리는 곳을 못 찾으셨다 · 안 골랐으면 «고르지 않으시면 스튜디오가 준비해요»와 한 줄로 · «두 분이 고른 곡»을 누른 뒤엔 걷는다 · 칩 줄은 그대로 */
+  var MR_ON=(function(){ try{ if(window.ME_MR_ON===true) return true; var q=location.search||'';
+    if(/[?&]mr=1(&|$)/.test(q)){ try{ localStorage.setItem('me_mr_on','1'); }catch(x){} return true; }
+    if(/[?&]mr=0(&|$)/.test(q)){ try{ localStorage.removeItem('me_mr_on'); }catch(x){} return false; }
+    return localStorage.getItem('me_mr_on')==='1'; }catch(x){ return false; } })();   /* ★[MR_STICKY_1129 J-1129-30 부장 · COO 승인] 시험 스위치를 그 기기에 붙여 둔다 — ?mr=1 로 한 번 열면 이 기기 me_mr_on=1(새로고침 · 주소 잃음 · 마이페이지 안에서도 칩) · ?mr=0 이면 지움 · 손님 기기는 그대로 꺼짐(MR_SWITCH_1129 순서 그대로) */
   var MR_K=['orig','ai','soft'], MR_T={orig:'원곡 그대로',ai:'가사 빼고',soft:'잔잔하게'}, MR_XF=0.3, MR_SR=44100, MR_CACHE='me-mr-v1';
   var MRW=null, MRQ={}, MRN=0, MJ={st:'',sig:'',p:0,a:0,b:0,buf:null,L:null,R:null,tk:0,up:'',uperr:'',utk:0,wl:null}, MSOFT={}, MREC={}, MGET={}, MCHK={};
   function mrOn(){ return MR_ON; }
@@ -368,7 +372,7 @@
     var src=srcNow(); if(src) SRC=src; if(src==='up'||upOn()) restore(); setTimeout(recWarm,0); if(MR_ON){ mrWipe(); setTimeout(mrCheck,0); }   /* [MR_CHIPS_1129] 다시 열면 이어서 만든다 · 예식 다음 날 모델을 지운다 */   /* [REC_CLIP_1013] ② 입장 쪽이면 칩을 누르기 전에도 목록 · 첫 곡을 미리 받아 둔다(종전 «칩을 볼 때만») */   /* 고른 곡에서 짐작한 칩도 이 쪽에서는 그대로(곡을 빼도 그 칩 카드가 남는다) */   /* [REC_SONG_1012] 올린 곡은 그 칩을 볼 때(또는 고른 곡일 때) 되살리고 · 추천 곡 목록은 그 칩을 볼 때(또는 고른 곡일 때) 받는다 */
     return '<div class="ls-cg cg-vp cg-hl cg-vq ls-mu" role="group" aria-label="입장 음악"><span class="gl" aria-hidden="true">입장 음악</span>'
       +'<span class="cg-c mu-src" role="radiogroup" aria-label="입장 음악 고르는 곳">'+srcChip('두 분이 고른 곡','up',src)+srcChip('스튜디오가 고른 곡','rec',src)   /* ★★[REC_SONG_1012 · MU_SRC] 칩 둘 — 처음엔 안 눌린 모양 · 누른 쪽 카드만 아래 */
-      +(src==='up'?'<span class="cg-links"><button type="button" class="pk-link mu-gl" data-fk="muguide" onclick="emAct(\'guide\',this)">올리기 안내 보기</button></span>':'')+((!src&&!St().mu)?'<span class="ls-gnote mk-vpask1">고르지 않으시면 스튜디오가 준비해요</span>':'')+'</span>'   /* ★[ENTRY_UNPICK_1031 식순 걷기 1라운드] 다른 음악 줄 · 한눈에 보기(«입장 곡 · 고르지 않으시면 스튜디오가 준비해요» · bgm-form)와 같은 말 — 입장 쪽에만 안 고르면 어떻게 되는지가 없었다 */   /* «올리기 안내 보기»는 «두 분이 고른 곡»일 때만 */
+      +(src==='up'?'<span class="cg-links"><button type="button" class="pk-link mu-gl" data-fk="muguide" onclick="emAct(\'guide\',this)">올리기 안내 보기</button></span>':'')+(src!=='up'?'<span class="ls-gnote mk-vpask1" data-fk="muuphint">'+((!src&&!St().mu)?MU_UP_HINT+' · 고르지 않으시면 스튜디오가 준비해요':MU_UP_HINT)+'</span>':'')+'</span>'   /* ★[ENTRY_UNPICK_1031 식순 걷기 1라운드] 다른 음악 줄 · 한눈에 보기(«입장 곡 · 고르지 않으시면 스튜디오가 준비해요» · bgm-form)와 같은 말 — 입장 쪽에만 안 고르면 어떻게 되는지가 없었다 */   /* «올리기 안내 보기»는 «두 분이 고른 곡»일 때만 */
       +'<div class="mu-box">'+boxHtml()+'</div>'+mrRow()+'</div>'; }   /* ★[MR_CHIPS_1129] «멘트 아래» 칩 줄 — 입장 음악 칸 안 · 곡을 고른 뒤에만 */
   /* 새로고침 · 다시 열기 — 이 기기에 둔 파일로 다시 풀고 고른 자리를 되살린다(조용히 · 알림 없음) */
   function restore(){ if(RESTORE) return; var mu=upRec(); if(!mu){ RESTORE=2; return; } RESTORE=1;   /* [REC_SONG_1012] 고른 곡이든 비켜 둔 곡(S.muUp)이든 */ if(!mu.sid){ mu.sid=newSid(); save(); }   /* 1단계 때 고른 곡(곡 번호 없음)도 이제부터 같은 곡으로 알아본다 */

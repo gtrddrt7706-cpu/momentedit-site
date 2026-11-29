@@ -9,7 +9,7 @@ import vm from 'node:vm';
 
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const BEFORE = '작은 결혼식 · 2027년 4월 고양에서', AFTER = '작은 결혼식 · 고양에서';
+const BEFORE = '작은 결혼식 · 2027년 하반기 고양에서'   /* [J48_OPEN_TBD_1129] 오픈 미정 · 2027 하반기 예상 */, AFTER = '작은 결혼식 · 고양에서';
 let fail = 0;
 const ok = (m, c, d) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${c || d === undefined ? '' : ' → ' + JSON.stringify(d)}`); if (!c) fail = 1; };
 

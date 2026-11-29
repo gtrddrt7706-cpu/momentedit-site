@@ -1380,7 +1380,7 @@ function adminDetail(code) {
 function _consultDetail(cr) { _gsr_();
   var labels = ['경로', '예식일자', '요일', '시간대', '하객', '디지털참석', '의상',
     '분위기·스냅', '중요하게여김', '망설이는점', '준비상황', '참고링크', '자유메모',
-    '그외가능시간대', '기타희망시간'];
+    '그외가능시간대', '기타희망시간', '유입꼬리표'];   // [UTM_KEEP_1129] 유입 꼬리표(인스타 등에서 온 상담 신청) — 칸이 없으면 «—»
   var fields = labels.map(function (h) {
     var v = String(cr.get(h) || '').trim();
     return { label: h, value: v || '—', isLink: (h === '참고링크' && /^https?:\/\//i.test(v)) };

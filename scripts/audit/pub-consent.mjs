@@ -68,7 +68,7 @@ process.on('exit', () => { try { server.kill(); } catch {} });
 await new Promise((r) => setTimeout(r, 1300));
 const eng = await launchBrowser();
 if (!eng) { console.log('━━ pub-consent — 브라우저 없음 · 재지 못함'); process.exit(2); }
-async function open(mode, w, state, assetSrc) {
+async function open(mode, w, state, assetSrc, delayMs) {
   const { page, errors } = await eng.newPage({ port: PORT, viewport: { width: w, height: w < 600 ? 844 : 900 } });
   const saves = [];
   await page.addInitScript(GUARD_TEST_OFF);
@@ -83,7 +83,7 @@ async function open(mode, w, state, assetSrc) {
     let body = { ok: true };
     if (b.action === 'getMyState') body = st;
     else if (b.action === 'autologin') body = { ok: true, token: 'SHOT' };
-    else if (b.action === 'savePubConsent') { saves.push(b.pub); st.pubConsent = { level: b.pub.level, where: b.pub.where || [], at: '2026-11-29 12:00' }; body = { ok: true, pubConsent: st.pubConsent }; }
+    else if (b.action === 'savePubConsent') { saves.push(b.pub); if (delayMs) await new Promise((r) => setTimeout(r, delayMs)); st.pubConsent = { level: b.pub.level, where: b.pub.where || [], at: '2026-11-29 12:00' }; body = { ok: true, pubConsent: st.pubConsent }; }
     await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(body) });
   });
   await page.goto(`http://localhost:${PORT}/mypage.html?token=SHOT`, { waitUntil: 'domcontentloaded' });
@@ -156,6 +156,24 @@ for (const w of [390, 1280]) {
   const tag = await page.evaluate(() => [window.mePub.adminTag(null), window.mePub.adminTag({ level: 'face', where: ['insta', 'home'] })]);
   ok(`B ${w} 관리자 꼬리표 말`, tag[0] === '공개: 안 함' && tag[1] === '공개: 얼굴 보여도 · 인스타 · 홈페이지', tag);
   ok(`B ${w} 쪽 오류 0`, errors.length === 0, errors);
+  await page.close();
+}
+{ // D 고친 상 · 중(J-1129-154) — [PUB_SAVED_CLOSED] · [PUB_BUSY] · [PUB_FOCUS_TRAP] · [PUB_FOCUS_BACK]
+  const { page, errors, saves } = await open('on', 390, null, null, 2500);
+  const fill = async () => { for (const s of ['[data-pubwh="insta"]', '[data-pubwho="groom"]', '[data-pubwho="bride"]']) await page.click('#mp_pubLayer ' + s); };
+  await page.focus('#mp_result [data-pubopen]'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+  for (let i = 0; i < 12; i++) await page.keyboard.press('Tab');
+  ok('D Tab 12번 뒤에도 초점이 창 안 [PUB_FOCUS_TRAP]', await page.evaluate(() => !!(document.activeElement && document.activeElement.closest('#mp_pubLayer'))));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  ok('D Esc 로 닫으면 초점이 연 단추로 [PUB_FOCUS_BACK]', await page.evaluate(() => !!(document.activeElement && document.activeElement.getAttribute('data-pubopen'))));
+  await page.click('#mp_result [data-pubopen]'); await page.waitForTimeout(300); await page.click('#mp_pubLayer [data-publv="face"]'); await page.waitForTimeout(150); await fill();
+  await page.click('#mp_pubLayer [data-pubsave]'); await page.waitForTimeout(200);
+  const busy = await page.evaluate(() => { const b = document.querySelector('#mp_pubLayer [data-pubsave]'); return { t: b.textContent, ab: b.getAttribute('aria-busy'), ad: b.getAttribute('aria-disabled') }; });
+  ok('D 저장하는 동안 «저장하는 중…» · aria-busy [PUB_BUSY]', busy.t === '저장하는 중…' && busy.ab === 'true' && busy.ad === 'true', busy);
+  await page.click('#mp_pubLayer .pub-x'); await page.waitForTimeout(3500);
+  const row = await page.evaluate(() => (document.querySelector('#mp_result .pub-row .pub-rl span') || {}).textContent || '');
+  ok('D ★저장 중에 ✕ → 서버 저장 뒤 줄이 새 답으로 [PUB_SAVED_CLOSED]', saves.length === 1 && /얼굴 보여도 · 인스타/.test(row), { saves: saves.length, row });
+  ok('D 쪽 오류 0', errors.length === 0, errors);
   await page.close();
 }
 { // 깨 보기 — 1장 공개 칩에서 바로 저장하는 꼴

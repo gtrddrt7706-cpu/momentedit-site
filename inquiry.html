@@ -281,6 +281,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
    ★이 블록을 지우거나 <head> 밖으로 옮기면 그대로 재발한다. */
 .nav-logo{width:148px;height:auto;display:block}
 @media(max-width:680px){.nav-logo{width:130px}}</style>
+<script src="/assets/utm-keep.js" defer></script><!-- [UTM_KEEP_1129] 유입 꼬리표 첫 방문 기억 -->
 </head>
 <body>
 
@@ -1616,6 +1617,9 @@ function buildPayload(){
   if (referralVal === '기타' && rcv) referralLabel = '기타 · ' + rcv;
   else if (referralVal === '웨딩 플랫폼' && rpv) referralLabel = '웨딩 플랫폼 · ' + rpv;
   push('알게 된 경로', referralLabel);
+  /* ★[UTM_KEEP_1129] 유입 꼬리표(assets/utm-keep.js 가 첫 방문 때 기억) — «instagram / social / profile» 꼴 · 없으면 빈 값(«미입력» 아님) · 상담예약 시트 «유입꼬리표» 칸 */
+  var _utm = {}; try { _utm = (window.meUtm && window.meUtm()) || {}; } catch (_ue) { _utm = {}; }
+  lines.push('유입 꼬리표: ' + [_utm.source, _utm.medium, _utm.campaign].filter(Boolean).join(' / '));
 
   var dateType = picked('date_type');
   var dateSummary = '';
