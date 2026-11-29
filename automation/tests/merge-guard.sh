@@ -7563,12 +7563,18 @@ chk 'PAYCARD_HARNESS_FLOW' automation/tests/pay-card.test.js 1
 #   guide 9건·change-fee 4건이 붉은 채 병합됐다. 마커 검사로는 이런 것을 잡을 수 없다.
 #   ★스위트를 추가하면 이 목록에도 넣을 것.
 if command -v node >/dev/null 2>&1; then
-  for _t in guide refund-quote change-fee pay-card dining-sync notify-msg snap-plan photo-friend dress-pick; do
+  for _t in guide refund-quote change-fee pay-card dining-sync notify-msg snap-plan photo-friend dress-pick confirm-check; do   # [CONFIRM_CHECK_KEEP_1129] confirm-check 더함
     node "automation/tests/$_t.test.js" >/dev/null 2>&1 \
       || { echo "FAIL $_t.test.js: 단위 스위트가 실패합니다 — node automation/tests/$_t.test.js"; fail=1; }
   done
 fi
 chk 'UNIT_SUITES_RUN' automation/tests/merge-guard.sh 1
+# ★★[CONFIRM_CHECK_KEEP_1129 2026-11-29 컨트롤 타워 · 교차 검토 1번] 확정 뒤 «준비할 것» 체크(S.mkc 체크 값 · S.fAt)는 예식 확인서를 풀지 않는다.
+#   식순 내용(순간 · 칩 · 글 S.tx · mkc 글 값 'site')이 바뀌면 지금처럼 푼다 — 실행 검사는 automation/tests/confirm-check.test.js(위 목록).
+#   ★_prodUiStrip 에서 이 절을 지우면 체크 하나에 고객 화면 «재확인 필요»가 되살아난다(깨 보고 믿었다: 되돌리면 6건 붉음).
+chk 'CONFIRM_CHECK_KEEP_1129' automation/platform/80_production.gs 1
+chk 'CONFIRM_CHECK_KEEP_1129' deploy-marks.json 1
+chk 'CONFIRM_CHECK_KEEP_1129' automation/tests/confirm-check.test.js 1
 chk 'HARNESS_STAGEFLOW' automation/tests/pay-card.test.js 1
 chk 'CF_CORE_TRUTH 픽스처' automation/tests/guide.test.js 1
 chk 'OLD_SIGNER_TERMS 픽스처' automation/tests/change-fee.test.js 1

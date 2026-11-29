@@ -3853,6 +3853,12 @@
    "fn": "_pgVoiceFiles_",
    "mark": "PREP_HUB_1123",
    "why": "«준비할 것»(PREP_HUB_1123) — 이 파일이 옛것이면 예식 뒤 지우기 때 받은 파일 기록(RFPREP_)이 남는다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_prodUiStrip",
+   "mark": "CONFIRM_CHECK_KEEP_1129",
+   "why": "이 파일이 옛것이면 확정 뒤 «준비할 것» 체크 하나에도 예식 확인서가 풀려 «재확인 필요»가 뜬다"
   }
  ],
  "fns": {
