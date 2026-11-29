@@ -3312,7 +3312,8 @@ a.ig-handle:hover {
    ★사용자 논리: 마크가 사진을 살짝 가리니 '눌러서 보고 싶어진다'. 클릭을 부르는 건 마크가 맞다.
    ★다만 예전 자리는 정중앙 + 지름 32px 흰 원이었다 — 인물 얼굴 정통으로 얹혔고,
      따뜻한 필름 톤 지면에서 흰 원 9개가 가장 밝은 물체가 됐다.
-   → 인스타 자신의 그리드가 쓰는 자리(우상단 모서리)로 옮기고, 받침 원을 없애 글리프만 남긴다.
+   → 받침 원을 없애 글리프만 남긴다. 자리는 같은 날 대표님 «센터에 위치»(b4e2c9f)로 정중앙 · 크기 20px(PC 26px).
+     ★[IG_MARK_BACK_1129] 11/19 숨겼던 것을 11/29 대표님 지시로 되살림 — «인스타 같아서» 이 마크가 섹션의 얼굴이다.
      받침 대신 아주 옅은 그림자로 밝은 사진 위에서도 읽히게 한다
      (이 그림자는 '떠 보이게' 하는 장식이 아니라 흰 글리프의 가독 장치다 — 브랜드 규칙의 상승감 금지와 다른 층).
    ★제목 옆 마크는 뺐다 — 같은 말을 위아래로 두 번 하지 않는다. */
@@ -3364,12 +3365,6 @@ a.ig-handle:hover {
     opacity: 1;
   }
 }
-/* ★[IG_PHOTO_OFF_1119] 링크가 아닌 사진 칸 — 인스타 마크 · 누를 수 있다는 신호(커서 · 막 · 확대)를 걷는다 */
-.archive-grid-cell[data-ig-off] { cursor: default; }
-.archive-grid-cell[data-ig-off] .archive-grid-ig { display: none; }
-.archive-grid-cell[data-ig-off]:hover::after,
-.archive-grid-cell[data-ig-off]:active::after { background: transparent; }
-.archive-grid-cell[data-ig-off]:hover img { transform: none; }
 /* 눌렸다는 응답 — hover가 없는 화면의 유일한 신호 */
 @media (hover: none) {
   .archive-grid-cell:active::after {
@@ -6126,15 +6121,15 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
 <!-- VISUAL ARCHIVE -->
 <section id="archive">
 <div class="reveal">
-  <h3 class="sec-label">Visual Archive ·<span class="ll-ko"> 촬영 예시</span></h3><!-- [H4_10 2026-11-06 홈 4차 H10] 오픈 전이라 «기록»이 아니라 «촬영 예시» · 사진 9장 위 상시 표시는 [IG_ONCE](사진 위 배지 금지)라 넣지 않았다 -->
+  <h3 class="sec-label">Visual Archive ·<span class="ll-ko"> 촬영 예시</span></h3><!-- [H4_10 2026-11-06 홈 4차 H10] 오픈 전이라 «기록»이 아니라 «촬영 예시» · 사진 9장 위 글자 표시는 넣지 않는다 · 사진 정중앙 인스타 마크는 [IG_MARK_BACK_1129](대표님 11/29)로 되살림 -->
   <div class="sec-title"><a class="sec-title-link ig-title" href="https://www.instagram.com/momentedit.kr/" target="_blank" rel="noopener" aria-label="@momentedit.kr · Moment Edit Instagram 바로가기">@momentedit.kr</a></div>
 </div>
 <!-- [ARIA_ROLELESS_DIV] 같은 이유 — 링크 9개를 묶은 덩어리라 group 으로 선언한다(안쪽 링크는 그대로 읽힌다) -->
-<!-- ★[IG_PHOTO_OFF_1119] [대기·대표님 결정] 인스타 계정이 아직 게시물 0개라(2026-11-19 실측) 사진 9장을 «인스타로 나가는 문»에서 «사진만»으로 바꿨다.
-     사진을 누르면 빈 계정이 열려 «아직 아무것도 없는 곳»이라는 인상을 줬다. 제목 @momentedit.kr · 바닥 · 오른쪽 레일의 인스타 문은 그대로다.
-     마크(.archive-grid-ig) 마크업은 남기고 CSS 로만 숨긴다 — 게시물이 채워지면 이 커밋을 revert 하면 9개 문이 그대로 돌아온다. -->
-<div class="reveal archive-grid" data-archive-grid role="group" aria-label="Visual Archive · 촬영 예시">
-  <div class="archive-grid-cell mood-warm" data-ig-off>
+<!-- ★[IG_MARK_BACK_1129] 대표님 지시(2026-11-29 15:43 «중간 인스타 로고 있었는데 없어졌네? 있던 게 더 좋았던 것 같은데, 인스타 같아서»).
+     [IG_PHOTO_OFF_1119](#1784 · 게시물 0개라 사진 9장을 링크 없는 사진으로 · 마크 숨김)를 걷고 8/3 모습으로 되돌린다:
+     사진 9장 = 인스타로 나가는 문 · 각 사진 정중앙 인스타 마크. 대표님 최신 지시가 11/19 보류보다 우선. -->
+<div class="reveal archive-grid" data-archive-grid role="group" aria-label="Visual Archive · 촬영 예시 · 인스타그램에서 더 보기">
+  <a href="https://www.instagram.com/momentedit.kr/" target="_blank" rel="noopener" class="archive-grid-cell mood-warm" aria-label="촬영 예시 1 · 인스타그램 @momentedit.kr 열기">
     <picture><source type="image/webp" srcset="/assets/home/gallery-01.webp"><img src="/assets/home/gallery-01.jpg" alt="스몰웨딩 스냅 촬영 예시 1" loading="lazy" onerror="this.style.display='none'"></picture>
     <span class="archive-grid-ig" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -6143,8 +6138,8 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
         <circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/>
       </svg>
     </span>
-  </div>
-  <div class="archive-grid-cell mood-light" data-ig-off>
+  </a>
+  <a href="https://www.instagram.com/momentedit.kr/" target="_blank" rel="noopener" class="archive-grid-cell mood-light" aria-label="촬영 예시 2 · 인스타그램 @momentedit.kr 열기">
     <picture><source type="image/webp" srcset="/assets/home/gallery-02.webp"><img src="/assets/home/gallery-02.jpg" alt="스몰웨딩 스냅 촬영 예시 2" loading="lazy" onerror="this.style.display='none'"></picture>
     <span class="archive-grid-ig" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -6153,8 +6148,8 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
         <circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/>
       </svg>
     </span>
-  </div>
-  <div class="archive-grid-cell mood-warm-2" data-ig-off>
+  </a>
+  <a href="https://www.instagram.com/momentedit.kr/" target="_blank" rel="noopener" class="archive-grid-cell mood-warm-2" aria-label="촬영 예시 3 · 인스타그램 @momentedit.kr 열기">
     <picture><source type="image/webp" srcset="/assets/home/gallery-03.webp"><img src="/assets/home/gallery-03.jpg" alt="스몰웨딩 스냅 촬영 예시 3" loading="lazy" onerror="this.style.display='none'"></picture>
     <span class="archive-grid-ig" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -6163,8 +6158,8 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
         <circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/>
       </svg>
     </span>
-  </div>
-  <div class="archive-grid-cell mood-warm-3" data-ig-off>
+  </a>
+  <a href="https://www.instagram.com/momentedit.kr/" target="_blank" rel="noopener" class="archive-grid-cell mood-warm-3" aria-label="촬영 예시 4 · 인스타그램 @momentedit.kr 열기">
     <picture><source type="image/webp" srcset="/assets/home/gallery-04.webp"><img src="/assets/home/gallery-04.jpg" alt="프라이빗 웨딩 촬영 예시 4" loading="lazy" onerror="this.style.display='none'"></picture>
     <span class="archive-grid-ig" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -6173,8 +6168,8 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
         <circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/>
       </svg>
     </span>
-  </div>
-  <div class="archive-grid-cell mood-deep" data-ig-off>
+  </a>
+  <a href="https://www.instagram.com/momentedit.kr/" target="_blank" rel="noopener" class="archive-grid-cell mood-deep" aria-label="촬영 예시 5 · 인스타그램 @momentedit.kr 열기">
     <picture><source type="image/webp" srcset="/assets/home/gallery-05.webp"><img src="/assets/home/gallery-05.jpg" alt="프라이빗 웨딩 촬영 예시 5" loading="lazy" onerror="this.style.display='none'"></picture>
     <span class="archive-grid-ig" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -6183,8 +6178,8 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
         <circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/>
       </svg>
     </span>
-  </div>
-  <div class="archive-grid-cell mood-warm" data-ig-off>
+  </a>
+  <a href="https://www.instagram.com/momentedit.kr/" target="_blank" rel="noopener" class="archive-grid-cell mood-warm" aria-label="촬영 예시 6 · 인스타그램 @momentedit.kr 열기">
     <picture><source type="image/webp" srcset="/assets/home/gallery-06.webp"><img src="/assets/home/gallery-06.jpg" alt="마이크로웨딩 촬영 예시 · Moment Edit 캔들존" loading="lazy" onerror="this.style.display='none'"></picture>
     <span class="archive-grid-ig" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -6193,8 +6188,8 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
         <circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/>
       </svg>
     </span>
-  </div>
-  <div class="archive-grid-cell mood-light-2" data-ig-off>
+  </a>
+  <a href="https://www.instagram.com/momentedit.kr/" target="_blank" rel="noopener" class="archive-grid-cell mood-light-2" aria-label="촬영 예시 7 · 인스타그램 @momentedit.kr 열기">
     <picture><source type="image/webp" srcset="/assets/home/gallery-07.webp"><img src="/assets/home/gallery-07.jpg" alt="마이크로웨딩 촬영 예시 · Moment Edit 화이트존" loading="lazy" onerror="this.style.display='none'"></picture>
     <span class="archive-grid-ig" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -6203,8 +6198,8 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
         <circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/>
       </svg>
     </span>
-  </div>
-  <div class="archive-grid-cell mood-warm-2" data-ig-off>
+  </a>
+  <a href="https://www.instagram.com/momentedit.kr/" target="_blank" rel="noopener" class="archive-grid-cell mood-warm-2" aria-label="촬영 예시 8 · 인스타그램 @momentedit.kr 열기">
     <picture><source type="image/webp" srcset="/assets/home/gallery-08.webp"><img src="/assets/home/gallery-08.jpg" alt="웨딩스냅 예식 영상 촬영 예시 8" loading="lazy" onerror="this.style.display='none'"></picture>
     <span class="archive-grid-ig" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -6213,8 +6208,8 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
         <circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/>
       </svg>
     </span>
-  </div>
-  <div class="archive-grid-cell mood-warm-3" data-ig-off>
+  </a>
+  <a href="https://www.instagram.com/momentedit.kr/" target="_blank" rel="noopener" class="archive-grid-cell mood-warm-3" aria-label="촬영 예시 9 · 인스타그램 @momentedit.kr 열기">
     <picture><source type="image/webp" srcset="/assets/home/gallery-09.webp"><img src="/assets/home/gallery-09.jpg" alt="웨딩스냅 예식 영상 촬영 예시 9" loading="lazy" onerror="this.style.display='none'"></picture>
     <span class="archive-grid-ig" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -6223,7 +6218,7 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
         <circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/>
       </svg>
     </span>
-  </div>
+  </a>
 </div>
 <!-- [IG_ONCE] 아래 '사진 더 보기' 문 폐지 (2026-08-03 사용자 "미니멀하게").
      사진 9장이 전부 인스타 마크를 달고 전부 링크다 — 문은 이미 아홉 개다.
