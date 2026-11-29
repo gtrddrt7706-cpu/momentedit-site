@@ -24875,3 +24875,12 @@ nochk "  'songs.json': 'b61c1f59a9d6a1ae963525b9c8d2ffe99e5b9f5592f427893e2f3b6c
 # ★[MR_TEST_TIMER_1129 부장 11/29 «실기기 확인 · 받는 시간 · 만드는 시간»] 시험 주소(?mr=1)에서만 «가사 빼고» 칩 아래에 받기 · 만들기 초 — 고객 화면에는 없다
 chk 'MR_TEST_TIMER_1129' assets/entry-music.js 1
 chk "return ' · 받기 '+dl+'초 · 만들기 '+mk+'초';" assets/entry-music.js 1
+# ★[PUBCONSENT_1129 2026-11-29 J-1129-43 · 계약서 제13조 ③] 사진 공개 동의 — 스위치 끈 채 · 두 장 · 저장하기 전엔 저장 0 [PUB_SAVE_ONLY] · 두 분 동의 · 거둠 메일
+chk 'var PUBCONSENT_ON = false;' assets/pub-consent.js 1
+chk 'PUBCONSENT_1129' mypage.html 4
+chk 'PUBCONSENT_1129' admin.html 2
+chk 'function handleSavePubConsent(body) { _gsr_();' automation/platform/70_journey.gs 1
+chk "case 'savePubConsent'" automation/consultation/consultation-booking.gs 1
+chk "'savePubConsent'" automation/platform/95_notify.gs 1
+chk 'PUBCONSENT_1129' scripts/audit/pub-consent.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/pub-consent.mjs >/dev/null 2>&1; _pub=$?; if [ "$_pub" = 1 ]; then echo "FAIL pub-consent: 사진 공개 동의 — 꺼진 판이 지금 화면과 다르거나 · 저장하기 전에 저장되거나 · 서버가 한 분 동의를 받는다 — node scripts/audit/pub-consent.mjs"; fail=1; else echo "ok pub-consent ($_pub)"; fi; fi   # [PUBCONSENT_1129]
