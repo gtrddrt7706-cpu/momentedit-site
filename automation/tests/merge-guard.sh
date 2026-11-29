@@ -14049,6 +14049,10 @@ chk 'rt-mini\[aria-disabled="true"\]' mypage.html 1
 chk 'SEAT_NAME_FIT' mypage.html 1
 chk 'rt{--seatR:calc(var(--rt,150px)\*\.44)}' mypage.html 1
 chk '.rs>.rs-nm{max-width:38px}' mypage.html 1
+# ★[NAME_FIT_EDITOR_1129 2026-11-29 부장 J-1129-99 덧붙임 · 하객 좌석표 #1871 과 같은 자] 편집기 이름표 — 11px 한 줄 · 칸은 이름만큼 · 말줄임 없음 · keep-all
+chk 'NAME_FIT_EDITOR_1129' mypage.html 1
+chk '.seat-plan .rs>.rs-nm{max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap;word-break:keep-all' mypage.html 1
+nochk '.seat-plan .rs>.rs-nm{max-width:calc(.82 \* var(--m) - 12px)}' mypage.html
 chk '@media(max-width:380px){ .seat-room{--zig:4px} }' mypage.html 1
 chk 'SEAT_PLAN_9' scripts/audit/seat-name-fit.mjs 1
 chk 'SEAT_NAME_FIT' scripts/audit/seat-name-fit.mjs 1              # 실렌더 감사(5자리 · 테이블 이름 있음/없음 × 320~600) — 브라우저가 필요해 게이트가 아니라 야간 run-all 이 돌린다 · 반증: BASE mypage 로 돌리면 빨강 14판

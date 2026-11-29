@@ -1722,8 +1722,11 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     .seat-plan .rt-num{font-family:var(--serif-ko);font-size:calc(.42 * var(--m));font-weight:500;line-height:1;color:#6B2A24}
     .seat-plan .rt-cn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:calc(1.12 * var(--m));font-size:10px;line-height:1.25;color:var(--gold-deep);text-align:center;word-break:keep-all}
     .seat-plan .rt-cin{position:static;transform:none;width:calc(1.2 * var(--m))}
-    .seat-plan .rs{max-width:calc(.82 * var(--m));padding:3px 6px;font-size:11px}
-    .seat-plan .rs>.rs-nm{max-width:calc(.82 * var(--m) - 12px)}
+    /* ★[NAME_FIT_EDITOR_1129 2026-11-29 부장 J-1129-99 덧붙임 · 하객 좌석표 #1871 과 같은 자] 편집기 이름표 — 11px 한 줄 · 칸은 이름만큼 · 말줄임 없음.
+         종전 max-width .82m − 12px(폰 42px)라 네 글자(사촌동생 · 작은삼촌 · 할아버지)가 «사촌…»으로 잘렸다(seat-name-fit 빨강 16판).
+         글자를 11px 아래로 줄이지 않는다 · 줄은 띄어쓰기 자리에서만(keep-all · 낱말 가운데서 끊지 않는다) · 말줄임(ellipsis) 되살리지 말 것 */
+    .seat-plan .rs{max-width:none;padding:3px 6px;font-size:11px}
+    .seat-plan .rs>.rs-nm{max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap;word-break:keep-all;overflow-wrap:normal}
     .seat-plan .rs.empty{min-width:calc(.5 * var(--m));text-align:center;padding:3px 6px}
     .seat-room{display:flex;gap:2px;align-items:stretch;--zig:22px}   /* --zig=테이블 좌우 지그재그 폭. 좌우 대칭(우측은 부호 반전으로 미러) · 모바일 22px(360px폭 넘침 방지)·PC 80px */
     .seat-aisle{position:relative;width:16px;flex-shrink:0;margin-top:22px;border-radius:9px;background:linear-gradient(180deg,rgba(184,154,117,.13),rgba(184,154,117,.04));border-left:1px dashed var(--border);border-right:1px dashed var(--border)}
