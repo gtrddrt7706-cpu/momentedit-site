@@ -2854,7 +2854,7 @@ function handleLeadCapture(body) { _gsr_();
 }
 // ★★[OPEN_NOTICE_1129 2026-11-29 부장 지시 J-1129-49 · 2-0 마케팅] 오픈 소식 받기(관심 등록) — 이메일 하나 · 동의 한 줄 · 유입 꼬리표만.
 //   스위치: 스크립트 속성 OPEN_NOTICE_ON = 'true' 일 때만 받는다(기본 꺼짐 · 화면 스위치도 따로 꺼짐) · 켜기 전에 처리방침에 수집 항목 · 보관 기간을 먼저 적는다.
-//   Vercel /api/open-notice 만 부른다(공유키 AI_HANDOFF_SECRET · AICOST_SECRET 과 같은 방식) · 같은 이메일 한 시간 3번 · 전체 한 시간 200번 · 같은 이메일은 한 줄만.
+//   [OPEN_NOTICE_1129] Vercel /api/open-notice 만 부른다(공유키 AI_HANDOFF_SECRET · AICOST_SECRET 과 같은 방식) · 같은 이메일 한 시간 3번 · 전체 한 시간 200번 · 같은 이메일은 한 줄만.
 function handleOpenNotice(body) { _gsr_();
   try {
     var P0 = PropertiesService.getScriptProperties();
