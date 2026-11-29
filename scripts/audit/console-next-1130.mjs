@@ -48,7 +48,7 @@ const ENG = (p) => p.evaluate((S) => { const R = RitualCue.build(JSON.parse(JSON
   return R.cues.map((c) => ({ name: c.name, text: c.text || '', hint: c.hint || '', blockN: c.blockN || c.name, est: c.est || 0, live: c.live ? (c.live.est || 0) : 0, fire: c.fire, atMin: c.atMin, slug: c.slug })); }, S0);
 const st = (p) => p.evaluate(() => { const g = (s) => document.querySelector(s); const u1 = g('#u1');
   return { pos: g('#bPos').textContent, nx: g('#u1Nx').textContent, hn: g('#u1Hn').textContent, u1h: Math.round(u1.getBoundingClientRect().height), u1x: getComputedStyle(g('#u1x')).display,
-    ord: getComputedStyle(g('#ord')).display, eta: g('#bEta').hidden ? '' : g('#bEta').textContent, nm: g('#u1 .nm').textContent,
+    ord: getComputedStyle(g('#ord')).display, eta: g('#bEta').hidden ? '' : g('#bEta').textContent, nm: g('#u1 .nm').textContent, gap: Math.round(g('#u1Nx').getBoundingClientRect().top - g('#u1 .nm').getBoundingClientRect().bottom),
     rows: [...document.querySelectorAll('#ordL .ob')].map((e) => ({ t: e.querySelector('.t').textContent, c: e.className })), barH: Math.round(g('.bar').getBoundingClientRect().height),
     barRow: (() => { const K = [...g('.bar').children].filter((e) => e.offsetParent && e.getBoundingClientRect().width > 4), mid = K.map((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; });
       return { spread: Math.round(Math.max(...mid) - Math.min(...mid)), tall: K.filter((e) => e.getClientRects().length && e.getBoundingClientRect().height > (e.tagName === 'BUTTON' ? 36 : 20)).map((e) => e.id || e.className) }; })() }; });
@@ -67,7 +67,7 @@ try {
     ok('② 전체 순서가 PC(1280)에 늘 보인다', s0.ord === 'flex', s0.ord);
     ok('② 블록 이름 단위 · 이어진 묶음 개수와 이름이 엔진과 같다', JSON.stringify(s0.rows.map((r) => r.t)) === JSON.stringify(BL.map((x) => x.n)), { got: s0.rows.map((r) => r.t), want: BL.map((x) => x.n) });
     /* ① 처음부터 끝까지 «다음»만으로 — 시작 전(첫 큐가 다음) 포함 */
-    const seen = [], hs = new Set(); let bad = [], badH = [], badCur = [], steps = 0, lastPos = '';
+    const seen = [], hs = new Set(); let gapBad = [], noHint = 0; let bad = [], badH = [], badCur = [], steps = 0, lastPos = '';
     for (let k = 0; k < 80; k++) {
       const s = await st(p); const ci = s.pos.startsWith('0 /') ? -1 : (+s.pos.split(' / ')[0] - 1);
       if (s.pos !== lastPos) { lastPos = s.pos; steps++;
@@ -75,6 +75,7 @@ try {
         if (n1) { const wantNx = n1.text || '말 없음 · 음악만', wantHn = n1.hint ? '누를 때 · ' + n1.hint : '';
           if (s.nx !== wantNx) bad.push({ i: ci + 1, name: n1.name, got: s.nx.slice(0, 40), want: wantNx.slice(0, 40) });
           if (s.hn !== wantHn) badH.push({ i: ci + 1, got: s.hn, want: wantHn });
+          if (!n1.hint) { noHint++; if (s.gap > 16) gapBad.push({ i: ci + 1, name: n1.name, gap: s.gap }); }
           hs.add(s.u1h); seen.push(ci + 1); }
         if (ci >= 0) { const bk = BL.findIndex((x) => ci >= x.i && ci <= x.j), row = s.rows[bk];
           const doneOk = s.rows.every((r, q) => q < bk ? / done/.test(r.c) : !/ done/.test(r.c));
@@ -89,6 +90,7 @@ try {
     ok('① «다음» 칸 멘트 글 = 그 큐의 c.text 글자 그대로(쉼표까지 · 글 없는 큐는 «말 없음 · 음악만»)', bad.length === 0, bad.slice(0, 4));
     ok('① 누를 때 한 줄 = «누를 때 · » + c.hint(없으면 비움)', badH.length === 0, badH.slice(0, 4));
     ok('① «다음» 칸 높이가 순서마다 같다(글 길이 · 누를 때 유무와 상관없이)', hs.size === 1, [...hs]);
+    ok(`① [NX_HN_FOLD_1130] 누를 때가 없는 큐(${noHint}곳)는 빈 두 줄을 접어 멘트 글이 이름 바로 아래(16px 안)`, noHint > 0 && gapBad.length === 0, gapBad.slice(0, 3));
     ok('② 지금 블록 강조(.cur) · 앞 블록만 흐림(.done)', badCur.length === 0, badCur.slice(0, 2));
     ok('①② 페이지 오류 없음', errs.length === 0, errs.slice(0, 3));
     await p.close(); }

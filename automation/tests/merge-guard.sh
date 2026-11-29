@@ -25010,5 +25010,7 @@ chk "body.guest .u1x, body.guest .ord, body.guest .bar .eta{display:none !import
 chk "if (ORD_ARM && ORD_ARM.k === k && Date.now() - ORD_ARM.t < 4000) { ORD_ARM = null; fire(b.i); return; }" console.html 1   # 늘 떠 있는 줄은 두 번 눌러야 움직인다
 chk "if (q.fire === 'clock' && q.atMin != null && startAt && !clockGone(q)) t = Math.max(t, startAt + q.atMin \* 60000);" console.html 1   # 끝 예상 — 시각 큐 앞으로 당기지 않는다
 chk 'CONSOLE_NEXT_TEXT_1130' scripts/audit/console-next-1130.mjs 1
+chk 'body.nx .u1x .hn:empty + .nxw .nx{height:calc(7.8em + 6px);-webkit-line-clamp:5}' console.html 1   # [NX_HN_FOLD_1130] 누를 때 없는 큐 · 빈 두 줄을 접고 멘트 글 자리로(칸 높이 그대로) — console-next-1130 ①
+chk 'NX_HN_FOLD_1130' scripts/audit/console-next-1130.mjs 1
 chk "{ name: i, tests: 'console-next-1130' }" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
