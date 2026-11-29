@@ -1272,7 +1272,10 @@ function _voicePub(code) { _gsr_();
   var c = _vcCfg_(code); return { up: _voiceUpLive(code), studio: _voiceStudio(code), clone: !!(c.clone && c.key), read: !!(c.tts && c.key), sup: _rfStudioUps(code), gone: PropertiesService.getScriptProperties().getProperty('RFGONE_' + code) || '', aiGone: (function () { var v = _vcSt(code); return v.purged && !v.purgePend && ((v.groom && v.groom.made) || (v.bride && v.bride.made)) ? String(v.purged).slice(0, 10) : ''; })(), aiPend: (function () { var v = _vcSt(code); return !!(v.purgePend && ((v.groom && v.groom.made) || (v.bride && v.bride.made))); })(), keepDays: +(PropertiesService.getScriptProperties().getProperty('RITUAL_FILE_PURGE_DAYS') || 30) || 30 };
 }
 var RF_ROOT_FOLDER = 'ME_예식준비파일';
-var RF_KEYS = { g0: '하객 입장 때', g1: '시작 10분 전', g2: '시작 5분 전', g3: '시작 1분 전', entry: '입장 인사', pv: '식전 영상 소개', mu: '입장 음악' };   // [ENTRY_SONG_UP 2026-10-12] mu = 두 분이 고른 입장 곡 원본(초안 S.mu.fid · 당일 콘솔이 미리 받는다)   // [PV_INTRO 2026-10-02] pv = 두 분이 쓴 식전 영상 소개글(AI 두 분 목소리)
+/* ★[MR_KEY_1129 2026-11-29 대표님 «원곡 그대로 · 가사 빼고 · 잔잔하게»] 소리 파일 열쇠(곡 · 반주) — RF_KEYS 에 있지만 두 분 목소리가 아니다.
+   AI 목소리 만들기(handleVoiceClone make)는 이 열쇠를 받지 않는다 · D-3 확인 · 모델 지우기는 _vcVoiceKeys_ 가 정한 목소리 열쇠만 본다(여기 둘은 애초에 안 든다)
+   RF_SONG_KEYS 는 RF_KEYS 와 같은 줄에 둔다 — 목소리 검사(vc-*-sim)가 그 한 줄만 떠 가서 따로 두면 make 가 없는 이름을 만난다 */
+var RF_KEYS = { g0: '하객 입장 때', g1: '시작 10분 전', g2: '시작 5분 전', g3: '시작 1분 전', entry: '입장 인사', pv: '식전 영상 소개', mu: '입장 음악', mumr: '입장 반주' }, RF_SONG_KEYS = { mu: 1, mumr: 1 };   // [MR_KEY_1129 2026-11-29] mumr = 두 분이 올린 곡으로 «가사 빼고»를 고르면 빌더가 만든 반주 구간(WAV) · 못 만든 기기는 스튜디오가 PC 로 만들어 관리자 올리기 · 같은 폴더 · 같은 30일 파기   // [ENTRY_SONG_UP 2026-10-12] mu = 두 분이 고른 입장 곡 원본(초안 S.mu.fid · 당일 콘솔이 미리 받는다)   // [PV_INTRO 2026-10-02] pv = 두 분이 쓴 식전 영상 소개글(AI 두 분 목소리)
 /* ★★[PREP_HUB_1123 2026-11-23 사장님 결정 «준비할 것»] 마이페이지 «준비할 것»에서 두 분이 스튜디오로 보내는 파일 — 두 분 목소리와 같은 폴더(RF_<코드>) · 같은 길(action 'ritualFile').
    목소리 열쇠(RF_KEYS)와 따로 둔다 — AI 목소리 만들기 · 당일 콘솔 목소리 줄 · D-3 확인 알림이 이 열쇠를 목소리로 읽지 않게.
    ★화면 assets/send-list.js 의 PREP_KEYS 와 같은 열쇠 · 같은 이름(scripts/audit/send-list-sync.mjs ④ 가 잰다) */
@@ -1359,6 +1362,7 @@ function handleRitualFile(body) { _gsr_();
   if (!_voiceUpLive(code)) return { ok: false, closed: true, error: '두 분 목소리 올리기는 아직 준비 중이에요 · 카톡이나 메일로 보내 주세요.' };   // [VOICE_UP_FROM] 문이 닫혀 있으면 받지 않는다
   var key = String(body.key || '').trim();   // [PV_INTRO 2026-10-02] pv(식전 영상 소개)도 받는다 — RF_KEYS 에 넣었다
   // [ENTRY_SONG_UP 2026-10-12] mu(입장 음악 · 두 분이 고른 곡 원본 MP3 · M4A)도 같은 길 — 크기 한도(GP_MAX_FILE_MB)는 같다 · 화면이 넘는 파일은 보내지 않는다
+  // [MR_KEY_1129] mumr(입장 반주 · «가사 빼고»로 빌더가 만든 반주 구간 WAV 16비트 스테레오 · 60초 약 11MB)도 같은 길 · 같은 한도 20MB · 같은 폴더 · 이름 «입장 반주 · …» — 파기는 폴더째(70_journey _pgVoiceFiles_)
   if (!RF_KEYS[key]) return { ok: false, error: '어느 자리의 녹음인지 알 수 없어요.' };
   var mime = String(body.mime || '').trim().toLowerCase();
   if (!/^audio\/[a-z0-9.+-]+$/.test(mime) && mime !== 'video/mp4' && mime !== 'video/quicktime') return { ok: false, error: '녹음 파일(소리)만 올릴 수 있어요.' };
@@ -1416,7 +1420,7 @@ function handleRitualFileGet(body) { _gsr_();
    · 폴더는 이름으로 찾되 songs.json 이 든 것만(여러 개면 목록이 가장 새것) · 찾은 id 는 REC_FID 에 적어 둔다 — 폴더를 지우고 다시 올려도 다음 요청이 다시 찾는다
    · 곡 목록은 10분 캐시(REC_MF) — 목록을 고친 뒤 10분 안에는 옛 목록이 나갈 수 있다
    · 두 분 쪽 곡 받기는 한 예식에 한 시간 REC_HOUR_MAX(200)번까지(시각 칸 · HOUR_BUCKET_1107)(넘으면 L1 «잠시 뒤») — 미리 듣기마다 곡 하나를 받는다 · 콘솔은 상한 없음 */
-var REC_ROOT_FOLDER = 'ME_추천곡', REC_MANIFEST = 'songs.json', REC_HOUR_MAX = 200;   // [HOUR_BUCKET_1107] 60 → 200 · 셈은 시각 칸(_hourKey_)
+var REC_ROOT_FOLDER = 'ME_추천곡', REC_MANIFEST = 'songs.json', REC_HOUR_MAX = 200, REC_SUF = { p: 'pf', ai: 'af', soft: 'sf' };   // [REC_MR_1129] 받기 id 꼬리 → 목록 칸(짧은 판 pf · 가사 빼고 af · 잔잔하게 sf)   // [HOUR_BUCKET_1107] 60 → 200 · 셈은 시각 칸(_hourKey_)
 function _recFolder_() {
   var props = PropertiesService.getScriptProperties(), fid = props.getProperty('REC_FID');
   if (fid) { try { var f0 = DriveApp.getFolderById(fid); if (!f0.isTrashed() && f0.getFilesByName(REC_MANIFEST).hasNext()) return f0; } catch (e) {} }
@@ -1438,10 +1442,12 @@ function _recManifest_() {
 function _recSongFile_(k) {
   /* ★★[REC_CLIP_1013 2026-10-13 사장님 «기다림 완전 짧게 · 없으면 더 좋고»] '<곡 키>-p' = 미리 듣기용 짧은 판(목록 pf · 문 열림 앞뒤만 · 원곡 프레임 그대로 자른 것)
      식순 화면은 이것을 받는다(곡 전체의 37~67%) · 당일 콘솔(adminRitualFileGet 'rec:<키>')은 종전대로 곡 전체 · 목록에 pf 가 없으면(옛 목록) 찾지 않는다(L3 → 화면이 곡 전체로) */
-  var pv = /-p$/.test(k), kk = pv ? k.slice(0, -2) : k;
+  /* ★[REC_MR_1129 2026-11-29 대표님 «추천 곡은 반주를 통째로 미리»] '<곡 키>-ai' = «가사 빼고» 반주(목록 af · MDX-Net 스테레오) · '<곡 키>-soft' = «잔잔하게» 반주(목록 sf · 가운데 지우기 모노)
+     원곡과 같은 길이 · 같은 시각(문서 저장소 make_mr.py 가 0 샘플로 맞춘다) — 콘솔 · 빌더가 원곡과 같은 자리로 자른다 · 목록에 af · sf 가 없으면(옛 목록) L3 */
+  var mt = /^(.+)-(p|ai|soft)$/.exec(k), kk = mt ? mt[1] : k, fld = mt ? REC_SUF[mt[2]] : '';
   var m = _recManifest_(), s = null; if (!m) return null;
   m.songs.forEach(function (x) { if (String(x.k) === kk) s = x; }); if (!s) return null;
-  var nm = pv ? String(s.pf || '') : String(s.file || (kk + '.mp3')); if (!nm) return null;
+  var nm = fld ? String(s[fld] || '') : String(s.file || (kk + '.mp3')); if (!nm) return null;
   var fo = _recFolder_(); if (!fo) return null;
   var it = fo.getFilesByName(nm.replace(/^.*[\\/]/, ''));
   while (it.hasNext()) { var f = it.next(); if (!f.isTrashed()) return f; }
@@ -1505,7 +1511,7 @@ function _bedGet_(code, id) {
 }
 /* ★★[REC_PUT_1013 2026-10-13 사장님 «드라이브 너가 저장 따로 해» · «너가 자동으로 노래 나오게 해결해 무조건 · 테스트 화면에서 했던 거 그대로»] 추천 곡 파일을 서버가 직접 받아 «ME_추천곡»에 둔다
    사장님이 폴더를 만들어 올리지 않는다 — 비공개 문서 저장소의 작업(operations/rec-songs · rec-songs-push)이 파일을 하나씩 보낸다(action 'ritualFile' · key 'rec').
-   · 받는 것은 아래 표의 이름 19개뿐이고(곡 9 · 미리 듣기용 짧은 판 9 [REC_CLIP_1013] · 목록 · [NEWSONG_LNOE_1107] 로 r10 더함), 내용의 SHA-256 이 표와 같아야 저장한다 — 비밀 열쇠 없이도 다른 것은 아무것도 쓰지 못한다(표는 공개돼도 내용을 알려 주지 않는다)
+   · 받는 것은 아래 표의 이름 37개뿐이고(곡 9 · 미리 듣기용 짧은 판 9 [REC_CLIP_1013] · 반주 18 [REC_MR_1129] · 목록 · [NEWSONG_LNOE_1107] 로 r10 더함), 내용의 SHA-256 이 표와 같아야 저장한다 — 비밀 열쇠 없이도 다른 것은 아무것도 쓰지 못한다(표는 공개돼도 내용을 알려 주지 않는다)
    · data 없이 이름만 오면 «있다(same) · 없다(need)»만 답한다 · 같은 파일이 이미 있으면 받은 내용을 풀지 않는다(설명 칸에 지문을 적어 둔다)
    · songs.json 은 맨 끝에 온다 — 목록이 생기는 순간 곡은 이미 다 있다 · 그때 목록 캐시(REC_MF)를 지우고 폴더 기록(REC_FID)을 새로 한다
    · 한 시간 REC_PUT_HOUR(120)번까지(넘으면 U1) · 곡을 바꾸면 이 표와 문서 저장소의 파일 · songs.json 을 같은 날 함께 바꾼다 */
@@ -1529,7 +1535,26 @@ var REC_PUT_HASH = {
   'r8p.mp3': '7bea6e5ea92733e11b1ae13804104bc2e9734dab11d7e108d879b96b2fabcfd7',
   'r9p.mp3': '30fcaa3cc38326eb0005d1f8edafa0bb9f8ab0c7b69a4dcf15d9953f4b031161',
   'r10p.mp3': '275f7b118774f8f34bafc334fbc733636bc429b52dc39963d6db193c9f23ada4',   /* [NEWSONG_LNOE_1107] 0 ~ 188.03초 */
-  'songs.json': 'b61c1f59a9d6a1ae963525b9c8d2ffe99e5b9f5592f427893e2f3b6c62b3761b'   /* [NEWSONG_LNOE_1107] r10 한 줄을 끝에 더한 목록(앞 8곡은 g(크기 맞춤)만 다시 잰 값 · 소수 다섯째 자리 · 나머지 그대로) · 종전 [ENTRY_BGM_1019] 짧은 판 자리 판 c71efbae… · 그 앞 [LY_REALIGN_1014] 줄 시각 판 98eb13b9… · [REC_LY_BI_1013] 두 언어 판 5cb9bee1… · [REC_CLIP_1013] 판 d355371a… */
+  /* [REC_MR_1129] 반주 18개 — rNai = «가사 빼고»(MDX-Net HQ_3 · 스테레오 192k) · rNsoft = «잔잔하게»(가운데 지우기 모노 128k) · 원곡과 같은 길이 · 0 샘플(문서 저장소 make_mr.py · mr.json) */
+  'r1ai.mp3': 'dc2c6061352ff9da8410f32e4e8e413117182f9efcc98c5e8b9139a1fcfed91a',
+  'r2ai.mp3': '11eebdcd018d862181fba486f189edf297ecfc9ca06c72ba36a0169e35a44a62',
+  'r3ai.mp3': '76221dc2aaac7f97f3651c66e59eede0468a392b3e2080f0945e958ec83a7449',
+  'r4ai.mp3': '63fbe57bbf186b314f4101c193b11861f3b3f89c9de180b3299b9c26878f0e01',
+  'r5ai.mp3': 'd610a6976b09dcf6ceefa4a563949aebec018c18912f3a45813c132d1fb2f694',
+  'r6ai.mp3': 'd0add6948488cf68a1e427ce18014bdd0651275a99ba08451c65f542effd9d09',
+  'r8ai.mp3': 'f0365ffa78125e967077932ccc77f6c96daea2a23f988d97cdd5b3e48817e239',
+  'r9ai.mp3': '13d48be4eb71d38c342c00236e68950db37c82de5963b016eaa51cad71fabc9a',
+  'r10ai.mp3': '1e34dc09839d1be512ec1922418f45def25a41a4e2e6a9c616efed184c3aa94d',
+  'r1soft.mp3': 'e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89',
+  'r2soft.mp3': '611447957563ac4176d11ef46fc8449b324d3a75c82e99e415c75274c5e631e4',
+  'r3soft.mp3': '7b0c4604c3da03798a972bcfd1634d509eeeceacaeb3c04e16edcf948593870e',
+  'r4soft.mp3': '02022d462f0333169f2f4eff2c03246777dd4b2dae7c66737c2c41cbcfd83ccc',
+  'r5soft.mp3': 'e459450426a7ce1404fc4e19c7fa2dc5bc5a929213ee1a1ed52b7b306a178641',
+  'r6soft.mp3': 'e6a1bec4dff758c2eb49bb862f1917e7f6e347137d8ddccec8e666b04f987d3f',
+  'r8soft.mp3': 'a84c8e262f2bbf12bb6a21d8e24fe6d398471c02d8b3af810a85afea995820d1',
+  'r9soft.mp3': '0b5755afebdd7c4227efde9f5ed438a31e47c9bffdd5273c6ba7a8b65da5c169',
+  'r10soft.mp3': '3612b596259de0f11d5fdefd40fba8486f71ff7ce66a077a743188a1c7563625',
+  'songs.json': '3a7f8be08a7753664391ab0ce4a7f60b9313887ddd841bbaa5b0dd423b1915ee'   /* [REC_MR_1129] 곡마다 af · sf(반주 이름) 칸을 pf 뒤에 더한 목록 · 나머지 그대로 · 종전 [NEWSONG_LNOE_1107] r10 판 b61c1f59… · [NEWSONG_LNOE_1107] r10 한 줄을 끝에 더한 목록(앞 8곡은 g(크기 맞춤)만 다시 잰 값 · 소수 다섯째 자리 · 나머지 그대로) · 종전 [ENTRY_BGM_1019] 짧은 판 자리 판 c71efbae… · 그 앞 [LY_REALIGN_1014] 줄 시각 판 98eb13b9… · [REC_LY_BI_1013] 두 언어 판 5cb9bee1… · [REC_CLIP_1013] 판 d355371a… */
 }, REC_PUT_HOUR = 120;
 function _recPutFolder_() {
   var props = PropertiesService.getScriptProperties(), fid = props.getProperty('REC_PUT_FID');
@@ -1546,6 +1571,7 @@ function _recPutHas_(fo, name, h) {
   return null;
 }
 function _recPut_(body) {
+  /* [REC_MR_1129 2026-11-29 대표님 «추천 곡 반주 통째로 미리»] 표에 반주 18개(rNai · rNsoft)와 반주 칸(af · sf)을 더한 목록 지문 — 이 판이 배포돼야 반주가 드라이브에 올라간다(곡 9 · 짧은 판 9 · 반주 18 · 목록 = 37개) */
   /* [NEWSONG_LNOE_1107 2026-11-07 BGM 섹션 «새 곡 r10»] 표에 r10 · r10p 와 새 목록 지문 — 이 판이 배포돼야 r10 이 드라이브에 올라가 «스튜디오가 고른 곡»에 나온다(곡 9 · 짧은 판 9 · 목록 = 19개) */
   var mk = '[REC_PUT_1013]', name = String((body && body.name) || '').trim(), h = Object.prototype.hasOwnProperty.call(REC_PUT_HASH, name) ? REC_PUT_HASH[name] : '';
   if (!h) return { ok: false, error: '받을 수 없는 파일이에요.' };
@@ -1648,6 +1674,7 @@ function adminRitualFiles(code) {
 function _rfStudioUps(code) { _gsr_(); try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('RFSTUDIO_' + code) || '{}') || {}; } catch (e) { return {}; } }
 function adminRitualFileUp(code, key, name, mime, data) {
   _requireAdmin('');   // [RF_STUDIO_UP]
+  // [MR_KEY_1129] 반주를 못 만든 기기 → 스튜디오가 PC 로 만들어 같은 열쇠 mumr 로 넣는다(이름 «입장 반주 · 스튜디오 · …» · 두 분 «지우기»가 건드리지 않는 줄)
   code = String(code || '').trim(); key = String(key || '').trim(); if (!code || !RF_KEYS[key]) return { ok: false, error: '자리를 알 수 없어요.' };
   mime = String(mime || '').trim().toLowerCase(); if (!/^audio\/[a-z0-9.+-]+$/.test(mime)) return { ok: false, error: '소리 파일만 올릴 수 있어요.' };
   var b64 = String(data || '').replace(/^data:[^,]*,/, '').replace(/\s+/g, ''); if (!b64) return { ok: false, error: '파일이 비어 있어요.' };
@@ -2051,7 +2078,7 @@ function handleVoiceClone(body) { _gsr_();
     if (js && js.job) { pp.job = js.job; st[who] = pp; if (st0[who]) st0[who].job = JSON.parse(JSON.stringify(js.job)); }   // [VC_STATE_MERGE] 합치기의 바탕에도 같은 표 — 끝난 표만 «이 요청이 바꾼 칸»이 된다
     var x = null, xe = null; try { x = _vcFetch(cfg, 'post', '/v1/custom-voices/instant-clone', { form: { name: (code + '-' + (who === 'groom' ? 'g' : 'b')).slice(0, 30), model: VC_MODEL, file: Utilities.newBlob(bytes, mime, mime === 'audio/mpeg' ? 'sample.mp3' : 'sample.wav') } }); } catch (e) { xe = e; }
     return _vcEnrollAfter({ code: code, cfg: cfg, who: who, st: st, pp: pp, save: save, jid: jid, js: js, t0: et0, bytes: bytes, mime: mime, WHO: WHO, ph: _phUse }, x, xe); }   // [PHRASE_SHOWN]   // 업체가 답한 뒤 — 실패는 두 분의 횟수에 세지 않고 까닭(HTTP · 업체 글)을 남긴다 [VC_WHY] · 저장 · 앞 목소리 지우기 · 작업표 끝
-  if (op === 'make') { var key = String(body.key || ''); if (!RF_KEYS[key]) return { ok: false, error: '어느 자리인지 알 수 없어요.' };
+  if (op === 'make') { var key = String(body.key || ''); if (!RF_KEYS[key] || RF_SONG_KEYS[key]) return { ok: false, error: '어느 자리인지 알 수 없어요.' };   // [MR_KEY_1129] 곡 · 반주 열쇠(mu · mumr)는 목소리로 만들지 않는다
     var text = String(body.text || '').trim().slice(0, 3000); if (!text) return { ok: false, error: '읽을 글이 없어요.' };   // [VC_LONG_SPLIT] 600 에서 자르지 않는다 — 아래에서 문장 사이로 나눠 읽는다
     var tempo = _vcTempo(body.tempo), pause = _vcPause(body.pause), one = String(body.one || ''), who2 = one && WHO[one] ? [one] : ['groom', 'bride'];
     var lines = Array.isArray(body.lines) ? body.lines.slice(0, 12) : null;   // 입장 인사처럼 문장마다 읽는 사람이 다르면 [[who,text],…]
