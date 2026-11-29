@@ -2932,7 +2932,7 @@ function _openNoticeOffRun_(p) { _gsr_();   // [OPEN_NOTICE_MAIL_1129] «그만 
 // [OPEN_NOTICE_MAIL_1129] 편집기 도구 — 오픈 소식 메일을 한 번 보낸다. OPEN_NOTICE_SEND_LIVE='true' 전에는 받는 사람 수만 로그(시험 모드 · 아무것도 안 보내고 안 지움)
 function openNoticeSendAll() { _requireAdmin();
   var P0 = PropertiesService.getScriptProperties(), live = String(P0.getProperty('OPEN_NOTICE_SEND_LIVE') || '') === 'true';
-  var subject = '(광고) ' + String(P0.getProperty('OPEN_NOTICE_SUBJECT') || '모먼트에디트가 문을 엽니다');   // 제목 맨 앞 «(광고)»(정보통신망법)
+  var subject = '(광고) ' + String(P0.getProperty('OPEN_NOTICE_SUBJECT') || '모먼트에디트가 문을 엽니다');   // [OPEN_NOTICE_MAIL_1129] 제목 맨 앞 «(광고)»(정보통신망법)
   var bodyHtml = String(P0.getProperty('OPEN_NOTICE_BODY_HTML') || '');
   var sh = _onSheet_(); if (sh.getLastRow() < 2) { Logger.log('openNoticeSendAll: 받는 사람 0'); return { ok: true, sent: 0 }; }
   var v = sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues(), n = 0, sent = 0;
