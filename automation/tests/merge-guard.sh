@@ -24914,3 +24914,7 @@ chk "if (a === 'onoff') return _openNoticeOffRun_(p);" automation/consultation/c
 chk "if (p.action === 'onoff') return _openNoticeOffPage_(p);" automation/consultation/consultation-booking.gs 1
 chk "OPEN_NOTICE_SEND_LIVE" automation/consultation/consultation-booking.gs 1
 chk 'OPEN_NOTICE_MAIL_1129' scripts/audit/open-notice.mjs 1
+# ★[REC_SOFT_C_1129 2026-11-29 부장 «잔잔하게 크기 = C»] 추천 곡 잔잔하게 9개 = 낮추지 않고 리미터(docs make_mr.py --soft-only) — GAS 표 지문도 새 판
+chk 'REC_SOFT_C_1129' automation/platform/80_production.gs 2
+chk "'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cbe26c'" automation/platform/80_production.gs 1
+nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
