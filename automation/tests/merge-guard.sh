@@ -23686,6 +23686,13 @@ nochk '15 Hours' index.html
 nochk '자켓' index.html                                                           # [H4_20] 표준 표기 «재킷»
 nochk '자켓' api/_kb.js
 nochk '자켓' assets/advisor-kb.js
+# ★[GROOM_B_1129 2026-11-29 대표님 신랑 예복 B안] 재킷·바지 세트·보타이·행커치프 스튜디오 제공 · 신랑은 흰 셔츠·검정 구두·검정 양말
+chk 'GROOM_B_1129' api/_kb.js 2
+chk 'GROOM_B_1129' assets/advisor-kb.js 2
+chk 'GROOM_B_1129' index.html 1
+nochk '셔츠와 바지만 챙겨' index.html                                              # 옛 «재킷·보타이만» 문구가 돌아오면 빨강
+nochk '셔츠·바지 등 기본 의상은 직접' api/_kb.js
+nochk '셔츠·바지 등 기본 의상은 직접' assets/advisor-kb.js
 nochk '검증한 인근 식당' index.html                                               # [H4_22] 식당 데이터에 검증 완료 기록 없음(대본 «검증» 빼기)
 nochk '검증한 인근 식당' api/_kb.js
 nochk '검증한 인근 식당' assets/advisor-kb.js
