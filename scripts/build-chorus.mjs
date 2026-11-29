@@ -28,6 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { matchFile as loudMatch } from './lib/loud-match.mjs';   // [LOUD16_1129] 만든 뒤 −16 LUFS · −1.5 dBTP 로 맞춤
 
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 const MF = path.join(root, 'docs/plans/식순연구/타입캐스트/manifest.json');
@@ -290,6 +291,7 @@ for (const c of targets) {
     `[0:a][b]amix=inputs=2:duration=longest:normalize=0,volume=${MIXVOL},alimiter=limit=0.95,` +
     `loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:st=0:d=0.015,afade=t=out:st=${Math.max(0, total - 0.04).toFixed(3)}:d=0.04[out]`,
     '-map', '[out]', '-ar', '48000', '-b:a', '192k', dst]);
+  loudMatch(dst);   // [LOUD16_1129] loudnorm 이 목표 I 를 못 쓴 클립을 재서 고르게 올리고 내림(크기만 · 이미 맞으면 그대로)
   console.log(`   ✓ ${path.relative(root, dst)}  ${dur(dst).toFixed(2)}초  (엇박 ${(STAGGER * 1000).toFixed(0)}ms)`);
   recordMixed(c, id, srcs);
   made++;

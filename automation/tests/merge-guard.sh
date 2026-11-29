@@ -24901,3 +24901,14 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/open-notice.mjs >/de
 chk 'REC_SOFT_C_1129' automation/platform/80_production.gs 2
 chk "'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cbe26c'" automation/platform/80_production.gs 1
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
+# ★[LOUD16_1129 · J-1129-74 · 부장 11/29 «출연 녹음 · 나레이션 모두 −16 LUFS · 최댓값 −1 dBFS · 피치 · 빠르기 · 내용 그대로»]
+#   cast 24 · narration 379 가 −19.9 ~ −14.5 LUFS 로 벌어져 있었다(loudnorm 이 짧은 클립 · 말 사이 긴 클립에서 목표 I 를 못 씀) → 한 클립씩 재서 고른 이득으로 −16 ±0.3 · 최고 −1.5 dBTP 아래
+#   조립기 · 합창 만들기가 만든 뒤 바로 맞춘다(다시 만들어도 벌어지지 않게) · 검사는 표(loud16.json)와 바이트가 다른 파일만 다시 잰다
+chk 'LOUD16_1129' scripts/lib/loud-match.mjs 1
+chk 'LOUD16_1129' scripts/audit/loud-match.mjs 1
+chk '_loudMatch(dst)' scripts/assemble-narration.mjs 1
+chk 'loudMatch(dst)' scripts/build-chorus.mjs 1
+if command -v node >/dev/null 2>&1 && command -v ffmpeg >/dev/null 2>&1; then
+  node scripts/audit/loud-match.mjs 2>&1 | tail -1 | grep -q '^ok' && echo 'ok loud-match [LOUD16_1129]' || { echo 'FAIL loud-match: 출연 녹음 · 나레이션 크기가 −16 LUFS ±0.3 밖이거나 최고가 −1.5 dBTP 를 넘는다 — node scripts/loud-match.mjs 로 맞추고 node scripts/audit/loud-match.mjs --write'; fail=1; }
+  node scripts/audit/loud-match.mjs --selftest >/dev/null 2>&1 && echo 'ok loud-match --selftest' || { echo 'FAIL loud-match --selftest: 깨 보기가 빨강을 안 낸다'; fail=1; }
+fi

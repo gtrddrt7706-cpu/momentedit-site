@@ -38,6 +38,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { selectClips, selectSents } from './clip-select.mjs';
 import { quietRuns as _qRuns, pcm as _pcm } from './lib/cps.mjs';   // [LAYER_PLAN_1108] 4층 자리별 쉼 — 들리는 무음(−30 dB)
+import { matchFile as _loudMatch } from './lib/loud-match.mjs';   // [LOUD16_1129] 만든 클립을 −16 LUFS · −1.5 dBTP 로 맞춤
 
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 const MAN = path.join(root, 'docs/plans/식순연구/타입캐스트/manifest.json');
@@ -687,6 +688,7 @@ for (const w of work) {
     execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', joined,
       '-af', `loudnorm=I=-16:TP=-1.5:LRA=11,${LOUD_ADJ[`${c.no}_${c.file}`] ? `volume=${LOUD_ADJ[`${c.no}_${c.file}`]}dB,alimiter=limit=0.8414:level=disabled:attack=3:release=40,` : ''}${_postAf(`${c.no}_${c.file}`, _spans)}afade=t=in:st=0:d=0.015,afade=t=out:st=${Math.max(0, total - 0.04).toFixed(3)}:d=0.04`,   // [LAYER_PLAN_1108] LOUD_ADJ
       '-ar', '48000', '-b:a', '192k', dst]);
+    _loudMatch(dst);   // [LOUD16_1129 · 부장 11/29] loudnorm 이 짧은 클립 · 말 사이 긴 클립에서 목표 I 를 못 써 −19.9 ~ −14.5 로 벌어졌다 → 재서 고르게(크기만 · 이미 맞으면 그대로)
     made++;
     _recWritten.push({ dir: outDir, key: `${c.no}_${c.file}`, text: c.sents.map((s) => s.text).join(' ') });
     const pn = c.sents.filter((s, si) => patchMap.has(`${c.file}#${si}`)).length;
