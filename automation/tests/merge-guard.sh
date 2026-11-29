@@ -24769,7 +24769,8 @@ chk '음악 앱 안의 곡은 올릴 수 없어요' assets/entry-music.js 1
 chk 'UP_KEEP_LINE_1128' assets/entry-music.js 1
 chk '올린 곡은 스튜디오가 당일 진행에만 쓰고, 예식 뒤 30일에 지워요' assets/entry-music.js 1
 chk 'WALK_WHY_1128' assets/entry-music.js 1
-chk "초만 남아요'" assets/entry-music.js 1
+chk "초만 남아요. 끝나면 피아노가 이어받아요'" assets/entry-music.js 1   # ★[SHORT_PIANO_1129 컨트롤 타워 11/29 승인] 짧은 곡 경고 끝 «끝나면 피아노가 이어받아요»(당일 콘솔 ENTRY_SHORT 가 곡 끝 3초 전부터 본식 피아노로 잇는다) · 목록 줄 · 들으면서 고르기 창 둘 다
+chk "초만 남아요. 끝나면 피아노가 이어받아요</p>'" assets/entry-music.js 1
 chk 'MU_FILE_NAME_1128' assets/entry-music.js 1
 chk 'name:svName(f),' assets/entry-music.js 1
 nochk "name:String(f.name||'내 곡').slice(0,80)" assets/entry-music.js
@@ -24809,3 +24810,18 @@ nochk 'class="mu-own"><input id="muOwn"' assets/entry-music.js
 chk "c.own?'직접 고른 자리 · ':''" assets/entry-music.js 1
 chk "if(MK.muPick&&window.EntryMusic&&EntryMusic.pickBody) return {t:'들으면서 고르기'" order-preview.html 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/pick-listen.mjs >/dev/null 2>&1; _pkl=$?; if [ "$_pkl" = 1 ]; then echo 'FAIL pick-listen: 입장 음악 «들으면서 고르기» 창 [PICK_LISTEN_1129]'; fail=1; else echo "ok pick-listen($_pkl)"; fi; fi
+# ★★★[MR_CHIPS_1129 2026-11-29 대표님 귀 판정 «추천대로»(docs handoff_1111/entry_mr_1128/DECISIONS_1128 · 11/29 10:52 · 10:57)] 입장 곡 «멘트 아래» 칩 «원곡 그대로 · 가사 빼고 · 잔잔하게»
+#   가사 빼고 = ③ AI 반주(HQ_3 · 스테레오 · 뒤에서 만들기 · 그동안 ①) · 잔잔하게 = ① 가운데 지우기(모노) · 하이라이트 0.3초 앞 같은 힘 교차로 원곡 스테레오 · 못 만든 기기는 스튜디오가 대신(mrf.st studio)
+#   엔진 · 모델은 /assets/vendor/ 판 고정 [MR_VENDOR_1129] · 스위치는 끈 채 들어간다 [MR_SWITCH_1129](켜기 = entry-music.js MR_ON 한 줄 · 시험 ?mr=1)
+chk 'MR_CHIPS_1129' assets/entry-music.js 10
+chk 'MR_CHIPS_1129' order-preview.html 1
+chk 'MR_SWITCH_1129' assets/entry-music.js 1
+chk 'MR_VENDOR_1129' assets/entry-mr-worker.js 1
+chk "MR_K=\['orig','ai','soft'\], MR_T={orig:'원곡 그대로',ai:'가사 빼고',soft:'잔잔하게'}" assets/entry-music.js 1
+chk "가사 빼고는 처음 한 번 67MB 정도 받아요" assets/entry-music.js 1
+chk "url: '/assets/vendor/mdx/UVR-MDX-NET-Inst_HQ_3.onnx', bytes: 66759214, sha: '317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc'" assets/entry-mr-worker.js 1
+chk "import \* as ort from '/assets/vendor/ort-1.22.0/ort.webgpu.min.mjs';" assets/entry-mr-worker.js 1
+nochk "cdn.jsdelivr.net\|huggingface.co" assets/entry-mr-worker.js
+nochk "MR_ON=true" assets/entry-music.js
+for _v in assets/vendor/mdx/UVR-MDX-NET-Inst_HQ_3.onnx assets/vendor/ort-1.22.0/ort.webgpu.min.mjs assets/vendor/ort-1.22.0/ort-wasm-simd-threaded.jsep.mjs assets/vendor/ort-1.22.0/ort-wasm-simd-threaded.jsep.wasm; do if [ -f "$_v" ]; then echo "ok vendor $_v"; else echo "FAIL vendor 없음 $_v [MR_VENDOR_1129]"; fail=1; fi; done
+if command -v node >/dev/null 2>&1; then node scripts/audit/mr-chips.mjs >/dev/null 2>&1; _mrc=$?; if [ "$_mrc" = 1 ]; then echo 'FAIL mr-chips: 입장 곡 «멘트 아래» 칩 [MR_CHIPS_1129]'; fail=1; else echo "ok mr-chips($_mrc)"; fi; fi
