@@ -24573,6 +24573,17 @@ chk 'SEND_LIST_SYNC' assets/send-list.js 2
 if command -v node >/dev/null 2>&1; then node scripts/audit/send-list-sync.mjs >/dev/null 2>&1; _sl=$?; node scripts/audit/send-list-sync.mjs --selftest >/dev/null 2>&1; _sls=$?
   if [ "$_sl" = 0 ] && [ "$_sls" = 0 ]; then echo 'ok send-list-sync: «준비할 것» 규칙 = 원천 ritual-open prepOf · 깨 보기 빨강'; else echo 'FAIL send-list-sync: «준비할 것» 규칙이 원천과 갈라졌다 — node scripts/audit/send-list-sync.mjs'; fail=1; fi
 fi
+# ★[PREP_MISS_1130 2026-11-30 7부 J-1129-146 ③] 관리자 홈 «자료 빠짐 n» 칩 · 아침 보고 «준비 파일 마감 3일 안» — 서버(admin.gs _prepMissOf_)가 send-list.js 규칙으로 센다
+chk 'function _prepMissOf_(S, prep, wed, today)' automation/admin/admin.gs 1   # [PREP_MISS_1130] 원천 규칙을 옮긴 한 함수
+chk 'if (_pm.n) prepMiss\[code\] = { n: _pm.n, late: _pm.late };' automation/admin/admin.gs 1   # [PREP_MISS_1130] 홈 응답에 코드 → 자료 빠짐 n · 마감 지남
+chk 'kindLine: kindLine, prepDue: prepDue,' automation/admin/admin.gs 1   # [PREP_MISS_1130] 아침 보고 줄(코드만 · 이름 · 연락처 없음)
+chk "if (brief.prepDue && brief.prepDue.length) rows.push(\['준비 파일 마감 3일 안" automation/platform/96_ai_cost.gs 1   # [PREP_MISS_1130] 아침 보고에 있을 때만 한 줄
+chk "+pmChip(it.code)+'</div>'+" admin.html 1   # [PREP_MISS_1130] 처리할 일 이름 옆 칩
+chk "+pmChip(c.code)+" admin.html 1   # [PREP_MISS_1130] 진행 중 현황 이름 옆 칩
+if command -v node >/dev/null 2>&1; then node scripts/audit/prep-miss-sync.mjs >/dev/null 2>&1; _pm=$?; node scripts/audit/prep-miss-sync.mjs --selftest >/dev/null 2>&1; _pms=$?
+  if [ "$_pm" = 0 ] && [ "$_pms" = 0 ]; then echo 'ok prep-miss-sync: 홈 «자료 빠짐» 규칙 = send-list.js · 깨 보기 빨강'; else echo 'FAIL prep-miss-sync: 홈 «자료 빠짐» 규칙이 send-list.js 와 갈라졌다 — node scripts/audit/prep-miss-sync.mjs'; fail=1; fi
+  node scripts/audit/prep-miss-home.mjs >/dev/null 2>&1 && echo 'ok prep-miss-home: 진짜 adminHome 여러 고객 · 칩 · 아침 보고 줄 · 보낸 것 0' || { echo 'FAIL prep-miss-home: node scripts/audit/prep-miss-home.mjs'; fail=1; }
+fi
 if command -v node >/dev/null 2>&1; then _ph=$(node scripts/audit/prep-hub.mjs 2>&1); _phr=$?
   case "$_phr" in
     0) echo 'ok prep-hub: «준비할 것» 줄 · 전체 화면 · 올리기 · 체크 · 원고 · 서버 열쇠' ;;

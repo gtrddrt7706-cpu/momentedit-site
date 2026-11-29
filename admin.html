@@ -134,6 +134,9 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .qrow .qs{font-family:var(--serif-ko);font-size:12px;color:var(--light);margin-top:3px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .qbadge{font-family:var(--serif-ko);font-size:10.5px;font-weight:500;border-radius:9px;padding:1px 8px;flex:none}
 .qbadge.red{background:var(--redbg);color:var(--red)}
+/* ★[PREP_MISS_1130] «자료 빠짐 n» — 처리할 일 · 진행 중 현황 이름 옆 · 평소 금빛 테두리(.qk 와 같은 결) · 마감 지난 것이 있으면 빨간 칩(.qbadge.red 와 같은 색) */
+.pmiss{font-family:var(--serif-ko);font-size:10.5px;font-weight:500;line-height:1.5;color:var(--gold-deeper);border:1px solid var(--gold-line);border-radius:9px;padding:0 7px;flex:none;white-space:nowrap}
+.pmiss.late{background:var(--redbg);color:var(--red);border-color:transparent}
 .qk.qk-warn{background:var(--redbg);color:var(--red);border-color:transparent}
 .qbadge.yellow{background:var(--yellowbg);color:var(--yellow)}
 .qbtn{flex:none;background:var(--seal);color:#fff;border:none;border-radius:8px;padding:9px 13px;font-family:var(--serif-ko);font-size:12.5px;font-weight:500;cursor:pointer;min-height:38px}
@@ -2166,6 +2169,10 @@ function loadHome(silent){
 }
 var curHome=null;
 
+/* ★[PREP_MISS_1130 2026-11-30 7부 J-1129-146 ③] 받아야 할 준비 파일(축가 반주 · 준비한 순서 · 덕담 · 축사 원고) 중 아직 안 온 수 — 서버 adminHome 이 센다(_prepMissOf_ = send-list.js 규칙).
+   0 이면 칩 없음 · 마감 지난 것이 있으면 빨강 · 옛 GAS(prepMiss 없음)면 아무것도 안 그린다 */
+function pmChip(code){ var m=curHome&&curHome.prepMiss&&curHome.prepMiss[code]; if(!m||!(m.n>0)) return '';
+  return '<span class="pmiss'+(m.late?' late':'')+'">자료 빠짐 '+(+m.n)+(m.late?' · 마감 지남':'')+'</span>'; }   /* 마감 지남은 색만이 아니라 글로도(폰은 title 이 안 보인다 · web-design-guidelines) */
 function queueRow(it){
   var inlineKinds={ '협력사쿠폰':'fmCoupon','협력사쿠폰회수':'fmCoupon',   /* [FM_COUPON_1116] */ '신규신청':'approve','임시고정':'grantHold','시착보내기':'openFitting','상담완료':'consultDone','입금확인':'confirmPay','중도금확인':'confirmMid','중도금미납':'confirmMid','잔금미납':'confirmBalance','중도금잔금미납':'confirmMidBal','잔금확인':'confirmBalance','중도금잔금확인':'confirmMidBal','예식완료':'eventDone','촬영완료':'eventDone','결과물전달':'delivered','추가보정확인':'confirmExtra','변경확인':'confirmChange','환불송금':'markRefunded','단계정리':'fixStage','쿠폰발급':'issueCoupon' };   /* [CPN_QUEUE] 큐에서 바로 바코드 등록(상세로 안 가도 됨) */   // [REFUND_QUEUE_INLINE 2026-07-25] 환불송금도 인라인 — 버튼은 상세 이동 대신 바로 완료 확인 팝업(행 클릭은 종전대로 상세) · [ROLLBACK_ONECLICK 2026-08-17 사용자 지시 "원클릭으로 팝업 안내가 나오고 진행을 클릭하면 모든셋팅"] 단계정리도 인라인
   var act=inlineKinds[it.kind];
@@ -2185,7 +2192,7 @@ function queueRow(it){
         + '<button class="qbtn" data-fitsave="'+esc(it.code)+'" data-names="'+esc(it.names)+'">저장</button></span>';
   }
   return '<div class="qrow'+(it.badge&&it.badge.level==='red'?' red':'')+'" data-code="'+esc(it.code)+'" data-kind="'+esc(it.kind)+'">'+
-    '<div class="ql"><div class="qn"><span class="qk'+(it.kind==='현금영수증취소'?' qk-warn':'')+'">'+esc(chipLabel)+'</span>'+esc(it.names)+' <span style="font-size:10px;color:var(--label-soft)">'+esc(prodLabel(it.product))+'</span></div>'+
+    '<div class="ql"><div class="qn"><span class="qk'+(it.kind==='현금영수증취소'?' qk-warn':'')+'">'+esc(chipLabel)+'</span>'+esc(it.names)+' <span style="font-size:10px;color:var(--label-soft)">'+esc(prodLabel(it.product))+'</span>'+pmChip(it.code)+'</div>'+
     '<div class="qs">'+esc(it.sub||'')+badge+(it._staleDays?('<span class="qwait">'+it._staleDays+'일째</span>'):'')+'</div></div>'+btn+'</div>';   /* [STALE_DAYS_SHOW] */
 }
 // [ADM_AA10] 대기 일수 — 큐 항목의 _wait('YYYY-MM-DD')에서 오늘까지. 값이 없거나 형식이 다르면 -1(=분리 안 함).
@@ -2540,7 +2547,7 @@ function pipeSection(groups, product){
     if(!g.count) return '<div class="pgroup"><div class="pghead dim"><span class="pgname" style="'+stageStyle(g.stage)+'">'+esc(g.stage)+'</span><span class="pgn">0</span></div></div>';
     var key=product+':'+g.stage, isOpen=open.indexOf(key)!==-1;
     var cust=g.customers.map(function(c){
-      return '<div class="pcust'+(c.dress?' has-dress':'')+'" data-code="'+esc(c.code)+'"><span class="cn">'+esc(c.names)+'</span>'+
+      return '<div class="pcust'+(c.dress?' has-dress':'')+'" data-code="'+esc(c.code)+'"><span class="cn">'+esc(c.names)+'</span>'+pmChip(c.code)+   /* [PREP_MISS_1130] */
         '<span class="cs">'+esc(c.sub||'')+'</span>'+
         (c.dday!=null?'<span class="cd">'+esc(ddayLabel(c.dday,isSnap))+'</span>':'')+
         (c.flag?'<span class="bolt"></span>':'')+dressMini(c.dress)+'</div>';
