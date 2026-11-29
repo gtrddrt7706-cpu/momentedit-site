@@ -2424,11 +2424,12 @@ chk 'NOW_ONELINE' automation/platform/00_platform-config.gs 1  # 서버 문구 �
 chk 'IG_LEGIBLE' index.html 2                            # 마크 다층 그림자(어두운 윤곽선) + 리빌 대각 파동 · 한 겹으로 되돌리면 밝은 사진 3장(2·7·9)에서 마크가 대비 1.6으로 사라진다
 chk 'IG_GAP' index.html 1                                # 기록 갤러리 세로 리듬(눈썹 4 / 그리드 24·PC 20) · 공용값(12/36)으로 되돌리면 아이디가 위아래 어디에도 안 붙어 뜬다
 chk 'IG_MARK' index.html 1                               # 제목 옆 인스타 마크 하나 · 빼면 '@momentedit.kr'이 세리프에선 홈페이지 주소로 읽힌다(.kr 때문에 특히)
-chk 'archive-grid-ig' index.html 14                      # 사진 9장 우상단 마크(마크업 9 + CSS) · 정중앙 흰 원으로 되돌리면 인물 얼굴 위에 다시 얹힌다
-# ★[IG_PHOTO_OFF_1119] [대기·대표님 결정] 인스타 게시물 0개 동안 사진 9장은 링크 없는 사진(마크는 CSS 로 숨김 · 마크업 그대로) — 게시물이 채워지면 이 커밋 revert
-chk 'IG_PHOTO_OFF_1119' index.html 2
-chk 'data-ig-off' index.html 13
-nochk 'aria-label="Wedding moment 0' index.html 0
+chk 'archive-grid-ig' index.html 14                      # 사진 9장 정중앙 인스타 마크(마크업 9 + CSS) · 받침 흰 원 없이 글리프만 — 대표님 8/3 «센터» · 11/29 «인스타 같아서»
+# ★[IG_MARK_BACK_1129] 대표님 지시(11/29)로 [IG_PHOTO_OFF_1119] 를 걷었다 — 사진 9장은 다시 인스타로 나가는 링크 · 마크 보임
+chk 'IG_MARK_BACK_1129' index.html 3
+nochk 'data-ig-off' index.html
+chk 'aria-label="촬영 예시 ' index.html 9
+chk 'class="archive-grid-cell mood' index.html 9
 chk 'DM_FOOT_SIGN' index.html 1                          # 편지 맺음 = 이름(Moment Edit) 위 · 문장 아래 · 메일 없음 · 되돌리면 금색(대비 2.3) 문구가 위로 서고 연락처가 편지 안에 다시 들어온다
 # ── 순서 묶음 [HOME_ORDER_1114] (2026-11-14 INSTA 보고 1 · 대본 판정 · 번호마다 커밋 하나 — 빼려면 그 커밋만 revert)
 chk 'CTA_PLACE_OWNER_1114' index.html 1                # S-1 은 2026-11-14 사장님이 뺌 — 가격 구간 상담 버튼은 스냅 표 아래(구간 끝) 그대로
@@ -24892,3 +24893,6 @@ chk 'REC_MR_1129' automation/platform/80_production.gs 3
 chk 'REC_MR_1129' scripts/audit/rec-song-server.mjs 3
 chk "  'songs.json': '3a7f8be08a7753664391ab0ce4a7f60b9313887ddd841bbaa5b0dd423b1915ee'" automation/platform/80_production.gs 1   # [REC_MR_1129] af · sf 칸을 더한 목록의 지문(문서 저장소 files/songs.json 과 같다)
 nochk "  'songs.json': 'b61c1f59a9d6a1ae963525b9c8d2ffe99e5b9f5592f427893e2f3b6c62b3761b'" automation/platform/80_production.gs   # [REC_MR_1129] 옛 목록 지문(반주 칸 없음)이 되살아나면 새 목록이 안 올라간다
+# ★[MR_TEST_TIMER_1129 부장 11/29 «실기기 확인 · 받는 시간 · 만드는 시간»] 시험 주소(?mr=1)에서만 «가사 빼고» 칩 아래에 받기 · 만들기 초 — 고객 화면에는 없다
+chk 'MR_TEST_TIMER_1129' assets/entry-music.js 1
+chk "return ' · 받기 '+dl+'초 · 만들기 '+mk+'초';" assets/entry-music.js 1
