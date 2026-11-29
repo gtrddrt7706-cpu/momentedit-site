@@ -17,6 +17,7 @@
     var q = new URLSearchParams(location.search), s = clean(q.get('utm_source')), m = clean(q.get('utm_medium')), c = clean(q.get('utm_campaign'));
     if ((s || m || c) && !read()) localStorage.setItem(K, JSON.stringify({ s: s, m: m, c: c, at: Date.now() }));
   } catch (e) {}
+  read();   // [J-1129-54 3-1 교차 ②] 페이지를 열 때마다 90일 지난 값을 지운다 — 꼬리표 방문 · 신청 때만 부르면 지난 값이 기기에 남는다
   window.meUtm = function () {
     var o = read();
     return { source: (o && o.s) || '', medium: (o && o.m) || '', campaign: (o && o.c) || '' };

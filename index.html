@@ -7183,11 +7183,12 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
     <label for="onEmail" style="font-size:12px;color:var(--sub)">이메일</label>
     <input id="onEmail" type="email" inputmode="email" autocomplete="email" maxlength="80" required placeholder="name@example.com" style="min-height:44px;padding:10px 12px;border:1px solid var(--border,#DDD8D1);border-radius:6px;font-size:16px;background:var(--bg,#FAFAF8);color:var(--accent)">
     <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.6;color:var(--accent);word-break:keep-all"><input id="onConsent" type="checkbox" aria-describedby="onTerms" style="margin-top:3px;width:18px;height:18px;flex:0 0 auto;accent-color:var(--seal,#6B2A24)"><!-- [ON_CHECK_SEAL_1129 부장 검토] 브라우저 기본 파랑 대신 진사 · inquiry.html [SCHED_PALETTE] 와 같은 방식 · 초점 테는 전역 :focus-visible(--seal) -->모먼트에디트 오픈 소식(광고성 정보)을 이메일로 받는 데 동의해요.</label>
+    <!-- [ON_TERMS_NOWRAP_1129 3-1 교차 ③] «·» 로 나뉜 덩어리는 한 줄로 묶는다(괄호 · «1년 ·»이 줄 끝에서 갈라지지 않게) · 글자는 docs #174 그대로 -->
     <ul id="onTerms" style="margin:0 0 0 26px;padding:0;list-style:none;font-size:12.5px;line-height:1.7;color:var(--sub);word-break:keep-all">
-      <li>받는 것: 이메일 주소 · 어디서 보고 오셨는지(링크 꼬리표) · 신청 일시</li>
-      <li>쓰는 곳: 오픈 소식 이메일 한 번</li>
-      <li>보관: 보내고 바로 지워요 · 늦어도 신청일부터 1년 · 거두시면 바로 지워요</li>
-      <li>동의하지 않으셔도 돼요. 그러면 오픈 소식 이메일만 받지 못해요.</li>
+      <li><span style="white-space:nowrap">받는 것: 이메일 주소</span> <span style="white-space:nowrap">· 어디서 보고 오셨는지(링크 꼬리표)</span> <span style="white-space:nowrap">· 신청 일시</span></li>
+      <li><span style="white-space:nowrap">쓰는 곳: 오픈 소식 이메일 한 번</span></li>
+      <li><span style="white-space:nowrap">보관: 보내고 바로 지워요</span> <span style="white-space:nowrap">· 늦어도 신청일부터 1년</span> <span style="white-space:nowrap">· 거두시면 바로 지워요</span></li>
+      <li><span style="white-space:nowrap">동의하지 않으셔도 돼요.</span> <span style="white-space:nowrap">그러면 오픈 소식 이메일만 받지 못해요.</span></li>
       <li><a href="./privacy.html#open-notice" style="color:var(--sub);text-decoration:underline">개인정보 처리방침</a></li>
     </ul>
     <button type="submit" id="onBtn" disabled aria-disabled="true" style="margin-top:4px;width:100%;min-height:46px;border:1px solid var(--seal,#6B2A24);border-radius:6px;background:transparent;color:var(--seal,#6B2A24);font-family:var(--serif-ko,serif);font-size:14px;letter-spacing:0.04em;cursor:pointer">받기</button><!-- [OPEN_NOTICE_1129] 테두리 단추 — 바로 위 상담 예약이 이 화면의 주 단추 · [ON_FORM_1129] 동의 전에는 꺼짐 -->

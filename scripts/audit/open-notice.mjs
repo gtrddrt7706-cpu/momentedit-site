@@ -11,21 +11,28 @@ const gs = fs.readFileSync(path.join(ROOT, 'automation/consultation/consultation
 const m = /function handleOpenNotice\(body\) \{ _gsr_\(\);([\s\S]*?\n)\}\n/.exec(gs);
 if (!m) { console.log('━━ open-notice — handleOpenNotice 를 못 찾았습니다 · 재지 못했습니다'); process.exit(2); }
 const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const indexText = index.replace(/<span style="white-space:nowrap">|<\/span>/g, '').replace(/<\/span> <span[^>]*>/g, ' ');   // [ON_TERMS_NOWRAP_1129] 묶음 태그를 걷은 글 — 글자는 docs #174 그대로인지
 
 console.log('━━ open-notice — ① 화면 스위치');
 ok('화면 스위치 OPEN_NOTICE_ON = false · 상자는 hidden', /var OPEN_NOTICE_ON = false;/.test(index) && /<div id="openNotice" class="open-notice" hidden/.test(index));
 ok('동의 칸 · 꼬리표(meUtm)를 함께 보낸다', /id="onConsent"/.test(index) && /window\.meUtm/.test(index.slice(index.indexOf('OPEN_NOTICE_ON = false'))));
 ok('[J-1129-54 ①] 동의 칸은 미리 체크 없음 · «받기»는 처음 꺼짐 · 체크해야 켜짐', /<input id="onConsent" type="checkbox"(?![^>]*checked)[^>]*>/.test(index) && /<button type="submit" id="onBtn" disabled/.test(index) && /cs\.addEventListener\('change',sync\)/.test(index) && /if\(!cs\.checked\)\{ sync\(\); return; \}/.test(index));
 ok('[ON_CHECK_SEAL_1129] 동의 체크 칸은 브랜드 색(accent-color --seal)', /<input id="onConsent"[^>]*accent-color:var\(--seal/.test(index));
-ok('[J-1129-54 ①] 동의 문장(광고성 정보) · 작은 글씨 네 줄 · 처리방침 링크', ['모먼트에디트 오픈 소식(광고성 정보)을 이메일로 받는 데 동의해요.', '받는 것: 이메일 주소 · 어디서 보고 오셨는지(링크 꼬리표) · 신청 일시', '쓰는 곳: 오픈 소식 이메일 한 번', '보관: 보내고 바로 지워요 · 늦어도 신청일부터 1년 · 거두시면 바로 지워요', '동의하지 않으셔도 돼요. 그러면 오픈 소식 이메일만 받지 못해요.', 'href="./privacy.html#open-notice"'].every((t) => index.includes(t)));
+ok('[J-1129-54 ①] 동의 문장(광고성 정보) · 작은 글씨 네 줄 · 처리방침 링크', ['모먼트에디트 오픈 소식(광고성 정보)을 이메일로 받는 데 동의해요.', '받는 것: 이메일 주소 · 어디서 보고 오셨는지(링크 꼬리표) · 신청 일시', '쓰는 곳: 오픈 소식 이메일 한 번', '보관: 보내고 바로 지워요 · 늦어도 신청일부터 1년 · 거두시면 바로 지워요', '동의하지 않으셔도 돼요. 그러면 오픈 소식 이메일만 받지 못해요.', 'href="./privacy.html#open-notice"'].every((t) => index.includes(t) || indexText.includes(t)));
+ok('[ON_TERMS_NOWRAP_1129] 작은 글 «·» 덩어리는 한 줄로 묶음(괄호 · «1년 ·» 안 갈라짐)', /<span style="white-space:nowrap">· 어디서 보고 오셨는지\(링크 꼬리표\)<\/span>/.test(index) && /<span style="white-space:nowrap">· 늦어도 신청일부터 1년<\/span>/.test(index) && /<span style="white-space:nowrap">· 거두시면 바로 지워요<\/span>/.test(index));
 const utmKeep = fs.readFileSync(path.join(ROOT, 'assets/utm-keep.js'), 'utf8');
 ok('[J-1129-54 ③] 꼬리표 보관 90일 · 지난 값은 지운다', /KEEP = 90 \* 864e5/.test(utmKeep) && /if \(o\) localStorage\.removeItem\(K\)/.test(utmKeep));
 { // 90일 지난 값을 실제로 지우는가 — 가짜 localStorage 로 돌린다
   const store = new Map([['me_utm_v1', JSON.stringify({ s: 'instagram', m: '', c: '', at: Date.now() - 91 * 864e5 })]]);
   const g = { localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) }, location: { search: '' }, URLSearchParams };
   g.window = g; new Function('window', 'localStorage', 'location', 'URLSearchParams', utmKeep)(g, g.localStorage, g.location, URLSearchParams);
+  const goneOnOpen = !store.has('me_utm_v1');   // [3-1 교차 ②] 꼬리표 없는 주소로 열기만 해도 지워진다(meUtm 을 부르기 전)
   const v = g.meUtm();
-  ok('[J-1129-54 ③] 91일 된 꼬리표는 읽히지 않고 지워진다', v.source === '' && !store.has('me_utm_v1'), [v, [...store.keys()]]);
+  ok('[J-1129-54 ③] 91일 된 꼬리표는 페이지를 열기만 해도 지워지고 읽히지 않는다', goneOnOpen && v.source === '', [goneOnOpen, v]);
+  const keep = new Map([['me_utm_v1', JSON.stringify({ s: 'naver', m: '', c: '', at: Date.now() - 89 * 864e5 })]]);
+  const g2 = { localStorage: { getItem: (k) => (keep.has(k) ? keep.get(k) : null), setItem: (k, v2) => keep.set(k, v2), removeItem: (k) => keep.delete(k) }, location: { search: '' }, URLSearchParams };
+  g2.window = g2; new Function('window', 'localStorage', 'location', 'URLSearchParams', utmKeep)(g2, g2.localStorage, g2.location, URLSearchParams);
+  ok('[J-1129-54 ③] 89일 된 꼬리표는 그대로 남는다', keep.has('me_utm_v1') && g2.meUtm().source === 'naver');
 }
 const priv = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8');
 ok('[J-1129-54 ②] 처리방침 01 · 02 · 03 · 쿠키 · 위탁에 오픈 소식 문장', ['<strong>오픈 소식 받기 (선택 · 별도 동의)</strong> 이메일 주소, 유입 경로 꼬리표(utm_source · utm_medium · utm_campaign), 신청 일시, 수신 동의 일시', '<strong>오픈 소식 안내</strong> · 오픈 일정이 정해졌을 때 이메일 1회 발송(광고성 정보 · 수신 동의한 분께만), 어떤 경로로 알게 되셨는지 집계(개인 식별 불가 형태)', '«오픈 소식 받기»에 동의한 분께만 오픈 소식 이메일을 한 번 보내며, 이 동의는 언제든 메일의 수신 거부 링크나 contact@momentedit.kr로 거둘 수 있습니다.', '오픈 소식 발송 뒤 지체 없이 파기(발송 전이라도 신청일부터 1년이 지나면 파기) · 동의를 거두면 즉시 파기', '이용자 기기의 브라우저 저장소에 <strong>최대 90일</strong> 저장하며', 'Drive · Gmail(메일 발송)', 'id="open-notice"'].every((t) => priv.includes(t)));
