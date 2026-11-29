@@ -225,10 +225,9 @@ body{
    종전 두 열 지그재그(.room · .col · --zig · SEAT_LABEL_CLAMP)는 이 그림에 쓰지 않는다. */
 .gmap{--m:66px;margin:4px -18px 0;padding:0 18px 4px}   /* [SEAT_PLAN_9] 66px/m — 네 글자 이름(사촌동생)이 말줄임 없이 들어가는 하한 · 편집기(mypage .seat-plan)와 같은 값 */
 @media(min-width:700px){ .wrap{max-width:680px} }   /* 넓은 화면은 카드를 넓혀 배치도가 밀지 않고 한눈에 들어오게(폰은 그대로 440 · 옆으로 밀기) */
-.gmap .smap-s .seat{position:static;transform:none;max-width:calc(.82 * var(--m));padding:3px 6px}
-.gmap .smap-s .seat.nm4,.gmap .smap-s .seat.nm5{font-size:9.5px;padding:3px 5px;text-overflow:clip}   /* [SEAT_NAME_FULL_1129] 네 글자 = 한 단계 작게 한 줄 */
-.gmap .smap-s .seat.nm5{white-space:normal;overflow:visible;word-break:break-all;line-height:1.25;text-align:center;border-radius:9px}   /* 다섯 글자 이상 = 두 줄 · 말줄임 없음 */
-.gmap .smap-s .seat.nm5.lat{word-break:normal;overflow-wrap:anywhere}   /* 영문은 낱말 단위로 먼저 · 넘칠 때만 낱말 안에서(칸을 넓히면 «내 자리» 알약이 원을 가린다 · seat-label-fit 320px) */
+.gmap .smap-s .seat{position:static;transform:none;max-width:none;font-size:11px;overflow:visible;text-overflow:clip;padding:3px 4px}   /* [NAME_FIT_1129] 11px 한 줄 · 칸은 이름만큼 · 말줄임 없음 */
+.gmap .smap-s .seat .nw{white-space:nowrap}
+.gmap .smap-s .seat.nm2{white-space:normal;word-break:keep-all;overflow-wrap:normal;max-width:calc(.82 * var(--m));min-width:min-content;line-height:1.25;text-align:center;border-radius:9px}   /* 겹칠 때만 두 줄 · 띄어쓰기 · 성 뒤에서만 · 긴 낱말은 칸이 는다 */
 .gmap .smap-s .seat-dot{position:static;transform:none;display:block}
 .gmap .smap-t.hit{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,154,117,.25)}
 .tnum{font-size:23px;font-weight:500;line-height:1;color:var(--seal)}
@@ -268,11 +267,15 @@ const EXEC_URL = "https://script.google.com/macros/s/AKfycbyR3n9MrPJNQfBDPDocq4V
 function $(id){ return document.getElementById(id); }
 // 뒤로 가기 — 하객 안내 등 다른 페이지에서 넘어온 경우만 표시(QR·새 탭 직접 진입은 돌아갈 곳이 없어 숨김)
 (function(){ try{ if(history.length>1 && document.referrer){ $('backBar').style.display='block'; $('backBtn').addEventListener('click', function(){ history.back(); }); } }catch(e){} })();
-/* ★[SEAT_NAME_FULL_1129 2026-11-29 부장 J-1129-99 · 하객 화면 점검 확인①] 좌석 이름표에 말줄임을 쓰지 않는다 — 하객이 자기 자리를 찾는 칸이다.
-   종전엔 54px 칸에서 «김민…»으로 잘려 «김민수»와 «김민수진»이 구분되지 않았다. 글자 폭(한글 · 한자 · 이모지 1 · 그 밖 0.58)으로 재어
-   네 글자까지는 한 단계 작게(9.5px) 한 줄 · 다섯 글자 이상은 두 줄(9.5px · 칸 안에서 줄바꿈 · 아주 긴 영문은 더 내려갈 수 있다 · 자르지 않는다).
+/* ★[SEAT_NAME_FULL_1129 · NAME_FIT_1129 2026-11-29 부장 J-1129-99] 좌석 이름표에 말줄임을 쓰지 않는다 — 하객이 자기 자리를 찾는 칸이다(부모님 세대가 폰으로 본다).
+   11px 한 줄이 기본이고 칸은 이름만큼 늘어난다. 이웃과 겹칠 때만 두 줄(ME_SEAT_PLAN.fitNames · .nm2) — 줄은 띄어쓰기 자리에서만,
+   띄어쓰기가 없는 한글 이름은 성 뒤(남궁 · 제갈 같은 두 글자 성은 두 글자 뒤)에 둔 <wbr> 자리에서만 바뀐다. 낱말 · 글자 가운데서 끊지 않는다.
    seat.html · guide.html 이 같은 자를 한 벌씩 가진다 — 한쪽만 고치지 말 것 */
-function nmFit(nm){ var u=0, a=Array.from(String(nm||'').replace(/\s+/g,'')), wide=false; a.forEach(function(c){ var w=(c.codePointAt(0)>=0x1100); if(w) wide=true; u+=w?1:0.58; }); return u<=3.5?'':(u<=4.5?' nm4':(' nm5'+(wide?'':' lat'))); }
+var NM_BOK=['남궁','제갈','선우','황보','독고','사공','서문','동방','어금','망절','장곡'];
+function nmHtml(nm){ nm=String(nm||'').trim(); var W=function(x){ return '<span class="nw">'+esc(x)+'</span>'; };   // 낱말 덩어리는 nowrap — 줄은 띄어쓰기 · 성 뒤에서만(이모지와 글자 사이에서도 안 바뀐다)
+  if(/\s/.test(nm)) return nm.split(/\s+/).map(W).join(' ');
+  if(!/^[가-힣]{3,4}$/.test(nm)) return W(nm);   // 성 뒤 줄 자리는 세 · 네 글자 한글 이름만 — 다섯 글자 이상(«크리스토퍼»)은 이름 한 덩어리라 끊지 않는다
+  var k=(nm.length>=4 && NM_BOK.indexOf(nm.slice(0,2))>=0)?2:1; return W(nm.slice(0,k))+'<wbr>'+W(nm.slice(k)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
 /* ★★[GUEST_TIMEOUT 2026-09-13 점검 라운드 4 · 실측] 읽기 호출에 12초 제한. mypage 의 api() 와 같은 처방·같은 숫자다.
    ── 무엇이 문제였나: 응답이 «영영 안 오는» 망(패킷이 버려지는 공공 와이파이·지하 예식장)에서
@@ -411,7 +414,7 @@ function render(seat){
     var any=(t.seats||[]).some(function(x){ return String(x||'').trim(); });
     return '<span class="tnum">'+no+'</span>'+(nm?'<span class="tcap">'+nm+'</span>':'')+(any?'':'<span class="tempty">준비 중</span>');
   }
-  function sIn(t, i, si){ var nm=String(((t.seats||[])[si])||'').trim(); return nm ? ('<div class="seat'+nmFit(nm)+'" data-seat data-g="'+i+'">'+esc(nm)+'</div>') : ''; }
+  function sIn(t, i, si){ var nm=String(((t.seats||[])[si])||'').trim(); return nm ? ('<div class="seat" data-seat data-g="'+i+'">'+nmHtml(nm)+'</div>') : ''; }
   NUMS=num;   // 검색 결과(findSeat)도 지도 배지와 같은 행순서 번호를 쓰게 보관
   // [SEAT_SR] 이 배치도는 눈으로 보는 그림이다. 낭독기엔 '1 가족석 이재환 최미경 3 김민수…'처럼
   //   맥락 없는 파편으로 흘러나온다 — 그림은 aria-hidden으로 덮고, 대신 테이블별 명단을 목록으로 낸다.
@@ -452,7 +455,7 @@ function render(seat){
    ★guide.html 이 같은 함수를 한 벌 가진다(bindSeatServer) — 한 곳만 고치지 말 것. */
 // [SEAT_PLAN_9] 배치도가 폭에 다 들어오면 «옆으로 밀면» 줄을 숨기고, 넘치면 버진로드가 가운데 오게 처음 위치를 잡는다(좌 · 우가 반씩 보인다)
 function mineFit(fr){ gmapFit(); try{ var g=fr.querySelector('[data-gmap]'), me=fr.querySelector('.smap-s .hit')||fr.querySelector('.smap-t.hit'); if(g&&me){ var gr=g.getBoundingClientRect(), mr=me.getBoundingClientRect(); var pad=24; if(mr.left<gr.left+pad || mr.right>gr.right-pad) g.scrollLeft+=(mr.left+mr.width/2)-(gr.left+gr.width/2); } }catch(e){} }   // [SEAT_PLAN_9] 내 자리가 이미 보이면 그대로(좌측 묶음이 통째로 보이는 첫 자리) · 안 보일 때만 그 자리를 가운데로(옆으로만 · 위아래는 움직이지 않는다)
-function gmapFit(){ Array.prototype.forEach.call(document.querySelectorAll('[data-gmap]'),function(g){ var over=g.scrollWidth>g.clientWidth+2; if(over && !g._fit){ g._fit=1; g.scrollLeft=0; } ME_SEAT_PLAN.edgeCue(g); if(g.hasAttribute('data-gmap-all')) ME_SEAT_PLAN.overview(g, { key:'all' }); }); }   /* ★[SEAT_OVERVIEW] 전체 공개 좌석표는 처음엔 전체 그림 · 누르면 확대(내 자리 검색 그림은 그대로) */   // [SEAT_PLAN_9] 전체 배치도는 좌측 묶음이 통째로 보이는 자리에서 시작(가운데부터 보이면 양쪽 테이블이 반씩 잘린다) · 편집기와 같은 시작 · 내 자리 검색은 mineFit 이 내 자리로 옮긴다
+function gmapFit(){ Array.prototype.forEach.call(document.querySelectorAll('[data-gmap]'),function(g){ var over=g.scrollWidth>g.clientWidth+2; if(over && !g._fit){ g._fit=1; g.scrollLeft=0; } ME_SEAT_PLAN.edgeCue(g); if(g.hasAttribute('data-gmap-all')) ME_SEAT_PLAN.overview(g, { key:'all' }); ME_SEAT_PLAN.fitNames(g, '.smap-s .seat'); }); }   /* ★[SEAT_OVERVIEW] 전체 공개 좌석표는 처음엔 전체 그림 · 누르면 확대(내 자리 검색 그림은 그대로) */   // [SEAT_PLAN_9] 전체 배치도는 좌측 묶음이 통째로 보이는 자리에서 시작(가운데부터 보이면 양쪽 테이블이 반씩 잘린다) · 편집기와 같은 시작 · 내 자리 검색은 mineFit 이 내 자리로 옮긴다
 var IME_IDLE=800;
 /* ★[B2_MA_80 · B2_MA_79 · B2_MA_92 2026-11-06 2차] guide.html 과 같은 규칙 · 같은 말 —
    ①비교는 같은 유니코드 꼴(NFC · 복사한 조합형 이름도 맞는다 · 보이는 이름은 그대로) ②여러 자리면 모든 자리에 성함 그대로가 있을 때만 동명이인(d-10)
@@ -513,7 +516,7 @@ function mineRoomHtml(hit){
     table:function(t,k){ var _lbl=String(room[k].label||'').trim(), _isC=(_lbl && !/^테이블\s*\d+$/.test(_lbl)); return '<span class="tnum">'+room[k].no+'</span>'+(_isC?'<span class="tcap">'+esc(_lbl)+'</span>':''); },
     cls:function(t,k){ return (k===hit.hti)?'hit':''; },
     seat:function(t,k,i){ var isHit=(k===hit.hti), occ=(room[k].occ||[])[i];
-      if(isHit && (hit.mi||[]).indexOf(i)>=0) return one ? ('<div class="seat hit'+nmFit(hit.nm||'내 자리')+'">'+esc(hit.nm||'내 자리')+'</div>') : '<div class="seat-dot hit"></div>';
+      if(isHit && (hit.mi||[]).indexOf(i)>=0) return one ? ('<div class="seat hit">'+nmHtml(hit.nm||'내 자리')+'</div>') : '<div class="seat-dot hit"></div>';
       return occ ? '<div class="seat-dot"></div>' : ''; }
   });
   // [SEAT_SR] 답은 이미 위 문장('3번 테이블 자리예요')이 한다 — 그림은 덮는다.

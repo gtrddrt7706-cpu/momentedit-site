@@ -130,11 +130,10 @@ body{background:var(--bg);margin:0;padding:26px 15px 60px;font-family:var(--seri
 .gmap{--m:66px;padding:0 18px 4px}   /* [SEAT_PLAN_9] 66px/m — 네 글자 이름이 말줄임 없이 · 편집기 · 하객 좌석표와 같은 값 */
 .mtb-wrap:has(.gmap){overflow-x:visible}   /* 가로로 미는 것은 그림(.gmap)만 — 앞 띠 · 입장 · 안내 줄은 제자리 */
 .gmap .smap-s .gr-me,.gmap .smap-s .gr-nm,.gmap .smap-s .gr-dot{position:static;transform:none;display:block}
-.gmap .smap-s .gr-nm{max-width:calc(.82 * var(--m));font-size:10.5px}
-.gmap .smap-s .gr-nm.nm4,.gmap .smap-s .gr-nm.nm5,.gmap .smap-s .gr-me.nm4,.gmap .smap-s .gr-me.nm5{font-size:9.5px;padding-left:5px;padding-right:5px;text-overflow:clip}   /* [SEAT_NAME_FULL_1129] seat.html 과 같은 자 */
-.gmap .smap-s .gr-nm.nm5,.gmap .smap-s .gr-me.nm5{white-space:normal;overflow:visible;word-break:break-all;line-height:1.25;text-align:center;border-radius:9px}
-.gmap .smap-s .gr-nm.nm5.lat,.gmap .smap-s .gr-me.nm5.lat{word-break:normal;overflow-wrap:anywhere}
-.gmap .smap-s .gr-me{max-width:calc(.82 * var(--m));font-size:10.5px;padding:3px 6px}   /* 내 자리 알약도 같은 자 — 86px 그대로면 긴 이름이 테이블 원을 덮는다(seat.html .seat.hit 와 같은 크기 · 강조는 색 · 테 · 굵기로) */
+.gmap .smap-s .gr-nm{max-width:none;font-size:11px;overflow:visible;text-overflow:clip;padding-left:4px;padding-right:4px}   /* [NAME_FIT_1129] seat.html 과 같은 자 */
+.gmap .smap-s .gr-nm .nw,.gmap .smap-s .gr-me .nw{white-space:nowrap}
+.gmap .smap-s .gr-nm.nm2,.gmap .smap-s .gr-me.nm2{white-space:normal;word-break:keep-all;overflow-wrap:normal;max-width:calc(.82 * var(--m));min-width:min-content;line-height:1.25;text-align:center;border-radius:9px}
+.gmap .smap-s .gr-me{max-width:none;font-size:11px;overflow:visible;text-overflow:clip;padding:3px 4px}   /* 내 자리 알약도 같은 자 — 86px 그대로면 긴 이름이 테이블 원을 덮는다(seat.html .seat.hit 와 같은 크기 · 강조는 색 · 테 · 굵기로) */
 .gmap .smap-t.hit{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,154,117,.25)}
 .gt-no{font-family:var(--serif-ko);font-size:23px;font-weight:500;line-height:1;color:var(--seal,#6B2A24)}
 .gt-cap{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:64px;font-family:var(--serif-ko);font-size:10px;line-height:1.25;color:var(--gold-deep);text-align:center;word-break:keep-all}
@@ -502,11 +501,15 @@ function $(id){ return document.getElementById(id); }
     }catch(e){}
   };
 })();
-/* ★[SEAT_NAME_FULL_1129 2026-11-29 부장 J-1129-99 · 하객 화면 점검 확인①] 좌석 이름표에 말줄임을 쓰지 않는다 — 하객이 자기 자리를 찾는 칸이다.
-   종전엔 54px 칸에서 «김민…»으로 잘려 «김민수»와 «김민수진»이 구분되지 않았다. 글자 폭(한글 · 한자 · 이모지 1 · 그 밖 0.58)으로 재어
-   네 글자까지는 한 단계 작게(9.5px) 한 줄 · 다섯 글자 이상은 두 줄(9.5px · 칸 안에서 줄바꿈 · 아주 긴 영문은 더 내려갈 수 있다 · 자르지 않는다).
+/* ★[SEAT_NAME_FULL_1129 · NAME_FIT_1129 2026-11-29 부장 J-1129-99] 좌석 이름표에 말줄임을 쓰지 않는다 — 하객이 자기 자리를 찾는 칸이다(부모님 세대가 폰으로 본다).
+   11px 한 줄이 기본이고 칸은 이름만큼 늘어난다. 이웃과 겹칠 때만 두 줄(ME_SEAT_PLAN.fitNames · .nm2) — 줄은 띄어쓰기 자리에서만,
+   띄어쓰기가 없는 한글 이름은 성 뒤(남궁 · 제갈 같은 두 글자 성은 두 글자 뒤)에 둔 <wbr> 자리에서만 바뀐다. 낱말 · 글자 가운데서 끊지 않는다.
    seat.html · guide.html 이 같은 자를 한 벌씩 가진다 — 한쪽만 고치지 말 것 */
-function nmFit(nm){ var u=0, a=Array.from(String(nm||'').replace(/\s+/g,'')), wide=false; a.forEach(function(c){ var w=(c.codePointAt(0)>=0x1100); if(w) wide=true; u+=w?1:0.58; }); return u<=3.5?'':(u<=4.5?' nm4':(' nm5'+(wide?'':' lat'))); }
+var NM_BOK=['남궁','제갈','선우','황보','독고','사공','서문','동방','어금','망절','장곡'];
+function nmHtml(nm){ nm=String(nm||'').trim(); var W=function(x){ return '<span class="nw">'+esc(x)+'</span>'; };   // 낱말 덩어리는 nowrap — 줄은 띄어쓰기 · 성 뒤에서만(이모지와 글자 사이에서도 안 바뀐다)
+  if(/\s/.test(nm)) return nm.split(/\s+/).map(W).join(' ');
+  if(!/^[가-힣]{3,4}$/.test(nm)) return W(nm);   // 성 뒤 줄 자리는 세 · 네 글자 한글 이름만 — 다섯 글자 이상(«크리스토퍼»)은 이름 한 덩어리라 끊지 않는다
+  var k=(nm.length>=4 && NM_BOK.indexOf(nm.slice(0,2))>=0)?2:1; return W(nm.slice(0,k))+'<wbr>'+W(nm.slice(k)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
 /* ★★[GUEST_TIMEOUT 2026-09-13 점검 라운드 4 · 실측] 읽기 호출에 12초 제한. mypage 의 api() 와 같은 처방·같은 숫자다.
    ── 무엇이 문제였나: 응답이 «영영 안 오는» 망(패킷이 버려지는 공공 와이파이·지하 예식장)에서
@@ -1059,7 +1062,7 @@ function _mtLb(p){ var g=(Math.abs(p.y)<0.49*41)?8:1, s='--lb-ax:'+p.x.toFixed(1
   return s; }
 // 홀 전체 배치(익명) — room=[{no,label,side,occ[]}] · hti=본인 테이블 · mi=본인 자리 · nm=본인 이름만 표시(타인 명단 비노출)
 // [SEAT_PLAN_9] 배치도를 가로로 미는 상자(.gmap)에서 처음 위치 — 좌측 묶음이 통째로 보이는 자리 · 내 자리가 안 보이면 그 자리를 가운데로(옆으로만) · 그림이 다 들어가면 «옆으로 밀면» 줄을 숨긴다
-function gmapCenter(root){ try{ Array.prototype.forEach.call((root||document).querySelectorAll('[data-gmap]'),function(g){ var w=g;
+function gmapCenter(root){ try{ Array.prototype.forEach.call((root||document).querySelectorAll('[data-gmap]'),function(g){ var w=g; ME_SEAT_PLAN.fitNames(g, '.smap-s .gr-nm, .smap-s .gr-me');   // [NAME_FIT_1129] 자리를 잡기 전에 이름표 줄부터
   var me=g.querySelector('.smap-s .gr-me,.smap-s .gr-dot.me')||g.querySelector('.smap-t.hit'); if(!me){ g.scrollLeft=0; ME_SEAT_PLAN.edgeCue(g); return; }   // 내 자리가 없는 전체 공개 그림은 좌측 묶음이 통째로 보이는 자리에서 시작(seat.html gmapFit 과 같은 시작)
   w.scrollLeft=0; var wr=w.getBoundingClientRect(), mr=me.getBoundingClientRect(); if(mr.left<wr.left+24 || mr.right>wr.right-24) w.scrollLeft+=(mr.left+mr.width/2)-(wr.left+wr.width/2); ME_SEAT_PLAN.edgeCue(g); }); }catch(e){} }   // 좌측 묶음이 통째로 보이는 자리에서 시작 · 내 자리가 안 보일 때만 그 자리를 가운데로(seat.html mineFit 과 같은 규칙)
 function seatRoomHtml(hit){
@@ -1074,8 +1077,8 @@ function seatRoomHtml(hit){
     table:function(t,k){ var lb=String(room[k].label||'').trim(), isC=(lb && lb!==('테이블 '+room[k].no) && !/^테이블\s*\d+$/.test(lb)); return '<span class="gt-no">'+room[k].no+'</span>'+(isC?'<span class="gt-cap">'+esc(lb)+'</span>':''); },
     cls:function(t,k){ return (k===hit.hti)?'hit':''; },
     seat:function(t,k,i){ var isHit=(k===hit.hti), st=room[k];
-      if(isHit && (hit.mi||[]).indexOf(i)>=0) return one ? ('<div class="gr-me'+nmFit(hit.nm||'내 자리')+'">'+esc(hit.nm||'내 자리')+'</div>') : '<div class="gr-dot me"></div>';
-      if(hit.all && st.nms && st.nms[i]) return '<div class="gr-nm'+nmFit(st.nms[i])+'">'+esc(st.nms[i])+'</div>';   // 전체 공개 좌석표 — 성함 그대로
+      if(isHit && (hit.mi||[]).indexOf(i)>=0) return one ? ('<div class="gr-me">'+nmHtml(hit.nm||'내 자리')+'</div>') : '<div class="gr-dot me"></div>';
+      if(hit.all && st.nms && st.nms[i]) return '<div class="gr-nm">'+nmHtml(st.nms[i])+'</div>';   // 전체 공개 좌석표 — 성함 그대로
       return (st.occ||[])[i] ? '<div class="gr-dot"></div>' : ''; }
   });
   // [GUIDE_MAP_SR] 이 배치도는 눈으로 보는 그림인데, 화면낭독기엔 숫자·이름 조각 10개가

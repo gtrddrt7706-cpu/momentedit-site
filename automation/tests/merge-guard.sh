@@ -24905,13 +24905,19 @@ nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automat
 chk 'CUE_BAND_1129' assets/seat-plan.js 2                                   # ① 확대 그림 맨 위 알약 띠 40px — «전체 보기»가 1번 테이블 맨 위 이름표를 덮지 않게(좌석표 · 하객 안내 · 마이페이지 편집기)
 chk "sc.classList.toggle('smap-band', over);" assets/seat-plan.js 1
 chk ".smap-scroll.smap-band{padding-top:40px!important}" assets/seat-plan.js 1
-chk 'SEAT_NAME_FULL_1129' seat.html 2                                       # ② 좌석 이름표 말줄임 없음 — 네 글자 9.5px 한 줄 · 다섯 글자 이상 두 줄
-chk 'SEAT_NAME_FULL_1129' guide.html 2
-chk 'function nmFit(nm)' seat.html 1
-chk 'function nmFit(nm)' guide.html 1
-chk "class=\"seat'+nmFit(nm)+'\" data-seat" seat.html 1
-chk "class=\"gr-nm'+nmFit(st.nms\[i\])+'\"" guide.html 1
-nochk '.gmap .smap-s .seat.nm5.lat{word-break:normal;overflow-wrap:anywhere;max-width' seat.html   # 영문 칸을 넓히면 «내 자리» 알약이 320px 에서 원을 가린다(seat-label-fit)
+chk 'SEAT_NAME_FULL_1129' seat.html 1                                       # ② 좌석 이름표 말줄임 없음 — 네 글자 9.5px 한 줄 · 다섯 글자 이상 두 줄
+chk 'SEAT_NAME_FULL_1129' guide.html 1
+chk 'NAME_FIT_1129' assets/seat-plan.js 2                                   # ② 돌려보내기 1회 — 11px 한 줄 · 겹칠 때만 두 줄(띄어쓰기 · 성 뒤에서만 · 낱말을 끊지 않는다)
+chk 'P.fitNames = function(sc, sel)' assets/seat-plan.js 1
+chk 'if(typeof sc._nmFit === "function") sc._nmFit();' assets/seat-plan.js 1
+chk 'function nmHtml(nm)' seat.html 1
+chk 'function nmHtml(nm)' guide.html 1
+chk "ME_SEAT_PLAN.fitNames(g, '.smap-s .seat')" seat.html 1
+chk "ME_SEAT_PLAN.fitNames(g, '.smap-s .gr-nm, .smap-s .gr-me')" guide.html 1
+chk '.gmap .smap-s .seat{position:static;transform:none;max-width:none;font-size:11px;' seat.html 1
+nochk 'font-size:9.5px;padding:3px 5px;text-overflow:clip' seat.html      # 이름표는 11px 아래로 줄이지 않는다(부장 검토)
+nochk 'word-break:break-all;line-height:1.25' seat.html                   # 낱말 · 글자 가운데서 끊지 않는다(부장 검토)
+nochk 'word-break:break-all;line-height:1.25' guide.html
 chk 'LETTER_NOVALIDATE_1129' live.html 1                                    # ③ 빈 편지도 브라우저 말풍선 대신 칸 아래 오류 줄
 chk 'id="letterForm" autocomplete="off" novalidate' live.html 1
 chk 'LETTER_LIVE_1129' live.html 5                                          # ④ 보내기 결과 줄(aria-live) · 성공 = 결과 제목 · 실패 = «다시 시도»로 초점

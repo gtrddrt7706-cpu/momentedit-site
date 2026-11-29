@@ -187,8 +187,48 @@
       u.hint.hidden = !(over && !P._zoomed[key]); u.back.hidden = !(over && P._zoomed[key]);
       bot = (par.clientHeight - (sc.offsetTop + sc.offsetHeight) + 8) + 'px'; u.hint.style.bottom = bot;
       if(sc._cue) sc._cue();
+      if(typeof sc._nmFit === "function") sc._nmFit();   // [NAME_FIT_1129] 확대하면 이름표가 보인다 — 그때 겹침을 다시 잰다
     };
     sc._ovApply();
+  };
+  /* ★[NAME_FIT_1129 2026-11-29 부장 J-1129-99 돌려보내기 1회] 하객 좌석 이름표 — 11px 한 줄이 기본(칸은 이름만큼) · 이웃 이름표 · 번호 · 테이블 원 · 그림 밖과
+     겹칠 때만 두 줄(.nm2 · 띄어쓰기 자리 · 없으면 그린 쪽이 성 뒤에 둔 <wbr> 자리 · 낱말은 끊지 않는다 · 긴 낱말은 칸이 늘어난다).
+     겹침은 그린 뒤에만 알 수 있어 그린 뒤 · 확대할 때(_ovApply) · 글꼴이 온 뒤에 다시 잰다. 좌석표(seat) · 하객 안내(guide)가 부른다 · 마이페이지 편집기는 부르지 않는다 */
+  P.fitNames = function(sc, sel){
+    if(!sc || !sel) return;
+    var run = function(){
+      var labs = [].slice.call(sc.querySelectorAll(sel)); if(!labs.length) return;
+      labs.forEach(function(l){ l.classList.remove('nm2'); });
+      if(sc.classList.contains('smap-ov')){ sc._nmM = 0; return; }   // 한눈 그림(점)은 overview 가 --m 을 정한다 — 건드리지 않는다
+      if(sc._nmM){ sc.style.removeProperty('--m'); sc._nmM = 0; }
+      var mp = sc.querySelector('.smap'); if(!mp || !mp.getBoundingClientRect().width) return;
+      var R = function(e){ return e.getBoundingClientRect(); };
+      var ov = function(a, b){ return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1; };
+      var bad = function(){
+        var bs = labs.map(R), mb = R(mp), out = [];
+        var discs = [].slice.call(sc.querySelectorAll('.smap-t')).map(R), nos = [].slice.call(sc.querySelectorAll('.tnum, .gt-no, .tcap, .gt-cap')).map(R);
+        bs.forEach(function(a, i){
+          var x = a.left < mb.left - 1 || a.right > mb.right + 1, j, d;
+          for(j = 0; j < bs.length && !x; j++) if(j !== i && ov(a, bs[j])) x = true;
+          for(j = 0; j < nos.length && !x; j++) if(ov(a, nos[j])) x = true;
+          for(d = 0; d < discs.length && !x; d++){ var r = discs[d], cx = r.left + r.width / 2, cy = r.top + r.height / 2, nx = Math.max(a.left, Math.min(cx, a.right)), ny = Math.max(a.top, Math.min(cy, a.bottom)); if(r.width / 2 - Math.hypot(cx - nx, cy - ny) > r.width * .09) x = true; /* 원을 지름 9% 넘게 가리면(seat-label-fit 의 10% 에 여유 1%) */ }
+          if(x) out.push(i);
+        });
+        return out;
+      };
+      /* ① 겹치는 이름표만 두 줄 ② 두 줄로도 자리가 없으면(좁은 폰 · 한 테이블에 긴 이름이 몰림) 글자를 줄이지 않고 그림 칸(--m)을 4px 씩 넓힌다 —
+         이 그림은 옆으로 미는 그림이다 · 넓힐 때마다 새로 겹친 이름표를 먼저 두 줄로 바꾼 뒤에 또 넓힌다(칸이 덜 는다) */
+      var m0 = parseFloat(getComputedStyle(sc).getPropertyValue('--m')) || 66, grow = 0;
+      for(var k = 0; k < 24; k++){
+        var b = bad(); if(!b.length) break;
+        var fresh = b.filter(function(i){ return !labs[i].classList.contains('nm2'); });
+        if(fresh.length){ fresh.forEach(function(i){ labs[i].classList.add('nm2'); }); continue; }
+        if(grow >= 9) break;
+        grow++; sc._nmM = m0 + 4 * grow; sc.style.setProperty('--m', sc._nmM + 'px');
+      }
+    };
+    sc._nmFit = run; run();
+    try { if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if(sc.isConnected) run(); }); } catch(e){}
   };
   // 전체 그림의 fx · fy(0 ~ 1) 자리를 가운데로 확대 · vy 를 주면 그 점이 화면에서 같은 높이에 머문다(누른 테이블이 손가락 밑에 남는다)
   P.zoomAt = function(sc, fx, fy, vy){
