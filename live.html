@@ -1871,7 +1871,9 @@ a.brand-mark-link:hover .back-arrow{transform:translateX(-3px)}
     </div>
 
     <!-- 실제 편지 폼 -->
-    <form class="letter-form" id="letterForm" autocomplete="off">
+    <!-- [LETTER_LIVE_1129 2026-11-29 부장 J-1129-99 · 확인③] 보내기 결과를 낭독기가 읽는 줄 — 화면은 통째로 바뀌어도 이 줄은 늘 문서에 있다(바뀐 글만 읽힌다) -->
+    <p id="lfLive" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0"></p>
+    <form class="letter-form" id="letterForm" autocomplete="off" novalidate><!-- [LETTER_NOVALIDATE_1129 · 확인②] 빈칸도 브라우저 말풍선 대신 칸 아래 우리 오류 줄(lfErr)로 -->
 
       <!-- 수신인 선택 -->
       <div class="lf-recipient-block">
@@ -3057,7 +3059,14 @@ try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitC
     setReach('both');   // [LETTER_REACH] 다시 쓰기는 «두 분»에서 시작한다
     msgEl.setAttribute('placeholder', placeholders.both);
     syncRoving();   // [B2_MA_89 2026-11-06 2차 B2-마89] 고른 «두 분에게»만 tabindex=0 · 나머지 -1(선택 · aria-checked 를 되돌리고 roving 을 안 맞추던 것)
+    /* [LETTER_LIVE_1129 · 확인③] 성공 — 결과를 읽고 초점은 결과 제목으로(종전엔 body 로 빠져 낭독기가 아무 말도 안 했다) */
+    const _st = sent.querySelector('.ls-title');
+    sayLive((_st ? (_st.innerText || _st.textContent) : '편지가 전해졌습니다') + ((noteEl && noteEl.style.display !== 'none') ? ' ' + noteEl.textContent : ''));
+    if (_st) { _st.setAttribute('tabindex', '-1'); try { _st.focus(); } catch (_) {} }
   }
+  /* [LETTER_LIVE_1129] 결과 줄 — 같은 글이어도 다시 읽히게 비웠다가 싣는다 */
+  const liveEl = document.getElementById('lfLive');
+  function sayLive(t){ if (!liveEl) return; liveEl.textContent = ''; setTimeout(() => { liveEl.textContent = String(t || '').replace(/\s+/g, ' ').trim(); }, 40); }
   function showError(msg){
     form.style.display = 'none';
     sent.classList.remove('is-visible');
@@ -3069,6 +3078,10 @@ try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitC
       errorBox.classList.add('is-visible');
     });
     errorDescEl.innerHTML = _ecHtml(msg || '잠시 후 다시 시도해 주세요.');   // [ERR_CODE_GLUE] 글자는 그대로 · «(코드 X#)»만 한 덩어리
+    /* [LETTER_LIVE_1129 · 확인③] 실패 — 까닭을 읽고 초점은 «다시 시도» 단추로 */
+    const _et = errorBox.querySelector('.le-title');
+    sayLive((_et ? _et.textContent + '. ' : '') + errorDescEl.textContent);
+    try { retryBtn.focus(); } catch (_) {}
   }
   function showBlocked(){
     form.style.display = 'none';
@@ -3080,6 +3093,10 @@ try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitC
     requestAnimationFrame(() => {
       blockedBox.classList.add('is-visible');
     });
+    /* [LETTER_LIVE_1129] 보내지 못한 것도 실패와 같은 대접 — 읽고 «돌아가기»로 */
+    const _bt = blockedBox.querySelector('.lb-title'), _bd = blockedBox.querySelector('.lb-desc');
+    sayLive((_bt ? (_bt.innerText || _bt.textContent) + ' ' : '') + (_bd ? (_bd.innerText || _bd.textContent) : ''));
+    try { if (lbBackBtn) lbBackBtn.focus(); } catch (_) {}
   }
 
   /* [ERR_CODE_PAGES] 편지 서버(87_letter ltGuestLetter)의 거절 → 하객이 읽을 한 줄. 한글 글(몰림 · 빈칸)은 그대로 · 영문 이름은 바꾼다 */
@@ -3197,9 +3214,10 @@ try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitC
   });
 
   // 다시 쓰기 / 재시도
-  if (againBtn) againBtn.addEventListener('click', showForm);
-  if (retryBtn) retryBtn.addEventListener('click', showForm);
-  if (lbBackBtn) lbBackBtn.addEventListener('click', showForm);
+  /* [LETTER_LIVE_1129] 돌아온 뒤 초점도 잃지 않게 — 다시 시도 · 돌아가기는 «편지 보내기»로(적은 글은 그대로) · 또 쓰기는 편지 칸으로 */
+  if (againBtn) againBtn.addEventListener('click', () => { showForm(); try { msgEl.focus(); } catch (_) {} });
+  if (retryBtn) retryBtn.addEventListener('click', () => { showForm(); try { submitBtn.focus(); } catch (_) {} });
+  if (lbBackBtn) lbBackBtn.addEventListener('click', () => { showForm(); try { msgEl.focus(); } catch (_) {} });
 })();
 </script>
 
@@ -3290,6 +3308,7 @@ a.brand-mark-link .back-arrow{color:var(--gold-text)}
 .credit-key-ko{letter-spacing:0.06em}
 /* [B2_MA_91] 편지 칸 아래 한 줄 — 빈칸(공백만)일 때 그 칸 바로 아래 */
 .lf-err{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--seal);letter-spacing:0.02em}
+.ls-title:focus,.le-title:focus{outline:none}   /* [LETTER_LIVE_1129] 읽게 하려고 옮긴 초점 — 누르는 것이 아니라 테를 두지 않는다 */
 </style>
 <style>
 /* [LIVE_LINK_UNKNOWN] 링크가 틀렸을 때 가짜 예식을 보여주던 문제 (2026-07-26).

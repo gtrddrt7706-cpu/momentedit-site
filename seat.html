@@ -23,7 +23,7 @@
 <!-- 좌석 데이터가 오는 곳 — 폰트만 걸려 있고 정작 여기가 빠져 있었다.
      ★[GAS_PRECONNECT_CORS 2026-11-19 NIGHT20 #16] crossorigin 이 없으면 미리 연 연결을 fetch()(쿠키 없는 연결)가 다시 쓰지 못한다 —
      표시만 있고 효과가 없었다. 서버가 넘겨 주는 script.googleusercontent.com 까지 함께 연다(mypage · schedule 과 같은 모양). -->
-<script src="/assets/seat-plan.js?v=1122d"></script><!-- [SEAT_PLAN_9] 캔들존 확정 배치(자리 방향 · 테이블 번호) 단일 원천 — 좌석 편집기 · guide · admin 과 같은 파일 -->
+<script src="/assets/seat-plan.js?v=1129a"></script><!-- [SEAT_PLAN_9] 캔들존 확정 배치(자리 방향 · 테이블 번호) 단일 원천 — 좌석 편집기 · guide · admin 과 같은 파일 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -226,6 +226,9 @@ body{
 .gmap{--m:66px;margin:4px -18px 0;padding:0 18px 4px}   /* [SEAT_PLAN_9] 66px/m — 네 글자 이름(사촌동생)이 말줄임 없이 들어가는 하한 · 편집기(mypage .seat-plan)와 같은 값 */
 @media(min-width:700px){ .wrap{max-width:680px} }   /* 넓은 화면은 카드를 넓혀 배치도가 밀지 않고 한눈에 들어오게(폰은 그대로 440 · 옆으로 밀기) */
 .gmap .smap-s .seat{position:static;transform:none;max-width:calc(.82 * var(--m));padding:3px 6px}
+.gmap .smap-s .seat.nm4,.gmap .smap-s .seat.nm5{font-size:9.5px;padding:3px 5px;text-overflow:clip}   /* [SEAT_NAME_FULL_1129] 네 글자 = 한 단계 작게 한 줄 */
+.gmap .smap-s .seat.nm5{white-space:normal;overflow:visible;word-break:break-all;line-height:1.25;text-align:center;border-radius:9px}   /* 다섯 글자 이상 = 두 줄 · 말줄임 없음 */
+.gmap .smap-s .seat.nm5.lat{word-break:normal;overflow-wrap:anywhere}   /* 영문은 낱말 단위로 먼저 · 넘칠 때만 낱말 안에서(칸을 넓히면 «내 자리» 알약이 원을 가린다 · seat-label-fit 320px) */
 .gmap .smap-s .seat-dot{position:static;transform:none;display:block}
 .gmap .smap-t.hit{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,154,117,.25)}
 .tnum{font-size:23px;font-weight:500;line-height:1;color:var(--seal)}
@@ -265,6 +268,11 @@ const EXEC_URL = "https://script.google.com/macros/s/AKfycbyR3n9MrPJNQfBDPDocq4V
 function $(id){ return document.getElementById(id); }
 // 뒤로 가기 — 하객 안내 등 다른 페이지에서 넘어온 경우만 표시(QR·새 탭 직접 진입은 돌아갈 곳이 없어 숨김)
 (function(){ try{ if(history.length>1 && document.referrer){ $('backBar').style.display='block'; $('backBtn').addEventListener('click', function(){ history.back(); }); } }catch(e){} })();
+/* ★[SEAT_NAME_FULL_1129 2026-11-29 부장 J-1129-99 · 하객 화면 점검 확인①] 좌석 이름표에 말줄임을 쓰지 않는다 — 하객이 자기 자리를 찾는 칸이다.
+   종전엔 54px 칸에서 «김민…»으로 잘려 «김민수»와 «김민수진»이 구분되지 않았다. 글자 폭(한글 · 한자 · 이모지 1 · 그 밖 0.58)으로 재어
+   네 글자까지는 한 단계 작게(9.5px) 한 줄 · 다섯 글자 이상은 두 줄(9.5px · 칸 안에서 줄바꿈 · 아주 긴 영문은 더 내려갈 수 있다 · 자르지 않는다).
+   seat.html · guide.html 이 같은 자를 한 벌씩 가진다 — 한쪽만 고치지 말 것 */
+function nmFit(nm){ var u=0, a=Array.from(String(nm||'').replace(/\s+/g,'')), wide=false; a.forEach(function(c){ var w=(c.codePointAt(0)>=0x1100); if(w) wide=true; u+=w?1:0.58; }); return u<=3.5?'':(u<=4.5?' nm4':(' nm5'+(wide?'':' lat'))); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
 /* ★★[GUEST_TIMEOUT 2026-09-13 점검 라운드 4 · 실측] 읽기 호출에 12초 제한. mypage 의 api() 와 같은 처방·같은 숫자다.
    ── 무엇이 문제였나: 응답이 «영영 안 오는» 망(패킷이 버려지는 공공 와이파이·지하 예식장)에서
@@ -403,7 +411,7 @@ function render(seat){
     var any=(t.seats||[]).some(function(x){ return String(x||'').trim(); });
     return '<span class="tnum">'+no+'</span>'+(nm?'<span class="tcap">'+nm+'</span>':'')+(any?'':'<span class="tempty">준비 중</span>');
   }
-  function sIn(t, i, si){ var nm=String(((t.seats||[])[si])||'').trim(); return nm ? ('<div class="seat" data-seat data-g="'+i+'">'+esc(nm)+'</div>') : ''; }
+  function sIn(t, i, si){ var nm=String(((t.seats||[])[si])||'').trim(); return nm ? ('<div class="seat'+nmFit(nm)+'" data-seat data-g="'+i+'">'+esc(nm)+'</div>') : ''; }
   NUMS=num;   // 검색 결과(findSeat)도 지도 배지와 같은 행순서 번호를 쓰게 보관
   // [SEAT_SR] 이 배치도는 눈으로 보는 그림이다. 낭독기엔 '1 가족석 이재환 최미경 3 김민수…'처럼
   //   맥락 없는 파편으로 흘러나온다 — 그림은 aria-hidden으로 덮고, 대신 테이블별 명단을 목록으로 낸다.
@@ -505,7 +513,7 @@ function mineRoomHtml(hit){
     table:function(t,k){ var _lbl=String(room[k].label||'').trim(), _isC=(_lbl && !/^테이블\s*\d+$/.test(_lbl)); return '<span class="tnum">'+room[k].no+'</span>'+(_isC?'<span class="tcap">'+esc(_lbl)+'</span>':''); },
     cls:function(t,k){ return (k===hit.hti)?'hit':''; },
     seat:function(t,k,i){ var isHit=(k===hit.hti), occ=(room[k].occ||[])[i];
-      if(isHit && (hit.mi||[]).indexOf(i)>=0) return one ? ('<div class="seat hit">'+esc(hit.nm||'내 자리')+'</div>') : '<div class="seat-dot hit"></div>';
+      if(isHit && (hit.mi||[]).indexOf(i)>=0) return one ? ('<div class="seat hit'+nmFit(hit.nm||'내 자리')+'">'+esc(hit.nm||'내 자리')+'</div>') : '<div class="seat-dot hit"></div>';
       return occ ? '<div class="seat-dot"></div>' : ''; }
   });
   // [SEAT_SR] 답은 이미 위 문장('3번 테이블 자리예요')이 한다 — 그림은 덮는다.

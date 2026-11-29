@@ -131,6 +131,9 @@ body{background:var(--bg);margin:0;padding:26px 15px 60px;font-family:var(--seri
 .mtb-wrap:has(.gmap){overflow-x:visible}   /* 가로로 미는 것은 그림(.gmap)만 — 앞 띠 · 입장 · 안내 줄은 제자리 */
 .gmap .smap-s .gr-me,.gmap .smap-s .gr-nm,.gmap .smap-s .gr-dot{position:static;transform:none;display:block}
 .gmap .smap-s .gr-nm{max-width:calc(.82 * var(--m));font-size:10.5px}
+.gmap .smap-s .gr-nm.nm4,.gmap .smap-s .gr-nm.nm5,.gmap .smap-s .gr-me.nm4,.gmap .smap-s .gr-me.nm5{font-size:9.5px;padding-left:5px;padding-right:5px;text-overflow:clip}   /* [SEAT_NAME_FULL_1129] seat.html 과 같은 자 */
+.gmap .smap-s .gr-nm.nm5,.gmap .smap-s .gr-me.nm5{white-space:normal;overflow:visible;word-break:break-all;line-height:1.25;text-align:center;border-radius:9px}
+.gmap .smap-s .gr-nm.nm5.lat,.gmap .smap-s .gr-me.nm5.lat{word-break:normal;overflow-wrap:anywhere}
 .gmap .smap-s .gr-me{max-width:calc(.82 * var(--m));font-size:10.5px;padding:3px 6px}   /* 내 자리 알약도 같은 자 — 86px 그대로면 긴 이름이 테이블 원을 덮는다(seat.html .seat.hit 와 같은 크기 · 강조는 색 · 테 · 굵기로) */
 .gmap .smap-t.hit{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,154,117,.25)}
 .gt-no{font-family:var(--serif-ko);font-size:23px;font-weight:500;line-height:1;color:var(--seal,#6B2A24)}
@@ -446,7 +449,7 @@ body{
   <div class="brand">Moment Edit</div>
   <p class="page-t">하객 안내</p><!-- [GUIDE_NAME_OWNER_1115] 음성이 부르는 이름 · 모든 상태(불러오는 중 · 종료 · 실패)에 보인다 -->
   <main id="root"><div class="card"><div class="state" role="status"><span class="bdot"></span>안내를 불러오는 중이에요…</div></div></main>
-<script src="/assets/seat-plan.js?v=1122d"></script><!-- [SEAT_PLAN_9] 좌석 번호 · 의자 방향 단일 원천 -->
+<script src="/assets/seat-plan.js?v=1129a"></script><!-- [SEAT_PLAN_9] 좌석 번호 · 의자 방향 단일 원천 -->
 <script src="/assets/dining-data.js?v=1105a"></script><!-- [B2_MA_64] 식사 · 카페 판정 목록(마이페이지 · 당일 콘솔과 같은 원천 · DINE_DATA_NI16) -->
 </div>
 <script>
@@ -499,6 +502,11 @@ function $(id){ return document.getElementById(id); }
     }catch(e){}
   };
 })();
+/* ★[SEAT_NAME_FULL_1129 2026-11-29 부장 J-1129-99 · 하객 화면 점검 확인①] 좌석 이름표에 말줄임을 쓰지 않는다 — 하객이 자기 자리를 찾는 칸이다.
+   종전엔 54px 칸에서 «김민…»으로 잘려 «김민수»와 «김민수진»이 구분되지 않았다. 글자 폭(한글 · 한자 · 이모지 1 · 그 밖 0.58)으로 재어
+   네 글자까지는 한 단계 작게(9.5px) 한 줄 · 다섯 글자 이상은 두 줄(9.5px · 칸 안에서 줄바꿈 · 아주 긴 영문은 더 내려갈 수 있다 · 자르지 않는다).
+   seat.html · guide.html 이 같은 자를 한 벌씩 가진다 — 한쪽만 고치지 말 것 */
+function nmFit(nm){ var u=0, a=Array.from(String(nm||'').replace(/\s+/g,'')), wide=false; a.forEach(function(c){ var w=(c.codePointAt(0)>=0x1100); if(w) wide=true; u+=w?1:0.58; }); return u<=3.5?'':(u<=4.5?' nm4':(' nm5'+(wide?'':' lat'))); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
 /* ★★[GUEST_TIMEOUT 2026-09-13 점검 라운드 4 · 실측] 읽기 호출에 12초 제한. mypage 의 api() 와 같은 처방·같은 숫자다.
    ── 무엇이 문제였나: 응답이 «영영 안 오는» 망(패킷이 버려지는 공공 와이파이·지하 예식장)에서
@@ -1066,8 +1074,8 @@ function seatRoomHtml(hit){
     table:function(t,k){ var lb=String(room[k].label||'').trim(), isC=(lb && lb!==('테이블 '+room[k].no) && !/^테이블\s*\d+$/.test(lb)); return '<span class="gt-no">'+room[k].no+'</span>'+(isC?'<span class="gt-cap">'+esc(lb)+'</span>':''); },
     cls:function(t,k){ return (k===hit.hti)?'hit':''; },
     seat:function(t,k,i){ var isHit=(k===hit.hti), st=room[k];
-      if(isHit && (hit.mi||[]).indexOf(i)>=0) return one ? ('<div class="gr-me">'+esc(hit.nm||'내 자리')+'</div>') : '<div class="gr-dot me"></div>';
-      if(hit.all && st.nms && st.nms[i]) return '<div class="gr-nm">'+esc(st.nms[i])+'</div>';   // 전체 공개 좌석표 — 성함 그대로
+      if(isHit && (hit.mi||[]).indexOf(i)>=0) return one ? ('<div class="gr-me'+nmFit(hit.nm||'내 자리')+'">'+esc(hit.nm||'내 자리')+'</div>') : '<div class="gr-dot me"></div>';
+      if(hit.all && st.nms && st.nms[i]) return '<div class="gr-nm'+nmFit(st.nms[i])+'">'+esc(st.nms[i])+'</div>';   // 전체 공개 좌석표 — 성함 그대로
       return (st.occ||[])[i] ? '<div class="gr-dot"></div>' : ''; }
   });
   // [GUIDE_MAP_SR] 이 배치도는 눈으로 보는 그림인데, 화면낭독기엔 숫자·이름 조각 10개가

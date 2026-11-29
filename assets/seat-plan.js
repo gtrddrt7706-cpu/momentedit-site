@@ -138,6 +138,10 @@
       R.style.top = L.style.top = t; R.style.right = (par.clientWidth - (sc.offsetLeft + sc.clientWidth) + ins) + 'px'; L.style.left = (sc.offsetLeft + ins) + 'px';
       R.hidden = !over || x >= max - 4; L.hidden = !over || x <= 4;
       sc.classList.toggle('cue-r', over && x < max - 4); sc.classList.toggle('cue-l', over && x > 4);
+      /* ★[CUE_BAND_1129 2026-11-29 부장 J-1129-99 · 하객 화면 점검 틀림 1] 좌우로 밀리는(확대된) 그림은 맨 위에 알약 띠(40px)를 둔다 —
+         «전체 보기» · «우측 테이블 ›» 알약(위에서 6px · 높이 28px)이 그림 첫 줄 자리 이름표(1번 테이블 맨 위)를 덮어, 그 자리 하객이 확대해도 자기 이름을 못 봤다.
+         좌석표(seat) · 하객 안내(guide) · 마이페이지 편집기가 함께 쓴다 · 한눈 그림(smap-ov) · 넓은 화면(넘침 없음)에는 띠가 없다 */
+      sc.classList.toggle('smap-band', over);
     }
     sc.addEventListener('scroll', upd, { passive: true }); try { window.addEventListener('resize', upd); } catch(e){}
     sc._cue = upd; upd();
@@ -220,6 +224,7 @@
       // [SEAT_OVERVIEW] 전체 보기 — 자리는 점 · 그림 전체가 누를 곳
       + '.smap-scroll.smap-ov{cursor:zoom-in;-webkit-mask-image:none;mask-image:none;padding-bottom:40px!important}'   // 아래 «테이블을 누르면 크게 보여요» 자리
       + '.smap-cue.b{transform:translateX(-50%)}'
+      + '.smap-scroll.smap-band{padding-top:40px!important}'   // [CUE_BAND_1129] 알약 띠(6 + 28 + 6)
       + '.smap-ov .smap-s{pointer-events:none}'
       + '.smap-ov .smap-s>*{display:block!important;position:static!important;transform:none!important;width:8px!important;height:8px!important;min-width:0!important;max-width:none!important;padding:0!important;margin:0!important;border-radius:50%!important;font-size:0!important;line-height:0!important;overflow:hidden!important;background:#B89A75!important;border:1px solid #B89A75!important;box-shadow:none!important;color:transparent!important}'
       + '.smap-ov .smap-s>.empty,.smap-ov .smap-s>.seat-dot{background:#fff!important;border:1px solid #CDBFA9!important}'

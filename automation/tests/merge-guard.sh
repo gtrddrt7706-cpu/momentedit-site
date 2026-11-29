@@ -24901,3 +24901,19 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/open-notice.mjs >/de
 chk 'REC_SOFT_C_1129' automation/platform/80_production.gs 2
 chk "'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cbe26c'" automation/platform/80_production.gs 1
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
+# ── 2026-11-29 하객 화면 방 · 부장 J-1129-99 고칠 것 넷(점검 docs #179 · 틀림 1 · 확인 3)
+chk 'CUE_BAND_1129' assets/seat-plan.js 2                                   # ① 확대 그림 맨 위 알약 띠 40px — «전체 보기»가 1번 테이블 맨 위 이름표를 덮지 않게(좌석표 · 하객 안내 · 마이페이지 편집기)
+chk "sc.classList.toggle('smap-band', over);" assets/seat-plan.js 1
+chk ".smap-scroll.smap-band{padding-top:40px!important}" assets/seat-plan.js 1
+chk 'SEAT_NAME_FULL_1129' seat.html 2                                       # ② 좌석 이름표 말줄임 없음 — 네 글자 9.5px 한 줄 · 다섯 글자 이상 두 줄
+chk 'SEAT_NAME_FULL_1129' guide.html 2
+chk 'function nmFit(nm)' seat.html 1
+chk 'function nmFit(nm)' guide.html 1
+chk "class=\"seat'+nmFit(nm)+'\" data-seat" seat.html 1
+chk "class=\"gr-nm'+nmFit(st.nms\[i\])+'\"" guide.html 1
+nochk '.gmap .smap-s .seat.nm5.lat{word-break:normal;overflow-wrap:anywhere;max-width' seat.html   # 영문 칸을 넓히면 «내 자리» 알약이 320px 에서 원을 가린다(seat-label-fit)
+chk 'LETTER_NOVALIDATE_1129' live.html 1                                    # ③ 빈 편지도 브라우저 말풍선 대신 칸 아래 오류 줄
+chk 'id="letterForm" autocomplete="off" novalidate' live.html 1
+chk 'LETTER_LIVE_1129' live.html 5                                          # ④ 보내기 결과 줄(aria-live) · 성공 = 결과 제목 · 실패 = «다시 시도»로 초점
+chk 'id="lfLive" role="status" aria-live="polite"' live.html 1
+chk 'try { retryBtn.focus(); } catch (_) {}' live.html 1
