@@ -24908,3 +24908,7 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/open-notice.mjs >/de
 chk 'REC_SOFT_C_1129' automation/platform/80_production.gs 2
 chk "'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cbe26c'" automation/platform/80_production.gs 1
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
+# ★[SEO_VERIFY_1129 2026-11-29 부장 지시 J-1129-128 ③] 값 없는 소유확인 메타(content="")는 두지 않는다 — 네이버 값은 index.html 주석 자리에 · 구글은 DNS TXT
+nochk 'site-verification" content=""' inquiry.html 0
+nochk 'site-verification" content=""' index.html 0
+chk 'SEO_VERIFY_1129' index.html 1
