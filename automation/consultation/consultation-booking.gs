@@ -2739,7 +2739,8 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       case 'aiKbNotes':          return jsonOut(handleAiKbNotes(body));     // 96 · AI 교육(운영자 보충지식) 조회 — 챗봇이 접점별로 가져감
       case 'aiFacts':            return jsonOut(handleAiFacts(body));       // 96 · 핵심정보 단일 진실원 조회 — 챗봇이 최신·최우선 사실로 주입
       case 'aiSafetyAlert':      return jsonOut(handleAiSafetyAlert(body)); // 96 · GitHub Actions 안전 백업 점검 실패 알림(시크릿 보호)
-      case 'leadCapture':        return jsonOut(handleLeadCapture(body));   // 문의 리드(글 회신) — 동의 후 이름·연락처 적재 + 관리자 SMS
+      case 'leadCapture':        return jsonOut(handleLeadCapture(body));
+      case 'openNotice':         return jsonOut(handleOpenNotice(body));   // [OPEN_NOTICE_1129] 오픈 소식 받기(Vercel /api/open-notice · 공유키 · 기본 꺼짐)   // 문의 리드(글 회신) — 동의 후 이름·연락처 적재 + 관리자 SMS
       case 'leadClick':          return jsonOut(handleLeadClick(body));     // 카톡 상담 연결 집계(개인정보 없음 · 영업 전환 신호)
       case 'saveInvitationDraft':return jsonOut(handleSaveInvitationDraft(body));
       case 'saveInvitationPreview':return jsonOut(saveInvitationPreview(body));
@@ -2848,6 +2849,36 @@ function handleLeadCapture(body) { _gsr_();
         }
       }
     } catch (e) {}
+    return { ok: true };
+  } catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
+}
+// ★★[OPEN_NOTICE_1129 2026-11-29 부장 지시 J-1129-49 · 2-0 마케팅] 오픈 소식 받기(관심 등록) — 이메일 하나 · 동의 한 줄 · 유입 꼬리표만.
+//   스위치: 스크립트 속성 OPEN_NOTICE_ON = 'true' 일 때만 받는다(기본 꺼짐 · 화면 스위치도 따로 꺼짐) · 켜기 전에 처리방침에 수집 항목 · 보관 기간을 먼저 적는다.
+//   Vercel /api/open-notice 만 부른다(공유키 AI_HANDOFF_SECRET · [AICOST_SECRET]) · 같은 이메일 한 시간 3번 · 전체 한 시간 200번 · 같은 이메일은 한 줄만.
+function handleOpenNotice(body) { _gsr_();
+  try {
+    var P0 = PropertiesService.getScriptProperties();
+    var sec = ''; try { sec = P0.getProperty('AI_HANDOFF_SECRET') || ''; } catch (e) {}
+    if (sec && String((body && body.secret) || '').slice(0, 80) !== sec) return { ok: false, error: 'unauthorized' };
+    if (String(P0.getProperty('OPEN_NOTICE_ON') || '') !== 'true') return { ok: false, error: '지금은 오픈 소식 신청을 받지 않아요.', ecode: 'B3' };   // [OPEN_NOTICE_1129] 꺼짐
+    if (String((body && body.hp) || '').trim()) return { ok: true };   // 허니팟 — 봇은 조용히 성공인 척
+    var email = String((body && body.email) || '').replace(/[\r\n\t]/g, ' ').trim().toLowerCase().slice(0, 80);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: '이메일 주소를 다시 확인해 주세요.' };
+    if (!(body && body.consent === true)) return { ok: false, error: '오픈 소식을 받으려면 동의가 필요해요.' };
+    var utm = String((body && body.utm) || '').toLowerCase().replace(/[^a-z0-9_.\- \/]/g, '').replace(/\s+/g, ' ').trim().slice(0, 130);   // [UTM_KEEP_1129] 같은 거름
+    var cache = CacheService.getScriptCache(), hr = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMddHH');
+    var kAll = 'ON_ALL_' + hr, kMe = 'ON_ME_' + _shortHash(email) + '_' + hr;
+    var nAll = +(cache.get(kAll) || 0), nMe = +(cache.get(kMe) || 0);
+    if (nAll >= 200 || nMe >= 3) return { ok: false, error: '요청이 몰렸어요 · 잠시 뒤 다시 해 주세요', ecode: 'B1' };
+    cache.put(kAll, String(nAll + 1), 3700); cache.put(kMe, String(nMe + 1), 3700);
+    var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('오픈알림');
+    if (!sh) { sh = ss.insertSheet('오픈알림'); sh.appendRow(['신청일시', '이메일', '유입꼬리표', '동의', '상태']); }
+    if (sh.getLastRow() > 5000) return { ok: true };
+    if (sh.getLastRow() >= 2) {
+      var em = sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues();
+      for (var i = 0; i < em.length; i++) if (String(em[i][0]).trim().toLowerCase() === email) return { ok: true, already: true };   // 같은 이메일은 한 줄만(답은 같게)
+    }
+    _lockedAppend(sh, [fmtKST(new Date()), _deFormula(email), _deFormula(utm), '동의', '대기']);
     return { ok: true };
   } catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
 }

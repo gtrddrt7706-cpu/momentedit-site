@@ -145,6 +145,7 @@ const PROPS = {
   /* switch */
   NOTIFY_ENABLED: ['switch', '알림 발송 (true 면 켜짐)'],
   PAY_CARD_ENABLED: ['switch', '카드결제 (true 면 켜짐)'],
+  OPEN_NOTICE_ON: ['switch', '오픈 소식 받기(관심 등록) · true 면 받는다 · 켜기 전에 처리방침 · 문구 확인 [OPEN_NOTICE_1129]'],
   ADMIN_NOTIFY_INFO: ['switch', '관리자 정보성 알림'],
   CUSTOMER_PURGE_OFF: ['switch', "미계약 개인정보 자동파기 정지 (Y 면 «꺼짐»)"],
   COUPLE_PURGE_OFF: ['switch', "청첩장·편지 개인정보 자동파기 정지 (Y 면 «꺼짐» · 87_letter)"],

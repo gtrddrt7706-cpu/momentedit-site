@@ -24889,3 +24889,11 @@ nochk '2027년 4월 오픈' index.html
 nochk '2027년 4월 고양에서' index.html
 nochk '2027년 4월 오픈' api/_kb.js
 nochk '2027년 4월 오픈' assets/advisor-kb.js
+# ★[OPEN_NOTICE_1129 2026-11-29 부장 지시 J-1129-49] 오픈 소식 받기(관심 등록) — 화면 · GAS 스위치 둘 다 꺼진 채로 들어간다 · 켜기 전에 처리방침 · 문구 확인
+chk 'var OPEN_NOTICE_ON = false;' index.html 1
+chk '<div id="openNotice" class="open-notice" hidden' index.html 1
+chk "case 'openNotice':" automation/consultation/consultation-booking.gs 1
+chk "getProperty('OPEN_NOTICE_ON')" automation/consultation/consultation-booking.gs 1
+chk "action: 'openNotice'" api/open-notice.js 1
+chk 'OPEN_NOTICE_1129' scripts/audit/open-notice.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/open-notice.mjs >/dev/null 2>&1; _on=$?; if [ "$_on" != 0 ]; then echo "FAIL open-notice: 오픈 소식 받기(스위치 · 동의 · 한 줄 · 상한)가 어긋났습니다 — node scripts/audit/open-notice.mjs [OPEN_NOTICE_1129]"; fail=1; else echo "ok open-notice [OPEN_NOTICE_1129]"; fi; fi

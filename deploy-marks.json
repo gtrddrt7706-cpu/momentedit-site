@@ -3901,6 +3901,18 @@
    "fn": "_consultDetail",
    "mark": "UTM_KEEP_1129",
    "why": "관리 화면 상담 정보의 «유입꼬리표» 줄 — 옛것이면 꼬리표가 시트에만 있고 화면에 안 보인다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "handleOpenNotice",
+   "mark": "OPEN_NOTICE_1129",
+   "why": "오픈 소식 받기(관심 등록) — 옛것이면 openNotice 가 «모르는 동작»으로 떨어진다(스위치를 켜도 안 받는다)"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_errArea",
+   "mark": "OPEN_NOTICE_1129",
+   "why": "오픈 소식 받기 실패 코드 자리 B — 옛것이면 X 로 떨어진다"
   }
  ],
  "fns": {
@@ -4853,6 +4865,7 @@
    "_maskPII",
    "handleAdvisorLog",
    "handleLeadCapture",
+   "handleOpenNotice",
    "adminListLeads",
    "adminResolveLead",
    "handleLeadClick",
@@ -5143,7 +5156,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-11-29 21:40 · b193ebc",
+ "_생성": "2026-11-29 21:54 · c92528a",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -5359,6 +5372,12 @@
    "key": "NS_OVERFLOW",
    "kind": "state",
    "a": "",
+   "b": ""
+  },
+  {
+   "key": "OPEN_NOTICE_ON",
+   "kind": "switch",
+   "a": "오픈 소식 받기(관심 등록) · true 면 받는다 · 켜기 전에 처리방침 · 문구 확인 [OPEN_NOTICE_1129]",
    "b": ""
   },
   {
@@ -5723,5 +5742,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "7c928c8208fd"
+ "_표식서명": "9e50ff743165"
 }
