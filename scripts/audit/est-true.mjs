@@ -4,7 +4,7 @@
    E2 부모님께 인사 동작 30(칩 구분 없음) · 포옹 35 그대로 · 본식 합(TIME.tribute 말 없는 시간) 40
    E3 축사 = 60 × 분 + 20 · 본식 합 걸음 26
    E4 자유 순서(옛 코스 120) = «두 분이 정한 만큼» 글 · 콘솔도 그 글
-   E5 단체 사진 앞으로 모임 = 하객 20명 60 · 30명 75 · 칸 없으면 30명(75)
+   E5 단체 사진 앞으로 모임 = 하객 20명 60 · 30명 75 · 칸 없으면 정원 35명(83 · [CAP35_GATHER_1129])
    E6 식전 영상 180 · 축가 그대로(올리는 파일 칸이 없다 · 파일 길이를 아는 자리가 생기면 그때)
    E7 두 분이 적은 글 = 음절 ÷ 4 + 5초(감사 인사 · 서약 · 감사문 · 편지 · 부모님께 인사말 · 덕담 원고) · 글 없으면 종전 값
    E8 본식 합(partsOf 말하는 시간)이 E7 과 같은 값
@@ -47,8 +47,8 @@ const live = (S, re) => { const c = cues(S).filter((x) => x.live && re.test(x.sl
 ok(/est: 120, showT: '두 분이 정한 만큼'/.test(SRC), 'E4 자유 순서 120 · «두 분이 정한 만큼»');
 ok((CON.match(/c\.live\.showT \|\| fmt\(c\.live\.est\)/g) || []).length === 2, 'E4 콘솔 두 자리 = 글(showT)');
 /* E5 — 옛 코스 모임 큐(narr-close) · 새 코스는 사진 몫(목표)에 모임이 들어 있다 */
-/* [GATHER_FIXED] 하객 수는 엔진에 안 넘어온다 · 75초 고정 */
-[[null, 75]].forEach(([n, w]) => { const S = { course: 'family' }; const l = live(S, /^narr-close$/);
+/* [GATHER_FIXED] 하객 수는 엔진에 안 넘어온다 · 정원 35명 고정 83초 [CAP35_GATHER_1129](옛 30명 75) */
+[[null, 83]].forEach(([n, w]) => { const S = { course: 'family' }; const l = live(S, /^narr-close$/);
   ok(l && l.est === w, `E5 단체 사진 모임 · 하객 ${n == null ? '칸 없음' : n + '명'} · ${l && l.est} (${w})`); });
 /* E6 */
 { const S = J(BASE); const pv = live(S, /^narr-prevideo-in$/); ok(pv && pv.est === 180, `E6 식전 영상 ${pv && pv.est} (180 그대로)`);

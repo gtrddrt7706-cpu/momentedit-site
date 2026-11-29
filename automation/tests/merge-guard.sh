@@ -21213,6 +21213,7 @@ chk 'EST_TRUE_1031' assets/ritual-open.js 8
 chk 'EST_TRUE_1031' order-preview.html 1
 chk 'EST_TRUE_1031' console.html 2
 chk 'EST_TRUE_1031' scripts/audit/est-true.mjs 1
+chk 'function gatherSec(S) { return 83; }' assets/ritual-cue.js 1   # ★[CAP35_GATHER_1129 J-1129-167] 정원 35명(2026-11-22) 기준 모임 83초 · 옛 30명 75
 chk 'function textSec(S, k)' assets/ritual-open.js 1
 chk 'function gatherSec(S)' assets/ritual-cue.js 1
 if command -v node >/dev/null 2>&1; then if node scripts/audit/est-true.mjs >/dev/null 2>&1; then echo 'ok est-true'; else echo 'FAIL est-true: 행동별 실제 시간(live.est) 표가 어긋났습니다 — node scripts/audit/est-true.mjs'; fail=1; fi; fi
@@ -22875,8 +22876,10 @@ chk 'function _txOwn(el)' order-preview.html 1   # [B2_NA_10] 쓰는 원고로 �
 chk '다른 기기에서 이 글이 바뀌었어요. 쓰던 내용과 함께 확인해 주세요.' order-preview.html 1   # d-13
 chk 'S.fAt\[key\]=Math.max(Date.now(),(+S.fAt\[key\]||0)+1)' order-preview.html 1   # [B2_NA_11] 늦은 시계
 chk 'B2_NA_12' console.html 4   # 현장 콘솔 실패를 끝으로 치지 않는다
-chk "conStall('소리를 재생하지 못했어요.')" console.html 1
-chk "'재생이 막혔어요.'" console.html 2
+chk "conStall('재생하지 못했어요 (코드 M6)')" console.html 1   # ★[CON_STALL_CODE_1129 J-1129-167] 코드를 붙였다(ERR_CODES · 20자 안)
+chk "'재생이 막혔어요 (코드 M7)'" console.html 2
+chk 'CON_STALL_CODE_1129' console.html 3
+nochk '소리를 재생하지 못했어요' console.html 0
 chk 'function _goOther(t)' console.html 1   # [B2_NA_13]
 chk 'if (e.repeat && (e.code' console.html 1
 chk 'function letterFaceHint(S)' assets/ritual-cue.js 1   # [B2_NA_14]
