@@ -28,7 +28,8 @@
   function St(){ return window.S||{}; }
   function save(){ try{ if(typeof _persist==='function') _persist(); }catch(x){} }
   /* 이 칸만 다시 그린다 — 빌더 render() 는 빌더 소리를 끄고(_stopAud) 쪽 전체를 다시 짓는다 · 미리 듣기 ▶ ■ 와 분석 끝은 이 칸 일이다 */
-  function redraw(){ var box=D.querySelector('.ls-mu .mu-box'); if(!box) return; var ae=D.activeElement, fk=(ae&&box.contains(ae))?ae.getAttribute('data-fk'):null, s0=null, s1=null, oc=box.querySelector('.mu-car');
+  function redraw(){ if(typeof MK!=='undefined'&&MK.muPick){ renderAll(); return; }   /* [PICK_LISTEN_1129] «들으면서 고르기» 창이 떠 있으면 빌더 render 가 창까지 다시 그린다(재생 끝 · 단추 상태) */
+    var box=D.querySelector('.ls-mu .mu-box'); if(!box) return; var ae=D.activeElement, fk=(ae&&box.contains(ae))?ae.getAttribute('data-fk'):null, s0=null, s1=null, oc=box.querySelector('.mu-car');
     if(ae&&ae.id==='muOwn'){ try{ s0=ae.selectionStart; s1=ae.selectionEnd; }catch(x){} }
     box.innerHTML=boxHtml(); carKeep(oc);   /* [REC_SONG_1012] 칩이 고른 쪽 카드(올린 곡 · 추천 곡) · 같은 카드 묶음은 다시 꽂는다 */
     if(fk&&!box.contains(D.activeElement)){ var n=box.querySelector('[data-fk="'+fk+'"]'); if(n){ try{ n.focus({preventScroll:true}); if(n.id==='muOwn'&&s0!=null) n.setSelectionRange(s0,s1); }catch(x){} } }
@@ -87,7 +88,7 @@
   function upMark(u){ if(!u||!u.cands||!u.cands.length) return false; var need=upNeed(); if(need===undefined) return false;
     var L=u.cands.slice().sort(function(a,b){ return (a.sc||0)-(b.sc||0); }), r=upRecOf(L,need), ch=false;
     u.cands.forEach(function(c){ var on=c===r; if(!!c.rec!==on){ c.rec=on; ch=true; } }); return ch; }
-  function upNote(c){ return (c.rec?'추천 · ':c.own?'직접 적은 자리 · ':'')+(c.after<UP_WALK?'걷는 중에 곡이 끝나요 · 커진 뒤 '+Math.max(0,Math.floor(c.after))+'초만 남아요':'걷는 동안 곡이 이어져요'); }   /* ★[WALK_WHY_1128 대표님 11/28 «추천대로»] 경고에 이유 한 줄 — 파일에서 잰 «커진 뒤 남은 초»만 적는다(걷는 시간 어림 숫자는 약속처럼 읽혀 적지 않는다) */
+  function upNote(c){ return (c.rec?'추천 · ':c.own?'직접 고른 자리 · ':'')+(c.after<UP_WALK?'걷는 중에 곡이 끝나요 · 커진 뒤 '+Math.max(0,Math.floor(c.after))+'초만 남아요':'걷는 동안 곡이 이어져요'); }   /* ★[WALK_WHY_1128 대표님 11/28 «추천대로»] 경고에 이유 한 줄 — 파일에서 잰 «커진 뒤 남은 초»만 적는다(걷는 시간 어림 숫자는 약속처럼 읽혀 적지 않는다) */
   function upName(f){ var x=String(f||'').replace(/\.[a-z0-9]{2,5}$/i,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim(); return x.slice(0,40)||'내 곡'; }
   /* 곡 이름 · 가수 — MP3(ID3v2 TIT2 · TPE1) · FLAC(TITLE · ARTIST) · 없으면 파일 이름 */
   function upTags(ab){ var out={}; try{ var u=new Uint8Array(ab), td=function(enc,b){ try{ return new TextDecoder(enc).decode(b); }catch(x){ return ''; } }, cl=function(x){ return String(x||'').replace(/\u0000/g,' ').replace(/\s+/g,' ').trim().slice(0,60); };
@@ -184,6 +185,27 @@
   function upSnap(Sg,t){ var p=Sg&&Sg.p20; if(!p||!p.length) return t; var a=Math.max(6,Math.floor((t-0.25)*20)), b=Math.min(p.length-1,Math.ceil((t+1)*20)), bi=-1, br=0;
     for(var i=a;i<=b;i++){ var pre=0; for(var j=i-6;j<i;j++) if(p[j]>pre) pre=p[j]; var r=p[i]/Math.max(pre,1e-4); if(r>br){ br=r; bi=i; } }
     return bi>=0&&br>=1.25?Math.round(bi*5)/100:t; }
+  /* ★★[PICK_LISTEN_1129 2026-11-29 대표님 10:15 «좋아 추천대로»(DECISIONS_1128)] 입장 음악 «직접 고르기» = 들으면서 누르기.
+     후보(최대 3)가 마음에 안 들 때만 여는 창(빌더 창 _dlgModel · #mkRecDlg · MK.muPick) — 새 모양 없음: 큰 알약 = 목소리 맞추기의 mk-tune-go · 고른 자리 = mk-dlg-big · 작은 줄 = mk-dlg-sub · pk-link · 주 단추 = mk-dlg-go.
+     곡 틀기(지금 시각 · 곡 길이) → ±10초 → «여기»(지금 들리는 자리 · 초 단위) → ±1초 → «여기부터 듣기»(3초 전부터 8초) → «이 자리로» = 후보 목록 맨 아래 «직접 고른 자리»(upOwnSet 그대로 · S.mu.typed).
+     숫자로 적기는 창 안 작은 링크 → 작은 칸(#muOwn · ownset 그대로) · 걷는 중 곡이 끝나면 이유 한 줄(WALK_WHY_1128 과 같은 말) */
+  var PK={pos:0,mark:null,num:false};
+  function pkNow(){ var p=PREV; if(p&&p.key==='pick'&&AC){ return Math.max(0,p.x0+Math.max(0,AC.currentTime-p.t0)); } return PK.pos; }
+  function pkTick(){ var el=D.getElementById('muPkNow'), u=upCur(); if(!el||!u||!(PREV&&PREV.key==='pick')) return; el.textContent='멈추기 · '+fmtMS(pkNow())+' / '+fmtMS(u.Sg.dur); requestAnimationFrame(function(){ setTimeout(pkTick,200); }); }
+  function ownDone(txt){ var was=!!(typeof MK!=='undefined'&&MK.muPick); if(was) MK.muPick=false; hush(); var ok=upOwnSet(txt); if(was) { if(!ok) MK.muPick=true; renderAll(); } return ok; }   /* 맞췄으면 빌더 render 로 창을 걷는다(redraw 는 카드만) */   /* 맞추면 창을 닫고 카드에서 «n:nn에 맞췄어요» · 틀리면 창은 그대로 */
+  function pickBody(){ var u=upCur(); if(!u||!u.Sg) return '<p class="mk-note mk-dlg-c1">곡을 먼저 올려 주세요</p><button type="button" class="mk-dlg-go" data-fk="mupkok" onclick="mkDlgClose()">닫기</button>';
+    var dur=u.Sg.dur, pl=!!(PREV&&PREV.key==='pick'), px=!!(PREV&&PREV.key==='pickx'), m=PK.mark, h='';
+    h+='<p class="mk-note mk-dlg-c1 mk-two"><span>곡을 틀고, 두 분이 걸어 나왔으면 하는 순간에 «여기»를 눌러 주세요</span><span>누른 뒤 1초씩 옮길 수 있어요</span></p>';
+    h+='<button type="button" class="mk-tune-go'+(pl?' on':'')+'" data-fk="mupkplay" aria-pressed="'+pl+'" onclick="emAct(\'pkplay\')">'+(pl?ico('stop'):ico('play'))+'<span id="muPkNow">'+(pl?'멈추기':'곡 틀기')+' · '+fmtMS(pkNow())+' / '+fmtMS(dur)+'</span></button>';
+    h+='<div class="mk-dlg-sub"><button type="button" class="pk-link" data-fk="mupkb" onclick="emAct(\'pkseek\',-10)">10초 앞</button><button type="button" class="pk-link" data-fk="mupkf" onclick="emAct(\'pkseek\',10)">10초 뒤</button></div>';
+    h+='<button type="button" class="mk-tune-go" data-fk="mupkhere" onclick="emAct(\'pkhere\')"><span>여기</span></button>';
+    if(m!=null){ var after=dur-m;
+      h+='<p class="mk-dlg-big" role="status">고른 자리 '+fmtMS(m)+'</p>'
+        +'<div class="mk-dlg-sub"><button type="button" class="pk-link" data-fk="mupkm" onclick="emAct(\'pkmove\',-1)">−1초</button><button type="button" class="pk-link" data-fk="mupkp" onclick="emAct(\'pkmove\',1)">+1초</button><button type="button" class="pk-link" data-fk="mupkl" aria-pressed="'+px+'" onclick="emAct(\'pklisten\')">'+(px?'멈추기':'여기부터 듣기')+'</button></div>'
+        +(after<UP_WALK?'<p class="mk-note mk-dlg-c1" data-fk="mupkwarn">걷는 중에 곡이 끝나요 · 커진 뒤 '+Math.max(0,Math.floor(after))+'초만 남아요</p>':''); }
+    h+='<div class="mk-dlg-sub mu-pkn">'+(PK.num?'<input id="muOwn" class="tin" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="6" placeholder="0:00" aria-label="분:초 · 이 곡은 '+fmtMS(Math.max(0,dur-5))+'까지" data-fk="muown" value="'+e(u.ownTxt||'')+'" oninput="emAct(\'owntxt\',this)"><button type="button" class="pk-link" data-fk="muownset" onclick="emAct(\'ownset\',this)">숫자로 맞추기</button>'
+      :'<button type="button" class="pk-link" data-fk="mupknum" onclick="emAct(\'pknum\')">숫자로 적기</button>')+'</div>';
+    return h+'<button type="button" class="mk-dlg-go" data-fk="mupkok"'+(m==null?' disabled':'')+' onclick="emAct(\'pkok\')">이 자리로</button>'; }
   function upOwnSet(txt){ var uc=upCur(); if(!uc) return false; var r=upParse(txt);
     if(!r){ toast('분:초로 적어 주세요'); return false; } if(r.err){ toast(r.err); return false; }
     if(r.t>uc.Sg.dur-5){ toast('곡 끝 5초 전까지 적어 주세요'); return false; }   /* ★[OWN_END_1031 식순 걷기 2라운드 12] 안내 끝 시각과 받는 끝 시각을 같게(곡 끝 5초 전) */
@@ -226,11 +248,10 @@
     h+='<p class="mu-hkt">곡이 커지는 자리</p><ul class="mu-list mu-hks" role="radiogroup" aria-label="곡이 커지는 자리">'+upList(c0).map(function(c,i){ var ck=i===c0.pick, p2=!!(PREV&&PREV.key==='up#'+i), lb=fmtMS(c.typed!=null?c.typed:c.t);
       return '<li class="mu-row'+(ck?' on':'')+'" role="none"><button type="button" class="mk-pl mu-pl'+(p2?' on':'')+'" data-fk="muhkp:'+i+'" aria-pressed="'+p2+'" aria-label="'+lb+' 앞뒤 '+(p2?'멈추기':'들어 보기')+'" onclick="emAct(\'hookprev\','+i+')">'+(p2?ico('stop'):ico('play'))+'</button>'
         +'<button type="button" class="mu-pick" role="radio" aria-checked="'+ck+'" tabindex="'+(ck?0:-1)+'" data-fk="muhk:'+i+'" onclick="emAct(\'hookpick\','+i+')"><span class="mu-t">'+lb+'</span><span class="mu-a">'+e(upNote(c))+'</span></button></li>'; }).join('')+'</ul>'
-      /* ★★[UP_TIDY 2026-10-11] 직접 적기 = 후보 줄과 같은 한 줄 · 적는 칸 = ▶ 알약 자리([OWN_PILL_SAME] 같은 크기 · 같은 금빛 테) · 이름표가 칸의 이름(누르면 칸으로) */
-      +'<div class="mu-own"><input id="muOwn" class="tin" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="6" placeholder="0:00" data-fk="muown" value="'+e(c0.ownTxt||'')+'" oninput="emAct(\'owntxt\',this)">'
-      +'<label class="mu-ownl" for="muOwn"><span class="mu-t">직접 적기</span><span class="mu-a">분:초 · 이 곡은 '+fmtMS(Math.max(0,c0.Sg.dur-5))+'까지</span></label></div>';
+      /* ★[PICK_LISTEN_1129 대표님 11/29 10:15 «좋아 추천대로»] 카드의 «직접 적기» 칸(UP_TIDY · OWN_PILL_SAME)은 걷었다 — 처음부터 숫자를 시키지 않는다 · 후보가 마음에 안 들 때 아래 «직접 고르기»가 «들으면서 고르기» 창을 연다(숫자 칸은 그 창 안에 작게) */
+      ;
     /* ★★[UP_LINKS_ONE 2026-10-11] 링크 셋 한 줄 «맞추기 · 다른 곡 올리기 · 빼기»(줄 끝) — «빼기»(되돌릴 수 없다)는 맨 끝 */
-    h+='<div class="mu-upft"><button type="button" class="pk-link" data-fk="muownset" onclick="emAct(\'ownset\',this)">맞추기</button><span aria-hidden="true">·</span><button type="button" class="pk-link" data-fk="muupagain" onclick="emAct(\'upopen\',this)">다른 곡 올리기</button><span aria-hidden="true">·</span><button type="button" class="pk-link" data-fk="muupdel" onclick="emAct(\'updel\',this)">빼기</button></div>';
+    h+='<div class="mu-upft"><button type="button" class="pk-link" data-fk="mupick" onclick="emAct(\'pickopen\',this)">직접 고르기</button><span aria-hidden="true">·</span><button type="button" class="pk-link" data-fk="muupagain" onclick="emAct(\'upopen\',this)">다른 곡 올리기</button><span aria-hidden="true">·</span><button type="button" class="pk-link" data-fk="muupdel" onclick="emAct(\'updel\',this)">빼기</button></div>';
     return h+'</div>'; }
   /* 빌더 ② 입장 쪽 고르기 칸 맨 아래 한 줄 — 다른 칩 줄과 같은 틀(이름표 · 줄 끝 링크 · 아래 가로 전체 카드) */
   var RO=null;   /* 되살린 계정 — 같은 기기에서 계정이 바뀌거나(마이페이지 다른 로그인) «처음부터 다시 만들기»로 초안이 비면 앞 곡을 남기지 않는다 */
@@ -494,7 +515,7 @@
         +'. 카톡&nbsp;·&nbsp;드라이브로 받은 곡은 먼저 '+(IOS_DEV?'‹파일에 저장›해':'휴대폰에 저장해')+' 주세요&nbsp;· 음악 앱 안의 곡은 올릴 수 없어요</p></li>'   /* ★[UP_FILE_HOWTO_1128 입장곡 가사 빼기 방 · 대표님 11/28 «추천대로»] 파일 구하는 법 한 줄 — 카톡 · 드라이브 곡은 저장부터(아이폰은 ‹파일에 저장›) · 스트리밍 앱 곡은 파일이 아니다 */
       +'<li><span class="mk-rd-n" aria-hidden="true">2</span><p><b>곡이 커지는 자리를 찾아 드려요</b>후보 몇 곳 중 걷는 동안 곡이 이어지는 자리를 추천해요<span class="mu-gd-c" aria-hidden="true">'+kp('0:38','추천',true)+kp('1:28')+kp('2:24')+'</span></p></li>'
       +'<li><span class="mk-rd-n" aria-hidden="true">3</span><p><b>들어 보고 골라요</b>자리마다 ▶ 를 누르면 그 앞뒤를 들려 드려요</p></li>'
-      +'<li><span class="mk-rd-n" aria-hidden="true">4</span><p><b>원하는 자리가 없으면 직접 적어요</b>곡에서 원하는 때를 분:초로 적으면 그 자리에 맞춰요<span class="mu-gd-in" aria-hidden="true">1:05</span></p></li></ol>'
+      +'<li><span class="mk-rd-n" aria-hidden="true">4</span><p><b>원하는 자리가 없으면 직접 골라요</b>곡을 들으며 원하는 순간을 누르면 그 자리에 맞춰요<span class="mu-gd-in" aria-hidden="true">1:05</span></p></li></ol>'
       +(function(){ var st=vNow(), nar=!!(st&&st.nar);   /* [ENTRY_SCENE_1012] 스튜디오 나레이션 판은 마지막 말이 나레이션의 «입장!»이다 — «두 분의 마지막 말»은 AI 판만 */
         return '<p class="mk-note mk-rd-sum"><span>고른 자리는 '+(nar?'«입장!»이':'두 분의 마지막 말이')+' 끝나는 순간 크게 올라와요.</span>'+(EM.scene?'<span><b>이 순간 전체 듣기</b>로 '+(nar?'멘트':'인사')+'부터 입장까지 음악과 함께 들어 보세요.</span>':'')+'<span>올린 곡은 스튜디오가 당일 진행에만 쓰고, 예식 뒤 30일에 지워요.</span></p>'; })()   /* ★[UP_KEEP_LINE_1128 대표님 11/28 «추천대로»] 곡을 넘기기 직전에 어디로 가고 언제 지워지는지 — 근거: 곡(자리 mu)은 두 분 목소리 파일과 같은 폴더라 _pgVoiceFiles_(70_journey · 예식 뒤 30일 · PURGE_LIVE)가 함께 지운다 */
       +'<button type="button" class="mk-dlg-go" data-fk="muguideok" onclick="mkDlgClose()">알겠어요</button>'; }
@@ -774,7 +795,16 @@
     if(a==='hookprev'){ var u2=upCur(), c=upList(u2)[arg]; if(c) play('up#'+arg,c.t,8,16); return; }
     if(a==='hookpick'){ var u3=upCur(), c3=upList(u3)[arg]; if(!c3||u3.pick===arg) return; u3.pick=arg; keep(u3); redraw(); toast(fmtMS(c3.typed!=null?c3.typed:c3.t)+'에 맞췄어요'); return; }
     if(a==='owntxt'){ var u4=upCur(); if(u4&&arg) u4.ownTxt=arg.value; return; }   /* 적는 중인 글은 기억 — 다시 그려도 칸이 비지 않게 */
-    if(a==='ownset'){ var oi=D.getElementById('muOwn'); if(!upOwnSet(oi?oi.value:'')&&oi) try{ oi.focus({preventScroll:true}); }catch(x){} return; }   /* 틀리면 칸으로 돌아가 고친다 */
+    if(a==='ownset'){ var oi=D.getElementById('muOwn'); if(!ownDone(oi?oi.value:'')&&oi) try{ oi.focus({preventScroll:true}); }catch(x){} return; }
+    /* ★[PICK_LISTEN_1129] «들으면서 고르기» 창 — 곡 틀기 · ±10초 · 여기 · ±1초 · 여기부터 듣기(3초 전) · 숫자로 적기(작게) · 이 자리로 */
+    if(a==='pickopen'){ var pu=upCur(); if(!pu||!pu.Sg) return; var pc=upList(pu)[pu.pick]; PK={pos:Math.max(0,Math.min(pu.Sg.dur-6,(pc?pc.t:pu.Sg.dur*0.3)-15)),mark:null,num:false}; hush(); MK.muPick=true; renderAll(); return; }
+    if(a==='pkplay'){ var pu2=upCur(); if(!pu2) return; if(PREV&&PREV.key==='pick'){ PK.pos=pkNow(); hush(); redraw(); return; } if(PK.pos>pu2.Sg.dur-6) PK.pos=0; play('pick',PK.pos,0,pu2.Sg.dur-PK.pos); pkTick(); return; }
+    if(a==='pkseek'){ var pu3=upCur(); if(!pu3) return; var on3=!!(PREV&&PREV.key==='pick'); PK.pos=Math.max(0,Math.min(pu3.Sg.dur-6,pkNow()+arg)); if(on3){ hush(); play('pick',PK.pos,0,pu3.Sg.dur-PK.pos); pkTick(); } else redraw(); return; }
+    if(a==='pkhere'){ var pu4=upCur(); if(!pu4) return; PK.mark=Math.max(1,Math.min(pu4.Sg.dur-5,Math.round(pkNow()))); redraw(); return; }
+    if(a==='pkmove'){ var pu5=upCur(); if(!pu5||PK.mark==null) return; PK.mark=Math.max(1,Math.min(pu5.Sg.dur-5,PK.mark+arg)); if(PREV&&PREV.key==='pickx'){ hush(); play('pickx',PK.mark,3,8); } else redraw(); return; }
+    if(a==='pklisten'){ if(PK.mark==null) return; if(PREV&&PREV.key==='pick') PK.pos=pkNow(); play('pickx',PK.mark,3,8); return; }   /* [PICK_LISTEN_1129] 고른 자리 3초 전부터 8초 · 같은 단추로 멈춤(play 가 같은 key 면 멈춘다) */
+    if(a==='pknum'){ PK.num=true; redraw(); setTimeout(function(){ var n=D.getElementById('muOwn'); if(n) try{ n.focus(); }catch(x){} },30); return; }
+    if(a==='pkok'){ if(PK.mark==null) return; ownDone(fmtMS(PK.mark)); return; }   /* 틀리면 칸으로 돌아가 고친다 */
     /* [ENTRY_SCENE_1012] 음악과 함께 듣기 — 준비하는 중에 누르면 취소 · 트는 중이면 그 자리에 멈춤 · 멈춘 뒤면 이어서 · 끝났으면 처음부터 */
     /* [ONE_PLAY_1013] 이 순간 전체 듣기 · 음악과 함께 — 장면 뒤 줄을 트는 중이면 멈춤 · 만드는 중이면 그대로(차오름이 말한다) · 처음부터는 빌더 입구(lsPlay)를 지나 장면부터 */
     if(a==='scene'){ if(PEND){ scStop(); scPaint(); return; } if(RUN&&RUN===HAND){ scStop(); HAND=null; ENDED=true; try{ lsStop(); }catch(x){} scPaint(); return; } if(RUN){ scHalt(); return; }   /* [ENTRY_UNDER_1101] 넘긴 장면이 잦아드는 동안 «멈춤» = 받는 말 · 장면 둘 다 */ if(restOn()){ try{ lsStop(); }catch(x){} scPaint(); return; } if(mkBusy()) return;
@@ -790,7 +820,7 @@
     if(a==='bigback'||a==='bigfwd'){ var P3=scenePlan(); if(!P3) return; var to=lineJump(P3,nowX(P3),a==='bigfwd'?1:-1); if(to==null) return; scPlay(to); return; }
     if(a==='biglast'){ var P4=scenePlan(); if(!P4) return; scPlay(Math.max(0,P4.PL.tv+(P4.PL.lastS||0)-0.3)); return; }
   };
-  D.addEventListener('keydown',function(ev){ var t=ev.target; if(t&&t.id==='muOwn'&&ev.key==='Enter'&&!ev.isComposing){ ev.preventDefault(); upOwnSet(t.value); } });   /* 컴퓨터 · 안드로이드 «완료» */
+  D.addEventListener('keydown',function(ev){ var t=ev.target; if(t&&t.id==='muOwn'&&ev.key==='Enter'&&!ev.isComposing){ ev.preventDefault(); ownDone(t.value); } });   /* 컴퓨터 · 안드로이드 «완료» */
   /* ★★[ENTRY_CARRY_1101 사장님 «진행» · 맞절 화면 «입장 곡이 이어져요» 줄은 있는데 들어 볼 길이 없다] 두 분이 고른 입장 곡을 빌더(bgm-bed)가 맞절 · 이어 듣기에 깐다 —
        곡(추천 곡 key rec 의 짧은 판 · 올린 곡) · 곡 크기(SONG_LUFS −12 체계 · gain) · 문 열림(H · 이 장면과 같은 pickHook) · 도착(H + SP.after 60초 = 장면 끝) · 짧은 판의 원곡 시각(o · end).
        크기는 입장 엔진 값 그대로(intro · under · BED_TRIM) — 구간 곡 보정(songGain +7)은 걸지 않는다 · 당일 콘솔은 이미 맞절까지 입장 곡이 이어진다(BGM_FIX 1) */
@@ -812,7 +842,8 @@
 
   EM.carry=carry; EM.carryHas=carryHas; EM.carrySig=carrySig;   /* [ENTRY_CARRY_1101] */
   EM.rowHtml=rowHtml; EM.sceneHtml=sceneHtml; EM.guideBody=guideBody; EM.after=after; EM.whole=whole; EM.paint=paintPill;   /* [ONE_PLAY_1013] 빌더 «이 순간 전체 듣기» 입구 · 빌더 재생 상태가 바뀔 때(_lPaint) 알약만 다시 */ EM.hush=function(o){ if(hush()) redraw(); if(RUN&&RUN===HAND){ if(o&&o.inner) return; scStop(); HAND=null; scPaint(); return; } scHalt(); };   /* ★[DETAIL_R4_1101 ②] 넘긴 장면을 끝까지 잦아들게 두는 것은 안에서 넘겨줄 때(lsRest)뿐 — 고객이 옮기기 · ■ · 다른 ▶ 를 누르면 장면까지 멈춘다(ENTRY_UNDER 회귀 · [DETAIL_R5_1101 규칙 7 ①②]) */   /* [ENTRY_UNDER_1101] 넘긴 장면은 잦아듦을 끝까지(빌더 곡이 겹쳐 받는다) */   /* 빌더가 제 소리를 틀 때(_stopMk) — 이 칸 ▶ 만 되돌리고 장면은 그 자리에 멈춘다(쪽 전체를 다시 그리지 않는다) */
-  EM._t={svName:svName /* [MU_FILE_NAME_1128] 시험용 */,openAt:openAt,openMark:openMark,recClean:recClean,REC_FIX:REC_FIX,lyHtml:lyHtml,lyOrig:lyOrig,ups:function(){ return UPS; },upParse:upParse,upSnap:upSnap,upCands:upCands,prev:function(){ return PREV&&PREV.key; },restore:function(){ return RESTORE; },
+  EM.pickBody=pickBody; EM.pickClose=function(){ if(PREV&&PREV.key==='pick') PK.pos=pkNow(); hush(); };   /* [PICK_LISTEN_1129] 빌더 창이 그린다 · 닫으면 소리만 끈다 */
+  EM._t={svName:svName /* [MU_FILE_NAME_1128] 시험용 */,pk:function(){ return PK; },openAt:openAt,openMark:openMark,recClean:recClean,REC_FIX:REC_FIX,lyHtml:lyHtml,lyOrig:lyOrig,ups:function(){ return UPS; },upParse:upParse,upSnap:upSnap,upCands:upCands,prev:function(){ return PREV&&PREV.key; },restore:function(){ return RESTORE; },
     pv:function(){ return PREV?{key:PREV.key,x0:PREV.x0,d:PREV.d,H:PREV.H}:null; },car:function(){ return {pre:CAR_PRE,len:CAR_LEN}; },   /* [PREV_12_60_1013] 점검용 — 지금 미리 듣기가 원곡 몇 초부터 몇 초 동안인가 */
     scene:function(){ var P2=scenePlan(); return {hand:!!(RUN&&RUN===HAND),run:!!RUN,pend:PEND,pause:PAUSE?PAUSE.x:null,ended:ENDED,x:RUN?tau(RUN):null,plan:P2?{open:openAt(P2.PL),tv:P2.PL.tv,tm:P2.PL.tm,off:P2.PL.off,th:P2.PL.th,tend:P2.PL.tend,V:P2.PL.V,n:P2.PL.n,tdip:P2.PL.tdip,H:P2.PL.H}:null,pieces:P2?P2.V0.pieces.length:0,
       cut:P2&&P2.V0.cut?{at:P2.V0.cut.at,add:P2.V0.cut.add,was:P2.V0.cut.was}:null,vsn:RUN?RUN.vsn:null}; },   /* [ENTRY_CALL_PAUSE_1013] 점검용 — 끊은 자리 · 늘린 초 · 지금 걸린 목소리 마디 수 */

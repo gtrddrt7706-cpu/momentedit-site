@@ -24793,3 +24793,13 @@ chk 'MIN_OV = 0.1' assets/mrlab-c41f-worker.js 1
 nochk 'STEP = 195840' assets/mrlab-c41f-worker.js
 chk 'MR_WIN_SCENE_1129' mrlab-c41f.html 2
 chk 'off=Math.max(0,hl-V-BREATH-LEAD)' mrlab-c41f.html 1
+# ★★[PICK_LISTEN_1129 2026-11-29 대표님 10:15 «좋아 추천대로»(DECISIONS_1128)] 입장 음악 «직접 고르기 = 들으면서 누르기» — 카드 숫자 칸(UP_TIDY 의 직접 적기 줄)은 걷고 «직접 고르기» 링크가 창을 연다(빌더 창 MK.muPick)
+#   창: 곡 틀기 · 10초 앞뒤 · 여기 · ±1초 · 여기부터 듣기(3초 전) · 숫자로 적기(작게 · #muOwn) · 이 자리로 → «직접 고른 자리» · 걷는 중 끝나면 이유 한 줄 · 실행 검사 scripts/audit/pick-listen.mjs
+chk 'PICK_LISTEN_1129' assets/entry-music.js 6
+chk 'PICK_LISTEN_1129' order-preview.html 3
+chk 'ESU_FAILGET_MU_1129' scripts/audit/entry-song-up.mjs 1                                    # 곡 받기 실패 시험은 mu 에만(배경 음악 bed 가 실패를 가져가지 않게)
+chk "data-fk=\"mupick\" onclick=\"emAct(\\\\'pickopen\\\\',this)\">직접 고르기</button>" assets/entry-music.js 1
+nochk 'class="mu-own"><input id="muOwn"' assets/entry-music.js
+chk "c.own?'직접 고른 자리 · ':''" assets/entry-music.js 1
+chk "if(MK.muPick&&window.EntryMusic&&EntryMusic.pickBody) return {t:'들으면서 고르기'" order-preview.html 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/pick-listen.mjs >/dev/null 2>&1; _pkl=$?; if [ "$_pkl" = 1 ]; then echo 'FAIL pick-listen: 입장 음악 «들으면서 고르기» 창 [PICK_LISTEN_1129]'; fail=1; else echo "ok pick-listen($_pkl)"; fi; fi
