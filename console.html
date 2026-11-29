@@ -2712,12 +2712,12 @@ function smrWire(){ if (SMR.el) return SMR.el; var el = new Audio(); el.preload 
   el.addEventListener('ended', function(){ if (SMR.el !== el) return; SMR.ph = 'end'; try { render(); } catch (e) {} });
   try { if (wired && AC && gMaster) { SMR.node = AC.createMediaElementSource(el); SMR.gn = AC.createGain(); SMR.gn.gain.value = SMR.g; SMR.node.connect(SMR.gn); SMR.gn.connect(gMaster); el.volume = 1; } else el.volume = Math.min(1, SMR.g * (muted ? 0 : vol())); } catch (e) { el.volume = Math.min(1, SMR.g * vol()); }
   return el; }
-function smrPlay(){ audioOn(); var el = smrWire(); try { el.currentTime = 0; } catch (e) {} SMR.ph = 'play'; var p = el.play(); if (p && p.catch) p.catch(function(){ if (SMR.el === el && SMR.ph === 'play') { SMR.ph = ''; toast('MR 을 틀지 못했어요 · 다시 누르거나 디렉터가 따로 틀어 주세요'); try { render(); } catch (x) {} } }); }
+function smrPlay(){ audioOn(); var el = smrWire(); try { el.currentTime = 0; } catch (e) {} SMR.ph = 'play'; var p = el.play(); if (p && p.catch) p.catch(function(){ if (SMR.el === el && SMR.ph === 'play') { SMR.ph = ''; toast('MR 을 못 틀었어요 · 다시 눌러요'); try { render(); } catch (x) {} } }); }
 function smrStop(){ if (SMR.el) { try { SMR.el.pause(); SMR.el.currentTime = 0; } catch (e) {} } SMR.ph = ''; SMR.i = -1; }
 function smrHere(){ if (!SMR) return false; var c = cur >= 0 && R ? cueAt(cur) : null; return !!(SMR_ON && !GUEST && MODE !== 'preview' && phase === 'live' && smrCue(c)); }
 function smrTap(){ if (!smrHere() || SMR.st !== 'ok') return false;
   if (SMR.i !== cur) { SMR.i = cur; SMR.ph = ''; }
-  if (SMR.ph === '') { smrPlay(); toast('MR 을 틀었어요 · 멈춤은 화면 단추로만'); render(); return true; }
+  if (SMR.ph === '') { smrPlay(); toast('MR 시작 · 멈춤은 화면 단추로'); render(); return true; }
   if (SMR.ph === 'play') return true;   /* ★[SMR_GO_REST_1130 1-0 «진행 안전»] MR 이 나오는 동안 GO(다음 · PageDown · Space · 프리젠터)는 아무 일도 하지 않는다 — 실수로 한 번 눌러 노래 중간에 반주가 끊기지 않게 · 멈춤은 화면 «MR 멈춤» 단추로만 */
   return false; }   // 멈춤 · 끝난 뒤 GO = 다음 순서(축가 마무리)
 function smrSync(){ if (!SMR) return; if (SMR.i >= 0 && (SMR.i !== cur || phase !== 'live')) smrStop(); var on = smrHere() && SMR.st === 'ok' && SMR.i === cur, b = $('#bMr'), bs = $('#bMrStop'); if (b) b.hidden = !(on && (SMR.ph === 'pause' || SMR.ph === 'end')); if (bs) bs.hidden = !(on && SMR.ph === 'play'); }   // [SMR_GO_REST_1130] 나오는 동안 = «MR 멈춤» · 멈춘 뒤 · 끝난 뒤 = «MR 처음부터»
@@ -2728,8 +2728,8 @@ function smrMain(main, c, n1){ if (!smrHere()) return; if (SMR.st !== 'ok' && SM
   else if (ph === 'play') { main.innerHTML = 'MR 나오는 중 <small>' + esc(SMR.name) + ' · GO 는 쉬어요 · 멈춤은 «MR 멈춤» 단추</small>'; main.className = 'main wait'; }
   else { main.innerHTML = '다음 <small>' + (n1 ? esc(n1.name) : '마무리') + (ph === 'pause' ? ' · MR 멈춤 중' : ' · MR 끝') + '</small>'; main.className = 'main'; } }
 function smrLine(c){ if (!SMR || !SMR_ON || !smrCue(c)) return ''; return SMR.st === 'ok' ? ' · MR · ' + esc(SMR.name) + ' · ' + fmt(SMR.dur) : SMR.st === 'busy' ? ' · MR 받는 중' : SMR.st ? ' · MR 없음' : ''; }
-$('#bMrStop').addEventListener('click', function(){ if (!smrHere() || SMR.ph !== 'play' || SMR.i !== cur) return; try { SMR.el.pause(); } catch (e) {} SMR.ph = 'pause'; toast('MR 을 멈췄어요 · 처음부터 또는 GO 로 축가 마무리'); render(); });
-$('#bMr').addEventListener('click', function(){ if (!smrHere() || SMR.st !== 'ok') return; SMR.i = cur; smrPlay(); toast('MR 을 처음부터 틀었어요'); render(); });
+$('#bMrStop').addEventListener('click', function(){ if (!smrHere() || SMR.ph !== 'play' || SMR.i !== cur) return; try { SMR.el.pause(); } catch (e) {} SMR.ph = 'pause'; toast('MR 멈춤 · GO 는 축가 마무리'); render(); });
+$('#bMr').addEventListener('click', function(){ if (!smrHere() || SMR.st !== 'ok') return; SMR.i = cur; smrPlay(); toast('MR 을 처음부터 틀어요'); render(); });
 window.__smr = function(){ var el = SMR.el; return { on: SMR_ON, st: SMR.st, id: SMR.id, name: SMR.name, dur: Math.round(SMR.dur * 100) / 100, g: Math.round(SMR.g * 1e4) / 1e4, lu: SMR.lu == null ? null : Math.round(SMR.lu * 100) / 100, pk: Math.round(SMR.pk * 1e4) / 1e4, ph: SMR.ph, i: SMR.i, t: el ? Math.round(el.currentTime * 100) / 100 : null, paused: el ? el.paused : null, gn: SMR.gn ? Math.round(SMR.gn.gain.value * 1e4) / 1e4 : null, master: gMaster ? Math.round(gMaster.gain.value * 1e4) / 1e4 : null }; };   // 읽기 전용 · 검사(console-smr-1130)가 본다
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]; }); }
 /* ★[CODE_NOWRAP 2026-10-07 1라운드 점검] «(코드 L9 · 7KQ2)»가 괄호 안에서 줄이 갈리지 않게 한 덩어리(.ec-nw · white-space:nowrap)로 — 마이페이지 _errHtml · 식순 화면 _ecNw 와 같은 모양.
