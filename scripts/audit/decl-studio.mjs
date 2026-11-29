@@ -168,6 +168,7 @@ try {
       await pg.evaluate(() => lsChip('declTitle', 'studio')); await pg.waitForSelector('[data-fk="declline"]', { timeout: 5000 }).catch(() => {}); await wait(300);
       const b = await look(pg);
       ok(`${w} B 켠 화면 — 고르면 «두 분을 한 문장으로» · «장면 하나 더(선택)» 칸 · «예식 7일 전까지»`, b.line && b.scene && b.notes.some((n) => /60자 안팎 · 예식 7일 전까지/.test(n)), JSON.stringify(b.notes));
+      ok(`${w} B 켠 화면 — 모먼트 에디트를 고르면 «선언 멘트» 말투 칩이 없다(여는 말이 한 줄)`, !b.card.includes('선언 멘트') && a.card.includes('선언 멘트'), '');
       await pg.fill('[data-fk="declline"]', LINE); await pg.press('[data-fk="declline"]', 'Tab'); await wait(600);
       const c = await look(pg);
       ok(`${w} B 켠 화면 — 미리 보기 A안(이름 · 한 문장 · 날짜 · 서명 한 번)`, /^신랑 이서준 군과 신부 정하윤 양은, 대학 도서관에서/.test(c.pv) && /오늘 두 사람은 이 자리에 모인 가족과 벗들 앞에서/.test(c.pv) && /2027년 5월 15일, 모먼트 에디트가 하객 여러분과 함께\.$/.test(c.pv), c.pv.slice(0, 80));

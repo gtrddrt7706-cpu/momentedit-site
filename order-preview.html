@@ -5982,7 +5982,7 @@ function _exRows(k){ var out=[], R=RitualOpen, EXN='고르면 아래 글이 바�
   /* ★★[EX_MANY_1017 2026-10-17 사장님 «예시가 하나밖에 없으면 늘려서 더 좋은 예시를 고를 수 있게 · 4개 정도 · 자료집에서 · 다른 곳도 찾아보고»] 스튜디오 나레이션 «○○ 멘트» 줄 —
      «안내 멘트 · 소개 멘트»(GUEST_EX_NAR · PV_EX_NAR)와 같은 줄 · 같은 모양(EX_ROW · 덧말 없음 · 글이 곧 그 예시라 눌린 모양 EX_CHIP_ON) · 원천 RitualOpen.NAR_EX(at = 줄이 서는 순간 · 개식은 하객 맞이 쪽)
      그날 맞는 예시만(when · 서는 분마다 이름) · 하나뿐이면 줄이 없다 · 고른 값 S.narEx[예시 키](0 = 예시 1) · 녹음 전 예시는 «녹음 전이라 글로 먼저»로 흐른다 */
-  if(R.NAR_EX) R.narExKeys().forEach(function(ek){ var e=R.NAR_EX[ek]; if((e.at||ek)!==k) return; var el=R.narExList(S,ek); if(el.length<2) return;
+  if(R.NAR_EX) R.narExKeys().forEach(function(ek){ var e=R.NAR_EX[ek]; if((e.at||ek)!==k) return; if(ek==='declare'&&R.declStudio&&R.declStudio(S)) return;   /* ★[DECLARE_STUDIO_1129] 모먼트 에디트(나레이션)를 고른 날은 여는 말이 한 줄(DECL_STUDIO_IN)이라 «선언 멘트» 말투 칩을 안 보인다 · 스위치를 켰을 때만 */ var el=R.narExList(S,ek); if(el.length<2) return;
     out.push({key:'narEx:'+ek,l:e.lab,list:el,cur:R.narExOf(S,ek),picked:true,fn:'_exTouch(\'narEx:'+ek+'\');mkNarEx.bind(null,\''+ek+'\')',fk:'mkex:narex:'+ek+':',note:''}); });
   return out; }
 function _exNorm(t){ return String(t||'').replace(/\s+/g,''); }
