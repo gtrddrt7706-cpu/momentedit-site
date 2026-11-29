@@ -19605,7 +19605,7 @@ chk "맞췄어요'); srvUp(f); }" assets/entry-music.js 1                       
 chk "if(!b){ if(emb()&&mu.fid){ srvGet(mu); return; }" assets/entry-music.js 1                  # 이 기기에 없으면 스튜디오 파일로 되살린다
 chk "function _mkUpDone(d){ var key=d.key; if(!key||key==='mu') return;" order-preview.html 1      # 줄 파일 처리기는 곡(mu)을 건너뛴다
 chk "function _rfData(d){ if(d&&(d.key==='mu'||d.key==='rec')) return;" order-preview.html 1   # [REC_SONG_1012] 추천 곡(rec) 응답도 줄 파일 처리기를 건너뛴다
-chk "d.data.key==='mu'?180000:60000" mypage.html 1                                                # 곡은 줄 녹음보다 커서 180초
+chk "(d.data.key==='mu'||d.data.key==='mumr')?180000:60000" mypage.html 1                                                # 곡은 줄 녹음보다 커서 180초
 if command -v node >/dev/null 2>&1; then node scripts/audit/entry-song-up.mjs >/dev/null 2>&1; _esu=$?; if [ "$_esu" = 1 ]; then echo 'FAIL entry-song-up: 입장 음악 곡을 스튜디오로 보내기(보냄 · 바꿈 · 다시 보내기 · 20MB · 다른 기기 되살림 · 빼기)가 깨졌습니다 — node scripts/audit/entry-song-up.mjs'; fail=1; elif [ "$_esu" = 0 ]; then echo 'ok entry-song-up: 곡 보내기 · 다른 기기 되살림 390 · 1280'; else echo 'skip entry-song-up: 브라우저가 없어 재지 못함'; fi; fi
 # ── 2026-10-12 입장 음악 3단계-나 [ENTRY_SCENE_ENGINE · ENTRY_SCENE_DAY] — 당일 콘솔이 GO 한 번에 곡(계산한 자리에서 페이드인) · 입장 대사 · 마지막 말 끝 하이라이트
 #   계산은 한 곳(assets/entry-scene.js) — 식순 화면 «음악과 함께 듣기»와 당일 콘솔이 같은 식을 쓴다(두 곳에 사본을 두면 고객이 들은 장면과 당일 장면이 갈라진다)
@@ -19636,9 +19636,9 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/entry-scene-day.mjs 
 chk 'REC_SONG_1012' automation/platform/80_production.gs 3
 chk "if (String(body.key || '') === 'rec') { try { return _recGet_(code, body.id, false); }" automation/platform/80_production.gs 1
 chk "if (/^rec:/.test(String(id || ''))) { try { return _recGet_(" automation/platform/80_production.gs 1
-chk "var REC_ROOT_FOLDER = 'ME_추천곡', REC_MANIFEST = 'songs.json', REC_HOUR_MAX = 200;" automation/platform/80_production.gs 1   # [HOUR_BUCKET_1107] 60 → 200 · 셈은 시각 칸
+chk "var REC_ROOT_FOLDER = 'ME_추천곡', REC_MANIFEST = 'songs.json', REC_HOUR_MAX = 200, REC_SUF" automation/platform/80_production.gs 1   # [HOUR_BUCKET_1107] 60 → 200 · 셈은 시각 칸
 chk 'REC_SONG_1012' mypage.html 1
-chk "(!_isDel&&(d.data.key==='mu'||d.data.key==='rec'||d.data.key==='bed'))?180000:60000)" mypage.html 1   # [BGM_PREVIEW_1024] key bed 도 180초
+chk "(!_isDel&&(d.data.key==='mu'||d.data.key==='mumr'||d.data.key==='rec'||d.data.key==='bed'))?180000:60000)" mypage.html 1   # [BGM_PREVIEW_1024] key bed 도 180초 · [MR_KEY_1129] mumr 도
 chk 'songs:Array.isArray(r.songs)?r.songs:undefined' mypage.html 1
 chk 'REC_SONG_1012' console.html 2
 chk "mid = mu.src === 'rec' ? 'rec:' + mu.k :" console.html 1
@@ -19720,7 +19720,8 @@ chk 'setTimeout(recWarm,0)' assets/entry-music.js 1                             
 chk "var sn=srcNow(); if(!emb()||sn==='up'){" assets/entry-music.js 1                              # 두 분이 고른 곡(up)이면 추천 곡 목록 · 짧은 판을 미리 받지 않는다
 chk 'REC_CLIP_1013' scripts/audit/entry-song-up.mjs 2                                              # entry-song-up 7b 가 그것을 잰다
 chk '곡을 불러오는 중이에요</span>' assets/entry-music.js 1                                          # 그래프 빈 칸 대신 한 줄(카드와 같은 말)
-chk "var pv = /-p$/.test(k), kk = pv ? k.slice(0, -2) : k;" automation/platform/80_production.gs 1   # 서버 '<키>-p' = 목록 pf
+chk "(.+)-(p|ai|soft)" automation/platform/80_production.gs 1   # [REC_MR_1129] 꼬리 셋(-p · -ai · -soft) — grep 기본식이라 ^ · )$ 는 빼고 잰다
+chk ".exec(k), kk = mt ? mt" automation/platform/80_production.gs 1   # 서버 '<키>-p' = 목록 pf · [REC_MR_1129] '-ai' · '-soft' = af · sf(REC_SUF)
 chk "  'r9p.mp3': '" automation/platform/80_production.gs 1                                         # 지문 표에 짧은 판(문서 저장소 files/rNp.mp3 와 같은 지문)
 nochk "if(src==='rec'||recOn()) recListAuto();" assets/entry-music.js                             # 종전 «칩을 볼 때만 목록» — 미리 받기로 바뀌었다
 # ── 2026-10-13 알약 하나 [ONE_PLAY_1013] — 사장님 «플레이 위아래 두 개 있으니 디자인적으로 별로» → 시안 «a»
