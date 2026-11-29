@@ -1399,7 +1399,7 @@ nochk 'margin: -3px 0 -3px auto' index.html
 #   맨 아래 「(정확한 주소 확정 예정)」을 «준비 중»이 아니라 «미완성»으로 읽었다.
 #   ★소개 섹션(y≈3,600)의 한 줄을 지우지 말 것 — 지우면 그 오독이 그대로 돌아온다.
 chk 'OPEN_TIMING' index.html 1
-chk '2027년 4월 오픈을 준비하며' index.html 2   # [H4_02 · B3_Q01 2026-11-06] 오픈 시점 = 사장님 지시 «2027년 4월»(종전 «하반기» · 홈 · 일반 KB · 즉답 함께) · 소개 섹션 한 줄은 그대로 지킨다
+chk '2027년 하반기 오픈을 예상하며(오픈일 미정)' index.html 2   # [J48_OPEN_TBD_1129 대표님 11/29 «오픈일 미정 · 내년 하반기 정도»] 옛 [H4_02 · B3_Q01 2026-11-06] 오픈 시점 = 사장님 지시 «2027년 4월»(종전 «하반기» · 홈 · 일반 KB · 즉답 함께) · 소개 섹션 한 줄은 그대로 지킨다
 nochk '2027년 하반기 정식 오픈' api/_kb.js
 nochk '2027년 하반기 정식 오픈' assets/advisor-kb.js
 chk '도로명 주소는 확정되면 안내드립니다' index.html 1
@@ -1503,7 +1503,7 @@ chk 'cta-eyebrow' index.html 4                 # 영문 아이브로우 3곳 + C
 chk 'BTN_TIER' index.html 4                    # 버튼 2단 체계(채움=전환 3곳 / 외곽=보조 이동 1곳). journal-guide-link를 채움 마룬으로 되돌리면 화면에 전환 버튼이 4개가 된다 — 복원 금지
 chk 'MAP_BREATH' index.html 1                  # 지도 블록 상하 여백 80/88 — margin-top만 두고 아래를 0으로 되돌리면 다시 푸터에 끼인다
 chk 'HERO_KO_LINE' index.html 2               # [HERO_KO_GO_1122 대표님 11/22] 첫 화면 한글 캡션 한 줄 «작은 결혼식 · 2027년 4월 고양에서»
-chk '<p class="hero-logo-ko" id="heroKo">작은 결혼식 · 2027년 4월 고양에서</p>' index.html 1   # [HERO_KO_GO_1122]
+chk '<p class="hero-logo-ko" id="heroKo">작은 결혼식 · 2027년 하반기 고양에서</p>' index.html 1   # [HERO_KO_GO_1122 · J48_OPEN_TBD_1129]
 chk 'HERO_KO_OPEN' index.html 2               # 오픈(2027-04-29 KST)부터 날짜만 빠짐 — hero-ko-open.mjs 가 날짜 전/후 둘 다 잰다
 chk 'HERO_KO_OPEN' scripts/audit/hero-ko-open.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/hero-ko-open.mjs >/dev/null 2>&1; _hk=$?; if [ "$_hk" = 1 ]; then echo 'FAIL hero-ko-open: 첫 화면 한글 한 줄이 날짜(오픈 2027-04-29 KST) 전 · 후에 결정과 다릅니다 — node scripts/audit/hero-ko-open.mjs'; fail=1; else echo 'ok hero-ko-open: 오픈 전 «2027년 4월 고양에서» · 오픈 날부터 «고양에서»'; fi; fi
@@ -23452,8 +23452,8 @@ chk 'B3_Q18' assets/advisor-kb.js 2
 chk 'B3_Q19' assets/advisor-kb.js 1
 chk 'B3_Q22' assets/advisor-kb.js 1
 chk 'B3_DUE' assets/advisor-kb.js 1
-chk '2027년 4월 오픈을 준비하고 있어요' api/_kb.js 1
-chk '2027년 4월 오픈을 준비하고 있어요' assets/advisor-kb.js 1
+chk '오픈일은 아직 정해지지 않았어요(2027년 하반기 예상)' api/_kb.js 1   # [J48_OPEN_TBD_1129]
+chk '오픈일은 아직 정해지지 않았어요(2027년 하반기 예상)' assets/advisor-kb.js 1
 nochk '작성한 글은 기기에만 저장된다' api/_ritual-kb.js
 nochk '맺는 말은 없다(노래 뒤 박수는 청하지 않는다' api/_ritual-kb.js
 nochk '두 분은 5분 전부터 문 밖에서 대기' api/_ritual-kb.js
@@ -23663,7 +23663,7 @@ nochk 'hydrate.js?v=20261106a' i-family/family-06.html    # [검토 C] 새 토�
 nochk 'hydrate.js?v=20261106a' i-family/family-07.html    # [검토 C] 새 토큰(ENTRY_TIME_1106)을 아는 hydrate 판을 받게
 nochk 'hydrate.js?v=20261106a' i-family/family-08.html    # [검토 C] 새 토큰(ENTRY_TIME_1106)을 아는 hydrate 판을 받게
 # ★★[H4_HOME 2026-11-06 홈 4차 H02 ~ H22 · 대본 판정] 홈 · FAQ · 즉답 · AI 지식을 같은 말로 — 되돌리면 빨강
-chk '2027년 4월 오픈 준비 · 도로명 주소는 확정되면 안내드립니다' index.html 1   # [H4_02] 주소 괄호(보이는 글 · aria 같은 줄)
+chk '2027년 하반기 오픈 예상 · 도로명 주소는 확정되면 안내드립니다' index.html 1   # [H4_02 · J48_OPEN_TBD_1129] 주소 괄호(보이는 글 · aria 같은 줄)
 nochk '정식 오픈을 앞두고' index.html                                             # [H4_02] 날짜 확정처럼 읽힌다
 chk '준비부터 촬영·예식·정리까지 140분입니다. 본식과 단체 사진은 합쳐 40분입니다.' index.html 1   # [H4_03] 표 리드
 chk '촬영 55분(두 공간·이동 포함)과 입장 준비 5분입니다.' index.html 1         # [H4_03 · H4_SNAP] 단독 스냅
@@ -24875,6 +24875,28 @@ nochk "  'songs.json': 'b61c1f59a9d6a1ae963525b9c8d2ffe99e5b9f5592f427893e2f3b6c
 # ★[MR_TEST_TIMER_1129 부장 11/29 «실기기 확인 · 받는 시간 · 만드는 시간»] 시험 주소(?mr=1)에서만 «가사 빼고» 칩 아래에 받기 · 만들기 초 — 고객 화면에는 없다
 chk 'MR_TEST_TIMER_1129' assets/entry-music.js 1
 chk "return ' · 받기 '+dl+'초 · 만들기 '+mk+'초';" assets/entry-music.js 1
+# ★[UTM_KEEP_1129 2026-11-29 부장 지시 · 2-0 마케팅] 유입 꼬리표 — 첫 방문 utm 셋만 기억 · 상담 신청서가 «유입 꼬리표» 한 줄로 보냄 · 상담예약 시트 «유입꼬리표» 칸 · 관리 화면 «경로» 묶음
+chk 'UTM_KEEP_1129' assets/utm-keep.js 1
+chk 'src="/assets/utm-keep.js"' index.html 1
+chk 'src="/assets/utm-keep.js"' inquiry.html 1
+chk "lines.push('유입 꼬리표: '" inquiry.html 1
+chk "'유입 꼬리표': '유입꼬리표'" automation/consultation/consultation-booking.gs 1
+chk "colOf\['유입꼬리표'\]" automation/consultation/consultation-booking.gs 1
+chk "'기타희망시간', '유입꼬리표'" automation/admin/admin.gs 1
+chk "\['경로','유입꼬리표'," admin.html 1
+# ★[J48_OPEN_TBD_1129 2026-11-29 대표님 «아직 오픈일이 미정이니깐 내년 하반기 정도»] 고객 글에 «2027년 4월 · 4월 오픈» 같은 오픈일 표기 0 (동작 코드 CAL_OPEN_FLOOR · HERO_KO_OPEN 날짜는 대표님 결정 전까지 그대로)
+nochk '2027년 4월 오픈' index.html
+nochk '2027년 4월 고양에서' index.html
+nochk '2027년 4월 오픈' api/_kb.js
+nochk '2027년 4월 오픈' assets/advisor-kb.js
+# ★[OPEN_NOTICE_1129 2026-11-29 부장 지시 J-1129-49] 오픈 소식 받기(관심 등록) — 화면 · GAS 스위치 둘 다 꺼진 채로 들어간다 · 켜기 전에 처리방침 · 문구 확인
+chk 'var OPEN_NOTICE_ON = false;' index.html 1
+chk '<div id="openNotice" class="open-notice" hidden' index.html 1
+chk "case 'openNotice':" automation/consultation/consultation-booking.gs 1
+chk "getProperty('OPEN_NOTICE_ON')" automation/consultation/consultation-booking.gs 1
+chk "action: 'openNotice'" api/open-notice.js 1
+chk 'OPEN_NOTICE_1129' scripts/audit/open-notice.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/open-notice.mjs >/dev/null 2>&1; _on=$?; if [ "$_on" != 0 ]; then echo "FAIL open-notice: 오픈 소식 받기(스위치 · 동의 · 한 줄 · 상한)가 어긋났습니다 — node scripts/audit/open-notice.mjs [OPEN_NOTICE_1129]"; fail=1; else echo "ok open-notice [OPEN_NOTICE_1129]"; fi; fi
 # ★[REC_SOFT_C_1129 2026-11-29 부장 «잔잔하게 크기 = C»] 추천 곡 잔잔하게 9개 = 낮추지 않고 리미터(docs make_mr.py --soft-only) — GAS 표 지문도 새 판
 chk 'REC_SOFT_C_1129' automation/platform/80_production.gs 2
 chk "'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cbe26c'" automation/platform/80_production.gs 1
