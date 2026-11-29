@@ -2746,7 +2746,7 @@ function shortHist(l){ // [YYYY-MM-DD HH:mm] who: action → [M/D HH:mm] who: ac
   return String(l||'').replace(/^\[(\d{4})-(\d{1,2})-(\d{1,2}) (\d{1,2}:\d{2})\]/, function(_,y,mo,da,hm){ var yr=(+y!==new Date().getFullYear())?(y+'/'):''; return '['+yr+(+mo)+'/'+(+da)+' '+hm+']'; });
 }
 function fieldGroups(fields){
-  var G=[['예식 정보',['예식일자','요일','시간대','하객','디지털참석','의상','시착 준비']],['분위기·요청',['분위기·스냅','중요하게여김','망설이는점','준비상황']],['경로·메모·일정',['경로','참고링크','자유메모','그외가능시간대','기타희망시간']]];
+  var G=[['예식 정보',['예식일자','요일','시간대','하객','디지털참석','의상','시착 준비']],['분위기·요청',['분위기·스냅','중요하게여김','망설이는점','준비상황']],['경로·메모·일정',['경로','유입꼬리표','참고링크','자유메모','그외가능시간대','기타희망시간']]];
   var map={}; fields.forEach(function(f){ map[f.label]=f; });
   var html='';
   G.forEach(function(grp){

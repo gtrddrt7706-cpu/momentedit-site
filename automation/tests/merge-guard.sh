@@ -24875,3 +24875,12 @@ nochk "  'songs.json': 'b61c1f59a9d6a1ae963525b9c8d2ffe99e5b9f5592f427893e2f3b6c
 # ★[MR_TEST_TIMER_1129 부장 11/29 «실기기 확인 · 받는 시간 · 만드는 시간»] 시험 주소(?mr=1)에서만 «가사 빼고» 칩 아래에 받기 · 만들기 초 — 고객 화면에는 없다
 chk 'MR_TEST_TIMER_1129' assets/entry-music.js 1
 chk "return ' · 받기 '+dl+'초 · 만들기 '+mk+'초';" assets/entry-music.js 1
+# ★[UTM_KEEP_1129 2026-11-29 부장 지시 · 2-0 마케팅] 유입 꼬리표 — 첫 방문 utm 셋만 기억 · 상담 신청서가 «유입 꼬리표» 한 줄로 보냄 · 상담예약 시트 «유입꼬리표» 칸 · 관리 화면 «경로» 묶음
+chk 'UTM_KEEP_1129' assets/utm-keep.js 1
+chk 'src="/assets/utm-keep.js"' index.html 1
+chk 'src="/assets/utm-keep.js"' inquiry.html 1
+chk "lines.push('유입 꼬리표: '" inquiry.html 1
+chk "'유입 꼬리표': '유입꼬리표'" automation/consultation/consultation-booking.gs 1
+chk "colOf\['유입꼬리표'\]" automation/consultation/consultation-booking.gs 1
+chk "'기타희망시간', '유입꼬리표'" automation/admin/admin.gs 1
+chk "\['경로','유입꼬리표'," admin.html 1

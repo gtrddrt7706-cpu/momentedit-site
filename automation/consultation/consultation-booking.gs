@@ -115,11 +115,14 @@ const HEADERS = [
   // 식별
   '토큰', '캘린더이벤트ID', '개인코드',
   // [DRESS_PICK 2026-10-23] 시착 준비(입어 볼 두 벌 · JSON) — 운영 시트에는 저장할 때 맨 뒤에 붙는다(handleSaveDressPick)
-  '시착준비'
+  '시착준비',
+  // [UTM_KEEP_1129 2026-11-29] 유입 꼬리표(«instagram / social / profile» 꼴) — 운영 시트에는 첫 꼬리표 신청 때 맨 뒤에 붙는다(submitApplication)
+  '유입꼬리표'
 ];
 // 신청상세(detail 문자열)의 '라벨' → 시트 컬럼 매핑 (폼 출력 라벨과 정확히 일치해야 함)
 var DETAIL_MAP = {
   '알게 된 경로': '경로',
+  '유입 꼬리표': '유입꼬리표',   // [UTM_KEEP_1129]
   '희망 예식 일자': '예식일자',
   '희망 요일': '요일',
   '희망 예식 시간대': '시간대',
@@ -933,6 +936,9 @@ function submitApplication(form, personalCode) { _SRV = true;
 
   // 신청상세(detail)를 라벨별로 분리해 각 컬럼에 기록
   var parsed = parseDetail(detail);
+  /* ★[UTM_KEEP_1129 2026-11-29] 유입 꼬리표 — 영문 소문자 · 숫자 · _ . - · « / » 만 남긴다(개인정보가 섞이지 않게) · 칸이 없으면 맨 뒤에 한 번 붙인다(시착준비와 같은 방식 · writeCell 은 칸이 없으면 조용히 건너뛴다) */
+  if (parsed['유입꼬리표'] != null) parsed['유입꼬리표'] = String(parsed['유입꼬리표']).toLowerCase().replace(/[^a-z0-9_.\- \/]/g, '').replace(/\s+/g, ' ').trim().slice(0, 130);
+  if (parsed['유입꼬리표'] && !colOf['유입꼬리표']) { sheet.getRange(SYS.HEADER_ROW, sheet.getLastColumn() + 1).setValue('유입꼬리표'); colOf = buildHeaderIndex(sheet); }
   Object.keys(parsed).forEach(function (col) {
     writeCell(sheet, colOf, rowNum, col, parsed[col]);
   });
