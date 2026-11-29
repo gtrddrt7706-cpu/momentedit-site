@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* ★★[ENTRY_SONG_UP 2026-10-12 사장님 «일단 전부 올려 · 지금 오픈 전이니깐»] 입장 음악 3단계-가 — 올린 곡을 스튜디오로(서버 보관)
+/* [PICK_LISTEN_1129] 직접 적기는 «직접 고르기» 창 안 «숫자로 적기»로 옮겼다 — 창을 열고 적는다 · ★★[ENTRY_SONG_UP 2026-10-12 사장님 «일단 전부 올려 · 지금 오픈 전이니깐»] 입장 음악 3단계-가 — 올린 곡을 스튜디오로(서버 보관)
    진짜 식순 화면을 «마이페이지 안»(order-preview.html?embed=1)으로 띄우고, 부모 창(가짜 마이페이지)이 GAS 대신 메모리에 파일을 둔다.
    A 기기(390 · 1280)
    1 곡을 올리면 마이페이지로 한 번 보낸다(자리 mu · 파일 이름 · audio/* · 바이트 그대로) · 보내는 동안 카드에 «스튜디오로 보내는 중이에요» · 끝나면 알림 «스튜디오로 보냈어요»
@@ -39,7 +39,7 @@ window.addEventListener('message',function(ev){ var d=ev.data||{}; if(ev.origin!
       var id='FILE'+(++H.n)+'abcdefghij'; H.files[id]={key:x.key,name:x.name,mime:x.mime,src:x.src,data:String(x.data).replace(/^data:[^,]*,/,'')};
       back({type:'momentedit:ritualFileDone',key:x.key,tk:x.tk,ok:true,id:id,name:x.name,at:'2026-10-12 10:00'}); }, H.delay); return; }
   if(d.type==='momentedit:ritualFileGet'){ var g=d.data, f=H.files[g.id]; setTimeout(function(){
-      if(H.failGet>0||!f){ if(H.failGet>0) H.failGet--; back({type:'momentedit:ritualFileData',key:g.key,id:g.id,ok:false,error:'파일을 불러오지 못했어요 · 다시 눌러 주세요 (코드 L6)',ecode:'L6'}); return; }
+      var fg=H.failGet>0&&g.key==='mu'; if(fg||!f){ if(fg) H.failGet--;   /* [ESU_FAILGET_MU_1129] 실패는 곡(mu) 받기에만 · 배경 음악(bed) 받기가 먼저 오면 그 실패를 가져가 8a 가 흔들렸다 */ back({type:'momentedit:ritualFileData',key:g.key,id:g.id,ok:false,error:'파일을 불러오지 못했어요 · 다시 눌러 주세요 (코드 L6)',ecode:'L6'}); return; }
       back({type:'momentedit:ritualFileData',key:g.key,id:g.id,ok:true,mime:f.mime,data:f.data}); }, H.delay); return; }
   if(d.type==='momentedit:ritualFileDel'){ var q=d.data; H.dels.push(q.id); delete H.files[q.id]; back({type:'momentedit:ritualFileDelDone',key:q.key,id:q.id,ok:true}); return; }
 });
@@ -107,7 +107,7 @@ try {
     ok(`${W} 2 초안 S.mu.fid = 받은 id · 머리 «저장»이 켜지고 누르면 초안에 실려 간다 · 줄 파일 처리기는 mu 를 건너뛴다`, S1.mu && S1.mu.fid === (H1.files[0] || {}).id && !!S1.mu.sid && SB1 && SB1.on && SB1.t === '저장' && H1s.saved && H1s.saved.fid === S1.mu.fid && !S1.upLs.includes('mu') && !S1.rfErr.includes('mu'), { mu: S1.mu, SB1, saved: H1s.saved, upLs: S1.upLs, rfErr: S1.rfErr });
     // 3
     await pg.evaluate(() => { H.delay = 60; });
-    await f.fill('#muOwn', '105'); await f.click('[data-fk="muownset"]'); await f.waitForTimeout(600);
+    await f.click('[data-fk="mupick"]'); await f.waitForTimeout(300); await f.click('[data-fk="mupknum"]'); await f.waitForTimeout(200); await f.fill('#muOwn', '105'); await f.click('[data-fk="muownset"]'); await f.waitForTimeout(600);
     const S3 = await st(f), H3 = await H(pg);
     ok(`${W} 3 자리만 바꾸면(직접 적기 1:05) 다시 보내지 않는다 · fid · 곡 번호 그대로`, S3.mu && S3.mu.typed === 65 && S3.mu.fid === S1.mu.fid && S3.mu.sid === S1.mu.sid && H3.log.filter((x) => x === 'momentedit:ritualFile:mu').length === 1 && H3.files.length === 1 && H3.dels.length === 0, { mu: S3.mu, log: H3.log, dels: H3.dels });
     // 4

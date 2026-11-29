@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-/* ★★[ENTRY_MUSIC_1012 2026-10-12 사장님 «마이페이지 식순 입장 부분에 올려 보자 · 일단 전부 올려 · 지금 오픈 전이니깐»]
+/* [PICK_LISTEN_1129] 직접 적기는 «직접 고르기» 창 안 «숫자로 적기»로 옮겼다 — 창을 열고 적는다 · ★★[ENTRY_MUSIC_1012 2026-10-12 사장님 «마이페이지 식순 입장 부분에 올려 보자 · 일단 전부 올려 · 지금 오픈 전이니깐»]
    진짜 식순 화면(order-preview.html) ② 입장 쪽 «입장 음악» 줄 — 1단계(두 분이 고른 곡 올리기 · 크게 올라오는 자리 · 직접 적기 · 안내 창)를 390 · 1280 에서 손가락처럼 누른다.
    1 줄 — 고르기 칸 맨 아래 · 이름표 «입장 음악» · 칩 둘 «두 분이 고른 곡 · 추천 곡»(처음엔 안 눌린 모양 · ★[REC_SONG_1012] MU_SRC) · 아래 카드 없음
    2 «두 분이 고른 곡» → 안내 창(빌더 창 #mkRecDlg · 단계 넷 · 아래 단추 «알겠어요» 하나 [GUIDE_OK] · [UP_GUIDE_CHIP]) · 파일 창 없음 · «알겠어요» → 닫히고 칩으로 초점 · 아래 빈 카드(설명 · «곡 파일 올리기» · MP3 · M4A) · 줄 끝 «올리기 안내 보기» · «곡 파일 올리기» → 바로 파일 창
-   3 올리기(시험 곡 · 150초 · 40초부터 크게) → 후보에 0:40 «추천» · 고름 · S.mu 저장(곡 · 자리) · 링크 한 줄 «맞추기 · 다른 곡 올리기 · 빼기» [UP_LINKS_ONE]
+   3 올리기(시험 곡 · 150초 · 40초부터 크게) → 후보에 0:40 «추천» · 고름 · S.mu 저장(곡 · 자리) · 링크 한 줄 «직접 고르기 · 다른 곡 올리기 · 빼기» [UP_LINKS_ONE · PICK_LISTEN_1129]
    4 자리 ▶ = 앞뒤 들어 보기(■ 로 바뀜 · 다시 누르면 멈춤 · aria-pressed true/false [PRESSED_BOOL])
    5 직접 적기 «105» → 1:05 · 맨 아래 줄 · 고름 · S.mu.typed 65 [HOOK_TYPE]
    6 적는 칸 = ▶ 알약과 같은 크기 · 같은 금빛 테 [OWN_PILL_SAME] · 가로 넘침 없음
@@ -77,7 +77,7 @@ try {
     // 2 — 칩 «두 분이 고른 곡» → 아직 올린 곡이 없으면 안내 창 [UP_GUIDE_CHIP]
     await pg.click('[data-fk="musrc:up"]'); await pg.waitForTimeout(500);
     const R2 = await pg.evaluate(() => { const d = document.getElementById('mkRecDlg'); return { open: !!d, t: d && (d.querySelector('#mkDlgT') || {}).textContent, steps: d ? [...d.querySelectorAll('.mk-rd-steps p > b')].map((b) => b.textContent).join('|') : '', btns: d ? [...d.querySelectorAll('.mk-dlg-go')].map((b) => b.textContent).join('|') : '', focus: document.activeElement && document.activeElement.getAttribute('data-fk'), scene: !!(d && /이 순간 전체 듣기/.test(d.textContent) && /음악과 함께/.test(d.textContent)), nar: !!(d && /멘트부터 입장까지/.test(d.textContent) && /입장!»?이 끝나는 순간/.test(d.textContent)), seen: (S.tipSeen || {}).mu }; });
-    ok(`${W} 2 «두 분이 고른 곡» 칩 → 안내 창(빌더 창 · 단계 넷 · 아래 단추 «알겠어요» 하나 [GUIDE_OK] · [UP_GUIDE_CHIP]) · 파일 창 없음`, R2.open && R2.t === '내 곡을 올리면 이렇게 돼요' && R2.steps === '곡 파일을 올려요|곡이 커지는 자리를 찾아 드려요|들어 보고 골라요|원하는 자리가 없으면 직접 적어요' && R2.btns === '알겠어요' && R2.focus === 'muguideok' && R2.seen === 1 && fileWins === 0, { ...R2, fileWins });
+    ok(`${W} 2 «두 분이 고른 곡» 칩 → 안내 창(빌더 창 · 단계 넷 · 아래 단추 «알겠어요» 하나 [GUIDE_OK] · [UP_GUIDE_CHIP]) · 파일 창 없음`, R2.open && R2.t === '내 곡을 올리면 이렇게 돼요' && R2.steps === '곡 파일을 올려요|곡이 커지는 자리를 찾아 드려요|들어 보고 골라요|원하는 자리가 없으면 직접 골라요' && R2.btns === '알겠어요' && R2.focus === 'muguideok' && R2.seen === 1 && fileWins === 0, { ...R2, fileWins });
     ok(`${W} 9 안내 창이 «이 순간 전체 듣기 · 음악과 함께»를 말한다 · 나레이션 판은 «멘트부터 입장까지» [ONE_PLAY_1013]`, R2.scene === true && R2.nar === true, R2);
     await pg.click('#mkRecDlg .mk-dlg-go'); await pg.waitForTimeout(400);
     const R2b = await pg.evaluate(() => { const r = document.querySelector('.ls-mu'); return { open: !!document.getElementById('mkRecDlg'), focus: document.activeElement && document.activeElement.getAttribute('data-fk'), chip: r.querySelector('[data-fk="musrc:up"]').getAttribute('aria-checked'), link: (r.querySelector('.cg-links [data-fk="muguide"]') || {}).textContent, cs: (r.querySelector('.mu-cs') || {}).textContent, go: (r.querySelector('[data-fk="muupopen"]') || {}).textContent, hint: (r.querySelector('.mu-uphint') || {}).textContent }; });
@@ -88,7 +88,7 @@ try {
     if (ch) await ch.setFiles(SONG); else await pg.setInputFiles('#muUpFile', SONG);
     await pg.waitForFunction(() => { const u = EntryMusic._t.ups(); return u && u.Sg && !u.busy; }, null, { timeout: 60000 }); await pg.waitForTimeout(300);
     const R3 = await pg.evaluate(() => { const u = EntryMusic._t.ups(); return { rec: u.cands.filter((c) => c.rec).map((c) => c.t), pick: u.pick, mu: S.mu, on: [...document.querySelectorAll('.ls-mu .mu-hks .mu-row.on .mu-t')].map((x) => x.textContent).join(), note: (document.querySelector('.ls-mu .mu-hks .mu-row.on .mu-a') || {}).textContent, links: [...document.querySelectorAll('.ls-mu .mu-upft button')].map((b) => b.textContent).join('|'), ly: (() => { const bs = [...document.querySelectorAll('.ls-mu .mu-upft button')].map((b) => Math.round(b.getBoundingClientRect().top)); return Math.max(...bs) - Math.min(...bs); })() }; });
-    ok(`${W} 3 올리기 → 0:40 «추천» 고름 · S.mu(곡 · 자리) · 링크 한 줄 «맞추기 · 다른 곡 올리기 · 빼기» [UP_LINKS_ONE]`, R3.rec.length === 1 && Math.abs(R3.rec[0] - 40) < 0.3 && R3.on === '0:40' && /^추천 · /.test(R3.note || '') && R3.mu && R3.mu.src === 'up' && Math.abs(R3.mu.hook - 40) < 0.3 && R3.mu.dur === 150 && R3.links === '맞추기|다른 곡 올리기|빼기' && R3.ly <= 1, R3);
+    ok(`${W} 3 올리기 → 0:40 «추천» 고름 · S.mu(곡 · 자리) · 링크 한 줄 «직접 고르기 · 다른 곡 올리기 · 빼기» [UP_LINKS_ONE · PICK_LISTEN_1129]`, R3.rec.length === 1 && Math.abs(R3.rec[0] - 40) < 0.3 && R3.on === '0:40' && /^추천 · /.test(R3.note || '') && R3.mu && R3.mu.src === 'up' && Math.abs(R3.mu.hook - 40) < 0.3 && R3.mu.dur === 150 && R3.links === '직접 고르기|다른 곡 올리기|빼기' && R3.ly <= 1, R3);
     // 10 — 음악과 함께 듣기
     await pg.waitForFunction(() => EntryMusic._t.scene().plan, null, { timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(300);
     const scene = () => pg.evaluate(() => { const b = document.querySelector('.em-scene [data-fk="emscene"]'), s = EntryMusic._t.scene(); return Object.assign(s, { pill: b ? b.textContent.replace(/\s+/g, ' ').trim() : null, pressed: b && b.getAttribute('aria-pressed'), off: !!(b && b.classList.contains('off')), dis: b && b.getAttribute('aria-disabled'), at: (s.x == null || !s.plan || s.x >= s.plan.tend - 0.05) ? '' : s.x < s.plan.th ? 'greet' : 'walk' /* [ENTRY_OPEN_1023] 장면 줄은 걷었다 — 지금 칸 = open 선 앞(대기) · 뒤(입장) */, focus: document.activeElement && document.activeElement.getAttribute('data-fk'), graph: !!document.querySelector('.em-scene .em-graph'), has: !!document.querySelector('.em-scene') }); });
@@ -177,20 +177,20 @@ try {
     ok(`${W} 4c [PREV_12_60_1013] 곡 줄 ▶ = 문이 열리는 자리 12초 앞부터 1분(${R4c.pv ? R4c.pv.x0.toFixed(2) + '초부터 ' + R4c.pv.d.toFixed(2) + '초' : '?'}) · 추천 곡 카드와 같은 값`,
       R4c.car.pre === 12 && R4c.car.len === 60 && R4c.p === 'true' && !!R4c.pv && R4c.pv.key === 'up' && Math.abs(R4c.pv.x0 - (R4c.pv.H - 12)) < 0.01 && Math.abs(R4c.pv.d - 60) < 0.01, R4c);
     // 5
-    await pg.fill('#muOwn', '105'); await pg.click('[data-fk="muownset"]'); await pg.waitForTimeout(400);
-    const R5 = await pg.evaluate(() => { const rows = [...document.querySelectorAll('.ls-mu .mu-hks .mu-row')]; return { last: rows.length && rows[rows.length - 1].querySelector('.mu-t').textContent, on: [...document.querySelectorAll('.ls-mu .mu-hks .mu-row.on .mu-t')].map((x) => x.textContent).join(), mu: S.mu, val: document.getElementById('muOwn').value }; });
-    ok(`${W} 5 직접 적기 105 → 1:05 · 맨 아래 줄 · 고름 · S.mu.typed 65 [HOOK_TYPE]`, R5.last === '1:05' && R5.on === '1:05' && R5.mu.typed === 65 && R5.mu.hook >= 64.75 && R5.mu.hook <= 66 && R5.val === '1:05', R5);
+    await pg.click('[data-fk="mupick"]'); await pg.waitForTimeout(300); await pg.click('[data-fk="mupknum"]'); await pg.waitForTimeout(200); await pg.fill('#muOwn', '105'); await pg.click('[data-fk="muownset"]'); await pg.waitForTimeout(400);
+    const R5 = await pg.evaluate(() => { const rows = [...document.querySelectorAll('.ls-mu .mu-hks .mu-row')]; return { last: rows.length && rows[rows.length - 1].querySelector('.mu-t').textContent, on: [...document.querySelectorAll('.ls-mu .mu-hks .mu-row.on .mu-t')].map((x) => x.textContent).join(), mu: S.mu, val: EntryMusic._t.ups().ownTxt, dlg: !!document.querySelector('#mkRecDlg .mu-pkn') }; });   /* [PICK_LISTEN_1129] 맞추면 창이 닫힌다 · 적은 글은 ownTxt */
+    ok(`${W} 5 직접 적기 105 → 1:05 · 맨 아래 줄 · 고름 · S.mu.typed 65 [HOOK_TYPE]`, R5.last === '1:05' && R5.on === '1:05' && R5.mu.typed === 65 && R5.mu.hook >= 64.75 && R5.mu.hook <= 66 && R5.val === '1:05' && !R5.dlg, R5);
     const S15 = await scene();
     ok(`${W} 15 자리를 바꾸면(1:05) 멈춘 자리를 걷고 새 자리로 다시 짠다 — «이 순간 전체 듣기 · 음악과 함께»`, !S15.run && S15.pause === null && S15.plan && Math.abs(S15.plan.H - R5.mu.hook) < 0.01 && S15.pill === '이 순간 전체 듣기 · 음악과 함께', S15);
     // 6
-    const R6 = await pg.evaluate(() => { const pl = document.querySelector('.ls-mu .mu-hks .mu-row .mu-pl'), b = pl.getBoundingClientRect(), cs = getComputedStyle(pl, '::before'), inp = document.getElementById('muOwn'), ib = inp.getBoundingClientRect();
-      return { pw: Math.round(b.width - parseFloat(cs.left) - parseFloat(cs.right)), ph: Math.round(b.height - parseFloat(cs.top) - parseFloat(cs.bottom)), iw: Math.round(ib.width), ih: Math.round(ib.height), dx: Math.round(ib.left - b.left), pbd: (/rgb\([^)]*\)/.exec(cs.boxShadow) || [''])[0], ibd: getComputedStyle(inp).borderTopColor, fs: getComputedStyle(inp).fontSize, over: document.documentElement.scrollWidth > innerWidth }; });
-    ok(`${W} 6 적는 칸 = ▶ 알약과 같은 크기 · 같은 금빛 테 · 16px [OWN_PILL_SAME] · 가로 넘침 없음`, R6.iw === R6.pw && R6.ih === R6.ph && R6.dx === 0 && R6.ibd === R6.pbd && R6.fs === '16px' && !R6.over, R6);
+    /* [PICK_LISTEN_1129] 옛 6(카드 적는 칸 = ▶ 알약 크기 · OWN_PILL_SAME)은 은퇴 — 카드에 숫자 칸이 없다(처음부터 시키지 않음 · 숫자는 «직접 고르기» 창 안 작은 칸 · pick-listen.mjs 가 잰다) */
+    const R6 = await pg.evaluate(() => ({ own: !!document.querySelector('.ls-mu #muOwn'), row: !!document.querySelector('.ls-mu .mu-own'), over: document.documentElement.scrollWidth > innerWidth }));
+    ok(`${W} 6 카드엔 숫자 칸 없음(직접 고르기 창으로) · 가로 넘침 없음 [PICK_LISTEN_1129]`, !R6.own && !R6.row && !R6.over, R6);
     // 7
     await pg.reload({ waitUntil: 'load' }); await pg.waitForTimeout(1200); await stand();   /* [SOURCE_FIRST_1016] 새로고침하면 시험용 소리를 다시 건다 */
     const at = await pg.evaluate(() => _mkState().at); if (at !== 'entry') { await pg.evaluate(() => { for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'listen') idx = i; mkGo('entry'); }); await pg.waitForTimeout(800); }
     await pg.waitForFunction(() => window.EntryMusic && EntryMusic._t.restore() === 2, null, { timeout: 30000 }).catch(() => {}); await pg.waitForTimeout(500);
-    const R7 = await pg.evaluate(() => { const u = EntryMusic._t.ups(); return { ok: !!(u && u.Sg), on: [...document.querySelectorAll('.ls-mu .mu-hks .mu-row.on .mu-t')].map((x) => x.textContent).join(), val: (document.getElementById('muOwn') || {}).value, mu: S.mu }; });
+    const R7 = await pg.evaluate(() => { const u = EntryMusic._t.ups(); return { ok: !!(u && u.Sg), on: [...document.querySelectorAll('.ls-mu .mu-hks .mu-row.on .mu-t')].map((x) => x.textContent).join(), val: EntryMusic._t.ups().ownTxt, mu: S.mu }; });   /* [PICK_LISTEN_1129] 숫자 칸은 창 안 — 되살린 글은 ownTxt 로 */
     ok(`${W} 7 새로고침 → 이 기기에 둔 곡으로 다시 풀고 고른 자리(1:05) 그대로`, R7.ok && R7.on === '1:05' && R7.val === '1:05' && R7.mu && R7.mu.typed === 65, R7);
     await pg.waitForFunction(() => EntryMusic._t.scene().plan, null, { timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(300); const S16 = await scene();
     ok(`${W} 16 새로고침 뒤에도 장면 칸이 다시 선다(이 기기에 둔 곡 · 1:05)`, S16.has && S16.graph && S16.plan && Math.abs(S16.plan.H - R7.mu.hook) < 0.06 && S16.pill === '이 순간 전체 듣기 · 음악과 함께', S16);
