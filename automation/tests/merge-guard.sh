@@ -24918,3 +24918,5 @@ chk 'OPEN_NOTICE_MAIL_1129' scripts/audit/open-notice.mjs 1
 chk 'REC_SOFT_C_1129' automation/platform/80_production.gs 2
 chk "'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cbe26c'" automation/platform/80_production.gs 1
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
+# ★[ON_CHECK_SEAL_1129 2026-11-29 부장 검토 J-1129-54] 오픈 소식 동의 체크 칸 = 진사(브라우저 기본 파랑 금지)
+chk 'id="onConsent"[^>]*accent-color:var(--seal' index.html 1
