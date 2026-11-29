@@ -1207,6 +1207,31 @@ function admRfUp(k,btn){ var code=curDetail&&curDetail.code; if(!code) return;
       rd.readAsDataURL(o.wav); });
     }).catch(function(e){ btn.disabled=false; btn.textContent='파일 올리기'; toastErr(e&&e.message==='60초가 넘어요'?'60초가 넘어요 · 한 줄만 올려 주세요':'이 파일은 열 수 없어요 · m4a · mp3 · wav 로 올려 주세요 (코드 M6)'); }); };
   inp.click(); }
+/* ★★[MR_CONSOLE_1129 2026-11-29 대표님 결정 «원곡 그대로 · 가사 빼고 · 잔잔하게»] 입장 음악 칸 — 두 분이 고른 «멘트 아래»를 보이고,
+     두 분이 올린 곡 + 가사 빼고(S.mu.mr 'ai')인데 이 기기에서 반주를 못 만들었으면(S.mu.mrf.st 'studio' · mrf 없음) «스튜디오가 만들어 올려 주세요» 한 줄 + [입장 반주 올리기].
+     올리는 파일은 다듬지 않는다(목소리 다듬기 rec-process 는 반주를 망친다) · 자리 키 'mumr'(서버 이름 «입장 반주 · 스튜디오 · …») · 당일 콘솔이 같은 키의 가장 새 파일을 받는다.
+     만들 길이 = 곡 전체(시각이 그대로 맞는다) 또는 mrf 의 a ~ b 구간 · 이미 올린 반주가 있으면 할 일 대신 «올림 · 때» · 검사 scripts/audit/entry-mr-console.mjs(콘솔) */
+function admMuNeed(mu){ mu=mu||{}; var f=(mu.mrf&&typeof mu.mrf==='object')?mu.mrf:null; return mu.src==='up'&&mu.mr==='ai'&&(!f||f.st==='studio'||!f.fid); }
+function admMuBlock(S){ var mu=(S&&S.mu)||{}; if(!(mu.src==='up'||mu.src==='rec')||mu.hook==null) return '';
+  var mm=function(x){ x=Math.max(0,Math.round(+x||0)); return Math.floor(x/60)+':'+('0'+(x%60)).slice(-2); }, M={ai:'가사 빼고',soft:'잔잔하게'}[mu.mr]||'원곡 그대로', f=(mu.mrf&&typeof mu.mrf==='object')?mu.mrf:{};
+  var h='<div class="grp-l">입장 음악</div><div class="kv"><span class="k">곡</span><span class="v">'+esc(mu.t||mu.name||(mu.src==='rec'?'추천 곡':'두 분이 올린 곡'))+' · '+mm(mu.hook)+' 하이라이트 · 멘트 아래 '+esc(M)+'</span></div>';
+  if(admMuNeed(mu)){ var span=(f.a!=null&&f.b!=null)?'곡 '+mm(f.a)+' ~ '+mm(f.b)+' 구간 또는 곡 전체':'곡 전체 길이';
+    h+='<div class="kv"><span class="k">할 일</span><span class="v" id="admMuMr"><b style="color:var(--red)">가사 빼기 반주 · 스튜디오가 만들어 올려 주세요</b> · '+esc(span)+' · WAV 스테레오'
+      +' <button type="button" class="btn-line" style="padding:2px 8px;font-size:12px" data-fk="admmumr" onclick="admMuMrUp(this)">입장 반주 올리기</button></span></div>';
+    setTimeout(admMuMrLook,0); }
+  return h; }
+/* 이미 올린 입장 반주(key 'mumr')가 있으면 할 일 줄을 «올림»으로 바꾼다(목록은 최신이 위) */
+function admMuMrLook(){ var code=curDetail&&curDetail.code; if(!code) return;
+  gas('adminRitualFiles', code).then(function(d){ var el=document.getElementById('admMuMr'); if(!el||!d||!d.ok) return; var f=(d.files||[]).filter(function(x){ return x.key==='mumr'; })[0]; if(!f) return;
+    el.innerHTML='입장 반주 올림 · '+esc(f.name)+' · '+f.kb+'KB · '+esc(f.at)+' <button type="button" class="btn-line" style="padding:2px 8px;font-size:12px" onclick="admRfPlay(\''+esc(f.id)+'\',this)">들어 보기</button> <button type="button" class="btn-line" style="padding:2px 8px;font-size:12px" data-fk="admmumr" onclick="admMuMrUp(this)">다시 올리기</button>'; }).catch(function(){}); }
+function admMuMrUp(btn){ var code=curDetail&&curDetail.code; if(!code) return; var inp=document.createElement('input'); inp.type='file'; inp.accept='audio/*,.wav,.mp3,.m4a,.flac';
+  inp.onchange=function(){ var f=inp.files&&inp.files[0]; if(!f) return; if(f.size>20*1048576){ toast('한 개에 20MB 까지예요'); return; }
+    var mime=String(f.type||'').toLowerCase(); if(!/^audio\/[a-z0-9.+-]+$/.test(mime)) mime=/\.wav$/i.test(f.name)?'audio/wav':/\.mp3$/i.test(f.name)?'audio/mpeg':/\.flac$/i.test(f.name)?'audio/flac':/\.m4a$/i.test(f.name)?'audio/mp4':''; if(!mime){ toastErr('소리 파일만 올릴 수 있어요'); return; }
+    var lab=btn.textContent; btn.disabled=true; btn.textContent='올리는 중…'; var rd=new FileReader(), back=function(){ btn.disabled=false; btn.textContent=lab; };
+    rd.onload=function(){ gas('adminRitualFileUp', code, 'mumr', String(f.name||'').replace(/\.[^.]+$/,'').slice(0,40), mime, String(rd.result)).then(function(d){ back(); if(!d||!d.ok){ toastErr('올리지 못했어요 · '+_why(d,{base:'다시 눌러 주세요'})); return; } toast('입장 반주를 올렸어요 · 당일 콘솔이 받아요'); admMuMrLook(); })
+      .catch(function(e){ back(); toastErr('올리지 못했어요 · '+_why(e,{write:true})); }); };
+    rd.onerror=function(){ back(); toastErr('이 기기가 파일을 읽지 못했어요 · 다시 눌러 주세요 (코드 M6)'); }; rd.readAsDataURL(f); };
+  inp.click(); }
 /* [RF_ROWS_0928] 빈 줄 [연락하기] — 문자 앱을 그 줄 이름을 담아 연다(보내기는 사람이) */
 function admRfAsk(k){ var d=curDetail||{}, ph=d.phone?(window.meTelDigits?meTelDigits(d.phone):String(d.phone).replace(/[^0-9+]/g,'')):''; if(!ph) return '';
   var L={g0:'하객 맞이 안내 1번(하객 입장 때)',g1:'하객 맞이 안내 2번(시작 10분 전)',g2:'하객 맞이 안내(시작 5분 전 · 옛 줄)',g3:'하객 맞이 안내 3번(시작 1분 전)',pv:'식전 영상 소개',entry:'입장 인사'}[k]||'두 분 목소리';   // [PV_INTRO]
@@ -3167,6 +3192,7 @@ function prodTrackDetail(dd,rd,fd,sd,seatToken,gi,sn,d){
     /* ★[REC_ADMIN 2026-09-27 코워크 «두 분 목소리» 3-8] 하객 맞이 · 입장 인사를 «두 분 목소리»로 고른 예식 — 파일 목록 · 들어 보기 · 확인 ✓ (D-5 쯤 스튜디오가 들어 봄) */
     (function(){ var pr=admAiPrinted(d.code); if(pr!=null&&pr!==admAiSig(d)) h+='<div class="kv"><span class="k">식순지</span><span class="v"><b style="color:var(--red)">식순지를 뽑은 뒤 AI 줄이 바뀌었어요 · 다시 뽑기</b></span></div>'; })();   /* [AI_NOTICE_0928 9-1] */
     if(s3d.guestVoice==='couple'||s3d.entryVoice==='couple'||s3d.pvVoice==='couple') h+='<div class="grp-l">두 분 목소리 <button type="button" class="btn-line" style="margin-left:8px;padding:3px 10px;font-size:12px" data-fk="admrf" onclick="admRfLoad()">파일 보기</button></div><div id="admRf"></div>';
+    h+=admMuBlock(s3d);   /* ★[MR_CONSOLE_1129] 입장 음악 · 멘트 아래(원곡 그대로 · 가사 빼고 · 잔잔하게) · 가사 빼기 반주를 스튜디오가 만들 예식은 할 일 한 줄 + 올리기 */
     /* ★★[PHOTO_SCENE_1031 검토 173] 작가 칸 — 순간별 담을 수 있는 장면(대표 1 + 참고 2 + 조건) · 원천 = 빌더 RitualOpen.sceneList 한 벌(summary.shots).
        재확인 = 첫 저장 뒤 순간 · 대상 · 인사 동작이 바뀌었을 때(음악 · 멘트만 바꾸면 안 뜬다 · sceneSig) · 고객 기기가 만든 값이라 글은 모두 esc([ADM_SUM_ESC]) */
     (function(){ var sh=sm3.shots; if(!sh||typeof sh!=='object'||!Array.isArray(sh.items)||!sh.items.length) return;
