@@ -177,7 +177,7 @@ try {
     ok(`${W} 4c [PREV_12_60_1013] 곡 줄 ▶ = 문이 열리는 자리 12초 앞부터 1분(${R4c.pv ? R4c.pv.x0.toFixed(2) + '초부터 ' + R4c.pv.d.toFixed(2) + '초' : '?'}) · 추천 곡 카드와 같은 값`,
       R4c.car.pre === 12 && R4c.car.len === 60 && R4c.p === 'true' && !!R4c.pv && R4c.pv.key === 'up' && Math.abs(R4c.pv.x0 - (R4c.pv.H - 12)) < 0.01 && Math.abs(R4c.pv.d - 60) < 0.01, R4c);
     // 5
-    await pg.click('[data-fk="mupick"]'); await pg.waitForTimeout(300); await pg.click('[data-fk="mupknum"]'); await pg.waitForTimeout(200); await pg.fill('#muOwn', '105'); await pg.click('[data-fk="muownset"]'); await pg.waitForTimeout(400);
+    await pg.click('[data-fk="mupick"]'); await pg.waitForTimeout(300); await pg.click('[data-fk="mupknum"]'); await pg.waitForTimeout(200); await pg.fill('#muOwn', '105'); await pg.click('[data-fk="muownset"]'); await pg.waitForTimeout(250); await pg.click('[data-fk="mupkok"]');   /* [PICK_NUM_MSG_1129] 숫자로 맞추기 = 고른 자리만(창 안 한 줄) · 넣는 것은 «이 자리로» */ await pg.waitForTimeout(400);
     const R5 = await pg.evaluate(() => { const rows = [...document.querySelectorAll('.ls-mu .mu-hks .mu-row')]; return { last: rows.length && rows[rows.length - 1].querySelector('.mu-t').textContent, on: [...document.querySelectorAll('.ls-mu .mu-hks .mu-row.on .mu-t')].map((x) => x.textContent).join(), mu: S.mu, val: EntryMusic._t.ups().ownTxt, dlg: !!document.querySelector('#mkRecDlg .mu-pkn') }; });   /* [PICK_LISTEN_1129] 맞추면 창이 닫힌다 · 적은 글은 ownTxt */
     ok(`${W} 5 직접 적기 105 → 1:05 · 맨 아래 줄 · 고름 · S.mu.typed 65 [HOOK_TYPE]`, R5.last === '1:05' && R5.on === '1:05' && R5.mu.typed === 65 && R5.mu.hook >= 64.75 && R5.mu.hook <= 66 && R5.val === '1:05' && !R5.dlg, R5);
     const S15 = await scene();
