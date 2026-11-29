@@ -1,0 +1,150 @@
+/* 모먼트에디트 · 예식 팩(③-3 오프라인)  ★[RITE_PACK_1130] (J-1129-173 · 6-0 설계 검토 통과 2026-11-30)
+   전날 «예식 팩 받기» 한 번으로 그 예식에 필요한 소리를 이 기기 IndexedDB 한 곳(me_rite_pack)에 담는다.
+   콘솔은 열릴 때 팩에서 꺼내 blob: 주소로 CLIPS[슬러그]에 물린다 — 클립 폴더(#fClips)와 같은 자리 · 같은 규칙이라 재생 길을 새로 만들지 않는다.
+   - 목록은 손으로 적지 않는다: 엔진 큐(RitualCue.build(S).cues)의 file + 넘침 대신(alt.file) + 살림 줄(rescue.file) [RITE_PACK_NEED]
+   - 두 분 목소리(me_couple_audio) · BGM 칸(me_bgm_files)은 이미 이 기기에 있다 — 팩은 세기만 하고 옮기지 않는다
+   - 영상은 팩에 담지 않는다(③-2b 맥북 로컬 파일 · 6-0 결정 1) — «골랐나 · 열리나»만 빠진 목록에 센다
+   - 빠진 것이 있어도 시작을 막지 않는다 · 시작 전에 목록을 한 번 띄운다(6-0 결정 2)
+   - 서비스 워커는 여기 없다(1단계) · 2단계는 따로 PR(6-0 결정 3)
+   - 두 분 파일 바이트(입장 곡 · 반주 · 축가 반주)는 예식 다음 날까지만 · 예식일을 모르면 두지 않는다 [VC_DEC_1030_8 과 같은 규칙]
+   - 나레이션은 공개 파일이라 받은 날 + 7일(예식끼리 함께 쓴다)
+   설계 한 장: docs/handoff/rite-pack-design.md · 검사: scripts/audit/rite-pack.mjs */
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory();
+  else root.RitePack = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var DB = 'me_rite_pack', ST = 'f', NARR_DAYS = 7;
+
+  /* ── 날짜(한국 날짜 · ownToday 와 같은 셈) ── */
+  function today(now) { return new Date((now != null ? now : Date.now()) + 9 * 3600e3).toISOString().slice(0, 10); }
+  function addDays(ymd, n) { var d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function isYmd(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+  function dead(rec, now) { return !rec || !isYmd(rec.exp) || today(now) > rec.exp; }   // 지울 날 다음 날부터
+
+  /* ── 짧은 판 표시(식순 판 · 나레이션 판) — 같은 글이면 같은 4자 ── */
+  function canon(v) {
+    if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}';
+    return JSON.stringify(v === undefined ? null : v);
+  }
+  function hash4(str) { var h = 2166136261 >>> 0; str = String(str); for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ('000000' + h.toString(36)).slice(-6).slice(0, 4); }
+  function sHash(S) { return hash4(canon(S || {})); }   // [RITE_PACK_VER] 식순 판
+
+  /* ── 필요한 나레이션 목록 [RITE_PACK_NEED] ── */
+  function narrNeed(cues, clipDir) {
+    var dir = clipDir || '/assets/audio/narration/', out = [], seen = {};
+    var add = function (slug, file, why) { if (!file || seen[file]) return; seen[file] = 1; out.push({ kind: 'n', key: 'n|' + file, slug: slug || '', file: file, url: dir + file + '.mp3', why: why }); };
+    (cues || []).forEach(function (c) {
+      if (!c) return;
+      if (c.file) add(c.slug, c.file, 'cue');
+      if (c.alt && c.alt.file) add(c.alt.slug, c.alt.file, 'alt');          // 넘치면 문안 자동 교체(콘솔 1854)
+      if (c.rescue && c.rescue.file) add(c.rescue.slug, c.rescue.file, 'rescue');   // 살림 줄(사람 구간에서 디렉터가 누름)
+    });
+    return out;
+  }
+
+  /* 필요한 것 전부 — ctx: { cues, clipDir, own: [{kind, key, label}] (두 분 목록 파일 · 콘솔이 넘김), voice: [{key, label}], bgm: [{id, label}], video: [{key, label}] } */
+  function need(ctx) {
+    ctx = ctx || {};
+    var L = narrNeed(ctx.cues, ctx.clipDir);
+    (ctx.own || []).forEach(function (o) { if (o && o.key) L.push({ kind: o.kind || 'c', key: o.key, label: o.label || '' }); });
+    (ctx.voice || []).forEach(function (o) { if (o && o.key) L.push({ kind: 'v', key: o.key, label: o.label || '', count: true }); });   // 두 분 목소리 — 세기만
+    (ctx.bgm || []).forEach(function (o) { if (o && o.id) L.push({ kind: 'b', key: 'b|' + o.id, label: o.label || '', count: true }); });   // BGM 칸 — 세기만
+    (ctx.video || []).forEach(function (o) { if (o && o.key) L.push({ kind: 'vd', key: o.key, label: o.label || '', count: true }); });   // 영상 — 골랐나만
+    return L;
+  }
+  /* 빠진 것 — have(key) 가 참이면 있다 */
+  function missing(items, have) { return (items || []).filter(function (it) { return !have(it.key, it); }); }
+
+  /* ── IndexedDB 한 곳 ── */
+  var _db = null;
+  function open() {
+    if (_db) return _db;
+    _db = new Promise(function (ok, no) {
+      try { var r = indexedDB.open(DB, 1); r.onupgradeneeded = function () { r.result.createObjectStore(ST); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }
+      catch (e) { no(e); }
+    });
+    _db.catch(function () { _db = null; });
+    return _db;
+  }
+  function put(key, rec) { return open().then(function (db) { return new Promise(function (ok) { try { var tx = db.transaction(ST, 'readwrite'); tx.objectStore(ST).put(rec, key); tx.oncomplete = function () { ok(true); }; tx.onerror = tx.onabort = function () { ok(false); }; } catch (e) { ok(false); } }); }, function () { return false; }); }
+  function get(key) { return open().then(function (db) { return new Promise(function (ok) { try { var q = db.transaction(ST, 'readonly').objectStore(ST).get(key); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; } catch (e) { ok(null); } }); }, function () { return null; }); }
+  function keys() { return open().then(function (db) { return new Promise(function (ok) { try { var q = db.transaction(ST, 'readonly').objectStore(ST).getAllKeys(); q.onsuccess = function () { ok(q.result || []); }; q.onerror = function () { ok([]); }; } catch (e) { ok([]); } }); }, function () { return []; }); }
+  function del(key) { return open().then(function (db) { return new Promise(function (ok) { try { var tx = db.transaction(ST, 'readwrite'); tx.objectStore(ST).delete(key); tx.oncomplete = function () { ok(true); }; tx.onerror = function () { ok(false); }; } catch (e) { ok(false); } }); }, function () { return false; }); }
+  /* 열 때 한 번 — 지울 날이 지난 것(rfOwnSweep 과 같은 꼴) */
+  function sweep(now) {
+    return open().then(function (db) { return new Promise(function (ok) { var n = 0; try { var tx = db.transaction(ST, 'readwrite'), q = tx.objectStore(ST).openCursor(); q.onsuccess = function () { var c = q.result; if (!c) return; if (dead(c.value, now)) { c.delete(); n++; } c.continue(); }; tx.oncomplete = function () { ok(n); }; tx.onerror = function () { ok(n); }; } catch (e) { ok(n); } }); }, function () { return 0; });
+  }
+
+  /* ── 나레이션 받기 — 늘 새로 받는다(cache:'reload' · 판 비교 없음) ── */
+  function fetchNarr(items, opt) {
+    opt = opt || {}; var f = opt.fetch || (typeof fetch !== 'undefined' ? fetch : null), now = opt.now, exp = addDays(today(now), NARR_DAYS), res = { ok: [], fail: [] };
+    var L = (items || []).filter(function (it) { return it.kind === 'n'; }), i = 0, n = Math.max(1, opt.par || 4);
+    var one = function (it) {
+      return f(it.url, { cache: 'reload' }).then(function (r) {
+        if (!r || !r.ok) { var e = new Error('http'); e.code = 'L0'; throw e; }
+        var tag = (r.headers && r.headers.get && (r.headers.get('etag') || r.headers.get('last-modified'))) || '';
+        return r.blob().then(function (b) { if (!b || !b.size) { var e2 = new Error('empty'); e2.code = 'L7'; throw e2; } return put(it.key, { blob: b, mime: b.type || 'audio/mpeg', bytes: b.size, tag: tag, exp: exp, at: now != null ? now : Date.now() }).then(function (w) { if (!w) { var e3 = new Error('put'); e3.code = 'L4'; throw e3; } return b.size; }); });
+      }, function () { var e = new Error('net'); e.code = 'L6'; throw e; })
+        .then(function (sz) { res.ok.push({ key: it.key, bytes: sz }); if (opt.onStep) opt.onStep(res.ok.length + res.fail.length, L.length); },
+          function (e) { res.fail.push({ key: it.key, file: it.file, code: (e && e.code) || 'L9' }); if (opt.onStep) opt.onStep(res.ok.length + res.fail.length, L.length); });
+    };
+    var lane = function () { if (i >= L.length) return Promise.resolve(); var it = L[i++]; return one(it).then(lane); };
+    var lanes = []; for (var k = 0; k < n; k++) lanes.push(lane());
+    return Promise.all(lanes).then(function () { return res; });
+  }
+
+  /* ── 두 분 목록 파일 바이트(입장 곡 · 반주 · 축가 반주) — 예식일을 모르면 두지 않는다 ── */
+  function ownKey(rf, kind, id) { return 'c|' + String(rf || '') + '|' + String(kind || '') + '|' + String(id || ''); }
+  function putOwn(rf, kind, id, mime, bytes, wed, now) {
+    if (!isYmd(wed) || today(now) > wed || !id) return Promise.resolve(false);
+    var b = bytes instanceof Blob ? bytes : new Blob([bytes], { type: mime || 'application/octet-stream' });
+    return put(ownKey(rf, kind, id), { id: String(id), mime: mime || b.type || '', blob: b, bytes: b.size, exp: wed, at: now != null ? now : Date.now() });
+  }
+  function getOwn(rf, kind, id, now) { return get(ownKey(rf, kind, id)).then(function (r) { return (r && !dead(r, now) && r.blob && String(r.id) === String(id)) ? r : null; }); }   // 같은 파일 id 일 때만
+
+  /* ── 팩 표(manifest) · 한 줄 표시 [RITE_PACK_LINE] ── */
+  function narrVer(recs) { return hash4((recs || []).map(function (r) { return r.key + ':' + (r.tag || '') + ':' + (r.bytes || 0); }).sort().join('|')); }   // 나레이션 판
+  function putManifest(ck, m) { return put('m|' + ck, m); }
+  function getManifest(ck) { return get('m|' + ck); }
+  function pad2(n) { return ('0' + n).slice(-2); }
+  function whenOf(t) { var d = new Date(+t + 9 * 3600e3); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()); }
+  /* 6-0 덧붙임 ①: «받은 때 · 식순 판 · 나레이션 판»을 한 줄로 — 지금 식순과 다르면 그 말을 붙인다 */
+  function line(m, nowS, have, total) {
+    if (!m || !m.at) return '예식 팩을 아직 받지 않았어요';
+    var s = '예식 팩 ' + have + '/' + total + ' · ' + whenOf(m.at) + ' 받음 · 식순 ' + (m.sHash || '-') + ' · 나레이션 ' + (m.nVer || '-');
+    if (nowS && m.sHash && nowS !== m.sHash) s += ' · 식순이 바뀌었어요';
+    return s;
+  }
+
+  /* ── 콘솔에 물리기 — #fClips 와 같은 규칙 [CON_OWN_FIRST] ──
+     · 두 분 소리가 물린 자리(RF_OWN)는 덮지 않고 나레이션 대신(RF_ORIG)으로
+     · 이미 물린 것(디렉터가 고른 클립 폴더 · 앞서 물린 팩)은 덮지 않는다(손으로 고른 것이 이긴다) */
+  function attach(items, CLIPS, RF_OWN, RF_ORIG, mkUrl) {
+    mkUrl = mkUrl || function (b) { return URL.createObjectURL(b); };
+    var L = (items || []).filter(function (it) { return it.kind === 'n' && it.slug; }), n = 0;
+    return Promise.all(L.map(function (it) {
+      return get(it.key).then(function (r) {
+        if (!r || !r.blob || dead(r)) return;
+        var sl = it.slug;
+        if (RF_OWN && RF_OWN[sl]) { if (RF_ORIG && !RF_ORIG[sl]) { RF_ORIG[sl] = mkUrl(r.blob); n++; } return; }
+        if (CLIPS[sl]) return;
+        CLIPS[sl] = mkUrl(r.blob); n++;
+      });
+    })).then(function () { return n; });
+  }
+
+  /* 저장을 오래 두도록 부탁 — 거절돼도 막지 않는다 */
+  function persist() { try { return (navigator.storage && navigator.storage.persist) ? navigator.storage.persist().then(function (v) { return !!v; }, function () { return false; }) : Promise.resolve(false); } catch (e) { return Promise.resolve(false); } }
+
+  return {
+    DB: DB, NARR_DAYS: NARR_DAYS,
+    today: today, addDays: addDays, dead: dead, sHash: sHash, hash4: hash4, canon: canon,
+    narrNeed: narrNeed, need: need, missing: missing,
+    open: open, put: put, get: get, keys: keys, del: del, sweep: sweep,
+    fetchNarr: fetchNarr, ownKey: ownKey, putOwn: putOwn, getOwn: getOwn,
+    narrVer: narrVer, putManifest: putManifest, getManifest: getManifest, line: line, whenOf: whenOf,
+    attach: attach, persist: persist
+  };
+});
