@@ -24793,3 +24793,9 @@ chk 'MIN_OV = 0.1' assets/mrlab-c41f-worker.js 1
 nochk 'STEP = 195840' assets/mrlab-c41f-worker.js
 chk 'MR_WIN_SCENE_1129' mrlab-c41f.html 2
 chk 'off=Math.max(0,hl-V-BREATH-LEAD)' mrlab-c41f.html 1
+# ★★[PRIV_ENTRY_SONG_1129 2026-11-29 대표님 «추천대로»(docs handoff_1111/entry_mr_1128/DECISIONS_1128.md 09:53)] 처리방침 «입장 곡» — 수집 줄(#entrysong · 올린 곡 · 곡 정보 · 입장 자리 · 만든 반주 구간) · 이용 목적 · 보관(예식 뒤 30일 · _pgVoiceFiles_ 같은 폴더) · 맨 위 · 공고 · 시행 11/29
+chk 'PRIV_ENTRY_SONG_1129' privacy.html 3
+chk 'id="entrysong"' privacy.html 1
+chk '두 분이 올린 입장 곡 파일과 그 곡으로 만든 반주 구간은 예식 뒤 <strong>30일</strong>에 삭제' privacy.html 1
+chk '2026년 11월 29일 (입장 곡 항목 추가' privacy.html 1
+chk '개정 시행일자 · 2026.11.29 (공고 2026.11.29)' privacy.html 1
