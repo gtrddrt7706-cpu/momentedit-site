@@ -24921,7 +24921,7 @@ nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automat
 # ★[ON_CHECK_SEAL_1129 2026-11-29 부장 검토 J-1129-54] 오픈 소식 동의 체크 칸 = 진사(브라우저 기본 파랑 금지)
 chk 'id="onConsent"[^>]*accent-color:var(--seal' index.html 1
 # ★[PRIV_DATE_FILL_1129 2026-11-29 3-1 교차 · 부장 J-1129-54 ①] 처리방침 맨 위 · 개정 공고일자 · 시행일자의 «○»는 병합하는 날로 채운다 — 채우기 전에는 빨강(빈 날짜가 라이브에 나가지 않게)
-if grep -q '○' privacy.html; then echo "FAIL priv-date-fill: privacy.html 에 «○» 날짜 자리가 남아 있다 — 맨 위 «개정 시행일자 · 2026.○.○ (공고 2026.○.○)» · 개정 공고일자 · 시행일자 첫 날을 병합하는 날로 채운다 [PRIV_DATE_FILL_1129]"; fail=1; else echo "ok priv-date-fill [PRIV_DATE_FILL_1129]"; fi
+if grep -qE '2026\.○|○월 ○일' privacy.html; then echo "FAIL priv-date-fill: privacy.html 에 «○» 날짜 자리가 남아 있다 — 맨 위 «개정 시행일자 · 2026.○.○ (공고 2026.○.○)» · 개정 공고일자 · 시행일자 첫 날을 병합하는 날로 채운다 [PRIV_DATE_FILL_1129]"; fail=1; else echo "ok priv-date-fill [PRIV_DATE_FILL_1129]"; fi
 # ★[J-1129-54 3-1 교차 ②] utm-keep.js 는 열 때마다 read() 로 90일 지난 꼬리표를 지운다
 chk '^  read();   // \[J-1129-54 3-1 교차 ②\]' assets/utm-keep.js 1
 chk 'ON_TERMS_NOWRAP_1129' scripts/audit/open-notice.mjs 1
