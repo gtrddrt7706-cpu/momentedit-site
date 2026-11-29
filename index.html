@@ -526,7 +526,10 @@ nav {
   right: 0;
   z-index: 100;
   /* ★[NAV_BG_NONE_OWNER_1114] 평소 메뉴는 바탕 없이 둔다 — 종이색 단색 바탕 + 아래 헤어라인을 까는 안(HALLMARK H-1·2)은
-     2026-11-14 사장님이 앞뒤 그림을 보고 뺐다. 다시 제안 · 복원하지 않는다(포커스로 불러낸 상태의 바탕 [NAV_FOCUS_BG] 는 그대로). */
+     2026-11-14 사장님이 앞뒤 그림을 보고 뺐다. 다시 제안 · 복원하지 않는다(포커스로 불러낸 상태의 바탕 [NAV_FOCUS_BG] 는 그대로).
+     ★★[NAV_CREAM_PREVIEW_1130 · J-1129-148 미리보기 · 위 11/14 결정과 부딪힘] HALLMARK 보고 2 다시 대조(11/30 · 2-8)가 H-1·H-2 «안 1»을 다시 올렸고
+       부장 지시로 미리보기 PR 에만 넣는다 — 아래 nav:not(.nav-hidden) 한 규칙. 대표님이 번호로 승인하기 전에는 병합하지 않는다.
+       승인 안 되면 이 커밋만 되돌린다(규칙 한 개 + 이 주석). */
   background: none;
   transition:
     transform 0.7s var(--ease-ink),
@@ -535,6 +538,13 @@ nav {
 nav.nav-hidden {
   transform: translateY(-100%);
   opacity: 0;
+}
+/* [NAV_CREAM_PREVIEW_1130] H-1·H-2 안 1 — 메뉴가 보일 때만 크림 단색 바탕 + 아래 가는 선(반투명 · 흐림 없음 · «위로 올릴 때만 보임»은 그대로) */
+@media (min-width: 681px) {   /* 폰은 메뉴 줄이 없다(높이 0) — 선만 남지 않게 PC 폭에만 */
+  nav:not(.nav-hidden) {
+    background: var(--bg);
+    border-bottom: 1px solid var(--hairline);
+  }
 }
 /* ★★[NAV_FOCUS_REVEAL 2026-09-25 코워크 실측 1280] 페이지 맨 위에서 Tab 을 누르면
    「본문 바로가기」 다음 **9번**(로고 + 메뉴 8개)이 화면 밖(-40~-50px)·투명 상태로 포커스됐다.
