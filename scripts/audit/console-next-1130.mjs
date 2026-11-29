@@ -110,7 +110,7 @@ try {
   { const { p } = await open(1280, 800, 'mode=console&nx=1');
     const E = await ENG(p), d = new Date(Date.now() + 60 * 60000), tv = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
     await p.evaluate((v) => { document.querySelector('#tStart').value = v; }, tv); await p.click('#go'); await p.waitForTimeout(500);
-    const sa = new Date(d); sa.setSeconds(0, 0); let t = Date.now();
+    const sa = new Date(); sa.setHours(d.getHours(), d.getMinutes(), 0, 0); let t = Date.now();   /* 콘솔과 같은 규칙 — 개식 시각 HH:MM 은 «오늘»(자정을 넘는 시각에 돌면 지난 시각이 된다 · 23:08 UTC CI 에서 «내일»로 셈해 어긋났다) */
     E.forEach((c) => { if (c.fire === 'clock' && c.atMin != null) t = Math.max(t, sa.getTime() + c.atMin * 60000); t += (c.est + c.live) * 1000; });
     const s = await st(p);
     ok('③ 개식 시각을 넣으면 시각 큐(−10 · −5 · −1 · 0분)를 그 시각보다 앞당기지 않는다(±1분)', [hhmm(t - 60000), hhmm(t), hhmm(t + 60000)].some((x) => s.eta === '끝 예상 ' + x), { eta: s.eta, want: hhmm(t) });
