@@ -253,6 +253,8 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
         </div>
       </div>
 
+      <p style="margin-top:14px" id="open-notice"><!-- ★[PRIV_OPEN_NOTICE_1129 · J-1129-54] 3-0 검토 docs #174 3장 문장 그대로 · 시행일 · 개정 이력 줄은 공고(12/8) 때 4-1 이 적는다 --><strong>오픈 소식 받기 (선택 · 별도 동의)</strong> 이메일 주소, 유입 경로 꼬리표(utm_source · utm_medium · utm_campaign), 신청 일시, 수신 동의 일시</p>
+
       <p style="margin-top:14px"><strong>나. 계약·예식 준비 단계 (마이페이지)</strong></p>
       <p>상담 후 계약·예식 준비가 진행되면, 마이페이지에서 정보주체가 직접 입력·선택하는 다음 정보가 추가로 수집·처리됩니다.</p>
       <div class="spec-table">
@@ -333,8 +335,9 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
         <li><strong>계약 체결·이행</strong> · 전자 계약 및 서명, 잔금 등 대금 결제 안내·확인</li>
         <li><strong>예식 준비 및 결과물 제작·전달</strong> · 청첩장 제작·발행, 다이닝·예식 의례 구성, 식전 영상 제작·상영, 식중 영상 상영, 축가 반주·준비한 순서 파일 재생과 축사·덕담 원고 확인, 두 분이 올린 입장 곡(과 만든 반주 구간) 당일 재생, 촬영 결과물(원본·보정본) 전달</li>
         <li><strong>서비스 품질 개선</strong> · 알게 된 경로·문의 패턴 등 통계 분석 (개인 식별 불가 형태)</li>
+        <li><strong>오픈 소식 안내</strong> · 오픈 일정이 정해졌을 때 이메일 1회 발송(광고성 정보 · 수신 동의한 분께만), 어떤 경로로 알게 되셨는지 집계(개인 식별 불가 형태)</li><!-- [PRIV_OPEN_NOTICE_1129] -->
       </ul>
-      <p style="margin-top:14px">스튜디오는 위 목적 범위에서만 개인정보를 이용하며, 별도의 동의 없이 광고성 정보를 전송하거나 마케팅 목적으로 이용하지 않습니다. 촬영 결과물(사진 등)을 포트폴리오·홍보 목적으로 활용하는 경우에는 결과물(보정본) 제공 단계에서 마이페이지를 통해 정보주체의 옵트인 동의(동의·미동의)를 받은 범위 내에서만 이용하며, 이 동의는 기간 제한 없이 유효하되 정보주체가 언제든지 철회할 수 있고 철회 시 이후 이용을 중단합니다. 아울러 정보주체에게 법적·중대한 영향을 미치는 완전히 자동화된 결정은 운영하지 않습니다.</p>
+      <p style="margin-top:14px">스튜디오는 위 목적 범위에서만 개인정보를 이용하며, 별도의 동의 없이 광고성 정보를 전송하거나 마케팅 목적으로 이용하지 않습니다. «오픈 소식 받기»에 동의한 분께만 오픈 소식 이메일을 한 번 보내며, 이 동의는 언제든 메일의 수신 거부 링크나 contact@momentedit.kr로 거둘 수 있습니다. 촬영 결과물(사진 등)을 포트폴리오·홍보 목적으로 활용하는 경우에는 결과물(보정본) 제공 단계에서 마이페이지를 통해 정보주체의 옵트인 동의(동의·미동의)를 받은 범위 내에서만 이용하며, 이 동의는 기간 제한 없이 유효하되 정보주체가 언제든지 철회할 수 있고 철회 시 이후 이용을 중단합니다. 아울러 정보주체에게 법적·중대한 영향을 미치는 완전히 자동화된 결정은 운영하지 않습니다.</p>
     </div>
   </section>
 
@@ -383,6 +386,10 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
           <span class="spec-key">입장 곡</span>
           <span class="spec-val">두 분이 올린 입장 곡 파일과 그 곡으로 만든 반주 구간은 예식 뒤 <strong>30일</strong>에 삭제 · 그 전에도 식순 화면에서 바로 뺄 수 있음</span><!-- [PRIV_ENTRY_SONG_1129] 곡 · 반주 구간은 두 분 목소리 · 예식 준비 파일과 같은 폴더(RF_<코드>) · _pgVoiceFiles_(예식 + PG.VOICE_DAYS 30) · 실제 삭제는 PURGE_LIVE(purgeLiveOn) 가 켜져 있어야 한다(오픈 전 확인) -->
         </div>
+        <div class="spec-row"><!-- [PRIV_OPEN_NOTICE_1129] 서버 purgeOpenNotice(신청일 + 365일) · openNoticeSendAll(보낸 뒤 바로) · 수신 거부(바로) -->
+          <span class="spec-key">오픈 소식 받기</span>
+          <span class="spec-val">오픈 소식 발송 뒤 지체 없이 파기(발송 전이라도 신청일부터 1년이 지나면 파기) · 동의를 거두면 즉시 파기</span>
+        </div>
         <div class="spec-row">
           <span class="spec-key">즉시 파기</span>
           <span class="spec-val">정보주체의 삭제 요청 시 즉시 파기 (관계 법령상 보관 의무가 있는 경우 제외)</span>
@@ -429,7 +436,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
       <div class="spec-table">
         <div class="spec-row">
           <span class="spec-key">백엔드·저장</span>
-          <span class="spec-val">Google LLC (Google Apps Script · Sheets · Drive, 해외/미국) · 상담·계약·예식 준비 데이터의 처리·저장 및 결과물 전달</span>
+          <span class="spec-val">Google LLC (Google Apps Script · Sheets · Drive · Gmail(메일 발송), 해외/미국) · 상담·계약·예식 준비 데이터의 처리·저장 및 결과물 전달</span>
         </div>
         <div class="spec-row">
           <span class="spec-key">호스팅</span>
@@ -512,7 +519,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
       <h2 class="art-title">쿠키 및 로컬 저장소의 운영</h2>
     </div>
     <div class="art-body">
-      <p>스튜디오 웹사이트는 <strong>광고·마케팅용 추적 쿠키를 사용하지 않습니다</strong>. 다만 방문 통계 파악을 위해 <strong>Google Analytics(GA4)</strong>를 사용하며, 이 과정에서 방문 분석용 쿠키(<code>_ga</code> 등)가 사용될 수 있습니다. 이때 IP는 익명화 처리되고 로그인 토큰·재설정 코드 같은 민감 정보는 전송에서 제외하며, 개인을 식별하지 않는 집계 통계로만 활용합니다. 이 분석 쿠키는 브라우저 설정 또는 Google의 <strong>애널리틱스 차단 브라우저 부가기능</strong>으로 거부할 수 있습니다. 또한 마이페이지 <strong>로그인 상태 유지</strong>를 위해 이용자 기기의 브라우저 저장소(localStorage)에 접속 토큰을 저장하며, 이는 브라우저 설정에서 삭제할 수 있습니다. 일부 외부 서비스(Google, Vercel 등)의 운영을 위해 필수 세션 쿠키가 사용될 수 있으며, 이는 브라우저 설정에서 거부할 수 있습니다. 스튜디오 웹사이트에 연결된 외부 서비스 및 링크된 사이트의 개인정보 처리는 해당 서비스의 방침을 따릅니다.</p>
+      <p>스튜디오 웹사이트는 <strong>광고·마케팅용 추적 쿠키를 사용하지 않습니다</strong>. 다만 방문 통계 파악을 위해 <strong>Google Analytics(GA4)</strong>를 사용하며, 이 과정에서 방문 분석용 쿠키(<code>_ga</code> 등)가 사용될 수 있습니다. 이때 IP는 익명화 처리되고 로그인 토큰·재설정 코드 같은 민감 정보는 전송에서 제외하며, 개인을 식별하지 않는 집계 통계로만 활용합니다. 이 분석 쿠키는 브라우저 설정 또는 Google의 <strong>애널리틱스 차단 브라우저 부가기능</strong>으로 거부할 수 있습니다. 또한 마이페이지 <strong>로그인 상태 유지</strong>를 위해 이용자 기기의 브라우저 저장소(localStorage)에 접속 토큰을 저장하며, 이는 브라우저 설정에서 삭제할 수 있습니다. 또한 인스타그램 등 링크로 들어온 경우, 어떤 링크로 왔는지 알기 위해 링크의 유입 꼬리표(utm_source · utm_medium · utm_campaign)를 이용자 기기의 브라우저 저장소에 <strong>최대 90일</strong> 저장하며, 상담 신청이나 오픈 소식 신청을 보낼 때 함께 전송됩니다. 이 값에는 이름 · 연락처 같은 개인정보가 들어 있지 않으며, 브라우저 설정에서 삭제할 수 있습니다. 일부 외부 서비스(Google, Vercel 등)의 운영을 위해 필수 세션 쿠키가 사용될 수 있으며, 이는 브라우저 설정에서 거부할 수 있습니다. 스튜디오 웹사이트에 연결된 외부 서비스 및 링크된 사이트의 개인정보 처리는 해당 서비스의 방침을 따릅니다.</p>
     </div>
   </section>
 

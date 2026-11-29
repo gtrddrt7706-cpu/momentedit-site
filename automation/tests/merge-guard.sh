@@ -24897,3 +24897,20 @@ chk "getProperty('OPEN_NOTICE_ON')" automation/consultation/consultation-booking
 chk "action: 'openNotice'" api/open-notice.js 1
 chk 'OPEN_NOTICE_1129' scripts/audit/open-notice.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/open-notice.mjs >/dev/null 2>&1; _on=$?; if [ "$_on" != 0 ]; then echo "FAIL open-notice: 오픈 소식 받기(스위치 · 동의 · 한 줄 · 상한)가 어긋났습니다 — node scripts/audit/open-notice.mjs [OPEN_NOTICE_1129]"; fail=1; else echo "ok open-notice [OPEN_NOTICE_1129]"; fi; fi
+# ★[OPEN_NOTICE_MAIL_1129 · ON_FORM_1129 · PRIV_OPEN_NOTICE_1129 2026-11-29 부장 지시 J-1129-54 · 3-0 검토 docs #174] 오픈 소식 받기 — 켜기 전 네 곳
+#   ① 동의 칸 미리 체크 없음 · 체크해야 «받기» · 작은 글씨 네 줄  ② 처리방침 01 · 02 · 03 · 위탁  ③ 꼬리표 90일 · 지난 값 지움  ④ 확인 메일(광고 아님) · 오픈 메일 «(광고)» · 수신 거부
+#   동의 문장 · 안내 글은 대표님 승인 대기(J-1129-83) — 승인 문장으로 바꾸면 아래 문장 핀도 같은 PR 에서 바꾼다
+chk '모먼트에디트 오픈 소식(광고성 정보)을 이메일로 받는 데 동의해요.' index.html 1
+chk '<button type="submit" id="onBtn" disabled' index.html 1
+nochk '<input id="onConsent" type="checkbox"[^>]*checked' index.html 0
+chk '보관: 보내고 바로 지워요 · 늦어도 신청일부터 1년 · 거두시면 바로 지워요' index.html 1
+chk '<strong>오픈 소식 받기 (선택 · 별도 동의)</strong>' privacy.html 1
+chk '오픈 소식 발송 뒤 지체 없이 파기(발송 전이라도 신청일부터 1년이 지나면 파기)' privacy.html 1
+chk '브라우저 저장소에 <strong>최대 90일</strong> 저장하며' privacy.html 1
+chk 'Drive · Gmail(메일 발송)' privacy.html 1
+chk "if (o) localStorage.removeItem(K);" assets/utm-keep.js 1
+chk "var subject = '(광고) ' +" automation/consultation/consultation-booking.gs 1
+chk "if (a === 'onoff') return _openNoticeOffRun_(p);" automation/consultation/consultation-booking.gs 1
+chk "if (p.action === 'onoff') return _openNoticeOffPage_(p);" automation/consultation/consultation-booking.gs 1
+chk "OPEN_NOTICE_SEND_LIVE" automation/consultation/consultation-booking.gs 1
+chk 'OPEN_NOTICE_MAIL_1129' scripts/audit/open-notice.mjs 1
