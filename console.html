@@ -2880,7 +2880,7 @@ function clockGone(c){ if (!R || !startAt || !c || c.fire !== 'clock' || c.atMin
   return !!CLK_SKIP[i] || i < cur || Date.now() >= startAt + c.atMin * 60000 + 90000; }
 function tick(){
   var d = new Date();
-  if (NX_ON) $('#bClock').innerHTML = ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2) + '<span class="ss">:' + ('0'+d.getSeconds()).slice(-2) + '</span>';   // [CONSOLE_NEXT_TEXT_1130 ④] 스위치를 켜면 초는 폰에서 숨긴다(.ss) · PC 는 그대로 HH:MM:SS
+  if (typeof NX_ON !== 'undefined' && NX_ON) $('#bClock').innerHTML = ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2) + '<span class="ss">:' + ('0'+d.getSeconds()).slice(-2) + '</span>';   // [CONSOLE_NEXT_TEXT_1130 ④] 스위치를 켜면 초는 폰에서 숨긴다(.ss) · PC 는 그대로 HH:MM:SS · typeof = tick() 만 떼어 도는 검사(vc-fix6-1030 ④)에도 서게
   else $('#bClock').textContent = ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2) + ':' + ('0'+d.getSeconds()).slice(-2);
   try { etaPaint(); } catch (e) {}   // [CONSOLE_NEXT_TEXT_1130 ④] 끝 예상은 1초마다 다시 센다(흐르는 막대 · 기다리는 시간이 늘면 함께 밀린다)
   var SK = (typeof CLK_SKIP !== 'undefined') ? CLK_SKIP : {}, cu = (typeof cur !== 'undefined') ? cur : -1;   // [B2_NA_61]
