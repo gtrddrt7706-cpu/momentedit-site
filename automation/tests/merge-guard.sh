@@ -23696,6 +23696,13 @@ chk 'GROOM_B_1129' index.html 1
 nochk '셔츠와 바지만 챙겨' index.html                                              # 옛 «재킷·보타이만» 문구가 돌아오면 빨강
 nochk '셔츠·바지 등 기본 의상은 직접' api/_kb.js
 nochk '셔츠·바지 등 기본 의상은 직접' assets/advisor-kb.js
+# ★[GROOM_COPY_1130 2026-11-30 J-1129-165 · docs PR #183 표] 질문 «신랑 예복» · 셔츠 깃 · 가죽 구두 조건 · «재킷·바지 세트» 통일 · 시착 주술
+chk "label: '드레스 · 신랑 예복이 포함인가요?'" assets/advisor-kb.js 1
+nochk "label: '드레스 · 턱시도가 포함인가요?'" assets/advisor-kb.js
+nochk '흰 셔츠와 검정 구두·양말만' assets/advisor-kb.js
+nochk '흰 셔츠와</span> 검정 구두·양말만' index.html
+chk '흰 셔츠(목 끝까지 잠기는 일반 <span style="white-space:nowrap">깃)와</span> 검정 가죽 구두·검정 양말만' index.html 1
+nochk '드레스 시착이 기본 2벌(디렉터 큐레이션) 제공되며' assets/advisor-kb.js
 nochk '검증한 인근 식당' index.html                                               # [H4_22] 식당 데이터에 검증 완료 기록 없음(대본 «검증» 빼기)
 nochk '검증한 인근 식당' api/_kb.js
 nochk '검증한 인근 식당' assets/advisor-kb.js
