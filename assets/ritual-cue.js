@@ -1341,7 +1341,8 @@
          흐름: 나레이션 여는 말(누가 선언하는지 · 134 · 135 · 136 — 안 고름은 136 «신랑 신부가 부탁드린 분») → 그분이 큰 글씨 선언문 낭독(사람 순간)
                → 나레이션 맺는 말(57 · 축하 박수만 청한다 · 수행문 «이제 두 사람은 부부입니다»는 읽은 분의 몫).
          ★나레이션이 선언문을 대신 읽는 폴백(옛 32)은 없다 — 막히면 디렉터가 카드의 다음 줄을 짚어 드린다.
-         ★걷은 갈래(되살리지 말 것): 나레이션 엄숙 · 따뜻(30 · 31) · 하객 박수로 답하기(96 · 97 · DECLARE_CLAP) · 가족 낭독(21 · 32) · 하객 응답 · 합송(ASK · CHORUS_RETIRED).
+         ★걷은 갈래(되살리지 말 것): 나레이션 엄숙 · 따뜻(30 · 31 · 옛 판) · 하객 박수로 답하기(96 · 97 · DECLARE_CLAP) · 가족 낭독(21 · 32) · 하객 응답 · 합송(ASK · CHORUS_RETIRED).
+           ★[DECLARE_STUDIO_1129] 2026-11-29 대표님 «선택으로 하자 · 나레이션으로 할 수도 있게» — 나레이션 선언은 아래 «모먼트 에디트(나레이션)» 갈래(declTitle studio · 스위치 DECL_STUDIO)로만
            옛 초안의 그 값들은 norm 이 ''(아직 안 고름)로 읽는다. 읽어 줄 분이 없으면 성혼 선언을 빼고 서약으로 마무리한다(빌더가 한 줄로 알린다).
          ── 걷은 갈래의 지킴 기록(그 갈래가 되살아나는 날의 근거 · 지우지 말 것) ──
            ask  — [ASK_RESTORE] «다 같이 이렇게 답해 주시면 됩니다. 네, 그러겠습니다.»는 시연 구간이었다 · [NO_ANSWER_CLAIM 2026-09-12] 녹음된 나레이션은
@@ -1351,6 +1352,24 @@
       /* ★★[DECLARE_ANYONE 2026-10-12 사장님 «특정한 인물을 넣어 놓지는 말자» · «낭독자는 지정해야 하는 건 맞아 · 나레이션이 안 하기 때문에»]
          읽는 분 = 두 분이 «읽어 주실 분» 칸에 적은 글(S.declareWho · O.declBy) — 칩 · 고정 목록 없음. 여는 말은 누가 읽든 하나(136 «신랑 신부가 부탁드린 분께서»).
          적은 이름은 대본 · 콘솔(디렉터가 마이크와 카드를 건넬 분)에만 쓰고 나레이션은 부르지 않는다(녹음된 소리라 이름을 말할 수 없다). */
+      /* ★★[DECLARE_STUDIO_1129 2026-11-29 대표님 «선택으로 하자 · 나레이션으로 할 수도 있게»] 읽어 주실 분 = «모먼트 에디트(나레이션)»(스위치 DECL_STUDIO 를 켰을 때만)
+           여는 말(DECL_STUDIO_IN) → 선언문(예식마다 녹음하는 한 줄 · 녹음 전엔 글 카드로 · 소리 파일 자리는 비운다) → 맺는 말(57 축하 박수) · «선언해 주신 분께서는 자리로» 줄은 뺀다
+           이름은 서명 한 번(«모먼트 에디트가 하객 여러분과 함께») · 회사가 문장 주어로 선언하지 않는다 */
+      if (O.declStudio && O.declStudio(S)) { var _ds = [cue({
+        k: 'declare', blockN: '성혼 선언', slug: 'narr-declare-in-studio', name: '성혼 선언 시작',
+        text: O.DECL_STUDIO_IN, pick: '읽는 분 · ' + O.DECL_STUDIO_CHIP[1], duck: PARAM.duckOff,
+        note: '모먼트 에디트(나레이션)가 선언문을 읽는 판 · 녹음 전이라 글로'
+      }), cue({
+        k: 'declare', blockN: '성혼 선언', slug: 'narr-declare-studio', name: '성혼 선언문 · 모먼트 에디트',
+        text: O.declStudioText(S, { plain: D.DECLBY && D.DECLBY.nar }), duck: PARAM.duckOff,
+        note: '예식마다 녹음하는 한 줄(두 분 글을 다듬어 · 예식 4일 전 녹음) · 녹음 전엔 자리만'
+      }), cue({
+        k: 'declare', blockN: '성혼 선언', slug: 'narr-declare-family-out', name: '성혼 선언 마무리',
+        text: D.NARR.declareFamilyOut, duck: PARAM.duckOff,
+        live: (function () { var a = applause('하객 박수 · 두 사람이 부부가 되었다', PARAM.declare.applauseMs / 1000); a.upMs = PARAM.declare.toLetterMs; return a; })()
+      })];
+        _ds[0].rec = O.declRecText(_ds[0].text); _ds[1].rec = O.declRecText(_ds[1].text);   /* ★[DECL_REC_SUNGHON_1129] 녹음 입력 글(«성:혼») — 화면 글(text)은 «성혼» 그대로 */
+        return _ds; }
       var w = O.declBy(S);
       var who = w || '선언하실 분';
       var slug = 'narr-declare-in-friend';
@@ -1840,7 +1859,9 @@
              바로 다음이 덕담이면 묻는다(S.declBless · declBlessOf): 네 → 자리로 생략 · 그분이 첫 덕담 / 아니요 · 안 고름 → 자리로(호칭 판 · 그 밖의 분 255) → 귀석 · 마이크 전달 → 디렉터 GO.
              다음이 덕담이 아니면 늘 자리로 → 귀석까지 디렉터 GO 로 기다린다. ★옛 «비어 있으면 바로 덕담»(COMBO_171 C02 의 빈 칸 갈래)은 추정이라 걷었다(사장님 «미선택 → 추정하지 않음») */
         var _declStay = bc.k === 'declare' && bn.k === 'bless' && O.declBlessOf && O.declBlessOf(S) === 'yes';
+        var _bnF0 = bn.fire, _bnH0 = bn.hint;   // [DECLARE_STUDIO_1129] 아래 «자리로» 줄을 걷을 때 되돌릴 값
         if (slugB === 'bridge-b3-clap-thanks' && !_declStay) { _more.push('bridge-b9-declare-seat-end'); bn.fire = 'manual'; bn.hint = bn.k === 'bless' ? '선언하신 분이 자리로 돌아가고 마이크가 부모님께 넘어가면' : '선언하신 분이 자리로 돌아가면'; }
+        if (slugB === 'bridge-b3-clap-thanks' && O.declStudio && O.declStudio(S)) { var _b9i = _more.indexOf('bridge-b9-declare-seat-end'); if (_b9i > -1) { _more.splice(_b9i, 1); bn.fire = _bnF0; bn.hint = _bnH0; } }   /* ★[DECLARE_STUDIO_1129] 모먼트 에디트가 읽은 날은 «자리로» 줄이 없다(돌아갈 분이 없다) · 스위치를 켰을 때만 */
         if (_declStay) bn.note = (bn.note ? bn.note + ' · ' : '') + '첫 덕담 · 성혼 선언을 읽으신 ' + O.declBy(S) + '께서 그 자리에서 이어서(마이크 그대로)';   // [DECL_TITLE_1031] 네
         /* ★[B2_FIX_NA_35 2026-11-06 재검증 재수정] 축사 → 축가는 축가 여는 말이 박수를 청해도(«따뜻하게» · «다정하게») 246 «축사해 주신 분께 박수 부탁드립니다.» + 박수를 먼저 —
              여는 말의 박수는 축가 몫이라 축사하신 분 박수가 빠졌다 · 기존 녹음 246 · 그 밖의 다음 순간은 ⑤ 그대로(바로 뒤 줄이 박수를 청하면 뺀다) */
@@ -1893,7 +1914,7 @@
     var _cSeam = '', _cLast = cues[cues.length - 1];
     if (D.COURSES[S.course] && D.COURSES[S.course].open && _cLast && seq.indexOf(_cLast.k) > -1) {
       if (_cLast.k === 'free' && O.FREE_KIND[S.freeWhat] === 'speech') _cSeam = 'bridge-b10-speech-clap';
-      else if (_cLast.k === 'declare' && _cLast.live && _cLast.live.applause) _cSeam = 'bridge-b9-declare-seat-end';   // [REVIEW13_1018 검토 112] 닫는 판(남은 순서 없음)
+      else if (_cLast.k === 'declare' && _cLast.live && _cLast.live.applause && !(O.declStudio && O.declStudio(S))) _cSeam = 'bridge-b9-declare-seat-end';   // [DECLARE_STUDIO_1129] 모먼트 에디트 날은 빠진다   // [REVIEW13_1018 검토 112] 닫는 판(남은 순서 없음)
       /* ★[REVIEW26_1023 검토 150-1 5)] 마지막 순간이 서약(감사문 아님) · 편지(서로에게) · 반지인 날 — 두 분이 마주 본 채 108 «… 하객 여러분께 인사!»가 사슬로 2 ~ 4.5초 만에 나갔다 → B8 244 «… 하객 여러분을 향해 서시겠습니다.» 뒤 108 은 디렉터 GO */
       else if ((_cLast.k === 'vow' || (_cLast.k === 'letter' && S.letter === 'each') || _cLast.k === 'ring') && !O.onOf(S, 'table')) _cSeam = 'bridge-b8-face-guests';   /* ★[SEAM_WORD_1107 c 대본 18:40] 테이블 인사가 다음이면 244 를 빼다(곧 테이블로 걸어간다 · ex3 «하객 여러분을 직접 찾아뵙고»와 겹침) · 닫는 인사 · 축배 앞 244 는 그대로 */
       if (_cSeam) cues.push(cue({ k: _cLast.k, blockN: _cLast.blockN, slug: _cSeam, name: '이음말 · ' + (_cSeam === 'bridge-b9-declare-seat-end' ? '읽은 분 자리로' : _cSeam === 'bridge-b8-face-guests' ? '하객 쪽으로' : '축사 박수'),

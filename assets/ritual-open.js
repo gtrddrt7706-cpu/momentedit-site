@@ -192,12 +192,43 @@
        네 부모님 호칭은 나레이션이 그 호칭으로 부른다(여는 말 «오늘의 성혼 선언은 H께서 직접 해 주시겠습니다.» · 자리로 «H께서는 자리로 돌아가셔도 좋습니다.»).
        «그 밖의 분»은 30자 칸(S.declareWho · 이름이나 관계)을 진행 대본 · 콘솔에만 쓰고 나레이션은 «신랑 신부가 부탁드린 분»(136 · 255 그대로). 이름은 소리로 읽지 않는다.
        옛 데이터 — 옛 칸 글이 네 호칭과 글자 그대로 같을 때만 그 칩 · 옛 코드 gdad · bdad 그대로 · 나머지 글(실명 · «아버님» · 관계)은 «그 밖의 분» + 글 보존 · 빈 칸은 아직 안 고름.
-       ★[DECLARE_ANYONE 2026-10-12] 의 «읽는 분 칩 금지»는 이 결정(10/31)이 바꿨다 — 칩은 호칭 다섯(누가 읽는지)뿐 · 나레이션이 선언문을 읽는 갈래는 여전히 없다(DECLARE_BY_PERSON) */
+       ★[DECLARE_ANYONE 2026-10-12] 의 «읽는 분 칩 금지»는 이 결정(10/31)이 바꿨다 — 칩은 호칭 다섯(누가 읽는지) · 나레이션이 선언문을 읽는 갈래는 «모먼트 에디트(나레이션)» 선택지 하나뿐(DECLARE_BY_PERSON → ★[DECLARE_STUDIO_1129] 2026-11-29 대표님 «선택으로 하자 · 나레이션으로 할 수도 있게») */
   var DECL_TITLES = [['gdad', '신랑 아버님'], ['bdad', '신부 아버님'], ['gmom', '신랑 어머님'], ['bmom', '신부 어머님'], ['other', '그 밖의 분']];
+  /* ★★[DECLARE_STUDIO_1129 2026-11-29 대표님 «선택으로 하자 · 나레이션으로 할 수도 있게»] 읽어 주실 분에 «모먼트 에디트(나레이션)»를 선택지로 —
+       기본은 지금처럼 사람(호칭 칩 다섯 · 처음엔 아무것도 안 고름) · 코스가 고르지 않는다(코스 추천에 넣지 않는다).
+       고르면 두 분이 «두 분을 한 문장으로»(60자 안팎) · «장면 하나 더(선택)»를 예식 7일 전까지 적고, 스튜디오가 다듬어 예식마다 한 줄로 녹음한다.
+       글 틀 = A안(한 문장) · 장면 칸이 차 있으면 B안 · 스튜디오 이름은 맨 끝 서명 한 번(«모먼트 에디트가 하객 여러분과 함께») — 회사가 문장 주어로 선언하지 않는다.
+       ★스위치(DECL_STUDIO)는 꺼 둔다 — 성우 최종 뒤 «지금 vs 바뀐 뒤» 듣기를 대표님이 승인하시면 켠다. 끄면 화면 · 대본 · 인쇄물 · 콘솔이 지금과 한 글자도 다르지 않다(scripts/audit/decl-studio.mjs 가 대조).
+       ★여전히 금지(되살리지 말 것): 가족이 낭독 · 하객 합송 · 하객이 함께 답하기 · 나레이션 엄숙 · 따뜻 판(옛 30 · 31) — 나레이션 선언은 이 선택지 하나로만 */
+  var DECL_STUDIO = false;
+  var DECL_STUDIO_CHIP = ['studio', '모먼트 에디트(나레이션)'];
+  var DECL_STUDIO_IN = '오늘의 성혼 선언은, 이 자리의 모든 분을 대신하여 모먼트 에디트가 전해 드리겠습니다.';
+  var DECL_LINE_MAX = 60, DECL_LINE_CAP = 80, DECL_STUDIO_DUE = '예식 7일 전까지';
+  var DECL_LINE_HINT = '예) 대학 도서관에서 처음 만난 날부터 칠 년 동안, 서로의 가장 든든한 편이 되어 주었습니다.';
+  var DECL_SCENE_HINT = '예) 긴 출장 끝에는 늘 먼저 마중을 나와 있던 사람이었습니다.';
+  var DECL_STUDIO_SIGN = '모먼트 에디트가 하객 여러분과 함께.';
+  var DECL_STUDIO_A = '오늘 두 사람은 이 자리에 모인 가족과 벗들 앞에서, 기쁜 날도 힘든 날도 함께 걷기로 굳게 약속하였습니다. 이에 두 사람이 부부가 되었음을, 여기 계신 모든 분과 함께 엄숙히 선언합니다.';
+  var DECL_STUDIO_B = '이제 두 사람은 그 마음 그대로, 일생을 함께하기로 굳게 맹세하였습니다. 이 자리에 계신 모든 분을 증인으로 모시고, 두 사람의 성혼을 엄숙히 선언합니다.';
+  var DECL_STUDIO_TODO = [[6, '스튜디오가 두 분 글을 다듬어 올려요'], [5, '두 분이 다듬은 글을 확인해요'], [4, '녹음하고 받아쓰기 · 이름 · 빠르기를 검사해요'], [3, '당일 재생 목록에 넣고 선언문 카드를 인쇄해요']];
+  /* ★[DECL_REC_SUNGHON_1129 부서 결정 11/29] 녹음 입력 글만 «성혼» → «성:혼»(받아쓰기 엔진 셋 점검 — 그대로면 «성원 · 성운»으로 들렸고 «성:혼»은 3/3 · 2/3 · 기록 1-1 방 «성혼_발음점검.md»)
+       화면 글 · 인쇄물 · 대본은 «성혼» 그대로 — 바꾸기는 녹음용 글(cue.rec · 관리 화면 «4일 전 녹음»)에만 · 성우가 확정되면 그 목소리로 다시 점검하고 다르면 이 규칙만 바꾼다(scripts/audit/decl-studio.mjs 가 화면 · 인쇄에 «성:혼»이 없는지 본다) */
+  var DECL_REC_RULES = [['성혼', '성:혼']];
+  function declRecText(t) { var s = String(t || ''); DECL_REC_RULES.forEach(function (r) { s = s.split(r[0]).join(r[1]); }); return s; }
+  function declTitles() { return DECL_STUDIO ? DECL_TITLES.concat([DECL_STUDIO_CHIP]) : DECL_TITLES; }
+  function declStudio(S) { return !!(DECL_STUDIO && S && S.declTitle === 'studio'); }
+  function declLineText(v, n) { if (typeof v !== 'string') return ''; return v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n || DECL_LINE_CAP); }
+  function declEnd(t, more) { t = String(t || '').trim(); if (!t) return '';   // more = 뒤에 장면이 이어진다(«~이었고,» 는 쉼표 그대로 · «~고» 는 쉼표를 붙인다)
+    if (more && /,$/.test(t)) return t; if (more && /(고|며|서)$/.test(t)) return t + ','; return /[.!?。]$/.test(t) ? t : t.replace(/,$/, '') + '.'; }
+  function declDateText(d) { var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[1]) + '년 ' + (+m[2]) + '월 ' + (+m[3]) + '일' : '{예식 날짜}'; }
+  /* 선언문 글 — o = { groom, bride, date(YYYY-MM-DD), plain(칸이 비었을 때 쓰는 지금 예시 1) } · 이름 · 날짜가 없으면 ○○○ · {예식 날짜} 자리 */
+  function declStudioText(S, o) { o = o || {}; var g = declLineText(o.groom, 20) || '○○○', b = declLineText(o.bride, 20) || '○○○', d = declDateText(o.date);
+    var s2 = declEnd(declLineText(S && S.declScene)), s1 = declEnd(declLineText(S && S.declLine), !!s2), sign = d + ', ' + DECL_STUDIO_SIGN;
+    if (!s1 && !s2) return (o.plain ? o.plain + ' ' : '신랑 ' + g + ' 군과 신부 ' + b + ' 양은, ' + DECL_STUDIO_A + ' ') + sign;
+    return '신랑 ' + g + ' 군과 신부 ' + b + ' 양은, ' + [s1, s2].filter(Boolean).join(' ') + ' ' + (s2 ? DECL_STUDIO_B : DECL_STUDIO_A) + ' ' + sign; }
   var DECL_ASKED = '신랑 신부가 부탁드린 분', DECL_OTHER_HINT = '예) 신랑 할아버님 · 신부 언니 · 신랑 친구';
   var DECL_OTHER_NOTE = '입력하신 이름이나 관계는 진행 대본에만 담고, 나레이션에서는 ‘신랑 신부가 부탁드린 분’으로 안내해요.';
   var DECL_TONE_HEAD = ['', '다음은 두 사람이 부부가 되었음을 선언하는 성혼 선언입니다.', '이제 이 결혼식의 가장 엄숙한 순서, 성혼 선언이 있겠습니다.', '다음은 성혼 선언입니다.'];   // 담백 136 · 격식 218 · 엄숙 230 · 힘차게 231 의 앞 문장(녹음된 문장 그대로)
-  function declLabel(t) { var c = DECL_TITLES.filter(function (x) { return x[0] === t; })[0]; return c ? c[1] : ''; }
+  function declLabel(t) { var c = declTitles().filter(function (x) { return x[0] === t; })[0]; return c ? c[1] : ''; }   // [DECLARE_STUDIO_1129] 끄면 DECL_TITLES 그대로
   function declTitleOf(S) {
     var t = S && S.declTitle; if (t && declLabel(t)) return t;
     var v = S && S.declareWho; if (typeof v !== 'string' || !v) return '';
@@ -205,7 +236,7 @@
     var tx = declText(v); for (var i = 0; i < 4; i++) if (tx === DECL_TITLES[i][1]) return DECL_TITLES[i][0];
     return tx ? 'other' : '';
   }
-  function declParent(S) { var t = declTitleOf(S); return t && t !== 'other' ? t : ''; }
+  function declParent(S) { var t = declTitleOf(S); return t && t !== 'other' && t !== 'studio' ? t : ''; }   // [DECLARE_STUDIO_1129] 모먼트 에디트는 부모님 호칭이 아니다
   function declHon(S) { var t = declParent(S); return t ? declLabel(t) : DECL_ASKED; }   // 나레이션이 부르는 호칭
   function declInText(i, h) { return (DECL_TONE_HEAD[i] ? DECL_TONE_HEAD[i] + ' ' : '') + '오늘의 성혼 선언은 ' + h + '께서 직접 해 주시겠습니다.'; }
   function declSeatText(h) { return h + '께서는 자리로 돌아가셔도 좋습니다.'; }
@@ -214,12 +245,12 @@
   /* 덕담과 같은 분 — 글자 추측 대신 묻는다: 바로 다음이 덕담일 때만 «성혼 선언을 읽으신 분이 첫 덕담도 이어서 하시나요?»
        네 → 자리로 생략 · 그분이 첫 덕담 / 아니요 · 안 고름 → 자리로 → 귀석 · 마이크 전달 → 디렉터 GO.
        호칭 · 순서 · 덕담 유무가 바뀌면 답은 다시 확인(열쇠 declBlessKey · 글자 없는 코드만 · 공유 주소에 실어도 된다) */
-  function declBlessAsk(S, seq) { seq = seq || bodySeq(S); var i = seq.indexOf('declare'); return i > -1 && seq[i + 1] === 'bless'; }
+  function declBlessAsk(S, seq) { if (declStudio(S)) return false; seq = seq || bodySeq(S); var i = seq.indexOf('declare'); return i > -1 && seq[i + 1] === 'bless'; }   // [DECLARE_STUDIO_1129] 나레이션이 읽은 날은 «첫 덕담도 이어서» 물을 분이 없다
   function declBlessKey(S) { return (declTitleOf(S) || '-') + '|' + (declBlessAsk(S) ? 1 : 0); }
   function declBlessOf(S) { var v = S && S.declBless; if (v !== 'yes' && v !== 'no') return ''; return S.declBlessKey === declBlessKey(S) ? v : ''; }
   function declBy(S) {   // 화면 · 대본 · 콘솔의 «읽는 분» — 호칭 칩 이름 · «그 밖의 분»은 칸 글(비면 «그 밖의 분») · 안 고름 ''
     var t = declTitleOf(S); if (!t) return '';
-    if (t !== 'other') return declLabel(t);
+    if (t !== 'other') return declLabel(t);   // [DECLARE_STUDIO_1129] studio = «모먼트 에디트(나레이션)»(켰을 때만)
     return declText(S.declareWho) || '그 밖의 분';
   }
   function CHIP_OK(k, v) { return (CHIPS[k] || []).some(function (c) { return c[0] === v; }); }
@@ -892,7 +923,8 @@
       case 'bless': return [['parents', '덕담 원고 · 한 분 300자 안팎(1분쯤) · 받으면 큰 글씨 카드로 돌려드려요', 'ask', 7, '덕담에 넣을 이야기 하나를 골라 건네 드리면 쓰기 쉬워요']];   // ★[BLESS_STORY_NOTE_1014 원고 9장 ③ · 자료 X 1 «재료 모으기»]   // [R1-20] 400자는 약 80초라 «1분쯤»과 안 맞았다 · 끊긴 괄호 말을 끝맺음
       case 'vow': return [['couple', '서약문' + ' · 한 분 300자쯤(모두 600자쯤) · 적어 주시면 큰 글씨 카드로 드려요', 'write', 7]];   // ★[VOW_CARD_PRINT_1014 2026-10-14 사장님 «추천대로»] 실제로 인쇄한다 — 안심 «배우자분께 건네»는 종이가 있어야 된다   // [WC_LIMIT 2-5] ③ 칸과 같은 숫자 · [THANKS_IN_VOW] 감사문이면 이름만 바뀐다
       case 'ring': return [['couple', '반지 두 개 · 평소 끼던 반지여도 괜찮아요', 'bring', 0]];
-      case 'declare': { var dp = declBy(S);   // [DECLARE_BY_PERSON] 늘 사람이 읽는다 · [DECLARE_ANYONE] 적은 분께 부탁 · 안 적었으면 «정하기»가 할 일로 남는다(예시는 칸에만)
+      case 'declare': { if (declStudio(S)) return [['couple', '성혼 선언문 · 두 분을 한 문장으로(60자 안팎) · 장면 하나 더는 선택 · 저희가 다듬어 녹음해요', 'write', 7]];   // ★[DECLARE_STUDIO_1129] «부탁드릴 것 · 성혼 선언문 낭독» 줄은 숨긴다(읽어 줄 분이 없다)
+        var dp = declBy(S);   // [DECLARE_BY_PERSON] 늘 사람이 읽는다 · [DECLARE_ANYONE] 적은 분께 부탁 · 안 적었으면 «정하기»가 할 일로 남는다(예시는 칸에만)
         return dp ? [['couple', '성혼 선언문 낭독 · ' + dp + '께 부탁드리기', 'ask', null, NOTE_ASK]] : [['couple', '성혼 선언문 읽어 주실 분 정하기', 'ask', null, NOTE_ASK]]; }
       /* [SONG_BACK_1011] 부르실 분께 부탁 · 반주(MR)는 두 분이 사흘 전까지 보낸다(준비한 순서 영상과 같은 마감) */
       case 'song': { var sgw = songWhoOf(S), sgL = sgw ? whoLabel(GUEST_WHO, sgw) : (S && S.songWho === 'etc' ? '부르실 분' : '');   /* ★[N20_SONG_ASK_1119 R3 #05 · 대기·대표님 결정] «누가» 칩을 고른 날은 «정하기»가 아니라 «그분께 부탁드리기» — 성혼 선언([DECLARE_ANYONE] «… 께 부탁드리기»)과 같은 꼴 · 고른 뒤 «다음»의 «축가 부르실 분 정하기가 남아 있어요»가 이미 고른 것을 또 하라는 말로 읽혔다 · 안 고른 날 · 두 분 직접은 종전 그대로 */
@@ -1815,7 +1847,8 @@
     momentLabel: momentLabel, peakOf: peakOf, level: level, prepOf: prepOf, noticeOf: noticeOf, noticeFull: noticeFull, noticeList: noticeList, slotText: slotText, originOf: originOf,
     flowSegs: flowSegs, flowPeak: flowPeak, flowEnv: flowEnv, flowSVG: flowSVG, flowLv: flowLv, FLOW_LV: FLOW_LV, peakLine: peakLine, PEAK_NONE: PEAK_NONE, orderParts: orderParts, prepCount: prepCount, prepOpt: prepOpt, PREP_WHERE: PREP_WHERE, prepLine: prepLine, VOICE_KIND: VOICE_KIND, guestReader: guestReader, voiceKind: voiceKind, voiceLab: voiceLab, FEATURE: FEATURE, voiceState: voiceState,
     TILE: TILE, tileOf: tileOf, SAMPLE: SAMPLE, sampleOf: sampleOf, firstSentences: firstSentences, sampleS: sampleS, CHOOSE_AT_LISTEN: CHOOSE_AT_LISTEN, NB: NB, josaOf: josaOf,
-    declBy: declBy, DECL_HINT: DECL_HINT, DECL_MAX: DECL_MAX, DECL_TITLES: DECL_TITLES, DECL_ASKED: DECL_ASKED, DECL_OTHER_HINT: DECL_OTHER_HINT, DECL_OTHER_NOTE: DECL_OTHER_NOTE, DECL_TONE_HEAD: DECL_TONE_HEAD, declLabel: declLabel, declTitleOf: declTitleOf, declParent: declParent, declHon: declHon, declInText: declInText, declSeatText: declSeatText, declInSlug: declInSlug, declSeatSlug: declSeatSlug, declBlessAsk: declBlessAsk, declBlessKey: declBlessKey, declBlessOf: declBlessOf,   // [DECL_TITLE_1031]   // [DECLARE_ANYONE]
+    declBy: declBy, DECL_HINT: DECL_HINT, DECL_MAX: DECL_MAX, DECL_TITLES: DECL_TITLES, DECL_ASKED: DECL_ASKED, DECL_OTHER_HINT: DECL_OTHER_HINT, DECL_OTHER_NOTE: DECL_OTHER_NOTE, DECL_TONE_HEAD: DECL_TONE_HEAD, declLabel: declLabel, declTitleOf: declTitleOf, declParent: declParent, declHon: declHon, declInText: declInText, declSeatText: declSeatText, declInSlug: declInSlug, declSeatSlug: declSeatSlug, declBlessAsk: declBlessAsk, declBlessKey: declBlessKey, declBlessOf: declBlessOf,   // [DECL_TITLE_1031]
+    DECL_STUDIO: DECL_STUDIO, DECL_STUDIO_CHIP: DECL_STUDIO_CHIP, DECL_STUDIO_IN: DECL_STUDIO_IN, DECL_LINE_MAX: DECL_LINE_MAX, DECL_LINE_CAP: DECL_LINE_CAP, DECL_STUDIO_DUE: DECL_STUDIO_DUE, DECL_LINE_HINT: DECL_LINE_HINT, DECL_SCENE_HINT: DECL_SCENE_HINT, DECL_STUDIO_TODO: DECL_STUDIO_TODO, declTitles: declTitles, declStudio: declStudio, declLineText: declLineText, declStudioText: declStudioText, declDateText: declDateText, DECL_REC_RULES: DECL_REC_RULES, declRecText: declRecText, DECL_STUDIO_A: DECL_STUDIO_A, DECL_STUDIO_B: DECL_STUDIO_B, DECL_STUDIO_SIGN: DECL_STUDIO_SIGN,   // [DECLARE_STUDIO_1129] · [DECL_REC_SUNGHON_1129]   // [DECLARE_ANYONE]
     MOOD: MOOD, MOOD_KEYS: MOOD_KEYS, MOOD_NAME: MOOD_NAME, MOOD_REF: MOOD_REF, moodOf: moodOf, moodNarEx: moodNarEx, moodPart: moodPart, moodDiff: moodDiff, moodApply: moodApply, moodClear: moodClear,
     NAR_EX: NAR_EX, narExOf: narExOf, narExOk: narExOk, narExList: narExList, narExSlug: narExSlug, narExCue: narExCue, narExKey: narExKey, narExNames: narExNames, narExClips: narExClips, narExKeys: narExKeys   // [EX_MANY_1017]
   };

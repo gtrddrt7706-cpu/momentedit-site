@@ -79,7 +79,7 @@ function judgeA(X) {
   // ⑤ 빌더
   for (const k of Object.keys(D.DECLARE || {})) if (D.DECLARE[k].nar && html.includes(D.DECLARE[k].nar)) bad.push(`⑤ 빌더에 나레이션 선언 글(DECLARE.${k})이 남았다`);
   if (/L\('declare','누가 읽나요'|Object\.keys\(DECLWHO\)|oc\('declareWho'/.test(html)) bad.push('⑤ 빌더에 읽는 분 칩 · 목록이 남았다');
-  if (!/L\('declTitle','읽어 주실 분',R\.DECL_TITLES/.test(html) || !/data-fk=\\"declwho\\"|data-fk="declwho"|data-fk=\\\\"declwho\\\\"/.test(html) || !/placeholder=\\?"'\+esc\(R\.DECL_OTHER_HINT\)/.test(html)) bad.push('⑤ 빌더에 «읽어 주실 분» 칸(예시는 칸 안)이 없다');
+  if (!/L\('declTitle','읽어 주실 분',R\.DECL_TITLES/.test(html)   /* [DECLARE_STUDIO_1129] 칩 목록 = DECL_TITLES(+ 켜면 끝에 모먼트 에디트 · scripts/audit/decl-studio.mjs) */ || !/data-fk=\\"declwho\\"|data-fk="declwho"|data-fk=\\\\"declwho\\\\"/.test(html) || !/placeholder=\\?"'\+esc\(R\.DECL_OTHER_HINT\)/.test(html)) bad.push('⑤ 빌더에 «읽어 주실 분» 칸(예시는 칸 안)이 없다');
   if (!/아직 적지 않았어요 · 읽어 주실 분이 없으면 선언을 빼고 서약으로 마무리해요/.test(html)) bad.push('⑤ 빌더에 칸이 비었을 때 한 줄이 없다');
   /* 설명은 «값»으로 잰다 — 이 저장소는 걷은 글을 ★ 주석으로 남기는 관례라 글자 검사가 제 주석을 잡는다([DECLWHO_LIVE] 교훈) */
   const pvDecl = (html.match(/\n  declare:'([^']+)'/) || [])[1] || '';
