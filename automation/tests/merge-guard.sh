@@ -24291,6 +24291,22 @@ chk 'ENTRY_FADE_CUT_1115' console.html 3
 chk 'SHORT_SONG_FADE_1115' assets/entry-scene.js 1
 nochk 'else if(x<PL.th+after) d=0;' assets/entry-scene.js
 chk 'ENTRY_FIVE_1115' scripts/audit/entry-five-1115.mjs 1
+# ★★[MR_CONSOLE_1129 2026-11-29 대표님 결정 «원곡 그대로 · 가사 빼고 · 잔잔하게»] 당일 콘솔 입장 곡 «멘트 아래» — 음악 시작 ~ H − 0.3 은 고른 소리(가사 빼고 = AI 반주 파일 · 잔잔하게 = ① 모노) · H − 0.3 에서 0.3초 같은 힘으로 원곡 스테레오 ·
+#   반주 파일이 없음 · 받지 못함 · 구간을 못 덮음 → 실시간 잔잔하게 · ① 식 = 시험실 center() 그대로(assets/mr-center.js 한 곳 · [MR_CENTER_ONE]) · 반주도 eg · mg · dk(덕킹) 아래 · 관리 화면 «스튜디오가 만들어 올려 주세요» + mumr 올리기 · 검사 entry-mr-console(CI 칸 h)
+chk 'MR_CONSOLE_1129' console.html 4
+chk 'var pk = esdMrPick(PL), mx = esdMrWire(a, pk, src, eg, t0 + PL.tm, PL.off, PL.H);' console.html 1   # 반주는 장면 곡선(eg) 아래 — 덕킹 · 페이드 · 리미터를 원곡과 같이 탄다
+chk "r.mx = esdMrWire(a, r.pk, s2, g2, n, pos, r.PL.H);" console.html 1   # 하이라이트 전에 멈췄다 이으면 고른 소리로 잇는다
+chk "esdMrHalt(r, " console.html 3   # 정지 · 멈춤 · 인계 중 정지에 반주도 거둔다
+chk "id = 'rec:' + rk;" console.html 1   # 추천 곡 반주 받기 id 'rec:<곡 키>-ai' · 'rec:<곡 키>-soft'
+chk "f.key === 'mumr'" console.html 1   # 두 분 곡 반주 = 파일 키 mumr 가장 새 파일(스튜디오가 대신 올린 것도)
+chk '/assets/mr-center.js' console.html 1
+chk 'MR_CENTER_ONE' assets/mr-center.js 1
+chk 'var LPF44 = \[\[5.222889454946038e-09, 1.0445778909892076e-08, 5.222889454946038e-09, 1, -1.968613652455648, 0.9689014111440721\], \[1, 2, 1, 1, -1.9867097287265165, 0.9870001325775235\]\];' assets/mr-center.js 1
+chk 'MR_CONSOLE_1129' admin.html 2
+chk "gas('adminRitualFileUp', code, 'mumr'," admin.html 1   # 입장 반주는 다듬지 않고 그대로 올린다(목소리 다듬기 금지)
+chk 'MR_CONSOLE_1129' scripts/audit/entry-mr-console.mjs 1
+chk "{ name: h, tests: 'entry-mr-console' }" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/entry-mr-console.mjs >/dev/null 2>&1; _emr=$?; if [ "$_emr" = 1 ]; then echo 'FAIL entry-mr-console: 당일 콘솔 입장 곡 멘트 아래(원곡 그대로 · 가사 빼고 · 잔잔하게 · 대체 · H − 0.3 크로스페이드)가 깨졌습니다 — node scripts/audit/entry-mr-console.mjs'; fail=1; elif [ "$_emr" = 0 ]; then echo 'ok entry-mr-console: 당일 콘솔 입장 곡 멘트 아래'; else echo 'skip entry-mr-console: 브라우저가 없어 재지 못함(CI 칸 h 가 잰다)'; fi; fi
 # ★[TRIBUTE_DUCK_OWNER_1115 2026-11-15 대표님 «추천대로» · BGM 결정 카드 ③ A] 부모님께 인사 구호 · 포옹 청하는 줄 아래 음악 −12 그대로(일반 말 −15 로 맞추지 않는다)
 chk 'TRIBUTE_DUCK_OWNER_1115' assets/ritual-cue.js 1
 chk "if (/\^tribute-in/.test(_rs) && _rc.live) _rc.live.walkDuck = PARAM.duckMove != null ? PARAM.duckMove : -12;" assets/ritual-cue.js 1
