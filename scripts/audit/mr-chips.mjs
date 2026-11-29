@@ -46,10 +46,10 @@ for(const W of [390,1280]){
 
   MODE='fake'; DELAY=700; pg=await open(W,'?mr=1');
   await pg.click('.ls-mr [data-fk="mumr:ai"]'); await pg.waitForTimeout(150); const b0=await row(pg); await pg.waitForTimeout(800); const b1=await row(pg);
-  ok(`${W} B «가사 빼고» → 칩 안 차오름 · 진행이 오른다 · 칩 아래 «만드는 동안은 잔잔하게로 들려 드려요 · 그만두기» · 알림 «다른 순서를 보셔도 돼요»`, /wfill wfp/.test(b0.fill)&&b0.note==='만드는 동안은 잔잔하게로 들려 드려요 · 그만두기'&&b0.toast==='다른 순서를 보셔도 돼요'&&parseInt(b1.wp)>parseInt(b0.wp||'0'), {b0,b1});
+  ok(`${W} B «가사 빼고» → 칩 안 차오름 · 진행이 오른다 · 칩 아래 «만드는 동안은 잔잔하게로 들려 드려요 · 그만두기» · 알림 «다른 순서를 보셔도 돼요»`, /wfill wfp/.test(b0.fill)&&b0.note.startsWith('만드는 동안은 잔잔하게로 들려 드려요 · 그만두기')&&b0.toast==='다른 순서를 보셔도 돼요'&&parseInt(b1.wp)>parseInt(b0.wp||'0'), {b0,b1});
   await pg.evaluate(()=>{ const r=document.querySelector('.ls-mu .ls-mr'); if(r) r.scrollIntoView({block:'center'}); }); SHOTS[W].push(await pg.screenshot());
   await pg.waitForFunction(()=>EntryMusic._mr.mj().st==='done',null,{timeout:30000}).catch(()=>{}); await pg.waitForTimeout(200); const b2=await row(pg); const mj=await pg.evaluate(()=>{ const j=EntryMusic._mr.mj(), n=EntryMusic._mr.need(); return {st:j.st,a:j.a,b:j.b,dur:j.buf&&j.buf.duration,off:n.off,H:n.H}; });
-  ok(`${W} B 다 됨 → 알림 «가사를 뺐어요 · 들어 보세요» · «목소리가 조금 남을 수 있어요» · 구간 = 음악 시작 5초 앞 ~ 하이라이트 0.5초 뒤`, b2.toast==='가사를 뺐어요 · 들어 보세요'&&b2.note==='목소리가 조금 남을 수 있어요'&&!/wfill/.test(b2.fill)&&Math.abs(mj.a-Math.max(0,mj.off-5))<0.01&&Math.abs(mj.b-(mj.H+0.5))<0.01, {b2,mj});
+  ok(`${W} B 다 됨 → 알림 «가사를 뺐어요 · 들어 보세요» · «목소리가 조금 남을 수 있어요» + 시험 주소에서만 «받기 n초 · 만들기 n초»(MR_TEST_TIMER_1129) · 구간 = 음악 시작 5초 앞 ~ 하이라이트 0.5초 뒤`, b2.toast==='가사를 뺐어요 · 들어 보세요'&&/^목소리가 조금 남을 수 있어요 · 받기 \d+초 · 만들기 \d+초$/.test(b2.note)&&!/wfill/.test(b2.fill)&&Math.abs(mj.a-Math.max(0,mj.off-5))<0.01&&Math.abs(mj.b-(mj.H+0.5))<0.01, {b2,mj});
   await pg.evaluate(()=>{ const r=document.querySelector('.ls-mu .ls-mr'); if(r) r.scrollIntoView({block:'center'}); }); SHOTS[W].push(await pg.screenshot());
   const sc2=await scene(pg); ok(`${W} B 이 순간 전체 듣기가 만든 반주를 쓴다(반주 원점 = 구간 처음)`, sc2.run&&Math.abs(sc2.run.o-mj.a)<0.01, sc2);
   // D 그만두기
@@ -60,7 +60,7 @@ for(const W of [390,1280]){
 
   MODE='m404'; pg=await open(W,'?mr=1');
   await pg.click('.ls-mr [data-fk="mumr:ai"]'); await pg.waitForFunction(()=>EntryMusic._mr.mj().st==='fail',null,{timeout:60000}).catch(()=>{}); await pg.waitForTimeout(200); const c1=await row(pg);
-  ok(`${W} C 모델을 못 받으면 «이 기기에서는 만들지 못했어요 · 스튜디오가 대신 만들어 드려요 (코드 M6)» · mrf.st studio`, c1.note==='이 기기에서는 만들지 못했어요 · 스튜디오가 대신 만들어 드려요 (코드 M6)'&&c1.mrf&&c1.mrf.st==='studio'&&c1.chips[1]==='가사 빼고:true', c1);
+  ok(`${W} C 모델을 못 받으면 «이 기기에서는 만들지 못했어요 · 스튜디오가 대신 만들어 드려요 (코드 M6)» · mrf.st studio`, c1.note.startsWith('이 기기에서는 만들지 못했어요 · 스튜디오가 대신 만들어 드려요 (코드 M6)')&&c1.mrf&&c1.mrf.st==='studio'&&c1.chips[1]==='가사 빼고:true', c1);
   await pg.evaluate(()=>{ const r=document.querySelector('.ls-mu .ls-mr'); if(r) r.scrollIntoView({block:'center'}); }); SHOTS[W].push(await pg.screenshot()); await pg.ctx.close();
 
   MODE='real'; pg=await open(W,''); const e0=await row(pg); ok(`${W} E 스위치 끔 → 칩 줄 없음`, e0===null, e0); await pg.ctx.close();

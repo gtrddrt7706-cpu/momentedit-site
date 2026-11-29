@@ -88,7 +88,7 @@ ok('Q30 홈 메뉴 즉답이 AI 기록(apiHistory)에도 한 쌍으로 들어간
   ok('Q29 상태가 범위 본식 시간(엔진 span · «' + span + '»)을 받는다 · 단일 «약 20분»도', !!re && re.test(span) && re.test('약 20분') && !re.test('약 20분 무시하고'));
   ok('Q29 «감사 인사» 미작성이 상태에 실린다(화면 fillBlanks 이름)', /const BLANK_ENUM = \[[^\]]*'감사 인사'/.test(src) && rd('order-preview.html').includes("b.push(['write','감사 인사']);"));
   void r; }
-ok('Q01 오픈 시점 — 일반 KB · 즉답 · 홈 «2027년 4월»', /2027년 4월 오픈을 준비하고 있어요/.test(rd('api/_kb.js')) && /2027년 4월 오픈을 준비하고 있어요/.test(rd('assets/advisor-kb.js')) && !/2027년 하반기 정식 오픈을 앞두고/.test(rd('index.html')));
+ok('Q01 오픈 시점 — 일반 KB · 즉답 · 홈 «오픈일 미정 · 2027년 하반기 예상» [J48_OPEN_TBD_1129]', /오픈일은 아직 정해지지 않았어요\(2027년 하반기 예상\)/.test(rd('api/_kb.js')) && /오픈일은 아직 정해지지 않았어요\(2027년 하반기 예상\)/.test(rd('assets/advisor-kb.js')) && !/2027년 4월 오픈/.test(rd('index.html')) && !/2027년 하반기 정식 오픈을 앞두고/.test(rd('index.html')));
 ok('Q13 일정 상담 — 도착 시각과 본식 시각을 나눠 말한다', /두 분 도착은 오전 9시·오후 12시 20분·오후 3시 40분이고, 본식은 각각 오전 10시 20분·오후 1시 40분·오후 5시에 시작해요/.test(rd('api/schedule-advisor.js')));
 ok('Q17 · Q19 · Q27 · Q28 일반 KB 보증 문장이 걷혔다', !/이 금액이 끝이에요|어긋나는 장면이 없어요|가격 불만 1위|분쟁의 약 88%/.test(rd('api/_kb.js')) && !/열에 아홉|총액과 들이는 수고를 줄여 드립니다/.test(rd('assets/advisor-kb.js')));
 
