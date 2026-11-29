@@ -18,9 +18,10 @@ const r4 = (x) => Math.round(x * 1e4) / 1e4;
 
 /* ── ⓪ 식 ── */
 const MC = (() => { const sb = { window: {}, Math, Float32Array, Float64Array, Array, Object, isFinite, Number }; vm.createContext(sb); vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/mr-center.js'), 'utf8'), sb); return sb.window.MrCenter; })();
-const LAB = (() => { const t = fs.readFileSync(path.join(ROOT, 'assets/mrlab-c41f-worker.js'), 'utf8'), pick = (re) => { const m = t.match(re); if (!m) throw new Error('시험실 식을 못 찾음 ' + re); return m[0]; };
+const labOf = (file) => { const t = fs.readFileSync(path.join(ROOT, file), 'utf8'), pick = (re) => { const m = t.match(re); if (!m) throw new Error('시험실 식을 못 찾음 ' + re); return m[0]; };
   const src = [pick(/const LPF = .*;/), pick(/const HPF = .*;/), pick(/function sos\(x, S\) \{.*\}/), pick(/function center\(L, R\) \{[\s\S]*?return \[m, m\.slice\(\)\]; \}/), 'this.labCenter = center;'].join('\n');
-  const sb = { Float64Array, Float32Array, Math }; vm.createContext(sb); vm.runInContext(src, sb); return sb.labCenter; })();
+  const sb = { Float64Array, Float32Array, Math }; vm.createContext(sb); vm.runInContext(src, sb); return sb.labCenter; };
+const LAB = labOf('assets/mrlab-c41f-worker.js'), BLD = fs.existsSync(path.join(ROOT, 'assets/entry-mr-worker.js')) ? labOf('assets/entry-mr-worker.js') : null;   /* 시험실 판 · 빌더 일꾼 판(MR_CHIPS_1129) */
 /* 다른 길 — 아날로그 버터워스 극점 → 미리 휜 쌍선형 → 켤레 쌍 두 단(전치 직접형 II · 시험실 sos 꼴) */
 function butterSos(kind, sr, fc = 120) { const wc = 2 * sr * Math.tan(Math.PI * fc / sr), K = 2 * sr, out = [];
   for (const k of [1, 2]) { const th = Math.PI * (2 * k + 4 - 1) / 8, pr = wc * Math.cos(th), pi = wc * Math.sin(th);   /* 왼쪽 반평면 극점 */
@@ -35,6 +36,7 @@ const maxd = (a, b) => { let d = 0; for (let i = 0; i < Math.min(a.length, b.len
   const [lab] = LAB(L, R), me = MC.center(L, R, 44100), ref = centerRef(L, R, 44100), d1 = maxd(lab, me), d2 = maxd(lab, ref);
   console.log('  재 본 값 ⓪', JSON.stringify({ 시험실_대_콘솔: d1.toExponential(2), 시험실_대_다른길: d2.toExponential(2) }));
   ok('⓪ 44.1 kHz — 콘솔 식(mr-center.js)이 시험실 center() 와 같은 출력(차이 1e-6 아래) [MR_CONSOLE_1129 · MR_CENTER_ONE]', d1 < 1e-6, d1);
+  if (BLD) { const d0 = maxd(BLD(L, R)[0], me); ok('⓪ 44.1 kHz — 빌더 일꾼(assets/entry-mr-worker.js center())과도 같은 출력(빌더 · 콘솔이 같은 ① 식)', d0 < 1e-6, d0); }
   ok('⓪ 44.1 kHz — 다른 길(극점 · 쌍선형)로 낸 4차 버터워스 120 Hz 도 시험실과 같다(검사 자 자체 확인)', d2 < 1e-5, d2);
   const L4 = L.slice(0, 48000), R4 = R.slice(0, 48000), d3 = maxd(MC.center(L4, R4, 48000), centerRef(L4, R4, 48000));
   ok('⓪ 48 kHz — 콘솔이 다시 낸 계수(Q 0.5412 · 1.3066 두 단)가 다른 길의 4차 버터워스 120 Hz 와 같은 출력', d3 < 1e-6, d3); }
