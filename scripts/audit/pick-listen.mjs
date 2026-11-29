@@ -38,7 +38,7 @@ for(const W of [390,1280]){ const ctx=await br.newContext({viewport:{width:W,hei
  
  ok(`${W} 1 카드엔 숫자 칸 없음 · 링크 «직접 고르기 · 다른 곡 올리기 · 빼기»`, !card.own && card.links.join('|')==='직접 고르기|다른 곡 올리기|빼기', card);
  ok(`${W} 2 곡 틀기 → 시각이 흐름 · 여기 = 지금 자리 · +1초 · 여기부터 듣기 → 멈추기`, /^멈추기 · 0:2\d \/ 2:30$/.test(t1) && m1>=20 && m1<=40 && m2===m1+1 && lis==='true', {t1,m1,m2,lis});
- ok(`${W} 3 걷는 중에 끝나는 자리 → 창 안 이유 한 줄`, warn==='걷는 중에 곡이 끝나요 · 커진 뒤 20초만 남아요', warn);
+ ok(`${W} 3 걷는 중에 끝나는 자리 → 창 안 이유 한 줄`, warn==='걷는 중에 곡이 끝나요 · 커진 뒤 20초만 남아요. 끝나면 피아노가 이어받아요', warn);
  ok(`${W} 4 이 자리로 → 창 닫힘 · 맨 아래 «직접 고른 자리» 골라짐 · typed 130`, !after.dlg && after.on==='2:10' && /직접 고른 자리 · 걷는 중에 곡이 끝나요/.test(after.rows[after.rows.length-1]) && after.typed===130, after);
  ok(`${W} 쪽 오류 없음`, errs.length===0, errs);
  await ctx.close(); }
