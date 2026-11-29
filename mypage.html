@@ -1340,7 +1340,7 @@ input[type=checkbox]{accent-color:var(--seal,#6B2A24)}   /* 체크 표시 = 진�
 .pc-gap{flex:1 1 auto}
 .pc-slot{flex:0 0 auto;min-height:24px;margin:4px 0}
 .pc-slot .mp-dotln{margin:0;animation:pcIn .2s ease}
-.pc-slot .wz-err{margin:0;font-family:var(--serif-ko);font-size:12px;line-height:1.6;color:var(--seal);text-align:center;word-break:keep-all}
+.pc-slot .wz-err{margin:0;font-family:var(--serif-ko);font-size:12px;line-height:1.6;color:var(--seal);text-align:left;word-break:keep-all}   /* [PC_SLOT_LEFT_1129 3-1 J-1129-151 ⑥] «괜찮아요 · …» 점 줄과 같은 자리 · 같은 정렬 */
 @keyframes pcIn{from{opacity:0}to{opacity:1}}
 .pc-chips{flex:0 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pc-chip{width:100%}
@@ -8852,8 +8852,8 @@ function _pcRender(inner, L){
 function _pcRow(x, today){
   var q=x.q, r=x.r;
   if(q&&q.setup) return '<div class="prh-row"><div class="prh-main"><div class="prh-nm">'+escapeHtml(r.name)+'</div></div><button type="button" class="cc-btn-ghost trk-act prh-act" data-prh="go" data-go="'+escapeHtml(q.setup)+'">정하러 가기</button></div>';
-  if(q&&q.q){ var due=(x.due&&(!today||x.due>=today))?PrepCheck.md(x.due)+'까지':'';
-    return '<div class="prh-row"><div class="prh-main"><div class="prh-nm">'+escapeHtml(q.label)+'</div>'+(due?'<div class="prh-due">'+escapeHtml(due)+'</div>':'')+'</div><button type="button" class="cc-btn-ghost trk-act prh-act" data-prh="pcone" data-id="'+escapeHtml(q.id)+'">답하기</button></div>'; }
+  if(q&&q.q){ var due=x.late?'':x.today?'오늘까지':x.due?PrepCheck.md(x.due)+'까지':'';   // [PC_LATE_ORDER_1129 ④] 지난 줄은 «마감 지남» 알약(축가 반주 줄과 같은 말 · 같은 모양) · 오늘이면 «오늘까지»
+    return '<div class="prh-row"><div class="prh-main"><div class="prh-nm">'+escapeHtml(q.label)+(x.late?' <span class="prh-w prh-w-late">마감 지남</span>':'')+'</div>'+(due?'<div class="prh-due">'+escapeHtml(due)+'</div>':'')+'</div><button type="button" class="cc-btn-ghost trk-act prh-act" data-prh="pcone" data-id="'+escapeHtml(q.id)+'">답하기</button></div>'; }
   return _prhTwoRow(r);
 }
 /* 챙긴 것 — 질문 넷은 줄을 누르면 그 질문 하나(다시 답하기) · 꼬리표 «했어요»는 회색(진사는 받음 · 지금 점 · 오류에만) */
@@ -8897,23 +8897,23 @@ function _pcDots(i, n, all){ var d=''; for(var j=0;j<n;j++) d+='<i class="dot '+
 function _pcHead(i, n, all){ return '<div class="pc-h3"><button type="button" class="pc-prev" data-pc="prev"'+(i===0||all?' style="visibility:hidden" aria-hidden="true" tabindex="-1"':'')+'>이전</button>'+_pcDots(i, n, all)+'<button type="button" class="pvc-x pc-x" data-pc="x" aria-label="닫기">✕</button></div>'; }
 function _pcQHtml(i, sel, slot){
   var q=PCQ.list[i], n=PCQ.list.length;
-  var chip=function(v, t, k){ var on=sel===v; return '<button type="button" class="rev-chip pc-chip'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-pc="ans" data-v="'+v+'" data-k="'+k+'">'+escapeHtml(t)+'</button>'; };
+  var chip=function(v, t, k){ var on=sel===v; return '<button type="button" class="rev-chip pc-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-pc="ans" data-v="'+v+'" data-k="'+k+'">'+escapeHtml(t)+'</button>'; };   /* ★[PC_CHIP_BTN_1129 부장 J-1129-99 ①] 누르면 바로 저장하고 넘어가는 단추라 라디오가 아니다 — role radio · radiogroup · aria-checked 되살리지 말 것 · 고른 표시는 aria-pressed */
   return _pcHead(i, n, false)
     +'<h2 class="pc-q" id="pc_q" tabindex="-1">'+escapeHtml(q.q)+'</h2>'
     +(q.sub?'<p class="pc-qs">'+escapeHtml(q.sub)+'</p>':'')+(q.sub2?'<p class="pc-qs pc-qs2">'+escapeHtml(q.sub2)+'</p>':'')   // 팁 · 조건 문장은 설명 둘째 문단(점 없음 · 9판) — 단계 1 질문 넷엔 없다
     +'<div class="pc-gap"></div><div class="pc-slot" id="pc_slot" aria-live="polite">'+(slot||'')+'</div>'
-    +'<div class="pc-chips" role="radiogroup" aria-labelledby="pc_q">'+chip('y', q.yes, 1)+chip('n', q.later, 2)+'</div>';
+    +'<div class="pc-chips" role="group" aria-labelledby="pc_q">'+chip('y', q.yes, 1)+chip('n', q.later, 2)+'</div>';
 }
 function _pcSelOf(q){ return PCQ.sel[q.id]||(q.got?'y':''); }
 function _pcPaint(){ var sh=$('pc_sheet'); if(!sh) return; if(PCQ.end){ sh.innerHTML=_pcEndHtml(); return; } var q=PCQ.list[PCQ.i]; sh.innerHTML=_pcQHtml(PCQ.i, _pcSelOf(q), ''); }
 function _pcSlot(html){ var s=$('pc_slot'); if(s) s.innerHTML=html||''; }
-function _pcMark(v){ var sh=$('pc_sheet'); if(!sh) return; Array.prototype.forEach.call(sh.querySelectorAll('.pc-chip'), function(c){ var on=c.getAttribute('data-v')===v; c.classList.toggle('on', on); c.setAttribute('aria-checked', String(on)); }); }
+function _pcMark(v){ var sh=$('pc_sheet'); if(!sh) return; Array.prototype.forEach.call(sh.querySelectorAll('.pc-chip'), function(c){ var on=c.getAttribute('data-v')===v; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); }); }
 function _pcFail(x, q, prev){
   PCQ.busy=false; if(!PCQ.open) return;
   PCQ.sel[q.id]=prev; _pcMark(prev);   // 고른 표시는 푼다 · 넘어가지 않는다
   if(_errSess(x)){ _prhClose(function(){ _errGoLogin(x,'S'); }); return; }   // 로그인 만료 — 지금 _errSess 길
   if(x&&(x.code==='rev'||x._noCode)) return;   // 충돌 판(_revConflict)이 이미 말했다
-  _pcSlot('<p class="wz-err pc-err" role="alert">'+escapeHtml(_errLine(x,'S','저장하지 못했어요 · 다시 눌러 주세요'))+'</p>');
+  _pcSlot('<p class="wz-err pc-err">'+escapeHtml(_errLine(x,'S','저장하지 못했어요 · 다시 눌러 주세요'))+'</p>');
 }
 /* 칩 — «했어요» = 체크 칸 1(성공해야 넘어감) · «아직이에요» = 서버 저장 없이 이 기기 기록(asked) · 이미 «했어요»였으면 그 칸을 0으로(지우지 않는다 · 체크 풀기와 같다) */
 function _pcAns(v){
@@ -8942,7 +8942,18 @@ function _pcNext(){
   PCQ.t=null; if(!PCQ.open) return;
   if(PCQ.i<PCQ.list.length-1){ PCQ.i++; _pcPaint(); _pcFocusQ(); return; }
   if(PCQ.mode==='one'){ _pcClose(); return; }   // «답하기»로 한 질문만 연 경우는 끝 화면 없이 닫는다
-  PCQ.end=true; _pcPaint(); var b=document.querySelector('#pc_sheet .pc-ok'); if(b){ try{ b.focus({preventScroll:true}); }catch(e){} }
+  PCQ.end=true; _pcGrow(_pcPaint); var b=document.querySelector('#pc_sheet .pc-ok'); if(b){ try{ b.focus({preventScroll:true}); }catch(e){} }
+}
+/* ★[PC_END_GROW_1129 부장 J-1129-99 ③] 질문 창 높이(_pcFit)는 질문만 잰다 — 끝 화면까지 재면 질문 창이 다 커져 «칩 아래 52 · 29%»가 깨진다.
+     대신 끝 화면으로 바뀔 때 높이가 .22s 로 부드럽게 늘어난다 · 움직임 줄이기면 바로 바꾼다 */
+function _pcGrow(paint){
+  var sh=$('pc_sheet'); if(!sh){ paint(); return; }
+  var h0=sh.offsetHeight; paint(); if(_pcReduce()) return;
+  var h1=sh.offsetHeight; if(!(h1>h0+1)) return;
+  sh.style.height=h0+'px'; void sh.offsetHeight;
+  sh.style.transition='height .22s var(--ease,ease)'; sh.style.height=h1+'px';
+  var done=function(){ sh.removeEventListener('transitionend', done); sh.style.transition=''; sh.style.height=''; };
+  sh.addEventListener('transitionend', done); setTimeout(done, 320);
 }
 function _pcPrev(){ if(PCQ.busy||PCQ.end||PCQ.i===0) return; clearTimeout(PCQ.t); PCQ.t=null; PCQ.i--; _pcPaint(); _pcFocusQ(); }
 /* 끝 화면 — 방금 답한 줄(답한 것 = 금 점 · 아직 = 빈 원) + 먹 단추 하나 «확인했어요» */

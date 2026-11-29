@@ -82,7 +82,15 @@ try {
   await wait(1500); SV.fail = true;
   await click(pg, '#pc_sheet .pc-chip[data-v="y"]'); await wait(600); s = await sheet(pg);
   ok('저장 실패 — 넘어가지 않음 · 코드 S 줄 · 고른 표시 풀림', s.q === '양가 어머님께 화촉 순서를 말씀드렸어요?' && /\(코드 S\d/.test(s.slot) && !s.sel, s);
-  SV.fail = false; await click(pg, '#pc_sheet .pc-chip[data-v="y"]'); await wait(700); s = await sheet(pg);
+  { const a = await pg.evaluate(() => { const sh = document.getElementById('pc_sheet'), e = sh.querySelector('.pc-err'), c = [...sh.querySelectorAll('.pc-chip')];
+      return { radio: sh.querySelectorAll('[role=radio],[role=radiogroup],[aria-checked]').length, pressed: c.map((x) => x.getAttribute('aria-pressed')).join(','), alert: sh.querySelectorAll('[role=alert]').length, live: sh.querySelector('#pc_slot').getAttribute('aria-live'), align: e && getComputedStyle(e).textAlign }; });
+    ok('[PC_CHIP_BTN_1129 ①] 칩은 보통 단추 · aria-pressed · [②] 오류 줄 role alert 없음(칸 polite 하나) · [⑥] 오류 줄 왼쪽 정렬', a.radio === 0 && a.pressed === 'false,false' && a.alert === 0 && a.live === 'polite' && a.align === 'left', a); }
+  SV.fail = false;
+  { const g = await pg.evaluate(() => new Promise((res) => { const sh = document.getElementById('pc_sheet'), h0 = sh.offsetHeight, hs = []; document.querySelector('#pc_sheet .pc-chip[data-v="y"]').click();
+      const t0 = performance.now(); (function f() { hs.push(Math.round(sh.offsetHeight)); if (performance.now() - t0 < 900) requestAnimationFrame(f); else res({ h0, hs, end: !!sh.querySelector('.pc-ok'), h1: sh.offsetHeight, tr: sh.style.transition }); })(); }));
+    const mid = g.hs.filter((h) => h > g.h0 + 2 && h < g.h1 - 2).length;
+    ok('[PC_END_GROW_1129 ③] 끝 화면으로 바뀔 때 높이가 .22s 로 늘어남(중간 높이 프레임 있음 · 끝나면 인라인 높이 풀림)', g.end && g.h1 > g.h0 && mid >= 2 && !g.tr, { h0: g.h0, h1: g.h1, mid, tr: g.tr }); }
+  s = await sheet(pg);
   ok('끝 화면 «이번에 여쭐 것은 여기까지예요» · «확인했어요» 하나', s && s.q === '이번에 여쭐 것은 여기까지예요' && s.end, s);
   await click(pg, '#pc_sheet .pc-ok'); await wait(500); let h = await hub(pg);
   const left = h.top.match(/남은 것 (\d+)개/); const rowsN = h.secs.filter((x) => /지금 남은 것|스튜디오에 보낼 것/.test(x[0])).reduce((a, x) => a + x[1], 0);

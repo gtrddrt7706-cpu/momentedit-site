@@ -78,6 +78,12 @@ function run(PC, tag) {
   { const { P } = mk(PC, S0(), 14); const b2 = P.Q.find((q) => q.code === 'B2'); t(PC.laterLine(b2, P, WED) === '괜찮아요 · 준비 체크에 남겨 둘게요', '마지막 묻는 묶음이면 «남겨 둘게요»', PC.laterLine(b2, P, WED)); }
   { const S = S0({ on: { declare: 1, candle: 1, ring: 1 }, mkc: { 'p:declare:0': 1, 'p:candle:0': 1, 'p:ring:0': 1 } }); const { L, P } = mk(PC, S, 30);
     t(L.left === 0 && P.sub === '모두 챙기셨어요', '다 했으면 «모두 챙기셨어요»', P.sub + ' · ' + L.left); }
+  // ★[PC_LATE_ORDER_1129 부장 J-1129-99 ④] D-1 — ① 마감 지남 → ② 오늘 → ③ 날짜 → ④ 없음 · 지난 질문 줄은 late · 맨 위 줄이 오늘이면 «오늘 마감 n개»
+  { const { P } = mk(PC, S0(), 1); const ks = P.rows.map((x) => (x.late ? 'L' : x.today ? 'T' : x.due ? 'D' : 'N'));
+    t(ks.join('') === ks.slice().sort((a, b) => 'LTDN'.indexOf(a) - 'LTDN'.indexOf(b)).join(''), '④ 차례 = 마감 지남 → 오늘 → 날짜 → 없음', ks.join(''));
+    t(P.rows.filter((x) => x.q && x.q.q && ['B1', 'B2', 'B5'].indexOf(x.q.code) > -1).every((x) => x.late), '④ D-1 B1 · B2 · B5 줄은 마감 지남', JSON.stringify(P.rows.map((x) => [x.q && x.q.code, x.due, x.late])));
+    t(/ · 오늘 마감 \d+개$/.test(P.sub) && P.sub.indexOf('다음 마감') < 0, '④ 가장 가까운 마감이 오늘 → «오늘 마감 n개»', P.sub); }
+  { const { P } = mk(PC, S0(), 20); t(!P.rows.some((x) => x.late) && P.sub.indexOf('다음 마감') > 0, '④ D-20 은 지난 줄 없음 · «다음 마감»', P.sub); }
   return out;
 }
 
@@ -90,6 +96,8 @@ const MUT = [
   ['띠 질문을 줄에서 빼지 않는다(두 번 셈)', (s) => s.replace('return !r.got && !inQ[r.id];', 'return !r.got;').replace('return !inQ[r.id]; }).length', 'return true; }).length')],
   ['새 묶음에 asked 를 비우지 않는다', (s) => s.replace("if (!r || r.b !== cur.n) return { b: cur.n, asked: [], auto: 0, isNew: true, ok: !!r };", "if (!r) return { b: cur.n, asked: [], auto: 0, isNew: true, ok: false };")],
   ['읽는 분 없음도 질문으로', (s) => s.replace("if (w === SETUP.declare) return { id: r.id, k: k, code: 'B1', setup: 'ritual:declare', row: r };", '')],
+  ['지난 줄에 «마감 지남»을 안 붙인다', (s) => s.replace('late: !!(d && today && d < today)', 'late: false')],
+  ['오늘 마감을 «다음 마감»으로', (s) => s.replace("(nToday ? ' · 오늘 마감 ' + nToday + '개' : nd ?", "(nd ?")],
   ['«분» 덧붙이기를 뺀다', (s) => s.replace("var who = /분$/.test(m[1]) ? m[1] : m[1] + '분';", 'var who = m[1];')],
 ];
 MUT.forEach(([name, f]) => { let PC; try { PC = load('assets/prep-check.js', 'PrepCheck', f); } catch (e) { return; } const red = run(PC, name).some(([c]) => !c); ok(red, '깨 보기 «' + name + '» → 빨강이어야 한다'); });

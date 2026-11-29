@@ -24598,6 +24598,14 @@ chk "html:row('준비할 것', '', 'mp_prepHub', '열기'" mypage.html 1   # 끈
 chk 'PREPCHK_1129' assets/prep-check.js 1
 chk '/assets/prep-check.js' mypage.html 1
 nochk 'prepchk=' mypage.html   # URL 값으로 켜지 않는다(고객이 켤 수 없게)
+# ★[PC_CHIP_BTN_1129 · PC_END_GROW_1129 · PC_LATE_ORDER_1129 · PC_SLOT_LEFT_1129 2026-11-29 부장 J-1129-99 · 3-1 J-1129-151] 준비 체크 질문 창 1회 반영
+chk 'PC_CHIP_BTN_1129' mypage.html 1
+nochk 'class="rev-chip pc-chip.*role="radio"' mypage.html
+nochk 'wz-err pc-err" role="alert"' mypage.html
+chk 'function _pcGrow(paint)' mypage.html 1
+chk 'PC_LATE_ORDER_1129' mypage.html 1
+chk 'PC_LATE_ORDER_1129' assets/prep-check.js 2
+chk '.pc-slot .wz-err{margin:0;font-family:var(--serif-ko);font-size:12px;line-height:1.6;color:var(--seal);text-align:left' mypage.html 1
 # ★[BOW_LINE_PLAIN_1123 2026-11-23 사장님 «자세 보기가 있으니 팁은 빼고 일반적으로 문구만»] 맞절 줄 머리 «팁 · 사진에 예쁘게 남는 인사예요» 걷음 · 짧은 판 «두 분이 마주 보고 서로에게 인사해요. 자세 보기»
 chk 'BOW_LINE_PLAIN_1123' order-preview.html 1
 nochk '팁 · 사진에 예쁘게 남는 인사' order-preview.html 0

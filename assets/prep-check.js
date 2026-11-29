@@ -110,8 +110,11 @@
     var inQ = {}; Q.forEach(function (q) { inQ[q.id] = 1; });
     /* 지금 남은 것 — 체크 안 한 준비할 것 중 띠에 없는 것 · 마감이 가까운 것부터(질문의 마지막 묻는 날 · 없으면 뒤) */
     var lastOf = function (r) { var q = byId[r.id]; return (q && !q.setup && wed) ? addDays(wed, -LAST[q.k]) : ''; };
-    var rows = (L.two || []).filter(function (r) { return !r.got && !inQ[r.id]; }).map(function (r, i) { return { r: r, q: byId[r.id] || null, due: lastOf(r), i: i }; });
-    rows.sort(function (a, b) { var x = a.due || '9999', y = b.due || '9999'; return x < y ? -1 : x > y ? 1 : a.i - b.i; });
+    /* ★[PC_LATE_ORDER_1129 부장 J-1129-99 ④] 차례 = ① 마감 지남(알약 «마감 지남» · 축가 반주 줄과 같은 말) → ② 오늘(«오늘까지») → ③ 날짜 가까운 순 → ④ 날짜 없음.
+         종전엔 날짜만 견줘 지난 줄이 날짜 없이 맨 위에 서고, 오늘 마감 줄이 그 아래로 밀렸다(D-1 실측) */
+    var rows = (L.two || []).filter(function (r) { return !r.got && !inQ[r.id]; }).map(function (r, i) { var d = lastOf(r); return { r: r, q: byId[r.id] || null, due: d, late: !!(d && today && d < today), today: !!(d && today && d === today), i: i }; });
+    var rank = function (x) { return x.late ? 0 : x.today ? 1 : x.due ? 2 : 3; };
+    rows.sort(function (a, b) { var ra = rank(a), rb = rank(b); if (ra !== rb) return ra - rb; var x = a.due || '9999', y = b.due || '9999'; return x < y ? -1 : x > y ? 1 : a.i - b.i; });
     var done = (L.two || []).filter(function (r) { return r.got; }).map(function (r) { return { r: r, q: byId[r.id] || null }; });
     /* 셈 — L.left 그대로 · 띠 Q 는 그 안에 든다 */
     var pend = (L.send || []).concat(L.two || []).filter(function (r) { return r.req && !r.got && !r.closed && r.status !== 'part'; });
@@ -122,7 +125,13 @@
     /* 다음 확인 — 지금 묶음 뒤 아직 안 한 질문을 다시 묻는 날 */
     var na = ''; qs.forEach(function (q) { if (q.setup || q.got || !wed) return; var d = nextAskOf(q.k, cur ? cur.k : '', wed); if (d && (!today || d > today) && (!na || d < na)) na = d; });
     var left = L.left || 0;
-    var sub = left ? ('남은 것 ' + left + '개' + (nd ? ' · 다음 마감 ' + md(nd) : '')) : (na ? '다음 확인은 ' + md(na) : '모두 챙기셨어요');
+    /* [PC_LATE_ORDER_1129 ④] 가장 가까운 마감이 오늘이면 «다음 마감 M월 D일» 대신 «오늘 마감 n개»(보낼 것 + 질문 중 오늘이 마감인 것) */
+    var nToday = 0;
+    if (nd && today && nd === today) {
+      (L.send || []).forEach(function (r) { if (r.req && !r.got && !r.closed && r.dueYmd === today) nToday++; });
+      qs.forEach(function (q) { if (!q.setup && !q.got && wed && addDays(wed, -LAST[q.k]) === today) nToday++; });
+    }
+    var sub = left ? ('남은 것 ' + left + '개' + (nToday ? ' · 오늘 마감 ' + nToday + '개' : nd ? ' · 다음 마감 ' + md(nd) : '')) : (na ? '다음 확인은 ' + md(na) : '모두 챙기셨어요');
     return { win: cur, rec: rec, store: store, Q: Q, qs: qs, rows: rows, done: done, left: left, rowsLeft: rowsLeft, nextDue: nd, nextAsk: na, sub: sub,
       isNew: !!(store && rec.isNew), autoOpen: !!(store && !rec.auto && Q.length > 0) };   // 자동 열기는 저장소를 쓰는 기기에서 그 묶음 첫 «열기» 한 번
   }
