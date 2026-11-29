@@ -553,7 +553,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     <div class="row"><label>성혼 선언 읽는 분</label><span id="rWho"></span></div>
     <div class="row"><label>편지</label><span id="rLetter"></span></div>
     <div class="row"><label>덕담(어른 말씀)</label><span id="rBless"></span></div>
-    <div class="row"><label>곁들임</label><span id="rValley"></span></div>
+    <!-- ★«곁들임» 줄(rValley · 없음 · 와인 · 케이크) 되살리기 금지 — 2026-10-17 사용자 지시(CAKE_OLD_OFF_1017)로 삭제 · 사이 순서는 WINE_RETIRED(2026-08-16)로 폐지 · 엔진이 valley 를 소리로 내지 않는다 [VALLEY_ROW_OFF_1129] -->
     <div class="row"><label>하객 맞이 목소리</label><span id="rGV"></span></div>
     <div class="row"><label>온라인 참석 안내</label><span id="rDigital"></span></div>
     <div class="row"><label>식사 자리</label><span id="rMeal"></span></div>
@@ -809,7 +809,8 @@ var OPT = {
      ★«나레이션» · «하객 응답» · «가족 낭독» · «다 함께» · 읽는 분 목록(신랑 아버님 · 신부 아버님 · 친구 · 지인) 칩 금지 — 사용자 지시로 삭제 */
   rLetter: ['letter',[['parent','부모님께'],['each','서로에게'],['both','둘 다']]],
   rBless:  ['bless', [['off','없음'],['on','있음']]],
-  rValley: ['valley',[['none','없음'],['wine','와인'],['cake','케이크']]],
+  /* ★rValley(«곁들임» 칩 · 없음 · 와인 · 케이크) 되살리기 금지 — 2026-10-17 사용자 지시(CAKE_OLD_OFF_1017)로 삭제 [VALLEY_ROW_OFF_1129]
+     케이크: 엔진 ritual-cue.js norm 이 옛 초안 valley:'cake' → 'none'(759행) · 와인: 사이 순서 폐지 WINE_RETIRED(922행 · GADD 에 valley 없음 932행) — valley 값이 무엇이든 큐가 같다 */
   rGV:     ['guestVoice',[['nar','나레이션'],['couple','두 분 목소리']]],
   rDigital:['digital',[[false,'없음'],[true,'있음']]],
   /* ★[CONSOLE_INJECT_1019 검토 138-0] 관리자 «당일 콘솔» 단추가 실어 오는 값 — 디렉터가 현장에서 바로잡을 수 있게 칩으로도 둔다 */
