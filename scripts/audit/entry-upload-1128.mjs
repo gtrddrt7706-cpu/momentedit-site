@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* ★★[UP_FILE_HOWTO_1128 · UP_KEEP_LINE_1128 · WALK_WHY_1128 · MU_FILE_NAME_1128 · INAPP_FILE_1128 2026-11-28 대표님 «추천대로»(입장곡 가사 빼기 방 작은 일)]
+/* [PICK_LISTEN_1129] 직접 적기는 «직접 고르기» 창 안 «숫자로 적기»로 옮겼다 — 창을 열고 적는다 · ★★[UP_FILE_HOWTO_1128 · UP_KEEP_LINE_1128 · WALK_WHY_1128 · MU_FILE_NAME_1128 · INAPP_FILE_1128 2026-11-28 대표님 «추천대로»(입장곡 가사 빼기 방 작은 일)]
    진짜 식순 화면(order-preview.html) ② 입장 «입장 음악» — 곡 올리기 칸 작은 일 다섯을 손가락처럼 누른다.
    A 안내 창 1번 = 파일 구하는 법(카톡 · 드라이브는 저장부터 · 아이폰은 ‹파일에 저장› · 음악 앱 곡은 안 됨) · 요약 = «올린 곡은 스튜디오가 당일 진행에만 쓰고, 예식 뒤 30일에 지워요.»
    B 안드로이드 카톡 앱 안 → «곡 파일 올리기» = 앱 안 안내 창(곡 파일 제목 · 브라우저로 열기 · 주소 복사 · 여기서 해 볼게요) · 파일 창 없음 → «여기서 해 볼게요» → 파일 창 → 다음엔 바로 파일 창 · 녹음 쪽 허락(ok)은 그대로
@@ -60,10 +60,10 @@ try {
     ok('B 다음 «다른 곡 올리기»는 창 없이 바로 파일 창', !!ch2 && !(await panel(pg)), { ch2: !!ch2 });
     if (ch2) await pg.keyboard.press('Escape');
     // D — 직접 적기 2:10 → 곡 길이 150초 · 커진 뒤 20초 안팎
-    await pg.fill('#muOwn', '2:10'); await pg.click('[data-fk="muownset"]'); await pg.waitForTimeout(500);
+    await pg.click('[data-fk="mupick"]'); await pg.waitForTimeout(300); await pg.click('[data-fk="mupknum"]'); await pg.waitForTimeout(200); await pg.fill('#muOwn', '2:10'); await pg.click('[data-fk="muownset"]'); await pg.waitForTimeout(500);
     const D = await pg.evaluate(() => { const u = EntryMusic._t.ups(), c = u.own; return { note: (document.querySelector('.ls-mu .mu-hks .mu-row.on .mu-a') || {}).textContent, after: c && c.after, rec: (document.querySelector('.ls-mu .mu-hks .mu-row .mu-a') || {}).textContent }; });
     const N = Math.floor(D.after || 0);
-    ok(`D 걷는 중에 끝나는 자리 → «걷는 중에 곡이 끝나요 · 커진 뒤 ${N}초만 남아요»(파일에서 잰 값) · 이어지는 자리는 그대로 [WALK_WHY_1128]`, D.note === `직접 적은 자리 · 걷는 중에 곡이 끝나요 · 커진 뒤 ${N}초만 남아요` && N >= 15 && N <= 25 && /걷는 동안 곡이 이어져요$/.test(D.rec || ''), D);
+    ok(`D 걷는 중에 끝나는 자리 → «걷는 중에 곡이 끝나요 · 커진 뒤 ${N}초만 남아요»(파일에서 잰 값) · 이어지는 자리는 그대로 [WALK_WHY_1128]`, D.note === `직접 고른 자리 · 걷는 중에 곡이 끝나요 · 커진 뒤 ${N}초만 남아요` && N >= 15 && N <= 25 && /걷는 동안 곡이 이어져요$/.test(D.rec || ''), D);
     // E — 보내는 이름
     const E = await pg.evaluate(() => { const f = new File([new Uint8Array(4)], 'AUD-20261128-WA0003.mp3', { type: 'audio/mpeg' }); const u = EntryMusic._t.ups(), keep = u.meta; const out = {};
       u.meta = { t: 'Until I Found You', a: 'Stephen Sanchez' }; out.tag = EntryMusic._t.svName(f);
