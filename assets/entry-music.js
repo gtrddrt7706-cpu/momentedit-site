@@ -238,6 +238,9 @@
   var MR_K=['orig','ai','soft'], MR_T={orig:'원곡 그대로',ai:'가사 빼고',soft:'잔잔하게'}, MR_XF=0.3, MR_SR=44100, MR_CACHE='me-mr-v1';
   var MRW=null, MRQ={}, MRN=0, MJ={st:'',sig:'',p:0,a:0,b:0,buf:null,L:null,R:null,tk:0,up:'',uperr:'',utk:0,wl:null}, MSOFT={}, MREC={}, MGET={}, MCHK={};
   function mrOn(){ return MR_ON; }
+  /* ★[MR_TEST_TIMER_1129 부장 11/29 «실기기 확인 · 67MB 받는 시간 · 만드는 시간»] 시험 주소(?mr=1)에서만 칩 아래에 받기 · 만들기 초를 보인다 — 고객 화면(스위치를 켠 뒤)에는 나오지 않는다 */
+  var MR_TEST=(function(){ try{ return /[?&]mr=1(&|$)/.test(location.search); }catch(x){ return false; } })();
+  function mrSec(){ if(!MR_TEST||!MJ.t0) return ''; var now=MJ.t9||Date.now(), d=MJ.td||0, dl=d?Math.round((d-MJ.t0)/1000):(MJ.st==='run'&&MJ.dl?Math.round((now-MJ.t0)/1000):0), mk=d?Math.round((now-d)/1000):(MJ.dl?0:Math.round((now-MJ.t0)/1000)); return ' · 받기 '+dl+'초 · 만들기 '+mk+'초'; }
   function mrSig(mu){ return mu?(mu.src==='rec'?'rec:'+mu.k:'up:'+(mu.sid||'')):''; }
   function mrW(){ if(MRW) return MRW; MRW=new Worker('/assets/entry-mr-worker.js?v=1129mr',{type:'module'});
     MRW.onmessage=function(ev){ var d=ev.data||{}, q=MRQ[d.id]; if(!q) return; if(d.type==='prog'){ if(q.prog) q.prog(d); return; } delete MRQ[d.id]; if(d.type==='done') q.ok({L:d.L,R:d.R}); else q.no(new Error(d.msg||'mr')); };
@@ -260,11 +263,11 @@
   function mrProg(){ var el=D.querySelector('.ls-mr [data-fk="mumr:ai"]'); if(el) el.style.setProperty('--wp',Math.round(clamp(MJ.p,0,1)*100)+'%'); }
   function mrStop(){ MJ.tk++; if(MJ.st==='run'){ mrStopW(); MJ.st=''; } mrWake(false); }
   function mrStart(again){ var u=upCur(), mu=St().mu; if(!u||!u.Sg||!mu||mu.src!=='up'||!upOn()) return; mrStop(); var tk=++MJ.tk, sig=mrSig(mu), w=mrWin(u);
-    MJ.st='run'; MJ.p=0; MJ.sig=sig; MJ.a=w.a; MJ.b=w.b; MJ.buf=null; MJ.L=MJ.R=null; MJ.up=''; MCHK[sig]=1; mrWake(true); if(again) toast(again); mrRedraw();
+    MJ.st='run'; MJ.t0=Date.now(); MJ.td=0; MJ.t9=0; MJ.dl=false; MJ.p=0; MJ.sig=sig; MJ.a=w.a; MJ.b=w.b; MJ.buf=null; MJ.L=MJ.R=null; MJ.up=''; MCHK[sig]=1; mrWake(true); if(again) toast(again); mrRedraw();
     seg44(u.Sg.buf,u.Sg.o||0,w.a,w.b).then(function(x){ if(tk!==MJ.tk) throw new Error('STOP');
-      return mrRun('hq3',x.L,x.R,function(p){ if(tk!==MJ.tk) return; MJ.p=p.phase==='dl'?0.25*(p.got/(p.total||1)):p.phase==='prep'?0.3:p.phase==='run'?0.3+0.7*(p.done/(p.total||1)):MJ.p; mrProg(); }); })
-    .then(function(r){ if(tk!==MJ.tk) return; MJ.st='done'; MJ.p=1; MJ.L=r.L; MJ.R=r.R; MJ.buf=mrBuf(r.L,r.R); mrWake(false); var m2=St().mu; if(m2&&mrSig(m2)===sig&&m2.mrf&&m2.mrf.st==='studio') delete m2.mrf; scReset(); toast('가사를 뺐어요 · 들어 보세요'); mrSend(); mrRedraw(); })
-    .catch(function(err){ if(tk!==MJ.tk) return; mrWake(false); var m=String(err&&err.message||err); if(m==='STOP') return; MJ.st='fail';
+      return mrRun('hq3',x.L,x.R,function(p){ if(tk!==MJ.tk) return; if(p.phase==='dl') MJ.dl=true; else if(!MJ.td&&(p.phase==='prep'||p.phase==='run')) MJ.td=MJ.dl?Date.now():MJ.t0; if(MR_TEST) mrTick(); MJ.p=p.phase==='dl'?0.25*(p.got/(p.total||1)):p.phase==='prep'?0.3:p.phase==='run'?0.3+0.7*(p.done/(p.total||1)):MJ.p; mrProg(); }); })
+    .then(function(r){ if(tk!==MJ.tk) return; MJ.t9=Date.now(); MJ.st='done'; MJ.p=1; MJ.L=r.L; MJ.R=r.R; MJ.buf=mrBuf(r.L,r.R); mrWake(false); var m2=St().mu; if(m2&&mrSig(m2)===sig&&m2.mrf&&m2.mrf.st==='studio') delete m2.mrf; scReset(); toast('가사를 뺐어요 · 들어 보세요'); mrSend(); mrRedraw(); })
+    .catch(function(err){ if(tk!==MJ.tk) return; mrWake(false); var m=String(err&&err.message||err); if(m==='STOP') return; MJ.t9=Date.now(); MJ.st='fail';
       var c=/받지 못|HTTP|sha256|fetch|network|Failed to fetch|load/i.test(m)?'M6':'M4', m3=St().mu; if(m3&&mrSig(m3)===sig){ m3.mrf={st:'studio',a:w.a,b:w.b,c:c}; save(); } mrRedraw(); }); }
   /* 스튜디오로 — 곡과 같은 길(마이페이지 → ritualFile) · 키 mumr */
   function mrSend(){ var mu=St().mu; if(!emb()||!MJ.L||!mu||mrSig(mu)!==MJ.sig) return; var tk=++MJ.utk, bl=mrWav(MJ.L,MJ.R), rd=new FileReader(); MJ.up='up'; MJ.uperr=''; mrRedraw();
@@ -314,7 +317,9 @@
     else if(v==='ai'&&MJ.up==='fail') t='스튜디오로 보내지 못했어요 · <button type="button" class="pk-link" data-fk="mrsend" onclick="emAct(\'mrsend\')">다시 보내기</button> (코드 '+e(MJ.uperr||'U9')+')';
     else if(v==='ai'&&MJ.up==='up') t='스튜디오로 보내는 중이에요';
     else if(v==='ai') t='목소리가 조금 남을 수 있어요';   /* 정직한 한 줄(섹션 방 확정) */
+    if(MR_TEST&&v==='ai'&&!rec&&MJ.t0&&MJ.sig===mrSig(mu)) t+=mrSec();
     return t?'<span class="bgm-note mr-note" data-fk="mrnote">'+t+'</span>':''; }
+  var MR_TT=0; function mrTick(){ if(MR_TT) return; MR_TT=setTimeout(function(){ MR_TT=0; var n=D.querySelector('.ls-mr [data-fk="mrnote"]'); if(n&&MJ.st==='run'){ var mu=St().mu; n.innerHTML=mrNote(mu&&mu.mr,mu&&mu.src==='rec',true).replace(/^<span[^>]*>|<\/span>$/g,''); } if(MJ.st==='run') mrTick(); },1000); }
   function mrSync(box){ if(!MR_ON||!box) return; var r=box.parentNode.querySelector('.ls-mr'), h=mrRow(); if(!h){ if(r) r.parentNode.removeChild(r); return; } var t=D.createElement('div'); t.innerHTML=h; var nw=t.firstChild; if(r) r.parentNode.replaceChild(nw,r); else box.parentNode.insertBefore(nw,box.nextSibling); try{ if(typeof _cgEven==='function') _cgEven(); }catch(x){} if(!r) setTimeout(mrCheck,0); }
   function mrRedraw(){ var r=D.querySelector('.ls-mr'); if(!r){ var mb=D.querySelector('.ls-mu'); if(mb&&mrRow()) rowRedraw(); return; } var t=D.createElement('div'); t.innerHTML=mrRow(); var nw=t.firstChild; if(!nw){ r.parentNode.removeChild(r); return; } r.parentNode.replaceChild(nw,r); try{ if(typeof _cgEven==='function') _cgEven(); }catch(x){} }
   function mrPick(k){ var mu=St().mu; if(!mu||MR_K.indexOf(k)<0) return; if(mu.mr===k){ mrRedraw(); return; } hush(); mu.mr=k; save(); scReset();

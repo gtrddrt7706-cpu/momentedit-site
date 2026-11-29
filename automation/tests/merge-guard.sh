@@ -24871,3 +24871,6 @@ chk 'REC_MR_1129' automation/platform/80_production.gs 3
 chk 'REC_MR_1129' scripts/audit/rec-song-server.mjs 3
 chk "  'songs.json': '3a7f8be08a7753664391ab0ce4a7f60b9313887ddd841bbaa5b0dd423b1915ee'" automation/platform/80_production.gs 1   # [REC_MR_1129] af · sf 칸을 더한 목록의 지문(문서 저장소 files/songs.json 과 같다)
 nochk "  'songs.json': 'b61c1f59a9d6a1ae963525b9c8d2ffe99e5b9f5592f427893e2f3b6c62b3761b'" automation/platform/80_production.gs   # [REC_MR_1129] 옛 목록 지문(반주 칸 없음)이 되살아나면 새 목록이 안 올라간다
+# ★[MR_TEST_TIMER_1129 부장 11/29 «실기기 확인 · 받는 시간 · 만드는 시간»] 시험 주소(?mr=1)에서만 «가사 빼고» 칩 아래에 받기 · 만들기 초 — 고객 화면에는 없다
+chk 'MR_TEST_TIMER_1129' assets/entry-music.js 1
+chk "return ' · 받기 '+dl+'초 · 만들기 '+mk+'초';" assets/entry-music.js 1
