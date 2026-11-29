@@ -2,7 +2,7 @@
 /* ★★[SONG_MR_1130 2026-11-30 6-0 명세 J-1129-126 ③-2a · 1-0 값] 당일 콘솔 축가 반주(MR) — 스위치 ?smr=1
    ① 받기 · 고르기 — 목록 key 'mr' · 스튜디오 확인 ✓(okMap.mr.id)가 목록에 있으면 그 파일 · 없으면 가장 새 파일 · 옛 GAS(okMap 에 mr 없음)도 가장 새 파일
    ② 크기 — 1 kHz 사인(진폭 0.1 · −23.0 LUFS) → 이득 +7.0 dB(−16 LUFS) · 봉우리가 큰 파일은 정점 −1 dBFS 에서 멈춘다 · 자르기 없음(재생 길이 = 파일 길이)
-   ③ 축가 사람 구간 — 저절로 틀지 않는다 · 큰 단추 «MR 시작» → 재생(처음부터) → «MR 멈춤» → 멈춤 → «MR 처음부터»로 앞부분부터 다시 → 끝 → 큰 단추 = 다음(축가 마무리) → 다음 순서로 · MR 거둠
+   ③ 축가 사람 구간 — 저절로 틀지 않는다 · 큰 단추 «MR 시작» → 재생(처음부터) → 나오는 동안 GO · PageDown 은 쉼([SMR_GO_REST_1130]) → «MR 멈춤» 단추로 멈춤 → «MR 처음부터»로 앞부분부터 다시 → 끝 → 큰 단추 = 다음(축가 마무리) → 다음 순서로 · MR 거둠
    ④ 거두기 — 전체 정지 · 뒤로 = MR 멈추고 처음으로 · 음악만 멈춤 = MR 도 소리 0(음악 마스터 아래)
    ⑤ 파일 없음 — 시작 전 점검 «축가 반주 없음 · 스튜디오 확인» · 큰 단추 «MR 없음 · 넘기기» → 누르면 다음으로(빨간 줄 없음)
    ⑥ 스위치 꺼짐(?smr 없음) = 지금 화면 · 소리 — 반주를 받지 않고 · 점검 칸 · 단추 그대로 · ⑦ 고객 화면(embed=1)에는 켜지지 않는다
@@ -78,9 +78,11 @@ try {
     const m0 = await mainTxt(c.p);
     ok('③ 축가 사람 구간 — 저절로 틀지 않고 큰 단추 «MR 시작 · 이름 · 길이»', g.live && /^MR 시작/.test(m0) && /확인한 반주\.wav · 0:06/.test(m0) && (await c.st()).ph === '', { m0, live: g.live });
     await tap(c.p); await c.p.waitForTimeout(1200); const s1 = await c.st(), m1 = await mainTxt(c.p);
-    ok('③ 첫 GO = MR 시작(처음부터) · 이득 마디가 맞춘 값 · 음악 마스터 아래 · 큰 단추 «MR 멈춤»', s1.ph === 'play' && !s1.paused && s1.t > 0.5 && s1.gn === s0.g && /^MR 멈춤/.test(m1) && (await pos(c.p)).startsWith((g.i + 1) + ' /'), { s1, m1 });
-    await tap(c.p); await c.p.waitForTimeout(300); const s2 = await c.st(), m2 = await mainTxt(c.p), mr = await c.p.isVisible('#bMr');
-    ok('③ 둘째 GO = 멈춤(순서는 그대로) · 큰 단추 «다음 · 축가 마무리 · MR 멈춤 중» · «MR 처음부터» 보임', s2.ph === 'pause' && s2.paused && /^다음/.test(m2) && /MR 멈춤 중/.test(m2) && mr && (await pos(c.p)).startsWith((g.i + 1) + ' /'), { s2, m2, mr });
+    ok('③ 첫 GO = MR 시작(처음부터) · 이득 마디가 맞춘 값 · 음악 마스터 아래 · 큰 단추 «MR 나오는 중» · «MR 멈춤» 단추만 보임', s1.ph === 'play' && !s1.paused && s1.t > 0.5 && s1.gn === s0.g && /^MR 나오는 중/.test(m1) && (await c.p.isVisible('#bMrStop')) && !(await c.p.isVisible('#bMr')) && (await pos(c.p)).startsWith((g.i + 1) + ' /'), { s1, m1 });
+    await tap(c.p); await c.p.waitForTimeout(300); await c.p.waitForTimeout(1700); await c.p.keyboard.press('PageDown'); await c.p.waitForTimeout(300); const s1b = await c.st();
+    ok('③ [SMR_GO_REST_1130] MR 이 나오는 동안 GO · PageDown 은 아무 일도 하지 않는다(계속 흐름 · 순서 그대로)', s1b.ph === 'play' && !s1b.paused && s1b.t > s1.t && (await pos(c.p)).startsWith((g.i + 1) + ' /'), { s1b, pos: await pos(c.p) });
+    await c.p.click('#bMrStop'); await c.p.waitForTimeout(300); const s2 = await c.st(), m2 = await mainTxt(c.p), mr = await c.p.isVisible('#bMr');
+    ok('③ «MR 멈춤» 단추 = 멈춤(순서는 그대로) · 큰 단추 «다음 · 축가 마무리 · MR 멈춤 중» · «MR 처음부터» 보임', s2.ph === 'pause' && s2.paused && /^다음/.test(m2) && /MR 멈춤 중/.test(m2) && mr && !(await c.p.isVisible('#bMrStop')) && (await pos(c.p)).startsWith((g.i + 1) + ' /'), { s2, m2, mr });
     await c.p.click('#bMr'); await c.p.waitForTimeout(250); const s3 = await c.st();
     ok('③ «MR 처음부터» = 앞부분부터 다시(0.6초 안에서 흐름)', s3.ph === 'play' && !s3.paused && s3.t < 0.6, s3);
     await c.p.waitForFunction(() => window.__smr().ph === 'end', null, { timeout: 15000 }).catch(() => {}); const s4 = await c.st(), m4 = await mainTxt(c.p);
