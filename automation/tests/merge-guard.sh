@@ -24912,3 +24912,4 @@ nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automat
 # ★[FAQ_GUARANTEE_1130 2026-11-30 J-1129-175 대표님 결정 ⑤] 홈 FAQ 보증인원 질문 — 화면 · JSON-LD 둘 다(docs PR #158 44346b5 안 2 글자 그대로)
 chk '<span>웨딩홀처럼 보증인원과 식대를 미리 정해야 하나요?</span>' index.html 1
 chk '"name": "웨딩홀처럼 보증인원과 식대를 미리 정해야 하나요?"' index.html 1
+chk 'FAQ_EG_GRID_680_1130' index.html 1                 # HALLMARK H-5 — 칩 2×2 를 폰 전체로(이 커밋만 되돌리면 389 이하로 돌아감)
