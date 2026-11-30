@@ -25178,3 +25178,6 @@ chk "var SMR_LUFS = -16, SMR_PEAK_DB = -1;" console.html 1   # 1-0 값(−16 LUF
 chk "function smrSync(){ if (!SMR) return; if (SMR.i >= 0 && (SMR.i !== cur || phase !== 'live')) smrStop();" console.html 1   # 순서가 바뀌거나 사람 구간을 벗어나면 거둔다(전체 정지 · 뒤로 · 점프)
 chk 'SONG_MR_1130' scripts/audit/console-smr-1130.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-smr-1130.mjs >/dev/null 2>&1; _smr=$?; if [ "$_smr" = 1 ]; then echo 'FAIL console-smr-1130: 당일 콘솔 축가 반주(받기 · 크기 · 시작 · 멈춤 · 처음부터 · 끝 · 거두기 · 파일 없음 · 스위치)가 깨졌습니다 — node scripts/audit/console-smr-1130.mjs'; fail=1; elif [ "$_smr" = 0 ]; then echo 'ok console-smr-1130: 당일 콘솔 축가 반주'; else echo 'skip console-smr-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
+# ★[CT_NUM_LINING 2026-11-30 J-1129-198 R2-4 · 부장 판정] 계약서 조 번호 · 목차 · 바닥글 숫자 lining-nums · 목차 «중요» 10px — CSS 만(계약 글 그대로)
+chk '.toc-list a .tn,.art-num,footer{font-variant-numeric:lining-nums}' contract/v1-1.html 1
+chk '.toc-key{font-size:10px;' contract/v1-1.html 1

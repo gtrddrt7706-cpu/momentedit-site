@@ -86,7 +86,7 @@ main{max-width:var(--max);margin:0 auto;padding:0 24px 80px}
 .toc-list a{font-family:var(--serif-ko);font-size:12.5px;color:var(--sub);text-decoration:none;line-height:1.5;display:inline-flex;align-items:baseline;gap:5px;transition:color .2s}
 .toc-list a:hover{color:var(--seal)}
 .toc-list a .tn{color:var(--gold);font-family:var(--serif);font-style:italic;font-size:12px}
-.toc-key{font-size:8.5px;font-weight:600;letter-spacing:0.04em;color:#fff;background:var(--gold);padding:1px 5px;border-radius:8px;font-family:var(--sans)}
+.toc-key{font-size:10px;font-weight:600;letter-spacing:0.04em;color:#fff;background:var(--gold);padding:1px 5px;border-radius:8px;font-family:var(--sans)}
 @media(max-width:560px){.toc-list{columns:1}.toc{padding:16px 18px}}
 
 /* Article */
@@ -114,6 +114,7 @@ section.article:first-of-type{border-top:none;padding-top:6px}
 
 /* 중요 조항 — 절제된 강조(은은한 골드 배경 + 배지, 세로줄 없음) */
 section.article.key{background:var(--gold-soft);border-top:none;border-radius:10px;padding:24px 22px}
+.toc-list a .tn,.art-num,footer{font-variant-numeric:lining-nums}   /* ★[CT_NUM_LINING 2026-11-30 J-1129-198 디자인 R2-4 · R1 15 · 16] 조 번호 · 목차 · 바닥글 숫자를 옛 숫자꼴(아래로 내려간 작은 글자)에서 같은 높이로 · 목차 «중요» 8.5 → 10px(본문 뱃지와 같음) · 모양만 · 계약 글 한 자도 안 바뀜 */
 .key-badge{display:inline-block;font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:0.06em;color:#fff;background:var(--gold);padding:2px 8px;border-radius:10px;vertical-align:middle;margin-left:8px}
 @media(max-width:680px){.art-title{font-size:15px}.art-num{font-size:15px}.art-body{font-size:13.5px}section.article.key{padding:18px 16px}}
 
