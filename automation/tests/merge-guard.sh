@@ -22960,7 +22960,7 @@ nochk 'p.catch(function(){ go(); })' order-preview.html
 chk 'B2_NA_46' order-preview.html 1   # 덕담 말하는 시간 = 고른 인원(한 분 약 1분씩 / 약 1분)
 chk 'B2_NA_47' order-preview.html 2   # 대본 글은 화면 단계와 무관(_scriptMode) · 촬영 후 안내 한 번
 chk 'B2_NA_49' order-preview.html 1   # ① «고른 본식 순간 n/6» · ②④ · 마이페이지 «본식 순서 n개»
-chk '고른 본식 순간 <b>' order-preview.html 1
+# [PK_CNT_OFF_1130 2026-11-30 대표님 «이거 제거»] 옛 핀 «고른 본식 순간 <b>» 은 걷었다 — 카운터 줄이 없어야 한다(아래 PK_CNT_OFF_1130 블록의 nochk) · 되살리기 금지
 nochk "'담은 순간 '+_opMoments()" order-preview.html
 chk "rv='본식 순서 '+escapeHtml" mypage.html 1
 chk 'B2_NA_50' order-preview.html 1   # ① 예시 카드 — 테이블 인사가 든 예시는 그 시간도(계산값)
