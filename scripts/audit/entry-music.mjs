@@ -195,7 +195,7 @@ try {
     await pg.waitForFunction(() => EntryMusic._t.scene().plan, null, { timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(300); const S16 = await scene();
     ok(`${W} 16 새로고침 뒤에도 장면 칸이 다시 선다(이 기기에 둔 곡 · 1:05)`, S16.has && S16.graph && S16.plan && Math.abs(S16.plan.H - R7.mu.hook) < 0.06 && S16.pill === '이 순간 전체 듣기 · 음악과 함께', S16);
     // 17 — 두 분 AI 목소리를 아직 안 만들었을 때
-    await pg.evaluate(() => { RitualOpen.FEATURE = RitualOpen.FEATURE || {}; RitualOpen.FEATURE.voiceClone = true; render(); }); await pg.waitForTimeout(400);
+    await pg.evaluate(() => { RitualOpen.FEATURE = RitualOpen.FEATURE || {}; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ render(); }); await pg.waitForTimeout(400);
     const aiChip = await pg.evaluate(() => !!document.querySelector('[data-fk="lsc:entryVoice:ai"]'));
     if (aiChip) { await pg.click('[data-fk="lsc:entryVoice:ai"]'); await pg.waitForTimeout(700); for (let i = 0; i < 3; i++) { if (await pg.evaluate(() => !!document.getElementById('mkRecDlg'))) { await pg.evaluate(() => mkDlgClose()); await pg.waitForTimeout(400); } } }
     const S17a = await scene(); await pg.click('[data-fk="emscene"]', { force: true }); await pg.waitForTimeout(500);

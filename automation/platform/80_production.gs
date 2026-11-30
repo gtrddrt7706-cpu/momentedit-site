@@ -1670,7 +1670,8 @@ function adminRitualFiles(code) {
   /* ★[RF_HUB_1130 2026-11-30 7부 받은 자료 한 판 J-1129-146] 준비 파일 넷(RF_PREP) 받은 기록을 덧붙인다 — 관리 화면이 줄 · 상태 · 곡 이름 · 부르는 분을 그린다.
      덧붙임만(files · okMap · sup · vc 그대로) · 콘솔(6부)은 읽기만 · 꼴을 바꿀 땐 6-0 에 먼저 한 줄(11/30 창구) */
   var prep = {}; try { prep = _rfPrepGet(code); } catch (e) { prep = {}; }   // [RF_HUB_1130]
-  return { ok: true, code: code, wedding: wy, lateAfter: late, files: out, okMap: okMap, gone: props.getProperty('RFGONE_' + code) || '', vc: vc, sup: _rfStudioUps(code), prep: prep };   // [RF_CON_NOOLD] 스튜디오가 대신 올린 기록 — 콘솔 · 관리 화면이 빈 줄에 쓰는 유일한 대체 파일
+  var sp = null; try { sp = (typeof _scriptPurgeState_ === 'function' && cust) ? _scriptPurgeState_(code, cust.get('예식일'), (_prodLoad(cust) || {}).ritualDraft, { admin: true }) : null; } catch (e) { sp = null; }   // ★[SCRIPT_PURGE_1130] 관리 화면 «삭제 예정일» 한 줄 · 덧붙임만(6-0 창구)
+  return { ok: true, code: code, wedding: wy, lateAfter: late, files: out, okMap: okMap, gone: props.getProperty('RFGONE_' + code) || '', vc: vc, sup: _rfStudioUps(code), prep: prep, scriptPurge: sp, fileDue: (wy ? _pgAddDays_(wy, +(PropertiesService.getScriptProperties().getProperty('RITUAL_FILE_PURGE_DAYS') || PG.VOICE_DAYS) || PG.VOICE_DAYS) : ''), purgeLive: (typeof _pgLive_ === 'function') ? _pgLive_() : false };   // [SCRIPT_PURGE_1130] fileDue · purgeLive   // [RF_CON_NOOLD] 스튜디오가 대신 올린 기록 — 콘솔 · 관리 화면이 빈 줄에 쓰는 유일한 대체 파일
 }
 /* ★[RF_STUDIO_UP 2026-09-28 코워크 0928 6-7] 스튜디오 대신 올리기 — 카톡 · 메일로 파일을 보낸 고객을 위해 관리 화면이 줄마다 올린다.
    다듬기(6-3)는 관리 화면이 올리기 전에 같은 모듈(assets/rec-process.js)로 거친다. 기록 RFSTUDIO_<코드> = {자리: {id,name,at}} —
@@ -3023,6 +3024,7 @@ function buildProductionState(r) { _gsr_();
     photoFriendOk: true,                       // [PHOTO_FRIEND] 이 서버는 «친구들과 자유롭게»(photoFriend)를 안다 — 부부 화면은 이 표시가 있을 때만 그 칸을 연다(옛 서버는 버린다)
     snapZoneNoteOk: true,                      // ★[SNAP_ZONE_NOTE] 이 서버는 공간별 «사진작가에게 전할 말»(zones[k].note)을 안다 — 부부 화면은 이 표시가 있을 때만 그 칸을 연다(옛 서버는 버린다)
     voice: _voicePub(String(r.get('개인코드') || '').trim()),
+    scriptPurge: (typeof _scriptPurgeState_ === 'function') ? _scriptPurgeState_(String(r.get('개인코드') || '').trim(), r.get('예식일'), draft.ritualDraft) : null,   // ★[SCRIPT_PURGE_1130] 원고 삭제 예정일 · 지운 날 — 스위치 꺼짐이면 null(3부 안내 줄이 이 값 하나로 뜬다)
     prepFiles: _rfPrepPub(String(r.get('개인코드') || '').trim()),   // ★[PREP_HUB_1123] «준비할 것» — 두 분이 올린 축가 반주 · 준비한 순서 · 덕담 · 축사 원고(열쇠 → 이름 · 때 · 상태) · 없으면(옛 GAS) 화면은 «받음»을 못 그린다   // ★[VOICE_UP_FROM 2026-09-28] 두 분 목소리 날짜 문 · 시험 예식 · AI 스위치(켜짐 여부만) — 빌더가 새 칸을 보일지 정한다
     snapPick: SNAP_V2.pick,                    // ★[SNAP_PICK_ALL] 고르기 상한 — 부부 화면은 min(목록 8, 이 값)을 쓴다 · 이 값이 없는 옛 서버(4)면 화면도 4
     snapV2: _snapV2Live(),                     // ★[SNAP_PICK_V2] 새 기획을 아는 서버 — 부부 화면은 이 표시가 있을 때만 새 기획을 연다(옛 서버는 새 칸을 걸러 버린다) · [SNAP_V2_FROM] 처리방침 시행일 전에는 false

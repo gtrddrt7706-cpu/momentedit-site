@@ -26,7 +26,7 @@ async function open(o) {
   await pg.route('**/*', (rt) => rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, body: '' }));
   await pg.goto(`http://127.0.0.1:${port}/order-preview.html`, { waitUntil: 'load' }); await wait(600);
   await pg.evaluate((o) => { courseStarted = true; S.on = S.on || {}; ['entry', 'prevideo'].forEach((k) => { S.on[k] = 1; }); S.guestVoice = 'couple'; S.entryVoice = 'couple'; S.pvVoice = 'couple'; S.vfill = { guest: 'ai', entry: 'ai', prevideo: 'ai' };
-    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; VC.st = { ok: true, groom: { ready: true }, bride: { ready: true } };
+    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ VC.st = { ok: true, groom: { ready: true }, bride: { ready: true } };
     window.__mk = []; window.__t0 = Date.now(); const failRe = o.fail ? new RegExp(o.fail) : null;
     window._vc = (op, a) => { if (op === 'make') { window.__mk.push({ t: Date.now() - window.__t0, bg: !!a.bg, key: a.key, who: a.one || '', tx: String(a.text).slice(0, 12) }); const who = a.one || 'groom', parts = a.lines ? [...new Set(a.lines.map((l) => l[0]))].map((x) => ({ who: x })) : [{ who }];   /* 입장 인사는 줄마다 읽는 분 — 서버가 분마다 한 조각씩 돌려준다(ex-race 와 같은 모의) */
         return new Promise((res, rej) => setTimeout(() => (failRe && failRe.test(String(a.text)) ? rej(new Error('fail')) : res({ ok: true, parts, left: 5 })), o.makeMs || 400)); }
