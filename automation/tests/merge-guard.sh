@@ -25024,3 +25024,4 @@ chk 'CG_HEAD_GAP_1130' order-preview.html 3
 chk '--cg-head-gap:12px;' order-preview.html 1
 chk 'margin-bottom:calc(var(--cg-head-gap) - 6px)' order-preview.html 2
 chk 'GUEST_VS_FIRST_1130' scripts/audit/mini-off-ai.mjs 1
+chk 'margin-top:calc(var(--cg-head-gap) \* 2 - 7px)' order-preview.html 1
