@@ -2694,7 +2694,7 @@ function etaPaint(){ var e = $('#bEta'); if (!e) return; var t = (typeof R !== '
   var d = new Date(t); e.hidden = false; e.innerHTML = '끝 <i>예상 </i>' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }   // <i> = 폰에서 숨는 «예상 »(글자 그대로 · 기울임 없음 아래 CSS)
 /* ★★[SONG_MR_1130 2026-11-30 6-0 명세 J-1129-126 ③-2a · 1-0 값] 축가 반주(MR) — 콘솔이 받아 두고 축가 사람 구간에서 단추로 튼다.
    받기: 목록(adminRitualFiles · 7부 · 읽기만)의 key 'mr' — 고르는 순서 = 스튜디오 확인 ✓(okMap.mr.id)가 목록에 있으면 그 파일 → 없으면 key 'mr' 가장 새 파일(목록은 최신이 위 · 옛 GAS 처럼 okMap 에 mr 이 없어도 그대로) → adminRitualFileGet → 이 기기(blob)
-   크기: −16 LUFS(통합 · rec-process.js 의 BS.1770 · 채널을 섞은 한 줄로 잰다) · 정점 −1 dBFS 아래로 이득만 맞춘다 — 자르기 · 페이드 · 앞뒤 다듬기 없음(원곡 첫 박 · 파일 끝 그대로) · 재기에 실패하면 0 dB(원곡 그대로)
+   크기: 목표 T(DAY_LUFS · 통합 · rec-process.js 의 BS.1770 · 채널을 섞은 한 줄로 잰다) · 정점 −1 dBFS 아래로 이득만 맞춘다 · ★이득은 1 이하(내리기만 · GAIN_DOWN_ONLY_1201) — 자르기 · 페이드 · 앞뒤 다듬기 없음(원곡 첫 박 · 파일 끝 그대로) · 재기에 실패하면 0 dB(원곡 그대로)
    길: <audio> → 이득(gSmr) → 음악 마스터(gMaster · 음악만 멈춤 · 음량 슬라이더) → 리미터(gLim) — 지금 곡과 같은 길 끝
    트는 때: 축가 사람 구간(live.doing 'sing')에 들어서도 저절로 틀지 않는다 · 큰 단추 «MR 시작» → 누르면 처음부터 · ★나오는 동안 GO 는 쉰다([SMR_GO_REST_1130] 1-0 · 프리젠터 실수로 반주가 끊기지 않게) · 멈춤은 시간 줄 «MR 멈춤»으로만 · 멈춘 뒤 · 끝난 뒤 큰 단추 = 다음 순서(축가 마무리) · «MR 처음부터»로 앞부분부터 다시 ·
          파일이 없거나 못 열었으면 큰 단추 «MR 없음 · 넘기기»(빨간 줄 없이 다음으로 · 그때는 지금처럼 디렉터가 따로 튼다)
@@ -2719,7 +2719,7 @@ function smrGain(b){ var n = b.length, ch = b.numberOfChannels, x = new Float32A
   var lu = null; try { lu = window.RecProcess && RecProcess.lufs ? RecProcess.lufs(x, b.sampleRate) : null; } catch (e) { lu = null; }
   if (lu == null || !isFinite(lu) || lu <= -70) return { g: 1, lu: null, pk: pk };
   var g = Math.pow(10, (SMR_LUFS - lu) / 20), cap = Math.pow(10, SMR_PEAK_DB / 20) / Math.max(pk, 1e-6);
-  return { g: Math.min(g, cap), lu: lu, pk: pk }; }
+  return { g: Math.min(1, g, cap), lu: lu, pk: pk }; }   /* ★[GAIN_DOWN_ONLY_1201 1-0 확정 · 6-0 J-177] 재생 이득은 1 이하 — 내리기만(키우기 X) · 목표 T 보다 조용한 파일은 원본 그대로 */
 function smrPrep(call, code, L){
   if (!SMR_ON || GUEST || !smrNeed()) { SMR.st = ''; smrPaint(); return; }
   var f = smrPick(L);
@@ -2736,7 +2736,7 @@ function smrPrep(call, code, L){
     .catch(function(e){ if (e === 1 || gen !== SMR.gen) return; SMR.st = 'fail'; SMR.why = '받지 못했어요'; smrPaint(); try { render(); } catch (x) {} }); }
 function smrPaint(){ var sec = $('#smrSec'), box = $('#smrChk'); if (!sec || !box) return;
   if (!SMR_ON || GUEST || !SMR.st) { sec.hidden = true; return; } sec.hidden = false;
-  var v = SMR.st === 'ok' ? '✓ ' + esc(SMR.name) + ' · ' + fmt(SMR.dur) + ' · 받아 둠' + (SMR.lu == null ? ' · 크기는 원곡 그대로' : '')
+  var v = SMR.st === 'ok' ? '✓ ' + esc(SMR.name) + ' · ' + fmt(SMR.dur) + ' · 받아 둠' + ((SMR.lu == null || SMR.g >= 0.999) ? ' · 크기는 원곡 그대로' : '')   /* [GAIN_DOWN_ONLY_1201] 내리지 않은 파일(조용하거나 못 잼) */
     : SMR.st === 'busy' ? '받는 중…' : SMR.st === 'none' ? '축가 반주 없음 · 스튜디오 확인 · 그때는 디렉터가 따로 틀어요' : '축가 반주를 ' + esc(SMR.why || '받지 못했어요') + ' · 스튜디오 확인 · 그때는 디렉터가 따로 틀어요';
   box.innerHTML = '<div class="kv"><span class="k">축가 반주</span><span class="v">' + v + '</span></div>'; }
 /* 재생기 — 처음 틀 때 한 번 잇는다(<audio> → gSmr → gMaster) · Web Audio 가 없으면 재생기 볼륨으로 */
@@ -2790,7 +2790,7 @@ function pjvPaint(){ var sec = $('#pjvSec'), box = $('#pjvChk'), ks = pjvKinds()
       row.innerHTML = '<span class="k">' + PJV_LAB[k] + '</span><span class="v" id="pjvV-' + k + '"></span><label class="pjv-pick"><span id="pjvL-' + k + '">파일 고르기</span><input type="file" accept="video/*" id="pjvF-' + k + '" aria-label="' + PJV_LAB[k] + ' 파일 고르기"></label>';
       box.appendChild(row); row.querySelector('input').addEventListener('change', function(){ pjvPick(k, this.files && this.files[0]); }); }
     var f = PJV.f[k], v = document.getElementById('pjvV-' + k), lb = document.getElementById('pjvL-' + k); if (lb) lb.textContent = f ? '다시 고르기' : '파일 고르기';
-    v.textContent = !f ? '아직 안 고름 · 안 고르면 디렉터가 따로 틀어요' : f.st === 'busy' ? f.name + ' · 크기 재는 중…' : '✓ ' + f.name + ' · ' + fmt(f.dur) + (f.lu == null ? ' · 크기는 원본 그대로' : ''); });
+    v.textContent = !f ? '아직 안 고름 · 안 고르면 디렉터가 따로 틀어요' : f.st === 'busy' ? f.name + ' · 크기 재는 중…' : '✓ ' + f.name + ' · ' + fmt(f.dur) + ((f.lu == null || f.g >= 0.999) ? ' · 크기는 원본 그대로' : ''); });
   var ob = $('#pjvOpen'); if (ob) ob.textContent = PJV.alive ? '영상 창 열림 · 다시 열기' : '영상 창 열기'; }
 /* 파일 고르기 — 길이 · 소리 크기를 재고 blob 주소를 둔다(창에는 틀 때 보낸다) */
 function pjvPick(k, file){ if (!file) return; var old = PJV.f[k]; if (old && old.url) { try { URL.revokeObjectURL(old.url); } catch (e) {} }

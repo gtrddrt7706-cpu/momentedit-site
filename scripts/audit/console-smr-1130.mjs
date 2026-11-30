@@ -20,7 +20,8 @@ function wav(sec, fill, ch = 2, sr = 44100) { const n = Math.round(sr * sec), b 
   for (let i = 0; i < n; i++) { const v = Math.max(-32767, Math.min(32767, Math.round(32767 * fill(i, sr)))); for (let c = 0; c < ch; c++) b.writeInt16LE(v, 44 + (i * ch + c) * 2); } return b; }
 const NARR = wav(0.4, (i, sr) => 0.1 * Math.sin(2 * Math.PI * 330 * i / sr), 1, 16000);
 const MR_SEC = 6;
-const MR_A = wav(MR_SEC, (i, sr) => 0.1 * Math.sin(2 * Math.PI * 1000 * i / sr)).toString('base64');   /* 1 kHz · 진폭 0.1 = −23.01 LUFS(BS.1770 · 1 kHz 사인 0 dBFS = −3.01) */
+const MR_A = wav(MR_SEC, (i, sr) => 0.5 * Math.sin(2 * Math.PI * 1000 * i / sr)).toString('base64');   /* 1 kHz · 진폭 0.5 = −9.03 LUFS(BS.1770 · 1 kHz 사인 0 dBFS = −3.01) — 목표 T 보다 커서 내려간다 */
+const MR_Q = wav(MR_SEC, (i, sr) => 0.1 * Math.sin(2 * Math.PI * 1000 * i / sr)).toString('base64');   /* [GAIN_DOWN_ONLY_1201] 진폭 0.1 = −23.01 LUFS — 목표보다 조용해 원곡 그대로(키우지 않음) */
 const MR_PK = wav(MR_SEC, (i, sr) => (i === 1000 ? 0.9 : 0.01 * Math.sin(2 * Math.PI * 1000 * i / sr))).toString('base64');   /* 작은 소리 + 봉우리 하나(0.9) — 정점에서 멈춰야 */
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
@@ -32,7 +33,7 @@ await new Promise((res) => srv.listen(0, '127.0.0.1', res));
 const BASE = `http://127.0.0.1:${srv.address().port}`;
 /* [DAY_LUFS_T_1201] 목표 소리 크기 T — console.html 의 한 줄에서 읽는다(4-1 값이 오면 그 줄만 바꾸면 검사도 따라간다) */
 const DAY_LUFS = +(fs.readFileSync(CON || path.join(ROOT, 'console.html'), 'utf8').match(/var DAY_LUFS = (-?[0-9.]+);/) || [0, -16])[1];
-const WANT_DB = DAY_LUFS - (-23.01);   /* 1 kHz 사인 0.1 = −23.01 LUFS → 목표까지 이득(dB) */
+const WANT_DB = Math.min(0, DAY_LUFS - (-9.03));   /* [GAIN_DOWN_ONLY_1201] 1 kHz 사인 0.5 = −9.03 LUFS → 목표까지 내리는 이득(dB · 0 넘지 않음 · 내리기만) */
 const O = require(path.join(ROOT, 'assets/ritual-open.js'));
 const S0 = O.applyExample({ course: 'open', digital: false }, 'standard');   /* 정석 = 축가 있음 */
 const SQ = encodeURIComponent(Buffer.from(unescape(encodeURIComponent(JSON.stringify(S0))), 'binary').toString('base64'));
@@ -76,7 +77,7 @@ try {
     const s0 = await c.st();
     ok('① 스튜디오 확인 ✓(okMap.mr.id)가 목록에 있으면 그 파일(더 새 파일이 있어도)', s0 && s0.st === 'ok' && s0.id === 'MR1' && c.asked.join() === 'MR1', { s0, asked: c.asked });
     ok('① 시작 전 점검 «축가 반주 · ✓ 이름 · 길이 · 받아 둠»', c.chk.shown && /✓ 확인한 반주\.wav · 0:06 · 받아 둠/.test(c.chk.txt), c.chk);
-    ok(`② 크기 — 1 kHz 사인 0.1 → −23.0 LUFS(±0.3) · 이득 ${WANT_DB.toFixed(1)} dB(목표 T ${DAY_LUFS} LUFS · DAY_LUFS_T_1201 · ±0.3 dB) · 길이 그대로 6초`, s0 && Math.abs(s0.lu + 23.01) < 0.3 && Math.abs(20 * Math.log10(s0.g) - WANT_DB) < 0.3 && Math.abs(s0.dur - MR_SEC) < 0.05, s0);
+    ok(`② 크기 — 1 kHz 사인 0.5 → −9.0 LUFS(±0.3) · 이득 ${WANT_DB.toFixed(1)} dB(목표 T ${DAY_LUFS} LUFS · DAY_LUFS_T_1201 · ±0.3 dB) · 이득 ≤ 1 · 길이 그대로 6초`, s0 && Math.abs(s0.lu + 9.03) < 0.3 && s0.g <= 1 && Math.abs(20 * Math.log10(s0.g) - WANT_DB) < 0.3 && Math.abs(s0.dur - MR_SEC) < 0.05, s0);
     const g = await toSing(c.p);
     const m0 = await mainTxt(c.p);
     ok('③ 축가 사람 구간 — 저절로 틀지 않고 큰 단추 «MR 시작 · 이름 · 길이»', g.live && /^MR 시작/.test(m0) && /확인한 반주\.wav · 0:06/.test(m0) && (await c.st()).ph === '', { m0, live: g.live });
@@ -101,6 +102,12 @@ try {
     const s = await c.st();
     ok('① 옛 GAS(okMap 에 mr 없음) — key mr 가장 새 파일(목록 맨 위)', s && s.st === 'ok' && s.id === 'MR2' && c.asked.join() === 'MR2', { s, asked: c.asked });
     ok('② 봉우리가 큰 파일 — 정점 −1 dBFS 에서 이득을 멈춘다(봉우리 × 이득 ≤ 0.892)', s && s.pk > 0.85 && s.pk * s.g <= 0.8913 && s.pk * s.g > 0.88, s);
+    await c.cx.close(); }
+
+  /* ── ② [GAIN_DOWN_ONLY_1201] 조용한 반주(−23 LUFS) = 키우지 않고 원곡 그대로 ── */
+  { const c = await open({ files: [{ key: 'mr', id: 'MRQ', name: '축가 반주 · 조용한 반주.wav' }], get: { MRQ: MR_Q } });
+    const s = await c.st();
+    ok('② [GAIN_DOWN_ONLY_1201] 목표보다 조용한 반주는 이득 1(키우지 않음) · 점검 칸 «크기는 원곡 그대로»', s && s.st === 'ok' && Math.abs(s.lu + 23.01) < 0.3 && s.g === 1 && /크기는 원곡 그대로/.test(c.chk.txt), { s, chk: c.chk.txt });
     await c.cx.close(); }
 
   /* ── ④ 거두기 ── */

@@ -25291,6 +25291,9 @@ chk "if (typeof smrTap === 'function' && smrTap()) return;" console.html 1   # �
 chk "if (ok && ok.id) fs.forEach(function(x){ if (!f && x.key === 'mr' && String(x.id) === String(ok.id)) f = x; });" console.html 1   # 스튜디오 확인 ✓ 파일 먼저
 chk "var SMR_LUFS = DAY_LUFS, SMR_PEAK_DB = -1;" console.html 1   # [DAY_LUFS_T_1201] 축가 반주 · 영상 창 목표 = 한 곳(DAY_LUFS) · 정점 −1(옛 «SMR_LUFS = -16» 고정은 은퇴)
 chk 'var DAY_LUFS = -\?[0-9.]*;' console.html 1
+chk 'return { g: Math.min(1, g, cap), lu: lu, pk: pk }; }' console.html 1   # [GAIN_DOWN_ONLY_1201] 1-0 확정 — 재생 이득 1 이하(내리기만)
+nochk 'createMediaElementSource' console-screen.html   # [GAIN_DOWN_ONLY_1201] 영상 창 Web Audio 키움 갈래 걷음
+chk 'GAIN_DOWN_ONLY_1201' scripts/audit/console-smr-1130.mjs 2
 chk 'SOUND_AMP_NOTE_1201' scripts/audit/console-screen-1130.mjs 1
 chk 'id="ampNote"' console.html 1   # [SOUND_AMP_NOTE_1201] 설정 화면 «앰프로 맞추기 · 맥북 끝까지» 안내
 chk "function smrSync(){ if (!SMR) return; if (SMR.i >= 0 && (SMR.i !== cur || phase !== 'live')) smrStop();" console.html 1   # 순서가 바뀌거나 사람 구간을 벗어나면 거둔다(전체 정지 · 뒤로 · 점프)
