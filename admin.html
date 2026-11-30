@@ -413,6 +413,9 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 /* [ADM_AA5] 링크 입력 + 붙여넣기 버튼 한 줄 */
 .modal .paste-row{display:flex;gap:6px;align-items:stretch}
 .modal .paste-row input{flex:1;min-width:0}
+/* [REBOOK_MARK_1130] 창 안 체크박스는 위 공통 입력 규칙(전폭 48px · appearance:none)에서 뺀다 — 빼지 않으면 빈 입력 칸으로 그려진다([ADM_GATE_CB] 와 같은 일) */
+.modal .adv-gate{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;font-size:13px;cursor:pointer}
+.modal .adv-gate input[type=checkbox]{width:20px;min-width:20px;height:20px;min-height:20px;flex:0 0 auto;margin:0;padding:0;border-radius:4px;-webkit-appearance:auto;appearance:auto;accent-color:var(--accent)}
 .modal .paste-btn{flex:0 0 auto;padding:0 12px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--sub);font-family:var(--serif-ko);font-size:12px;cursor:pointer;white-space:nowrap}
 .modal .paste-btn:active{background:var(--paper2)}
 .modal .paste-hint{font-family:var(--serif-ko);font-size:11px;color:var(--seal);margin-top:4px;text-align:left;min-height:0}
@@ -1178,7 +1181,7 @@ function admRfLoad(){ var el=document.getElementById('admRf'), code=curDetail&&c
     if(!ks.length&&ph) h=''; else if(!ks.length) h='<div class="kv"><span class="k">파일</span><span class="v">두 분 목소리를 고른 자리가 없어요</span></div>';
     if(ks.length) h='<p class="note" style="margin:4px 0 6px;color:var(--sub);font-size:12px">확인할 것 · 목소리가 그 사람인지 · 하객 맞이 4번 줄에 안내 음성 알림 말이 남아 있는지 · D-5 쯤 한 번'+(nEmpty?' · 빈 줄 '+nEmpty+'개':'')+'</p>'+h;
     if(old.length) h+='<details style="margin-top:6px"><summary style="font-size:12px;color:var(--sub)">옛 파일 '+old.length+'개</summary>'+old.map(function(f){ return '<div class="kv"><span class="k">'+esc(f.label||'자리 모름')+'</span><span class="v">'+esc(f.name)+' · '+f.kb+'KB · '+esc(f.at)+' <button type="button" '+BT+' onclick="admRfPlay(\''+esc(f.id)+'\',this)">들어 보기</button></span></div>'; }).join('')+'</details>';
-    el.innerHTML=vh+h+ph; }).catch(function(e){ el.textContent='파일 목록을 불러오지 못했어요 · '+_why(e); }); }
+    el.innerHTML=vh+h+ph+admPurgeLine(d); }).catch(function(e){ el.textContent='파일 목록을 불러오지 못했어요 · '+_why(e); }); }   /* [SCRIPT_PURGE_1130] 삭제 예정 한 줄 */
 /* ★[VC_SLOTS 2026-09-28 · VC_FOLD_0928] AI 목소리 칸 — 요금제 칸은 예식마다 두 칸 쓰고 지우면 돌아온다 · 서버가 10분 캐시 */
 function admVcLine(v){ if(!v) return ''; var W={groom:'신랑',bride:'신부'}, me=v.me||{}, st=['groom','bride'].map(function(w){ var p=me[w]||{}; return W[w]+' '+(p.ready?'만듦':p.deleted?'지움 '+p.deleted:p.consent?'동의만':'없음'); }).join(' · ');
   return '<div class="kv"><span class="k">AI 목소리 칸</span><span class="v">'+(v.used==null?'?':v.used)+' / '+(v.total==null?50:v.total)+(v.plan?' · 요금제 '+esc(v.plan):'')+(v.on?'':' · 스위치 꺼짐')+(v.err?' · <b style="color:var(--red)">조회 실패 '+esc(v.err)+'</b>':'')+'<span id="admVcChars"></span></span></div>'
@@ -1247,6 +1250,12 @@ function _admTodayKst(){ return new Date(Date.now()+9*3600e3).toISOString().slic
 function admPrepRows(d, files){ try{ if(!window.SendList) return []; var rd=(d&&d.mirror&&d.mirror.production&&d.mirror.production.ritualDraft)||{}; if(rd._v!==3) return [];
     var wed=(d&&d.pin&&d.pin['예식일'])||'', L=SendList.build({ S:rd.S||{}, summary:rd.summary||{}, files:files||{}, wed:String(wed).slice(0,10), today:_admTodayKst() });
     return (L.send||[]).filter(function(r){ return SendList.PREP_KEYS[r.key]; }); }catch(e){ return []; } }
+/* ★[SCRIPT_PURGE_1130] «삭제 예정일» 한 줄 — 원고 글(스위치 켜짐일 때) · 파일(예식 뒤 30일) · 실제 삭제가 꺼져 있으면 «시험 모드»라고 함께(관리자가 «지워졌다»고 믿지 않게) */
+function admPurgeLine(rf){ if(!rf) return ''; var md=function(y){ var m=String(y||'').match(/^\d{4}-(\d{2})-(\d{2})/); return m?(+m[1])+'월 '+(+m[2])+'일':''; }, sp=rf.scriptPurge, bits=[];
+  if(sp&&sp.gone) bits.push('원고 지움 '+md(sp.gone)); else if(sp&&sp.due) bits.push('원고 '+md(sp.due));
+  if(rf.fileDue) bits.push('파일 '+md(rf.fileDue));
+  if(!bits.length) return '';
+  return '<div class="kv"><span class="k">삭제 예정</span><span class="v">'+esc(bits.join(' · '))+(rf.purgeLive?'':' · <b style="color:var(--red)">실제 삭제 꺼짐 · 시험 모드</b>')+'</span></div>'; }
 function admPrepHtml(rf){ var d=curDetail||{}, rows=admPrepRows(d, rf&&rf.prep||{}); if(!rows.length) return '';
   var BT='class="btn-line" style="padding:2px 8px;font-size:12px"', okM=(rf&&rf.okMap)||{};
   return '<div class="grp-l" style="margin-top:10px">준비 파일</div>'+rows.map(function(r){ var k=r.key, f=r.file, ok0=okM[k], ok=ok0&&f&&ok0.id&&f.id&&ok0.id===f.id;
@@ -3493,7 +3502,7 @@ function onDetailAct(act,d){
   if(act.indexOf('undoPay:')===0){ doUndoPay(code,names,act.slice(8),d); return; }   /* [ADM_AC1] */
   if(act==='approve') doApprove(code,names);
   else if(act==='accept') doAccept(code,names);
-  else if(act==='cancel') doCancel(code,names);
+  else if(act==='cancel') doCancel(code,names,d);
   else if(act==='grantHold') doGrantHold(code,names,d);
   else if(act==='declineHold') doDeclineHold(code,names,d);
   else if(act==='propose') openPropose(code,names);
@@ -4091,8 +4100,10 @@ function doRevokeCoupon(code,names){ openModal({ title:'커피쿠폰을 회수�
    취소 안내 메일은 스위치가 꺼져 있고(consultation-booking.gs CONFIG.SEND_CANCEL_MAIL false «[고객 OFF·카톡]») 카톡 취소 알림은 없다(95_notify 에 취소 이벤트 0).
    창이 그 말을 안 해서 관리자가 «고객이 안내를 받았다»고 여길 수 있었다 · 다른 확인 창의 자동 알림 한 줄([ADM_AB3])과 같은 꼴로 사실만 적는다.
    취소 카톡을 새로 둘지는 대표님 결정(솔라피 템플릿 · 3-0) — 생기면 이 줄을 «카톡이 자동으로 가요»로 바꾼다 */
-function doCancel(code,names){ var extra='<div class="field"><label>취소 사유</label><select id="cxR"><option value="고객 요청">고객 요청</option><option value="일정 안 맞음">일정 안 맞음</option><option value="기타">기타</option></select></div>';
-  openModal({ title:'이 예약을 취소할까요?', danger:true, text:b(names)+li('캘린더 일정이 삭제돼요')+li('되돌릴 수 없어요')+li('고객에게 알림이 자동으로 가지 않아요 · 직접 연락해 주세요'), extra:extra, yes:'취소 확정', onYes:function(){ runAct(['adminCancel',code,$('cxR')?$('cxR').value:''],code,'취소 확정'); } }); }
+/* ★[REBOOK_MARK_1130 2026-11-30 J-1129-174] 다시 예약하기가 켜져 있을 때만(d.rebookOn) «마이페이지에서 다시 예약 허용» 체크 · 기본 꺼짐(미리 고른 모양 금지) ·
+   체크하면 서버가 REBOOK_OK_<코드> 를 세우고 안 하면 지운다(admin.gs _rebookMark_) · 꺼진 판은 지금 창 그대로 */
+function doCancel(code,names,d){ var rbOn=!!(d&&d.rebookOn); var extra='<div class="field"><label>취소 사유</label><select id="cxR"><option value="고객 요청">고객 요청</option><option value="일정 안 맞음">일정 안 맞음</option><option value="기타">기타</option></select></div>'+(rbOn?'<label class="adv-gate"><input type="checkbox" id="cxRb"><span>마이페이지에서 다시 예약 허용</span></label>':'');
+  openModal({ title:'이 예약을 취소할까요?', danger:true, text:b(names)+li('캘린더 일정이 삭제돼요')+li('되돌릴 수 없어요')+li('고객에게 알림이 자동으로 가지 않아요 · 직접 연락해 주세요'), extra:extra, yes:'취소 확정', onYes:function(){ var a=['adminCancel',code,$('cxR')?$('cxR').value:'']; if(rbOn) a.push(!!($('cxRb')&&$('cxRb').checked)); runAct(a,code,'취소 확정'); } }); }
 function doNoshow(code,names){ openModal({ title:'상담에 안 오셨나요? 노쇼로 정리할까요?', danger:true, text:b(names)+li('이 고객은 아카이브로 이동해요')+li('예약금을 받았다면 환불 대상이에요 · 처리 후 처리할 일에 환불 카드가 떠요')+li('되돌리려면 상세 화면의 고급 · 강제 변경에서 할 수 있어요'), yes:'노쇼 처리', onYes:function(){ runAct(['adminMarkNoshow',code],code,'노쇼 처리'); } }); }
 function doUncontracted(code,names){ openModal({ title:'계약이 성사되지 않았나요? 미계약으로 정리할까요?', danger:true, text:b(names)+li('이 고객은 아카이브로 이동해요')+li('예약금을 받았다면 시착 벌수 공제 후 환불 대상이에요 · 처리 후 처리할 일에 환불 카드가 떠요')+li('되돌리려면 상세 화면의 고급 · 강제 변경에서 할 수 있어요'), yes:'미계약 처리', onYes:function(){ runAct(['adminMarkUncontracted',code],code,'미계약 처리'); } }); }
 function doOpenFitting(code,names){ openModal({ title:'드레스 시착 동의서를 보낼까요?', text:b(names)+li('현재단계가 시착으로 넘어가요')+li('고객 마이페이지에 드레스 시착 동의서가 떠요')+li('보내면 고객에게 카톡이 자동으로 가요')   /* [ADM_AB3] */, yes:'보내기', onYes:function(){ runAct(['adminOpenFittingConsent',code],code,'보내기'); } }); }

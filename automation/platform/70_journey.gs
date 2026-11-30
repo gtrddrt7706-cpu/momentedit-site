@@ -2104,6 +2104,39 @@ function weeklyBackup() { _trigIn_(arguments[0]);
       건수를 보신 뒤 편집기에서 purgeLiveOn(70_journey) 한 번 · 다시 시험으로는 purgeLiveOff.
    ★되살리지 말 것 — 휴지통 보내기로 «지웠다» 적기 · 오류를 삼키고 지운 표시 · 예식일+180일 같은 날수 고정. */
 var PG = { LIVE: 'PURGE_LIVE', LOG: '자료정리기록', MONTHS: 6, VOICE_DAYS: 30, BACKUP_KEEP: 8 };
+/* ★★[SCRIPT_PURGE_1130 2026-11-30 대표님 결정 J-1129-188 «추천대로» · docs operations/plans/원고_자동삭제_1130.md] 붙여 넣은 덕담 · 축사 원고 글(식순 초안 S.tx 'bless.p' · 'free.p')을
+   예식 뒤 30일(파일 정리와 같은 날 · RITUAL_FILE_PURGE_DAYS)에 지운다. 곡 이름 · 부르는 분 성함(RFPREP t · w)과 파일은 _pgVoiceFiles_ 가 같은 날 지운다.
+   SCRIPT_PURGE_ON = 기능 스위치(처음 꺼짐 · 처리방침 문장이 바뀌는 날 함께 켠다) · 실제로 지우는 것은 PG.LIVE(PURGE_LIVE='Y')일 때만 — 꺼져 있으면 세기만.
+   켜는 날을 SCRIPT_PURGE_FROM 에 한 번 적고, 그날 이미 지난 분은 «켜는 날 + 7일»(3부 ③ · 7일 안내 뒤). 지운 날 SCRIPT_GONE_<코드> · 되돌림 없음 · 고객 발송 없음 */
+var SCRIPT_PURGE_ON = false;
+var SCRIPT_PURGE_KEYS = ['bless.p', 'free.p'];
+function _scriptPurgeDue_(wed, from) { _gsr_();   // [SCRIPT_PURGE_1130] 삭제 예정일 = 예식 + 30일 · 켜는 날 + 7일 중 늦은 날
+  var all = {}; try { all = PropertiesService.getScriptProperties().getProperties() || {}; } catch (e) {}
+  var days = +(all.RITUAL_FILE_PURGE_DAYS || PG.VOICE_DAYS) || PG.VOICE_DAYS;
+  var a = wed ? _pgAddDays_(wed, days) : '', b = from ? _pgAddDays_(from, 7) : '';
+  return (a && b) ? (a > b ? a : b) : (a || '');
+}
+function _scriptPurgeHas_(rd) { _gsr_(); var tx = (rd && rd.S && rd.S.tx) || {}; return SCRIPT_PURGE_KEYS.some(function (k) { return String(tx[k] || '').trim() !== ''; }); }
+/* 두 분 화면 · 관리 화면이 함께 쓰는 값 — 기능 스위치가 꺼져 있으면 null(아무것도 안 그린다).
+   ★[SCRIPT_PURGE_UI_RULE 2026-11-30 3-9 협의] 두 분 화면(admin 아님)에는 «약속을 지킬 수 있을 때만» 준다 — 실제 삭제(PG.LIVE)가 꺼져 있으면 due 가 지나도 안 지워져
+     «○월 ○일에 지워져요»가 거짓 약속이 되므로 null · due 는 «삭제 7일 전 ~ 지우는 날»에만 · gone 은 실제로 지운 분만(SCRIPT_GONE_ · 다음 날에도 계속).
+     관리 화면(opts.admin)은 늘 due · gone · live 를 받아 «시험 모드»까지 그린다. 화면은 날짜를 계산하지 않는다 — 언제 주나는 여기 한 곳 */
+function _scriptPurgeState_(code, wed, rd, opts) { _gsr_();
+  if (!SCRIPT_PURGE_ON) return null;   // [SCRIPT_PURGE_1130]
+  var admin = !!(opts && opts.admin), live = _pgLive_(), cd = String(code || '').trim().toUpperCase();
+  var props = PropertiesService.getScriptProperties(), gone = String(props.getProperty('SCRIPT_GONE_' + cd) || '');
+  /* [SCRIPT_PURGE_FILES_GONE 2026-11-30 3-9 협의] files.gone = 30일 파일 정리(_pgVoiceFiles_)가 PG.LIVE 로 실제로 영구 삭제한 날(RFPERM_ · 고객이 «모두 지우기»로 일찍 지운 RFGONE 과 다르다)
+     — 축가 반주 · 준비한 순서 · 원고 파일과 곡 이름 · 부르는 분 성함이 이날 함께 사라졌다 · 두 분 화면이 파일 줄을 «예식 뒤 30일이 지나 파일을 지웠어요»로 바꾼다 */
+  var fg = String(props.getProperty('RFPERM_' + cd) || ''), fk = []; try { fk = JSON.parse(props.getProperty('RFPERMKEYS_' + cd) || '[]') || []; } catch (e) { fk = []; }
+  /* files = { gone: 그날, keys: 그때 받아 둔 열쇠(mr · fx · bl · sp) } — 30일 정리가 PG.LIVE 로 실제로 지운 때만 · 없으면 null */
+  var files = fg ? { gone: fg, keys: fk.filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x); }) } : null;
+  var pack = function (due, g) { var o = { due: due, gone: g, files: files }; if (admin) o.live = live; return o; };
+  if (gone) return pack('', gone);
+  var due = (wed && _scriptPurgeHas_(rd)) ? _scriptPurgeDue_(_ymdOf(wed), String(props.getProperty('SCRIPT_PURGE_FROM') || '')) : '';
+  if (due && admin) return pack(due, '');
+  if (due && live && _kstYmd(new Date()) >= _pgAddDays_(due, -7)) return pack(due, '');   // [SCRIPT_PURGE_UI_RULE] 두 분께는 실제 삭제 켜짐 · 7일 전부터만
+  return fg ? pack('', '') : null;
+}
 function _pgLive_() { try { return PropertiesService.getScriptProperties().getProperty(PG.LIVE) === 'Y'; } catch (e) { return false; } }
 // 달력 개월 — 말일이 없으면 그 달의 마지막 날(8/31 + 6개월 = 2/28 · 종전 Date 넘김은 3/3)
 function _pgAddMonths_(ymd, n) {
@@ -2177,6 +2210,8 @@ function _pgVoiceFiles_(live, today) {
     _pgHit_(o, okAll ? 'ok' : worst, code);
     if (!live || !okAll) return;
     if (!all['RFGONE_' + code]) { props.setProperty('RFGONE_' + code, today); props.setProperty('RFAIGONE_' + code, today); try { props.deleteProperty('RFSTUDIO_' + code); } catch (e) {} try { _vcPurge(code); } catch (e) {} }
+    /* [SCRIPT_PURGE_FILES_GONE] 지우기 전에 «무엇을 받았었나» 열쇠만(mr · fx · bl · sp) 남긴다 — 두 분 화면이 그 줄에만 «파일을 지웠어요»를 붙이게 · 이름 · 곡 · 성함은 남기지 않는다 */
+    try { var _pk0 = {}; try { _pk0 = JSON.parse(all['RFPREP_' + code] || '{}') || {}; } catch (e) { _pk0 = {}; } var _ks = Object.keys(_pk0).filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x) && _pk0[x] && _pk0[x].id; }); props.setProperty('RFPERMKEYS_' + code, JSON.stringify(_ks)); } catch (e) {}
     try { props.deleteProperty('RFPREP_' + code); } catch (e) {}   // ★[PREP_HUB_1123] «준비할 것» 받은 파일 기록(파일은 같은 폴더라 위에서 함께 지웠다)
     props.setProperty('RFPERM_' + code, today);
   });
@@ -2279,10 +2314,45 @@ function _pgBackups_(live) {
   } catch (e) { _pgHit_(o, 'fail:list', ''); }
   return o;
 }
+// (7) 붙여 넣은 원고 글 — 예식 뒤 30일(켜는 날 이미 지난 분은 켜는 날 + 7일) · S.tx 두 칸만 비운다(다른 식순 값 그대로) · [SCRIPT_PURGE_1130]
+function _pgScripts_(live, today) {
+  var o = _pgNew_('원고');
+  if (!SCRIPT_PURGE_ON) return o;   // [SCRIPT_PURGE_1130] 기능 스위치 꺼짐 — 세지도 않는다
+  var Pr = PropertiesService.getScriptProperties(), from = String(Pr.getProperty('SCRIPT_PURGE_FROM') || '');
+  if (!from) { from = today; Pr.setProperty('SCRIPT_PURGE_FROM', today); }   // 켜진 첫날을 한 번 적는다(이미 지난 분 = 이날 + 7일)
+  var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet);
+  if (!colOf[PROD_TRACK_COL.ritual]) return o;
+  var last = sheet.getLastRow(); if (last < P.DATA_START_ROW) return o;
+  var vals = sheet.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sheet.getLastColumn()).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var r = rowFromValues(colOf, vals[i], P.DATA_START_ROW + i);
+    var code = String(r.get('개인코드') || '').trim().toUpperCase(); if (!code) continue;
+    if (Pr.getProperty('SCRIPT_GONE_' + code)) continue;
+    var wed = _ymdOf(r.get('예식일')); if (!wed) continue;
+    var due = _scriptPurgeDue_(wed, from); if (!due || today < due) continue;
+    var raw = String(r.get(PROD_TRACK_COL.ritual) || ''); if (raw.indexOf('bless.p') === -1 && raw.indexOf('free.p') === -1) continue;
+    var rd0 = (_prodLoad(r) || {}).ritualDraft; if (!_scriptPurgeHas_(rd0)) continue;
+    _pgHit_(o, 'ok', code);
+    if (!live) continue;   // 시험 모드 — 세기만
+    var lock = LockService.getScriptLock();
+    try { lock.waitLock(15000); } catch (e) { o.done--; o.fail++; o.codes.push(code + '(fail:busy)'); continue; }
+    try {
+      var cust = findCustomerByCode(code); if (!cust) { o.done--; o.fail++; o.codes.push(code + '(fail:no-customer)'); continue; }
+      var _dl = _prodDraftLoadSafe(cust, code, [], 'ritual'); if (!_dl.ok) { o.done--; o.fail++; o.codes.push(code + '(fail:load)'); continue; }
+      var d2 = _dl.d, tx = (((d2.ritualDraft || {}).S || {}).tx) || null;
+      if (tx) SCRIPT_PURGE_KEYS.forEach(function (k) { if (k in tx) tx[k] = ''; });
+      var _pk = _prodPack(d2, { track: 'ritual', cust: cust }); if (_pk.err) { o.done--; o.fail++; o.codes.push(code + '(fail:pack)'); continue; }
+      touchCustomer(sheet, colOf, cust.num, _prodStoreCols(d2, {}, { pack: _pk }));
+      Pr.setProperty('SCRIPT_GONE_' + code, today);
+      try { if (typeof _recordHandler === 'function') _recordHandler(code, '원고 지움(예식 뒤 30일 · 자동)'); } catch (e) {}
+    } finally { try { lock.releaseLock(); } catch (e) {} }
+  }
+  return o;
+}
 // 하루 정리 — 종류마다 따로(하나가 멈춰도 나머지는 돈다) · 건수 시트 · 실패는 바로 관리자 메일
 function _purgeDaily_(forceDry) {
   var live = !forceDry && _pgLive_(), today = _kstYmd(new Date()), out = [];
-  [['하객 사진', _pgGuestPhotos_], ['목소리 파일', _pgVoiceFiles_], ['식전 영상', _pgPrevideo_], ['결과물', _pgResults_], ['스냅 참고', _pgSnap_], ['백업 사본', function (lv) { return _pgBackups_(lv); }]].forEach(function (k) {
+  [['하객 사진', _pgGuestPhotos_], ['목소리 파일', _pgVoiceFiles_], ['원고', _pgScripts_], ['식전 영상', _pgPrevideo_], ['결과물', _pgResults_], ['스냅 참고', _pgSnap_], ['백업 사본', function (lv) { return _pgBackups_(lv); }]].forEach(function (k) {   // [SCRIPT_PURGE_1130] «원고» 종류
     var o; try { o = k[1](live, today); } catch (e) { o = _pgNew_(k[0]); o.fail = 1; o.codes.push('(fail:' + String(e && e.message || e).slice(0, 60) + ')'); }
     out.push(o);
   });
