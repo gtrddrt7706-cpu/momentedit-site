@@ -1,0 +1,232 @@
+{
+ "1 seat 확대 360 정다섯": "보임",
+ "1 seat 확대 360 김하나": "보임",
+ "1 seat 확대 390 정다섯": "보임",
+ "1 seat 확대 390 김하나": "보임",
+ "1 seat 확대 1280 정다섯": "보임",
+ "1 seat 확대 1280 김하나": "보임",
+ "1 mypage 확대 360 위 자리": {
+  "알약": [
+   "우측 테이블 ›",
+   "전체 보기"
+  ],
+  "겹친자리": 0
+ },
+ "1 mypage 확대 390 위 자리": {
+  "알약": [
+   "우측 테이블 ›",
+   "전체 보기"
+  ],
+  "겹친자리": 0
+ },
+ "2 seat 이름표 360": "김민수·11px·1줄 | 김민수진·11px·1줄 | 남궁민수·11px·1줄 | 제갈크리스티나·11px·1줄 | 남궁 알렉산드라·11px·1줄 | 이·11px·1줄 | Jo·11px·1줄 | 佐藤 花子·11px·1줄 | 오일·11px·1줄 | 유이·11px·1줄 | Bartholomew Fitzgerald·11px·2줄 | 🎉박지민·11px·1줄",
+ "2 seat 잣대 360": {
+  "n": 12,
+  "mid": [],
+  "small": [],
+  "cut": [],
+  "two": [
+   "Bartholomew Fitzgerald(2줄)"
+  ]
+ },
+ "2 seat 겹침 360": [],
+ "2 guide 잣대 360": {
+  "n": 12,
+  "mid": [],
+  "small": [],
+  "cut": [],
+  "two": [
+   "Bartholomew Fitzgerald(2줄)"
+  ]
+ },
+ "2 guide 이름표 360": "김민수·11px·1줄 | 김민수진·11px·1줄 | 남궁민수·11px·1줄 | 제갈크리스티나·11px·1줄 | 남궁 알렉산드라·11px·1줄 | 이·11px·1줄 | Jo·11px·1줄 | 佐藤 花子·11px·1줄 | 오일·11px·1줄 | 유이·11px·1줄 | Bartholomew Fitzgerald·11px·2줄 | 🎉박지민·11px·1줄",
+ "2 seat 이름표 390": "김민수·11px·1줄 | 김민수진·11px·1줄 | 남궁민수·11px·1줄 | 제갈크리스티나·11px·1줄 | 남궁 알렉산드라·11px·1줄 | 이·11px·1줄 | Jo·11px·1줄 | 佐藤 花子·11px·1줄 | 오일·11px·1줄 | 유이·11px·1줄 | Bartholomew Fitzgerald·11px·2줄 | 🎉박지민·11px·1줄",
+ "2 seat 잣대 390": {
+  "n": 12,
+  "mid": [],
+  "small": [],
+  "cut": [],
+  "two": [
+   "Bartholomew Fitzgerald(2줄)"
+  ]
+ },
+ "2 seat 겹침 390": [],
+ "2 guide 잣대 390": {
+  "n": 12,
+  "mid": [],
+  "small": [],
+  "cut": [],
+  "two": [
+   "Bartholomew Fitzgerald(2줄)"
+  ]
+ },
+ "2 guide 이름표 390": "김민수·11px·1줄 | 김민수진·11px·1줄 | 남궁민수·11px·1줄 | 제갈크리스티나·11px·1줄 | 남궁 알렉산드라·11px·1줄 | 이·11px·1줄 | Jo·11px·1줄 | 佐藤 花子·11px·1줄 | 오일·11px·1줄 | 유이·11px·1줄 | Bartholomew Fitzgerald·11px·2줄 | 🎉박지민·11px·1줄",
+ "2 seat 이름표 1280": "김민수·11px·1줄 | 김민수진·11px·1줄 | 남궁민수·11px·1줄 | 제갈크리스티나·11px·1줄 | 남궁 알렉산드라·11px·1줄 | 이·11px·1줄 | Jo·11px·1줄 | 佐藤 花子·11px·1줄 | 오일·11px·1줄 | 유이·11px·1줄 | Bartholomew Fitzgerald·11px·2줄 | 🎉박지민·11px·1줄",
+ "2 seat 잣대 1280": {
+  "n": 12,
+  "mid": [],
+  "small": [],
+  "cut": [],
+  "two": [
+   "Bartholomew Fitzgerald(2줄)"
+  ]
+ },
+ "2 seat 겹침 1280": [],
+ "2 guide 잣대 1280": {
+  "n": 12,
+  "mid": [],
+  "small": [],
+  "cut": [],
+  "two": [
+   "Bartholomew Fitzgerald(2줄)"
+  ]
+ },
+ "2 guide 이름표 1280": "김민수·11px·1줄 | 김민수진·11px·1줄 | 남궁민수·11px·1줄 | 제갈크리스티나·11px·1줄 | 남궁 알렉산드라·11px·1줄 | 이·11px·1줄 | Jo·11px·1줄 | 佐藤 花子·11px·1줄 | 오일·11px·1줄 | 유이·11px·1줄 | Bartholomew Fitzgerald·11px·2줄 | 🎉박지민·11px·1줄",
+ "2 보통 잣대 360": {
+  "n": 16,
+  "mid": [],
+  "small": [],
+  "cut": [],
+  "two": []
+ },
+ "2 보통 잣대 390": {
+  "n": 16,
+  "mid": [],
+  "small": [],
+  "cut": [],
+  "two": []
+ },
+ "2 보통 잣대 1280": {
+  "n": 16,
+  "mid": [],
+  "small": [],
+  "cut": [],
+  "two": []
+ },
+ "3/4 live empty 360": {
+  "err": [
+   "편지 내용을 적어 주세요.@lfMessage/alert/12px",
+   "이름을 적어 주세요.@lfGuestName/alert/12px"
+  ],
+  "act": "lfMessage",
+  "live": [
+   "lp-message-box live-notloaded-box:WAIT\n    예식 정보를 아직 불러오지 못했습니다\n    연결이 불안",
+   "lp-message-box link-unknown-box:LINK\n    이 링크로는 예식을 찾을 수 없습니다\n    주소가 잘못",
+   "lf-err:편지 내용을 적어 주세요."
+  ]
+ },
+ "3/4 live space 360": {
+  "err": [
+   "편지 내용을 적어 주세요.@lfMessage/alert/12px",
+   "이름을 적어 주세요.@lfGuestName/alert/12px"
+  ],
+  "act": "lfMessage",
+  "live": [
+   "lp-message-box live-notloaded-box:WAIT\n    예식 정보를 아직 불러오지 못했습니다\n    연결이 불안",
+   "lp-message-box link-unknown-box:LINK\n    이 링크로는 예식을 찾을 수 없습니다\n    주소가 잘못",
+   "lf-err:편지 내용을 적어 주세요."
+  ]
+ },
+ "3/4 live fail 360": {
+  "err": [],
+  "act": "leRetry",
+  "live": [
+   "lp-message-box live-notloaded-box:WAIT\n    예식 정보를 아직 불러오지 못했습니다\n    연결이 불안",
+   "lp-message-box link-unknown-box:LINK\n    이 링크로는 예식을 찾을 수 없습니다\n    주소가 잘못",
+   "lfLive:전송 중 문제가 발생했습니다. 지금은 보낼 수 없어요. 잠시 뒤 다시 눌"
+  ]
+ },
+ "3/4 live ok 360": {
+  "err": [],
+  "act": "ls-title",
+  "live": [
+   "lp-message-box live-notloaded-box:WAIT\n    예식 정보를 아직 불러오지 못했습니다\n    연결이 불안",
+   "lp-message-box link-unknown-box:LINK\n    이 링크로는 예식을 찾을 수 없습니다\n    주소가 잘못",
+   "lfLive:김민수진님의 마음이 두 분께 전해졌습니다"
+  ]
+ },
+ "3/4 live empty 390": {
+  "err": [
+   "편지 내용을 적어 주세요.@lfMessage/alert/12px",
+   "이름을 적어 주세요.@lfGuestName/alert/12px"
+  ],
+  "act": "lfMessage",
+  "live": [
+   "lp-message-box live-notloaded-box:WAIT\n    예식 정보를 아직 불러오지 못했습니다\n    연결이 불안",
+   "lp-message-box link-unknown-box:LINK\n    이 링크로는 예식을 찾을 수 없습니다\n    주소가 잘못",
+   "lf-err:편지 내용을 적어 주세요."
+  ]
+ },
+ "3/4 live space 390": {
+  "err": [
+   "편지 내용을 적어 주세요.@lfMessage/alert/12px",
+   "이름을 적어 주세요.@lfGuestName/alert/12px"
+  ],
+  "act": "lfMessage",
+  "live": [
+   "lp-message-box live-notloaded-box:WAIT\n    예식 정보를 아직 불러오지 못했습니다\n    연결이 불안",
+   "lp-message-box link-unknown-box:LINK\n    이 링크로는 예식을 찾을 수 없습니다\n    주소가 잘못",
+   "lf-err:편지 내용을 적어 주세요."
+  ]
+ },
+ "3/4 live fail 390": {
+  "err": [],
+  "act": "leRetry",
+  "live": [
+   "lp-message-box live-notloaded-box:WAIT\n    예식 정보를 아직 불러오지 못했습니다\n    연결이 불안",
+   "lp-message-box link-unknown-box:LINK\n    이 링크로는 예식을 찾을 수 없습니다\n    주소가 잘못",
+   "lfLive:전송 중 문제가 발생했습니다. 지금은 보낼 수 없어요. 잠시 뒤 다시 눌"
+  ]
+ },
+ "3/4 live ok 390": {
+  "err": [],
+  "act": "ls-title",
+  "live": [
+   "lp-message-box live-notloaded-box:WAIT\n    예식 정보를 아직 불러오지 못했습니다\n    연결이 불안",
+   "lp-message-box link-unknown-box:LINK\n    이 링크로는 예식을 찾을 수 없습니다\n    주소가 잘못",
+   "lfLive:김민수진님의 마음이 두 분께 전해졌습니다"
+  ]
+ },
+ "3/4 live empty 1280": {
+  "err": [
+   "편지 내용을 적어 주세요.@lfMessage/alert/12px",
+   "이름을 적어 주세요.@lfGuestName/alert/12px"
+  ],
+  "act": "lfMessage",
+  "live": [
+   "lp-message-box live-notloaded-box:WAIT\n    예식 정보를 아직 불러오지 못했습니다\n    연결이 불안",
+   "lp-message-box link-unknown-box:LINK\n    이 링크로는 예식을 찾을 수 없습니다\n    주소가 잘못",
+   "lf-err:편지 내용을 적어 주세요."
+  ]
+ },
+ "3/4 live space 1280": {
+  "err": [
+   "편지 내용을 적어 주세요.@lfMessage/alert/12px",
+   "이름을 적어 주세요.@lfGuestName/alert/12px"
+  ],
+  "act": "lfMessage",
+  "live": [
+   "lp-message-box live-notloaded-box:WAIT\n    예식 정보를 아직 불러오지 못했습니다\n    연결이 불안",
+   "lp-message-box link-unknown-box:LINK\n    이 링크로는 예식을 찾을 수 없습니다\n    주소가 잘못",
+   "lf-err:편지 내용을 적어 주세요."
+  ]
+ },
+ "3/4 live fail 1280": {
+  "err": [],
+  "act": "leRetry",
+  "live": [
+   "lp-message-box live-notloaded-box:WAIT\n    예식 정보를 아직 불러오지 못했습니다\n    연결이 불안",
+   "lp-message-box link-unknown-box:LINK\n    이 링크로는 예식을 찾을 수 없습니다\n    주소가 잘못",
+   "lfLive:전송 중 문제가 발생했습니다. 지금은 보낼 수 없어요. 잠시 뒤 다시 눌"
+  ]
+ },
+ "3/4 live ok 1280": {
+  "err": [],
+  "act": "ls-title",
+  "live": [
+   "lp-message-box live-notloaded-box:WAIT\n    예식 정보를 아직 불러오지 못했습니다\n    연결이 불안",
+   "lp-message-box link-unknown-box:LINK\n    이 링크로는 예식을 찾을 수 없습니다\n    주소가 잘못",
+   "lfLive:김민수진님의 마음이 두 분께 전해졌습니다"
+  ]
+ }
+}
