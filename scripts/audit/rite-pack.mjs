@@ -132,7 +132,7 @@ if (process.argv.includes('--console')) {
     if (q.fn === 'adminRitualFileGet') return { ok: true, mime: 'audio/wav', data: MRW.toString('base64') };
     return { ok: false, error: '시험' }; };
   const br = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const SHOT = path.join(ROOT, 'docs/handoff/shots-rite-pack'); fs.mkdirSync(SHOT, { recursive: true });
+  const SHOT = process.env.RP_SHOT ? path.join(ROOT, 'docs/handoff/shots-rite-pack') : fs.mkdtempSync(path.join(require('os').tmpdir(), 'rp-shot-')); fs.mkdirSync(SHOT, { recursive: true });   // 저장소 캡처는 RP_SHOT=1 일 때만(검사마다 커밋 거리 안 만들기)
   try {
     for (const k of EX.filter((x) => !process.env.RP_EX || process.env.RP_EX.split(',').includes(x))) {
       for (const W of (k === 'standard' ? [1280, 1440] : [1280])) {
