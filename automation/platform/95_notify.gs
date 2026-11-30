@@ -1291,12 +1291,13 @@ var ERR_AREA = {   // [ERR_CODE_GAS] 자리 글자 — assets/err-codes.js 의 a
   L: ['login', 'autologin', 'verify', 'getMyState', 'findCode', 'resetPw', 'doResetPw', 'ritualFileGet', 'snapThumbs', 'getSignature', 'getResultGallery', 'pvThumbs'],
   P: ['paymentSignal', 'midSignal', 'balanceSignal', 'extraRetouchSignal', 'cardConfirm', 'cardPayConfig', 'saveCashReceipt', 'saveRefundAccount'],
   C: ['weddingAvailability', 'changeWeddingHold', 'cancelWeddingHold', 'quoteWeddingChange', 'requestWeddingChange', 'cancelWeddingChange', 'requestContract', 'requestContractResend', 'signFittingConsent', 'signContract'],
-  B: ['signup', 'getAvailability', 'submitSchedule', 'cancelReservation', 'emailCancelInfo', 'emailCancel', 'acceptProposal', 'leadCapture', 'openNotice', ''],   // [OPEN_NOTICE_1129] 오픈 소식 받기도 B   // [ERR_AREA_SIGNUP_B 2026-10-08] 신청서 보내기(signup)는 B — 종전 L 이라 같은 신청 화면에 L1 · L9 와 B5 · B6 이 섞였다
+  B: ['signup', 'getAvailability', 'submitSchedule', 'cancelReservation', 'emailCancelInfo', 'emailCancel', 'acceptProposal', 'rebookPick', 'leadCapture', 'openNotice', ''],   // [OPEN_NOTICE_1129] 오픈 소식 받기도 B   // [ERR_AREA_SIGNUP_B 2026-10-08] 신청서 보내기(signup)는 B — 종전 L 이라 같은 신청 화면에 L1 · L9 와 B5 · B6 이 섞였다
   A: ['aiHandoff', 'aiAvailability'],
   G: ['seatView', 'guideView', 'guestPhoto', 'guestLetter', 'getCouple'],
   R: ['submitResultSelection', 'requestExtraRetouch', 'confirmRetouch', 'requestRevision', 'submitSurvey']
 };
 function _errArea(a) { _gsr_();   // [ERR_CODE_GAS]
+  /* [REBOOK_1130] 다시 예약 전 예약금 고르기(rebookPick)도 B — 위 표가 옛 판이면 그 실패가 X 로 떨어진다 */
   // [PUBCONSENT_1129] savePubConsent(사진 공개 동의 저장)은 S 자리
   /* [OPEN_NOTICE_1129] 오픈 소식 받기(openNotice)도 B — 위 표가 옛 판이면 그 실패가 X 로 떨어진다 */
   // [PV_CAT_1031] 식전 영상 — pvPhoto(U) · pvSave(S) · pvThumbs(L) 를 ERR_AREA 에 적었다

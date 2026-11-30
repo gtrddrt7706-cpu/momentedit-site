@@ -24966,3 +24966,12 @@ nochk ' · 그 앞 개정 2026' privacy.html
 chk '식순 입장 음악을 직접 올린 경우: 곡 파일, 곡 정보(제목·가수), 입장 자리 · 가사 빼기를 고른 경우: 그 곡으로 만든 반주 구간' privacy.html 1
 chk '축사·덕담 원고, 그리고 함께 적어 주신 곡 이름·부르는 분 성함' privacy.html 1
 chk '이미 받던 입장 곡 파일' privacy.html 1   # 예전 수집을 감추지 않는다(J-1129-164 지시 · 이미 공고한 이력 그대로)
+# ★[REBOOK_1130 2026-11-30 J-1129-174 2단계 · 부장 확인 docs #191] 관리자 취소 뒤 «다시 예약하기»(고객 길만) — 서버 · 화면 스위치 둘 다 꺼진 채로 들어간다
+#   켜는 날: 대표님 승인(예약금 두 갈래) + 관리 화면 허용 체크 · REBOOK_OK 저장 · T26(7부 몫) · 끈 판은 지금 화면 · 거절 글 그대로
+chk '^var REBOOK_ON = false;' automation/consultation/consultation-booking.gs 1
+chk '^var REBOOK_UI_ON = false;' mypage.html 1
+chk "case 'rebookPick':" automation/consultation/consultation-booking.gs 1
+chk "'acceptProposal', 'rebookPick'" automation/platform/95_notify.gs 1
+chk 'REBOOK_1130' scripts/audit/rebook.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/rebook.mjs >/dev/null 2>&1; _rb=$?; if [ "$_rb" != 0 ]; then echo "FAIL rebook: 다시 예약하기(스위치 · 허용 표시 · 예약금 갈래 · 단계 · 끈 판 그대로)가 어긋났습니다 — node scripts/audit/rebook.mjs [REBOOK_1130]"; fail=1; else echo "ok rebook [REBOOK_1130]"; fi; fi
+chk "if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) renderConsult" mypage.html 1
