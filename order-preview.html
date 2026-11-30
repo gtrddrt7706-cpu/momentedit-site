@@ -885,6 +885,18 @@ h3.sec-l.wr-top{margin:26px 0 0;font-size:16px;line-height:1.3;letter-spacing:0;
 .lv video,.mk-vu-img video{position:relative;transition:opacity .3s ease-out}
 .lv video.rest,.mk-vu-img video.rest{opacity:0;transition-duration:.7s}
 @media (prefers-reduced-motion:reduce){.lv video,.mk-vu-img video{transition:none}}
+/* ★★[SCENE_ONE_LAYER_1130 J-1129-204 · 대표님 15:05 «모바일에서 끌어내리면 문자가 겹치는데 개선해 봐»] 장면 칸은 밑 그림(.lv-still · .pv-still)과 영상이 같은 자리에 겹친다 —
+   그림 · 영상 안에 구워진 자막(«Before We Begin» 등)이 둘 다 있어, 아이폰이 끌어내릴 때(튕김) 따로 그려지는 영상 층이 그림 층과 어긋나 자막 두 벌이 겹쳐 보였다.
+   ① 영상이 보이는 동안(돌기 전 poster · 도는 중 = .rest 아님 · ① 창은 .on)은 밑 그림을 숨긴다(visibility · 영상이 0.3초에 걸쳐 나타나는 동안은 남겨 두고 그 뒤에 숨김) ·
+     멈춤 · 끝(.rest · ① 창 .on 빠짐)이면 곧바로 다시 보인다(VID_REST_THUMB 그대로) · 영상이 없는 칸(본식 뒤 · 그림만)은 늘 보인다 · :has 를 모르는 옛 기기는 종전 그대로
+   ② 칸을 한 덩어리로 그린다(isolation) · 자동 재생을 막는 기기(저전력)는 영상이 poster 를 보이고 밑 그림은 숨은 채 — 한 벌만 보인다 */
+.lv,.mk-vu-img,.pv-media{isolation:isolate}
+.lv:has(>video:not(.rest))>.lv-still,.mk-vu-img:has(>video:not(.rest))>.lv-still,.pv-media:has(>video.pv-v.on)>.pv-still{visibility:hidden;transition:visibility 0s linear .3s}
+/* ★[R1_POLISH_1130 #1 SCENE_SHADE] 장면 그림 아래쪽에 구워진 글(금빛 영어 제목 + 흰 한글 부제)이 복잡한 그림과 겹쳐 잘 안 읽혔다(디자인 점검 1라운드 · PC 에서 더 작다) —
+   그림 아래쪽에만 옅은 먹빛(--text 28,27,25) 그라데이션 · 글 · 그림 · 자리는 그대로 · 흐림(blur) 없음 · 누르기를 막지 않는다(pointer-events none).
+   같은 그림이 서는 곳 전부(COURSE_WIDE) — 순간 카드(.lv) · 미리 보기 창(.pv-media) · 목소리 창(.mk-vu-img) · 연습 목록(.pr-hm) · ① 칸(.pk-media · ▶ 원은 그 위) · 그림 없는 칸(.none · .art · .mini · 그림 글 svg)은 그대로 */
+.lv:not(.none):not(.art):not(.mini)::after,.pv-media:has(.pv-still,video)::after,.mk-vu-img:has(img)::after,.pr-hm:has(img)::after,.pk-media:has(img)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(to top,rgba(28,27,25,.5),rgba(28,27,25,.24) 45%,rgba(28,27,25,0));pointer-events:none}
+.pk-media .pk-play{z-index:1}
 /* ★장면 그림 · 영상 위 AI 표시 일체 되살리기 금지 — 2026-10-03 사용자 지시로 삭제 [AI_LABEL_OFF 2026-10-03 사장님 «굳이 없어도 될 거 같아 · 그림이니까» · «ai 그 문구도 지워»]:
    그림 위 «AI로 만든 장면(이에요 · 사람과 옷은 실제와 달라요)»(.lv-ai · .pv-ai) · ① 칸 구석 «AI»(.pk-ai) · 칸 아래 한 줄(.pk-ainote). ★AI 목소리 고지(미리 준비한 안내 음성 · AI 목소리 카드)는 따로라 그대로 둔다 */
 /* ★장면 영상의 누르는 모양(손가락 커서 · 초점 테) 금지 — 2026-10-03 사용자 지시로 삭제 [VID_AUTO_ONLY 2026-10-03 사장님 «영상 속 커서 대면 누를 수 있게 정지/재생 뜨는데 그 기능도 삭제 · 자동 재생되고 1회 재생되면 끝인 걸로»] */

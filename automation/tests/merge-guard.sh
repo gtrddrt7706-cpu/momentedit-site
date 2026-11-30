@@ -25055,3 +25055,13 @@ chk "if (q.fire === 'clock' && q.atMin != null && startAt && !clockGone(q)) t = 
 chk 'CONSOLE_NEXT_TEXT_1130' scripts/audit/console-next-1130.mjs 1
 chk "{ name: i, tests: 'console-next-1130' }" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
+# ★★[SCENE_ONE_LAYER_1130 2026-11-30 J-1129-204 · 대표님 15:05 «모바일에서 끌어내리면 문자가 겹치는데 개선해 봐»] 장면 칸 — 밑 그림과 영상(둘 다 자막이 구워짐)이 한 번에 한 벌만 보인다
+#   영상이 보이는 동안 밑 그림 숨김 · 멈춤 · 끝이면 곧바로 보임 · 영상 없는 칸은 그대로 · 칸 = 한 덩어리(isolation) · R1_POLISH_1130 #1 그라데이션 함께 · 실렌더 검사 scene-one-layer-1130.mjs(main 판이면 빨강 · WebKit 없음 = 튕김 자체는 실기기)
+chk 'SCENE_ONE_LAYER_1130' order-preview.html 1
+chk '^\.lv,\.mk-vu-img,\.pv-media{isolation:isolate}$' order-preview.html 1
+chk '\.lv:has(>video:not(\.rest))>\.lv-still,\.mk-vu-img:has(>video:not(\.rest))>\.lv-still,\.pv-media:has(>video\.pv-v\.on)>\.pv-still{visibility:hidden;transition:visibility 0s linear \.3s}' order-preview.html 1
+chk 'R1_POLISH_1130 #1 SCENE_SHADE' order-preview.html 1
+chk "\.lv:not(\.none):not(\.art):not(\.mini)::after,\.pv-media:has(\.pv-still,video)::after,\.mk-vu-img:has(img)::after,\.pr-hm:has(img)::after,\.pk-media:has(img)::after{content:'';position:absolute" order-preview.html 1
+chk 'SCENE_ONE_LAYER_1130' scripts/audit/scene-one-layer-1130.mjs 1
+chk "{ name: h, tests: 'entry-mr-console scene-one-layer-1130' }" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/scene-one-layer-1130.mjs >/dev/null 2>&1; _sl=$?; if [ "$_sl" = 1 ]; then echo 'FAIL scene-one-layer-1130: 장면 칸 밑 그림 · 영상 한 벌 · 그라데이션이 깨졌습니다 — node scripts/audit/scene-one-layer-1130.mjs'; fail=1; elif [ "$_sl" = 0 ]; then echo 'ok scene-one-layer-1130: 장면 칸 한 벌'; else echo 'skip scene-one-layer-1130: 브라우저가 없어 재지 못함(CI 칸 h 가 잰다)'; fi; fi
