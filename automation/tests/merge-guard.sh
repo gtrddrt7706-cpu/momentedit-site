@@ -8238,6 +8238,10 @@ chk 'EX_MANY_1017' scripts/audit/ghi-polish.mjs 2   # 맞절 쪽 — 맞절을 �
 chk 'function narExCue(S, slug)' assets/ritual-open.js 1
 chk 'if (O.narExCue) cues.forEach(function (c)' assets/ritual-cue.js 1
 chk "'narr-open-ex2', 'narr-open-ex3', 'narr-open-ex4', 'narr-candle-in-mothers'," assets/ritual-cue.js 1   # ★[BASE_SWAP_1023 검토 156] 기본 ↔ 예시 2 · FILES 148 ~ 151 (번호는 한 번 붙으면 바꾸지 않는다)
+# ★[CANDLE_MOM_1130 J-1129-177 · CEO 23:56] 151 화촉 어머님 글 = 새 녹음(우성)과 같은 글 · 옛 «이제 양가 어머님께서 … 축복의 불을 밝혀 주시겠습니다. 단상 위로 …» 되살리기 금지
+chk 'CANDLE_MOM_1130' assets/ritual-open.js 1
+chk "mothers: '오늘의 두 사람이 있기까지, 모든 순간 최선을 다해 주신, 어머님의 사랑과 헌신이 있었습니다." assets/ritual-open.js 1
+nochk "mothers: '이제 양가 어머님께서 두 사람의 행복한 앞날을 기원하며" assets/ritual-open.js
 chk "'toast-toast-ex2', 'toast-toast-ex3', 'narr-table-in-ex2'" assets/ritual-cue.js 1   # FILES 188 ~ 190
 chk 'window.mkNarEx=function(ek,n)' order-preview.html 1
 nochk "L('narEx:'" order-preview.html   # 칩 줄은 «안내 멘트»와 같은 _exRows 줄 하나(옛 _lGroups 길 없음)
