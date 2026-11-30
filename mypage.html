@@ -5739,7 +5739,7 @@ function renderRefundBank(rb){
 
 // ★[REBOOK_1130 J-1129-174] 관리자 취소 뒤 «다시 예약하기» — 스위치(화면 · 서버 둘 다) · 꺼져 있으면 단추 자체가 없다.
 //   환불 송금 전 예약금이 있으면 먼저 두 갈래를 고른다(기본 선택 없음 · 부장 11/30) → 서버에 고른 것을 남기고 → 시간 고르기 화면으로.
-var REBOOK_UI_ON = true;   /* [REBOOK_ON_1130 · CEO 15:52] */
+var REBOOK_UI_ON = false;   /* [REBOOK_UI_OFF_1130 · CEO 20:17] 세션 길 고침 전까지 화면만 끔 · 서버 REBOOK_ON 은 그대로 · 고침 들어가면 true 로 */
 function _rebookGo(c, url){
   if(!c.rebookPick){ location.href = url; return; }
   var pick = '';

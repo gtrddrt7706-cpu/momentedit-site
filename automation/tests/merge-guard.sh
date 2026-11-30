@@ -25166,7 +25166,7 @@ chk '_notifyAdminCancel_(' automation/consultation/consultation-booking.gs 3   #
 # ★[REBOOK_1130 2026-11-30 J-1129-174 2단계 · 부장 확인 docs #191] 관리자 취소 뒤 «다시 예약하기»(고객 길만) — 서버 · 화면 스위치 둘 다 꺼진 채로 들어간다
 #   켜는 날: 대표님 승인(예약금 두 갈래) + 관리 화면 허용 체크 · REBOOK_OK 저장 · T26(7부 몫) · 끈 판은 지금 화면 · 거절 글 그대로
 chk '^var REBOOK_ON = true;' automation/consultation/consultation-booking.gs 1   # [REBOOK_ON_1130] 켬 · 되돌리기 = 이 줄과 gs 한 줄을 false 로
-chk '^var REBOOK_UI_ON = true;' mypage.html 1   # [REBOOK_ON_1130]
+chk '^var REBOOK_UI_ON = false;' mypage.html 1   # [REBOOK_UI_OFF_1130] 세션 길 고침 전까지 화면 끔
 chk "case 'rebookPick':" automation/consultation/consultation-booking.gs 1
 chk "'acceptProposal', 'rebookPick'" automation/platform/95_notify.gs 1
 chk 'REBOOK_1130' scripts/audit/rebook.mjs 1
