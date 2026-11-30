@@ -1,0 +1,50 @@
+// [SCRIPT_PURGE_1130] 붙여 넣은 원고 글 예식 뒤 30일 자동 삭제 — 진짜 70_journey _pgScripts_ · _scriptPurgeState_ 를 샌드박스 여러 줄 시트로 부른다.
+//   스위치 꺼짐 = 0 · PG.LIVE 꺼짐 = 세기만 · 30일 지남 = S.tx 두 칸만 비움(다른 식순 값 그대로) · 20일 = 그대로 · 켜는 날 이미 지난 분 = 켜는 날 + 7일 · 원고 없음 = 0 · 다시 안 셈.
+//   사용: node scripts/audit/script-purge.mjs  (MUT=all 로 깨 보기 — 다른 식순 값까지 지우면 빨강)
+import { openWorld, kstAhead } from './_gasworld.mjs';
+let fail = 0; const ok = (c, l, d) => { if (c) console.log('  ✅ ' + l); else { fail++; console.log('  ❌ ' + l + (d ? ' — ' + d : '')); } };
+const { G, world, HEADERS } = openWorld(); world({}, {});
+const today = kstAhead(0), ago = (n) => kstAhead(-n);
+const rd = (tx) => G._prodPack({ ritualDraft: { _v: 3, S: { on: { bless: 1, free: 1 }, songWho: 'gfr', tx: Object.assign({ 'vow.g': '서약 글은 남는다' }, tx) }, summary: {} } }, { full: true }).cols;
+const row = (i, wed, tx) => Object.assign({ 개인코드: 'ME-S' + i, 신랑이름: '시험신랑' + i, 신부이름: '시험신부' + i, 현재단계: '결과물전달', 예식일: wed }, rd(tx));
+let C;
+const reset = () => { C = [row(1, ago(31), { 'bless.p': '덕담 원고 글', 'free.p': '축사 원고 글' }), row(2, ago(20), { 'bless.p': '덕담' }), row(3, ago(60), { 'free.p': '축사' }), row(4, ago(40), {})]; };
+const CO = {}; HEADERS.forEach((h, i) => CO[h] = i + 1); const CB = {}; HEADERS.forEach((h, i) => CB[i + 1] = h);
+const sh = { getLastRow: () => C.length + 1, getLastColumn: () => HEADERS.length, getRange: (r, c, nr, nc) => ({
+  getValues: () => { const o = []; for (let k = 0; k < (nr || 1); k++) { const x = C[r - 2 + k] || {}; o.push(HEADERS.slice((c || 1) - 1, (c || 1) - 1 + (nc || HEADERS.length)).map((h) => (h in x ? x[h] : ''))); } return o; },
+  getValue: () => { const x = C[r - 2] || {}; const h = CB[c]; return h in x ? x[h] : ''; },
+  setValue: (v) => { const x = C[r - 2]; if (x) x[CB[c]] = v; }, setValues: (vv) => { const x = C[r - 2]; if (x) vv[0].forEach((v, j) => { x[CB[(c || 1) + j]] = v; }); }, setNumberFormat() { return this; } }) };
+G.getCustomersSheet = () => sh; G.buildHeaderIndex = () => CO;
+G.findCustomerByCode = (code) => { const i = C.findIndex((x) => x.개인코드 === String(code).toUpperCase()); return i < 0 ? null : { num: i + 2, get: (h) => (h in C[i] ? C[i][h] : '') }; };
+const P = G.PropertiesService.getScriptProperties();
+const txOf = (i) => (((G._prodLoad(G.findCustomerByCode('ME-S' + i)) || {}).ritualDraft || {}).S || {}).tx || {};
+const clean = () => ['SCRIPT_PURGE_FROM', 'PURGE_LIVE', 'SCRIPT_GONE_ME-S1', 'SCRIPT_GONE_ME-S2', 'SCRIPT_GONE_ME-S3', 'SCRIPT_GONE_ME-S4'].forEach((k) => P.deleteProperty(k));
+console.log('[SCRIPT_PURGE_1130]');
+// ⓪ 스위치 꺼짐
+reset(); clean(); G.SCRIPT_PURGE_ON = false;
+let o = G._pgScripts_(true, today);
+ok(o.target === 0 && txOf(1)['bless.p'] === '덕담 원고 글' && !P.getProperty('SCRIPT_PURGE_FROM'), '⓪ 기능 스위치 꺼짐 → 세지도 지우지도 않음 · 켜는 날도 안 적음', JSON.stringify(o));
+ok(G._scriptPurgeState_('ME-S1', ago(31), (G._prodLoad(G.findCustomerByCode('ME-S1')) || {}).ritualDraft) === null, '⓪ 꺼짐이면 두 분 · 관리 화면 값 null');
+G.SCRIPT_PURGE_ON = true;
+// ① 켜는 첫날 · PG.LIVE 꺼짐 → 세기만 · 켜는 날 적음 · 이미 지난 분들은 켜는 날 + 7일이라 오늘은 0
+reset(); clean();
+o = G._pgScripts_(false, today);
+ok(P.getProperty('SCRIPT_PURGE_FROM') === today && o.target === 0, '① 켜는 날 적음 · 이미 지난 분(31 · 60일)은 켜는 날 + 7일 → 오늘 대상 0', JSON.stringify(o) + ' from=' + P.getProperty('SCRIPT_PURGE_FROM'));
+// ② 켜는 날을 10일 전으로(안내 7일이 지남) · LIVE 꺼짐 → 세기만
+P.setProperty('SCRIPT_PURGE_FROM', ago(10));
+o = G._pgScripts_(false, today);
+ok(o.target === 2 && txOf(1)['bless.p'] === '덕담 원고 글', '② PG.LIVE 꺼짐 → 대상 2(31 · 60일 · 원고 있음)만 세고 안 지움', JSON.stringify(o));
+// ③ LIVE 켜짐 → 지움
+if (process.env.MUT === 'all') { const orig = G._pgScripts_; G._pgScripts_ = (lv, t) => { const r = orig(lv, t); C.forEach((x) => { x[G.PROD_TRACK_COL.ritual] = ''; }); return r; }; }
+o = G._pgScripts_(true, today);
+const t1 = txOf(1), t3 = txOf(3), t2 = txOf(2);
+ok(o.done === 2 && t1['bless.p'] === '' && t1['free.p'] === '' && t3['free.p'] === '', '③ 실제 삭제 → 원고 두 칸 비움(31 · 60일)', JSON.stringify(o));
+ok(t1['vow.g'] === '서약 글은 남는다' && (((G._prodLoad(G.findCustomerByCode('ME-S1')) || {}).ritualDraft || {}).S || {}).songWho === 'gfr', '④ 다른 식순 값(서약 글 · 부르는 분 역할)은 그대로');
+ok(t2['bless.p'] === '덕담', '⑤ 예식 뒤 20일 → 그대로');
+ok(P.getProperty('SCRIPT_GONE_ME-S1') === today && !P.getProperty('SCRIPT_GONE_ME-S4'), '⑥ 지운 날 기록 · 원고 없는 분은 기록 없음');
+o = G._pgScripts_(true, today);
+ok(o.target === 0, '⑦ 이미 지운 분은 다시 안 셈', JSON.stringify(o));
+const st2 = G._scriptPurgeState_('ME-S2', ago(20), (G._prodLoad(G.findCustomerByCode('ME-S2')) || {}).ritualDraft), st1 = G._scriptPurgeState_('ME-S1', ago(31), null);
+ok(st2 && st2.due === G._pgAddDays_(ago(20), 30) && !st2.gone && st1 && st1.gone === today, '⑧ 화면 값: 20일 분 due = 예식 + 30일 · 지운 분 gone', JSON.stringify([st2, st1]));
+console.log(fail ? `SCRIPT_PURGE 실패 ${fail}건` : 'SCRIPT_PURGE OK');
+process.exit(fail ? 1 : 0);

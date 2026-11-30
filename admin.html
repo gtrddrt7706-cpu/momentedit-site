@@ -1178,7 +1178,7 @@ function admRfLoad(){ var el=document.getElementById('admRf'), code=curDetail&&c
     if(!ks.length&&ph) h=''; else if(!ks.length) h='<div class="kv"><span class="k">파일</span><span class="v">두 분 목소리를 고른 자리가 없어요</span></div>';
     if(ks.length) h='<p class="note" style="margin:4px 0 6px;color:var(--sub);font-size:12px">확인할 것 · 목소리가 그 사람인지 · 하객 맞이 4번 줄에 안내 음성 알림 말이 남아 있는지 · D-5 쯤 한 번'+(nEmpty?' · 빈 줄 '+nEmpty+'개':'')+'</p>'+h;
     if(old.length) h+='<details style="margin-top:6px"><summary style="font-size:12px;color:var(--sub)">옛 파일 '+old.length+'개</summary>'+old.map(function(f){ return '<div class="kv"><span class="k">'+esc(f.label||'자리 모름')+'</span><span class="v">'+esc(f.name)+' · '+f.kb+'KB · '+esc(f.at)+' <button type="button" '+BT+' onclick="admRfPlay(\''+esc(f.id)+'\',this)">들어 보기</button></span></div>'; }).join('')+'</details>';
-    el.innerHTML=vh+h+ph; }).catch(function(e){ el.textContent='파일 목록을 불러오지 못했어요 · '+_why(e); }); }
+    el.innerHTML=vh+h+ph+admPurgeLine(d); }).catch(function(e){ el.textContent='파일 목록을 불러오지 못했어요 · '+_why(e); }); }   /* [SCRIPT_PURGE_1130] 삭제 예정 한 줄 */
 /* ★[VC_SLOTS 2026-09-28 · VC_FOLD_0928] AI 목소리 칸 — 요금제 칸은 예식마다 두 칸 쓰고 지우면 돌아온다 · 서버가 10분 캐시 */
 function admVcLine(v){ if(!v) return ''; var W={groom:'신랑',bride:'신부'}, me=v.me||{}, st=['groom','bride'].map(function(w){ var p=me[w]||{}; return W[w]+' '+(p.ready?'만듦':p.deleted?'지움 '+p.deleted:p.consent?'동의만':'없음'); }).join(' · ');
   return '<div class="kv"><span class="k">AI 목소리 칸</span><span class="v">'+(v.used==null?'?':v.used)+' / '+(v.total==null?50:v.total)+(v.plan?' · 요금제 '+esc(v.plan):'')+(v.on?'':' · 스위치 꺼짐')+(v.err?' · <b style="color:var(--red)">조회 실패 '+esc(v.err)+'</b>':'')+'<span id="admVcChars"></span></span></div>'
@@ -1247,6 +1247,12 @@ function _admTodayKst(){ return new Date(Date.now()+9*3600e3).toISOString().slic
 function admPrepRows(d, files){ try{ if(!window.SendList) return []; var rd=(d&&d.mirror&&d.mirror.production&&d.mirror.production.ritualDraft)||{}; if(rd._v!==3) return [];
     var wed=(d&&d.pin&&d.pin['예식일'])||'', L=SendList.build({ S:rd.S||{}, summary:rd.summary||{}, files:files||{}, wed:String(wed).slice(0,10), today:_admTodayKst() });
     return (L.send||[]).filter(function(r){ return SendList.PREP_KEYS[r.key]; }); }catch(e){ return []; } }
+/* ★[SCRIPT_PURGE_1130] «삭제 예정일» 한 줄 — 원고 글(스위치 켜짐일 때) · 파일(예식 뒤 30일) · 실제 삭제가 꺼져 있으면 «시험 모드»라고 함께(관리자가 «지워졌다»고 믿지 않게) */
+function admPurgeLine(rf){ if(!rf) return ''; var md=function(y){ var m=String(y||'').match(/^\d{4}-(\d{2})-(\d{2})/); return m?(+m[1])+'월 '+(+m[2])+'일':''; }, sp=rf.scriptPurge, bits=[];
+  if(sp&&sp.gone) bits.push('원고 지움 '+md(sp.gone)); else if(sp&&sp.due) bits.push('원고 '+md(sp.due));
+  if(rf.fileDue) bits.push('파일 '+md(rf.fileDue));
+  if(!bits.length) return '';
+  return '<div class="kv"><span class="k">삭제 예정</span><span class="v">'+esc(bits.join(' · '))+(rf.purgeLive?'':' · <b style="color:var(--red)">실제 삭제 꺼짐 · 시험 모드</b>')+'</span></div>'; }
 function admPrepHtml(rf){ var d=curDetail||{}, rows=admPrepRows(d, rf&&rf.prep||{}); if(!rows.length) return '';
   var BT='class="btn-line" style="padding:2px 8px;font-size:12px"', okM=(rf&&rf.okMap)||{};
   return '<div class="grp-l" style="margin-top:10px">준비 파일</div>'+rows.map(function(r){ var k=r.key, f=r.file, ok0=okM[k], ok=ok0&&f&&ok0.id&&f.id&&ok0.id===f.id;
