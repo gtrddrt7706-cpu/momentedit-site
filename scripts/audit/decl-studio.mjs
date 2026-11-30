@@ -71,9 +71,10 @@ function judgeOn(Y, A) { const bad = [], O = Y.O, C = Y.C, D = Y.D;
     if (/성혼 선언문 낭독|읽어 주실 분 정하기/.test(pp) || !/성혼 선언문 · 두 분을 한 문장으로/.test(pp)) bad.push('A2 준비 목록이 «부탁드리기» 대신 두 분 한 줄이 아니다');
   }
   const a = O.declStudioText({ declLine: LINE }, { groom: '이서준', bride: '정하윤', date: '2027-05-15' });
-  if (a !== '신랑 이서준 군과 신부 정하윤 양은, 대학 도서관에서 처음 만난 날부터 칠 년 동안, 서로의 가장 든든한 편이 되어 주었습니다. 오늘 두 사람은 이 자리에 모인 가족과 벗들 앞에서, 기쁜 날도 힘든 날도 함께 걷기로 굳게 약속하였습니다. 이에 두 사람이 부부가 되었음을, 여기 계신 모든 분과 함께 엄숙히 선언합니다. 2027년 5월 15일, 모먼트 에디트가 하객 여러분과 함께.') bad.push('A2 A안 글이 기획서 예시와 다르다: ' + a);
+  if (a !== '신랑 이서준, 신부 정하윤 두 사람은, 대학 도서관에서 처음 만난 날부터 칠 년 동안, 서로의 가장 든든한 편이 되어 주었습니다. 오늘 두 사람은 이 자리에 모인 가족과 벗들 앞에서, 기쁜 날도 힘든 날도 함께 걷기로 굳게 약속하였습니다. 이에 두 사람이 부부가 되었음을, 여기 계신 모든 분과 함께 엄숙히 선언합니다. 2027년 5월 15일, 모먼트 에디트가 하객 여러분과 함께.') bad.push('A2 A안 글이 기획서 예시와 다르다: ' + a);
   const b = O.declStudioText({ declLine: '서로의 서투른 요리를 가장 맛있게 먹어 주던 사람이었고,', declScene: SCENE + '.' }, { groom: '이서준', bride: '정하윤', date: '2027-05-15' });
-  if (b !== '신랑 이서준 군과 신부 정하윤 양은, 서로의 서투른 요리를 가장 맛있게 먹어 주던 사람이었고, 긴 출장 끝에는 늘 먼저 마중을 나와 있던 사람이었습니다. 이제 두 사람은 그 마음 그대로, 일생을 함께하기로 굳게 맹세하였습니다. 이 자리에 계신 모든 분을 증인으로 모시고, 두 사람의 성혼을 엄숙히 선언합니다. 2027년 5월 15일, 모먼트 에디트가 하객 여러분과 함께.') bad.push('A2 B안 글이 기획서 예시와 다르다: ' + b);
+  if (b !== '신랑 이서준, 신부 정하윤 두 사람은, 서로의 서투른 요리를 가장 맛있게 먹어 주던 사람이었고, 긴 출장 끝에는 늘 먼저 마중을 나와 있던 사람이었습니다. 이제 두 사람은 그 마음 그대로, 일생을 함께하기로 굳게 맹세하였습니다. 이 자리에 계신 모든 분을 증인으로 모시고, 두 사람의 성혼을 엄숙히 선언합니다. 2027년 5월 15일, 모먼트 에디트가 하객 여러분과 함께.') bad.push('A2 B안 글이 기획서 예시와 다르다: ' + b);
+  /* [DECL_NAME_1130] 위 두 기대 = 첫머리 «신랑 ○○○, 신부 ○○○ 두 사람은,» (J-1129-192 · 11/30 대표님) */
   /* A4 녹음 입력 글 — «성:혼»은 녹음용 글에만 */
   for (const scene of [0, 1]) { const S = { course: 'open', on: { declare: 1, vow: 1, ring: 1, bless: 1, letter: 1 }, declTitle: 'studio', declLine: LINE, ...(scene ? { declScene: SCENE } : {}) };
     for (const m of ['console', 'preview', 'practice']) { const cs = C.build(S, { mode: m }).cues;
@@ -171,7 +172,7 @@ try {
       ok(`${w} B 켠 화면 — 모먼트 에디트를 고르면 «선언 멘트» 말투 칩이 없다(여는 말이 한 줄)`, !b.card.includes('선언 멘트') && a.card.includes('선언 멘트'), '');
       await pg.fill('[data-fk="declline"]', LINE); await pg.press('[data-fk="declline"]', 'Tab'); await wait(600);
       const c = await look(pg);
-      ok(`${w} B 켠 화면 — 미리 보기 A안(이름 · 한 문장 · 날짜 · 서명 한 번)`, /^신랑 이서준 군과 신부 정하윤 양은, 대학 도서관에서/.test(c.pv) && /오늘 두 사람은 이 자리에 모인 가족과 벗들 앞에서/.test(c.pv) && /2027년 5월 15일, 모먼트 에디트가 하객 여러분과 함께\.$/.test(c.pv), c.pv.slice(0, 80));
+      ok(`${w} B 켠 화면 — 미리 보기 A안(이름 · 한 문장 · 날짜 · 서명 한 번)`, /^신랑 이서준, 신부 정하윤 두 사람은, 대학 도서관에서/.test(c.pv) && /오늘 두 사람은 이 자리에 모인 가족과 벗들 앞에서/.test(c.pv) && /2027년 5월 15일, 모먼트 에디트가 하객 여러분과 함께\.$/.test(c.pv), c.pv.slice(0, 80));
       ok(`${w} B 켠 화면 — 흐름 «시작할 때 → … → 끝나면» · 여는 말 «모먼트 에디트가 전해 드리겠습니다» · «자리로» 줄 없음`, c.labs[0] === '시작할 때' && c.labs.includes('끝나면') && /모먼트 에디트가 전해 드리겠습니다/.test(c.txt) && !/자리로 돌아가/.test(c.txt), JSON.stringify(c.labs) + ' ' + c.txt.slice(0, 120));
       if (SHOT) await pg.screenshot({ path: `${SHOT}/decl-studio-on-A-${w}.png`, fullPage: false });
       await pg.fill('[data-fk="declscene"]', SCENE); await pg.press('[data-fk="declscene"]', 'Tab'); await wait(600);

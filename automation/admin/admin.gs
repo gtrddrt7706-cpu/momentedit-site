@@ -241,7 +241,7 @@ function adminCall(token, fn, args) { _gsr_();
       adminSnapConfirm: adminSnapConfirm, adminSnapBrief: adminSnapBrief, adminSnapThumbs: adminSnapThumbs, adminSnapWithdraw: adminSnapWithdraw,   // [SNAP_CONSENT] 잠긴 뒤 부탁받은 «스냅 기획 지우기»
         // [SNAP_PICK_V2] 스냅 기획 확인·회신 · 촬영 브리프 주소 · 올린 그림(80_production)
       adminForceStagePreview: adminForceStagePreview,   // [ADM_AC3]
-      adminRitualFiles: adminRitualFiles, adminRitualFileGet: adminRitualFileGet, adminRitualFileOk: adminRitualFileOk, adminVoiceUsage: adminVoiceUsage, adminVoiceRead: adminVoiceRead, adminRitualFileUp: adminRitualFileUp,   // [VOICE_CLONE_0928] AI 목소리 칸 · 글자 · 읽은 녹음 · [RF_STUDIO_UP] 스튜디오 대신 올리기(80_production)
+      adminRitualFiles: adminRitualFiles, adminRitualFileGet: adminRitualFileGet, adminRitualFileOk: adminRitualFileOk, adminRitualPrepSt: adminRitualPrepSt, adminVoiceUsage: adminVoiceUsage, adminVoiceRead: adminVoiceRead, adminRitualFileUp: adminRitualFileUp,   // [VOICE_CLONE_0928] AI 목소리 칸 · 글자 · 읽은 녹음 · [RF_STUDIO_UP] 스튜디오 대신 올리기(80_production)   // [RF_HUB_1130] adminRitualPrepSt — 준비 파일 «다듬는 중»(없으면 단추가 «알 수 없는 요청»)
         // [REC_ADMIN] 두 분 목소리 — 관리 화면 목록 · 들어 보기 · 확인 ✓ / 당일 콘솔 미리 받기(80_production)
       adminNotifyText: adminNotifyText,   // [ADM_AC5]
       adminErrLog: adminErrLog,   // [ERR_CODE_GAS] 오류기록 — 고객 상세 «최근 실패» · 검색창의 사고번호(95_notify)
@@ -1244,7 +1244,8 @@ function adminDetail(code) {
   d.priceSuggest = suggestContractTotal(product, d.pin.예식일);   // 계약 발송 모달 자동 제안(예식일→주말/공휴일→총액). null=예식일 미정
   var _rec = _parseJsonSafe(cust.get('동의기록'));
   d.contractReq = _rec.계약정보 || null;   // [02-2.5] 고객이 입력한 계약 정보(예식일·생년월일·주소). null=고객 요청 전
-  d.cashReceipt = _rec.현금영수증 || '';   // 현금영수증 발급 대상(고객 입력 휴대폰/사업자번호)
+  d.cashReceipt = _rec.현금영수증 || '';
+  d.pubConsent = _rec.pubConsent || null;   // [PUBCONSENT_1129] 사진 공개 동의 꼬리표(게시 담당은 올리기 전에 본다)   // 현금영수증 발급 대상(고객 입력 휴대폰/사업자번호)
   d.receipts = _cashReceiptLedger(cust);   // 현금영수증 발행 원장 — 마일스톤별 입금확인·금액·발행기록(발행 카드/큐)
   /* ★★[DEPOSIT_TICK 2026-08-16 시뮬레이션 점검] 예약금 입금확인이 비어 있으면 관리자에게 알린다.
      고객 화면은 «여기까지 왔으면 예약금은 이미 받았다»고 보고 예약금 행을 항상 '결제 완료'로 찍는다
@@ -1379,7 +1380,7 @@ function adminDetail(code) {
 function _consultDetail(cr) { _gsr_();
   var labels = ['경로', '예식일자', '요일', '시간대', '하객', '디지털참석', '의상',
     '분위기·스냅', '중요하게여김', '망설이는점', '준비상황', '참고링크', '자유메모',
-    '그외가능시간대', '기타희망시간'];
+    '그외가능시간대', '기타희망시간', '유입꼬리표'];   // [UTM_KEEP_1129] 유입 꼬리표(인스타 등에서 온 상담 신청) — 칸이 없으면 «—»
   var fields = labels.map(function (h) {
     var v = String(cr.get(h) || '').trim();
     return { label: h, value: v || '—', isLink: (h === '참고링크' && /^https?:\/\//i.test(v)) };

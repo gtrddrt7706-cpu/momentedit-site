@@ -233,6 +233,26 @@
    "file": "80_production",
    "fn": "_rfPrepForget",
    "why": "«준비할 것» 지운 파일을 기록에서 빼기"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleSavePubConsent",
+   "why": "사진 공개 동의 저장"
+  },
+  {
+   "file": "70_journey",
+   "fn": "buildPubConsentState",
+   "why": "사진 공개 동의 상태"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pubClean_",
+   "why": "사진 공개 동의 값 거르기"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pubSig_",
+   "why": "사진 공개 동의 기록 글"
   }
  ],
  "marks": [
@@ -3889,6 +3909,120 @@
    "fn": "_recPut_",
    "mark": "REC_MR_1129",
    "why": "추천 곡 반주 18개 받기 표(REC_MR_1129) — 옛것이면 문서 저장소 push.py 가 반주에서 «아직»으로 멈춰 드라이브에 반주 · 새 목록이 안 올라간다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "submitApplication",
+   "mark": "UTM_KEEP_1129",
+   "why": "상담 신청의 유입 꼬리표(인스타 등) — 옛것이면 «유입꼬리표» 칸이 안 생겨 인스타에서 온 상담 신청을 셀 수 없다"
+  },
+  {
+   "file": "admin",
+   "fn": "_consultDetail",
+   "mark": "UTM_KEEP_1129",
+   "why": "관리 화면 상담 정보의 «유입꼬리표» 줄 — 옛것이면 꼬리표가 시트에만 있고 화면에 안 보인다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "handleOpenNotice",
+   "mark": "OPEN_NOTICE_1129",
+   "why": "오픈 소식 받기(관심 등록) — 옛것이면 openNotice 가 «모르는 동작»으로 떨어진다(스위치를 켜도 안 받는다)"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_errArea",
+   "mark": "OPEN_NOTICE_1129",
+   "why": "오픈 소식 받기 실패 코드 자리 B — 옛것이면 X 로 떨어진다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "_onConfirmMail_",
+   "mark": "OPEN_NOTICE_MAIL_1129",
+   "why": "신청 확인 메일(J-1129-54) — 옛것이면 신청해도 확인 메일 · 거두기 링크가 안 간다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "openNoticeSendAll",
+   "mark": "OPEN_NOTICE_MAIL_1129",
+   "why": "오픈 소식 메일 — 제목 맨 앞 «(광고)» · 수신 거부 링크 · 보낸 뒤 이메일 지움 · 옛것이면 함수가 없다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "_openNoticeOffRun_",
+   "mark": "OPEN_NOTICE_MAIL_1129",
+   "why": "수신 거부 «그만 받기» — 옛것이면 거부 링크가 «모르는 동작»으로 떨어진다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "purgeOpenNotice",
+   "mark": "OPEN_NOTICE_MAIL_1129",
+   "why": "신청일부터 1년 지난 오픈 소식 신청 파기 — 옛것이면 1년이 지나도 안 지운다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_recPut_",
+   "mark": "REC_SOFT_C_1129",
+   "why": "추천 곡 잔잔하게 9개 지문(REC_SOFT_C_1129) — 옛것이면 push.py 가 새 rNsoft 에서 «아직»으로 멈춰 드라이브의 잔잔하게가 옛 판(원곡보다 6 ~ 9dB 작음)으로 남는다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleSavePubConsent",
+   "mark": "PUBCONSENT_1129",
+   "why": "사진 공개 동의 저장 · 두 분 동의 · 기록 줄 · 거둠 메일"
+  },
+  {
+   "file": "70_journey",
+   "fn": "buildPubConsentState",
+   "mark": "PUBCONSENT_1129",
+   "why": "마이페이지에 보이는 사진 공개 동의 몫"
+  },
+  {
+   "file": "60_mypage",
+   "fn": "handleGetMyState",
+   "mark": "PUBCONSENT_1129",
+   "why": "마이페이지 상태에 사진 공개 동의"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "doPost",
+   "mark": "PUBCONSENT_1129",
+   "why": "savePubConsent 길"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_errArea",
+   "mark": "PUBCONSENT_1129",
+   "why": "savePubConsent 오류 자리 S"
+  },
+  {
+   "file": "admin",
+   "fn": "adminDetail",
+   "mark": "PUBCONSENT_1129",
+   "why": "관리자 상세 사진 공개 꼬리표"
+  },
+  {
+   "file": "80_production",
+   "fn": "adminRitualFiles",
+   "mark": "RF_HUB_1130",
+   "why": "받은 자료 한 판 — 준비 파일 넷 기록(prep)을 덧붙여 내려준다(RF_HUB_1130) · 옛것이면 관리 화면 준비 파일 줄이 비어 보인다"
+  },
+  {
+   "file": "80_production",
+   "fn": "adminRitualFileOk",
+   "mark": "RF_HUB_1130",
+   "why": "준비 파일 넷에도 확인 ✓ · 두 분 화면 상태(ready)를 함께(RF_HUB_1130) · 옛것이면 «자리를 알 수 없어요»"
+  },
+  {
+   "file": "80_production",
+   "fn": "adminRitualPrepSt",
+   "mark": "RF_HUB_1130",
+   "why": "준비 파일 «다듬는 중» 표시 새 함수(RF_HUB_1130) · 옛것이면 관리 화면 단추가 «없는 함수»"
+  },
+  {
+   "file": "admin",
+   "fn": "adminCall",
+   "mark": "RF_HUB_1130",
+   "why": "adminCall 화이트리스트에 adminRitualPrepSt(RF_HUB_1130) — 옛것이면 «다듬는 중» 단추가 «알 수 없는 요청»으로 죽는다"
   }
  ],
  "fns": {
@@ -4039,6 +4173,10 @@
    "_crReject",
    "_cashReceiptOf",
    "handleSaveCashReceipt",
+   "_pubClean_",
+   "_pubSig_",
+   "buildPubConsentState",
+   "handleSavePubConsent",
    "_cashReceiptLedger",
    "buildPaymentState",
    "_balanceDDay",
@@ -4169,6 +4307,7 @@
    "_rfCurId_",
    "_rfOkIs_",
    "adminRitualFileOk",
+   "adminRitualPrepSt",
    "purgeRitualFiles",
    "previewRitualFiles",
    "_vcSpent",
@@ -4841,6 +4980,15 @@
    "_maskPII",
    "handleAdvisorLog",
    "handleLeadCapture",
+   "handleOpenNotice",
+   "_onSheet_",
+   "_onOffUrl_",
+   "_onRowById_",
+   "_onConfirmMail_",
+   "_openNoticeOffPage_",
+   "_openNoticeOffRun_",
+   "openNoticeSendAll",
+   "purgeOpenNotice",
    "adminListLeads",
    "adminResolveLead",
    "handleLeadClick",
@@ -4884,6 +5032,7 @@
    "_PAY_LOCK_HELD",
    "_PAY_LOCK_BUSY",
    "CR_BAD_MSG",
+   "PUB_LEVELS",
    "PG"
   ],
   "80_production": [
@@ -5014,7 +5163,9 @@
    "_LAST_INFO",
    "DRESS_PICK",
    "DRESS_ANS",
-   "__ERR_ON"
+   "__ERR_ON",
+   "ON_HEAD",
+   "ON_FROM"
   ]
  },
  "triggers": [
@@ -5131,7 +5282,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-11-29 14:45 · b27e07a",
+ "_생성": "2026-11-30 12:47 · 6a5533e",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -5347,6 +5498,30 @@
    "key": "NS_OVERFLOW",
    "kind": "state",
    "a": "",
+   "b": ""
+  },
+  {
+   "key": "OPEN_NOTICE_BODY_HTML",
+   "kind": "option",
+   "a": "오픈 소식 메일 본문 HTML · 끝의 보낸 곳 · 수신 거부 줄은 코드가 붙인다 [OPEN_NOTICE_MAIL_1129]",
+   "b": ""
+  },
+  {
+   "key": "OPEN_NOTICE_ON",
+   "kind": "switch",
+   "a": "오픈 소식 받기(관심 등록) · true 면 받는다 · 켜기 전에 처리방침 · 문구 확인 [OPEN_NOTICE_1129]",
+   "b": ""
+  },
+  {
+   "key": "OPEN_NOTICE_SEND_LIVE",
+   "kind": "switch",
+   "a": "오픈 소식 메일(openNoticeSendAll) 실제 발송 · true 전에는 대상 수만 로그 [OPEN_NOTICE_MAIL_1129]",
+   "b": ""
+  },
+  {
+   "key": "OPEN_NOTICE_SUBJECT",
+   "kind": "option",
+   "a": "오픈 소식 메일 제목(앞의 «(광고) »는 코드가 붙인다) · 비면 «모먼트에디트가 문을 엽니다» [OPEN_NOTICE_MAIL_1129]",
    "b": ""
   },
   {
@@ -5711,5 +5886,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "56497e0dcb14"
+ "_표식서명": "c4690286336e"
 }

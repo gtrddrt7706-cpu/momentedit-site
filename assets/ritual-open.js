@@ -221,10 +221,11 @@
     if (more && /,$/.test(t)) return t; if (more && /(고|며|서)$/.test(t)) return t + ','; return /[.!?。]$/.test(t) ? t : t.replace(/,$/, '') + '.'; }
   function declDateText(d) { var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[1]) + '년 ' + (+m[2]) + '월 ' + (+m[3]) + '일' : '{예식 날짜}'; }
   /* 선언문 글 — o = { groom, bride, date(YYYY-MM-DD), plain(칸이 비었을 때 쓰는 지금 예시 1) } · 이름 · 날짜가 없으면 ○○○ · {예식 날짜} 자리 */
+  /* ★[DECL_NAME_1130 J-1129-192 · 대표님 11/30 14:29 «추천대로»] 부르는 말 «신랑 ○○○ 군과 신부 ○○○ 양은,» → «신랑 ○○○, 신부 ○○○ 두 사람은,» — 이름 뒤 조사(은/는)가 받침에 따라 갈리지 않게 · 맺음 «모먼트 에디트가 하객 여러분과 함께»는 그대로 · 사람이 읽는 판(DECL_REF_PRINT)은 범위 밖 · 되살리기 금지 — 11/30 대표님 */
   function declStudioText(S, o) { o = o || {}; var g = declLineText(o.groom, 20) || '○○○', b = declLineText(o.bride, 20) || '○○○', d = declDateText(o.date);
     var s2 = declEnd(declLineText(S && S.declScene)), s1 = declEnd(declLineText(S && S.declLine), !!s2), sign = d + ', ' + DECL_STUDIO_SIGN;
-    if (!s1 && !s2) return (o.plain ? o.plain + ' ' : '신랑 ' + g + ' 군과 신부 ' + b + ' 양은, ' + DECL_STUDIO_A + ' ') + sign;
-    return '신랑 ' + g + ' 군과 신부 ' + b + ' 양은, ' + [s1, s2].filter(Boolean).join(' ') + ' ' + (s2 ? DECL_STUDIO_B : DECL_STUDIO_A) + ' ' + sign; }
+    if (!s1 && !s2) return (o.plain ? o.plain + ' ' : '신랑 ' + g + ', 신부 ' + b + ' 두 사람은, ' + DECL_STUDIO_A + ' ') + sign;
+    return '신랑 ' + g + ', 신부 ' + b + ' 두 사람은, ' + [s1, s2].filter(Boolean).join(' ') + ' ' + (s2 ? DECL_STUDIO_B : DECL_STUDIO_A) + ' ' + sign; }
   var DECL_ASKED = '신랑 신부가 부탁드린 분', DECL_OTHER_HINT = '예) 신랑 할아버님 · 신부 언니 · 신랑 친구';
   var DECL_OTHER_NOTE = '입력하신 이름이나 관계는 진행 대본에만 담고, 나레이션에서는 ‘신랑 신부가 부탁드린 분’으로 안내해요.';
   var DECL_TONE_HEAD = ['', '다음은 두 사람이 부부가 되었음을 선언하는 성혼 선언입니다.', '이제 이 결혼식의 가장 엄숙한 순서, 성혼 선언이 있겠습니다.', '다음은 성혼 선언입니다.'];   // 담백 136 · 격식 218 · 엄숙 230 · 힘차게 231 의 앞 문장(녹음된 문장 그대로)

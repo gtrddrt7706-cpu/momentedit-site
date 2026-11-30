@@ -1313,6 +1313,42 @@ input[type=checkbox]{accent-color:var(--seal,#6B2A24)}   /* 체크 표시 = 진�
 .prh-ta{min-height:150px;resize:vertical;line-height:1.7}
 .prh-btns{display:flex;align-items:center;gap:14px;margin-top:6px}
 .prh-agree{margin:4px 0 10px}.prh-agree a{color:var(--sub);text-decoration:underline;text-underline-offset:2px}   /* ★[PRIV_PREP_1123] 보낼 때 그 자리에서 동의 — 두 분 목소리 · 식전 영상과 같은 .srv-consent 모양 */
+/* ★★[PREPCHK_1129] 준비 체크 — 맨 위 한 줄 · 띠 · 챙긴 것 줄 · 질문 창(.pvc-scrim + .pvc-sheet 그대로 · 정리 화면 z 950 위라 이 겹만 z 960) · 새 색 · 새 모양 없음(지시서 7장) */
+.pc-top{margin:4px 0 0;font-size:12.5px;line-height:1.6;color:var(--label-soft)}
+.pc-band{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:12px 14px;background:var(--card-white,#fff);border:1px solid var(--border);border-radius:8px;box-shadow:var(--card-shadow)}
+.pc-bt{flex:1 1 auto;min-width:0;font-family:var(--serif-ko);font-size:14px;line-height:1.5;color:var(--accent);word-break:keep-all}
+.pc-bt small{display:block;font-family:var(--sans);font-size:12px;line-height:1.5;color:var(--label-soft)}
+.pc-band .trk-act{flex:0 0 auto;min-width:104px}
+.pc-band .trk-act[disabled]{opacity:.6;cursor:default}
+.pc-empty{margin:14px 0 12px}
+.pc-empty-s{font-size:12.5px;color:var(--label-soft)}
+.pc-donerow{width:100%;margin:0;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pc-donerow:focus-visible{outline:2px solid var(--gold-deep);outline-offset:2px}
+.pc-layer{position:fixed;inset:0;z-index:960}
+.pc-layer .pc-scrim{z-index:0;opacity:0;transition:opacity .18s ease}
+.pc-layer.on .pc-scrim{opacity:1}
+.pc-layer .pc-sheet{z-index:1;display:flex;flex-direction:column;max-height:92vh;overflow-y:auto;opacity:0;transform:translate(-50%,16px);transition:transform .22s var(--ease,ease),opacity .22s ease}
+.pc-layer.on .pc-sheet{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.pc-layer .pc-scrim,.pc-layer .pc-sheet{transition:none}.pc-slot .mp-dotln{animation:none}}
+.pc-h3{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;flex:0 0 auto;height:44px;margin:-8px -10px 10px}
+.pc-h3 .dots{justify-content:center;gap:8px;padding:0}
+.pc-prev{width:44px;min-height:44px;padding:0;border:0;background:none;font-family:var(--sans);font-size:12.5px;color:var(--gold-deep);text-decoration:underline;text-decoration-color:rgba(122,95,55,.35);text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pc-h3 .pc-x{margin:0;justify-self:end}
+.pc-q{flex:0 0 auto;margin:0 0 6px;font-family:var(--serif-ko);font-size:20px;font-weight:500;letter-spacing:-.02em;line-height:1.4;color:var(--accent);outline:none;text-wrap:pretty;word-break:keep-all}
+.pc-qs{flex:0 0 auto;margin:0;font-family:var(--serif-ko);font-size:13px;line-height:1.7;color:var(--sub);text-wrap:pretty;word-break:keep-all}
+.pc-qs2{margin-top:4px}
+.pc-gap{flex:1 1 auto}
+.pc-slot{flex:0 0 auto;min-height:24px;margin:4px 0}
+.pc-slot .mp-dotln{margin:0;animation:pcIn .2s ease}
+.pc-slot .wz-err{margin:0;font-family:var(--serif-ko);font-size:12px;line-height:1.6;color:var(--seal);text-align:left;word-break:keep-all}   /* [PC_SLOT_LEFT_1129 3-1 J-1129-151 ⑥] «괜찮아요 · …» 점 줄과 같은 자리 · 같은 정렬 */
+@keyframes pcIn{from{opacity:0}to{opacity:1}}
+.pc-chips{flex:0 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pc-chip{width:100%}
+.pc-endl{flex:0 0 auto;margin-top:16px}
+.pc-endl .mp-dotln{margin:0;font-size:14px}
+.pc-endl .mp-dotln+.mp-dotln{margin-top:6px}
+.pc-endl .mp-dotln.pc-dl-later::before{width:6px;height:6px;top:.62em;background:var(--bg);border:1px solid var(--dot-future);box-sizing:border-box}
+.pc-ok{flex:0 0 auto;width:100%;min-height:48px;margin-top:32px}
 .prh-send{width:auto;flex:0 0 auto;padding:11px 18px}
 .prh-send[disabled]{opacity:.6;cursor:default}
 .prh-link{appearance:none;background:none;border:0;padding:8px 2px;font-family:var(--sans);font-size:12.5px;color:var(--gold-deeper,#7A5F37);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -1392,8 +1428,28 @@ input[type=checkbox]{accent-color:var(--seal,#6B2A24)}   /* 체크 표시 = 진�
 /* ★[DN_NO_EMOJI_1102 사장님 «예식 후 식사 이모지 같은 거 전부 없애고»] 고르기 카드의 그림 글자(접시 · 잎) 삭제 — 되살리지 말 것(merge-guard nochk) · 카드는 제목 · 설명 두 줄 */
 .dn-gate-card .dgc-t{display:block;font-family:var(--serif-ko);font-size:15px;color:var(--accent);font-weight:600}
 .dn-gate-card .dgc-d{display:block;font-size:12px;color:var(--sub);margin-top:3px;line-height:1.5;word-break:keep-all}
-.dn-gate-card.dn-gate-skip{background:var(--bg2,#F5F3EF)}
-.dn-gate-card.dn-gate-skip .dgc-t{color:var(--sub)}   /* '안 함' 카드는 톤 낮춤 — 주 액션은 만들기 */
+/* ★[DN_GATE_SAME_1107 2026-11-07 사장님 «여기 너무 허하지 않아?» · 대본 ④] '안 함' 카드의 회색 바탕 · 옅은 제목을 걷었다 — 골랐는지 · 막혔는지 애매하게 읽혔다. 두 칸은 같은 모양 */
+/* [DN_GATE_FX_1107] 고르면 바뀌는 것(사실만) · 하객 안내 «여기로 모여요» 카드 미리 보기(예시) — 두 칸 아래(B안 · DN_GATE_B_1129) */
+.dgc-fx{display:block;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--hairline)}
+.dgc-fx>span{display:block;position:relative;padding-left:12px;font-size:12px;line-height:1.65;color:var(--sub);word-break:keep-all}
+.dgc-fx>span+span{margin-top:3px}
+.dgc-fx>span::before{content:'';position:absolute;left:0;top:.72em;width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.dn-fx{margin:18px 0 0;text-align:left}
+.dn-fx-h{font-family:var(--serif-ko);font-size:13px;font-weight:600;color:var(--accent);margin:0 0 8px}
+.dn-fx-cols{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:700px){.dn-fx-cols{grid-template-columns:1.25fr 1fr;gap:18px}}
+.dn-fx-k{font-size:12px;font-weight:600;color:var(--gold-deep);margin:0 0 2px}
+.dn-fx .dgc-fx{margin-top:4px;padding-top:0;border-top:0}
+.dn-pv,.dn-pv-cap,.dn-pv-pl,.dn-pv-pn,.dn-pv-pm,.dn-pv-in{display:block}
+.dn-pv{margin:12px 0 0;padding:11px 12px 12px;background:var(--bg2);border:1px solid var(--gold);border-radius:9px;text-align:left}
+.dn-pv-cap{font-size:11px;color:var(--light);margin:0 0 6px}
+.dn-pv-pl{font-family:var(--serif);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-deep)}
+.dn-pv-pn{font-family:var(--serif-ko);font-size:14px;font-weight:500;color:var(--accent);margin-top:2px}
+.dn-pv-pm{font-size:12px;color:var(--sub);margin-top:3px}
+.dn-pv-acts{display:flex;gap:6px;margin-top:8px}
+.dn-pv-act{font-family:var(--serif-ko);font-size:11px;color:var(--gold-deep);background:var(--card-white);border:1px solid var(--border);border-radius:20px;padding:3px 11px}
+/* [DN_GATE_FIT_1107 · B안] 판을 내용만큼 — WZ_PIN(화면 높이 채우기)의 예외 · 이 입구에는 아래 막대가 없다 */
+.mp-fs>.dn-fit:only-child{flex:0 0 auto;margin-bottom:0;border-bottom-width:1px;border-radius:8px}
 /* ★★[GATE_CARD_BUSY 2026-09-21 사장님 지적 「식사안하고 웨딩 이후 마무리한다 부분있는데
    클릭해도 별다른 변화가없어 … 고객입장에서 당황스러울거같은포인트」]
    원인은 둘이었다. ①이 카드를 누르면 서버에 «안 함»을 적는데(saveTrkDraft) 그 왕복 동안
@@ -2472,10 +2528,12 @@ button.pvc-poster{cursor:pointer;-webkit-tap-highlight-color:transparent}
 <script src="/assets/seat-plan.js?v=1122d"></script><!-- [SEAT_PLAN_9] 캔들존 확정 배치(9테이블 · 35석) 단일 원천 — 좌석 편집기 · seat · guide · admin 공용 -->
 <script src="/assets/dining-data.js?v=1105a"></script><!-- [DINE_DATA_NI16] 식당 · 카페 목록 단일 원천(관리자 «당일 콘솔»도 읽는다) -->
 <script src="/assets/ritual-preview-link.js?v=1122t1"></script>
-<script src="/assets/send-list.js?v=1123a"></script><!-- ★[PREP_HUB_1123] «준비할 것» 목록의 원천(순수 함수 · 관리 화면도 같은 파일) -->
+<script src="/assets/send-list.js?v=1123a"></script>
+<script src="/assets/prep-check.js?v=1129a"></script><!-- ★[PREPCHK_1129] 준비 체크 — 시기 묶음 · 질문 넷 · 셈(순수 함수 · 기능 스위치 PREPCHK_ON 이 꺼져 있으면 아무도 안 부른다) --><!-- ★[PREP_HUB_1123] «준비할 것» 목록의 원천(순수 함수 · 관리 화면도 같은 파일) -->
 <script src="/assets/snap-refs.js"></script><!-- [SNAP_REFS] 스냅 기획 레퍼런스 목록(단 하나의 원천) — 인라인 스크립트보다 앞 -->
 <script src="/assets/dress-refs.js"></script><!-- [DRESS_REFS] 시착 드레스 목록(단 하나의 원천) · 스위치 live 가 꺼져 있으면 카드가 그려지지 않는다 -->
-<script src="/assets/photo-refs.js"></script><!-- [PHOTO_EX_VIEW] 가족 · 친구 스냅 예시 사진 목록(단 하나의 원천) -->
+<script src="/assets/photo-refs.js"></script>
+<script src="/assets/pub-consent.js?v=1130a"></script><!-- ★[PUBCONSENT_1129] 사진 공개 동의(계약서 제13조 ③) · 스위치 PUBCONSENT_ON 이 꺼져 있으면 아무것도 그리지 않는다 --><!-- [PHOTO_EX_VIEW] 가족 · 친구 스냅 예시 사진 목록(단 하나의 원천) -->
 
 <script>
 /* ═══════════════════════════════════════════════
@@ -5470,7 +5528,7 @@ function renderLedger(l){
     holdSec+
     paySec+
     chgSec+'<div class="led-sec"><div class="led-h">현금영수증</div>'+recRows+crNote+crEdit+'</div>'+
-    '<div class="led-sec"><div class="led-h">서류</div>'+docRows+'</div>'+
+    '<div class="led-sec"><div class="led-h">서류</div>'+docRows+_pubLedRow()+'</div>'+   // ★[PUBCONSENT_1129]
     refundSec+
     _ledFootHtml()+
     '</div>';
@@ -5539,6 +5597,8 @@ function doEditCashReceipt(tail){
       ok:function(){ loadMyState(); }, fail:function(line){ _errAlert('소득공제 번호를 저장하지 못했어요', line); } });
   });
 }
+// ★[PUBCONSENT_1129] 내 내역 «서류»의 사진 공개 동의 줄 — 한 번 답했거나 보정본 단계에 닿은 뒤부터(언제든 바꾸기 · 거두기) · 스위치가 꺼져 있으면 ''
+function _pubLedRow(){ if(!window.mePub || !window.mePub.on) return ''; var d=window._mpStateD||{}, r=d.result||{}; var reached=!!d.pubConsent || (!!r.보정본 && ['컨펌대기','컨펌완료','전달완료'].indexOf(r.status)>=0); return reached ? window.mePub.rowHtml('led') : ''; }
 // [③] 시착 동의 내용 재열람 — 내 내역 '서류'에서. 서명 이미지는 payload(dc.sig)에 실려와 로딩 없이 즉시 표기.
 function showFittingTerms(docs){
   var fd=null; (docs||[]).forEach(function(dc){ if(!fd&&dc.terms&&dc.terms.length) fd=dc; });
@@ -5753,7 +5813,8 @@ function renderConsult(c, product, d, boxArg, demo){
          + '<div class="vg-row"><span class="vg-k">'+L+' 장소</span><span class="vg-v">경기 고양시 덕양구 향동동 프라이빗 스튜디오'+PLACE_SUB+'</span></div>'   // [PLACE_NO_DOT]
          /* ★[DRESS_GUIDE_1031 V205] 스튜디오가 피팅 이너 · 슈즈를 준비한다 — 옛 «속옷 · 브라 · 신발을 챙겨 오시라»던 두 줄은 걷었다(되살리지 말 것 · merge-guard nochk)
             [DRESS_CARD_ON] 챙겨 오실 것 — 낱말은 고르기 완료 화면 «준비해 오시면 좋아요»와 같다 · 두 덩어리는 줄을 나눈다(가운뎃점이 줄 머리에 서지 않게 [PLACE_NO_DOT]) */
-         + (dressOn ? '<div class="vg-row"><span class="vg-k">챙겨 오실 것</span><span class="vg-v"><span class="ln-bal">피부색에 가까운 하의 속옷을 입어 주세요.</span><span class="ln-bal">피팅용 이너와 슈즈는 스튜디오에서 준비해요.</span></span></div>' : '')
+         /* ★[GROOM_FIT_1129 2026-11-29 부장 결정 «신랑 피팅 = 상담 날»(드레스 시착과 같은 날)] 웨딩스냅이 아니면 신랑 줄 한 줄 — 신랑 예복 B안 대상 · 드레스 고르기 카드(dressOn)와 상관없이 */
+         + ((dressOn || !isSnap) ? '<div class="vg-row"><span class="vg-k">챙겨 오실 것</span><span class="vg-v">'+(dressOn?'<span class="ln-bal">피부색에 가까운 하의 속옷을 입어 주세요.</span><span class="ln-bal">피팅용 이너와 슈즈는 스튜디오에서 준비해요.</span>':'')+(!isSnap?'<span class="ln-bal">신랑 피팅 때 예식 날 신을 구두와 셔츠를 가져와 주세요.</span>':'')+'</span></div>' : '')
          + '</div>'
          + '<details class="cc-more"><summary>'+(isSnap?'촬영':'예식')+'까지 함께 챙길 것들</summary>'
          + '<div class="visit-guide" style="margin-top:8px">'
@@ -7833,6 +7894,7 @@ function renderResult(res, nm, code){
        «준비 중»만 쓰고 주수는 쓰지 않는다(6주가 지나도 그대로 떠 지난 기한을 약속하게 된다). 영상 도착 알림은 따로 없어서 «알려드릴게요»라 하지 않는다. */
     var _vidWait=!!dl && !res.isSnap && !res.영상;
     if(_vidWait) dl+='<div class="dl-row"><span>예식 영상</span><span class="trk-st">준비 중</span></div>';
+    if(hasReto && window.mePub) dl+=window.mePub.rowHtml('card');   // ★[PUBCONSENT_1129] 사진 공개 동의 줄 · 스위치가 꺼져 있으면 ''
     if(!dl) dl='<div class="cc-mini" style="color:var(--label-soft)">파일 링크는 정리되는 대로 여기 표시되고, 카카오톡·메일로도 보내드려요.</div>';
     if(_vidWait) dl+='<div class="cc-mini" style="margin-top:8px;color:var(--label-soft)">예식 영상은 준비되는 대로 이 목록에 올려드릴게요.</div>';
     // [KEEP_UNTIL_DATE 2026-07-25] 보관 만료일을 날짜로 명시 — 전달일+6개월(서버 sendArchiveExpiryNotices와 동일 계산·같은 롤오버) · 전달일 없거나 '?'면 종전 기간 문구 폴백(회의 E-2)
@@ -7892,6 +7954,7 @@ function renderResult(res, nm, code){
     + row('④','보정본', r4)
     + (res.isSnap?'':row('⑤','예식 영상', res.영상?link(res.영상,'영상 보기'):(st==='전달완료'?chip('준비 중'):chip('곧 열려요'))))
     + '</div>';
+  if(hasReto && window.mePub) h+=window.mePub.rowHtml('trk');   // ★[PUBCONSENT_1129] 사진 공개 동의 줄 — 보정본 단계부터 · 스위치(assets/pub-consent.js)가 꺼져 있으면 ''
   // 보관 안심 — 다운로드할 결과물이 생겼고 + 보관 기간이 설정돼 있을 때만(막연한 약속 방지)
   if((res.원본 || hasReto) && _eta(DOWNLOAD_KEEP)){
     h+='<div class="cc-mini" style="margin:2px 0 2px;color:var(--label-soft)">받으신 파일은 전달일부터 <b>'+escapeHtml(DOWNLOAD_KEEP)+'</b> 보관해요<span style="white-space:nowrap">(만료 7일 전 안내).</span> 천천히 받으셔도 돼요.</div>';   // [KEEP_PAREN_NOWRAP 2026-09-26 · 검토] 괄호 덩어리는 한 줄에 — 11px 에서도 320 «(만료 7일 / 전 안내)»·340 «(만료 7일 전 / 안내)»로 괄호 안이 갈렸다(BASE 실측). 글자 크기는 11px 그대로(L6-KO-11PX 기각 · TYPO_SCALE7)
@@ -8631,11 +8694,12 @@ function openPrepHub(p, inv){
   _prhRender();
   try{ localStorage.setItem(_prhSeenKey(PRHFLOW.p), JSON.stringify(PRHFLOW.L.ids)); }catch(e){}   // 열었으면 «새 항목»은 본 것
   var dot=document.querySelector('#mp_production .prh-dot'); if(dot&&dot.parentNode) dot.parentNode.removeChild(dot);
+  if(_pcOn()&&PRHFLOW.pc&&_pcOpened(PRHFLOW.pc)) return;   // ★[PREPCHK_1129] 새 묶음 첫 «열기» — 질문 창이 바로 뜬다(초점은 질문 글로)
   try{ var h=$('prh_h'); if(h) h.focus({preventScroll:true}); }catch(e){}
 }
-function _prhKey(e){ if(e.key==='Escape'&&PRHFLOW.open){ var mm=$('mpModal'); if(mm&&mm.classList.contains('open')) return; _prhClose(); } }
+function _prhKey(e){ if(PCQ.open){ _pcKey(e); return; } if(e.key==='Escape'&&PRHFLOW.open){ var mm=$('mpModal'); if(mm&&mm.classList.contains('open')) return; _prhClose(); } }   // [PREPCHK_1129] 질문 창이 떠 있으면 그 한 겹만
 function _prhClose(then){
-  if(!PRHFLOW.open) return; PRHFLOW.open=false;
+  if(!PRHFLOW.open) return; if(PCQ.open) _pcClose(true); PRHFLOW.open=false;   // [PREPCHK_1129] 질문 창이 남지 않게
   if(PRHFLOW._bk!=null){ bkDone(PRHFLOW._bk); PRHFLOW._bk=null; }   // 뒤로가기로 닫힌 때는 bkDone 이 아무 일도 안 한다(_bkFromPop)
   document.removeEventListener('keydown', _prhKey);
   var ov=$('mp_prepOverlay'); _layerInertOff(ov, !!then); if(ov&&ov.parentNode) ov.parentNode.removeChild(ov); _mpUnlock();
@@ -8696,6 +8760,7 @@ function _prhTwoRow(r){
 function _prhRender(){
   var F=PRHFLOW, inner=$('mp_prepInner'); if(!inner) return;
   var L=F.L=_prhList(F.p, !!($('mp_snapStart')||$('mp_snapView')));
+  if(_pcOn()){ _pcRender(inner, L); return; }   // ★[PREPCHK_1129] 켜졌으면 «준비 체크» 정리 화면 · 꺼져 있으면 아래 그대로
   var h='<div class="prh-head"><h2 class="prh-h" id="prh_h" tabindex="-1">준비할 것</h2><button type="button" class="cc-btn-ghost prh-x" data-prh="close">닫기</button></div>';
   if(!L.any) h+='<p class="prh-empty">지금 고르신 순서로는 보내실 자료가 없어요</p>';
   if(L.send.length) h+='<section class="prh-sec" aria-labelledby="prh_s1"><h3 class="prh-st" id="prh_s1">스튜디오에 보낼 것</h3><p class="prh-ss">올리면 스튜디오에 바로 전달돼요</p>'+L.send.map(_prhSendRow).join('')+'</section>';
@@ -8710,6 +8775,8 @@ function _prhClick(e){
   var k=b.getAttribute('data-prh'), id=b.getAttribute('data-id');
   if(k==='close'){ _prhClose(); return; }
   if(k==='go'){ _prhGo(b.getAttribute('data-go')); return; }
+  if(k==='pcband'){ _pcBand(b); return; }   // [PREPCHK_1129] 띠 «하나씩 보기»
+  if(k==='pcone'){ _pcOne(id); return; }    // [PREPCHK_1129] 줄 «답하기» · 챙긴 것 줄 — 그 질문 하나
   if(k==='panel'){ PRHFLOW.panel=(PRHFLOW.panel===id)?'':id; _prhRender(); var t=$(PRHFLOW.panel==='bl'||PRHFLOW.panel==='sp'?'prh_x_'+id:'prh_t_'+id); if(t&&PRHFLOW.panel){ try{ t.focus({preventScroll:false}); }catch(_e){} } return; }
   if((k==='pick'||k==='savetxt')&&!_prhAgreed(id)) return;   // ★[PRIV_PREP_1123] 동의 칸을 먼저
   if(k==='pick'){ var inp=$('prh_file_'+id); if(inp){ inp.value=''; inp.click(); } return; }
@@ -8770,6 +8837,183 @@ function _prhCheck(mk, on, el){
     if(F.open) _prhRender();
     if(x&&(x.code==='rev'||x._noCode)) return;   // 충돌 판(_revConflict)이 이미 말했다
     if(!(x&&x.ok)) _errToast(_errLine(x,'S',ERR_SAVE_BASE)); });
+}
+/* ★★[PREPCHK_1129 2026-11-29 부장 지시 · 준비 체크 단계 1 지시서(docs operations/plans/준비체크_구현지시_1단계_1129.md) · 기획 9판]
+   «준비할 것»을 «준비 체크»로 — 줄을 누르면 늘 여는 정리 화면 + 그 위 아래 창으로 하나씩 묻는 질문 창.
+   질문은 이미 있는 체크 칸(S.mkc) 넷(B1 선언 · B2 축가 · B5 화촉 · B6 반지)만 · «했어요»는 _prhDraftSave('mkc') 한 길(TX_MERGE · 같은 충돌 판) · 새 서버 저장 · GAS 변경 없음.
+   묶음 · 셈 · 글은 assets/prep-check.js(PrepCheck) 한 곳 · 이 기기 기록 localStorage me_prepchk_<코드> = { b:'D-30', asked:[…], auto:1 }.
+   ★기능 스위치 — PREPCHK_ON 이 false 면 지금 «준비할 것» 줄 · 화면이 한 글자도 안 바뀐다(scripts/audit/prep-hub.mjs).
+     실화면 확인은 검사가 addInitScript 로 넣는 window.__PREPCHK_FORCE===true 일 때만 · URL 값으로 켜지 않는다(고객이 켤 수 없게).
+     켜는 것은 부장 확인 뒤 한 줄 PR. */
+var PREPCHK_ON=false;   // [PREPCHK_1129] 준비 체크 단계 1
+function _pcOn(){ return !!((PREPCHK_ON || window.__PREPCHK_FORCE===true) && window.PrepCheck && window.SendList); }
+function _pcKeyOf(p){ return 'me_prepchk_'+String((p&&p.code)||((window._mpStateD||{}).code)||''); }
+function _pcRaw(p){ try{ var v=localStorage.getItem(_pcKeyOf(p)); return { raw:v?JSON.parse(v):null, store:true }; }catch(e){ return { raw:null, store:false }; } }   // 저장소를 못 쓰면 띠가 늘 질문을 보이고 자동으로 열지 않는다
+function _pcPut(p, rec){ try{ localStorage.setItem(_pcKeyOf(p), JSON.stringify({ b:rec.b||'', asked:rec.asked||[], auto:rec.auto?1:0 })); return true; }catch(e){ return false; } }
+function _pcPlan(p, L){ p=p||{}; var rd=p.ritualDraft, x=_pcRaw(p); return PrepCheck.plan({ L:L, prep:((rd&&rd.summary)||{}).prep, wed:(p.base||{}).weddingDate||'', today:_prhToday(), raw:x.raw, store:x.store }); }
+var PC_N=['', '한', '두', '세', '네', '다섯'];
+/* 정리 화면을 연 뒤 — 이 묶음을 «본 것»으로 적고, 새 묶음 첫 «열기»면 질문 창을 바로(한 번) */
+function _pcOpened(P){
+  if(!P.store) return false;
+  var rec={ b:P.rec.b, asked:P.rec.asked, auto:P.rec.auto }; if(P.autoOpen) rec.auto=1;
+  _pcPut(PRHFLOW.p, rec); P.rec.auto=rec.auto;
+  if(!P.autoOpen) return false;
+  _pcSheet(P.Q.slice(), 'band', '[data-prh="pcband"]'); return true;
+}
+function _pcRender(inner, L){
+  var F=PRHFLOW, P=F.pc=_pcPlan(F.p, L), wed=(F.p.base||{}).weddingDate||'', today=_prhToday();
+  var h='<div class="prh-head"><h2 class="prh-h" id="prh_h" tabindex="-1">준비 체크</h2><button type="button" class="cc-btn-ghost prh-x" data-prh="close">닫기</button></div>';
+  if(!L.any) h+='<p class="prh-empty">지금 고르신 순서로는 보내실 자료가 없어요</p>';
+  else h+='<p class="pc-top" id="pc_top">'+escapeHtml(P.sub)+'</p>';
+  if(P.Q.length) h+='<div class="pc-band"><span class="pc-bt">지금 확인할 것 '+P.Q.length+'개<small>이번엔 '+(PC_N[P.Q.length]||P.Q.length)+' 가지만 여쭤볼게요</small></span><button type="button" class="cc-btn-ghost trk-act pc-band-go" data-prh="pcband">하나씩 보기</button></div>';
+  if(P.rows.length) h+='<section class="prh-sec" aria-labelledby="prh_s0"><h3 class="prh-st" id="prh_s0">지금 남은 것</h3><p class="prh-ss">마감이 가까운 것부터예요</p>'+P.rows.map(function(x){ return _pcRow(x, today); }).join('')+'</section>';
+  else if(L.any&&!L.left) h+='<section class="prh-sec"><h3 class="prh-st">지금 남은 것</h3><p class="prh-empty pc-empty">'+(P.nextAsk?'지금은 확인하실 것이 없어요<br><span class="pc-empty-s">'+escapeHtml(PrepCheck.md(P.nextAsk))+'에 이어서 여쭤볼게요</span>':'모두 챙기셨어요')+'</p></section>';
+  if(L.send.length) h+='<section class="prh-sec" aria-labelledby="prh_s1"><h3 class="prh-st" id="prh_s1">스튜디오에 보낼 것</h3><p class="prh-ss">올리면 스튜디오에 바로 전달돼요</p>'+L.send.map(_prhSendRow).join('')+'</section>';
+  if(P.done.length) h+='<section class="prh-sec" aria-labelledby="prh_s2"><h3 class="prh-st" id="prh_s2">챙긴 것</h3><p class="prh-ss">체크는 두 분만 봐요</p>'+P.done.map(function(x){ return (x.q&&x.q.q)?_pcDoneRow(x.q):_prhTwoRow(x.r); }).join('')+'</section>';
+  if(L.opt.length) h+='<section class="prh-sec" aria-labelledby="prh_s3"><h3 class="prh-st" id="prh_s3">보내 주시면 좋은 것</h3><p class="prh-ss">선택이에요</p>'+L.opt.map(_prhSendRow).join('')+'</section>';
+  inner.innerHTML=h;
+  var sub=$('mp_prepSub'); if(sub) sub.textContent=P.sub;   // 카드 줄 회색 한 줄도 같은 셈(한 숫자 규칙)
+}
+/* 지금 남은 것 한 줄 — 정하기(읽는 분 · 부르는 분이 없음) · 질문(답하기) · 그 밖은 지금 체크 칸 그대로 */
+function _pcRow(x, today){
+  var q=x.q, r=x.r;
+  if(q&&q.setup) return '<div class="prh-row"><div class="prh-main"><div class="prh-nm">'+escapeHtml(r.name)+'</div></div><button type="button" class="cc-btn-ghost trk-act prh-act" data-prh="go" data-go="'+escapeHtml(q.setup)+'">정하러 가기</button></div>';
+  if(q&&q.q){ var due=x.late?'':x.today?'오늘까지':x.due?PrepCheck.md(x.due)+'까지':'';   // [PC_LATE_ORDER_1129 ④] 지난 줄은 «마감 지남» 알약(축가 반주 줄과 같은 말 · 같은 모양) · 오늘이면 «오늘까지»
+    return '<div class="prh-row"><div class="prh-main"><div class="prh-nm">'+escapeHtml(q.label)+(x.late?' <span class="prh-w prh-w-late">마감 지남</span>':'')+'</div>'+(due?'<div class="prh-due">'+escapeHtml(due)+'</div>':'')+'</div><button type="button" class="cc-btn-ghost trk-act prh-act" data-prh="pcone" data-id="'+escapeHtml(q.id)+'">답하기</button></div>'; }
+  return _prhTwoRow(r);
+}
+/* 챙긴 것 — 질문 넷은 줄을 누르면 그 질문 하나(다시 답하기) · 꼬리표 «했어요»는 회색(진사는 받음 · 지금 점 · 오류에만) */
+function _pcDoneRow(q){ return '<button type="button" class="prh-row is-got pc-donerow" data-prh="pcone" data-id="'+escapeHtml(q.id)+'"><span class="prh-main"><span class="prh-nm">'+escapeHtml(q.label)+' <span class="prh-w">했어요</span></span></span></button>'; }
+function _pcFind(id){ var P=PRHFLOW.pc; return P?P.qs.filter(function(q){ return q.id===id&&q.q; })[0]||null:null; }
+function _pcOne(id){ var q=_pcFind(id); if(q&&!PCQ.open) _pcSheet([q], 'one', '[data-prh="pcone"][data-id="'+id+'"]'); }
+/* 띠 «하나씩 보기» — 다른 기기에서 이미 답한 것은 건너뛰도록 최신 상태를 한 번 받아 다시 센다(실패 · 늦음이면 지금 판으로) */
+function _pcBand(b){
+  if(PCQ.open||PRHFLOW._pcLoad) return;
+  var go=function(){ PRHFLOW._pcLoad=false; if(!PRHFLOW.open) return; _prhRender(); var P=PRHFLOW.pc; if(P&&P.Q.length) _pcSheet(P.Q.slice(), 'band', '[data-prh="pcband"]'); else { var t=$('prh_h'); if(t){ try{ t.focus({preventScroll:true}); }catch(e){} } } };
+  PRHFLOW._pcLoad=true; if(b){ b.disabled=true; b.textContent='불러오는 중'; }
+  var done=false, fin=function(d){ if(done) return; done=true; if(d&&d.ok&&d.production&&d.production.ritualDraft){ var keep=PRHFLOW.p; PRHFLOW.p=Object.assign({}, keep, d.production); } go(); };
+  setTimeout(function(){ fin(null); }, 5000);
+  try{ _stateGet(getToken()).then(fin, function(){ fin(null); }); }catch(e){ fin(null); }
+}
+/* ── 질문 창(아래 창) — .pvc-scrim + .pvc-sheet 모양 그대로 · 정리 화면(z 950) 위라 이 겹만 z 960 ── */
+var PCQ={ open:false };
+function _pcReduce(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
+function _pcSheet(list, mode, ret){
+  if(PCQ.open||!list||!list.length) return;
+  PCQ={ open:true, list:list, i:0, mode:mode, ans:{}, sel:{}, busy:false, ret:ret||'', end:false, t:null };
+  var w=document.createElement('div'); w.id='mp_pcLayer'; w.className='pc-layer';
+  w.innerHTML='<div class="pvc-scrim pc-scrim" data-pc="x"></div><div class="pvc-sheet pc-sheet" id="pc_sheet" role="dialog" aria-modal="true" aria-label="준비 체크"></div>';
+  document.body.appendChild(w);
+  _layerInertOn(w);   // [C2_LAYER_INERT] 뒤 정리 화면은 막고(창이 떠 있는 동안 inert) 위에 뜨는 판은 그대로
+  PCQ._bk=bkOpen(function(){ _pcClose(); });   // 뒤로가기 한 번 = 질문 창만
+  w.addEventListener('click', _pcClick);
+  _pcFit(); _pcPaint();
+  requestAnimationFrame(function(){ w.classList.add('on'); });
+  _pcFocusQ();
+}
+function _pcFocusQ(){ var q=$('pc_q'); if(q){ try{ q.focus({preventScroll:true}); }catch(e){} } }
+/* 창 높이 — 열 때 그 묶음 질문을 한 번씩 그려 재어 가장 긴 것으로 고정(넘길 때 윗선이 들썩이지 않게) */
+function _pcFit(){
+  var sh=$('pc_sheet'); if(!sh) return; var mx=0, keep=PCQ.i;
+  sh.style.minHeight=''; sh.style.visibility='hidden';
+  for(var i=0;i<PCQ.list.length;i++){ PCQ.i=i; sh.innerHTML=_pcQHtml(i, '', ''); mx=Math.max(mx, sh.offsetHeight); }
+  PCQ.i=keep; sh.style.visibility=''; if(mx) sh.style.minHeight=mx+'px';
+}
+function _pcDots(i, n, all){ var d=''; for(var j=0;j<n;j++) d+='<i class="dot '+(all||j<i?'done':j===i?'current':'future')+'"></i>'; return '<div class="dots" role="img" aria-label="'+n+'가지 중 '+(all?n:i+1)+'번째">'+d+'</div>'; }
+function _pcHead(i, n, all){ return '<div class="pc-h3"><button type="button" class="pc-prev" data-pc="prev"'+(i===0||all?' style="visibility:hidden" aria-hidden="true" tabindex="-1"':'')+'>이전</button>'+_pcDots(i, n, all)+'<button type="button" class="pvc-x pc-x" data-pc="x" aria-label="닫기">✕</button></div>'; }
+function _pcQHtml(i, sel, slot){
+  var q=PCQ.list[i], n=PCQ.list.length;
+  var chip=function(v, t, k){ var on=sel===v; return '<button type="button" class="rev-chip pc-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-pc="ans" data-v="'+v+'" data-k="'+k+'">'+escapeHtml(t)+'</button>'; };   /* ★[PC_CHIP_BTN_1129 부장 J-1129-99 ①] 누르면 바로 저장하고 넘어가는 단추라 라디오가 아니다 — role radio · radiogroup · aria-checked 되살리지 말 것 · 고른 표시는 aria-pressed */
+  return _pcHead(i, n, false)
+    +'<h2 class="pc-q" id="pc_q" tabindex="-1">'+escapeHtml(q.q)+'</h2>'
+    +(q.sub?'<p class="pc-qs">'+escapeHtml(q.sub)+'</p>':'')+(q.sub2?'<p class="pc-qs pc-qs2">'+escapeHtml(q.sub2)+'</p>':'')   // 팁 · 조건 문장은 설명 둘째 문단(점 없음 · 9판) — 단계 1 질문 넷엔 없다
+    +'<div class="pc-gap"></div><div class="pc-slot" id="pc_slot" aria-live="polite">'+(slot||'')+'</div>'
+    +'<div class="pc-chips" role="group" aria-labelledby="pc_q">'+chip('y', q.yes, 1)+chip('n', q.later, 2)+'</div>';
+}
+function _pcSelOf(q){ return PCQ.sel[q.id]||(q.got?'y':''); }
+function _pcPaint(){ var sh=$('pc_sheet'); if(!sh) return; if(PCQ.end){ sh.innerHTML=_pcEndHtml(); return; } var q=PCQ.list[PCQ.i]; sh.innerHTML=_pcQHtml(PCQ.i, _pcSelOf(q), ''); }
+function _pcSlot(html){ var s=$('pc_slot'); if(s) s.innerHTML=html||''; }
+function _pcMark(v){ var sh=$('pc_sheet'); if(!sh) return; Array.prototype.forEach.call(sh.querySelectorAll('.pc-chip'), function(c){ var on=c.getAttribute('data-v')===v; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); }); }
+function _pcFail(x, q, prev){
+  PCQ.busy=false; if(!PCQ.open) return;
+  PCQ.sel[q.id]=prev; _pcMark(prev);   // 고른 표시는 푼다 · 넘어가지 않는다
+  if(_errSess(x)){ _prhClose(function(){ _errGoLogin(x,'S'); }); return; }   // 로그인 만료 — 지금 _errSess 길
+  if(x&&(x.code==='rev'||x._noCode)) return;   // 충돌 판(_revConflict)이 이미 말했다
+  _pcSlot('<p class="wz-err pc-err">'+escapeHtml(_errLine(x,'S','저장하지 못했어요 · 다시 눌러 주세요'))+'</p>');
+}
+/* 칩 — «했어요» = 체크 칸 1(성공해야 넘어감) · «아직이에요» = 서버 저장 없이 이 기기 기록(asked) · 이미 «했어요»였으면 그 칸을 0으로(지우지 않는다 · 체크 풀기와 같다) */
+function _pcAns(v){
+  if(PCQ.busy||PCQ.end) return; var q=PCQ.list[PCQ.i]; if(!q) return;
+  var prev=_pcSelOf(q); PCQ.sel[q.id]=v; _pcMark(v); _pcSlot('');
+  var stay=_pcReduce()?0:250;
+  if(v==='y'){
+    if(q.got){ PCQ.ans[q.id]='y'; _pcUnask(q); PCQ.t=setTimeout(_pcNext, stay); return; }
+    PCQ.busy=true;
+    _prhDraftSave('mkc', q.mk, 1).then(function(x){
+      if(!(x&&x.ok)){ _pcFail(x, q, prev); return; }
+      PCQ.busy=false; q.got=true; if(q.row) q.row.got=true; PCQ.ans[q.id]='y'; _pcUnask(q); if(PCQ.open) PCQ.t=setTimeout(_pcNext, stay);
+    }, function(e){ _pcFail(e, q, prev); });
+    return;
+  }
+  var later=function(){ PCQ.busy=false; PCQ.ans[q.id]='n'; var P=PRHFLOW.pc, x=_pcRaw(PRHFLOW.p);
+    if(x.store&&P){ var rec=PrepCheck.recAsk(PrepCheck.recOf(x.raw, P.win), q.id); rec.auto=1; _pcPut(PRHFLOW.p, rec); }
+    _pcSlot('<p class="mp-dotln pc-note">'+escapeHtml(PrepCheck.laterLine(q, P, (PRHFLOW.p.base||{}).weddingDate||''))+'</p>');
+    PCQ.t=setTimeout(_pcNext, 1400); };   // 1.4초 안내는 움직임 줄이기에서도 남긴다(읽을 시간)
+  if(!q.got){ later(); return; }
+  PCQ.busy=true;
+  _prhDraftSave('mkc', q.mk, 0).then(function(x){ if(!(x&&x.ok)){ _pcFail(x, q, prev); return; } q.got=false; if(q.row) q.row.got=false; if(PCQ.open) later(); }, function(e){ _pcFail(e, q, prev); });
+}
+function _pcUnask(q){ var x=_pcRaw(PRHFLOW.p), P=PRHFLOW.pc; if(!x.store||!P||!x.raw) return; var rec=PrepCheck.recOf(x.raw, P.win); if((rec.asked||[]).indexOf(q.id)<0) return; _pcPut(PRHFLOW.p, PrepCheck.recUnask(rec, q.id)); }
+function _pcNext(){
+  PCQ.t=null; if(!PCQ.open) return;
+  if(PCQ.i<PCQ.list.length-1){ PCQ.i++; _pcPaint(); _pcFocusQ(); return; }
+  if(PCQ.mode==='one'){ _pcClose(); return; }   // «답하기»로 한 질문만 연 경우는 끝 화면 없이 닫는다
+  PCQ.end=true; _pcGrow(_pcPaint); var b=document.querySelector('#pc_sheet .pc-ok'); if(b){ try{ b.focus({preventScroll:true}); }catch(e){} }
+}
+/* ★[PC_END_GROW_1129 부장 J-1129-99 ③] 질문 창 높이(_pcFit)는 질문만 잰다 — 끝 화면까지 재면 질문 창이 다 커져 «칩 아래 52 · 29%»가 깨진다.
+     대신 끝 화면으로 바뀔 때 높이가 .22s 로 부드럽게 늘어난다 · 움직임 줄이기면 바로 바꾼다 */
+function _pcGrow(paint){
+  var sh=$('pc_sheet'); if(!sh){ paint(); return; }
+  var h0=sh.offsetHeight; paint(); if(_pcReduce()) return;
+  var h1=sh.offsetHeight; if(!(h1>h0+1)) return;
+  sh.style.height=h0+'px'; void sh.offsetHeight;
+  sh.style.transition='height .22s var(--ease,ease)'; sh.style.height=h1+'px';
+  var done=function(){ sh.removeEventListener('transitionend', done); sh.style.transition=''; sh.style.height=''; };
+  sh.addEventListener('transitionend', done); setTimeout(done, 320);
+}
+function _pcPrev(){ if(PCQ.busy||PCQ.end||PCQ.i===0) return; clearTimeout(PCQ.t); PCQ.t=null; PCQ.i--; _pcPaint(); _pcFocusQ(); }
+/* 끝 화면 — 방금 답한 줄(답한 것 = 금 점 · 아직 = 빈 원) + 먹 단추 하나 «확인했어요» */
+function _pcEndHtml(){
+  var n=PCQ.list.length, wed=(PRHFLOW.p.base||{}).weddingDate||'', P=PRHFLOW.pc, na='', lines='';
+  PCQ.list.forEach(function(q){ var a=PCQ.ans[q.id]; if(!a) return;
+    if(a==='y'){ lines+='<p class="mp-dotln pc-dl">'+escapeHtml(q.what)+'</p>'; return; }
+    var d=PrepCheck.nextAskOf(q.k, P&&P.win?P.win.k:'', wed); if(d&&(!na||d<na)) na=d;
+    lines+='<p class="mp-dotln pc-dl pc-dl-later">'+escapeHtml(q.label+' · '+(d?PrepCheck.md(d)+'에 다시 여쭤볼게요':'준비 체크에 남겨 둘게요'))+'</p>'; });
+  return _pcHead(0, n, true)+'<h2 class="pc-q" id="pc_q" tabindex="-1">이번에 여쭐 것은 여기까지예요</h2>'+(na?'<p class="pc-qs">다음엔 '+escapeHtml(PrepCheck.md(na))+'에 이어서 여쭤볼게요</p>':'')
+    +'<div class="pc-endl">'+lines+'</div><div class="pc-gap"></div><button type="button" class="cc-btn pc-ok" data-pc="ok">확인했어요</button>';
+}
+function _pcClick(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-pc]'):null; if(!b) return;
+  var k=b.getAttribute('data-pc');
+  if(k==='x'||k==='ok'){ _pcClose(); return; }
+  if(k==='prev'){ _pcPrev(); return; }
+  if(k==='ans'){ _pcAns(b.getAttribute('data-v')); return; }
+}
+/* 키 — 1 · 2 · 3 = 칩 차례대로 · Esc = 맨 위 한 겹(확인 창이 열려 있으면 그쪽이 먼저 · _prhKey 와 같은 규칙) */
+function _pcKey(e){
+  var mm=$('mpModal'); if(mm&&mm.classList.contains('open')) return;
+  if(e.key==='Escape'){ e.preventDefault(); _pcClose(); return; }
+  if(PCQ.end||/^(INPUT|TEXTAREA)$/.test((e.target&&e.target.tagName)||'')) return;
+  if(e.key==='1'||e.key==='2'||e.key==='3'){ var c=document.querySelector('#pc_sheet .pc-chip[data-k="'+e.key+'"]'); if(c){ e.preventDefault(); c.click(); } }
+}
+function _pcClose(quiet){
+  if(!PCQ.open) return; PCQ.open=false; clearTimeout(PCQ.t);
+  if(PCQ._bk!=null){ bkDone(PCQ._bk); PCQ._bk=null; }   // 뒤로가기로 닫힌 때는 bkDone 이 아무 일도 안 한다(_bkFromPop)
+  var w=$('mp_pcLayer'); _layerInertOff(w, true); if(w&&w.parentNode) w.parentNode.removeChild(w);
+  if(quiet||!PRHFLOW.open) return;
+  _prhRender();   // 띠 · 숫자 · 줄을 다시 센다(카드 회색 줄도 함께)
+  var r=PCQ.ret?document.querySelector('#mp_prepInner '+PCQ.ret):null; r=r||$('prh_h');   // 띠가 없어졌으면 제목(tabindex -1)으로
+  if(r){ try{ r.focus({preventScroll:true}); }catch(e){} }   // 닫으면 띠 «하나씩 보기»(또는 누른 줄 단추)로
 }
 function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
   p=p||{};
@@ -8890,7 +9134,8 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
     _mvRow={ done:_vuM.done, html:'' };
   } }catch(e){}
   var _prhRow={ done:true, html:'' };   // [PREP_HUB_1123] «준비할 것» 줄 — 목록은 assets/send-list.js 한 곳(SendList.build)
-  try{ if(window.SendList){ var _prhL=_prhList(p, false); if(_prhL&&_prhL.any) _prhRow={ done:!_prhL.left, html:row('준비할 것', '', 'mp_prepHub', '열기', '<span id="mp_prepSub">'+escapeHtml(SendList.subOf(_prhL))+'</span>', {dot:_prhNew(_prhL, p)}) }; } }catch(e){}
+  try{ if(window.SendList){ var _prhL=_prhList(p, false); if(_prhL&&_prhL.any){ if(_pcOn()){ var _pcP=_pcPlan(p, _prhL); _prhRow={ done:!_prhL.left, html:row('준비 체크', '', 'mp_prepHub', '열기', '<span id="mp_prepSub">'+escapeHtml(_pcP.sub)+'</span>', {dot:_prhNew(_prhL, p)||(_pcP.isNew&&_pcP.Q.length>0)}) }; }   /* ★[PREPCHK_1129] 켜졌으면 이름 «준비 체크» · 회색 줄 = PrepCheck · 점 = 새 항목 또는 새 묶음 */
+    else _prhRow={ done:!_prhL.left, html:row('준비할 것', '', 'mp_prepHub', '열기', '<span id="mp_prepSub">'+escapeHtml(SendList.subOf(_prhL))+'</span>', {dot:_prhNew(_prhL, p)}) }; } } }catch(e){}
   var _prepRows=[
     /* ★★[PREP_ORDER_0926 2026-09-26 사장님 지시 «위에서부터 청첩장, 좌석·음료, 예식 후 식사, 식순, 단체사진 순으로 하자»]
        종전 순서는 청첩장 · 식순 · 예식 후 식사 · 좌석·음료 · 단체 사진이었다. 식순 아래 접힘 두 줄(준비 목록 · 부케)은 식순에 딸린 것이라 식순과 함께 옮긴다.
@@ -14209,6 +14454,16 @@ function _dnRsvWire(d){   // 입력 즉시 draft에 반영 — '저장 후 나�
   var _rt=$('dn_rtime'), _rc=$('dn_rtchk'); if(_rt) _rt.addEventListener('input', function(){ d.reserveTime=(_rt.value||'').trim().slice(0,40); if(_rc) _rc.hidden=!_dnRtBad(d.reserveTime); });   // [RSV_TIME_CHK_1106]
   var _rn=$('dn_rname'); if(_rn) _rn.addEventListener('input', function(){ d.reserveName=(_rn.value||'').trim().slice(0,30); });
 }
+/* ★★[DN_GATE_FX_1107 2026-11-07 사장님 «여기 너무 허하지 않아?» · 대본 ② ③] 입구 두 칸 — 고르면 바뀌는 것을 사실로만.
+   ①하객 안내(guide.html diningHtml) 애프터 웨딩 구역 ②당일 안내 음성 판(ritual-cue guest-w-10m-*-meal · after-photo-meal · after-photo-cafe · narr-closing-meal)
+   ③계약서 v1.16 제3조② «'을'은 마이페이지의 애프터 웨딩에서 식당 정보와 예상 비용을 안내하며, 예약과 식사 비용 지급은 '갑'이 식당에 직접 한다»와 같은 뜻.
+   기한 줄은 넣지 않는다 — 애프터 웨딩에는 시스템 기한이 없다(지어내지 말 것 · 대본 ⑤). 미리 보기 식당 이름은 «예시» · 실제 업체 이름 금지.
+   ★[DN_GATE_B_1129 2026-11-29 대표님 «애프터 웨딩은 추천대로 진행»] B안 확정 — 판은 내용만큼(dn-fit) · 두 칸 아래 «고르면 이렇게 바뀌어요». A안(칸 안 설명)은 걷었다 · 되살리지 말 것 */
+var DN_FX_MAKE=['청첩장의 하객 안내에 식당 · 카페 카드가 생겨요','당일 안내 음성(10분 전 · 촬영 후 안내 · 마무리 멘트)이 고른 곳에 맞춰 바뀌어요','스튜디오는 식당 정보와 예상 비용을 안내하고, 예약과 식사 비용은 두 분이 식당에 직접 해요'];
+var DN_FX_NONE=['안내 음성은 식사 없는 판으로 나가요','나중에 바꿔도 돼요'];
+function _dnFxList(a){ return '<span class="dgc-fx">'+a.map(function(t){ return '<span>'+escapeHtml(t)+'</span>'; }).join('')+'</span>'; }   // 단추 안에도 들어가 span 만(단추 안 ul 금지)
+function _dnPvCard(){ return '<span class="dn-pv"><span class="dn-pv-cap">하객 안내에 이렇게 보여요 · 예시</span><span class="dn-pv-in" aria-hidden="true"><span class="dn-pv-pl">여기로 모여요</span><span class="dn-pv-pn">예시 식당</span><span class="dn-pv-pm">한식 · 걸어서 5분</span><span class="dn-pv-acts"><span class="dn-pv-act">지도</span><span class="dn-pv-act">전화</span></span></span></span>'; }
+function _dnFxBlock(){ return '<div class="dn-fx"><p class="dn-fx-h">고르면 이렇게 바뀌어요</p><div class="dn-fx-cols"><div><p class="dn-fx-k">식사 · 카페 안내 만들기</p>'+_dnFxList(DN_FX_MAKE)+_dnPvCard()+'</div><div><p class="dn-fx-k">예식만으로 조용히 마무리</p>'+_dnFxList(DN_FX_NONE)+'</div></div></div>'; }
 function renderDining(box){
   var d=TRKFLOW.draft;
   // 옛 저장값 호환: venuePick이 없으면 venue·구 파트너 선택에서 복원(구 '식사 형태'는 표시만 안 하고 보존)
@@ -14275,7 +14530,7 @@ function renderDining(box){
   // [DN_GATE 2026-07-21 사용자 지시] 입구에서 '만들기 vs 안 함'을 먼저 큰 두 카드로 — 식당 목록부터 쏟아지지 않게. 아직 아무것도 안 정한 신규 진입에만.
   if(TRKFLOW.step===0 && !((d._favs&&d._favs.length) || String(d.venuePick||'').trim() || TRKFLOW._dnPick)){
     var m=TRK_META[TRKFLOW.track];
-    box.innerHTML='<div class="consult-card inv-wrap">'
+    box.innerHTML='<div class="consult-card inv-wrap dn-fit">'
       /* ★★[DN_STEP_LABEL 2026-09-22 사장님 지적 「순서도 이상하고」] 입구 게이트는 «단계»가 아니다.
          종전엔 여기가 «1 / 2» 를 차지해, 바로 다음 식당 목록 화면도 «1 / 2» 였다 — 같은 번호가
          두 화면에 붙어 «안 넘어갔나»로 읽힌다(실측: 게이트 1/2 → 목록 1/2 → 정리 2/2).
@@ -14286,8 +14541,8 @@ function renderDining(box){
       +'<div class="inv-sub">예식 후 식사 · 카페 자리를 하객분들께 안내할지 정해요. 꼭 하지 않으셔도 괜찮아요.</div>'
       +'<div class="dn-gate">'
         +'<button type="button" class="dn-gate-card" id="dn_make"><span class="dgc-t">식사 · 카페 안내 만들기</span><span class="dgc-d">하객께 식당 · 카페를 안내해요</span></button>'   /* [DN_ATTR_OFF_1122] 가볼 곳 칸을 빼 «· 가볼 곳» 도 뺐다 */
-        +'<button type="button" class="dn-gate-card dn-gate-skip" id="dn_none"><span class="dgc-t">예식만으로 조용히 마무리</span><span class="dgc-d">예식 후 식사 안내는 안 만들래요</span></button>'
-      +'</div></div>';
+        +'<button type="button" class="dn-gate-card" id="dn_none"><span class="dgc-t">예식만으로 조용히 마무리</span><span class="dgc-d">예식 후 식사 안내는 안 만들래요</span></button>'   /* [DN_GATE_SAME_1107] dn-gate-skip(회색) 걷음 */
+      +'</div>'+_dnFxBlock()+'</div>';   /* [DN_GATE_B_1129] 대표님 «추천대로» = B안 · 두 칸 아래 «고르면 이렇게 바뀌어요» */
     /* [DN_MAKE_BASE] 2026-09-26 · 만들기 → 같은 step0 식당 화면으로. 그린 «뒤에» 기준선을 다시 잡는다([WIZ_BASE_AFTER] 와 같은 규칙).
        목록 화면이 처음 붙이는 collect() 가 dining_on:'Y' 를 계산해 넣어, 아무것도 안 고른 부부가 «나가기»에서 «저장하지 않은 변경이 있어요»를 받았다.
        «만들기»를 고른 것은 아직 저장할 결정이 아니다 — 식당을 담는 순간 저장된다(_dnFavSaved). */

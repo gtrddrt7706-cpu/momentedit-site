@@ -40,7 +40,9 @@
 | `weeklyBackup` | 70_journey | 전체 스프레드시트를 'ME_백업' 폴더에 주간 날짜 사본·최근 8주 보관(첫 실행 시 Drive 권한 승인 · setupAllTriggers가 매주 등록) |
 | `aiQuestionResolve` | 96_ai_cost | 교육 후보/리포트에서 질문 '해결' 표시(목록서 치움 · 재발 시 재등장) — 관리자 ✓버튼(adminCall) |
 | `weeklyReceiptAudit` | admin | 영수증 미발행 점검(월요일 트리거 자동·수동 점검 가능) |
-| `purgeAdvisorLog` | consultation-booking | AI 상담사 질문 로그 90일 정리(주간 트리거 자동 · 애프터수요로그도 함께 정리) |
+| `purgeAdvisorLog` | consultation-booking | AI 상담사 질문 로그 90일 정리(주간 트리거 자동 · 애프터수요로그 · 오픈 소식 1년 파기도 함께 정리) |
+| `openNoticeSendAll` | consultation-booking | 오픈 소식 메일 한 번 보내기(제목 «(광고)» · 수신 거부 링크 · 보낸 뒤 이메일 지움) · 스크립트 속성 `OPEN_NOTICE_SEND_LIVE`=`true` 전에는 받을 사람 수만 로그 [OPEN_NOTICE_MAIL_1129] |
+| `purgeOpenNotice` | consultation-booking | 오픈 소식 신청 1년 지난 줄 파기(purgeAdvisorLog가 함께 호출 · `PURGE_LIVE`=`Y` 전에는 건수만) [OPEN_NOTICE_MAIL_1129] |
 | `purgeAwDemandLog` | consultation-booking | 애프터웨딩 수요 로그 90일 정리(purgeAdvisorLog가 함께 호출 · 별도 트리거 불필요) |
 | `aiCostSummary24h` | 96_ai_cost | 접점별 AI 비용 24시간·이번달 집계(원화) — 관리자 인건비 탭이 호출(adminCall) |
 | `aiQuestionLog` | 96_ai_cost | 실제 고객 질문 로그 최신순(빈도수·🔴막힘/🟡애매) — 관리자 개선 탭 교육 후보(adminCall) |
