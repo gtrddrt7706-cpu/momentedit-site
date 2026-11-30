@@ -1353,6 +1353,32 @@ function _crReject(raw) { _gsr_();   // 틀리면 거절 응답 · 비었거나 
   var _mk = '[CR_NUM_VALID]', n = _crNum(raw); return (n && !_crOk(n)) ? { ok: false, error: CR_BAD_MSG } : null; }
 function _cashReceiptOf(r) { _gsr_(); try { /* [PHONE_AUTOFILL_82] 이미 «8210…» 으로 저장된 번호도 읽을 때 010 으로 — 관리자가 그 값을 홈택스에 넣는다 */ return _crNum(_parseJsonSafe(r.get('동의기록')).현금영수증 || ''); } catch (e) { return ''; } }
 // [②] 현금영수증 발급 번호(소득공제용) 상시 등록/변경 — 결제 카드 밖(마이페이지 '내 내역')에서도 저장·수정. 빈값이면 등록 해제.
+/* ★[REBOOK_1130 J-1129-174] «다시 예약하기» 전에 받은 예약금을 어떻게 할지 고객이 고른다(기본 없음 · 부장 11/30).
+   pick = 'use'(새 예약에 씀) | 'refund'(환불은 그대로 받고 새로 냄) · 동의기록.rebookDeposit 에 남기고, 실제 반영은 새 시간을 잡을 때(submitSchedule → _rebookApply_).
+   스위치 · 허용 표시(_rebookOk_)가 없거나, 환불 송금 전 예약금이 없으면 받지 않는다. */
+function handleRebookPick(body) { _gsr_();   // [REBOOK_1130] 다시 예약 전 예약금 고르기(스위치가 꺼져 있으면 받지 않는다)
+  var s = resolveSession(String((body && body.token) || '').trim());
+  if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
+  var code = String(s.row.get('개인코드') || '').trim();
+  var pick = String((body && body.pick) || '');
+  if (pick !== 'use' && pick !== 'refund') return { ok: false, error: '고를 수 없는 값이에요.' };
+  if (typeof _rebookOk_ !== 'function' || !_rebookOk_(code)) return { ok: false, error: '지금은 다시 예약할 수 없어요. 카카오톡으로 문의해 주세요.' };
+  var cr = (typeof findRowByPersonalCode === 'function') ? findRowByPersonalCode(code) : null;
+  if (!cr || String(cr.get('상태') || '').trim() !== ST.CANCELLED || String(cr.get('입금확인') || '').trim() !== '확인') return { ok: false, error: '고를 예약금이 없어요.' };
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (e) { try { lockBusySignal(); } catch (_e) {} return { ok: false, error: '잠시 후 다시 시도해 주세요.' }; }
+  try {
+    var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet), cust = findCustomerByCode(code);
+    if (!cust) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+    var rec = _parseJsonSafe(cust.get('동의기록'));
+    if (rec.환불완료) return { ok: false, error: '이미 환불된 예약금이에요. 새 예약금으로 진행돼요.' };
+    if ((rec.rebookDeposit || {}).pick === pick) return { ok: true, already: true, pick: pick };
+    rec.rebookDeposit = { pick: pick, at: fmtKST(new Date()) };
+    touchCustomer(sheet, colOf, cust.num, { '동의기록': JSON.stringify(rec) });
+    try { _recordHandler(code, '다시 예약 예약금 고름 · ' + (pick === 'use' ? '새 예약에 씀' : '환불 받고 새로 냄')); } catch (_e) {}
+    return { ok: true, pick: pick };
+  } finally { try { lock.releaseLock(); } catch (e) {} }
+}
 function handleSaveCashReceipt(body) { _gsr_();
   var s = resolveSession(String((body && body.token) || '').trim());
   if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
