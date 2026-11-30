@@ -44,11 +44,16 @@
     return out;
   }
 
+  /* 두 분 목록 파일 — 콘솔이 고른 파일 id 를 넘긴다(관리 목록 adminRitualFiles 의 key 와 같은 이름) [RITE_PACK_OWN]
+     mu = 입장 곡 원곡(추천 곡 'rec:<키>' 포함) · mumr = 입장 곡 반주(rec:<키>-ai/-soft 포함) · mr = 축가 반주(③-2a SMR 이 받는 같은 파일 · 6-0 11/30) */
+  var OWN_LAB = { mu: '입장 곡', mumr: '입장 곡 반주', mr: '축가 반주' };
+  function ownNeed(rf, list) { return (list || []).filter(function (o) { return o && OWN_LAB[o.kind] && o.id; }).map(function (o) { return { kind: o.kind, key: ownKey(rf, o.kind, o.id), id: String(o.id), label: OWN_LAB[o.kind] }; }); }
+
   /* 필요한 것 전부 — ctx: { cues, clipDir, own: [{kind, key, label}] (두 분 목록 파일 · 콘솔이 넘김), voice: [{key, label}], bgm: [{id, label}], video: [{key, label}] } */
   function need(ctx) {
     ctx = ctx || {};
     var L = narrNeed(ctx.cues, ctx.clipDir);
-    (ctx.own || []).forEach(function (o) { if (o && o.key) L.push({ kind: o.kind || 'c', key: o.key, label: o.label || '' }); });
+    (ctx.own || []).forEach(function (o) { if (o && o.key) L.push({ kind: o.kind || 'c', key: o.key, id: o.id || '', label: o.label || '' }); });   // ownNeed() 로 만든다
     (ctx.voice || []).forEach(function (o) { if (o && o.key) L.push({ kind: 'v', key: o.key, label: o.label || '', count: true }); });   // 두 분 목소리 — 세기만
     (ctx.bgm || []).forEach(function (o) { if (o && o.id) L.push({ kind: 'b', key: 'b|' + o.id, label: o.label || '', count: true }); });   // BGM 칸 — 세기만
     (ctx.video || []).forEach(function (o) { if (o && o.key) L.push({ kind: 'vd', key: o.key, label: o.label || '', count: true }); });   // 영상 — 골랐나만
@@ -141,7 +146,7 @@
   return {
     DB: DB, NARR_DAYS: NARR_DAYS,
     today: today, addDays: addDays, dead: dead, sHash: sHash, hash4: hash4, canon: canon,
-    narrNeed: narrNeed, need: need, missing: missing,
+    narrNeed: narrNeed, need: need, ownNeed: ownNeed, OWN_LAB: OWN_LAB, missing: missing,
     open: open, put: put, get: get, keys: keys, del: del, sweep: sweep,
     fetchNarr: fetchNarr, ownKey: ownKey, putOwn: putOwn, getOwn: getOwn,
     narrVer: narrVer, putManifest: putManifest, getManifest: getManifest, line: line, whenOf: whenOf,

@@ -37,6 +37,14 @@ const L2 = P.need({ cues: [{ slug: 'a', file: '01_a' }], own: [{ kind: 'mu', key
 ok('② 두 분 목소리 · BGM 칸 · 영상은 세기만(count) · 영상은 받지 않는다', L2.filter((x) => x.count).map((x) => x.kind).join() === 'v,b,vd' && P.need({ video: [{ key: 'vd|pre' }] }).every((x) => x.kind === 'vd' && x.count));
 ok('② 빠진 목록 = 있다고 답하지 않은 것', P.missing(L2, (k) => k !== 'b|M1' && k !== 'n|01_a').map((x) => x.key).join() === 'n|01_a,b|M1');
 
+/* ②-1 [RITE_PACK_OWN] 두 분 목록 파일 — 입장 곡 · 입장 반주 · 축가 반주(key mr · ③-2a SMR 과 같은 파일) · 모르는 종류 · 빈 id 는 뺀다 */
+const OW = P.ownNeed('X12', [{ kind: 'mu', id: 'rec:k1' }, { kind: 'mumr', id: 'rec:k1-ai' }, { kind: 'mr', id: 'F9' }, { kind: 'zz', id: '1' }, { kind: 'mr', id: '' }]);
+ok('②-1 두 분 목록 파일 — 입장 곡 · 입장 곡 반주 · 축가 반주 셋 · 열쇠 c|rf|종류|id', OW.map((x) => x.label).join() === '입장 곡,입장 곡 반주,축가 반주' && OW[2].key === 'c|X12|mr|F9' && OW[2].key === P.ownKey('X12', 'mr', 'F9'), JSON.stringify(OW));
+ok('②-1 need() 에 그대로 들어가 받을 것으로 센다(count 아님)', P.need({ own: OW }).every((x) => !x.count && x.id));
+/* 콘솔(③-2a 뒤)이 축가 반주를 받는 key 가 'mr' 인가 — 이름이 달라지면 팩이 다른 파일을 찾는다 */
+{ const co = fs.readFileSync(path.join(ROOT, 'console.html'), 'utf8'); const has = /SMR_ON/.test(co);
+  ok('②-1 콘솔 축가 반주 key 와 같은 이름(콘솔에 SMR 이 있을 때만 잰다)', !has || /x\.key === 'mr'/.test(co), has ? '' : '콘솔에 SMR 아직 없음'); }
+
 /* ③ [RITE_PACK_VER] 식순 판 · 한 줄 표시(6-0 덧붙임 ①) */
 const S1 = sOf('standard'), S1b = JSON.parse(JSON.stringify(S1)), S2 = sOf('family');
 const rev = (o) => Object.keys(o).reverse().reduce((a, k) => (a[k] = o[k], a), {});

@@ -111,3 +111,15 @@
 - [x] `assets/rite-pack.js`(목록 · 받기 · 저장 · 지움 · 한 줄 · 물리기) + `scripts/audit/rite-pack.mjs`(정적 20 + `--live` 6 · 끊긴 채 정석 28/28 열림 · 빈 팩이면 0)
 - [ ] ③-2a 병합 뒤 `console.html` 붙이기(1-0 · 6-0 에 줄 번호로 먼저) → 네 코스 오프라인 끝까지 · 1280/1440 캡처
 - [ ] 2단계 서비스 워커(6-0 · 4-1 에 먼저)
+
+## 11. 콘솔에 붙일 자리 초안 (③-2a #1898 병합 뒤 · 줄 번호는 그 main 으로 다시 매겨 1-0 · 6-0 에 먼저)
+
+1. 스크립트 태그 한 줄: `assets/mr-center.js` 다음에 `assets/rite-pack.js`
+2. `#rfSec` 칸: «예식 팩 받기» 단추 + `RitePack.line()` 한 줄 + 빠진 목록(줄마다 까닭 코드)
+3. 열 때: `RitePack.sweep()` → 팩 표 읽기 → `RitePack.attach(나레이션, CLIPS, RF_OWN, RF_ORIG)` — `rfPrefetch` 보다 먼저(RF_ORIG 가 팩 주소를 잡게)
+4. 두 분 목록 파일 셋 — 받기가 성공하면 `RitePack.putOwn` · 인터넷 실패면 `RitePack.getOwn` 으로 같은 id 를 꺼내 지금 자리에 넣는다
+   - 입장 곡: `rfPrefetch` 안 `ESD` 받기(`adminRitualFileGet` → `esdDecode`) · 종류 `mu`
+   - 입장 반주: `esdMrPrep` · 종류 `mumr`
+   - 축가 반주: #1898 의 SMR 받기(`x.key === 'mr'` 로 고른 파일 → blob) · 종류 `mr` · 지금은 메모리(`SMR.url`)에만
+5. «시작»: 빠진 것이 있으면 목록을 한 번 띄운다(막지 않음)
+6. 검사: `scripts/audit/rite-pack.mjs` 에 네 코스 오프라인 끝까지(GAS 목 · 시험 판 소리) · 1280/1440 캡처
