@@ -220,7 +220,7 @@ function handleGetSignature(body) { _gsr_();
 // 계약서는 시착보다 무거운 게이트 — 서명 = 효력 발생·취소/파기 불가. 발송 +72h 기한, 미서명 자동 파기.
 var CONTRACT = {
   version: '계약서명-v1',
-  docVersion: 'v1.18',              // 계약서 '문서' 버전(시그니처) — ★[CONTRACT_V118] v1.18(2026-11-22 PAY_METHOD · MIDVIDEO_TERMS): 제3조 식중 영상(선택 · 쿠폰 무료 · 쿠폰 밖 · 협력사 밖 '갑' 부담 · 직접 만든 링크) · 제4조⑥ 결제 수단(예약금 계좌이체만 · 계약금·중도금·잔금 카드 또는 계좌이체) · ⑦ 카드 납입일 · ★[CONTRACT_V117] v1.17(2026-11-22): 하객 최대 30 → 35명(첫머리 · 3조① · 구성 표 · 8조③ · 캔들존 확정 배치 35석) · ★[CONTRACT_V116] v1.16(2026-11-06): 제5조① 식순 수정 마감(순서 14일 · 글 7일 전) · 3조① Farewell «정리» · 3조② 식전 영상 협력 제작사 · 식당 안내만 · ★[CONTRACT_V115] v1.15(2026-10-13): 3조⑥ 별도 비용에서 «부모님께 드릴 꽃 · '을' 준비» 줄 걷음(부모님께 인사는 꽃 없이 인사 · 포옹 · FLOWER_OFF_1013) · ★[CONTRACT_V114] v1.14(2026-10-13): 3조⑥ 별도 비용에서 «케이크 · '을' 준비» 줄 걷음(식순 케이크 커팅을 새로 담지 않는다 · CAKE_OFF_1013) · 3조① 예시 기준 본식 약 7~25분 · Group Record 약 15~33분(TOAST_LAST_1013) · ★[CONTRACT_V113] v1.13(2026-10-11): 3조①-3 축가(가족 · 친구 · MR 반주 한 곡 · 악기 연주 없음) · ①-2 «라이브 노래·연주는 진행하지 않는다» 걷음 · [CONTRACT_V112] v1.12(2026-10-06): 3조①-2 준비한 순서 10분 안에서 두 분이 정함(길어지면 단체 사진이 줄어든다) · ⑥ 케이크 · 부모님께 드릴 꽃 = '을' 준비(별도) · 기본 조화 부케 포함 · 생화 부케 별도. ★[CONTRACT_V111] v1.11(2026-09-26): 3조① 스냅 60 · 본식 «예시 기준 약 8~25분» · GR «약 15~32분»(하객 전체와 가족 기념 촬영 · 남는 시간은 자유 촬영) · 배웅(두 분이 하객께 인사) · 합 40 · 테이블 인사 없음. ★[CONTRACT_V110] v1.10(2026-09-25 밤): ⑥ 별도 비용에 케이크 · 부모님께 드릴 꽃(직접 준비 또는 '을' 준비 · 별도) · «AI 성우 나레이션». v1.9 는 archive/v1-9.html. ★[CONTRACT_V19] v1.9(2026-09-25): 3조① 스냅 50 · 본식 «예시 기준 약 12~25분» · GR «약 25~38분» · 합 50 · ①-2 준비한 순서 3분 · ② 식전 영상·착장 도움 · 부케 = 협력 플로리스트 소개(비용 직지급) · ⑥ «부케·생화 커스텀» 뺌. v1.8 은 archive/v1-8.html. v1.8(2026-08-15): 평일 금액 인상(240→250만 · 계약 시 납입 14만→15만 · 주말 330만 무변경 · PRICE_2026_08_15 · 조항 무변경). v1.7(2026-08-14): 금액 인상(주말 280→330만·평일 210→240만 · 계약 시 납입 잔액 18만→23만·11만→14만 · PRICE_2026_08 · 조항 무변경). v1.6(2026-08-13): 서명란에 AI 음성 안내 확인 줄 신설(★AI고지_부부 승인 자리 · CONTRACT_V16 · 조항 무변경). v1.5(2026-08-09): 3조① Private Snap 45분(캔들존 20·이동 5·화이트존 20)·본식 16~25분·Group Record 30~39분(합 55분 고정). v1.4(2026-08-08): 본식 16~25·GR 36~44(합 60). v1.3(2026-06-12): 예약금 100,000·계약금 잔액 납입·시착 2벌/5만. 서명 시 동의기록.계약.docVersion 스냅샷, 열람은 그 버전 문서로
+  docVersion: 'v1.19',              // 계약서 '문서' 버전(시그니처) — ★[CONTRACT_V119] v1.19(2026-11-30 J-1129-187): 제4조⑨ 별도 금품의 금지 · 제13조④ Archive Opening Honor 두 단계(사전 예약 · 오픈 뒤 6개월) · ★[CONTRACT_V118] v1.18(2026-11-22 PAY_METHOD · MIDVIDEO_TERMS): 제3조 식중 영상(선택 · 쿠폰 무료 · 쿠폰 밖 · 협력사 밖 '갑' 부담 · 직접 만든 링크) · 제4조⑥ 결제 수단(예약금 계좌이체만 · 계약금·중도금·잔금 카드 또는 계좌이체) · ⑦ 카드 납입일 · ★[CONTRACT_V117] v1.17(2026-11-22): 하객 최대 30 → 35명(첫머리 · 3조① · 구성 표 · 8조③ · 캔들존 확정 배치 35석) · ★[CONTRACT_V116] v1.16(2026-11-06): 제5조① 식순 수정 마감(순서 14일 · 글 7일 전) · 3조① Farewell «정리» · 3조② 식전 영상 협력 제작사 · 식당 안내만 · ★[CONTRACT_V115] v1.15(2026-10-13): 3조⑥ 별도 비용에서 «부모님께 드릴 꽃 · '을' 준비» 줄 걷음(부모님께 인사는 꽃 없이 인사 · 포옹 · FLOWER_OFF_1013) · ★[CONTRACT_V114] v1.14(2026-10-13): 3조⑥ 별도 비용에서 «케이크 · '을' 준비» 줄 걷음(식순 케이크 커팅을 새로 담지 않는다 · CAKE_OFF_1013) · 3조① 예시 기준 본식 약 7~25분 · Group Record 약 15~33분(TOAST_LAST_1013) · ★[CONTRACT_V113] v1.13(2026-10-11): 3조①-3 축가(가족 · 친구 · MR 반주 한 곡 · 악기 연주 없음) · ①-2 «라이브 노래·연주는 진행하지 않는다» 걷음 · [CONTRACT_V112] v1.12(2026-10-06): 3조①-2 준비한 순서 10분 안에서 두 분이 정함(길어지면 단체 사진이 줄어든다) · ⑥ 케이크 · 부모님께 드릴 꽃 = '을' 준비(별도) · 기본 조화 부케 포함 · 생화 부케 별도. ★[CONTRACT_V111] v1.11(2026-09-26): 3조① 스냅 60 · 본식 «예시 기준 약 8~25분» · GR «약 15~32분»(하객 전체와 가족 기념 촬영 · 남는 시간은 자유 촬영) · 배웅(두 분이 하객께 인사) · 합 40 · 테이블 인사 없음. ★[CONTRACT_V110] v1.10(2026-09-25 밤): ⑥ 별도 비용에 케이크 · 부모님께 드릴 꽃(직접 준비 또는 '을' 준비 · 별도) · «AI 성우 나레이션». v1.9 는 archive/v1-9.html. ★[CONTRACT_V19] v1.9(2026-09-25): 3조① 스냅 50 · 본식 «예시 기준 약 12~25분» · GR «약 25~38분» · 합 50 · ①-2 준비한 순서 3분 · ② 식전 영상·착장 도움 · 부케 = 협력 플로리스트 소개(비용 직지급) · ⑥ «부케·생화 커스텀» 뺌. v1.8 은 archive/v1-8.html. v1.8(2026-08-15): 평일 금액 인상(240→250만 · 계약 시 납입 14만→15만 · 주말 330만 무변경 · PRICE_2026_08_15 · 조항 무변경). v1.7(2026-08-14): 금액 인상(주말 280→330만·평일 210→240만 · 계약 시 납입 잔액 18만→23만·11만→14만 · PRICE_2026_08 · 조항 무변경). v1.6(2026-08-13): 서명란에 AI 음성 안내 확인 줄 신설(★AI고지_부부 승인 자리 · CONTRACT_V16 · 조항 무변경). v1.5(2026-08-09): 3조① Private Snap 45분(캔들존 20·이동 5·화이트존 20)·본식 16~25분·Group Record 30~39분(합 55분 고정). v1.4(2026-08-08): 본식 16~25·GR 36~44(합 60). v1.3(2026-06-12): 예약금 100,000·계약금 잔액 납입·시착 2벌/5만. 서명 시 동의기록.계약.docVersion 스냅샷, 열람은 그 버전 문서로
   snapDocVersion: 'snap-v1.2',      // 웨딩스냅 계약서 문서 버전 — snap-v1.2(2026-06-12): 추가 착용 1벌당 50,000원. 구버전 서명자는 archive 보존본으로 열람
   서명기한시간: 72,                 // 발송 +72h 안에 서명
   리마인드시간: 24,                 // 마감 24h 전 리마인드(1차=마이페이지 표시, 알림톡 2차)
@@ -230,7 +230,7 @@ var CONTRACT = {
 /* ★[REFUND_TERMS_SAME 2026-11-06 대본 지시 3 · L20] 옛 판 서명 건은 «그 판 조건»으로 — 환불 조항(시그니처 4조⑧ · 7조 · 8조 · 9조 / 스냅 7조 · 8조 · 9조)이
    지금 판과 글자까지 같은 옛 판만 여기 적는다(지금 판은 따로 적지 않아도 같다). 목록에 없는 옛 판 서명 건은 견적에 «확인 필요 — 사장님 확정»이 붙는다.
    ★손으로 늘리지 말 것 — scripts/audit/refund-terms-same.mjs 가 보존본(contract/archive)을 조문째 대조해 이 목록과 맞는지 잰다(판을 올리면 같은 PR 에서 고친다). */
-var REFUND_TERMS_SAME = { sig: ['v1.8', 'v1.9', 'v1.10', 'v1.11', 'v1.12', 'v1.13', 'v1.14', 'v1.15', 'v1.16', 'v1.17'], snap: ['snap-v1.1'] };   // [CONTRACT_V118] v1.18 도 환불 조항(4조⑧ · 7 · 8 · 9조)을 안 바꿨다(결제 수단 4조⑥⑦만) → v1.17 도 같은 판   // [CONTRACT_V117] v1.17 도 환불 조항을 안 바꿨다(인원 한도만) → v1.16 도 같은 판   // [CONTRACT_V116] v1.16 은 환불 조항(4조⑧ · 7 · 8 · 9조)을 안 바꿨다 → v1.15 도 같은 판
+var REFUND_TERMS_SAME = { sig: ['v1.8', 'v1.9', 'v1.10', 'v1.11', 'v1.12', 'v1.13', 'v1.14', 'v1.15', 'v1.16', 'v1.17', 'v1.18'], snap: ['snap-v1.1'] };   // [CONTRACT_V119] v1.19 도 환불 조항(4조⑧ · 7 · 8 · 9조)을 안 바꿨다(4조 새 ⑨ 금품 · 13조④ 예우만)   // [CONTRACT_V118] v1.18 도 환불 조항(4조⑧ · 7 · 8 · 9조)을 안 바꿨다(결제 수단 4조⑥⑦만) → v1.17 도 같은 판   // [CONTRACT_V117] v1.17 도 환불 조항을 안 바꿨다(인원 한도만) → v1.16 도 같은 판   // [CONTRACT_V116] v1.16 은 환불 조항(4조⑧ · 7 · 8 · 9조)을 안 바꿨다 → v1.15 도 같은 판
 
 // [02-3] 계약서 서명(고객) → 계약서명일시 + 계약상태=서명완료 + 동의기록.계약 + 현재단계→계약완료.
 //   가드: 계약상태=발송 + 기한 내. 멱등(이미 서명완료). Lock + 최신 재읽기.
@@ -292,6 +292,7 @@ function handleSignContract(body) { _gsr_();
     prev.계약 = {
       type: '계약서명',
       version: CONTRACT.version,
+      /* [CONTRACT_V119] 이 파일이 옛것이면 v1.19 문서(4조⑨ 별도 금품의 금지 · 13조④ 예우 두 단계)에 서명한 분이 'v1.18' 로 찍혀, 나중에 옛 보존본(예우 한 줄)을 보게 된다 */
       /* [CONTRACT_V118] 이 파일이 옛것이면 v1.18 문서(카드 결제 선택 · 4조⑥)에 서명한 분이 'v1.17' 로 찍혀, 나중에 옛 보존본(계좌이체만)을 보게 된다 */
       /* [CONTRACT_V117] 이 파일이 옛것이면 v1.17 문서(하객 최대 35명)에 서명한 분이 'v1.16' 으로 찍혀, 나중에 옛 보존본(최대 30명)을 보게 된다 */
       /* [CONTRACT_V116] 이 파일이 옛것이면 v1.16 문서(식순 수정 마감 · 식전 영상 협력 제작사)에 서명한 분이 'v1.15' 로 찍혀, 나중에 옛 보존본(예식 종료까지 자유 수정 · 사진으로 3분 영상)을 보게 된다 */
@@ -1353,6 +1354,32 @@ function _crReject(raw) { _gsr_();   // 틀리면 거절 응답 · 비었거나 
   var _mk = '[CR_NUM_VALID]', n = _crNum(raw); return (n && !_crOk(n)) ? { ok: false, error: CR_BAD_MSG } : null; }
 function _cashReceiptOf(r) { _gsr_(); try { /* [PHONE_AUTOFILL_82] 이미 «8210…» 으로 저장된 번호도 읽을 때 010 으로 — 관리자가 그 값을 홈택스에 넣는다 */ return _crNum(_parseJsonSafe(r.get('동의기록')).현금영수증 || ''); } catch (e) { return ''; } }
 // [②] 현금영수증 발급 번호(소득공제용) 상시 등록/변경 — 결제 카드 밖(마이페이지 '내 내역')에서도 저장·수정. 빈값이면 등록 해제.
+/* ★[REBOOK_1130 J-1129-174] «다시 예약하기» 전에 받은 예약금을 어떻게 할지 고객이 고른다(기본 없음 · 부장 11/30).
+   pick = 'use'(새 예약에 씀) | 'refund'(환불은 그대로 받고 새로 냄) · 동의기록.rebookDeposit 에 남기고, 실제 반영은 새 시간을 잡을 때(submitSchedule → _rebookApply_).
+   스위치 · 허용 표시(_rebookOk_)가 없거나, 환불 송금 전 예약금이 없으면 받지 않는다. */
+function handleRebookPick(body) { _gsr_();   // [REBOOK_1130] 다시 예약 전 예약금 고르기(스위치가 꺼져 있으면 받지 않는다)
+  var s = resolveSession(String((body && body.token) || '').trim());
+  if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
+  var code = String(s.row.get('개인코드') || '').trim();
+  var pick = String((body && body.pick) || '');
+  if (pick !== 'use' && pick !== 'refund') return { ok: false, error: '고를 수 없는 값이에요.' };
+  if (typeof _rebookOk_ !== 'function' || !_rebookOk_(code)) return { ok: false, error: '지금은 다시 예약할 수 없어요. 카카오톡으로 문의해 주세요.' };
+  var cr = (typeof findRowByPersonalCode === 'function') ? findRowByPersonalCode(code) : null;
+  if (!cr || String(cr.get('상태') || '').trim() !== ST.CANCELLED || String(cr.get('입금확인') || '').trim() !== '확인') return { ok: false, error: '고를 예약금이 없어요.' };
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (e) { try { lockBusySignal(); } catch (_e) {} return { ok: false, error: '잠시 후 다시 시도해 주세요.' }; }
+  try {
+    var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet), cust = findCustomerByCode(code);
+    if (!cust) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+    var rec = _parseJsonSafe(cust.get('동의기록'));
+    if (rec.환불완료) return { ok: false, error: '이미 환불된 예약금이에요. 새 예약금으로 진행돼요.' };
+    if ((rec.rebookDeposit || {}).pick === pick) return { ok: true, already: true, pick: pick };
+    rec.rebookDeposit = { pick: pick, at: fmtKST(new Date()) };
+    touchCustomer(sheet, colOf, cust.num, { '동의기록': JSON.stringify(rec) });
+    try { _recordHandler(code, '다시 예약 예약금 고름 · ' + (pick === 'use' ? '새 예약에 씀' : '환불 받고 새로 냄')); } catch (_e) {}
+    return { ok: true, pick: pick };
+  } finally { try { lock.releaseLock(); } catch (e) {} }
+}
 function handleSaveCashReceipt(body) { _gsr_();
   var s = resolveSession(String((body && body.token) || '').trim());
   if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
@@ -2078,6 +2105,39 @@ function weeklyBackup() { _trigIn_(arguments[0]);
       건수를 보신 뒤 편집기에서 purgeLiveOn(70_journey) 한 번 · 다시 시험으로는 purgeLiveOff.
    ★되살리지 말 것 — 휴지통 보내기로 «지웠다» 적기 · 오류를 삼키고 지운 표시 · 예식일+180일 같은 날수 고정. */
 var PG = { LIVE: 'PURGE_LIVE', LOG: '자료정리기록', MONTHS: 6, VOICE_DAYS: 30, BACKUP_KEEP: 8 };
+/* ★★[SCRIPT_PURGE_1130 2026-11-30 대표님 결정 J-1129-188 «추천대로» · docs operations/plans/원고_자동삭제_1130.md] 붙여 넣은 덕담 · 축사 원고 글(식순 초안 S.tx 'bless.p' · 'free.p')을
+   예식 뒤 30일(파일 정리와 같은 날 · RITUAL_FILE_PURGE_DAYS)에 지운다. 곡 이름 · 부르는 분 성함(RFPREP t · w)과 파일은 _pgVoiceFiles_ 가 같은 날 지운다.
+   SCRIPT_PURGE_ON = 기능 스위치(처음 꺼짐 · 처리방침 문장이 바뀌는 날 함께 켠다) · 실제로 지우는 것은 PG.LIVE(PURGE_LIVE='Y')일 때만 — 꺼져 있으면 세기만.
+   켜는 날을 SCRIPT_PURGE_FROM 에 한 번 적고, 그날 이미 지난 분은 «켜는 날 + 7일»(3부 ③ · 7일 안내 뒤). 지운 날 SCRIPT_GONE_<코드> · 되돌림 없음 · 고객 발송 없음 */
+var SCRIPT_PURGE_ON = false;
+var SCRIPT_PURGE_KEYS = ['bless.p', 'free.p'];
+function _scriptPurgeDue_(wed, from) { _gsr_();   // [SCRIPT_PURGE_1130] 삭제 예정일 = 예식 + 30일 · 켜는 날 + 7일 중 늦은 날
+  var all = {}; try { all = PropertiesService.getScriptProperties().getProperties() || {}; } catch (e) {}
+  var days = +(all.RITUAL_FILE_PURGE_DAYS || PG.VOICE_DAYS) || PG.VOICE_DAYS;
+  var a = wed ? _pgAddDays_(wed, days) : '', b = from ? _pgAddDays_(from, 7) : '';
+  return (a && b) ? (a > b ? a : b) : (a || '');
+}
+function _scriptPurgeHas_(rd) { _gsr_(); var tx = (rd && rd.S && rd.S.tx) || {}; return SCRIPT_PURGE_KEYS.some(function (k) { return String(tx[k] || '').trim() !== ''; }); }
+/* 두 분 화면 · 관리 화면이 함께 쓰는 값 — 기능 스위치가 꺼져 있으면 null(아무것도 안 그린다).
+   ★[SCRIPT_PURGE_UI_RULE 2026-11-30 3-9 협의] 두 분 화면(admin 아님)에는 «약속을 지킬 수 있을 때만» 준다 — 실제 삭제(PG.LIVE)가 꺼져 있으면 due 가 지나도 안 지워져
+     «○월 ○일에 지워져요»가 거짓 약속이 되므로 null · due 는 «삭제 7일 전 ~ 지우는 날»에만 · gone 은 실제로 지운 분만(SCRIPT_GONE_ · 다음 날에도 계속).
+     관리 화면(opts.admin)은 늘 due · gone · live 를 받아 «시험 모드»까지 그린다. 화면은 날짜를 계산하지 않는다 — 언제 주나는 여기 한 곳 */
+function _scriptPurgeState_(code, wed, rd, opts) { _gsr_();
+  if (!SCRIPT_PURGE_ON) return null;   // [SCRIPT_PURGE_1130]
+  var admin = !!(opts && opts.admin), live = _pgLive_(), cd = String(code || '').trim().toUpperCase();
+  var props = PropertiesService.getScriptProperties(), gone = String(props.getProperty('SCRIPT_GONE_' + cd) || '');
+  /* [SCRIPT_PURGE_FILES_GONE 2026-11-30 3-9 협의] files.gone = 30일 파일 정리(_pgVoiceFiles_)가 PG.LIVE 로 실제로 영구 삭제한 날(RFPERM_ · 고객이 «모두 지우기»로 일찍 지운 RFGONE 과 다르다)
+     — 축가 반주 · 준비한 순서 · 원고 파일과 곡 이름 · 부르는 분 성함이 이날 함께 사라졌다 · 두 분 화면이 파일 줄을 «예식 뒤 30일이 지나 파일을 지웠어요»로 바꾼다 */
+  var fg = String(props.getProperty('RFPERM_' + cd) || ''), fk = []; try { fk = JSON.parse(props.getProperty('RFPERMKEYS_' + cd) || '[]') || []; } catch (e) { fk = []; }
+  /* files = { gone: 그날, keys: 그때 받아 둔 열쇠(mr · fx · bl · sp) } — 30일 정리가 PG.LIVE 로 실제로 지운 때만 · 없으면 null */
+  var files = fg ? { gone: fg, keys: fk.filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x); }) } : null;
+  var pack = function (due, g) { var o = { due: due, gone: g, files: files }; if (admin) o.live = live; return o; };
+  if (gone) return pack('', gone);
+  var due = (wed && _scriptPurgeHas_(rd)) ? _scriptPurgeDue_(_ymdOf(wed), String(props.getProperty('SCRIPT_PURGE_FROM') || '')) : '';
+  if (due && admin) return pack(due, '');
+  if (due && live && _kstYmd(new Date()) >= _pgAddDays_(due, -7)) return pack(due, '');   // [SCRIPT_PURGE_UI_RULE] 두 분께는 실제 삭제 켜짐 · 7일 전부터만
+  return fg ? pack('', '') : null;
+}
 function _pgLive_() { try { return PropertiesService.getScriptProperties().getProperty(PG.LIVE) === 'Y'; } catch (e) { return false; } }
 // 달력 개월 — 말일이 없으면 그 달의 마지막 날(8/31 + 6개월 = 2/28 · 종전 Date 넘김은 3/3)
 function _pgAddMonths_(ymd, n) {
@@ -2151,6 +2211,8 @@ function _pgVoiceFiles_(live, today) {
     _pgHit_(o, okAll ? 'ok' : worst, code);
     if (!live || !okAll) return;
     if (!all['RFGONE_' + code]) { props.setProperty('RFGONE_' + code, today); props.setProperty('RFAIGONE_' + code, today); try { props.deleteProperty('RFSTUDIO_' + code); } catch (e) {} try { _vcPurge(code); } catch (e) {} }
+    /* [SCRIPT_PURGE_FILES_GONE] 지우기 전에 «무엇을 받았었나» 열쇠만(mr · fx · bl · sp) 남긴다 — 두 분 화면이 그 줄에만 «파일을 지웠어요»를 붙이게 · 이름 · 곡 · 성함은 남기지 않는다 */
+    try { var _pk0 = {}; try { _pk0 = JSON.parse(all['RFPREP_' + code] || '{}') || {}; } catch (e) { _pk0 = {}; } var _ks = Object.keys(_pk0).filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x) && _pk0[x] && _pk0[x].id; }); props.setProperty('RFPERMKEYS_' + code, JSON.stringify(_ks)); } catch (e) {}
     try { props.deleteProperty('RFPREP_' + code); } catch (e) {}   // ★[PREP_HUB_1123] «준비할 것» 받은 파일 기록(파일은 같은 폴더라 위에서 함께 지웠다)
     props.setProperty('RFPERM_' + code, today);
   });
@@ -2253,10 +2315,45 @@ function _pgBackups_(live) {
   } catch (e) { _pgHit_(o, 'fail:list', ''); }
   return o;
 }
+// (7) 붙여 넣은 원고 글 — 예식 뒤 30일(켜는 날 이미 지난 분은 켜는 날 + 7일) · S.tx 두 칸만 비운다(다른 식순 값 그대로) · [SCRIPT_PURGE_1130]
+function _pgScripts_(live, today) {
+  var o = _pgNew_('원고');
+  if (!SCRIPT_PURGE_ON) return o;   // [SCRIPT_PURGE_1130] 기능 스위치 꺼짐 — 세지도 않는다
+  var Pr = PropertiesService.getScriptProperties(), from = String(Pr.getProperty('SCRIPT_PURGE_FROM') || '');
+  if (!from) { from = today; Pr.setProperty('SCRIPT_PURGE_FROM', today); }   // 켜진 첫날을 한 번 적는다(이미 지난 분 = 이날 + 7일)
+  var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet);
+  if (!colOf[PROD_TRACK_COL.ritual]) return o;
+  var last = sheet.getLastRow(); if (last < P.DATA_START_ROW) return o;
+  var vals = sheet.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sheet.getLastColumn()).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var r = rowFromValues(colOf, vals[i], P.DATA_START_ROW + i);
+    var code = String(r.get('개인코드') || '').trim().toUpperCase(); if (!code) continue;
+    if (Pr.getProperty('SCRIPT_GONE_' + code)) continue;
+    var wed = _ymdOf(r.get('예식일')); if (!wed) continue;
+    var due = _scriptPurgeDue_(wed, from); if (!due || today < due) continue;
+    var raw = String(r.get(PROD_TRACK_COL.ritual) || ''); if (raw.indexOf('bless.p') === -1 && raw.indexOf('free.p') === -1) continue;
+    var rd0 = (_prodLoad(r) || {}).ritualDraft; if (!_scriptPurgeHas_(rd0)) continue;
+    _pgHit_(o, 'ok', code);
+    if (!live) continue;   // 시험 모드 — 세기만
+    var lock = LockService.getScriptLock();
+    try { lock.waitLock(15000); } catch (e) { o.done--; o.fail++; o.codes.push(code + '(fail:busy)'); continue; }
+    try {
+      var cust = findCustomerByCode(code); if (!cust) { o.done--; o.fail++; o.codes.push(code + '(fail:no-customer)'); continue; }
+      var _dl = _prodDraftLoadSafe(cust, code, [], 'ritual'); if (!_dl.ok) { o.done--; o.fail++; o.codes.push(code + '(fail:load)'); continue; }
+      var d2 = _dl.d, tx = (((d2.ritualDraft || {}).S || {}).tx) || null;
+      if (tx) SCRIPT_PURGE_KEYS.forEach(function (k) { if (k in tx) tx[k] = ''; });
+      var _pk = _prodPack(d2, { track: 'ritual', cust: cust }); if (_pk.err) { o.done--; o.fail++; o.codes.push(code + '(fail:pack)'); continue; }
+      touchCustomer(sheet, colOf, cust.num, _prodStoreCols(d2, {}, { pack: _pk }));
+      Pr.setProperty('SCRIPT_GONE_' + code, today);
+      try { if (typeof _recordHandler === 'function') _recordHandler(code, '원고 지움(예식 뒤 30일 · 자동)'); } catch (e) {}
+    } finally { try { lock.releaseLock(); } catch (e) {} }
+  }
+  return o;
+}
 // 하루 정리 — 종류마다 따로(하나가 멈춰도 나머지는 돈다) · 건수 시트 · 실패는 바로 관리자 메일
 function _purgeDaily_(forceDry) {
   var live = !forceDry && _pgLive_(), today = _kstYmd(new Date()), out = [];
-  [['하객 사진', _pgGuestPhotos_], ['목소리 파일', _pgVoiceFiles_], ['식전 영상', _pgPrevideo_], ['결과물', _pgResults_], ['스냅 참고', _pgSnap_], ['백업 사본', function (lv) { return _pgBackups_(lv); }]].forEach(function (k) {
+  [['하객 사진', _pgGuestPhotos_], ['목소리 파일', _pgVoiceFiles_], ['원고', _pgScripts_], ['식전 영상', _pgPrevideo_], ['결과물', _pgResults_], ['스냅 참고', _pgSnap_], ['백업 사본', function (lv) { return _pgBackups_(lv); }]].forEach(function (k) {   // [SCRIPT_PURGE_1130] «원고» 종류
     var o; try { o = k[1](live, today); } catch (e) { o = _pgNew_(k[0]); o.fail = 1; o.codes.push('(fail:' + String(e && e.message || e).slice(0, 60) + ')'); }
     out.push(o);
   });

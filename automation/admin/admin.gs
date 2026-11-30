@@ -475,7 +475,12 @@ function morningBriefData_() {
   var byKind = {};
   q.forEach(function (it) { byKind[it.kind] = (byKind[it.kind] || 0) + 1; });
   var kindLine = Object.keys(byKind).map(function (k) { return k + ' ' + byKind[k]; }).join(' · ');
-  return { todays: todays, tomorrowDress: tomorrowDress, total: d.counts.total, urgent: d.counts.urgent, kindLine: kindLine,
+  /* ★[PREP_MISS_1130] 준비 파일 마감 3일 안 — «코드 · 예식 D-n · 무엇(마감 M/D)» · 고객 이름 · 연락처는 싣지 않는다 · 아침 보고가 하루 한 번이라 같은 건도 하루 한 번 · 고객 발송 없음 */
+  var _md = function (y) { var m = String(y || '').match(/^\d{4}-(\d{2})-(\d{2})$/); return m ? (+m[1]) + '/' + (+m[2]) : ''; };
+  var prepDue = (d.prepDue || []).map(function (x) {
+    return x.code + ' · 예식 D-' + x.dday + ' · ' + x.rows.map(function (r) { return r.name + '(' + (r.left === 0 ? '오늘 마감' : _md(r.due) + ' 마감') + ')'; }).join(' · ');
+  });
+  return { todays: todays, tomorrowDress: tomorrowDress, total: d.counts.total, urgent: d.counts.urgent, kindLine: kindLine, prepDue: prepDue,
     urgentNames: d.queue.urgent.slice(0, 6).map(function (it) { return it.names + '·' + it.kind; }) };
 }
 
@@ -581,9 +586,89 @@ function weeklyReceiptAudit() { _trigIn_(arguments[0]);
   }
 }
 
+/* ★★[PREP_MISS_1130 2026-11-30 7부 J-1129-146 ③ · 7-0 설계] 받아야 할 준비 파일(축가 반주 · 준비한 순서 · 덕담 · 축사 원고) 중 아직 안 온 것.
+   원천 규칙은 assets/send-list.js SendList.build 의 «① 스튜디오에 보낼 것» 넷(mr · fx · bl · sp)이다 — 관리자 홈이 고객마다 상세를 부르지 않게 서버가 센다.
+   두 곳이 갈라지면 scripts/audit/prep-miss-sync.mjs 가 빨강이 된다(같은 초안 여러 판 × 날짜로 n · 마감 지남이 같은가) [PREP_MISS_SYNC].
+   S = 식순 초안(ritualDraft._v 3 의 S) · prep = 받은 파일 기록(RFPREP_<코드> · id 있는 것만 받음) · wed · today = 'YYYY-MM-DD'(한국 날짜).
+   돌려줌 { n: 안 온 수, late: 마감 지난 것이 있나, rows: [{ k, name, due(마감 날), left(마감까지 남은 날) }] } · 읽기만(쓰기 · 발송 없음) */
+function _prepMissOf_(S, prep, wed, today) { _gsr_();
+  // [PREP_MISS_1130] send-list.js 의 최소 규칙(onOf · freeKind · siteOf · DUE · fileOf)을 그대로 옮긴다 — 고칠 땐 두 곳을 함께
+  S = S || {}; prep = prep || {};
+  var ALWAYS = { guest: 1, entry: 1, matjeol: 1 }, RETIRED = { cake: 1 };
+  var FREE_OLD = { stage: 'speech', dance: 'speech', show: 'speech', hand: 'gift' }, FREE_CHIPS = ['speech'], FREE_KIND = { video: 'video', etc: 'etc', gift: 'gift', hand: 'gift', speech: 'speech' };
+  var DUE = { song: 3, freeEtc: 7, bless: 7, speech: 3 };
+  var NAME = { mr: '축가 반주', fx: '준비한 순서 파일', bl: '덕담 원고', sp: '축사 원고' };   // 서버 RF_PREP · 화면 PREP_KEYS 와 같은 이름
+  var onOf = function (k) { return !!(ALWAYS[k] || (!RETIRED[k] && S.on && S.on[k])); };
+  var fk = (function () { var v = FREE_OLD[S.freeWhat] || S.freeWhat; if (FREE_CHIPS.indexOf(v) < 0) v = 'speech'; return FREE_KIND[v]; })();
+  var site = function (k) { return (S.mkc || {})['p:' + k + ':0'] === 'site'; };
+  var ymd = function (v) { var m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[1] + '-' + m[2] + '-' + m[3] : ''; };
+  wed = ymd(wed); today = ymd(today);
+  var addDays = function (s, n) { var m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return ''; return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + n)).toISOString().slice(0, 10); };
+  var diff = function (a, b) { var x = Date.parse(a + 'T00:00:00Z'), y = Date.parse(b + 'T00:00:00Z'); return (isNaN(x) || isNaN(y)) ? null : Math.round((x - y) / 864e5); };
+  var want = [];
+  if (onOf('song')) want.push(['mr', DUE.song, '']);
+  if (onOf('free') && fk === 'etc') want.push(['fx', DUE.freeEtc, '']);
+  if (onOf('bless') && !site('bless')) want.push(['bl', DUE.bless, 'bless.p']);
+  if (onOf('free') && fk === 'speech' && !site('free')) want.push(['sp', DUE.speech, 'free.p']);
+  var rows = [], late = false;
+  want.forEach(function (w) {
+    var f = prep[w[0]], got = !!(f && typeof f === 'object' && f.id) || !!(w[2] && String(((S.tx || {})[w[2]]) || '').trim());
+    if (got) return;
+    var due = wed ? addDays(wed, -w[1]) : '', left = (due && today) ? diff(due, today) : null;
+    if (left != null && left < 0) late = true;
+    rows.push({ k: w[0], name: NAME[w[0]], due: due, left: left });
+  });
+  return { n: rows.length, late: late, rows: rows };
+}
+
 // ============================ 홈 — 처리할 일 큐 + 진행 중 현황 (⑧ 재구성) ============================
 // v1(상담 4그룹) → Customers 주도 순회 + 상담예약 조인(개인코드). read 2번(풀폭)·인메모리 계산.
 // 끝난 고객(예외 미계약·취소·노쇼 + 결과물전달) = 아카이브 → 큐·현황 제외.
+/* ★★[COUNT_ONLY_1130 2026-11-30 COO 승인 J-1129-188 · 157 · 181] 숫자만 돌려주는 점검 함수 — GAS 편집기에서 한 번 실행(▶) · 로그에 숫자만.
+   실데이터 시트를 사람이 열지 않고 · 어느 세션에도 개인정보를 가져오지 않으려고 만들었다. 읽기만(쓰기 · 발송 0) · 이름 · 연락처 · 코드는 돌려주지도 로그에 쓰지도 않는다
+   (시험 줄을 거르려고 이름 칸을 «읽기»만 한다 · 거른 수만 숫자로).
+   ① 자료 정리 실제 삭제 스위치 PURGE_LIVE 와 «자료정리기록» 마지막 줄 날짜 · 모드
+   ② 돈 낸 사전 예약 = Customers «입금상태» 확인(계약금) — 시험 · 취소 · 노쇼 · 미계약 · 환불 완료 빼고 / 상담 예약금만 낸 수는 따로
+   ③ 예식일이 cut(기본 2027-06-30) 이전인 «임시고정 승인» · «계약 서명완료» · 둘 중 하나 수 */
+function adminCountsOnly(cut) {
+  _requireAdmin();   // [COUNT_ONLY_1130]
+  cut = /^\d{4}-\d{2}-\d{2}$/.test(String(cut || '')) ? String(cut) : '2027-06-30';
+  var out = { ok: true, asOf: _kstYmd(new Date()), cut: cut, purge: { live: false, lastLog: '', lastMode: '' }, paid: { contractDeposit: 0, consultDepositOnly: 0, excludedTest: 0, excludedStopped: 0, excludedRefunded: 0 }, before: { hold: 0, signed: 0, either: 0 } };
+  try { out.purge.live = String(PropertiesService.getScriptProperties().getProperty(PG.LIVE) || '') === 'Y'; } catch (e) {}
+  try { var lg = SpreadsheetApp.getActive().getSheetByName(PG.LOG); if (lg && lg.getLastRow() > 1) { var lv = lg.getRange(lg.getLastRow(), 1, 1, 2).getValues()[0]; out.purge.lastLog = lv[0] instanceof Date ? _kstYmd(lv[0]) : String(lv[0] || ''); out.purge.lastMode = String(lv[1] || ''); } } catch (e) {}
+  var cs = getCustomersSheet(), cc = buildHeaderIndex(cs), last = cs.getLastRow();
+  var rows = last >= P.DATA_START_ROW ? cs.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, cs.getLastColumn()).getValues() : [];
+  var g = function (rv, h) { var c = cc[h]; return c ? rv[c - 1] : ''; };
+  var STOP = ['취소', '노쇼', '미계약'], paidCodes = {}, testCodes = {};
+  var isTest = function (rv) { return /시험|테스트|test/i.test(String(g(rv, '신랑이름') || '') + ' ' + String(g(rv, '신부이름') || '')); };
+  rows.forEach(function (rv) {
+    var code = String(g(rv, '개인코드') || '').trim().toUpperCase(); if (!code) return;
+    var stage = String(g(rv, '현재단계') || '').trim(), rec = {}; try { rec = JSON.parse(String(g(rv, '동의기록') || '') || '{}') || {}; } catch (e) { rec = {}; }
+    var test = isTest(rv); if (test) testCodes[code] = 1;
+    var stopped = STOP.indexOf(stage) !== -1;
+    if (String(g(rv, '입금상태') || '').trim() === '확인') {
+      if (test) out.paid.excludedTest++; else if (stopped) out.paid.excludedStopped++; else if (rec.환불완료) out.paid.excludedRefunded++; else { out.paid.contractDeposit++; paidCodes[code] = 1; }
+    }
+    if (test || stopped) return;
+    var wed = _ymdOf(g(rv, '예식일')), h = rec.가예약 || null, hy = h ? _ymdOf(h.date) : '';
+    var held = !!(h && h.status === '승인' && hy && hy < cut);
+    var signed = String(g(rv, '계약상태') || '').trim() === '서명완료' && wed && wed < cut;
+    if (held) out.before.hold++; if (signed) out.before.signed++; if (held || signed) out.before.either++;
+  });
+  try {
+    var bs = getSheet(), bc = buildHeaderIndex(bs), bl = bs.getLastRow();
+    var brows = bl >= 2 ? bs.getRange(2, 1, bl - 1, bs.getLastColumn()).getValues() : [];
+    var bg = function (rv, h) { var c = bc[h]; return c ? rv[c - 1] : ''; }, seen = {};
+    brows.forEach(function (rv) {
+      var code = String(bg(rv, '개인코드') || '').trim().toUpperCase(); if (!code || seen[code] || testCodes[code] || paidCodes[code]) return;
+      if (String(bg(rv, '입금확인') || '').trim() !== '확인') return;
+      if (String(bg(rv, '상태') || '').trim() === '취소') return;
+      seen[code] = 1; out.paid.consultDepositOnly++;
+    });
+  } catch (e) { out.paid.consultDepositOnly = -1; }
+  Logger.log('[COUNT_ONLY_1130] ' + JSON.stringify(out));
+  return out;
+}
 function adminHome() {
   _requireAdmin();
   var name = _CURRENT_ADMIN || '관리자';
@@ -629,6 +714,10 @@ function adminHome() {
   var custStageMap = {};
 
   var urgent = [], normal = [], queueCodes = {}, resultsList = [];
+  /* ★[PREP_MISS_1130] 준비 파일 «자료 빠짐 n» — 코드 → {n, late} (n 0 이면 싣지 않는다) · 아침 보고용 «마감 3일 안» 줄(prepDue · 코드만 · 이름 · 연락처 없음)
+     스크립트 속성은 필요할 때 한 번만 통째로 읽는다(고객마다 getProperty 를 부르지 않게) */
+  var prepMiss = {}, prepDue = [], _pmAll = null;
+  var _pmProps = function () { if (!_pmAll) { try { _pmAll = PropertiesService.getScriptProperties().getProperties() || {}; } catch (e) { _pmAll = {}; } } return _pmAll; };
   var pipe = {}; pipe[P.PRODUCT_SIGNATURE] = {}; pipe[P.PRODUCT_SNAP] = {};
   function pushQ(it) { queueCodes[it.code] = true; if (it._urgent) urgent.push(it); else normal.push(it); }
   /* ★[FM_COUPON_1116] 협력사(필메이커) 쿠폰 — 시트 «식전영상» 줄 메타(m.cpn)를 한 번 읽어 코드별로 모은다(요청 · 발급 전 · 발급 뒤 취소만) · 시트가 없으면 빈 표 */
@@ -811,6 +900,20 @@ function adminHome() {
     var draft = _prodLoadRaw(cget, rv);   // PROD_ACCESSOR
     var invStatus = (draft.tracks && draft.tracks.invitation) || '시작전';
     var wedYmd = _ymdOf(draft.base && draft.base.weddingDate) || _ymdOf(bk ? bget(bk, '예식일자') : '');
+    /* ★[PREP_MISS_1130] 대상 = 시그니처 · 계약완료 ~ 제작중 · 예식 전 · 식순 초안(_v 3)이 있는 고객 · 원천 규칙은 _prepMissOf_(= send-list.js) */
+    if (!isSnap && (stage === '계약완료' || stage === '입금완료' || stage === '제작중')) {
+      try {
+        var _pmRd = draft.ritualDraft, _pmW = _ymdOf(cget(rv, '예식일')) || wedYmd;
+        if (_pmRd && _pmRd._v === 3 && _pmRd.S && _pmW && _pmW > today) {
+          var _pmP = _pmProps(), _pmRaw = String(cget(rv, '개인코드') || '').trim(), _pmPrep = {};
+          if (!_pmP['RFGONE_' + _pmRaw]) { try { _pmPrep = JSON.parse(_pmP['RFPREP_' + _pmRaw] || _pmP['RFPREP_' + code] || '{}') || {}; } catch (e) { _pmPrep = {}; } }
+          var _pm = _prepMissOf_(_pmRd.S, _pmPrep, _pmW, today);
+          if (_pm.n) prepMiss[code] = { n: _pm.n, late: _pm.late };
+          var _pmSoon = _pm.rows.filter(function (r) { return r.left != null && r.left >= 0 && r.left <= 3; });
+          if (_pmSoon.length) prepDue.push({ code: code, wed: _pmW, dday: _dayDiff(_pmW, today), rows: _pmSoon });
+        }
+      } catch (e) {}   // 한 고객의 깨진 초안이 홈 전체를 막지 않게
+    }
     var consultYmd = _ymdOf(bk ? bget(bk, '선택날짜') : '');
     var bookingStatus = bk ? String(bget(bk, '상태') || '').trim() : '';
     var bookingLocked = (bookingStatus === ST.APPROVED || bookingStatus === ST.CONFIRMED);   // 예약이 실제 승인/확정됨. 현재단계(최고수위)와 별개 — 미승인(신청·시간선택·변경제안) 예약엔 시착 안내 안 띄움
@@ -1195,7 +1298,9 @@ function adminHome() {
     pipeCounts: { 시그니처: countPipe(pipe[P.PRODUCT_SIGNATURE]), 웨딩스냅: countPipe(pipe[P.PRODUCT_SNAP]) },
     survey: surveyAgg,
     stageFlow: { 시그니처: stageFlowFor(P.PRODUCT_SIGNATURE), 웨딩스냅: stageFlowFor(P.PRODUCT_SNAP) },   // 단계 목록 단일 출처(00_platform-config) 서빙 — admin.html 하드코딩 사본의 드리프트 방지
-    stageEx: (typeof STAGE_EXCEPTIONS !== 'undefined' ? STAGE_EXCEPTIONS : ['미계약', '취소', '노쇼'])
+    stageEx: (typeof STAGE_EXCEPTIONS !== 'undefined' ? STAGE_EXCEPTIONS : ['미계약', '취소', '노쇼']),
+    prepMiss: prepMiss,   // [PREP_MISS_1130] 코드 → {n, late} — 처리할 일 · 진행 중 현황 이름 옆 칩
+    prepDue: prepDue.sort(function (a, b) { return a.wed < b.wed ? -1 : (a.wed > b.wed ? 1 : 0); })   // [PREP_MISS_1130] 마감 3일 안(아침 보고 morningBriefData_ 가 싣는다)
   };
 }
 
@@ -1373,6 +1478,7 @@ function adminDetail(code) {
 
   // 상담 27필드 + 상태·일정
   d.consult = cr ? _consultDetail(cr) : null;
+  d.rebookOn = (typeof REBOOK_ON !== 'undefined' && REBOOK_ON === true);   // [REBOOK_MARK_1130] 켜졌을 때만 취소 창에 «다시 예약 허용» 체크
   return d;
 }
 
@@ -1740,7 +1846,7 @@ function adminAcceptProposal(code) {
   return { ok: true };
 }
 
-function adminCancel(code, reason) {
+function adminCancel(code, reason, rebook) {
   _requireAdmin();
   code = String(code || '').trim().toUpperCase();
   var sheet = getSheet(), colOf = buildHeaderIndex(sheet);
@@ -1750,10 +1856,28 @@ function adminCancel(code, reason) {
   if (String(r.get('상태') || '').trim() === ST.CANCELLED) { _recordHandler(code, '취소(중복)'); return { ok: true }; }  // 멱등
   _LAST_INFO = null;
   doAdminCancel(sheet, colOf, r);                     // 캘린더 삭제 + 상태=취소 + setCustomerStage(cancel) + 가예약 해제(actCancel 공통)
-  _recordHandler(code, '취소' + (reason ? (' · ' + reason) : ''));  // C·D 사유·처리자
+  var _rbOk = _rebookMark_(code, rebook);   // [REBOOK_MARK_1130] 취소 창 체크 = 다시 예약 허용 표시(스위치 꺼짐이면 아무것도 안 함)
+  _recordHandler(code, '취소' + (reason ? (' · ' + reason) : '') + (_rbOk ? ' · 다시 예약 허용' : ''));  // C·D 사유·처리자
   if (_LAST_INFO && !_LAST_INFO.partial && _LAST_INFO.ok && _LAST_INFO.noMail) return { ok: true, noMail: true };   // [CANCEL_RESULT 라운드 8] 이메일이 없어 안내 메일은 안 갔다 — 관리 화면 토스트가 말한다
   if (_LAST_INFO && _LAST_INFO.partial) return { ok: false, partial: true, error: '취소는 됐어요 · 안 된 것: ' + _admMiss_(_LAST_INFO.partial) + (_LAST_INFO.noMail ? ' · 이메일이 없어 안내 메일은 보내지 않았어요' : '') + ' · 이것만 직접 해 주세요 (코드 B4)' };   // [ERR_CODES] 코드는 늘 끝   // [CANCEL_RESULT 2026-10-09 라운드 6] 승인 · 수락과 같은 창
   return { ok: true };
+}
+
+/* ★[REBOOK_MARK_1130 2026-11-30 J-1129-174 · 3-0 부탁 · 7부 몫(docs 취소뒤_다시예약_1130 5-1 ④)] 관리자 취소 창의
+   «마이페이지에서 다시 예약 허용» 체크 → 스크립트 속성 REBOOK_OK_<개인코드> = 허용한 시각(fmtKST) · 체크 안 함 = 지움.
+   고객 길(_rebookOk_ · consultation-booking.gs)이 이 표시를 읽고, 다시 예약이 잡히면 _rebookApply_ 가 지운다(허용은 한 번).
+   REBOOK_ON 이 꺼져 있으면 세우지도 지우지도 않는다(지금 그대로) · 창에도 체크가 안 보인다(adminDetail rebookOn). */
+function _rebookMark_(code, on) { _gsr_();
+  if (typeof REBOOK_ON === 'undefined' || REBOOK_ON !== true) return false;   // [REBOOK_MARK_1130] 꺼짐 = 손대지 않음
+  code = String(code || '').trim().toUpperCase();
+  if (!code) return false;
+  var key = 'REBOOK_OK_' + code;
+  try {
+    var p = PropertiesService.getScriptProperties();
+    if (on === true || on === 1 || on === '1') { p.setProperty(key, fmtKST(new Date())); return true; }
+    p.deleteProperty(key);
+  } catch (e) { Logger.log('REBOOK_MARK 실패: ' + (e && e.message)); }
+  return false;
 }
 
 // 변경 제안 (개선 A·F) — 날짜·시간 입력 + 슬롯 충돌 검사

@@ -134,6 +134,7 @@ const PROPS = {
   NS_OVERFLOW: ['state'],   // [NOTICE_OVERFLOW] 시간당 상한을 넘어 메일로 못 보낸 실패 알림(아침 보고가 읽고 지운다)   // [TRIG_IN 2026-10-09] 예약 실행을 진짜 트리거로 알아봤는가 · 알아보기 전 모양(70_journey _trigIn_)
   TRIG_UIDS_KNOWN: ['state'], TRIG_LIST_FAIL: ['state'],   // [TRIG_LIST_KNOWN 2026-10-09] 진짜로 읽은 예약 실행 아이디(마지막으로 알던 목록) · 목록도 아는 목록도 없어 막은 적
   WEDDING_BLOCKS: ['state'], DEPLOY_CODE_FINGERPRINT: ['state'],
+  REBOOK_OK_: ['state'],   /* [REBOOK_1130] 관리자 취소 뒤 «다시 예약 허용» 표시(개인코드가 뒤에 붙는 접두사 · 관리 화면이 넣고 다시 예약이 끝나면 지운다) */
   NOTIFY_FAIL_: ['state'], NOTIFY_FAILMAIL_: ['state'],   /* 날짜가 뒤에 붙는 접두사 */
   SNAPBRIEF_: ['state'],   /* [SNAP_BRIEF] 촬영 브리프 주소 → 개인코드(주소 토큰이 뒤에 붙는 접두사 · adminSnapBrief 가 만들고 purgeSnapRefs 가 지운다) */
   KAKAO_REST_KEY: ['state'], KAKAO_TEMPLATES: ['state'],  /* 설정 함수가 넣어 두는 값 */
@@ -195,6 +196,7 @@ const PROPS = {
   VOICE_TARGET_LUFS: ['tuning', 'AI 목소리 소리 크기 목표(기본 -16 · 나레이션 실측)'],
   TYPECAST_VOICE_GROOM: ['option', '연습 읽기 스튜디오 기본 목소리 · 신랑 쪽(voice_id)'], TYPECAST_VOICE_BRIDE: ['option', '연습 읽기 스튜디오 기본 목소리 · 신부 쪽'], TYPECAST_VOICE_FAMILY: ['option', '연습 읽기 스튜디오 기본 목소리 · 가족'],
   TYPECAST_VOICE_M: ['option', '연습 읽기 기본 목소리 · 남(tc_ voice_id · 7-2) [VOICE_CLONE_0928]'], TYPECAST_VOICE_F: ['option', '연습 읽기 기본 목소리 · 여'], TYPECAST_VOICE_OM: ['option', '연습 읽기 기본 목소리 · 윗세대 남'], TYPECAST_VOICE_OF: ['option', '연습 읽기 기본 목소리 · 윗세대 여'],
+  SCRIPT_GONE_: ['state'], SCRIPT_PURGE_FROM: ['state'], RFPERMKEYS_: ['state'], RFPERM_: ['state'],   /* [SCRIPT_PURGE_1130] 원고 지운 날 · 원고 자동 삭제 켜진 첫날(그날 이미 지난 분 = +7일) */
   RFSTUDIO_: ['state'], RFPREP_: ['state'], VCCHARS_: ['state'], VCERR_: ['state'],   /* [B2_MA_82 · B2_MA_86] 하객 사진 다시 맞추기 표시 · 쌓인 용량(정수 바이트) — 뒤에 안내 토큰이 붙는 접두사 */
   GPRECOUNT_: ['state'], GPB_: ['state'], GPRCID_: ['state'],   /* [B2_FIX_MA_82] 다시 센 최근 파일 id */   /* [VC_WHY] 예식마다 AI 목소리 마지막 실패 한 건 */   /* [RF_STUDIO_UP] 스튜디오가 대신 올린 파일 · [VOICE_CLONE_0928] 이번 달 AI 글자 수(뒤에 코드 · 달이 붙는 접두사) */
   CTRESEND_: ['state'],   /* [CT_RESEND_ONCE 2026-10-09] 만료 계약서 «재발송 요청» 시각(코드가 뒤에 붙는 접두사 · 24시간 안 다시 누름은 알림 한 번) */

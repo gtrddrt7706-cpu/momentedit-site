@@ -203,7 +203,7 @@ function serveScheduleB(token, fromMypage) { _gsr_();
 
   // STEP 4-1) 토큰 검증 — 없거나 만료(URL_VALID_DAYS 초과)면 안내
   if (!row) return infoPage('유효하지 않은 링크입니다', '링크가 올바르지 않거나 신청 정보를 찾을 수 없습니다. 다시 신청해 주시거나 카카오톡으로 문의해 주세요.', false);
-  if (isExpired(row.get('신청일시'))) {
+  if (isExpired(row.get('신청일시')) && !(String(row.get('상태') || '').trim() === ST.CANCELLED && _rebookOk_(row.get('개인코드')))) {   // [REBOOK_1130] 허용된 다시 예약은 처음 신청일과 상관없다
     return infoPage('링크 유효기간이 지났습니다', '전용 링크는 신청 후 ' + CONFIG.URL_VALID_DAYS + '일간만 유효합니다. 번거로우시겠지만 상담을 다시 신청해 주세요.', false);
   }
 
@@ -318,6 +318,50 @@ function handleAction(p) { _gsr_();
 // [P1.5 ★③] 단일 전이 함수 — 상담행 상태 변화 → Customers 현재단계(10) 갱신을 이 함수 한 곳으로(산재 금지).
 // transition: 'confirm'(상담/촬영확정) · 'complete'(상담완료) · 'contract'(계약완료) · 'paid'(입금완료) · 'produce'(제작중) · 'cancel'(취소). 상품타입 보고 라벨 매핑.
 // 예외상태(취소·노쇼·미계약)는 정상 자동전이가 덮지 않음(가드). P1.5=수동/래퍼 호출, P2=자동배치가 같은 함수 호출.
+/* ★★[REBOOK_1130 2026-11-30 J-1129-174 · 대표님 승인 · 부장 확인] 관리자 취소 뒤 «다시 예약하기»(고객 길).
+   · REBOOK_ON 이 꺼져 있으면 지금 그대로(취소된 예약은 submitSchedule 이 거절 · 마이페이지 단추 없음).
+   · 허용 표시는 스크립트 속성 REBOOK_OK_<개인코드>(값 = 허용한 시각) — 관리자 취소 화면 체크 · 저장은 7부. 없으면 허용 안 함.
+   · 예약금(상담 예약 «입금확인» = 확인 · 동의기록.환불완료 없음 = 환불 송금 전)은 고객이 고른다(기본 없음 · 부장 11/30):
+       use = 받은 예약금을 새 예약에 씀 → 환불 계좌 칸을 비움(거둠) · 입금확인 그대로
+       refund = 환불은 그대로 받고 새로 냄 → 입금확인을 비우고 새 예약금 안내 · 환불 대상은 동의기록.rebookDeposit 로 남김(관리자 홈 환불 줄은 7부가 이것을 봄)
+     이미 환불 끝(동의기록.환불완료) → 입금확인 · 환불완료를 비우고 새 예약금(되취소 때 환불 큐가 막히지 않게) */
+var REBOOK_ON = true;   // [REBOOK_ON_1130 · CEO 15:52 켜기 조건 충족] [REBOOK_1130] 켜는 날 대표님 승인(예약금 두 갈래) + T26 재검수(3-0) 뒤 한 줄 PR
+function _rebookOk_(code) {   // [REBOOK_1130] 스위치 + 관리자 허용 표시
+  if (!REBOOK_ON) return false;
+  code = String(code || '').trim().toUpperCase(); if (!code) return false;
+  try { return !!String(PropertiesService.getScriptProperties().getProperty('REBOOK_OK_' + code) || '').trim(); } catch (e) { return false; }
+}
+function _rebookPlan_(row) {   // [REBOOK_1130] 판정만 — {kind:'none'|'use'|'refund'|'refunded', error}
+  var code = String(row.get('개인코드') || '').trim().toUpperCase();
+  var cust = null; try { cust = findCustomerByCode(code); } catch (e) {}
+  var rec = cust ? _parseJsonSafe(cust.get('동의기록')) : {};
+  var paid = String(row.get('입금확인') || '').trim() === '확인';
+  if (!paid) return { kind: 'none' };
+  if (rec.환불완료) return { kind: 'refunded' };
+  var pick = String((rec.rebookDeposit || {}).pick || '');
+  if (pick !== 'use' && pick !== 'refund') return { error: '받은 예약금을 어떻게 할지 마이페이지에서 먼저 골라 주세요.' };
+  return { kind: pick };
+}
+function _rebookApply_(sheet, colOf, row, plan) {   // [REBOOK_1130] 슬롯을 잡은 뒤에만 부른다
+  var code = String(row.get('개인코드') || '').trim().toUpperCase();
+  if (plan.kind === 'use') { if (colOf['환불계좌']) writeCell(sheet, colOf, row.num, '환불계좌', ''); }
+  if (plan.kind === 'refund' || plan.kind === 'refunded') writeCell(sheet, colOf, row.num, '입금확인', '');
+  try {
+    var cust = findCustomerByCode(code);
+    if (cust) {
+      var cs = getCustomersSheet(), co = buildHeaderIndex(cs), rec = _parseJsonSafe(cust.get('동의기록'));
+      var log = Array.isArray(rec.rebookLog) ? rec.rebookLog : [];
+      log.push({ at: fmtKST(new Date()), deposit: plan.kind, refundDone: rec.환불완료 || '' });
+      rec.rebookLog = log.slice(-10);
+      if (plan.kind === 'refunded') delete rec.환불완료;   // 지난 환불은 rebookLog 에 남는다
+      if (plan.kind !== 'refund') delete rec.rebookDeposit;   // refund 는 7부 환불 줄이 본다
+      touchCustomer(cs, co, cust.num, { '동의기록': JSON.stringify(rec) });
+    }
+  } catch (e) { Logger.log('REBOOK 기록 실패: ' + (e && e.message)); }
+  setCustomerStage(code, 'rebook');
+  try { PropertiesService.getScriptProperties().deleteProperty('REBOOK_OK_' + code); } catch (e) {}   // 허용은 한 번만
+  try { _recordHandler(code, '다시 예약(관리자 취소 뒤) · 예약금 ' + plan.kind); } catch (e) {}
+}
 function setCustomerStage(code, transition) { _gsr_();
   code = String(code || '').trim().toUpperCase();
   if (!code) return false;
@@ -342,12 +386,14 @@ function setCustomerStage(code, transition) { _gsr_();
        뜻을 이렇게 정한다: **결과물전달 = 후기를 기다리는 중 · 후기 = 여정이 끝난 자리.**
        그래서 문은 «후기 마감»(고객 제출 또는 관리자 넘기기) 하나뿐이다. */
     review:   '후기',
-    cancel:   '취소'
+    cancel:   '취소',
+    rebook:   '신청접수'   // ★[REBOOK_1130 J-1129-174] 관리자 취소 뒤 «다시 예약하기» — «취소»에서만 · 상담 흐름 처음으로
   };
   var newStage = MAP[transition] || transition;
   var cur = String(rowObj.get('현재단계') || '').trim();
   var EX = ['취소', '노쇼', '미계약'];
-  if (EX.indexOf(cur) !== -1 && transition !== 'cancel') return false;  // 예외→정상 자동전이 금지
+  if (transition === 'rebook' && cur !== '취소') return false;   // [REBOOK_1130] 다시 예약은 «취소»에서만
+  if (EX.indexOf(cur) !== -1 && transition !== 'cancel' && transition !== 'rebook') return false;  // 예외→정상 자동전이 금지(다시 예약 · rebook 하나만 예외 · 허용 표시는 _rebookOk_ 가 본다)
   if (cur === newStage) return true;          // 멱등
   // [최고수위 보호] 정상 경로에서 이미 더 진행된 단계면 역행 금지 — 예약 재승인·변경수락(confirm 전이)이 시착/상담완료/계약완료 등을 상담확정으로 되돌리지 않게.
   if (transition !== 'cancel') {
@@ -602,7 +648,9 @@ function _maybeRefundAcctReq(sheet, colOf, r) { _gsr_();
     if (!bkPaid && !cuPaid) return;   // 수령분 없음 → 송금할 것 없음, 생략
     if (bkPaid && !cuPaid && _depositCardOf(code)) return;   // [DEPOSIT_CARD] 받은 돈이 카드 예약금뿐 — 카드 결제 취소로 돌려준다(계좌를 여쭐 일이 없다)
     notifyKakao('cust.refundAcctReq', code);
+    return true;   // [CANCEL_T26_1130] T22 를 불렀다 — 관리자 취소 알림(T26)은 이 취소에 겹쳐 보내지 않는다(한 번 취소 = 한 통)
   } catch (e) {}
+  return false;
 }
 function actCancel(sheet, colOf, r) { _gsr_();
   var names = coupleNames(r);
@@ -612,9 +660,11 @@ function actCancel(sheet, colOf, r) { _gsr_();
   var _cal = deleteCalendarEvent(sheet, colOf, r.num, names);
 
   // 2) 상태/취소일시 기록 (이미 '취소'면 상태는 그대로, 일시만 갱신)
+  var _fresh = false, _rq = false;   // [CANCEL_T26_1130] 이번에 새로 취소됐나 · T22 를 불렀나 — 관리자 취소 알림(_notifyAdminCancel_)이 본다
   if (String(r.get('상태') || '').trim() !== ST.CANCELLED) {
+    _fresh = true;
     writeCell(sheet, colOf, r.num, '상태', ST.CANCELLED);
-    _maybeRefundAcctReq(sheet, colOf, r);   // [REFUND_ACCT_REQ · FU4] 상태 전이(신규 취소)일 때만 — 재처리(이미 취소·일시만 갱신)는 이 분기 밖이라 재발송 없음
+    _rq = !!_maybeRefundAcctReq(sheet, colOf, r);   // [REFUND_ACCT_REQ · FU4] 상태 전이(신규 취소)일 때만 — 재처리(이미 취소·일시만 갱신)는 이 분기 밖이라 재발송 없음
   }
   writeCell(sheet, colOf, r.num, '취소일시', new Date());
   _bustAvailCache();   // 슬롯 해제 → 가능일 캐시 무효화
@@ -628,7 +678,7 @@ function actCancel(sheet, colOf, r) { _gsr_();
   }
   setCustomerStage(String(r.get('개인코드') || '').trim(), 'cancel');  // ★③ Customers 현재단계 → 취소(예외)
   _releaseWeddingHoldOnCancel(String(r.get('개인코드') || '').trim()); // 가예약(요청/승인) 자동 해제 · 모든 actCancel 경유 취소 공통
-  return { cal: _cal, mail: _mail };   // [CANCEL_RESULT] 부르는 곳이 «된 것만» 말하게
+  return { cal: _cal, mail: _mail, fresh: _fresh, refundReq: _rq };   // [CANCEL_RESULT] 부르는 곳이 «된 것만» 말하게 · [CANCEL_T26_1130] fresh · refundReq
 }
 
 // ── 고객 셀프 취소 ──────────────────────────────────────────
@@ -875,12 +925,24 @@ function serveAdminCancelD(token, row) { _gsr_();
 }
 
 // 관리자 취소 확정 — 캘린더 삭제 + 상태=취소 + 고객 취소 안내 메일 (계좌 입력 없음)
+/* ★★[CANCEL_T26_1130 2026-11-30 대표님 결정 J-1129-160 «보내» · J-1129-170] 관리자가 상담 · 촬영 예약을 취소하면 고객에게 알림톡 T26(cust.consultCanceled) 한 통.
+   부르는 곳 = 관리자 취소 길만(doAdminCancel: 관리 화면 · 관리자 메일 단추 / cancelByRow: 편집기 수동 취소) · 고객 스스로 취소(마이페이지 · 메일 링크)에는 안 붙인다(본인이 안다).
+   한 번 취소 = 한 통: 같은 취소에서 T22(환불 계좌 요청 · «예약이 취소되었어요»로 시작)가 나갔으면 T26 은 보내지 않는다(_maybeRefundAcctReq 가 true).
+   이번에 새로 취소된 때만(이미 취소된 행을 다시 눌러도 안 보낸다) · 실패해도 취소는 그대로 · 스위치 = 95_notify NOTIFY_EVENTS off(템플릿 승인 전 꺼 둠) */
+function _notifyAdminCancel_(row, cr) { _gsr_();
+  try {
+    if (!cr || !cr.fresh || cr.refundReq) return false;   // [CANCEL_T26_1130]
+    var code = String(row.get('개인코드') || '').trim(); if (!code) return false;
+    return notifyKakao('cust.consultCanceled', code, { date: row.get('선택날짜'), time: String(row.get('선택시간') || '').trim() }) !== false;
+  } catch (e) { return false; }
+}
 function doAdminCancel(sheet, colOf, row) { _gsr_();
   var status = String(row.get('상태') || '').trim();
   if (status === ST.CANCELLED) {
     return infoPage('이미 취소된 예약입니다', _whoWhen_(row), true);   // [CANCEL_SAME_WORDS]
   }
   var _cr = actCancel(sheet, colOf, row) || {}; // 캘린더삭제 + 상태=취소 + 취소일시 + 고객 취소안내 메일
+  _notifyAdminCancel_(row, _cr);   // [CANCEL_T26_1130] 관리자 취소 → 고객 알림톡 T26(T22 가 나갔으면 생략 · 스위치 꺼짐이면 발송 0)
   /* [CANCEL_RESULT 2026-10-09 라운드 6] 된 것만 말한다 — 캘린더를 못 지웠거나 안내 메일이 실패했는데 «삭제되고 · 발송되었습니다»라고 하지 않는다.
      빠진 것은 승인 · 수락과 같은 말(«빠진 것이 있어요» · B4)로 · 고객 처리이력에도 한 줄 */
   var _cm = []; if (_cr.cal === false) _cm.push('캘린더 일정 삭제'); if (_cr.mail === false) _cm.push('취소 안내 메일');
@@ -987,16 +1049,21 @@ function submitSchedule(token, dateKey, time, flexArr, etc, hold, cashReceipt, p
   var colOf = buildHeaderIndex(sheet);
   var row = findRowByToken(sheet, colOf, token);
   if (!row) throw new Error('신청 정보를 찾을 수 없습니다.');
-  if (String(row.get('상태') || '').trim() === ST.CANCELLED) throw new Error('취소된 예약입니다. 다시 진행을 원하시면 카카오톡으로 문의해 주세요.');
+  /* ★[REBOOK_1130 J-1129-174] 취소된 예약은 거절 — 스위치(REBOOK_ON)가 켜져 있고 관리자가 다시 예약을 허용(REBOOK_OK_<코드>)한 경우만 받는다.
+     예약금 갈래는 여기서 판정만(쓰기 없음) · 쓰기는 슬롯 잠금을 지난 뒤(_rebookApply_) */
+  var _rbPlan = null;
+  if (String(row.get('상태') || '').trim() === ST.CANCELLED && _rebookOk_(row.get('개인코드'))) { _rbPlan = _rebookPlan_(row); if (_rbPlan.error) throw new Error(_rbPlan.error); }
+  if (!_rbPlan && String(row.get('상태') || '').trim() === ST.CANCELLED) throw new Error('취소된 예약입니다. 다시 진행을 원하시면 카카오톡으로 문의해 주세요.');
   /* ★★[SCHED_SESSION_NO_EXPIRE 2026-10-08 점검] «신청 후 7일» 은 옛 메일 «전용 링크»(화면 B)의 수명이다 — 마이페이지 로그인 길(handleSubmitSchedule)엔 걸지 않는다.
      종전엔 같은 함수를 타서 문의 8일째부터 마이페이지 «일정 선택 · 시간 변경»이 늘 «전용 링크 유효기간이 지났습니다»로 막혔다(마이페이지는 단추를 계속 보여 줬다). 되돌리지 말 것 */
-  if (!viaSession && isExpired(row.get('신청일시'))) throw new Error('전용 링크 유효기간이 지났습니다.');
+  if (!viaSession && !_rbPlan && isExpired(row.get('신청일시'))) throw new Error('전용 링크 유효기간이 지났습니다.');
   if (!dateKey || !time) throw new Error('날짜와 시간을 선택해 주세요.');
   /* [CR_NUM_VALID 2026-10-09 점검 C-16] 현금영수증 번호는 휴대폰 · 사업자번호만 — 쓰기 전에 거절(70_journey _crReject · 붙여넣기 전이면 종전대로) */
   var _crBad = (typeof _crReject === 'function') ? _crReject(cashReceipt) : null; if (_crBad) throw new Error(_crBad.error);
   /* [RESCHED_NOW 2026-10-09 점검 D-3] 상담 예약금을 이미 냈으면(입금 확인 · 카드 승인) 시간만 바꾼다 — 입금자명을 받지도 덮지도 않고 «카드 결제 대기»도 걸지 않는다.
      시간을 바꾸면 상태는 «시간선택완료»로 돌아가고 관리자 승인 뒤 확정 메일 · 카톡이 다시 간다(아래 그대로) · 입금확인은 지우지 않는다 */
   var _dep = { paid: false, card: false }; try { _dep = _consultDeposit(row, findCustomerByCode(String(row.get('개인코드') || '').trim())); } catch (e) {}
+  if (_rbPlan && _rbPlan.kind !== 'use' && _rbPlan.kind !== 'none') _dep.paid = false;   // [REBOOK_1130] 환불을 받거나 이미 환불됐으면 새 예약금을 받는다(처음 예약과 같은 길)
   if (_dep.paid) { payer = ''; _byCard = false; }
 
   // 제출된 시간이 그 날짜(요일)의 유효 슬롯인지 검증 — 잘못된 값 차단
@@ -1058,6 +1125,7 @@ function submitSchedule(token, dateKey, time, flexArr, etc, hold, cashReceipt, p
     writeCell(sheet, colOf, row.num, '그외가능시간대', flex);
     writeCell(sheet, colOf, row.num, '기타희망시간', String(etc || '').slice(0, 60));
     writeCell(sheet, colOf, row.num, '상태', ST.PICKED);
+    if (_rbPlan) _rebookApply_(sheet, colOf, row, _rbPlan);   // [REBOOK_1130] 예약금 갈래 · 고객 단계 · 허용 표시 지움
     // [현금영수증] 예약 단계에서 발급 번호 등록 — 동의기록.현금영수증(계약금·중도금·잔금 공유). 빈값/자진발급은 미설정 유지.
     try {
       var _crIn = ((typeof _crKR === 'function') ? _crKR(cashReceipt) : String(cashReceipt == null ? '' : cashReceipt).replace(/[^0-9]/g, '')).slice(0, 30);   // [PHONE_AUTOFILL_82] «8210…» 을 010 으로
@@ -1721,6 +1789,7 @@ function cancelByRow() { _requireAdmin();
   var when = (r.get('선택날짜') ? prettyDate(r.get('선택날짜')) : '날짜미정') + ' ' + (r.get('선택시간') || '');
   Logger.log('취소 진행: ' + TARGET_ROW + '행 · ' + names + ' · ' + when);
   var _cr = actCancel(sheet, colOf, r) || {};
+  _notifyAdminCancel_(r, _cr);   // [CANCEL_T26_1130] 편집기 수동 취소도 관리자 취소 — 같은 규칙
   Logger.log('✅ 취소 완료 · 상태=취소 · 캘린더 ' + (_cr.cal === true ? '지움' : _cr.cal === false ? '못 지움(직접 지워 주세요)' : '지울 일정 없음') + ' · 안내 메일 ' + (_cr.mail === true ? '보냄' : _cr.mail === false ? '못 보냄(직접 연락해 주세요)' : _cr.mail === 'off' ? '꺼져 있음(설정)' : '이메일 없음'));   // [CANCEL_RESULT] 된 것만
 }
 
@@ -2703,6 +2772,7 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       case 'cardConfirm':        return jsonOut(handleCardConfirm(body));    // 98 · 카드결제 승인(토스) — 기능 플래그 OFF면 자동 차단
       case 'cardPayConfig':      return jsonOut(handleCardPayConfig(body));  // 98 · 카드결제 설정 조회(플래그 OFF면 enabled:false)
       case 'saveCashReceipt':    return jsonOut(handleSaveCashReceipt(body));
+      case 'rebookPick':         return jsonOut(handleRebookPick(body));   // [REBOOK_1130] 다시 예약 전 예약금 고르기
       case 'savePubConsent':     return jsonOut(handleSavePubConsent(body));   // [PUBCONSENT_1129] 사진 공개 동의
       case 'submitResultSelection': return jsonOut(handleSubmitResultSelection(body));
       case 'getResultGallery': return jsonOut(handleGetResultGallery(body));   // MPD3_GAL B안 썸네일 갤러리(80_production)
