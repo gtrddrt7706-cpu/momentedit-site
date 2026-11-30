@@ -2982,6 +2982,9 @@ document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'visible' && $('#run').classList.contains('on')) wakeOn();   // [B2_NA_60] 풀린 잠금은 release 에서 비워 둔다
 });
 
+/* ★[PRESENTER_BLUR_1130 J-1129-163] 보조 단추(뒤로 · 음악만 멈춤 · 재생 안 됨)를 마우스 · 손가락으로 누른 뒤에는 손을 뗀다(blur) — 단추에 손이 남으면
+     프리젠터 Space 가 그 단추를 또 눌렀다(뒤로 한 칸 더 · 음악 다시 켜짐) · 키보드(Tab · Enter · Space)로 누른 것은 detail 0 이라 손을 그대로 둔다 */
+['#bBack', '#bMute', '#bWait'].forEach(function(s){ var b = $(s); if (b) b.addEventListener('click', function(e){ if (e.detail > 0) { try { b.blur(); } catch (x) {} } }); });
 /* 스페이스바 = 다음 (현장에서 무선 프리젠터가 대개 이걸 보낸다) */
 /* ★[B2_NA_13 2026-11-06 BATCH2 나13] 다른 조작(음량 · 정지 · 입력)에 손이 가 있으면 그 요소의 키가 먼저 — 음량 막대 방향키 · 정지 단추 Space 가 다음 순서를 내보냈다 ·
      눌러 둔 키의 반복(repeat)은 진행하지 않는다 · 주 진행 단추는 Enter · Space · 클릭이 한 길(mainTap) · 같은 입력의 pointerup 뒤 click 은 한 번으로 · 본문 · 주 단추에서는 프리젠터 PageDown · ArrowRight 그대로 */
@@ -2991,7 +2994,7 @@ mBtn.addEventListener('click', function(){ var n = Date.now(); if (n - _goPuAt <
 document.addEventListener('keydown', function(e){
   if (GUEST && e.key === 'Escape' && !e.repeat && window.parent !== window) { try { window.parent.document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true })); } catch (_) {} return; }   /* ★[RP_ESC_IN_N20_04X_1119 R3X #04] 미리듣기 창 안(듣기 시작 · 다음 순서로를 누른 뒤)에 손이 있으면 Esc 가 바깥 창에 닿지 않아 닫히지 않고 소리도 계속 났다 — 바깥 창(식순 화면 · 마이페이지)의 Esc 길로 그대로 넘긴다(✕ · 뒤로와 같은 닫기) */
   if (!$('#run').classList.contains('on')) return;
-  if (_goOther(e.target) && e.code !== 'Escape') return;   /* [B2_NA_13] */
+  if (_goOther(e.target) && e.code !== 'Escape' && !(e.code === 'PageDown' && String(e.target.tagName || '') === 'BUTTON')) return;   /* [B2_NA_13] · ★[PRESENTER_NEXT_1130 J-1129-163] 프리젠터 «다음»(PageDown)은 단추에 손이 있어도 다음 — 음량 막대 방향키 · 정지 단추 Space · 입력칸은 종전대로 그 요소 몫 */
   if (e.repeat && (e.code === 'Space' || e.code === 'PageDown' || e.code === 'ArrowRight' || e.code === 'Enter' || e.code === 'NumpadEnter')) { e.preventDefault(); return; }
   if ((e.code === 'Enter' || e.code === 'NumpadEnter') && e.target === mBtn) { e.preventDefault(); _goKbAt = Date.now(); mainTap(); return; }
   if (e.code === 'Space' || e.code === 'PageDown' || e.code === 'ArrowRight') { e.preventDefault(); _goKbAt = Date.now(); mainTap(); }
