@@ -1519,7 +1519,7 @@ nochk '예약금 100,000원 송금' api/_kb.js 0
 nochk '예약금 100,000원 송금' assets/advisor-kb.js 0
 chk 'PRIV_REP_EMAIL_1119' privacy.html 2          # [2026-11-19 대표님 «추천대로» · DEC4] 필수 항목 «대표 이메일» · 맨 위 개정일
 nochk '대표 연락처(휴대전화), 신랑·신부 이메일' privacy.html 0
-chk '그 전 개정 2026년 11월 14일 (식중 영상 항목 추가' privacy.html 1   # ★[PRIV_PREP_1123] 11/23 개정이 맨 위로 오며 이름표가 한 칸씩 내려갔다(직전 11/19 · 그 전 11/14 · 그보다 전 10/31 · 이전 10/8)
+chk '2026년 11월 14일 (식중 영상 항목 추가' privacy.html 1   # [PRIV_REV_ONE_LINE_1130] 이름표(그 전 개정) 걷음 · 개정 한 건 = 한 줄   # ★[PRIV_PREP_1123] 11/23 개정이 맨 위로 오며 이름표가 한 칸씩 내려갔다(직전 11/19 · 그 전 11/14 · 그보다 전 10/31 · 이전 10/8)
 chk 'CAL_OPEN_FLOOR' inquiry.html 2             # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 달력은 오픈일(2027-04-29) 전 날짜를 못 고른다
 chk 'SLOT_SUB_ARRIVE' assets/sequence-modal.js 1 # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 시간표 탭 아랫줄은 «도착» 시각
 chk 'KAKAO_LINK_INQ' inquiry.html 4             # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] «카카오톡으로 문의» 자리에 채널 링크 · 없는 전화 안내 걷음
@@ -17965,7 +17965,7 @@ chk '2026년 10월 8일' privacy.html 2   # [PRIVACY_REV_1031] 3 → 2 — 개�
 # ★[PRIVACY_REV_1031 2026-10-31 사장님 승인] 처리방침 개정 공고 · 시행 10/31 — 두 분 목소리 보관 기간 구체화(VC_DECISIONS_1030 · 7일 전 AI 목소리 삭제 · 예식일 없음 90일).
 #   보관을 줄이기만 해 정보주체에게 불리하지 않다 → 10조 단서로 공고일 시행. 맨 위 날짜는 VOICE_UP.from 보다 늦어도 된다(voice-open.mjs) · «부터» 날짜 10/8 은 그대로
 chk '2026년 10월 31일 (두 분 목소리 보관 기간 구체화' privacy.html 1   # [MID_OPEN_1114] 맨 위는 11/14 로 넘어갔다 · 10/31 은 «직전 개정»으로 남는다
-chk '이전 개정 2026년 10월 8일 (두 분 목소리 항목 추가' privacy.html 1   # [PRIV_REP_EMAIL_1119 · RULES_SLIM ⑧] 11/19 개정이 맨 위로 오며 이력 이름표가 «직전 11/14 · 그 전 10/31 · 이전 10/8 · 그보다 앞선 9/26»으로 한 칸씩 밀렸다
+chk '2026년 10월 8일 (두 분 목소리 항목 추가' privacy.html 1   # [PRIV_REV_ONE_LINE_1130] 이름표(이전 개정) 걷음   # [PRIV_REP_EMAIL_1119 · RULES_SLIM ⑧] 11/19 개정이 맨 위로 오며 이력 이름표가 «직전 11/14 · 그 전 10/31 · 이전 10/8 · 그보다 앞선 9/26»으로 한 칸씩 밀렸다
 chk 'PRIVACY_REV_1031' privacy.html 2
 chk 'PRIVACY_REV_1031' scripts/audit/voice-open.mjs 4
 chk 'VOICE_OPEN_1008' deploy-marks.json 1
@@ -24833,7 +24833,7 @@ chk 'PRIV_ENTRY_SONG_1129' privacy.html 3
 chk 'id="entrysong"' privacy.html 1
 chk '두 분이 올린 입장 곡 파일과 그 곡으로 만든 반주 구간은 예식 뒤 <strong>30일</strong>에 삭제' privacy.html 1
 chk '2026년 11월 29일 (입장 곡 항목 추가' privacy.html 1
-chk '· 직전 개정 2026년 11월 29일 (입장 곡 항목 추가' privacy.html 1   # [PRIV_OPEN_NOTICE_1129] 맨 위는 오픈 소식 개정으로 넘어갔다 · 11/29 입장 곡은 «직전 개정»으로 남는다
+chk '            2026년 11월 29일 (입장 곡 항목 추가' privacy.html 1   # [PRIV_REV_ONE_LINE_1130] «지난 개정» 칸 첫 줄(맨 위가 아니다) · 이름표(직전 개정) 걷음   # [PRIV_OPEN_NOTICE_1129] 맨 위는 오픈 소식 개정으로 넘어갔다 · 11/29 입장 곡은 «직전 개정»으로 남는다
 # ★★[PICK_LISTEN_1129 2026-11-29 대표님 10:15 «좋아 추천대로»(DECISIONS_1128)] 입장 음악 «직접 고르기 = 들으면서 누르기» — 카드 숫자 칸(UP_TIDY 의 직접 적기 줄)은 걷고 «직접 고르기» 링크가 창을 연다(빌더 창 MK.muPick)
 #   창: 곡 틀기 · 10초 앞뒤 · 여기 · ±1초 · 여기부터 듣기(3초 전) · 숫자로 적기(작게 · #muOwn) · 이 자리로 → «직접 고른 자리» · 걷는 중 끝나면 이유 한 줄 · 실행 검사 scripts/audit/pick-listen.mjs
 chk 'PICK_LISTEN_1129' assets/entry-music.js 6
@@ -24951,3 +24951,12 @@ if grep -qE '2026\.○|○월 ○일' privacy.html; then echo "FAIL priv-date-fi
 # ★[J-1129-54 3-1 교차 ②] utm-keep.js 는 열 때마다 read() 로 90일 지난 꼬리표를 지운다
 chk '^  read();   // \[J-1129-54 3-1 교차 ②\]' assets/utm-keep.js 1
 chk 'ON_TERMS_NOWRAP_1129' scripts/audit/open-notice.mjs 1
+# ★[PRIV_REV_ONE_LINE_1130 2026-11-30 J-1129-164 · 3-1 고객 글 진단 docs #183 표 1~5] 처리방침 글 손질 — 개정 한 건 = 한 줄(내용 · 날짜 그대로 · 순서 이름표만 걷음) · 입장 곡 항목 «고른 경우» 겹침 풀기 · «원고, 그리고 … 성함»
+chk 'PRIV_REV_ONE_LINE_1130' privacy.html 1
+chk '<span class="spec-key">지난 개정</span>' privacy.html 1
+chk '수집 항목을 줄이는 변경 · 정보주체에게 불리하지 않은 변경이라 10조 단서에 따라 공고와 동시에 시행)' privacy.html 1   # 11/19 줄 괄호 안으로
+nochk '수집 항목을 줄이는 변경) · 정보주체에게 불리하지 않은 변경이라 10조 단서' privacy.html
+nochk ' · 그 앞 개정 2026' privacy.html
+chk '식순 입장 음악을 직접 올린 경우: 곡 파일, 곡 정보(제목·가수), 입장 자리 · 가사 빼기를 고른 경우: 그 곡으로 만든 반주 구간' privacy.html 1
+chk '축사·덕담 원고, 그리고 함께 적어 주신 곡 이름·부르는 분 성함' privacy.html 1
+chk '이미 받던 입장 곡 파일' privacy.html 1   # 예전 수집을 감추지 않는다(J-1129-164 지시 · 이미 공고한 이력 그대로)
