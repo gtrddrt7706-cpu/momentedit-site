@@ -5163,6 +5163,15 @@ chk "h+=_pvcBar('', _pvcBtn('영상 올리기','data-pvcmode=\"upload\"'), '<div
 nochk '<b>준비한 영상 올리기</b>' mypage.html
 nochk '<b>필메이커에서 만들기</b><span>' mypage.html
 nochk '필메이커에서 만들거나 준비한 영상을' mypage.html
+# ★[DN_GATE_SAME_1107 · DN_GATE_FX_1107 2026-11-07 사장님 «여기 너무 허하지 않아?»] 애프터 웨딩 입구 — 두 칸 같은 모양(회색 '안 함' 걷음) · 고르면 바뀌는 것(사실만 · 계약서 v1.16 제3조②와 같은 뜻) · 기한 줄 없음(시스템 기한 없음)
+chk 'DN_GATE_FX_1107' mypage.html 2
+chk '스튜디오는 식당 정보와 예상 비용을 안내하고, 예약과 식사 비용은 두 분이 식당에 직접 해요' mypage.html 1
+nochk 'class="dn-gate-card dn-gate-skip"' mypage.html
+# ★[DN_GATE_B_1129 2026-11-29 대표님 «애프터 웨딩은 추천대로 진행» · 부장 J-1129-104] B안 확정 — 판은 내용만큼(dn-fit) · 두 칸 아래 «고르면 이렇게 바뀌어요» · A안 스위치는 걷었다
+chk 'DN_GATE_B_1129' mypage.html 2
+chk "+'</div>'+_dnFxBlock()+'</div>';" mypage.html 1
+nochk 'DN_GATE_V' mypage.html
+nochk '_dnPvCard():' mypage.html
 # ★[PV_STATE_1106 2026-11-06 4차 묶음 M04 · M05 · M06 · M07 · M08 · M09 · M16 · M21 · 대본 판정 «채택»] 식전 영상 상태 한 벌 —
 #   «사용하지 않기»가 옛 확정본보다 먼저 · 식순과 확실히 부딪힐 때만 한 줄 · 다시 확인(조회만) · 고치는 화면에도 기한 · 기한 지남(locked)은 다시 저장을 권하지 않는다 · 템플릿 비용과 추가 옵션 구분
 chk 'PV_STATE_1106' mypage.html 29
@@ -21220,6 +21229,7 @@ chk 'EST_TRUE_1031' assets/ritual-open.js 8
 chk 'EST_TRUE_1031' order-preview.html 1
 chk 'EST_TRUE_1031' console.html 2
 chk 'EST_TRUE_1031' scripts/audit/est-true.mjs 1
+chk 'function gatherSec(S) { return 83; }' assets/ritual-cue.js 1   # ★[CAP35_GATHER_1129 J-1129-167] 정원 35명(2026-11-22) 기준 모임 83초 · 옛 30명 75
 chk 'function textSec(S, k)' assets/ritual-open.js 1
 chk 'function gatherSec(S)' assets/ritual-cue.js 1
 if command -v node >/dev/null 2>&1; then if node scripts/audit/est-true.mjs >/dev/null 2>&1; then echo 'ok est-true'; else echo 'FAIL est-true: 행동별 실제 시간(live.est) 표가 어긋났습니다 — node scripts/audit/est-true.mjs'; fail=1; fi; fi
@@ -22882,9 +22892,14 @@ chk 'function _txOwn(el)' order-preview.html 1   # [B2_NA_10] 쓰는 원고로 �
 chk '다른 기기에서 이 글이 바뀌었어요. 쓰던 내용과 함께 확인해 주세요.' order-preview.html 1   # d-13
 chk 'S.fAt\[key\]=Math.max(Date.now(),(+S.fAt\[key\]||0)+1)' order-preview.html 1   # [B2_NA_11] 늦은 시계
 chk 'B2_NA_12' console.html 4   # 현장 콘솔 실패를 끝으로 치지 않는다
-chk "conStall('소리를 재생하지 못했어요.')" console.html 1
-chk "'재생이 막혔어요.'" console.html 2
+chk "conStall('재생하지 못했어요 (코드 M6)')" console.html 1   # ★[CON_STALL_CODE_1129 J-1129-167] 코드를 붙였다(ERR_CODES · 20자 안)
+chk "'재생이 막혔어요 (코드 M7)'" console.html 2
+chk 'CON_STALL_CODE_1129' console.html 3
+nochk '소리를 재생하지 못했어요' console.html 0
 chk 'function _goOther(t)' console.html 1   # [B2_NA_13]
+chk "\['#bBack', '#bMute', '#bWait'\].forEach(function(s){ var b = \$(s); if (b) b.addEventListener('click', function(e){ if (e.detail > 0)" console.html 1   # ★[PRESENTER_BLUR_1130 J-1129-163] 보조 단추 셋은 포인터로 누른 뒤 손을 뗀다(키보드로 온 것은 그대로)
+chk "&& !(e.code === 'PageDown' && String(e.target.tagName || '') === 'BUTTON')) return;" console.html 1   # ★[PRESENTER_NEXT_1130] 단추에 손이 있어도 PageDown = 다음 · 막대 방향키 · 단추 Space 는 종전대로
+nochk "if (_goOther(e.target) && e.code !== 'Escape') return;" console.html 0
 chk 'if (e.repeat && (e.code' console.html 1
 chk 'function letterFaceHint(S)' assets/ritual-cue.js 1   # [B2_NA_14]
 chk "aid:'letter:face'" order-preview.html 1
@@ -24917,7 +24932,7 @@ nochk "  'songs.json': 'b61c1f59a9d6a1ae963525b9c8d2ffe99e5b9f5592f427893e2f3b6c
 chk 'MR_TEST_TIMER_1129' assets/entry-music.js 1
 chk "return ' · 받기 '+dl+'초 · 만들기 '+mk+'초';" assets/entry-music.js 1
 # ★[PUBCONSENT_1129 2026-11-29 J-1129-43 · 계약서 제13조 ③] 사진 공개 동의 — 스위치 끈 채 · 두 장 · 저장하기 전엔 저장 0 [PUB_SAVE_ONLY] · 두 분 동의 · 거둠 메일
-chk 'var PUBCONSENT_ON = false;' assets/pub-consent.js 1
+chk 'var PUBCONSENT_ON = true;' assets/pub-consent.js 1   # [PUBCONSENT_ON_1130 J-1129-189 대표님 11/30 «추천대로 진행»] 켬 · 되돌리기는 false 한 줄
 chk 'PUB_SAVED_CLOSED' assets/pub-consent.js 1   # [J-1129-154 상1] 저장 중 닫아도 줄을 새로 그림
 chk 'PUB_BUSY' assets/pub-consent.js 2
 chk 'PUB_FOCUS_TRAP' assets/pub-consent.js 1
@@ -24981,6 +24996,37 @@ chk 'if(_rfV||_rfP) h+=' admin.html 1   # [RF_HUB_1130] 준비 파일만 있어�
 chk 'function admPrepHtml(rf)' admin.html 1   # [RF_HUB_1130] 준비 파일 넷 줄(SendList.build 한 원천)
 chk 'src="/assets/send-list.js' admin.html 1   # [RF_HUB_1130] 관리 화면도 마이페이지와 같은 «준비할 것» 원천
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
+# ── 2026-11-29 하객 화면 방 · 부장 J-1129-99 고칠 것 넷(점검 docs #179 · 틀림 1 · 확인 3)
+chk 'CUE_BAND_1129' assets/seat-plan.js 2                                   # ① 확대 그림 맨 위 알약 띠 40px — «전체 보기»가 1번 테이블 맨 위 이름표를 덮지 않게(좌석표 · 하객 안내 · 마이페이지 편집기)
+chk "sc.classList.toggle('smap-band', over);" assets/seat-plan.js 1
+chk ".smap-scroll.smap-band{padding-top:40px!important}" assets/seat-plan.js 1
+chk 'SEAT_NAME_FULL_1129' seat.html 1                                       # ② 좌석 이름표 말줄임 없음 — 네 글자 9.5px 한 줄 · 다섯 글자 이상 두 줄
+chk 'SEAT_NAME_FULL_1129' guide.html 1
+chk 'NAME_FIT_1129' assets/seat-plan.js 2                                   # ② 돌려보내기 1회 — 11px 한 줄 · 겹칠 때만 두 줄(띄어쓰기 · 성 뒤에서만 · 낱말을 끊지 않는다)
+chk 'P.fitNames = function(sc, sel)' assets/seat-plan.js 1
+chk 'if(typeof sc._nmFit === "function") sc._nmFit();' assets/seat-plan.js 1
+chk 'function nmHtml(nm)' seat.html 1
+chk 'function nmHtml(nm)' guide.html 1
+chk "ME_SEAT_PLAN.fitNames(g, '.smap-s .seat')" seat.html 1
+chk "ME_SEAT_PLAN.fitNames(g, '.smap-s .gr-nm, .smap-s .gr-me')" guide.html 1
+chk '.gmap .smap-s .seat{position:static;transform:none;max-width:none;font-size:11px;' seat.html 1
+nochk 'font-size:9.5px;padding:3px 5px;text-overflow:clip' seat.html      # 이름표는 11px 아래로 줄이지 않는다(부장 검토)
+nochk 'word-break:break-all;line-height:1.25' seat.html                   # 낱말 · 글자 가운데서 끊지 않는다(부장 검토)
+nochk 'word-break:break-all;line-height:1.25' guide.html
+chk 'LETTER_NOVALIDATE_1129' live.html 1                                    # ③ 빈 편지도 브라우저 말풍선 대신 칸 아래 오류 줄
+chk 'id="letterForm" autocomplete="off" novalidate' live.html 1
+chk 'LETTER_LIVE_1129' live.html 5                                          # ④ 보내기 결과 줄(aria-live) · 성공 = 결과 제목 · 실패 = «다시 시도»로 초점
+chk 'id="lfLive" role="status" aria-live="polite"' live.html 1
+chk 'try { retryBtn.focus(); } catch (_) {}' live.html 1
+chk 'SIDE_VIEW_1130' assets/seat-plan.js 5                                  # ② 돌려보내기 2회 — 확대 그림은 한쪽 묶음(테이블 + 이름표) 통째로 · 흐림은 빈 자리에만 · 넓은 화면도 넘치면 한눈 그림부터
+chk 'P.sideView = function(sc, side, smooth)' assets/seat-plan.js 1
+chk 'var sv = over && svMask(sc, x, sc.clientWidth);' assets/seat-plan.js 1
+chk "if(sc._grp){ P.sideView(sc, dir === 'r' ? 'R' : 'L', true); return; }" assets/seat-plan.js 1
+chk 'var over = sc.scrollWidth > sc.clientWidth + 2 || !!sc._ovNeed;' assets/seat-plan.js 1
+chk "if(g&&g._grp) return;" seat.html 1
+chk "if(g._grp){ ME_SEAT_PLAN.edgeCue(g); return; }" guide.html 1
+chk 'SIDE_VIEW_1130' scripts/audit/seat-label-cut.mjs 2                       # 실렌더 검사 «잘리거나 흐림에 걸린 이름표 0»(처음 · 확대 × 360 · 390 · 1280) · 반증: 지난 판(081dafc)으로 돌리면 빨강 8
+if command -v node >/dev/null 2>&1; then node scripts/audit/seat-label-cut.mjs >/dev/null 2>&1; _slc=$?; if [ "$_slc" = 1 ]; then echo 'FAIL seat-label-cut: 좌석 · 안내 그림 처음 화면 · 확대 화면에 잘리거나 흐림에 걸린 이름표가 있습니다 — node scripts/audit/seat-label-cut.mjs'; fail=1; elif [ "$_slc" = 2 ]; then echo 'skip seat-label-cut: 브라우저 없음'; else echo 'ok seat-label-cut: 처음 · 확대 화면 이름표 잘림 · 흐림 0 (360 · 390 · 1280)'; fi; fi
 # ★[ON_CHECK_SEAL_1129 2026-11-29 부장 검토 J-1129-54] 오픈 소식 동의 체크 칸 = 진사(브라우저 기본 파랑 금지)
 chk 'id="onConsent"[^>]*accent-color:var(--seal' index.html 1
 # ★[PRIV_DATE_FILL_1129 2026-11-29 3-1 교차 · 부장 J-1129-54 ①] 처리방침 맨 위 · 개정 공고일자 · 시행일자의 «○»는 병합하는 날로 채운다 — 채우기 전에는 빨강(빈 날짜가 라이브에 나가지 않게)
@@ -25012,3 +25058,15 @@ chk '<li>정식 오픈일 이후 체결한 계약: 보정 셀렉트 10장 추가
 chk "제1호의 예우를 적용한다. 다만 보정 셀렉트는 제1호의 8장 대신 그 계약에서 정한 10장 추가를 그대로 유지한다." contract/v1-1.html 1
 nochk '운영 초기 한정(2027년 상반기 계약) 예우인' contract/v1-1.html
 chk '운영 초기 한정(2027년 상반기 계약) 예우인' contract/archive/v1-18.html 1
+# ★★[CONSOLE_NEXT_TEXT_1130 2026-11-30 6-0 명세 J-1129-126 · 기획서 ③-1] 당일 콘솔 진행 화면(진행자만) — «다음» 칸에 다음 멘트 글(그 큐의 c.text 글자 그대로) · 누를 때 한 줄(hintOf) · PC 1200 이상 전체 순서(블록 단위 · 두 번 눌러 이동) · 머리 줄 «끝 예상 HH:MM»
+#   스위치를 끈 채 들어간다(?nx=1 로만 · 꺼짐 = 지금 화면 · 검사 ⑥) · 고객 화면(embed=1)에는 한 줄도 안 낸다 · 소리 · GO · 큐 순서 · ritual-cue.js 는 그대로 · 다음 칸 높이 고정 — 동작은 console-next-1130 이 잰다(브라우저 · CI 칸 i)
+chk 'CONSOLE_NEXT_TEXT_1130' console.html 8
+chk "var NX_ON = !GUEST && QS.get('nx') === '1';" console.html 1   # 스위치 — 꺼져 있으면 지금 화면 그대로 · 주소 ?nx=1 로만 켠다(COO 조건 · 켜는 것은 6-0)
+chk "function nxText(c){ return c ? (ownTxtFor(c) || c.text || '') : ''; }" console.html 1   # 다음 멘트 = 지금 카드(#nTxt)와 같은 식 · 엔진 글 그대로
+chk "nxPaint(n1); ordPaint(); etaPaint();" console.html 1
+chk "body.guest .u1x, body.guest .ord, body.guest .bar .eta{display:none !important}" console.html 1   # 고객 화면엔 새 칸 없음
+chk "if (ORD_ARM && ORD_ARM.k === k && Date.now() - ORD_ARM.t < 4000) { ORD_ARM = null; fire(b.i); return; }" console.html 1   # 늘 떠 있는 줄은 두 번 눌러야 움직인다
+chk "if (q.fire === 'clock' && q.atMin != null && startAt && !clockGone(q)) t = Math.max(t, startAt + q.atMin \* 60000);" console.html 1   # 끝 예상 — 시각 큐 앞으로 당기지 않는다
+chk 'CONSOLE_NEXT_TEXT_1130' scripts/audit/console-next-1130.mjs 1
+chk "{ name: i, tests: 'console-next-1130' }" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
