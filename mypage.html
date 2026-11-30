@@ -5756,7 +5756,8 @@ function renderConsult(c, product, d, boxArg, demo){
          + '<div class="vg-row"><span class="vg-k">'+L+' 장소</span><span class="vg-v">경기 고양시 덕양구 향동동 프라이빗 스튜디오'+PLACE_SUB+'</span></div>'   // [PLACE_NO_DOT]
          /* ★[DRESS_GUIDE_1031 V205] 스튜디오가 피팅 이너 · 슈즈를 준비한다 — 옛 «속옷 · 브라 · 신발을 챙겨 오시라»던 두 줄은 걷었다(되살리지 말 것 · merge-guard nochk)
             [DRESS_CARD_ON] 챙겨 오실 것 — 낱말은 고르기 완료 화면 «준비해 오시면 좋아요»와 같다 · 두 덩어리는 줄을 나눈다(가운뎃점이 줄 머리에 서지 않게 [PLACE_NO_DOT]) */
-         + (dressOn ? '<div class="vg-row"><span class="vg-k">챙겨 오실 것</span><span class="vg-v"><span class="ln-bal">피부색에 가까운 하의 속옷을 입어 주세요.</span><span class="ln-bal">피팅용 이너와 슈즈는 스튜디오에서 준비해요.</span></span></div>' : '')
+         /* ★[GROOM_FIT_1129 2026-11-29 부장 결정 «신랑 피팅 = 상담 날»(드레스 시착과 같은 날)] 웨딩스냅이 아니면 신랑 줄 한 줄 — 신랑 예복 B안 대상 · 드레스 고르기 카드(dressOn)와 상관없이 */
+         + ((dressOn || !isSnap) ? '<div class="vg-row"><span class="vg-k">챙겨 오실 것</span><span class="vg-v">'+(dressOn?'<span class="ln-bal">피부색에 가까운 하의 속옷을 입어 주세요.</span><span class="ln-bal">피팅용 이너와 슈즈는 스튜디오에서 준비해요.</span>':'')+(!isSnap?'<span class="ln-bal">신랑 피팅 때 예식 날 신을 구두와 셔츠를 가져와 주세요.</span>':'')+'</span></div>' : '')
          + '</div>'
          + '<details class="cc-more"><summary>'+(isSnap?'촬영':'예식')+'까지 함께 챙길 것들</summary>'
          + '<div class="visit-guide" style="margin-top:8px">'
