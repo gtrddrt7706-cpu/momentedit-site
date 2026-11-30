@@ -14,6 +14,13 @@ on:
     branches: [main]
   push:
     branches: [main]
+# ★[CI_CONCURRENCY_1130 2026-11-30 4-1] 같은 PR(또는 main)에 새 실행이 오면 옛 실행은 취소한다.
+#   왜 — 가지에 몇 번 연달아 푸시하면 옛 헤드 실행이 줄에 남아 러너를 차지했다(11/30 실측: 한 가지 5벌 · main 5벌 ·
+#   대표님이 기다리는 PR 이 1시간 넘게 queued). 필수 칸은 «지금 헤드»의 결과만 보므로 옛 실행은 쓸모가 없다.
+#   main 은 새 push 가 옛 push 를 품으니(전부 포함) 마지막 것만 돌아도 사후 감지가 빠지지 않는다.
+concurrency:
+  group: merge-guard-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   guard:
     runs-on: ubuntu-24.04   # ★[CI_RUNNER_2404 11/10] ubuntu-latest 가 26.04 로 넘어가 Playwright 1.56.1 브라우저 설치 실패 · ffmpeg 없음(PR #1647 CI) — 전에 초록이던 24.04 에 고정
