@@ -411,7 +411,7 @@ footer .f-footer-logo{width:min(180px,42vw);height:auto;display:block;margin:0 a
      라벨 34곳이 전부 한글이라 한글은 기기 기본 명조(아이폰 AppleMyungjo 등)로 떨어져, 바로 옆 .cc-btn-ghost(Noto Serif KR)와 다른 글꼴로 섰다. */
 .cc-btn:hover{background:#511F1A}   /* ★[PRIMARY_SEAL 2026-11-30 J-1129-198 디자인 R2-1 · 대표님 «추천대로» · 부장 판정] 마이페이지 주 단추 기본값 셋(.cc-btn · .mp-modal-btn-primary · .sdb-ok)을 진사(var(--seal) #6B2A24)로 — 종전 먹빛 #4E3F31 · 흰 글자 대비 약 10:1 · 날짜 고른 칸(.dt-day.selected)은 그대로 · 식순 창(.btn-next)은 1부 화면이라 그대로 */
 .cc-btn:active{background:#9C7E55}
-.cc-btn.cc-btn-seal{background:var(--seal)}   /* ★[RES_BTN_SEAL 2026-11-30 J-1129-198 디자인 R1 #11 · 대표님 «추천대로»] 결과물 · 후기 구역의 주 단추(입금했어요 · 추가 보정 신청 · 고른 컷 제출 · 확인했어요 · 수정 요청 보내기 · 후기 보내기)도 진사 — 결제 «입금했어요»와 한 색 · 흰 글자 대비 약 10:1 */   /* 진사 포인트 CTA — 결정적 액션(서명·계약요청·입금신호·추천)만, 화면당 1개 */
+.cc-btn.cc-btn-seal{background:var(--seal)}   /* ★[RES_BTN_SEAL 2026-11-30 J-1129-198 디자인 R1 #11 · 대표님 «추천대로»] 결과물 · 후기 구역의 주 단추(입금했어요 · 고른 컷 제출 · 확인했어요 · 수정 요청 보내기 · 후기 보내기)도 진사 — 결제 «입금했어요»와 한 색 · 흰 글자 대비 약 10:1 */   /* 진사 포인트 CTA — 결정적 액션(서명·계약요청·입금신호·추천)만, 화면당 1개 */
 .cc-btn.cc-btn-seal:hover{background:#511F1A}
 .cc-btn.cc-btn-seal:active{background:#8A3A32}
 .cc-btn.cc-btn-wait,.cc-btn.cc-btn-wait:hover,.cc-btn.cc-btn-wait:active{background:var(--bg2);color:var(--sub);box-shadow:inset 0 0 0 1px var(--border);cursor:default}   /* [CHG_SUBMIT_WAIT 2026-09-26 마이페이지 점검 pre-6·pay-16] 예식일 변경 위저드의 「변경 요청하기」는 날짜·시간을 고르고 수수료 견적이 와야 켜지는데, 꺼진 동안에도 켜진 버튼과 똑같이 보여 눌러도 아무 일이 없었다. «아직 못 누름»만 이 모양이다 — 처리 중(요청 중…)은 종전 모양 그대로(바쁨 상태를 opacity 로 흐리지 않는다는 이 파일의 원칙 · 글자 --sub 6.7:1). ★전역 .cc-btn:disabled 로 넓히지 말 것 — 처리 중인 진사 버튼 글자가 진사 바탕에 묻힌다(검증 실측) */
@@ -1109,6 +1109,8 @@ body.snp-open #mpToast{bottom:calc(var(--snp-toast-b,34px) + env(safe-area-inset
 /* [DELIV_MINI_11 2026-09-26] 받은 결과물 목록은 카드 밖이라 .consult-card .cc-mini(11px)가 안 걸려, 각주(보관 줄)가 본문 15px 로
    목록 줄(13px)보다 커졌다 — 위계가 거꾸로였다(post-12 실측). 같은 11px 각주로 맞춘다. */
 .deliv-body .cc-mini{font-size:11px;color:var(--light)}
+.rf-dls{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rf-dls .rf-dl{width:100%;box-sizing:border-box;padding-left:10px;padding-right:10px;white-space:normal;word-break:keep-all;line-height:1.35}   /* [RF_KEEP_TIDY] */
+.rf-purge{position:relative;display:inline-block;margin:6px 0 0;padding:4px 0;border:0;background:none;font-family:var(--serif-ko);font-size:12.5px;color:var(--label-soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.rf-purge::after{content:'';position:absolute;left:-6px;right:-6px;top:50%;height:44px;transform:translateY(-50%)}.rf-purge:disabled{opacity:.6;cursor:default}
 @media (min-width:1000px){ main.wide{max-width:704px} .consult-card .cc-mini,.deliv-body .cc-mini{font-size:12px} }   /* ★[PC_WIDTH_R1 2026-11-30 J-1129-198 디자인 R1 #22 · 대표님 «추천대로»] PC(1000px 이상)에서만 한 줄 폭 660px(704 − 안쪽 22×2 · 목표 640~680) · 카드 안 11px 안내(보관 기한 등)는 12px · 폰은 그대로 */
 /* [VIDEO_PENDING_ROW] 영상이 아직이면 «준비 중»을 링크 버튼과 같은 열(122px · TRK_ACT_ALIGN)에 세운다 */
 .dl-row .trk-st{flex:0 0 auto;min-width:122px;text-align:center}
@@ -1297,7 +1299,7 @@ input[type=checkbox]{accent-color:var(--seal,#6B2A24)}   /* 체크 표시 = 진�
 .prh-empty{margin:28px 0;font-family:var(--serif-ko);font-size:14px;color:var(--sub);text-align:center;line-height:1.7}
 .prh-sec{margin:18px 0 0;padding:16px 16px 4px;background:var(--card-white,#fff);border:1px solid var(--border);border-radius:8px;box-shadow:var(--card-shadow)}
 .prh-st{margin:0;font-family:var(--serif-ko);font-size:15px;font-weight:500;color:var(--accent);letter-spacing:.01em}
-.prh-ss{margin:2px 0 6px;font-size:12px;color:var(--label-soft);line-height:1.6}
+.prh-ss{margin:2px 0 6px;font-size:12.5px;color:var(--label-soft);line-height:1.6}
 .prh-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--divider,#EDEAE4);text-align:left}
 .prh-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .prh-nm{font-family:var(--serif-ko);font-size:14px;color:var(--accent);line-height:1.5;word-break:keep-all}
@@ -4721,6 +4723,9 @@ function renderMyPage(d){
        선택 항목이라 헤드라인을 뺏지 않고 서브 끝에만 붙인다(지금 할 일의 주인공은 그대로). 결과물 단계엔 붙이지 않는다. */
     try{ var _sp=d.production; if(_sp && _sp.snapV2 && !(d.result && d.result.status) && typeof _snapFilledD==='function' && !_snapFilledD(_sp.snapDraft||{}) && !((_sp.snapMeta||{}).lock)){
       var _sdu=_snapDue(_sp); if(_sdu && _sdu.days<=21 && _sdu.days>3){ sub=(sub?sub+'\n':'')+(_sdu.today?'스냅 기획은 오늘까지 골라 주세요.':_sdu.late?('스냅 기획은 '+_sdu.edit+'('+_sdu.editDow+')까지 고르실 수 있어요.'):('스냅 기획은 '+_sdu.due+'('+_sdu.dueDow+')까지 골라 주세요.')); } } }catch(e){}   // [SNAP_EDIT_UNTIL] 늦은 날 줄은 날짜로(잠기기 전날)
+    /* ★[NOW_ORIG_2W 2026-11-30 J-1129-198 디자인 R3-5 · 부장 판정] 예식 다음 날 «결과물을 준비하고 있어요» 아래 한 줄 — 원본이 언제 오는지.
+         계약서 핵심 요약 «원본 예식 후 2주» 그대로 · 날짜 계산 없음 · 보정본 · 영상은 넣지 않는다 · 결과물 단계가 열리면(대기 · 원본 링크 — 아래 «예상 일정»이 말한다) 붙이지 않는다 · 스냅 상품은 뺀다 */
+    if (head === '결과물을 준비하고 있어요' && d.product !== '웨딩스냅' && !(d.result && (d.result.원본 || d.result.status))) sub = (sub ? sub + '\n' : '') + '원본 사진은 예식 뒤 2주 안에 이 화면에서 받으실 수 있어요.';
     $('mp_nowHead').textContent = head;
     var subEl = $('mp_nowSub');
     /* ★[NOW_SUB_BAL 2026-09-26 · 통합 점검 L6] 부제는 문장('\n')마다 한 덩어리(.ln-bal = display:block + text-wrap:balance)로 고르게 —
@@ -7749,7 +7754,7 @@ function _extraPanelHtml(res){
     var body='<div class="cc-note" style="margin-top:0">포함 보정 <b>'+inc+'컷</b> 외에 더 받고 싶은 컷이 있으면 추가하실 수 있어요. <b>컷당 '+fmtWon(unit)+'</b></div>'
       +(over>0?'<div class="cc-mini" style="color:var(--gold-deep);margin:0 0 6px">고르신 '+res.선택수+'컷이 포함 '+inc+'컷보다 <b>'+over+'컷</b> 많아, 추가 '+over+'컷을 기본으로 넣어 뒀어요. 바꾸셔도 돼요.</div>':'')
       +'<div class="res-exrow"><div class="res-qty"><input id="mp_exQty" type="number" min="1" inputmode="numeric" placeholder="0" value="'+(over||'')+'"><span class="res-qty-u">컷</span></div><span class="res-exeq"><span class="res-exeq-k">합계</span><b id="mp_exAmt">'+fmtWon(over*unit)+'</b></span></div>'
-      +'<button type="button" class="cc-btn cc-btn-seal" id="mp_exReq">추가 보정 신청</button>';
+      +'<button type="button" class="cc-btn-ghost" id="mp_exReq" style="width:100%">추가 보정 신청</button>'   /* ★[EXREQ_GHOST 2026-11-30 J-1129-198 디자인 R3-4 · 부장 판정] 보정본 확인 화면의 주 단추는 «확인했어요» 하나 · 돈 드는 고르는 일(추가 보정)은 테두리 단추(«수정 요청하기»와 같은 꼴) */;
     /* ★[EXTRA_FOLD 2026-09-26 사장님 결정 ⑪] 포함 컷 안에서 고르셨으면(초과 0) 평소엔 접어 둔다 — 할 일이 없는 보정 중·확인 단계에서
        「0 컷 · 합계 0원」과 진한 [추가 보정 신청]이 화면에서 가장 강했다(post-10 · MPD_B5 톤다운과 같은 취지).
        접힌 줄에 「③ 추가 보정·결제」 이름을 남긴다 — ④ 패널과 확인 모달이 «③ 추가 보정»을 가리킨다.
@@ -8649,10 +8654,12 @@ function _rfKeepNote(rd, base, voice){ voice=voice||{}; var L=_rfKeepList(rd);
   var pendP=(voice.aiPend&&!voice.aiGone)?'<p class="rf-keep" role="status" style="margin:10px 0 4px;font-size:14px;color:var(--sub);line-height:1.7">AI 목소리와 읽은 녹음은 지우는 중이에요 · 매일 다시 지워요.</p>':'';
   if(voice.gone||!L.length) return pendP; var dl=null; try{ dl=_kstDdayOf(base&&base.weddingDate); }catch(e){} var kd=+voice.keepDays||30; if(dl==null||dl>-7||dl<-kd) return pendP;
   var m=String((base&&base.weddingDate)||'').match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m) return ''; var d=new Date(+m[1],+m[2]-1,+m[3]+kd);
-  var li=L.map(function(it){ var nm='두 분 목소리 '+(RF_KEEP_LAB[it.key]||it.key); return '<form method="post" action="/api/voice-file" style="display:inline" onsubmit="return rfKeepGo(this)"><input type="hidden" name="token" value=""><input type="hidden" name="id" value="'+escapeHtml(it.id)+'"><input type="hidden" name="name" value="'+escapeHtml(nm)+'"><button type="submit" class="cc-btn-ghost" data-fk="rfkeep:'+escapeHtml(it.key)+'">'+escapeHtml(RF_KEEP_LAB[it.key]||it.key)+' 내려받기</button></form>'; }).join(' ');
-  return '<div class="rf-keep" style="margin:10px 0 4px;font-size:14px;color:var(--sub);line-height:1.7"><p style="margin:0 0 6px">두 분 목소리 파일은 '+(dl<=-kd?'곧':(d.getMonth()+1)+'월 '+d.getDate()+'일에')+' 지워져요. 간직하려면 내려받으세요.</p>'
+  var li=L.map(function(it){ var nm='두 분 목소리 '+(RF_KEEP_LAB[it.key]||it.key); return '<form method="post" action="/api/voice-file" style="display:block;margin:0;min-width:0" onsubmit="return rfKeepGo(this)"><input type="hidden" name="token" value=""><input type="hidden" name="id" value="'+escapeHtml(it.id)+'"><input type="hidden" name="name" value="'+escapeHtml(nm)+'"><button type="submit" class="cc-btn-ghost rf-dl" data-fk="rfkeep:'+escapeHtml(it.key)+'">'+escapeHtml(RF_KEEP_LAB[it.key]||it.key)+' 내려받기</button></form>'; }).join(' ');
+  /* ★[RF_KEEP_TIDY 2026-11-30 J-1129-198 디자인 R3-2 · R3-3 · 부장 판정] 안내 · 아래 줄 왼쪽 정렬 · 내려받기 단추는 같은 폭 두 칸 · 단추 글이 테두리에 닿지 않게 안쪽 여백 ·
+       되돌릴 수 없는 «지금 지우기»는 전폭 단추 대신 작은 회색 글 단추(이름 · 확인 창은 그대로 · 누르는 자리 44) */
+  return '<div class="rf-keep" style="margin:10px 0 4px;font-size:14px;color:var(--sub);line-height:1.7;text-align:left"><p style="margin:0 0 6px">두 분 목소리 파일은 '+(dl<=-kd?'곧':(d.getMonth()+1)+'월 '+d.getDate()+'일에')+' 지워져요. 간직하려면 내려받으세요.</p>'
     +(voice.aiGone?'<p style="margin:0 0 6px">AI 목소리와 읽은 녹음은 예식 다음 날 지웠어요.</p>':voice.aiPend?'<p style="margin:0 0 6px">AI 목소리와 읽은 녹음은 지우는 중이에요 · 매일 다시 지워요.</p>':'')   /* ★[VC_PURGE_TRUE 2026-10-30 GPT 2차 점검 4] «지웠어요»는 서버가 모두 지운 뒤에만(aiGone) · 아직 남았으면 aiPend · [VC_DEL_DAILY] «곧 끝나요» 대신 근거(매일 지우기가 다시 묻는다) */
-    +'<div style="display:flex;flex-wrap:wrap;gap:6px">'+li+'<button type="button" class="cc-btn-ghost" data-fk="rfpurge" onclick="rfPurgeMine(this)">지금 지우기</button></div></div>'; }
+    +'<div class="rf-dls">'+li+'</div><button type="button" class="rf-purge" data-fk="rfpurge" onclick="rfPurgeMine(this)">지금 지우기</button></div>'; }
 /* ★[DL_GUARD 2026-10-30 GPT 13차 점검(고객) 13-05] 내려받기 폼은 _post 를 거치지 않는다 — 종전엔 그릴 때 토큰을 숨은 칸에 박아 두어, 공용 기기에서 다른 계정이 로그인한 뒤에도
      옛 창의 «내려받기»가 앞 계정 토큰으로 그 목소리 파일을 받아 갔다. 이제 칸은 비워 두고 누르는 그때 옛 창 · 차례를 보고([TAB_GUARD] · [AUTH_EPOCH]) 지금 이 창의 살아 있는 토큰만 싣는다 ·
      보낸 뒤에는 칸을 다시 비운다(화면에 토큰이 남지 않게) */

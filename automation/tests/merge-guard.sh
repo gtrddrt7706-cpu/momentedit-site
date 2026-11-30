@@ -25082,7 +25082,7 @@ chk '.srv-opts.srv-opts-1{grid-template-columns:1fr}' mypage.html 1
 chk 'RES_BTN_SEAL' mypage.html 1
 chk 'class="cc-btn cc-btn-seal" id="mp_confirmReto"' mypage.html 1
 chk 'class="cc-btn cc-btn-seal" id="mp_svSubmit"' mypage.html 1
-chk 'class="cc-btn cc-btn-seal" id="mp_exReq"' mypage.html 1
+chk 'class="cc-btn-ghost" id="mp_exReq" style="width:100%"' mypage.html 1   # [EXREQ_GHOST R3-4] 추가 보정 신청은 테두리 단추
 chk "if(!(_pa&&_pa.납부액) && !p.payerName){ box.style.display='none'; box.innerHTML=''; return; }" mypage.html 1
 chk '@media (min-width:1000px){ main.wide{max-width:704px}' mypage.html 1
 # ★[J-1129-198 R2 · 3-1 R2 목록 · 부장 판정] R2-1 주 단추 기본값 진사 · R2-2 예식 다음 날부터 «내 완성물» 읽기 전용(두 분 목소리 내려받기 함께) · R2-3 준비 창 묶음 설명 12px
@@ -25094,4 +25094,11 @@ chk '.dt-day.selected{background:#4E3F31' mypage.html 1
 chk 'POST_WED_READONLY' mypage.html 3
 chk "(_pwDd!=null && _pwDd<0)" mypage.html 1
 chk "var _kn=_rfKeepNote(p.ritualDraft, p.base, p.voice);" mypage.html 1
-chk '.prh-ss{margin:2px 0 6px;font-size:12px;' mypage.html 1
+chk '.prh-ss{margin:2px 0 6px;font-size:12.5px;' mypage.html 1   # [R3-1] 준비 창 한 카드 한 크기(12.5) · R2-3 되돌림
+# ★[J-1129-198 R3 · 부장 판정] R3-2 · R3-3 목소리 파일 줄 정리 · R3-4 추가 보정 신청 테두리 · R3-5 예식 다음 날 NOW 원본 2주
+chk 'RF_KEEP_TIDY' mypage.html 2
+chk '.rf-dls{display:grid;grid-template-columns:1fr 1fr;gap:6px}' mypage.html 1
+chk '<button type="button" class="rf-purge" data-fk="rfpurge" onclick="rfPurgeMine(this)">지금 지우기</button>' mypage.html 1
+chk 'EXREQ_GHOST' mypage.html 1
+chk 'NOW_ORIG_2W' mypage.html 1
+chk '원본 사진은 예식 뒤 2주 안에 이 화면에서 받으실 수 있어요.' mypage.html 1
