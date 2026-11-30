@@ -22881,6 +22881,9 @@ chk 'B2_NA_12' console.html 4   # 현장 콘솔 실패를 끝으로 치지 않�
 chk "conStall('소리를 재생하지 못했어요.')" console.html 1
 chk "'재생이 막혔어요.'" console.html 2
 chk 'function _goOther(t)' console.html 1   # [B2_NA_13]
+chk "\['#bBack', '#bMute', '#bWait'\].forEach(function(s){ var b = \$(s); if (b) b.addEventListener('click', function(e){ if (e.detail > 0)" console.html 1   # ★[PRESENTER_BLUR_1130 J-1129-163] 보조 단추 셋은 포인터로 누른 뒤 손을 뗀다(키보드로 온 것은 그대로)
+chk "&& !(e.code === 'PageDown' && String(e.target.tagName || '') === 'BUTTON')) return;" console.html 1   # ★[PRESENTER_NEXT_1130] 단추에 손이 있어도 PageDown = 다음 · 막대 방향키 · 단추 Space 는 종전대로
+nochk "if (_goOther(e.target) && e.code !== 'Escape') return;" console.html 0
 chk 'if (e.repeat && (e.code' console.html 1
 chk 'function letterFaceHint(S)' assets/ritual-cue.js 1   # [B2_NA_14]
 chk "aid:'letter:face'" order-preview.html 1
