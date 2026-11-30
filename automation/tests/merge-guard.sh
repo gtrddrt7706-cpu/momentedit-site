@@ -18822,7 +18822,7 @@ chk "font-size:16px;color:#3A2D22;background:#fff;outline:none}" automation/cons
 chk "line-height:1.85;color:#5A554C;text-wrap:pretty}" automation/consultation/consultation-booking.gs 1
 chk "margin-bottom:14px;text-wrap:pretty}" admin.html 1
 chk "title:'링크 확인이 필요해요'" admin.html 1
-chk "return { cal: _cal, mail: _mail };" automation/consultation/consultation-booking.gs 1
+chk "return { cal: _cal, mail: _mail, fresh: _fresh, refundReq: _rq };" automation/consultation/consultation-booking.gs 1   # [CANCEL_RESULT] 된 것만 말하게 · [CANCEL_T26_1130] fresh · refundReq 를 더했다(관리자 취소 알림이 T22 와 겹치지 않게)
 chk "if (!existingId) return null;" automation/consultation/consultation-booking.gs 1
 chk "'예약 정보가 바뀌었어요 · 새로고침해 주세요'" automation/admin/admin.gs 6
 chk "_trigMark_(_tl ? 'TRIG_PROBE' : 'TRIG_PROBE_X'" automation/platform/70_journey.gs 1
