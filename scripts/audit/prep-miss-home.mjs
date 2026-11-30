@@ -5,6 +5,7 @@
      ② 대상 밖(상담완료 · 웨딩스냅 · 예식 지남 · 초안 없음 · 다 받음)은 칩이 없다
      ③ 아침 보고 줄 = 마감 3일 안(0 ~ 3일)만 · 코드만(고객 이름 · 연락처 없음)
      ④ 보낸 것: 고객 발송 0 · 시트 쓰기 0 · 스크립트 속성 쓰기 0(읽기만)
+   ★이름은 누가 봐도 가짜(시험신랑일 · 시험신부일 …) — 공개 저장소라 사람 이름처럼 보이는 것을 넣지 않는다(7-0 검토 1130)
    --dump <파일> : adminHome 응답을 JSON 으로 남긴다(화면 캡처용 시험 데이터) · 종료 코드 0 통과 · 1 실패 */
 import fs from 'node:fs';
 import { openWorld, kstAhead } from './_gasworld.mjs';
@@ -15,15 +16,15 @@ const RIT = G.PROD_TRACK_COL.ritual;
 const draft = (S) => JSON.stringify({ _v: 3, S, summary: {} });
 const today = kstAhead(0);
 const C = [
-  { 개인코드: 'ME-A1', 현재단계: '제작중', 신랑이름: '김하늘', 신부이름: '이바다', 예식일: kstAhead(2), [RIT]: draft({ on: { song: 1, bless: 1 } }), want: { n: 2, late: true }, due: '' },
-  { 개인코드: 'ME-B2', 현재단계: '입금완료', 신랑이름: '박민준', 신부이름: '최서연', 예식일: kstAhead(6), [RIT]: draft({ on: { song: 1, bless: 1 }, tx: { 'bless.p': '덕담 원고 글' } }), want: { n: 1, late: false }, due: 'ME-B2 · 예식 D-6 · 축가 반주(' },
-  { 개인코드: 'ME-C3', 현재단계: '계약완료', 신랑이름: '정우진', 신부이름: '한지아', 예식일: kstAhead(40), [RIT]: draft({ on: { song: 1, bless: 1, free: 1 } }), want: { n: 3, late: false }, due: '' },
-  { 개인코드: 'ME-D4', 현재단계: '제작중', 신랑이름: '오세훈', 신부이름: '윤하은', 예식일: kstAhead(10), [RIT]: draft({ on: { song: 1, bless: 1 }, mkc: { 'p:bless:0': 'site' } }), prep: { mr: { id: 'F-D4', name: '반주.mp3' } }, want: null, due: '' },
-  { 개인코드: 'ME-E5', 현재단계: '제작중', 신랑이름: '강도윤', 신부이름: '서유나', 예식일: kstAhead(4), [RIT]: draft({ on: { free: 1 } }), want: { n: 1, late: false }, due: 'ME-E5 · 예식 D-4 · 축사 원고(' },
-  { 개인코드: 'ME-F6', 현재단계: '상담완료', 신랑이름: '임재현', 신부이름: '조수아', 예식일: kstAhead(30), [RIT]: draft({ on: { song: 1 } }), want: null, due: '' },
-  { 개인코드: 'ME-G7', 상품타입: '웨딩스냅', 현재단계: '계약완료', 신랑이름: '신동훈', 신부이름: '배지민', 예식일: kstAhead(5), [RIT]: draft({ on: { song: 1 } }), want: null, due: '' },
-  { 개인코드: 'ME-H8', 현재단계: '제작중', 신랑이름: '홍준기', 신부이름: '문채원', 예식일: kstAhead(-1), [RIT]: draft({ on: { song: 1 } }), want: null, due: '' },
-  { 개인코드: 'ME-I9', 현재단계: '제작중', 신랑이름: '류시우', 신부이름: '남예린', 예식일: kstAhead(12), want: null, due: '' },
+  { 개인코드: 'ME-A1', 현재단계: '제작중', 신랑이름: '시험신랑일', 신부이름: '시험신부일', 예식일: kstAhead(2), [RIT]: draft({ on: { song: 1, bless: 1 } }), want: { n: 2, late: true }, due: '' },
+  { 개인코드: 'ME-B2', 현재단계: '입금완료', 신랑이름: '시험신랑이', 신부이름: '시험신부이', 예식일: kstAhead(6), [RIT]: draft({ on: { song: 1, bless: 1 }, tx: { 'bless.p': '덕담 원고 글' } }), want: { n: 1, late: false }, due: 'ME-B2 · 예식 D-6 · 축가 반주(' },
+  { 개인코드: 'ME-C3', 현재단계: '계약완료', 신랑이름: '시험신랑삼', 신부이름: '시험신부삼', 예식일: kstAhead(40), [RIT]: draft({ on: { song: 1, bless: 1, free: 1 } }), want: { n: 3, late: false }, due: '' },
+  { 개인코드: 'ME-D4', 현재단계: '제작중', 신랑이름: '시험신랑사', 신부이름: '시험신부사', 예식일: kstAhead(10), [RIT]: draft({ on: { song: 1, bless: 1 }, mkc: { 'p:bless:0': 'site' } }), prep: { mr: { id: 'F-D4', name: '반주.mp3' } }, want: null, due: '' },
+  { 개인코드: 'ME-E5', 현재단계: '제작중', 신랑이름: '시험신랑오', 신부이름: '시험신부오', 예식일: kstAhead(4), [RIT]: draft({ on: { free: 1 } }), want: { n: 1, late: false }, due: 'ME-E5 · 예식 D-4 · 축사 원고(' },
+  { 개인코드: 'ME-F6', 현재단계: '상담완료', 신랑이름: '시험신랑육', 신부이름: '시험신부육', 예식일: kstAhead(30), [RIT]: draft({ on: { song: 1 } }), want: null, due: '' },
+  { 개인코드: 'ME-G7', 상품타입: '웨딩스냅', 현재단계: '계약완료', 신랑이름: '시험신랑칠', 신부이름: '시험신부칠', 예식일: kstAhead(5), [RIT]: draft({ on: { song: 1 } }), want: null, due: '' },
+  { 개인코드: 'ME-H8', 현재단계: '제작중', 신랑이름: '시험신랑팔', 신부이름: '시험신부팔', 예식일: kstAhead(-1), [RIT]: draft({ on: { song: 1 } }), want: null, due: '' },
+  { 개인코드: 'ME-I9', 현재단계: '제작중', 신랑이름: '시험신랑구', 신부이름: '시험신부구', 예식일: kstAhead(12), want: null, due: '' },
 ].map((c) => Object.assign({ 상품타입: '시그니처', 계약상태: '서명완료', 생성일시: kstAhead(-60) }, c));
 
 /* 시트 목 — 여러 행 · 읽기만(쓰기는 기록) */

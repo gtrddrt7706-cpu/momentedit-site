@@ -87,5 +87,10 @@ if (okG) {
   const nameBad = Object.keys(names).filter((k) => names[k] !== RF[k]);
   const inSrc = /var NAME = \{ mr: '축가 반주', fx: '준비한 순서 파일', bl: '덕담 원고', sp: '축사 원고' \}/.test(FN) && JSON.stringify(RF) === JSON.stringify({ mr: '축가 반주', fx: '준비한 순서 파일', bl: '덕담 원고', sp: '축사 원고' });
   console.log(`${!nameBad.length && inSrc ? 'ok  ' : 'FAIL'} ⑤ 이름(NAME)이 서버 RF_PREP 와 같다`); if (nameBad.length || !inSrc) fail++;
+  /* ⑥ «id 있는 기록만 받음»의 근거 — 두 분 화면(SendList 의 files)은 서버 _rfPrepPub 를 거친다 · 그것이 id 없는 기록을 버리므로 fileOf 의 «name 만»은 닿지 않는다(7-0 검토 1130).
+     _rfPrepPub 가 name 만 있는 기록도 내보내게 바뀌면 여기서 빨강 → _prepMissOf_ 의 got 도 함께 고친다 */
+  const pubSrc = (src80.match(/function _rfPrepPub\(code\)[\s\S]*?\n}/) || [''])[0];
+  const pubOk = /if \(v && v\.id\) out\[k\]/.test(pubSrc) && /f && typeof f === 'object' && f\.id\)/.test(FN);
+  console.log(`${pubOk ? 'ok  ' : 'FAIL'} ⑥ 받음 = id 있는 기록(서버 _rfPrepPub 와 같은 거름)`); if (!pubOk) fail++;
 }
 console.log(fail ? `\nPREP_MISS_SYNC FAIL ${fail}` : '\nPREP_MISS_SYNC OK'); process.exit(fail ? 1 : 0);
