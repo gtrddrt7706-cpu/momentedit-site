@@ -702,7 +702,7 @@ function notifyTestCustomerByCode(code) { _requireAdmin();
 // 3-1) 카톡(알림톡) 직접 테스트 — 지정 번호로 승인·매핑된 템플릿 1건 실발송(카톡만, SMS 대체 끔).
 //   사용: notifyTestKakao()  → ADMIN_PHONE으로 발송 · 다른 번호: notifyTestKakao('01012345678','cust.contractArrived')
 //   KAKAO_TEMPLATES에 그 이벤트 템플릿ID가 매핑돼 있어야 카톡으로 나감(없으면 로그로 알려줌).
-function notifyTestKakao(phone, event) { _requireAdmin();
+function notifyTestKakao(phone, event, over) { _requireAdmin();   // [TEST_T26_1130] over = 시험 값 덮어쓰기(예: 앞날짜) · 없으면 예전 그대로
   var cfg = _nfProps_();
   phone = String(phone == null ? cfg.adminPhone : phone).replace(/[^0-9]/g, '');
   event = event || 'cust.consultConfirmed';
@@ -714,7 +714,9 @@ function notifyTestKakao(phone, event) { _requireAdmin();
     Logger.log('템플릿 매핑 없음/임시값: ' + event + ' = "' + tplId + '" → importKakaoTemplates() 또는 setKakaoTemplates()로 등록해야 카톡 발송. (지금은 이메일로 대체됨)');
     return;
   }
-  var m = _nfCustomerMsg(event, '테스트', { date: '2026-07-01', time: '19:30', snap: false, kind: '중도금', amount: 300000, dday: 9, expires: '2026-12-01', slot: '12:20', reason: '테스트', left: 2 });
+  var _tx = { date: '2026-07-01', time: '19:30', snap: false, kind: '중도금', amount: 300000, dday: 9, expires: '2026-12-01', slot: '12:20', reason: '테스트', left: 2 };
+  if (over) Object.keys(over).forEach(function (k) { _tx[k] = over[k]; });   // [TEST_T26_1130]
+  var m = _nfCustomerMsg(event, '테스트', _tx);
   if (!m) { Logger.log('문구 빌더 없는 이벤트: ' + event); return; }
   var r = _solapiSend(cfg, { to: phone, from: cfg.sender, text: m.text, kakaoOptions: { pfId: cfg.pfId, templateId: tplId, variables: m.vars, disableSms: true } }, { code: 'TEST', event: event });
   Logger.log('카톡 테스트(' + event + ' · tpl ' + tplId + ') → ' + phone + ' : ' + (r !== false ? '솔라피 접수 성공(2xx) — 폰에서 카톡 도착 확인' : '실패 — 위 로그/솔라피 콘솔 확인'));
@@ -763,6 +765,9 @@ function addKakaoTemplate(event, templateId) { _requireAdmin();
 function addT17() { _requireAdmin(); return addKakaoTemplate('cust.consultDone', 'KA01TP260612112333511yHo1QiOBlDb'); }
 function testKakaoT17() { _requireAdmin(); return notifyTestKakao(null, 'cust.consultDone'); }   // ADMIN_PHONE으로 발송(하드코딩 개인번호 제거)
 function testKakaoAll() { _requireAdmin(); return notifyTestKakaoAll(); }                        // ADMIN_PHONE으로 발송
+// [TEST_T26_1130 2026-11-30 COO · 4-1 부탁] T26(상담 · 촬영 취소) 시험 1건 — ADMIN_PHONE 으로만 · 발송 스위치(off)와 상관없이 · 편집기 임시 함수 대신 이것을 실행
+function testKakaoT26() { _requireAdmin(); /* [TEST_T26_1130] 받는 사람은 늘 ADMIN_PHONE(인자 없음) · 고객 번호로 가는 길 없음 */ var d = Utilities.formatDate(new Date(Date.now() + 14 * 864e5), 'Asia/Seoul', 'yyyy-MM-dd');   /* 시험 취소 일시는 앞날짜(2주 뒤) — 지난 날짜로 가면 «이미 지난 일정 취소»로 읽힌다(COO 11/30) */
+  return notifyTestKakao(null, 'cust.consultCanceled', { date: d, time: '14:50' }); }
 
 // 3-2) 카톡 템플릿코드 일괄 등록 — 솔라피 콘솔 각 템플릿의 '템플릿 코드'를 아래 빈칸에 채우고 1회 실행하면 KAKAO_TEMPLATES에 더한다.
 //   ★빈칸은 건드리지 않는다(이미 매핑된 알림은 그대로 · TPL_KEEP). 보통은 이것 대신 importKakaoTemplates 가 편하다(이름 T## 으로 자동).
