@@ -18135,7 +18135,7 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/err-builder.mjs >/de
 chk 'PAY_UNKNOWN' automation/platform/98_pay_card.gs 5
 chk 'function _tossConfirmSafe(cfg, paymentKey, orderId, amount)' automation/platform/98_pay_card.gs 1
 nochk "error: '결제 승인에 실패했습니다. ' + (t.error || '')" automation/platform/98_pay_card.gs
-chk "if (!viaSession && isExpired(row.get('신청일시')))" automation/consultation/consultation-booking.gs 1
+chk "if (!viaSession && !_rbPlan && isExpired(row.get('신청일시')))" automation/consultation/consultation-booking.gs 1   # [REBOOK_1130] 세션 길은 기한 없음 그대로 + 허용된 다시 예약(_rbPlan · REBOOK_ON 꺼지면 늘 null)만 덧붙음 — 옛 기대를 새 줄로
 chk 'SCHED_SESSION_NO_EXPIRE' automation/consultation/consultation-booking.gs 2
 chk 'ADMIN_EXC_WHY' automation/consultation/consultation-booking.gs 1
 chk 'GETCOUPLE_JSON_ERR' automation/consultation/consultation-booking.gs 1
