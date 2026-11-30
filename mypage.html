@@ -8663,7 +8663,8 @@ function _prhSeenKey(p){ return 'me_prephub_seen_'+String((p&&p.code)||((window.
 /* 줄이 서는가 · 무엇이 해당하나 — 상영 영상 두 줄은 «예식 준비»에 그 줄이 서는 조건 그대로(PVC_ON · MVC_ON · 웨딩스냅 아님 · 식중은 식순에 담았을 때) */
 /* ★★[SCRIPT_PURGE_1130 2026-11-30 부장 J-1129-188 · CEO 14:06 구현 승인 · 기획 docs operations/plans/원고_자동삭제_1130.md 3부 칸 ②]
    붙여 넣은 덕담 · 축사 원고는 예식 뒤 30일에 지운다(서버 7부 몫) — 이 화면은 서버가 주는 p.scriptPurge 하나로만 그린다(날짜를 화면에서 셈하지 않는다).
-     · { due:'YYYY-MM-DD' } = 지울 날 7일 전부터(켜는 날 이미 지난 분은 «켜는 날 + 7일») · { gone:'YYYY-MM-DD' } = 지운 뒤 · 그 밖은 키 없음(7-0 과 맞춘 약속)
+     · 7-0 확정 꼴(11/30): scriptPurge = null(스위치 꺼짐 · 원고 없음) | { due:'YYYY-MM-DD', gone:'', live } | { due:'', gone:'YYYY-MM-DD', live }
+       7일 전 = due 가 있고 오늘 ≥ due − 7 · live(PG.LIVE) 켜짐 · 켜는 날 이미 지난 분은 서버가 «켜는 날 + 7일»을 due 로 준다 · 지운 뒤 = gone
      · 7일 전: «준비할 것»(켜면 «준비 체크») 줄 회색 한 줄 «원고는 M월 D일에 지워져요» + 그 화면 원고 줄 아래 금빛 점 한 줄(한 번)
        결과물 전달 뒤(«내 완성물» 읽기 전용)에는 그 화면 맨 위 회색 한 줄(같은 글)
      · 지운 뒤: 원고 줄의 입력 칸 대신 «예식 뒤 30일이 지나 원고를 지웠어요» · 화면 아래 한 번 «식순과 다른 자료는 그대로 있어요.» · 지운 줄은 «남은 것»으로 세지 않는다
@@ -8676,7 +8677,11 @@ function _spOf(p){
   var s=p&&p.scriptPurge; if(!s||typeof s!=='object') return null;
   var md=function(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'')); if(!m) return ''; var mo=+m[2], d=+m[3]; return (mo>=1&&mo<=12&&d>=1&&d<=31)?mo+'월 '+d+'일':''; };   // 글자만 바꾼다(셈 없음 · 시간대 없음)
   var g=md(s.gone); if(g) return { gone:g };
-  var d=md(s.due); return d?{ due:d }:null;
+  /* 7일 전 안내는 실제로 지워질 때만(live · PG.LIVE 켜짐) · 오늘 ≥ due − 7 일 때만(7-0 확정 꼴 11/30 · 서버가 거른 값을 한 번 더 본다 —
+     셈은 이 쪽의 한국 날짜(_prhToday)와 send-list 의 날짜 더하기(_addDays) 그대로 · 문자열 비교) */
+  var d=md(s.due); if(!d||s.live!==true) return null;
+  try{ var from=window.SendList&&SendList._addDays?SendList._addDays(String(s.due), -7):'', today=_prhToday(); if(!from||!today||today<from) return null; }catch(e){ return null; }
+  return { due:d };
 }
 var SP_TXT={ soon:function(d){ return '원고는 '+d+'에 지워져요'; }, note:function(d){ return d+'에 원고를 지워요. 필요하시면 그 전에 복사해 두세요.'; }, gone:'예식 뒤 30일이 지나 원고를 지웠어요', keep:'식순과 다른 자료는 그대로 있어요.' };
 function _spSub(p, sub){ var sp=_spOf(p); return (sp&&sp.due)?SP_TXT.soon(sp.due):sub; }   // «준비할 것» 줄 회색 한 줄(7일 전에만 바뀐다)
