@@ -411,7 +411,7 @@ footer .f-footer-logo{width:min(180px,42vw);height:auto;display:block;margin:0 a
      라벨 34곳이 전부 한글이라 한글은 기기 기본 명조(아이폰 AppleMyungjo 등)로 떨어져, 바로 옆 .cc-btn-ghost(Noto Serif KR)와 다른 글꼴로 섰다. */
 .cc-btn:hover{background:#3A2D22}
 .cc-btn:active{background:#9C7E55}
-.cc-btn.cc-btn-seal{background:var(--seal)}   /* 진사 포인트 CTA — 결정적 액션(서명·계약요청·입금신호·추천)만, 화면당 1개 */
+.cc-btn.cc-btn-seal{background:var(--seal)}   /* ★[RES_BTN_SEAL 2026-11-30 J-1129-198 디자인 R1 #11 · 대표님 «추천대로»] 결과물 · 후기 구역의 주 단추(입금했어요 · 추가 보정 신청 · 고른 컷 제출 · 확인했어요 · 수정 요청 보내기 · 후기 보내기)도 진사 — 결제 «입금했어요»와 한 색 · 흰 글자 대비 약 10:1 */   /* 진사 포인트 CTA — 결정적 액션(서명·계약요청·입금신호·추천)만, 화면당 1개 */
 .cc-btn.cc-btn-seal:hover{background:#511F1A}
 .cc-btn.cc-btn-seal:active{background:#8A3A32}
 .cc-btn.cc-btn-wait,.cc-btn.cc-btn-wait:hover,.cc-btn.cc-btn-wait:active{background:var(--bg2);color:var(--sub);box-shadow:inset 0 0 0 1px var(--border);cursor:default}   /* [CHG_SUBMIT_WAIT 2026-09-26 마이페이지 점검 pre-6·pay-16] 예식일 변경 위저드의 「변경 요청하기」는 날짜·시간을 고르고 수수료 견적이 와야 켜지는데, 꺼진 동안에도 켜진 버튼과 똑같이 보여 눌러도 아무 일이 없었다. «아직 못 누름»만 이 모양이다 — 처리 중(요청 중…)은 종전 모양 그대로(바쁨 상태를 opacity 로 흐리지 않는다는 이 파일의 원칙 · 글자 --sub 6.7:1). ★전역 .cc-btn:disabled 로 넓히지 말 것 — 처리 중인 진사 버튼 글자가 진사 바탕에 묻힌다(검증 실측) */
@@ -1109,6 +1109,7 @@ body.snp-open #mpToast{bottom:calc(var(--snp-toast-b,34px) + env(safe-area-inset
 /* [DELIV_MINI_11 2026-09-26] 받은 결과물 목록은 카드 밖이라 .consult-card .cc-mini(11px)가 안 걸려, 각주(보관 줄)가 본문 15px 로
    목록 줄(13px)보다 커졌다 — 위계가 거꾸로였다(post-12 실측). 같은 11px 각주로 맞춘다. */
 .deliv-body .cc-mini{font-size:11px;color:var(--light)}
+@media (min-width:1000px){ main.wide{max-width:704px} .consult-card .cc-mini,.deliv-body .cc-mini{font-size:12px} }   /* ★[PC_WIDTH_R1 2026-11-30 J-1129-198 디자인 R1 #22 · 대표님 «추천대로»] PC(1000px 이상)에서만 한 줄 폭 660px(704 − 안쪽 22×2 · 목표 640~680) · 카드 안 11px 안내(보관 기한 등)는 12px · 폰은 그대로 */
 /* [VIDEO_PENDING_ROW] 영상이 아직이면 «준비 중»을 링크 버튼과 같은 열(122px · TRK_ACT_ALIGN)에 세운다 */
 .dl-row .trk-st{flex:0 0 auto;min-width:122px;text-align:center}
 /* ★[EXTRA_FOLD 2026-09-26 사장님 결정 ⑪] ③ 추가 보정은 평소 접는다 — 선택 항목(유료)이 보정 중·확인 단계 화면에서 가장 진한 버튼이었다(post-10).
@@ -1152,6 +1153,7 @@ details.res-fold[open] .res-fold-p{display:none}   /* 펼치면 아래 안내가
 .srv-req{color:var(--gold-deep,#7A5F37);margin-left:3px;font-weight:600}   /* 필수 별표 — 연한 골드는 베이지 위에서 거의 안 보였다 */
 .srv-opt-tag{margin-left:4px}   /* 모양은 [OPT_TAG] .opt-tag */
 .srv-opts{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:600px){ .srv-opts{display:grid;grid-template-columns:1fr 1fr} .srv-opts button:last-child:nth-child(odd){grid-column:1 / -1} .srv-opts.srv-opts-1{grid-template-columns:1fr} }   /* ★[SRV_GRID2 2026-11-30 J-1129-198 디자인 R1 #10 · 대표님 «추천대로»] 폰에서 칩을 두 칸 같은 폭 격자로 · 홀수면 마지막 칩만 꽉 차게(«아쉬움» 혼자 떨어지던 3+1 · 2+1 없앰) · 보기 글이 아홉 자 이상인 문항은 한 칸(칩 안에서 글이 두 줄로 꺾이지 않게 · srv-opts-1) · PC 는 한 줄 그대로 */
 .srv-miss-note{font-family:var(--serif-ko);font-size:12px;color:var(--seal,#6B2A24);margin:2px 0 6px}   /* [SV_MISS_AT] */
 /* [SV_NOTE_UI] 기타 의견 — 보기 칩 아래 덧붙이는 칸. 칩과 같은 무게로 보이면 «네 번째 보기»로 읽히므로
    글자 링크로 낮춘다(집 링크 관용 · --gold-deep 5.71:1). 누르는 자리는 44px 를 채운다. */
@@ -6534,6 +6536,9 @@ function renderContractPayment(c, p, ctx){
     /* ★NOW 카드가 바로 위에서 «계약금은 확인됐어요 · 다시 입금하지 않으셔도 돼요»를 이미 말한다.
        카드가 같은 제목·같은 안심을 또 쓰면 한 화면에서 같은 문장이 두 번 겹쳐 읽힌다(사용자가 지적한 어색함의 절반).
        → 역할을 나눈다: **요약은 NOW · 근거는 카드.** 카드는 영수증처럼 «무엇이 얼마 확인됐나»만 조용히 든다. */
+    /* ★[PAY_EMPTY_HIDE 2026-11-30 J-1129-198 디자인 R1 #13 · 대표님 «추천대로»] 금액도 입금자도 없으면 카드는 «입금 확인됨»뿐이라 바로 위 NOW(«계약금은 확인됐어요»)와 같은 말 — 숨긴다.
+       금액 · 입금자가 오면(내용이 생기면) 종전대로 근거 카드가 다시 보인다 */
+    if(!(_pa&&_pa.납부액) && !p.payerName){ box.style.display='none'; box.innerHTML=''; return; }
     box.innerHTML='<div class="consult-card" style="text-align:center"><div class="cc-eyebrow en-22">Payment</div>'
       +'<div class="cc-sub" style="margin-top:2px">'
       +(_pa&&_pa.납부액?('<b>'+fmtWon(_pa.납부액)+'</b> 확인됨'):'입금 확인됨')
@@ -7730,13 +7735,13 @@ function _extraPanelHtml(res){
       + (ex.account?_acctBox(ex.account, ex.holder, '입금 계좌', (ex.금액)?_acctAmt('data-copy-amt="'+String(ex.금액)+'"','입금액 '+fmtWon(ex.금액)+' 복사'):''):'')
       + '<div class="cc-note">위 계좌로 입금 후 알려 주세요.</div>'
       + '<input type="text" class="cc-input" id="mp_exPayer" aria-label="입금자명" placeholder="입금하신 분 성함" autocomplete="name" value="'+escapeHtml(ex.payerName||'')+'">'   // [RES_FIELD_NAME 2026-09-26] 안내 글(placeholder)만 있던 칸에 이름 — 쓰기 시작하면 안내 글이 사라진다(점검 L6)
-      + '<button type="button" class="cc-btn" id="mp_exSignal">입금했어요</button>';
+      + '<button type="button" class="cc-btn cc-btn-seal" id="mp_exSignal">입금했어요</button>';
   } else {
     var over=(res.선택수>inc)?(res.선택수-inc):0;
     var body='<div class="cc-note" style="margin-top:0">포함 보정 <b>'+inc+'컷</b> 외에 더 받고 싶은 컷이 있으면 추가하실 수 있어요. <b>컷당 '+fmtWon(unit)+'</b></div>'
       +(over>0?'<div class="cc-mini" style="color:var(--gold-deep);margin:0 0 6px">고르신 '+res.선택수+'컷이 포함 '+inc+'컷보다 <b>'+over+'컷</b> 많아, 추가 '+over+'컷을 기본으로 넣어 뒀어요. 바꾸셔도 돼요.</div>':'')
       +'<div class="res-exrow"><div class="res-qty"><input id="mp_exQty" type="number" min="1" inputmode="numeric" placeholder="0" value="'+(over||'')+'"><span class="res-qty-u">컷</span></div><span class="res-exeq"><span class="res-exeq-k">합계</span><b id="mp_exAmt">'+fmtWon(over*unit)+'</b></span></div>'
-      +'<button type="button" class="cc-btn" id="mp_exReq">추가 보정 신청</button>';
+      +'<button type="button" class="cc-btn cc-btn-seal" id="mp_exReq">추가 보정 신청</button>';
     /* ★[EXTRA_FOLD 2026-09-26 사장님 결정 ⑪] 포함 컷 안에서 고르셨으면(초과 0) 평소엔 접어 둔다 — 할 일이 없는 보정 중·확인 단계에서
        「0 컷 · 합계 0원」과 진한 [추가 보정 신청]이 화면에서 가장 강했다(post-10 · MPD_B5 톤다운과 같은 취지).
        접힌 줄에 「③ 추가 보정·결제」 이름을 남긴다 — ④ 패널과 확인 모달이 «③ 추가 보정»을 가리킨다.
@@ -7787,7 +7792,7 @@ function _surveyCardHtml(res, nm, code){
      묶음은 질문과 이어져 있지 않았다(점검 L6). 같은 파일 음료 칩(dk-chip)·사진 고르기(gal-it)처럼 aria-pressed 를 함께 쓴다. 보기 묶음 = 질문 이름의 group ·
      「+ 기타 의견 적기」는 여는 칸을 aria-controls 로 가리킨다(aria-expanded 는 종전대로 _openNote 가 바꾼다). 보이는 모양은 그대로다. */
   _surveySchema(res.isSnap).forEach(function(it){
-    body+='<div class="srv-block"><div class="srv-q2" id="mp_svQ_'+it.k+'">'+escapeHtml(_svGlue(it.q))+(it.req?'<span class="srv-req">*</span>':'')+'</div><div class="srv-opts" data-key="'+it.k+'" role="group" aria-labelledby="mp_svQ_'+it.k+'">'
+    body+='<div class="srv-block"><div class="srv-q2" id="mp_svQ_'+it.k+'">'+escapeHtml(_svGlue(it.q))+(it.req?'<span class="srv-req">*</span>':'')+'</div><div class="srv-opts'+(it.o.some(function(o){ return String(o[1]).length>8; })?' srv-opts-1':'')+'" data-key="'+it.k+'" role="group" aria-labelledby="mp_svQ_'+it.k+'">'
       + it.o.map(function(o){ return '<button type="button" data-v="'+o[0]+'" aria-pressed="false">'+escapeHtml(o[1])+'</button>'; }).join('') + '</div>'
       + (_noteOn
           ? '<button type="button" class="srv-note-t" data-note-open="'+it.k+'" aria-expanded="false" aria-controls="mp_svNote_'+it.k+'">+ 기타 의견 적기</button>'
@@ -7809,7 +7814,7 @@ function _surveyCardHtml(res, nm, code){
     +'<textarea class="cc-input" id="mp_svReview" aria-labelledby="mp_svQ_review" style="min-height:120px" maxlength="2000" placeholder="무엇이든 편하게 남겨 주세요. 좋았던 순간도, 아쉬웠던 점도 다음 부부를 위해 소중히 볼게요."></textarea>'
     +'<label class="srv-consent"><input type="checkbox" id="mp_svPublic"> 이 후기를 소개에 써도 좋아요</label></div>'
     +'<div class="cc-mini" id="mp_svErr" role="alert" style="color:var(--seal);display:none;margin:4px 0 0"></div>'   // [ERR_ONE 2026-09-27] 오류 = 진사(.wz-err · 문항 옆 .srv-miss-note 와 같은 색) — 금빛이라 안내 글처럼 읽혔다
-    +'<button type="button" class="cc-btn" id="mp_svSubmit" style="margin-top:10px">후기 보내기</button></div>';
+    +'<button type="button" class="cc-btn cc-btn-seal" id="mp_svSubmit" style="margin-top:10px">후기 보내기</button></div>';
 }
 function _bindSurvey(res, nm, code){
   var panel=$('mp_svPanel');
@@ -7977,7 +7982,7 @@ function renderResult(res, nm, code){
       +'<textarea class="cc-input" id="mp_picks" data-inc="'+inc+'" style="min-height:74px" placeholder="예: 012, 045, 088 (쉼표·줄바꿈·12-15 범위도 돼요)">'+escapeHtml(res.선택||'')+'</textarea>'
       +'<div id="mp_pickChips" style="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px"></div>'
       +'<div class="cc-mini" id="mp_pickCount" style="margin:2px 0 8px"></div>'
-      +'<button type="button" class="cc-btn" id="mp_pickSubmit">'+(hasPick?'다시 제출':'고른 컷 제출')+'</button>'
+      +'<button type="button" class="cc-btn cc-btn-seal" id="mp_pickSubmit">'+(hasPick?'다시 제출':'고른 컷 제출')+'</button>'
       +'</div>'
       +'</div>';
   }
@@ -7997,14 +8002,14 @@ function renderResult(res, nm, code){
     } else {
       h+=/* ★[RES_NOTE_ONCE 2026-11-30 J-1129-198 디자인 R1 #7] «마음에 드시면 확인을 눌러 마무리» 는 바로 위 NOW 가 이미 말한다 · 상자는 수정 · 추가 안내부터 */'<div class="cc-note" style="margin-top:0">받으신 컷을 다듬고 싶으시면 <b>수정 요청하기</b>로 알려 주세요(무료 1회). 새 컷 추가는 <b>③ 추가 보정</b>(컷당 20,000원)이에요.</div>'
         +'<a class="cc-btn-ghost res-relink" style="margin:2px 0 8px" href="'+escapeHtml(safeUrl(res.보정본))+'" target="_blank" rel="noopener">보정본 보기</a>'   // [RES_VIEW_WORD]
-        +'<button type="button" class="cc-btn" id="mp_confirmReto">확인했어요 · 만족해요</button>'
+        +'<button type="button" class="cc-btn cc-btn-seal" id="mp_confirmReto">확인했어요 · 만족해요</button>'
         +'<button type="button" class="cc-btn-ghost" id="mp_revOpen" style="width:100%;margin-top:8px">수정 요청하기</button>'
         +'<div id="mp_revForm" style="display:none;margin-top:10px">'
           +'<div class="cc-mini" style="margin:0 0 6px">어떤 부분을 다듬을까요? (여러 개 선택할 수 있어요)</div>'
           +'<div id="mp_revCats" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px"></div>'
           +'<textarea class="cc-input" id="mp_revNote" maxlength="1000" style="min-height:84px" placeholder="예: 3번 사진 신부님 팔 라인을 조금 자연스럽게 해 주세요"></textarea>'
           +'<div class="cc-mini" style="margin:6px 0 8px;color:var(--label-soft)">보정본이 마음에 꼭 들 때까지 확인하시라고 마련한 과정이에요. 보정본을 받으신 날부터 14일 안에 1회 재보정을 무료로 도와드려요. 요청은 한 번에 모아 주시면 놓침 없이 반영돼요.</div>'
-          +'<button type="button" class="cc-btn" id="mp_revSubmit">수정 요청 보내기</button>'
+          +'<button type="button" class="cc-btn cc-btn-seal" id="mp_revSubmit">수정 요청 보내기</button>'
         +'</div>';
     }
     h+='</div>';
@@ -8095,7 +8100,7 @@ function _galRender(){
     +'<div class="cc-mini" id="mp_galCount" style="margin:2px 0 8px"></div>'
     +'<div class="gal-grid">'+items+'</div>'
     +(g.page<g.pages?('<button type="button" class="cc-btn-ghost" id="mp_galMore" style="width:100%;margin-top:8px">더 보기 · '+g.files.length+'/'+g.total+'장</button>'):'')
-    +'<button type="button" class="cc-btn" id="mp_galSubmit" style="margin-top:10px">고른 컷 제출</button>';
+    +'<button type="button" class="cc-btn cc-btn-seal" id="mp_galSubmit" style="margin-top:10px">고른 컷 제출</button>';
   w.style.display='block';
   _galCount();
   Array.prototype.forEach.call(w.querySelectorAll('.gal-it'),function(el){ el.addEventListener('click',function(){
