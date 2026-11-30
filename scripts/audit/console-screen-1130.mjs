@@ -88,7 +88,7 @@ try {
     ok('③ 식전 영상 사람 구간 — 큰 단추 «영상 시작 · 파일 이름 · 길이»(저절로 안 틂)', live && /^영상 시작/.test(m0) && /wedding-film\.webm/.test(m0) && (await sc(scr)).on === false, { live, m0 });
     await tap(c.p); await c.p.waitForTimeout(1000); const v1 = await sc(scr), p1 = await pj(c.p), m1 = await mainTxt(c.p);
     ok('③ 첫 GO = 창에서 재생(blob · 이득 · 페이드 켜짐) · 큰 단추 «영상 나오는 중»', p1.ph === 'play' && !v1.paused && v1.t > 0.3 && v1.on && /^blob:/.test(v1.src) && Math.abs(v1.gain - s1.f.pre.g) < 1e-3 && /^영상 나오는 중/.test(m1), { v1, p1, m1 });
-    await c.p.waitForTimeout(400); await c.p.keyboard.press('PageDown'); await c.p.waitForTimeout(200); const v2 = await sc(scr);
+    await c.p.waitForTimeout(800); await c.p.keyboard.press('PageDown'); await c.p.waitForTimeout(200); const v2 = await sc(scr);   /* 첫 GO 뒤 1.8초 — 1.5초 안 두 번 누름 막기(GO_GUARD_MS)에 먼저 걸리지 않게 */
     ok('③ 나오는 동안 PageDown(GO) 은 쉰다 · 순서 그대로', !v2.paused && (await pos(c.p)).startsWith((i + 1) + ' /') && (await pj(c.p)).ph === 'play', { v2, pos: await pos(c.p) });
     await c.p.waitForFunction(() => window.__pjv().ph === 'end', null, { timeout: 15000 }).catch(() => {}); await c.p.waitForTimeout(900);
     const v3 = await sc(scr), m3 = await mainTxt(c.p);
