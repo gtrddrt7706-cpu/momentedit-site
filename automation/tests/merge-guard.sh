@@ -25004,11 +25004,12 @@ chk 'CONTRACT_V119' automation/platform/70_journey.gs 3
 chk 'Version v1.18' contract/archive/v1-18.html 1
 chk "if(v==='v1.18') return '/contract/archive/v1-18.html';" mypage.html 1
 chk "if(v==='v1.18') return '/contract/archive/v1-18.html';" admin.html 1
-chk "'을'은 본 계약금액 외에 '을' 또는 '을'의 직원에 대한 간식비 · 선물비 · 사례비 등 어떠한 명목의 금품도 '갑'에게 요구하거나 받지 아니한다." contract/v1-1.html 1
-chk '<span class="clause-n">⑩</span> <strong>면책 단서.</strong> 본 조의 적용은' contract/v1-1.html 1
+chk "'을'은 본 계약금액 외에 '을' 또는 '을'의 직원에 대한 간식비·선물비·사례비 등 어떠한 명목의 금품도 '갑'에게 요구하거나 받지 아니한다." contract/v1-1.html 1
+chk '<span class="clause-n">⑩</span> <strong>면책 단서.</strong> 본 조(제9항은 제외한다)의 적용은' contract/v1-1.html 1
 chk '정식 오픈일부터 6개월이 지나기 전까지 체결한 계약(오픈 전 사전 예약 계약을 포함한다)' contract/v1-1.html 1
-chk '<li>정식 오픈 전 사전 예약으로 체결한 계약: 의상 시착 1벌 추가 · 신부 2부 드레스 1벌 · 보정 셀렉트 8장 추가' contract/v1-1.html 1
+chk '<li>정식 오픈 전 사전 예약으로 체결한 계약: 제3조 제6항의 의상 시착 2벌에 1벌을 더함(더한 1벌은 비용을 받거나 공제하지 아니한다) · 신부 2부 드레스 1벌 · 보정 셀렉트 8장 추가' contract/v1-1.html 1
 chk '<li>정식 오픈일 이후 체결한 계약: 보정 셀렉트 10장 추가' contract/v1-1.html 1
-chk "제1호의 예우를 적용하되, 보정 셀렉트는 그 계약에서 정한 10장 추가를 유지한다" contract/v1-1.html 1
+chk "제1호의 예우를 적용한다. 다만 보정 셀렉트는 제1호의 8장 대신 그 계약에서 정한 10장 추가를 그대로 유지한다." contract/v1-1.html 1
+chk '두 호의 예우를 함께 받지 아니한다' contract/v1-1.html 1
 nochk '운영 초기 한정(2027년 상반기 계약) 예우인' contract/v1-1.html
 chk '운영 초기 한정(2027년 상반기 계약) 예우인' contract/archive/v1-18.html 1
