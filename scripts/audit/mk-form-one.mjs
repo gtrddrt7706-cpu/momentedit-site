@@ -34,7 +34,7 @@ async function walk(w, course) {
   if (course === 'all') await pg.evaluate(() => { const R = RitualOpen; R.ORDER.forEach((k) => { if (!R.ALWAYS[k]) S.on[k] = 1; }); opSync(); });
   if (course === 'ai') await pg.evaluate(() => { /* AI 두 분 목소리 판 — 줄 카드 · 말 빠르기가 붙는 쪽(하객 맞이 · 식전 영상 · 입장) */
     window._vc = function (op) { if (op === 'status') return Promise.resolve({ ok: true, on: true, groom: { consent: true, ready: true, left: 2 }, bride: {}, per: {} }); return Promise.resolve({ ok: false }); };
-    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsChip = 1; S.on.prevideo = 1; opSync();
+    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ S.vsChip = 1; S.on.prevideo = 1; opSync();
     VS.inPick = true; VS_KEYS.forEach((k) => _lSet(k, 'ai')); VS.inPick = false; });
   await nx(); await pg.waitForTimeout(1500);
   await pg.evaluate(() => { try { engine(); } catch (e) {} }); await pg.waitForTimeout(800);

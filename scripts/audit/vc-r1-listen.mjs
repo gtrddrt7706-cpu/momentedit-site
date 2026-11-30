@@ -110,7 +110,7 @@ async function boot(sc) {
   await until(pg, f, () => typeof S === 'object' && typeof mkGo === 'function', 20000);
   await f.evaluate(INSTR);
   await f.evaluate((on) => { courseStarted = true; S.on = S.on || {}; on.forEach((k) => { S.on[k] = 1; });
-    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; RitualOpen.FEATURE.practiceTts = true;
+    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ RitualOpen.FEATURE.practiceTts = true;
     S.guestVoice = S.entryVoice = S.pvVoice = 'couple'; S.vfill = { guest: 'ai', entry: 'ai', prevideo: 'ai' }; S.pvText = '두 사람의 이야기를 영상으로 준비했습니다.'; }, sc.on || ['entry', 'prevideo']);
   return { ctx, pg, f, errs };
 }

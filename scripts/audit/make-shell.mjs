@@ -51,7 +51,7 @@ async function open(w, o) {
   await pg.evaluate((o) => {
     window.__st = o.st || { ok: true, on: true, groom: {}, bride: {}, per: {} };
     window._vc = function (op, d) { window.__calls.push({ op, key: d && d.key, tempo: d && d.tempo, retempo: d && d.retempo, bg: d && d.bg }); if (op === 'status') return Promise.resolve(JSON.parse(JSON.stringify(window.__st))); return Promise.resolve({ ok: false, error: '시험' }); };
-    if (o.ai) { RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.on.prevideo = 1; S.vsChip = 1; }
+    if (o.ai) { RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ S.on.prevideo = 1; S.vsChip = 1; }
     opSync(); }, o);
   return { ctx, pg, errs, nx };
 }

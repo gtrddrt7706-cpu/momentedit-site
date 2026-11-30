@@ -25119,6 +25119,31 @@ chk '<li>정식 오픈일 이후 체결한 계약: 보정 셀렉트 10장 추가
 chk "제1호의 예우를 적용한다. 다만 보정 셀렉트는 제1호의 8장 대신 그 계약에서 정한 10장 추가를 그대로 유지한다." contract/v1-1.html 1
 nochk '운영 초기 한정(2027년 상반기 계약) 예우인' contract/v1-1.html
 chk '운영 초기 한정(2027년 상반기 계약) 예우인' contract/archive/v1-18.html 1
+# ★★[PK_TWO_LINE_1130 · PK_PAIR_ONE_1130 · PK_LONG_OFF_1130 · PK_CNT_OFF_1130 · GUEST_VS_FIRST_1130 · CG_HEAD_GAP_1130 2026-11-30 대표님 14:22 ~ 14:26 · J-1129-196 · 197] 되살리기 금지 — 11/30 대표님
+#   ① 순간 고르기 칸 글은 늘 두 줄(폭 12em · keep-all · balance · 높이 2.9em) ② 축사 · 축가 · 감사 인사 · 감사문 카드는 한 줄 ③ «긴 순간» 표시 걷음 ④ 카운터 줄 걷음 · 넘을 때만 한 줄
+#   ⑤ 하객 맞이 첫 진입 = «안내 목소리, 무엇이 다른가요» 창 열림 · 고르기 · 나중에 고를게요 · S.vsAsked ⑥ 제목 위 · 칩 아래 간격 = :root --cg-head-gap 12px
+chk 'PK_TWO_LINE_1130' order-preview.html 2
+chk 'max-width:12em;min-height:2.9em;word-break:keep-all;text-wrap:balance' order-preview.html 1
+chk 'PK_PAIR_ONE_1130' order-preview.html 3
+chk '.pk-pairtx .pk-s{cursor:pointer;-webkit-line-clamp:1;min-height:1.45em;white-space:nowrap;text-overflow:ellipsis}' order-preview.html 1
+chk 'PK_LONG_OFF_1130' order-preview.html 1
+chk "function _pkLong(k,ek){ return ''; }" order-preview.html 1
+nochk "<span class=\"pk-long\">긴 순간" order-preview.html
+chk 'PK_CNT_OFF_1130' order-preview.html 3
+chk "function _cntLine(cls){ return ''; }" order-preview.html 1
+nochk '고른 본식 순간 <b>' order-preview.html
+chk "var PK_CNT_SAY={ n:{title:'본식 순간은 6개까지 담을 수 있어요'}" order-preview.html 1
+chk 'PK_CNT_OFF_1130' scripts/audit/body-cap.mjs 1
+chk 'PK_CNT_OFF_1130' scripts/audit/mid17-pick.mjs 1
+chk 'GUEST_VS_FIRST_1130' order-preview.html 4
+chk "if(k==='guest'&&!S.vsAsked&&_vsOk()&&!VS.open&&!LP.big&&!VC.read&&!VC.panel&&!MK_REC){ VS.open=true; VS.ph='info';" order-preview.html 1
+chk 'window.mkVsInfoPick=function(v){' order-preview.html 1
+chk 'GUEST_VS_FIRST_1130' scripts/audit/voice-setup.mjs 2
+chk 'CG_HEAD_GAP_1130' order-preview.html 3
+chk '--cg-head-gap:12px;' order-preview.html 1
+chk 'margin-bottom:calc(var(--cg-head-gap) - 6px)' order-preview.html 2
+chk 'GUEST_VS_FIRST_1130' scripts/audit/mini-off-ai.mjs 1
+chk 'margin-top:calc(var(--cg-head-gap) \* 2 - 7px)' order-preview.html 1
 # ★★[CONSOLE_NEXT_TEXT_1130 2026-11-30 6-0 명세 J-1129-126 · 기획서 ③-1] 당일 콘솔 진행 화면(진행자만) — «다음» 칸에 다음 멘트 글(그 큐의 c.text 글자 그대로) · 누를 때 한 줄(hintOf) · PC 1200 이상 전체 순서(블록 단위 · 두 번 눌러 이동) · 머리 줄 «끝 예상 HH:MM»
 #   스위치를 끈 채 들어간다(?nx=1 로만 · 꺼짐 = 지금 화면 · 검사 ⑥) · 고객 화면(embed=1)에는 한 줄도 안 낸다 · 소리 · GO · 큐 순서 · ritual-cue.js 는 그대로 · 다음 칸 높이 고정 — 동작은 console-next-1130 이 잰다(브라우저 · CI 칸 i)
 chk 'CONSOLE_NEXT_TEXT_1130' console.html 8
