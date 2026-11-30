@@ -593,7 +593,22 @@ function _declWhoLabel(k){
 }
 /* ★[DECL_TITLE_1031 검토 174] 읽어 주실 분 = 호칭 칩(declTitle) — RitualOpen.declBy 와 같은 규칙(이 파일 한 벌 · declare-anyone 검사가 대조) ·
      «그 밖의 분»은 칸 글(비면 «그 밖의 분») · 옛 데이터(칩 없음)는 칸 글 그대로(네 호칭과 같으면 그 호칭) · 안 고름은 «아직 안 정함» */
+/* ★[DECLARE_STUDIO_1129 2026-11-29 대표님 «선택으로 하자 · 나레이션으로 할 수도 있게»] 스위치 사본(원천 assets/ritual-open.js DECL_STUDIO · scripts/audit/decl-studio.mjs 가 대조) — 끄면 이 화면은 지금 그대로 */
+var DECL_STUDIO=false;   // DECL_STUDIO_MIRROR
+var DECL_STUDIO_TODO=[[6,'스튜디오가 두 분 글을 다듬어 올려요'],[5,'두 분이 다듬은 글을 확인해요'],[4,'녹음하고 받아쓰기 · 이름 · 빠르기를 검사해요'],[3,'당일 재생 목록에 넣고 선언문 카드를 인쇄해요']];   // DECL_STUDIO_TODO_MIRROR
+function _declStudioOn(s3){ return !!(DECL_STUDIO&&s3&&s3.declTitle==='studio'); }
+/* ★[DECL_REC_SUNGHON_1129 부서 결정 11/29] «4일 전 녹음» 할 일에 보이는 녹음 입력 글 — 원천 RitualOpen.declStudioText + declRecText 의 사본(admin 은 ritual-open.js 를 싣지 않는다 · decl-studio 검사가 원천과 대조)
+     녹음 입력 글에만 «성혼» → «성:혼» · 이 줄 밖(화면 · 인쇄 · 대본)에는 «성:혼»이 없다 · 이름은 녹음할 때 넣는 자리(○○○) */
+var DECL_STUDIO_REC={'inText':'오늘의 성혼 선언은, 이 자리의 모든 분을 대신하여 모먼트 에디트가 전해 드리겠습니다.','a':'오늘 두 사람은 이 자리에 모인 가족과 벗들 앞에서, 기쁜 날도 힘든 날도 함께 걷기로 굳게 약속하였습니다. 이에 두 사람이 부부가 되었음을, 여기 계신 모든 분과 함께 엄숙히 선언합니다.','b':'이제 두 사람은 그 마음 그대로, 일생을 함께하기로 굳게 맹세하였습니다. 이 자리에 계신 모든 분을 증인으로 모시고, 두 사람의 성혼을 엄숙히 선언합니다.','sign':'모먼트 에디트가 하객 여러분과 함께.','plain':'이제 신랑 신부는 오늘 함께해 주신 모든 분을 모신 이 자리에서 일생 동안 고락을 함께할 부부가 되기를 굳게 맹세하였습니다. 이에 혼인이 원만하게 이루어진 것을 여러분 앞에 엄숙하게 선언합니다.','rules':[['성혼','성:혼']]};   // DECL_STUDIO_REC_MIRROR
+/* ★[DECL_NAME_1130 J-1129-192] 부르는 말 «신랑 ○○○, 신부 ○○○ 두 사람은,» — 원천 declStudioText 와 같게 · 되살리기 금지 — 11/30 대표님 */
+function _declStudioRecOf(s3,date){ s3=s3||{}; var R=DECL_STUDIO_REC, cl=function(v){ return typeof v!=='string'?'':v.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,80); };
+  var en=function(t,more){ t=String(t||'').trim(); if(!t) return ''; if(more&&/,$/.test(t)) return t; if(more&&/(고|며|서)$/.test(t)) return t+','; return /[.!?。]$/.test(t)?t:t.replace(/,$/,'')+'.'; };
+  var m=String(date||'').match(/^(\d{4})-(\d{2})-(\d{2})/), d=m?((+m[1])+'년 '+(+m[2])+'월 '+(+m[3])+'일'):'{예식 날짜}', sign=d+', '+R.sign;
+  var s2=en(cl(s3.declScene)), s1=en(cl(s3.declLine),!!s2), t=(!s1&&!s2)?(R.plain+' '+sign):('신랑 ○○○, 신부 ○○○ 두 사람은, '+[s1,s2].filter(Boolean).join(' ')+' '+(s2?R.b:R.a)+' '+sign);
+  var rec=function(x){ R.rules.forEach(function(r){ x=x.split(r[0]).join(r[1]); }); return x; };
+  return [rec(R.inText), rec(t)]; }
 function _declWhoOf(s3){ s3=s3||{}; var T={gdad:'신랑 아버님',bdad:'신부 아버님',gmom:'신랑 어머님',bmom:'신부 어머님'};   // DECL_TITLE_MIRROR
+  if(typeof DECL_STUDIO!=='undefined'&&DECL_STUDIO&&s3.declTitle==='studio') return '모먼트 에디트(나레이션)';   // [DECLARE_STUDIO_1129] 이 함수만 떼어 검사해도 돈다(typeof)
   if(T[s3.declTitle]) return T[s3.declTitle];
   var w=_declWhoLabel(s3.declareWho); if(s3.declTitle==='other') return w==='아직 안 정함'?'그 밖의 분':w; return w; }
 /* [ADM_AA2] 액션 라벨 동사 사전 — 같은 행위에 두 이름을 두지 않는다(큐 버튼·상세 버튼·모달 확인 버튼 모두 같은 동사).
@@ -3204,7 +3219,9 @@ function prodTrackDetail(dd,rd,fd,sd,seatToken,gi,sn,d){
     h+='<div class="grp-l">식순 '+_pbt+'</div>'
       +row('코스', (sm3.course||'')+(sm3.count?(' · '+sm3.count+'개 순간'):'')+(sm3.min?(' · '+sm3.min):''))
       +row('순서 흐름', (Array.isArray(sm3.flow)&&sm3.flow.length)?_admFlowFix(sm3.flow,s3d).join(' → '):'')   /* [CAKE_OLD_OFF_1017] */   /* [ADM_SUM_ESC] 배열 아니면(깨진 초안) 행만 비운다 — join 이 던져 상세가 통째로 죽던 것 */
-      +row('성혼 선언', _declOn(s3d)?('읽는 분 · '+_declWhoOf(s3d)+((s3d.declBless==='yes'||s3d.declBless==='no')?(' · 첫 덕담도 이어서 '+(s3d.declBless==='yes'?'네':'아니요')):'')):'')   /* [DECL_TITLE_1031] 호칭 · 덕담 이어 하기 답(호칭 · 순서가 바뀐 뒤의 옛 답은 빌더가 다시 묻는다) */   // ★DECL_ADMIN_MIRROR · [DECLARE_ANYONE] 두 분이 적은 분(안 적었으면 «아직 안 정함») · 선언을 뺀 예식은 행 없음
+      +row('성혼 선언', _declOn(s3d)?('읽는 분 · '+_declWhoOf(s3d)+((s3d.declBless==='yes'||s3d.declBless==='no')?(' · 첫 덕담도 이어서 '+(s3d.declBless==='yes'?'네':'아니요')):'')):'')
+      +(_declOn(s3d)&&_declStudioOn(s3d)?row('선언문 할 일', DECL_STUDIO_TODO.map(function(x){ return '예식 '+x[0]+'일 전 · '+x[1]; }).join(' → ')+(String(s3d.declLine||'').trim()?(' · 두 분 한 문장 «'+String(s3d.declLine).replace(/\s+/g,' ').trim().slice(0,80)+'»'):' · 두 분 한 문장 아직 없음')+(String(s3d.declScene||'').trim()?(' · 장면 «'+String(s3d.declScene).replace(/\s+/g,' ').trim().slice(0,80)+'»'):'')):'')
+      +(_declOn(s3d)&&_declStudioOn(s3d)?row('녹음 입력 글 · 예식 4일 전', (function(){ var r=_declStudioRecOf(s3d,(d&&d.contractReq&&d.contractReq.weddingDate)||(d&&d.pin&&d.pin['예식일'])||''); return '여는 말 «'+r[0]+'» · 선언문 «'+r[1]+'»'; })()):'')   /* ★[DECL_REC_SUNGHON_1129] 녹음용 글(«성:혼») — 이 줄에만 · 이름 ○○○ 은 녹음할 때 넣는다 */   /* ★[DECLARE_STUDIO_1129] 모먼트 에디트(나레이션)를 고른 예식만 — 6일 전 다듬기 → 5일 전 두 분 확인 → 4일 전 녹음 · 검사 → 3일 전 재생 목록 · 인쇄 */   /* [DECL_TITLE_1031] 호칭 · 덕담 이어 하기 답(호칭 · 순서가 바뀐 뒤의 옛 답은 빌더가 다시 묻는다) */   // ★DECL_ADMIN_MIRROR · [DECLARE_ANYONE] 두 분이 적은 분(안 적었으면 «아직 안 정함») · 선언을 뺀 예식은 행 없음
       +row('반지 교환', s3d.ring==='off'?'뺌':'')
       /* [GOODS_CHOICE 2026-09-25 사장님 · 코워크 회신4 5-1] 케이크 · 부모님께 드릴 꽃 — 맡긴 예식은 주문해야 한다(별도 비용).
          초안(summary.goods)은 고객 기기가 만든 값이라 배열이 아니면 행을 비운다([ADM_SUM_ESC]). */

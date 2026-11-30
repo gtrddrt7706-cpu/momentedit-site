@@ -9547,6 +9547,35 @@ if command -v node >/dev/null 2>&1; then
   _dw=$(node -e "const D=require('./assets/ritual-data.js'),O=require('./assets/ritual-open.js');console.log([!!D.DECLWHO,!!O.CHIPS.declare,!!(D.DECLBY&&D.DECLBY.nar)].join(','))" 2>/dev/null)
   [ "$_dw" = "false,false,true" ] || { echo "REVERT? 성혼 선언 읽는 분 목록 · 칩이 되살아났거나 선언문이 없다 (목록,칩,선언문 = $_dw · 기대 false,false,true) — [DECLARE_ANYONE 2026-10-12] · [ASK_RETIRED]·[CHORUS_RETIRED]"; fail=1; }
 fi
+# ★★[DECLARE_STUDIO_1129 2026-11-29 대표님 «선택으로 하자 · 나레이션으로 할 수도 있게»] 읽어 주실 분에 «모먼트 에디트(나레이션)» 선택지 — 스위치(DECL_STUDIO)는 꺼 둔다
+#   끄면 엔진 · 준비 목록 · 읽는 분 · 호칭 칩 · 관리 화면이 지금과 같다(A1) · 켠 사본에서 칩 · 흐름(자리로 줄 없음) · A · B안 · 서명 한 번 · 관리 할 일(A2 · A3) · 화면(B)
+#   ★스위치를 켜는 것은 성우 최종 + «지금 vs 바뀐 뒤» 대표님 승인 뒤 — 켜는 커밋에서 이 검사의 A1 «스위치 꺼짐»을 함께 고친다(가족 낭독 · 합송 · 하객 답하기 금지는 그대로)
+chk 'DECLARE_STUDIO_1129' assets/ritual-open.js 3
+chk 'DECLARE_STUDIO_1129' assets/ritual-cue.js 3
+chk 'DECLARE_STUDIO_1129' assets/ritual-data.js 3
+chk 'DECLARE_STUDIO_1129' order-preview.html 8
+chk 'DECLARE_STUDIO_1129' admin.html 2
+chk '  var DECL_STUDIO = false;' assets/ritual-open.js 1
+chk 'var DECL_STUDIO=false;' admin.html 1
+# ★[DECL_NAME_1130 J-1129-192 · 대표님 11/30 14:29 «추천대로»] 모먼트 에디트 선언문 첫머리 «신랑 ○○○, 신부 ○○○ 두 사람은,» — 옛 «○○○ 군과 신부 ○○○ 양은,» 되살리기 금지(사람이 읽는 판 DECL_REF_PRINT 는 범위 밖)
+chk 'DECL_NAME_1130' assets/ritual-open.js 1
+chk 'DECL_NAME_1130' admin.html 1
+chk "'신랑 ' + g + ', 신부 ' + b + ' 두 사람은, '" assets/ritual-open.js 2
+chk "'신랑 ○○○, 신부 ○○○ 두 사람은, '" admin.html 1
+nochk "' 군과 신부 ' + b + ' 양은, '" assets/ritual-open.js
+nochk "'신랑 ○○○ 군과 신부 ○○○ 양은, '" admin.html
+chk '신랑 이서준, 신부 정하윤 두 사람은, ' scripts/audit/decl-studio.mjs 3
+# ★[DECL_REC_SUNGHON_1129 부서 결정 11/29] 녹음 입력 글만 «성혼» → «성:혼»(받아쓰기 엔진 셋 점검) — 화면 · 인쇄 · 대본은 «성혼» 그대로 · decl-studio A4 가 샘을 막는다
+chk 'DECL_REC_SUNGHON_1129' assets/ritual-open.js 1
+chk 'DECL_REC_SUNGHON_1129' assets/ritual-cue.js 1
+chk 'DECL_REC_SUNGHON_1129' admin.html 2
+chk 'DECL_REC_SUNGHON_1129' scripts/audit/decl-studio.mjs 2
+if command -v node >/dev/null 2>&1; then
+  node scripts/audit/decl-studio.mjs >/dev/null 2>&1 \
+    || { echo 'FAIL decl-studio: 성혼 선언 «모먼트 에디트(나레이션)» 선택지가 어긋났다(끄면 지금 그대로 · 켜면 칩 · 흐름 · 글 틀) — node scripts/audit/decl-studio.mjs'; fail=1; }
+  node scripts/audit/decl-studio.mjs --selftest >/dev/null 2>&1 \
+    || { echo 'FAIL decl-studio --selftest: 깨 보기에서 빨강이 안 나온다(죽은 검사) — node scripts/audit/decl-studio.mjs --selftest'; fail=1; }
+fi
 chk "'declare-ask-a': 1" assets/ritual-cue.js 1
 # ★[EVENT_SCRIPT] 성우별은 «녹음»의 자, 이벤트별은 «판단»의 자 — 진희 문제가 성우별에 숨어 있었다
 chk 'EVENT_SCRIPT' scripts/audit/event-script.mjs 1
