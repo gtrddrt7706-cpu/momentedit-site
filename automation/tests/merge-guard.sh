@@ -25097,3 +25097,16 @@ chk "'acceptProposal', 'rebookPick'" automation/platform/95_notify.gs 1
 chk 'REBOOK_1130' scripts/audit/rebook.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/rebook.mjs >/dev/null 2>&1; _rb=$?; if [ "$_rb" != 0 ]; then echo "FAIL rebook: 다시 예약하기(스위치 · 허용 표시 · 예약금 갈래 · 단계 · 끈 판 그대로)가 어긋났습니다 — node scripts/audit/rebook.mjs [REBOOK_1130]"; fail=1; else echo "ok rebook [REBOOK_1130]"; fi; fi
 chk "if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) renderConsult" mypage.html 1
+# ── 2026-11-30 3-9 · 부장 J-1129-151 · 솔라피 T25 «내일 예식» 15:04 승인 — 보내는 코드(꺼진 채 · 준비 체크 켜는 날 off 를 뗀다)
+chk 'EVE_T25_1130' automation/platform/70_journey.gs 4
+chk 'EVE_T25_1130' automation/platform/95_notify.gs 6
+chk "'cust.eveReminder':     { to: 'customer', need: false, off: true," automation/platform/95_notify.gs 1   # 켜기 전까지 off — 아무것도 안 나간다
+chk "'25': \['cust.eveReminder'\]" automation/platform/95_notify.gs 1
+chk "var EVE_NONE = '· 준비 체크는 모두 마치셨어요';" automation/platform/95_notify.gs 1   # #{남은} 빈 날 값(부장 판정)
+chk "function sendEveReminders() { _trigIn_(arguments\[0\]);" automation/platform/70_journey.gs 1
+chk "if (!meta || meta.off) return { ok: true, skipped: 'off', sent: 0 };" automation/platform/70_journey.gs 1
+chk "{ fn: 'sendEveReminders',        hour: 18," automation/platform/70_journey.gs 1
+chk '### T25 · 내일 예식 — `cust.eveReminder`' automation/알림톡_템플릿_신청문안.md 1
+chk '본 메시지는 모먼트에디트와 예식 계약을 하신 고객님께, 예식 하루 전에 발송되는 정보성 메시지입니다.' automation/알림톡_템플릿_신청문안.md 1
+chk 'EVE_T25_1130' scripts/audit/eve-t25.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/eve-t25.mjs >/dev/null 2>&1; _eve=$?; if [ "$_eve" = 0 ]; then echo 'ok eve-t25: T25 내일 예식 — 꺼짐 0건 · 하루 전 한 번 · 변수 · 승인 본문'; else echo 'FAIL eve-t25: T25 내일 예식 보내는 코드가 어긋났습니다 — node scripts/audit/eve-t25.mjs'; fail=1; fi; fi

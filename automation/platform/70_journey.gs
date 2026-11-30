@@ -1945,6 +1945,54 @@ function _holdCalDelete(hold) { _gsr_();
 
 // [트리거·일1회] 임시고정 만료 D-3 — 고객에게 1회 안내(메일 직송+카톡 키). 가예약.expiryNoticed로 중복 방지.
 //   + 캘린더 정리/백필: 만료된 홀드의 이벤트 삭제, 승인됐는데 이벤트 없는 홀드(헬퍼 도입 전 승인분) 생성.
+/* ★★[EVE_T25_1130 2026-11-30 부장 J-1129-151 · 솔라피 T25 «내일 예식» 15:04 승인] 예식 하루 전 18시(setupAllTriggers) — 예식 계약한 고객에게 한 번.
+   대상: 계약상태 서명완료 · 현재단계 PRODUCTION_STAGES(입금완료 · 제작중) · 웨딩스냅 아님(촬영 · 예식이 아님) · 예식일 = 내일(한국 날짜 · _payWeddingYmd)
+   한 번만: 보낸 뒤 스크립트 속성 EVE_<코드>_<예식일> 를 적는다 — 같은 고객 같은 예식에 두 번 안 간다 · 예식일이 바뀌면 새 예식이라 그날 다시 한 번
+   ★스위치: NOTIFY_EVENTS['cust.eveReminder'].off 가 true 면 바로 끝난다(보냄 0 · 기록 0) — 준비 체크(마이페이지 PREPCHK_ON)를 켜는 날 함께 off 를 뗀다
+   변수: #{도착} 두 분 도착 시각(계약정보 weddingTime · 슬롯 저장값이 곧 도착 시각 [SLOT_CLOCK]) · #{남은} 식순 준비 목록에서 두 분이 챙길 것 중 아직 체크 안 한 것
+   도착 시각이 없으면 보내지 않고 관리자 메일 한 줄(보낼 글이 거짓이 되지 않게) · 21 ~ 8시 보류 규칙은 notifyKakao 가 그대로 지킨다 */
+function sendEveReminders() { _trigIn_(arguments[0]);   // [EVE_T25_1130] 내일 예식 안내 · 예식 하루 전 18시
+  var meta = (typeof NOTIFY_EVENTS !== 'undefined') ? NOTIFY_EVENTS['cust.eveReminder'] : null;
+  if (!meta || meta.off) return { ok: true, skipped: 'off', sent: 0 };   // [EVE_T25_1130] 꺼짐 — 아무것도 안 나가고 아무것도 안 적는다
+  var sh = getCustomersSheet(), colOf = buildHeaderIndex(sh), last = sh.getLastRow();
+  if (!colOf['개인코드'] || last < P.DATA_START_ROW) return { ok: true, sent: 0 };
+  var vals = sh.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sh.getLastColumn()).getValues();
+  var tom = _shiftYmd(Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), 1), props = PropertiesService.getScriptProperties(), sent = 0, miss = [];
+  for (var i = 0; i < vals.length; i++) {
+    var row = vals[i], r = { get: function (h) { var k = colOf[h]; return k ? row[k - 1] : ''; } };
+    var code = String(r.get('개인코드') || '').trim(); if (!code) continue;
+    if (String(r.get('계약상태') || '').trim() !== '서명완료') continue;
+    if (PRODUCTION_STAGES.indexOf(String(r.get('현재단계') || '').trim()) === -1) continue;
+    if (String(r.get('상품타입') || '').trim() === '웨딩스냅') continue;
+    var wed = _payWeddingYmd(r); if (!wed || wed !== tom) continue;
+    var key = 'EVE_' + code + '_' + wed; if (props.getProperty(key)) continue;   // [EVE_T25_1130] 같은 예식에 한 번
+    var cust = null; try { cust = findCustomerByCode(code); } catch (e) { cust = null; } if (!cust) continue;
+    var x = _eveVars_(cust); if (!x.arrive) { miss.push(code); continue; }
+    var ret = false; try { ret = notifyKakao('cust.eveReminder', code, x); } catch (e) { ret = false; }
+    if (ret === true || ret === 'held' || ret === 'mail') { props.setProperty(key, fmtKST(new Date())); sent++; }   // 'off'(전역 발송 꺼짐) · false 는 보낸 것이 아니다 — 적지 않는다
+  }
+  if (miss.length) { try { if (typeof _nfAdminLineEmail === 'function') _nfAdminLineEmail('내일 예식 안내(T25)를 못 보냈어요 · 도착 시각이 비어 있음 ' + miss.length + '건 · ' + miss.join(', ')); } catch (e) {} }
+  return { ok: true, sent: sent, miss: miss.length };
+}
+/* [EVE_T25_1130] T25 변수 값 — 신청문안 «T25» 칸의 쓰는 법 그대로(#{도착} «오전 9시» · #{남은} «· 챙기실 것: 반지 두 개» 최대 한 줄 · 사람 이름 없음 · 역할 · 물건 이름만) */
+function _eveVars_(cust) { _gsr_();
+  var rec = {}; try { rec = _parseJsonSafe(cust.get('동의기록')) || {}; } catch (e) { rec = {}; }
+  var t = String(((rec.계약정보 || {}).weddingTime) || '').trim(), m = t.match(/^(\d{1,2}):(\d{2})$/), arrive = '';
+  if (m) { var h = +m[1], mi = +m[2]; arrive = (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + '시' + (mi ? ' ' + mi + '분' : ''); }   // 09:00 → 오전 9시 · 12:20 → 오후 12시 20분
+  var names = [];
+  try {
+    var rd = (_prodLoad(cust) || {}).ritualDraft || {}, S = rd.S || {}, prep = (rd.summary && Array.isArray(rd.summary.prep)) ? rd.summary.prep : [], mkc = S.mkc || {}, on = S.on || {}, jOf = {};
+    prep.forEach(function (q) {   // assets/send-list.js «두 분이 준비할 것»과 같은 셈(순간마다 순번 j · 체크 열쇠 p:<순간>:<j> · 'site' 는 안 챙김)
+      if (!q || !q.k) return;
+      var j = jOf[q.k] = (jOf[q.k] == null ? 0 : jOf[q.k] + 1);
+      if ((q.cat || 'send') !== 'bring' || (q.who && q.who !== 'couple') || !on[q.k]) return;
+      var v = mkc['p:' + q.k + ':' + j]; if (v && v !== 'site') return;
+      var w = String(q.what || ''), cut = w.indexOf(' · '), nm = (cut > 0 ? w.slice(0, cut) : w).trim(); if (nm && names.indexOf(nm) < 0) names.push(nm);
+    });
+  } catch (e) { names = []; }
+  var left = names.length ? ('· 챙기실 것: ' + names.slice(0, 2).join(' · ') + (names.length > 2 ? ' 외 ' + (names.length - 2) + '개' : '')) : EVE_NONE;
+  return { arrive: arrive, left: left };
+}
 function sendHoldExpiryNotices() { _trigIn_(arguments[0]);
   var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet);
   var last = sheet.getLastRow(); if (last < P.DATA_START_ROW) return;
@@ -2388,6 +2436,7 @@ function setupAllTriggers() { _requireAdmin();
     { fn: 'sendMidReminders',        hour: 10, label: '중도금 D-149 리마인드' },
     { fn: 'sendArchiveExpiryNotices', hour: 11, label: '결과물 보관 만료 7일 전 통지' },
     { fn: 'sendVideoDueNotices',     hour: 10, label: '식전 · 식중 영상 기한 안내(예식 14일 · 7일 전 · 89_prevideo) [MID_VIDEO_1106]' },
+    { fn: 'sendEveReminders',        hour: 18, label: '내일 예식 안내(T25 · 예식 하루 전 · 스위치 꺼져 있으면 아무것도 안 함) [EVE_T25_1130]' },
     { fn: 'aiDaily',                 hour: 9,  label: 'AI 직원실 일일 안전점검·요약·인계 24h 리마인드' },
     { fn: 'weeklyBackup',            hour: 5,  weekly: true, label: '주간 데이터 백업(스프레드시트 사본·최근 8주 보관)' },
     { fn: 'weeklyReceiptAudit',      hour: 9,  weekly: true, label: '현금영수증 미발행 주간 점검(월)' },

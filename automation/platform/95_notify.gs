@@ -100,6 +100,9 @@ var NOTIFY_EVENTS = {
   'cust.holdExpiring':    { to: 'customer', need: true,  desc: '임시고정 만료 임박(D-3) — 상담/연장 안내' },
   'cust.holdReleased':    { to: 'customer', need: false, off: true, desc: '예식일 임시고정 해제됨' },
   'cust.consultDayBefore':{ to: 'customer', need: false, desc: '상담 하루 전 안내' },
+  /* ★[EVE_T25_1130 2026-11-30 부장 J-1129-151 · 솔라피 T25 «내일 예식» 15:04 승인] 예식 하루 전 18시(70_journey sendEveReminders) · 같은 예식에 한 번.
+     ★스위치 — off:true 인 동안은 sendEveReminders 가 아무것도 보내지 않고 기록도 남기지 않는다. 준비 체크(마이페이지 PREPCHK_ON)를 켜는 날 함께 off 를 뗀다 */
+  'cust.eveReminder':     { to: 'customer', need: false, off: true, desc: '내일 예식 안내(예식 하루 전 18시 · 도착 시각 · 남은 챙길 것) — T25 · 준비 체크 켜는 날까지 꺼 둠' },
   'cust.archiveExpiring': { to: 'customer', need: true,  off: true, desc: '결과물 보관 만료 임박 · 다운로드 안내(2026-06-23 카톡 끔 · 메일로만 = sendArchiveExpiryNotices가 메일 발송)' }
 };
 
@@ -491,6 +494,7 @@ function _nfWon(n) { _gsr_();
 function _nfDday(d) { _gsr_(); return (typeof d === 'number' && isFinite(d) && d >= 0) ? ('D-' + d) : '예정'; }
 
 var NF_MYPAGE = 'momentedit.kr/mypage.html';
+var EVE_NONE = '· 준비 체크는 모두 마치셨어요';   // [EVE_T25_1130] #{남은} 빈 날 값(부장 판정 11/30 · 마이페이지 «준비 체크» 이름 · 버튼 «준비 확인하기»와 이어진다)
 // [MPD3_D2 2026-07-25] 알림 → 카드 딥링크 — 마이페이지 링크에 이벤트별 ?focus= 부여(프론트가 해당 카드로 스크롤+1회 강조 · 미지 값은 프론트가 무시).
 //   이벤트↔카드 매핑표: consult=상담/예약 카드(mp_consult) · fitting=시착 동의(mp_fitting) · contract=계약서/계약정보·예식일 변경(mp_contract)
 //   mid=중도금(mp_midpayment) · balance=잔금(mp_balance) · result=결과물(mp_result) · production=예식 준비(mp_production)
@@ -545,6 +549,12 @@ function _nfCustomerMsg(event, name, x) { _gsr_();
     case 'cust.midDue':
       return { vars: { '#{이름}': name, '#{디데이}': String(x.dday != null ? x.dday : '') },
         text: '[모먼트에디트] ' + name + '님, 중도금 일정을 안내드립니다(예식 ' + _nfDday(x.dday) + '). 금액과 계좌는 마이페이지에 정리해 두었어요. 입금자명을 남겨주시면 확인이 더 빨라요. ' + _nfMy('mid') };
+    case 'cust.eveReminder': {   /* ★[EVE_T25_1130] 내일 예식 — #{도착}(두 분 도착 시각 «오후 12시 20분») · #{남은}(«· 챙기실 것: …» 한 줄 · 없으면 «· 준비 체크는 모두 마치셨어요» 부장 판정)
+                                     값은 sendEveReminders 가 _eveVars_ 로 만들어 넘긴다 · 비어 오면 같은 규칙으로 채운다(승인 본문 줄이 비지 않게) */
+      var _ea = String(x.arrive || '').trim() || '마이페이지에서 확인해 주세요', _el = String(x.left || '').trim() || EVE_NONE;
+      return { vars: { '#{이름}': name, '#{도착}': _ea, '#{남은}': _el },
+        text: '[모먼트에디트] ' + name + '님, 모먼트에디트와 계약하신 예식이 내일이에요. 두 분 도착: ' + _ea + ' ' + _el + ' 준비는 마이페이지에서 확인하실 수 있어요. ' + _nfMy('production') };
+    }
     case 'cust.videoDue': {   /* ★[MID_VIDEO_1106 체크리스트 13] 영상 확정 기한 — 무엇(식전 영상 · 식중 영상) · 기한(예식 7일 전 23:59) · 안 보내면 영상 없이 */
       var _vd = String(x.due || ''), _vm = _vd.match(/^(\d{4})-(\d{2})-(\d{2})$/), _vt = _vm ? ((+_vm[2]) + '월 ' + (+_vm[3]) + '일') : '예식 7일 전';
       return { vars: { '#{이름}': name, '#{영상}': String(x.what || '영상'), '#{기한}': _vt },
@@ -760,6 +770,7 @@ function setKakaoTemplates() { _requireAdmin();
   var map = {
     'cust.consultConfirmed':    '',   // T01 상담확정
     'cust.consultDayBefore':    '',   // T02 하루전
+    'cust.eveReminder':         '',   // T25 내일 예식 [EVE_T25_1130]
     'cust.timeProposed':        '',   // T03 시간변경
     'cust.fittingRequest':      '',   // T04 시착동의서
     'cust.contractArrived':     '',   // T05 계약서도착
@@ -839,6 +850,7 @@ function importKakaoTemplates() { _requireAdmin();
     '19': ['cust.couponIssued'],   // CPN_NOTIFY
     '20': ['cust.resultOriginal'], '21': ['cust.resultRetouch'], '22': ['cust.refundAcctReq'],   // TPL_KEEP 2026-09-25 신청분
     '26': ['cust.consultCanceled'],   // [CANCEL_T26_1130] 상담 취소(관리자) · 3-0 신청 yB21CVvJ7F
+    '25': ['cust.eveReminder'],   // [EVE_T25_1130] 내일 예식 · 2026-11-30 15:04 승인(보내는 코드가 생겨 «제외»에서 «매핑»으로)
     '23': ['cust.videoDue']   // [MID_VIDEO_1106] 영상 확정 기한(신청 전 · 그 전엔 이메일)
   };
   var date = new Date().toISOString();
@@ -1125,6 +1137,7 @@ var NF_EMAIL_TITLE = {
   'cust.balancePre':          { subj: '잔금 일정을 안내드립니다', head: '잔금 안내', btn: '금액·계좌 확인' },
   'cust.balanceDue':          { subj: '잔금 일정을 안내드립니다', head: '잔금 안내', btn: '금액·계좌 확인' },
   'cust.videoDue':            { subj: '영상 확정 기한이 다가와요', head: '영상 확정 기한', btn: '영상 확인하기' },   // [MID_VIDEO_1106]
+  'cust.eveReminder':         { subj: '내일 예식 안내', head: '내일 예식이에요', btn: '준비 확인하기' },   // [EVE_T25_1130] 알림톡 버튼과 같은 이름
   'cust.holdExpiring':        { subj: '예식일 임시고정 만료 안내', head: '임시고정 만료 임박', btn: '상담 확정하러 가기' },
   'cust.changeConfirmed':     { subj: '예식일 변경이 적용되었습니다', head: '예식일 변경 적용', btn: '변경 내용 확인' },
   'cust.changeDeclined':      { subj: '예식일 변경 안내', head: '예식일 변경 보류', btn: '다시 요청하기' },
