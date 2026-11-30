@@ -653,7 +653,7 @@
       var tg=(top&&more)?'<button type="button" class="pk-link mu-lfold" data-fk="bedlfold:'+sg+'" aria-expanded="'+(op?'true':'false')+'" aria-controls="'+e(boxId(sg))+'-ro" onclick="bedAct(\'lfold\',\'\',\'\',\''+sg+'\')">'+(op?'접기':'펼치기')+'</button>':'';
       h+='<li class="mu-row'+(tg?' mu-rowf':'')+'" data-f="'+e(f)+'">'+(emb()?plBtn(sg,k,p,pl,miss):'')+'<span class="mu-info"><span class="mu-t">'+e(p.t)+((top&&more&&!op)?'<span class="mu-more"> 외 '+more+'곡</span>':'')+'</span><span class="mu-a">'+e(p.a||'')+'</span>'+((cl&&top)?'<span class="bed-carry">'+cl+'</span>':'')+(top?subLine(sg,'span'):'')+'</span>'+rowLd(sg,f)+tg+'</li>'; });
     var none=emb()&&AV.st==='ok'&&!Object.keys(AV.set).length;   /* ★[DETAIL_R4_1101 ⑦] 안내 칸(하객 맞이 · 테이블)도 빈 목록이면 한 줄 + 다시 불러오기 — 종전엔 ▶ 다섯이 흐려지기만 했다 */
-    return h+'</ul>'+(none?'<p class="bgm-note bed-av">곡 목록을 불러오지 못했어요 · <button type="button" class="pk-link" data-fk="bedrelist:'+sg+'" onclick="bedAct(\'relist\',\'\',\'\',\''+sg+'\')">다시 불러오기</button></p>':'')+(emb()?'':'<p class="bgm-note bed-note">'+PUB_NOTE+'</p>'); }
+    return h+'</ul>'+(none?'<p class="bgm-note bed-av">곡 목록을 불러오지 못했어요 · <button type="button" class="pk-link" data-fk="bedrelist:'+sg+'" onclick="bedAct(\'relist\',\'\',\'\',\''+sg+'\')">다시 불러오기</button></p>':'')+pubNote(sg,k); }
   function dupHtml(sg){ if(carried(sg)) return ''; var pv=P.dupSeg?P.dupSeg(St(),sg,segOn):'';   /* [DETAIL_R3_1101 ⑧] 담긴 순간만 · 화면 한 줄은 두 분이 고른 곡 기준(파일이 없어 대체곡이 흘러도 두 분 선택은 그대로 보인다) */ return pv?'<p class="bgm-note bed-dup">'+e(labelOf(pv))+'에서도 고른 곡이에요</p>':''; }
   function foldHtml(sg,k,s){ var gl=labelOf(sg)+' 음악', pl=CARD.f===s.f&&CARD.sg===sg, miss=AV.st==='ok'&&!AV.set[s.f];
     return '<div class="mu-fold1">'
@@ -665,6 +665,13 @@
   /* ★[SONG_ROW_LINES_1101 사장님 «이건 삭제해도 될 것 같아»] 곡 칸 아래 «고르지 않으시면 ‹1순위›로 준비해요 · ‹곡›부터 이어서 틀어요» 를 걷었다 — ✓ 표시로 충분 · «고르지 않으시면 ‹1순위›»는 한눈에 보기 요약(sumOf)에만.
        공개 미리보기만 «마이페이지에서 들어 볼 수 있어요» 한 줄 · 되살리지 말 것 */
   var PUB_NOTE='마이페이지에서 들어 볼 수 있어요';
+  /* ★[R1_POLISH_1130 #8 PUB_NOTE_ONCE] 공개 미리보기의 «마이페이지에서 들어 볼 수 있어요»(곡 목록 아래 · 곡 줄이 없는 순간은 «음악은 마이페이지에서 …»)가 음악이 있는 순간마다 되풀이됐다(디자인 점검 1라운드) —
+       식순 차례상 첫 음악 칸 한 곳에만(하객 맞이 → 본식 차례) · 그 순간 안에서도 한 번(앞 곡 목록 하나) · 마이페이지 안(emb)은 원래대로 없음 · 되풀이를 되살리지 말 것 */
+  function pubRaw(k){ var sg=segAt(k); if(!sg) return false; if(/^(free|letter)$/.test(k)&&bedOn(k==='free'?'S5':'S6')) return false; return true; }
+  function hasMu(k){ return CUST.some(function(s){ return chooser(s)===k; })||(/^(free|letter)$/.test(k)&&bedOn(k==='free'?'S5':'S6'))||pubRaw(k); }
+  function pubK(){ var q=['guest'].concat(seq()); for(var i=0;i<q.length;i++){ if(onOf(q[i])&&hasMu(q[i])) return q[i]; } return ''; }
+  var PN={ k:'', seg:'' };   /* 한 번 그리는 동안 이 순간에 이미 쓴 칸(곡 목록이 둘이면 앞 것만) */
+  function pubNote(sg,k){ if(emb()||!k||k!==pubK()) return ''; if(PN.k===k&&PN.seg&&PN.seg!==sg) return ''; PN.k=k; PN.seg=sg; return '<p class="bgm-note bed-note">'+PUB_NOTE+'</p>'; }
   function listHtml(sg,k){ if(isList(sg)) return listRoHtml(sg,k); var L=P.list(sg), cur=picked(sg), gl=labelOf(sg)+' 음악 곡', cs=cur?P.byF(cur):null;
     var cr=!cur&&carried(sg); if(folded(sg)&&(cs||cr)) return foldHtml(sg,k,cs||P.byF(cr.f));   /* [MUSIC_FOLD_1031 · MUSIC_FOLD_PICK_1031] 고른 곡이 있으면 접힌 한 줄 · «바꾸기»로 편 방문만 목록 */
     var h='<ul class="mu-list" role="radiogroup" aria-label="'+e(gl)+'">';
@@ -673,7 +680,7 @@
         +(emb()?plBtn(sg,k,p,pl,miss):'')
         +'<button type="button" class="mu-pick" role="radio" aria-checked="'+on+'" tabindex="'+((on||(!cur&&i===0))?0:-1)+'" data-fk="bed:'+sg+':'+p.f+'" onclick="bedAct(\'pick\',\''+p.f+'\',\''+e(k)+'\',\''+sg+'\')"><span class="mu-t">'+e(p.t)+'</span><span class="mu-a">'+e(p.a||'')+'</span></button>'+rowLd(sg,p.f)+'</li>'; });   /* ★[SONG_ROW_PLAIN_1101 사장님 «제목 가수만 나오면 될 거 같아»] 곡 줄은 제목 · 가수(연주자)만 — «노래» · 판(src) · 분위기 한 줄(why)은 화면에서 뺐다(데이터는 bgm-picks.js 그대로 · 콘솔 설정 화면 그대로) · 가사 있는 곡 안내는 고른 뒤 아래 한 줄이 맡는다 */
     var none=emb()&&AV.st==='ok'&&!Object.keys(AV.set).length;   /* ★[BED_EMPTY_RELIST_1031 식순 걷기 3라운드 3] 들어 볼 곡이 하나도 없다고 받았으면 한 줄 + 다시 불러오기(입장 추천 곡과 같게) */
-    return h+'</ul>'+subLine(sg)+(!cur&&LONG[sg]?longLine(sg):'')+(none?'<p class="bgm-note bed-av">아직 들어 볼 수 있는 곡이 없어요 · <button type="button" class="pk-link" data-fk="bedrelist:'+sg+'" onclick="bedAct(\'relist\',\'\',\'\',\''+sg+'\')">다시 불러오기</button></p>':'')+(emb()?'':'<p class="bgm-note bed-note">'+PUB_NOTE+'</p>')+(cs&&cs.vocal?'<p class="bgm-note bed-voc">가사가 있는 곡이라 안내 말씀 때는 더 작게 깔려요</p>':'')+dupHtml(sg); }   /* [BGM_FIX_1030] «노래» · 고른 곡이 노래면 한 줄 */
+    return h+'</ul>'+subLine(sg)+(!cur&&LONG[sg]?longLine(sg):'')+(none?'<p class="bgm-note bed-av">아직 들어 볼 수 있는 곡이 없어요 · <button type="button" class="pk-link" data-fk="bedrelist:'+sg+'" onclick="bedAct(\'relist\',\'\',\'\',\''+sg+'\')">다시 불러오기</button></p>':'')+pubNote(sg,k)+(cs&&cs.vocal?'<p class="bgm-note bed-voc">가사가 있는 곡이라 안내 말씀 때는 더 작게 깔려요</p>':'')+dupHtml(sg); }   /* [BGM_FIX_1030] «노래» · 고른 곡이 노래면 한 줄 */
   /* ② 순간 쪽 «고르기» 칸 — 이 순간이 첫 담긴 순간인 구간마다 «‹순간› 음악» 줄 하나 */
   function rowHtml(k){ var h=''; setTimeout(pfScan,0);   /* [SONG_CARD_TAP_1101] 그려진 뒤 곡 칸을 지켜본다 */
     CUST.forEach(function(sg){ if(chooser(sg)!==k) return; var gl=labelOf(sg.id)+' 음악'; list();
@@ -684,6 +691,7 @@
   function subHtml(slot,k){ var sg=SUB[slot]; if(!sg||!bedOn(slot)) return ''; list(); return '<div class="bed-box bed-sub" id="'+boxId(sg)+'" data-seg="'+sg+'" data-k="'+e(k)+'">'+listHtml(sg,k)+'</div>'; }
   /* 공개 미리보기 — 이 순간 전체 듣기 아래 한 줄(이 쪽에 곡 줄이 없을 때만 · 곡 줄이 있으면 그 아래 한 줄이 같은 말을 한다) */
   function pubLine(k){ if(emb()) return ''; var sg=segAt(k); if(!sg) return ''; if(CUST.some(function(s){ return chooser(s)===k; })) return '';
+    if(k!==pubK()) return '';   /* [R1_POLISH_1130 #8 PUB_NOTE_ONCE] 첫 음악 칸에서만 */
     if(/^(free|letter)$/.test(k)&&bedOn(k==='free'?'S5':'S6')) return '';
     return '<p class="mk-ploff bed-pub">음악은 마이페이지에서 함께 들어 볼 수 있어요</p>'; }
   /* ④ 한눈에 보기 — 구간마다 «‹순간› · ‹곡›» / «‹순간› · 고르지 않으시면 ‹1순위›» (축사 · 편지는 bgm-form 이 «음악과 함께» 뒤에 붙인다) */

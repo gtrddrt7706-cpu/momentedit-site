@@ -22159,8 +22159,9 @@ nochk '→ 모여서 단체 사진' order-preview.html
 nochk '앞으로 돌아와 축배와 닫는 인사로' assets/ritual-open.js
 nochk '앞으로 돌아와 축배와 닫는 인사로' assets/ritual-story.js
 chk 'PROG_COUNT_1031' order-preview.html 2
-chk '빠뜨린 <b class="mk-num">' order-preview.html 1   # [MK_HEAD_D 1101] 화면은 «빠뜨린 4»로 줄였다 · 읽는 글은 «확인할 항목이 남은 순간 n곳»
-chk '이미 살펴본 순간 중 확인할 항목이 남은 순간' order-preview.html 1
+chk '빠뜨린 <b class="mk-num">' order-preview.html 1   # [MK_HEAD_D 1101] 화면은 «빠뜨린 4»로 줄였다(이름은 대표님 결정 대기 · 숫자는 R1_POLISH_1130 부터 «남은 할 일»과 같은 셈)
+chk '이미 살펴본 순간에서 남은 할 일 ' order-preview.html 1   # [R1_POLISH_1130 #6 ONE_COUNT] 알약 수 = 할 일 수(순간 수 아님) · 옛 읽는 글 «확인할 항목이 남은 순간 n곳»
+nochk '확인할 항목이 남은 순간' order-preview.html
 chk 'BLESS_UNPICK_1031' order-preview.html 1
 
 # ★★[MK_HEAD_D 1101 사장님 «바꾸자»(GPT 3라운드 D안 · 코워크 수정 «선은 도구 줄 아래»)] ② 순간 쪽 머리
@@ -25021,3 +25022,25 @@ chk "if (q.fire === 'clock' && q.atMin != null && startAt && !clockGone(q)) t = 
 chk 'CONSOLE_NEXT_TEXT_1130' scripts/audit/console-next-1130.mjs 1
 chk "{ name: i, tests: 'console-next-1130' }" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
+# ★★[R1_POLISH_1130 2026-11-30 J-1129-198 디자인 점검 1라운드 작은 고침] 식순 짓기 — #1 장면 그림 아래 옅은 그라데이션 · #2 멘트 말투 칩 한 차례(TONE_ORDER) ·
+#   #6 위 알약 «빠뜨린 n» = «남은 할 일 n가지»(같은 셈) · #7 한눈에 보기 «이동하기» → «채우기 / 고치기» · #8 «마이페이지에서 들어 볼 수 있어요»는 첫 음악 칸 한 번 ·
+#   #4(⊙ 뜻 한 줄)는 [FIX_LEG_OFF] 10/06 대표님 결정과 부딪혀 넣지 않았다(부장께 질문) · #11(연습 목록 회색 칸)은 캡처 탓(그림은 다 받아짐 · 훑어 내리면 보인다) · 실렌더 검사 r1-polish-1130.mjs(main 판이면 빨강)
+chk 'R1_POLISH_1130 #1 SCENE_SHADE' order-preview.html 1
+chk "\.lv:not(\.none):not(\.art):not(\.mini)::after,\.pv-media:has(\.pv-still,video)::after,\.mk-vu-img:has(img)::after,\.pr-hm:has(img)::after,\.pk-media:has(img)::after{content:'';position:absolute" order-preview.html 1
+chk '^var TONE_ORDER=\[' order-preview.html 1
+chk '+_toneSort(g\.list)\.map(function(c,ci){' order-preview.html 1
+chk "h+=_ord\.map(function(n){ return _card(sets\[n\],n,_ord\[0\]); })" order-preview.html 1
+nochk "h+=sets\.map(function(set,n){ return _card(set,n,0); })" order-preview.html
+chk "_left=_mkTodoN(function(k){ return _mo\.indexOf(k)>-1&&_mkStat(k)==='todo'; });" order-preview.html 1
+nochk "_left=_mo\.filter(function(k){ return _mkStat(k)==='todo'; })\.length" order-preview.html
+chk 'function _goLab(t,v){' order-preview.html 1
+nochk '>이동하기</button>' order-preview.html
+nochk '>이동하기</button>' assets/bgm-form.js
+chk 'R1_POLISH_1130 #8 PUB_NOTE_ONCE' assets/bgm-bed.js 2
+chk 'function pubNote(sg,k){ if(emb()||!k||k!==pubK()) return' assets/bgm-bed.js 1
+nochk "(emb()?'':'<p class=\"bgm-note bed-note\">'+PUB_NOTE+'</p>')" assets/bgm-bed.js
+chk 'bgm-bed\.js?v=1130r1' order-preview.html 1
+chk 'bgm-form\.js?v=1130r1' order-preview.html 1
+chk 'R1_POLISH_1130' scripts/audit/r1-polish-1130.mjs 1
+chk "{ name: h, tests: 'entry-mr-console r1-polish-1130' }" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/r1-polish-1130.mjs >/dev/null 2>&1; _r1=$?; if [ "$_r1" = 1 ]; then echo 'FAIL r1-polish-1130: 식순 짓기 작은 고침(칩 차례 · 안내 줄 한 번 · 남은 일 같은 셈 · 채우기 · 그라데이션)이 깨졌습니다 — node scripts/audit/r1-polish-1130.mjs'; fail=1; elif [ "$_r1" = 0 ]; then echo 'ok r1-polish-1130: 식순 짓기 작은 고침'; else echo 'skip r1-polish-1130: 브라우저가 없어 재지 못함(CI 칸 h 가 잰다)'; fi; fi
