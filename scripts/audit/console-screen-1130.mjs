@@ -29,6 +29,9 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
 await new Promise((res) => srv.listen(0, '127.0.0.1', res));
 const BASE = `http://127.0.0.1:${srv.address().port}`;
+/* [DAY_LUFS_T_1201] 목표 소리 크기 T — console.html 의 한 줄에서 읽는다(4-1 값이 오면 그 줄만 바꾸면 검사도 따라간다) */
+const DAY_LUFS = +(fs.readFileSync(CON || path.join(ROOT, 'console.html'), 'utf8').match(/var DAY_LUFS = (-?[0-9.]+);/) || [0, -16])[1];
+const WANT_DB = DAY_LUFS - (-23.01);   /* 1 kHz 사인 0.1 = −23.01 LUFS → 목표까지 이득(dB) */
 const O = require(path.join(ROOT, 'assets/ritual-open.js'));
 const S0 = O.applyExample({ course: 'open', digital: false }, 'standard'); S0.on = Object.assign({}, S0.on, { midvid: 1 }); S0.midLen = 1;
 const SQ = encodeURIComponent(Buffer.from(unescape(encodeURIComponent(JSON.stringify(S0))), 'binary').toString('base64'));
@@ -80,7 +83,7 @@ try {
     ok('① 설정 칸 — 코스에 있는 영상 큐만(식전 영상 · 식중 영상)', sec.shown && sec.rows.join() === '식전 영상,식중 영상', sec);
     await pick(c.p, VID); const s1 = await pj(c.p);
     const gdb = s1.f.pre && s1.f.pre.g ? 20 * Math.log10(s1.f.pre.g) : null;
-    ok('① 파일 고르기 — 길이 · 소리 크기(−23 LUFS ±1.5 → 이득 +7 dB ±1.5) · 서버로 보내지 않음', s1.f.pre && s1.f.pre.st === 'ok' && s1.f.pre.dur > 2 && s1.f.pre.lu != null && Math.abs(s1.f.pre.lu + 23) < 1.5 && Math.abs(gdb - 7) < 1.5 && gas === g0, { s1, gdb, gas: gas - g0 });
+    ok(`① 파일 고르기 — 길이 · 소리 크기(−23 LUFS ±1.5 → 이득 ${WANT_DB.toFixed(1)} dB ±1.5 · 목표 T ${DAY_LUFS} · DAY_LUFS_T_1201) · 서버로 보내지 않음`, s1.f.pre && s1.f.pre.st === 'ok' && s1.f.pre.dur > 2 && s1.f.pre.lu != null && Math.abs(s1.f.pre.lu + 23) < 1.5 && Math.abs(gdb - WANT_DB) < 1.5 && gas === g0, { s1, gdb, gas: gas - g0 });
     const scr = await openScreen(c); const a0 = await pj(c.p);
     ok('② 영상 창 열기 — 두 번째 창(창 관리 권한 없음) · 창이 붙는다', a0.alive && /console-screen\.html/.test(scr.url()), { a0, url: scr.url() });
     await c.p.click('#go'); await c.p.waitForTimeout(400);
@@ -130,7 +133,9 @@ try {
     await c.cx.close(); }
 
   /* ── ⑥ 스위치 꺼짐 · ⑦ 고객 화면 ── */
-  { const c = await open(''); const s = await pj(c.p); await c.p.click('#go'); await c.p.waitForTimeout(400);
+  { const c = await open(''); const s = await pj(c.p);
+    const an = await c.p.evaluate(() => { const e = document.querySelector('#ampNote'); return e ? { vis: !!(e.offsetWidth || e.offsetHeight), lines: e.innerText.split('\n').map((x) => x.trim()), before: !!(e.nextElementSibling && e.nextElementSibling.id === 'rfSec') } : null; });
+    ok('⑥ [SOUND_AMP_NOTE_1201] 설정 화면 «소리 파일 확인» 칸 위 안내 — 앰프로 맞추기 · 맥북 끝까지 · 줄마다 20자 안', an && an.vis && an.before && an.lines.join(' ') === '예식장 소리 크기는 스피커(앰프) 볼륨으로 맞춰요 맥북 소리는 끝까지 올려 두세요' && an.lines.every((x) => x.length <= 20), an); await c.p.click('#go'); await c.p.waitForTimeout(400);
     const i = await idx(c.p, 'pre'); const live = await toLive(c.p, i); const m = await mainTxt(c.p);
     ok('⑥ 스위치 꺼짐 — 설정 칸 없음 · 큰 단추 지금 그대로(«영상» 글 없음)', s.on === false && !(await c.p.isVisible('#pjvSec')) && live && !/영상 (시작|없음|창)/.test(m), { s, m });
     await tap(c.p); await c.p.waitForTimeout(400);

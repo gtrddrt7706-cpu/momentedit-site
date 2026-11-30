@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* ★★[SONG_MR_1130 2026-11-30 6-0 명세 J-1129-126 ③-2a · 1-0 값] 당일 콘솔 축가 반주(MR) — 스위치 ?smr=1
    ① 받기 · 고르기 — 목록 key 'mr' · 스튜디오 확인 ✓(okMap.mr.id)가 목록에 있으면 그 파일 · 없으면 가장 새 파일 · 옛 GAS(okMap 에 mr 없음)도 가장 새 파일
-   ② 크기 — 1 kHz 사인(진폭 0.1 · −23.0 LUFS) → 이득 +7.0 dB(−16 LUFS) · 봉우리가 큰 파일은 정점 −1 dBFS 에서 멈춘다 · 자르기 없음(재생 길이 = 파일 길이)
+   ② 크기 — 1 kHz 사인(진폭 0.1 · −23.0 LUFS) → 목표 T(console.html DAY_LUFS · 처음 −16 → +7.0 dB)까지 이득 · 봉우리가 큰 파일은 정점 −1 dBFS 에서 멈춘다 · 자르기 없음(재생 길이 = 파일 길이)
    ③ 축가 사람 구간 — 저절로 틀지 않는다 · 큰 단추 «MR 시작» → 재생(처음부터) → 나오는 동안 GO · PageDown 은 쉼([SMR_GO_REST_1130]) → «MR 멈춤» 단추로 멈춤 → «MR 처음부터»로 앞부분부터 다시 → 끝 → 큰 단추 = 다음(축가 마무리) → 다음 순서로 · MR 거둠
    ④ 거두기 — 전체 정지 · 뒤로 = MR 멈추고 처음으로 · 음악만 멈춤 = MR 도 소리 0(음악 마스터 아래)
    ⑤ 파일 없음 — 시작 전 점검 «축가 반주 없음 · 스튜디오 확인» · 큰 단추 «MR 없음 · 넘기기» → 누르면 다음으로(빨간 줄 없음)
@@ -30,6 +30,9 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
 await new Promise((res) => srv.listen(0, '127.0.0.1', res));
 const BASE = `http://127.0.0.1:${srv.address().port}`;
+/* [DAY_LUFS_T_1201] 목표 소리 크기 T — console.html 의 한 줄에서 읽는다(4-1 값이 오면 그 줄만 바꾸면 검사도 따라간다) */
+const DAY_LUFS = +(fs.readFileSync(CON || path.join(ROOT, 'console.html'), 'utf8').match(/var DAY_LUFS = (-?[0-9.]+);/) || [0, -16])[1];
+const WANT_DB = DAY_LUFS - (-23.01);   /* 1 kHz 사인 0.1 = −23.01 LUFS → 목표까지 이득(dB) */
 const O = require(path.join(ROOT, 'assets/ritual-open.js'));
 const S0 = O.applyExample({ course: 'open', digital: false }, 'standard');   /* 정석 = 축가 있음 */
 const SQ = encodeURIComponent(Buffer.from(unescape(encodeURIComponent(JSON.stringify(S0))), 'binary').toString('base64'));
@@ -73,7 +76,7 @@ try {
     const s0 = await c.st();
     ok('① 스튜디오 확인 ✓(okMap.mr.id)가 목록에 있으면 그 파일(더 새 파일이 있어도)', s0 && s0.st === 'ok' && s0.id === 'MR1' && c.asked.join() === 'MR1', { s0, asked: c.asked });
     ok('① 시작 전 점검 «축가 반주 · ✓ 이름 · 길이 · 받아 둠»', c.chk.shown && /✓ 확인한 반주\.wav · 0:06 · 받아 둠/.test(c.chk.txt), c.chk);
-    ok('② 크기 — 1 kHz 사인 0.1 → −23.0 LUFS(±0.3) · 이득 +7.0 dB(−16 LUFS · ±0.3 dB) · 길이 그대로 6초', s0 && Math.abs(s0.lu + 23.01) < 0.3 && Math.abs(20 * Math.log10(s0.g) - 7.01) < 0.3 && Math.abs(s0.dur - MR_SEC) < 0.05, s0);
+    ok(`② 크기 — 1 kHz 사인 0.1 → −23.0 LUFS(±0.3) · 이득 ${WANT_DB.toFixed(1)} dB(목표 T ${DAY_LUFS} LUFS · DAY_LUFS_T_1201 · ±0.3 dB) · 길이 그대로 6초`, s0 && Math.abs(s0.lu + 23.01) < 0.3 && Math.abs(20 * Math.log10(s0.g) - WANT_DB) < 0.3 && Math.abs(s0.dur - MR_SEC) < 0.05, s0);
     const g = await toSing(c.p);
     const m0 = await mainTxt(c.p);
     ok('③ 축가 사람 구간 — 저절로 틀지 않고 큰 단추 «MR 시작 · 이름 · 길이»', g.live && /^MR 시작/.test(m0) && /확인한 반주\.wav · 0:06/.test(m0) && (await c.st()).ph === '', { m0, live: g.live });
