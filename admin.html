@@ -413,6 +413,9 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 /* [ADM_AA5] 링크 입력 + 붙여넣기 버튼 한 줄 */
 .modal .paste-row{display:flex;gap:6px;align-items:stretch}
 .modal .paste-row input{flex:1;min-width:0}
+/* [REBOOK_MARK_1130] 창 안 체크박스는 위 공통 입력 규칙(전폭 48px · appearance:none)에서 뺀다 — 빼지 않으면 빈 입력 칸으로 그려진다([ADM_GATE_CB] 와 같은 일) */
+.modal .adv-gate{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;font-size:13px;cursor:pointer}
+.modal .adv-gate input[type=checkbox]{width:20px;min-width:20px;height:20px;min-height:20px;flex:0 0 auto;margin:0;padding:0;border-radius:4px;-webkit-appearance:auto;appearance:auto;accent-color:var(--accent)}
 .modal .paste-btn{flex:0 0 auto;padding:0 12px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--sub);font-family:var(--serif-ko);font-size:12px;cursor:pointer;white-space:nowrap}
 .modal .paste-btn:active{background:var(--paper2)}
 .modal .paste-hint{font-family:var(--serif-ko);font-size:11px;color:var(--seal);margin-top:4px;text-align:left;min-height:0}
@@ -3499,7 +3502,7 @@ function onDetailAct(act,d){
   if(act.indexOf('undoPay:')===0){ doUndoPay(code,names,act.slice(8),d); return; }   /* [ADM_AC1] */
   if(act==='approve') doApprove(code,names);
   else if(act==='accept') doAccept(code,names);
-  else if(act==='cancel') doCancel(code,names);
+  else if(act==='cancel') doCancel(code,names,d);
   else if(act==='grantHold') doGrantHold(code,names,d);
   else if(act==='declineHold') doDeclineHold(code,names,d);
   else if(act==='propose') openPropose(code,names);
@@ -4097,8 +4100,10 @@ function doRevokeCoupon(code,names){ openModal({ title:'커피쿠폰을 회수�
    취소 안내 메일은 스위치가 꺼져 있고(consultation-booking.gs CONFIG.SEND_CANCEL_MAIL false «[고객 OFF·카톡]») 카톡 취소 알림은 없다(95_notify 에 취소 이벤트 0).
    창이 그 말을 안 해서 관리자가 «고객이 안내를 받았다»고 여길 수 있었다 · 다른 확인 창의 자동 알림 한 줄([ADM_AB3])과 같은 꼴로 사실만 적는다.
    취소 카톡을 새로 둘지는 대표님 결정(솔라피 템플릿 · 3-0) — 생기면 이 줄을 «카톡이 자동으로 가요»로 바꾼다 */
-function doCancel(code,names){ var extra='<div class="field"><label>취소 사유</label><select id="cxR"><option value="고객 요청">고객 요청</option><option value="일정 안 맞음">일정 안 맞음</option><option value="기타">기타</option></select></div>';
-  openModal({ title:'이 예약을 취소할까요?', danger:true, text:b(names)+li('캘린더 일정이 삭제돼요')+li('되돌릴 수 없어요')+li('고객에게 알림이 자동으로 가지 않아요 · 직접 연락해 주세요'), extra:extra, yes:'취소 확정', onYes:function(){ runAct(['adminCancel',code,$('cxR')?$('cxR').value:''],code,'취소 확정'); } }); }
+/* ★[REBOOK_MARK_1130 2026-11-30 J-1129-174] 다시 예약하기가 켜져 있을 때만(d.rebookOn) «마이페이지에서 다시 예약 허용» 체크 · 기본 꺼짐(미리 고른 모양 금지) ·
+   체크하면 서버가 REBOOK_OK_<코드> 를 세우고 안 하면 지운다(admin.gs _rebookMark_) · 꺼진 판은 지금 창 그대로 */
+function doCancel(code,names,d){ var rbOn=!!(d&&d.rebookOn); var extra='<div class="field"><label>취소 사유</label><select id="cxR"><option value="고객 요청">고객 요청</option><option value="일정 안 맞음">일정 안 맞음</option><option value="기타">기타</option></select></div>'+(rbOn?'<label class="adv-gate"><input type="checkbox" id="cxRb"><span>마이페이지에서 다시 예약 허용</span></label>':'');
+  openModal({ title:'이 예약을 취소할까요?', danger:true, text:b(names)+li('캘린더 일정이 삭제돼요')+li('되돌릴 수 없어요')+li('고객에게 알림이 자동으로 가지 않아요 · 직접 연락해 주세요'), extra:extra, yes:'취소 확정', onYes:function(){ var a=['adminCancel',code,$('cxR')?$('cxR').value:'']; if(rbOn) a.push(!!($('cxRb')&&$('cxRb').checked)); runAct(a,code,'취소 확정'); } }); }
 function doNoshow(code,names){ openModal({ title:'상담에 안 오셨나요? 노쇼로 정리할까요?', danger:true, text:b(names)+li('이 고객은 아카이브로 이동해요')+li('예약금을 받았다면 환불 대상이에요 · 처리 후 처리할 일에 환불 카드가 떠요')+li('되돌리려면 상세 화면의 고급 · 강제 변경에서 할 수 있어요'), yes:'노쇼 처리', onYes:function(){ runAct(['adminMarkNoshow',code],code,'노쇼 처리'); } }); }
 function doUncontracted(code,names){ openModal({ title:'계약이 성사되지 않았나요? 미계약으로 정리할까요?', danger:true, text:b(names)+li('이 고객은 아카이브로 이동해요')+li('예약금을 받았다면 시착 벌수 공제 후 환불 대상이에요 · 처리 후 처리할 일에 환불 카드가 떠요')+li('되돌리려면 상세 화면의 고급 · 강제 변경에서 할 수 있어요'), yes:'미계약 처리', onYes:function(){ runAct(['adminMarkUncontracted',code],code,'미계약 처리'); } }); }
 function doOpenFitting(code,names){ openModal({ title:'드레스 시착 동의서를 보낼까요?', text:b(names)+li('현재단계가 시착으로 넘어가요')+li('고객 마이페이지에 드레스 시착 동의서가 떠요')+li('보내면 고객에게 카톡이 자동으로 가요')   /* [ADM_AB3] */, yes:'보내기', onYes:function(){ runAct(['adminOpenFittingConsent',code],code,'보내기'); } }); }

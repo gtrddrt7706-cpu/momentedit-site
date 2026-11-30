@@ -1478,6 +1478,7 @@ function adminDetail(code) {
 
   // 상담 27필드 + 상태·일정
   d.consult = cr ? _consultDetail(cr) : null;
+  d.rebookOn = (typeof REBOOK_ON !== 'undefined' && REBOOK_ON === true);   // [REBOOK_MARK_1130] 켜졌을 때만 취소 창에 «다시 예약 허용» 체크
   return d;
 }
 
@@ -1845,7 +1846,7 @@ function adminAcceptProposal(code) {
   return { ok: true };
 }
 
-function adminCancel(code, reason) {
+function adminCancel(code, reason, rebook) {
   _requireAdmin();
   code = String(code || '').trim().toUpperCase();
   var sheet = getSheet(), colOf = buildHeaderIndex(sheet);
@@ -1855,10 +1856,28 @@ function adminCancel(code, reason) {
   if (String(r.get('상태') || '').trim() === ST.CANCELLED) { _recordHandler(code, '취소(중복)'); return { ok: true }; }  // 멱등
   _LAST_INFO = null;
   doAdminCancel(sheet, colOf, r);                     // 캘린더 삭제 + 상태=취소 + setCustomerStage(cancel) + 가예약 해제(actCancel 공통)
-  _recordHandler(code, '취소' + (reason ? (' · ' + reason) : ''));  // C·D 사유·처리자
+  var _rbOk = _rebookMark_(code, rebook);   // [REBOOK_MARK_1130] 취소 창 체크 = 다시 예약 허용 표시(스위치 꺼짐이면 아무것도 안 함)
+  _recordHandler(code, '취소' + (reason ? (' · ' + reason) : '') + (_rbOk ? ' · 다시 예약 허용' : ''));  // C·D 사유·처리자
   if (_LAST_INFO && !_LAST_INFO.partial && _LAST_INFO.ok && _LAST_INFO.noMail) return { ok: true, noMail: true };   // [CANCEL_RESULT 라운드 8] 이메일이 없어 안내 메일은 안 갔다 — 관리 화면 토스트가 말한다
   if (_LAST_INFO && _LAST_INFO.partial) return { ok: false, partial: true, error: '취소는 됐어요 · 안 된 것: ' + _admMiss_(_LAST_INFO.partial) + (_LAST_INFO.noMail ? ' · 이메일이 없어 안내 메일은 보내지 않았어요' : '') + ' · 이것만 직접 해 주세요 (코드 B4)' };   // [ERR_CODES] 코드는 늘 끝   // [CANCEL_RESULT 2026-10-09 라운드 6] 승인 · 수락과 같은 창
   return { ok: true };
+}
+
+/* ★[REBOOK_MARK_1130 2026-11-30 J-1129-174 · 3-0 부탁 · 7부 몫(docs 취소뒤_다시예약_1130 5-1 ④)] 관리자 취소 창의
+   «마이페이지에서 다시 예약 허용» 체크 → 스크립트 속성 REBOOK_OK_<개인코드> = 허용한 시각(fmtKST) · 체크 안 함 = 지움.
+   고객 길(_rebookOk_ · consultation-booking.gs)이 이 표시를 읽고, 다시 예약이 잡히면 _rebookApply_ 가 지운다(허용은 한 번).
+   REBOOK_ON 이 꺼져 있으면 세우지도 지우지도 않는다(지금 그대로) · 창에도 체크가 안 보인다(adminDetail rebookOn). */
+function _rebookMark_(code, on) { _gsr_();
+  if (typeof REBOOK_ON === 'undefined' || REBOOK_ON !== true) return false;   // [REBOOK_MARK_1130] 꺼짐 = 손대지 않음
+  code = String(code || '').trim().toUpperCase();
+  if (!code) return false;
+  var key = 'REBOOK_OK_' + code;
+  try {
+    var p = PropertiesService.getScriptProperties();
+    if (on === true || on === 1 || on === '1') { p.setProperty(key, fmtKST(new Date())); return true; }
+    p.deleteProperty(key);
+  } catch (e) { Logger.log('REBOOK_MARK 실패: ' + (e && e.message)); }
+  return false;
 }
 
 // 변경 제안 (개선 A·F) — 날짜·시간 입력 + 슬롯 충돌 검사
