@@ -9,7 +9,7 @@
  *   ⑦ 정적: 스위치 둘(서버 REBOOK_ON · 화면 REBOOK_UI_ON)이 false · submitSchedule 입구 · 끈 판 카드 문구 그대로
  *   깨 보기: 허용 표시를 안 보는 꼴 · 안 고른 채 통과하는 꼴이면 빨강.  종료: 0 통과 · 1 빨강 · 2 재지 못함 */
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { openWorld } from './_gasworld.mjs';
+import { openWorld, kstAhead } from './_gasworld.mjs';   // [DATE_ROT_GUARD] 고정 날짜 대신 앞날
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 let fail = 0; const ok = (m, c, d) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c || d === undefined ? '' : ' → ' + JSON.stringify(d).slice(0, 240))); if (!c) fail++; };
 let W; try { W = openWorld(); } catch (e) { console.log('━━ rebook — GAS 로드 실패 · 재지 못함 · ' + e.message); process.exit(2); }
@@ -89,10 +89,10 @@ ok('⑥ 고를 예약금이 없으면 거절', G.handleRebookPick({ token: 't', 
   ok('⑥-2 스위치 꺼지면 종전대로 cancelled', a4.ok === false && a4.cancelled === true, a4); G.REBOOK_ON = true;
   let seen = null; const realSub = G.submitSchedule; G.submitSchedule = (tok) => { seen = tok; return { ok: true }; };
   w = fresh({ 동의기록: JSON.stringify({ rebookDeposit: { pick: 'use' } }) }, { 입금확인: '확인', 토큰: 'BKTOK' }); sess();
-  const s1 = G.handleSubmitSchedule({ token: 't', dateKey: '2026-12-20', time: '14:50' });
+  const s1 = G.handleSubmitSchedule({ token: 't', dateKey: kstAhead(20), time: '14:50' });
   ok('⑥-2 handleSubmitSchedule — 허용된 취소는 submitSchedule 로 넘김(예약금 판정 · 반영은 그쪽)', s1.ok === true && seen === 'BKTOK', { s1, seen });
   props.deleteProperty('REBOOK_OK_ME-TEST'); seen = null;
-  const s2 = G.handleSubmitSchedule({ token: 't', dateKey: '2026-12-20', time: '14:50' });
+  const s2 = G.handleSubmitSchedule({ token: 't', dateKey: kstAhead(20), time: '14:50' });
   ok('⑥-2 handleSubmitSchedule — 허용 없으면 종전대로 cancelled · submitSchedule 안 부름', s2.ok === false && s2.cancelled === true && seen === null, s2);
   G.submitSchedule = realSub; props.setProperty('REBOOK_OK_ME-TEST', 'x');
 }
