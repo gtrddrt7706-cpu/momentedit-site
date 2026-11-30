@@ -25177,7 +25177,7 @@ chk '^var SCRIPT_PURGE_ON = false;' automation/platform/70_journey.gs 1   # [SCR
 # ★[REBOOK_MARK_1130 2026-11-30 J-1129-174 · 3-0 부탁 · 7부 몫] 관리자 취소 창 «마이페이지에서 다시 예약 허용» 체크(켜졌을 때만 · 기본 꺼짐) → REBOOK_OK_<코드> 세움 · 안 하면 지움 · 꺼짐은 손대지 않음
 chk "if (typeof REBOOK_ON === 'undefined' || REBOOK_ON !== true) return false;" automation/admin/admin.gs 1   # [REBOOK_MARK_1130] 꺼짐 = 손대지 않음
 chk 'var _rbOk = _rebookMark_(code, rebook);' automation/admin/admin.gs 1
-chk "if(rbOn) a.push(!!(\$('cxRb')&&\$('cxRb').checked));" admin.html 1
+chk "].concat(rbOn?\[!!(\$('cxRb')&&\$('cxRb').checked)\]:\[\]),code,'취소 확정');" admin.html 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/rebook-mark.mjs >/dev/null 2>&1; _rm=$?; if [ "$_rm" != 0 ]; then echo "FAIL rebook-mark: 취소 창 다시 예약 허용 체크(꺼짐 그대로 · 세움 · 지움 · 기본 꺼짐)가 어긋났습니다 — node scripts/audit/rebook-mark.mjs [REBOOK_MARK_1130]"; fail=1; else echo "ok rebook-mark [REBOOK_MARK_1130]"; fi; fi
 # ★[HOME_DETAIL_R1_1130 2026-11-30 J-1129-198 R1 · 2-8 목록 · 대표님 14:47 «작은 것은 2-8 추천대로»] 홈 디테일 라운드 1
 chk 'HOME_DETAIL_R1_1130' index.html 5
@@ -25209,3 +25209,10 @@ chk '.toc-key{font-size:10px;' contract/v1-1.html 1
 # [TEST_T26_1130 2026-11-30 COO · 4-1 부탁] T26 시험 발송은 PR 에 있는 함수로만 — 받는 사람 ADMIN_PHONE 고정(인자 없음) · 검사 cancel-t26 ⑧
 chk "function testKakaoT26() { _requireAdmin(); " automation/platform/95_notify.gs 1
 chk "return notifyTestKakao(null, 'cust.consultCanceled', { date: d, time: '14:50' }); }" automation/platform/95_notify.gs 1   # 받는 사람 null = ADMIN_PHONE · 시험 일시는 앞날짜(cancel-t26 ⑨)
+# ★[ETC_TIME_1130 · ACCEPT_CONSENT_1130 2026-11-30 CEO 19:12 · J-1129-124 Q1 · Q2] 관리자 변경 흐름 v1.1 — 흐름은 그대로 · 단추 이름 «고객 동의 받고 확정» + 한 줄 · 관리자 제안에만 «기타 시간»(고객 시간표 4칸 그대로) · 충돌은 상담 40분 겹침
+chk "ab('accept','고객 동의 받고 확정')" admin.html 1
+chk '고객과 통화 · 문자로 동의 받은 뒤 누르세요' admin.html 1
+nochk '✓ 변경 수락' admin.html   # [ACCEPT_CONSENT_1130] 옛 이름(고객 동의 없이 확정된다는 것을 숨김) 되살리지 않기
+chk 'if (normalizeDateKey(vals\[i\]\[dCol - 1\]) === dk && _slotOverlap_(' automation/consultation/consultation-booking.gs 1
+chk "SLOTS_WEEKDAY: \['11:30', '14:50', '18:10', '19:30'\]" automation/consultation/consultation-booking.gs 1   # 고객 시간표는 4칸 그대로(Q2)
+if command -v node >/dev/null 2>&1; then node scripts/audit/etc-time.mjs >/dev/null 2>&1; _et=$?; if [ "$_et" != 0 ]; then echo "FAIL etc-time: 관리자 기타 시간 · 겹침 충돌 · 변경 수락 이름이 어긋났습니다 — node scripts/audit/etc-time.mjs [ETC_TIME_1130]"; fail=1; else echo "ok etc-time [ETC_TIME_1130]"; fi; fi

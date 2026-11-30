@@ -1027,9 +1027,20 @@ function _slotTaken(dateKey, time, exceptRowNum) { _gsr_();
     var rn = SYS.DATA_START_ROW + i;
     if (rn === exceptRowNum) continue;                                   // 자기 행 제외
     if (LOCKED_STATES.indexOf(String(vals[i][sCol - 1]).trim()) === -1) continue;  // LOCKED 만
-    if (normalizeDateKey(vals[i][dCol - 1]) === dk && String(vals[i][tCol - 1]).trim() === tm) return true;
+    if (normalizeDateKey(vals[i][dCol - 1]) === dk && _slotOverlap_(String(vals[i][tCol - 1]).trim(), tm)) return true;   // [ETC_TIME_1130] 같은 시각 → 상담 시간(40분)이 겹치면
   }
   return false;
+}
+/* ★[ETC_TIME_1130 2026-11-30 CEO 19:12 · J-1129-124 Q2] 관리자 변경 제안에 «기타 시간»이 생겨 정해진 칸(11:30 · 14:50 · 18:10 · 19:30 · 주말 18:20) 밖 시각이 들어온다.
+   그래서 충돌은 «글자가 같은가»가 아니라 «상담 시간(SLOT_DURATION_MIN)이 겹치는가»로 잰다. 정해진 칸끼리는 80분 이상 떨어져 있어 예전과 결과가 같다.
+   시각을 못 읽으면 예전처럼 글자로만 비교한다. */
+function _slotOverlap_(a, b) { _gsr_();
+  a = String(a || '').trim(); b = String(b || '').trim();
+  if (a === b) return true;
+  var ma = /^(\d{1,2}):(\d{2})$/.exec(a), mb = /^(\d{1,2}):(\d{2})$/.exec(b);
+  if (!ma || !mb) return false;
+  var d = Math.abs((Number(ma[1]) * 60 + Number(ma[2])) - (Number(mb[1]) * 60 + Number(mb[2])));
+  return d < CONFIG.SLOT_DURATION_MIN;   // [ETC_TIME_1130]
 }
 
 // 화면 B 제출 → 선택 기록(상태=시간선택완료) + 미쿠 알림 메일②
