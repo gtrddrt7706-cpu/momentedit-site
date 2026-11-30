@@ -4167,6 +4167,18 @@
    "fn": "adminRitualFiles",
    "mark": "SCRIPT_PURGE_1130",
    "why": "관리 화면 «삭제 예정» 한 줄 값 scriptPurge · fileDue · purgeLive(SCRIPT_PURGE_1130)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pgVoiceFiles_",
+   "mark": "SCRIPT_PURGE_FILES_GONE",
+   "why": "30일 파일 정리가 지우기 전에 받았던 열쇠만 RFPERMKEYS_ 에(SCRIPT_PURGE_FILES_GONE) — 옛것이면 두 분 화면이 어느 줄을 «지웠어요»로 바꿀지 모른다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_scriptPurgeState_",
+   "mark": "SCRIPT_PURGE_FILES_GONE",
+   "why": "scriptPurge.files {gone, keys}(SCRIPT_PURGE_FILES_GONE)"
   }
  ],
  "fns": {
@@ -5440,7 +5452,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-11-30 17:09 · ac92385",
+ "_생성": "2026-11-30 17:09 · 727041b",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -5732,6 +5744,18 @@
   },
   {
    "key": "RFOK_",
+   "kind": "state",
+   "a": "",
+   "b": ""
+  },
+  {
+   "key": "RFPERMKEYS_",
+   "kind": "state",
+   "a": "",
+   "b": ""
+  },
+  {
+   "key": "RFPERM_",
    "kind": "state",
    "a": "",
    "b": ""
@@ -6062,5 +6086,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "eeb99d137aed"
+ "_표식서명": "14b01664d60a"
 }

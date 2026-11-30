@@ -48,18 +48,25 @@ ok(o.target === 0, '⑦ 이미 지운 분은 다시 안 셈', JSON.stringify(o))
 const RD = (tx) => ({ _v: 3, S: { tx: tx } }), two = { 'bless.p': '가', 'free.p': '나' };
 const st = (code, wed, rd, o) => G._scriptPurgeState_(code, wed, rd, o);
 P.setProperty('SCRIPT_PURGE_FROM', ago(100)); P.deleteProperty('PURGE_LIVE');
-ok(st('ME-X1', ago(25), RD(two)) === null && JSON.stringify(st('ME-X1', ago(25), RD(two), { admin: true })) === JSON.stringify({ due: G._pgAddDays_(ago(25), 30), gone: '', filesGone: '', live: false }), '⑧-0 실제 삭제 꺼짐 → 두 분 화면 null(거짓 약속 없음) · 관리 화면은 due + 시험 모드');
+ok(st('ME-X1', ago(25), RD(two)) === null && JSON.stringify(st('ME-X1', ago(25), RD(two), { admin: true })) === JSON.stringify({ due: G._pgAddDays_(ago(25), 30), gone: '', files: null, live: false }), '⑧-0 실제 삭제 꺼짐 → 두 분 화면 null(거짓 약속 없음) · 관리 화면은 due + 시험 모드');
 P.setProperty('PURGE_LIVE', 'Y');
-ok(JSON.stringify(st('ME-X1', ago(25), RD(two))) === JSON.stringify({ due: G._pgAddDays_(ago(25), 30), gone: '', filesGone: '' }), '⑧-1 예식 뒤 25일 · 원고 둘 → { due: 예식 + 30 }', JSON.stringify(st('ME-X1', ago(25), RD(two))));
+ok(JSON.stringify(st('ME-X1', ago(25), RD(two))) === JSON.stringify({ due: G._pgAddDays_(ago(25), 30), gone: '', files: null }), '⑧-1 예식 뒤 25일 · 원고 둘 → { due: 예식 + 30 }', JSON.stringify(st('ME-X1', ago(25), RD(two))));
 ok(st('ME-X2', ago(20), RD(two)) === null, '⑧-2 예식 뒤 20일 → 없음(7일 전보다 이름)');
 P.setProperty('SCRIPT_PURGE_FROM', today);
-ok(JSON.stringify(st('ME-X3', ago(60), RD({ 'free.p': '다' }))) === JSON.stringify({ due: G._pgAddDays_(today, 7), gone: '', filesGone: '' }), '⑧-3 켜는 날 이미 60일 → { due: 켜는 날 + 7 }(켜는 날부터)');
+ok(JSON.stringify(st('ME-X3', ago(60), RD({ 'free.p': '다' }))) === JSON.stringify({ due: G._pgAddDays_(today, 7), gone: '', files: null }), '⑧-3 켜는 날 이미 60일 → { due: 켜는 날 + 7 }(켜는 날부터)');
 ok(st('ME-X4', ago(25), RD({})) === null, '⑧-4 원고 없음 → 없음');
-ok(JSON.stringify(st('ME-S1', ago(31), null)) === JSON.stringify({ due: '', gone: today, filesGone: '' }), '⑧-5 지운 뒤 → { gone: 지운 날 }(다음 날에도 — 속성 기록)');
+ok(JSON.stringify(st('ME-S1', ago(31), null)) === JSON.stringify({ due: '', gone: today, files: null }), '⑧-5 지운 뒤 → { gone: 지운 날 }(다음 날에도 — 속성 기록)');
 P.setProperty('SCRIPT_PURGE_FROM', ago(100));
-ok(JSON.stringify(st('ME-X6', ago(24), RD(two))) === JSON.stringify({ due: G._pgAddDays_(ago(24), 30), gone: '', filesGone: '' }), '⑧-6 예식일이 바뀌면 새 due 로');
-P.setProperty('RFPERM_ME-X7', ago(1)); P.setProperty('RFGONE_ME-X8', ago(1));
-ok(JSON.stringify(st('ME-X7', ago(31), RD({}))) === JSON.stringify({ due: '', gone: '', filesGone: ago(1) }), '⑧-7 파일만 30일 정리로 지운 분 → { filesGone: 그날 }(원고 없어도)');
-ok(st('ME-X8', ago(10), RD({})) === null, '⑧-8 고객이 일찍 «모두 지우기»(RFGONE)만 → filesGone 없음(«30일이 지나» 근거 아님)');
+ok(JSON.stringify(st('ME-X6', ago(24), RD(two))) === JSON.stringify({ due: G._pgAddDays_(ago(24), 30), gone: '', files: null }), '⑧-6 예식일이 바뀌면 새 due 로');
+P.setProperty('RFPERM_ME-X7', ago(1)); P.setProperty('RFPERMKEYS_ME-X7', JSON.stringify(['mr', 'bl'])); P.setProperty('RFGONE_ME-X8', ago(1));
+ok(JSON.stringify(st('ME-X7', ago(31), RD({}))) === JSON.stringify({ due: '', gone: '', files: { gone: ago(1), keys: ['mr', 'bl'] } }), '⑧-7 파일만 30일 정리로 지운 분 → { files: { gone, keys } }(원고 없어도 · 받았던 줄만)');
+ok(st('ME-X8', ago(10), RD({})) === null, '⑧-8 고객이 일찍 «모두 지우기»(RFGONE)만 → files 없음(«30일이 지나» 근거 아님)');
+// ⑨ 30일 파일 정리가 지우기 직전에 «받았던 열쇠»만 남긴다(이름 · 곡 · 성함 없이)
+{ const code = 'ME-S1'; P.setProperty('RF_' + code, 'FOLDER1'); P.setProperty('RFPREP_' + code, JSON.stringify({ mr: { id: 'F1', t: '곡 이름', w: '부르는 분' }, sp: { id: 'F2' }, zz: { id: 'X' } }));
+  ['RFGONE_', 'RFPERM_', 'RFPERMKEYS_'].forEach((k) => P.deleteProperty(k + code));
+  G.DriveApp = { getFolderById: () => ({ getFiles: () => ({ hasNext: () => false }), getFolders: () => ({ hasNext: () => false }) }) }; G._vcPurge = () => {};
+  G._pgVoiceFiles_(true, today);
+  const keys = P.getProperty('RFPERMKEYS_' + code) || '';
+  ok(keys === JSON.stringify(['mr', 'sp']) && !P.getProperty('RFPREP_' + code) && P.getProperty('RFPERM_' + code) === today && !/곡 이름|부르는 분/.test(keys), '⑨ 파일 정리 → 받았던 열쇠 [mr, sp]만 남김 · 받은 기록 지움 · 이름 · 곡 없음', keys); }
 console.log(fail ? `SCRIPT_PURGE 실패 ${fail}건` : 'SCRIPT_PURGE OK');
 process.exit(fail ? 1 : 0);
