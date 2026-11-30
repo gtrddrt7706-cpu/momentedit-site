@@ -25184,6 +25184,9 @@ chk '^var SCRIPT_PURGE_ON = false;' automation/platform/70_journey.gs 1   # [SCR
 # ★[REBOOK_MARK_1130 2026-11-30 J-1129-174 · 3-0 부탁 · 7부 몫] 관리자 취소 창 «마이페이지에서 다시 예약 허용» 체크(켜졌을 때만 · 기본 꺼짐) → REBOOK_OK_<코드> 세움 · 안 하면 지움 · 꺼짐은 손대지 않음
 chk "if (typeof REBOOK_ON === 'undefined' || REBOOK_ON !== true) return false;" automation/admin/admin.gs 1   # [REBOOK_MARK_1130] 꺼짐 = 손대지 않음
 chk 'var _rbOk = _rebookMark_(code, rebook);' automation/admin/admin.gs 1
+chk 'function adminRebookOk(code, on)' automation/admin/admin.gs 1   # [REBOOK_OK_BTN_1130] 취소된 고객 «다시 예약 허용» 켜기 · 끄기(스위치 꺼짐 · 취소 아님은 거절)
+chk 'adminRebookOk: adminRebookOk,' automation/admin/admin.gs 1   # [REBOOK_OK_BTN_1130] FNS 화이트리스트
+chk "if(d.rebookOn){ if(d.rebookOk)" admin.html 1   # [REBOOK_OK_BTN_1130] 단추는 취소 단계 · 스위치 켜졌을 때만
 chk "if(rbOn) a.push(!!(\$('cxRb')&&\$('cxRb').checked));" admin.html 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/rebook-mark.mjs >/dev/null 2>&1; _rm=$?; if [ "$_rm" != 0 ]; then echo "FAIL rebook-mark: 취소 창 다시 예약 허용 체크(꺼짐 그대로 · 세움 · 지움 · 기본 꺼짐)가 어긋났습니다 — node scripts/audit/rebook-mark.mjs [REBOOK_MARK_1130]"; fail=1; else echo "ok rebook-mark [REBOOK_MARK_1130]"; fi; fi
 # ★[HOME_DETAIL_R1_1130 2026-11-30 J-1129-198 R1 · 2-8 목록 · 대표님 14:47 «작은 것은 2-8 추천대로»] 홈 디테일 라운드 1

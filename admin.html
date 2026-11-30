@@ -2848,6 +2848,10 @@ function renderCard(k,d,isSnap){
 }
 function btnsWrap(s){ return s?'<div class="actions">'+s+'</div>':''; }
 function ab(act,label,cls){ return '<button class="btn '+(cls||'btn-seal')+'" data-da="'+esc(act)+'">'+esc(label)+'</button>'; }
+/* ★[REBOOK_OK_BTN_1130 2026-11-30 7부 J-1129-174 B] 이미 취소된 고객의 «다시 예약 허용» 켜기 · 끄기 — 취소 단계 · 다시 예약하기가 켜졌을 때만(d.rebookOn) · 고객 발송 없음 */
+function doRebookOk(d){ var on=!d.rebookOk;
+  openModal({ title:on?'다시 예약을 허용할까요?':'다시 예약 허용을 끌까요?', text:b(d.names)+(on?li('두 분 마이페이지에 «다시 예약하기»가 보여요'):li('두 분 마이페이지의 «다시 예약하기»가 사라져요'))+li('고객에게 알림이 자동으로 가지 않아요'),
+    yes:on?'허용 켜기':'허용 끄기', onYes:function(){ runAct(['adminRebookOk',d.code,on],d.code,on?'허용 켜기':'허용 끄기'); } }); }
 
 function cardConsult(d,isSnap){
   var c=d.consult||{}, st=c.status||'', raw='상태 <b>'+esc(st||'-')+'</b>';
@@ -2862,6 +2866,7 @@ function cardConsult(d,isSnap){
   var b='';
   // [CARD_REFUND_VIA_TOSS 2026-07-25 · FU3] 카드 수령분(동의기록.결제수단='카드') 경고는 계좌 유무와 무관하게 노출 — 계좌 미입력 취소 고객 상세에서도 카드 취소 처리를 놓치지 않게 c.refund 게이트 밖으로. 카드결제 OFF면 결제수단 비어 미노출·휴면(출력 바이트 동일). 구 Admin.html 안내를 라이브로 복원.
   if(d.stage==='취소'){
+    if(d.rebookOn){ if(d.rebookOk) raw+='<br><span style="color:var(--gold-deeper,#9a7b3f)">다시 예약 허용 중 · '+esc(fmtDT(d.rebookOk))+'</span>'; b+=ab('rebookOk', d.rebookOk?'다시 예약 허용 끄기':'다시 예약 허용 켜기','btn-line'); }   /* [REBOOK_OK_BTN_1130] */
     var _pmA=(d.raw&&d.raw['결제수단'])||{}, _hasCardA=false; for(var _kA in _pmA){ if(_pmA[_kA]==='카드'){ _hasCardA=true; break; } }
     if(_hasCardA && !d.refundDone) raw+='<br><span style="color:var(--seal)">⚠ 카드 결제분 포함 · 이 금액은 계좌 송금이 아니라 토스에서 결제취소로 처리해 주세요.</span>';
   }
@@ -3497,6 +3502,7 @@ function bindDetail(d){
 }
 function onDetailAct(act,d){
   var code=d.code, names=d.names, isSnap=snap(d.product);
+  if(act==='rebookOk'){ doRebookOk(d); return; }   /* [REBOOK_OK_BTN_1130] */
   if(act.indexOf('issueReceipt:')===0){ doIssueReceipt(code,names,act.slice(13),d); return; }
   if(act.indexOf('undoReceipt:')===0){ doUndoReceipt(code,names,act.slice(12)); return; }
   if(act.indexOf('undoPay:')===0){ doUndoPay(code,names,act.slice(8),d); return; }   /* [ADM_AC1] */

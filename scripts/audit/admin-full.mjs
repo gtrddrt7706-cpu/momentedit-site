@@ -203,6 +203,13 @@ await step('노쇼', async () => { await detailAct('ME-T003', 'noshow'); await c
 await step('입금 확인(처리할 일)', async () => { await queueAct('confirmPay', 'ME-T004'); await confirmYes(); }, { fns: ['adminConfirmPayment'], check: () => cg('ME-T004', '입금상태') === '확인' ? '' : '입금상태 ' + cg('ME-T004', '입금상태') });
 await step('현금영수증 발행', async () => { await detailAct('ME-T005', 'issueReceipt:'); await vis('#crNum'); await page.fill('#crNum', '20261130-0001'); await confirmYes(); }, { fns: ['adminIssueCashReceipt'], check: () => /20261130-0001/.test(JSON.stringify(recOf('ME-T005').영수증발행 || {})) ? '' : '영수증발행 ' + JSON.stringify(recOf('ME-T005').영수증발행 || null) });
 await step('환불 완료(처리할 일)', async () => { await queueAct('markRefunded', 'ME-T008'); await confirmYes(); }, { fns: ['adminMarkRefunded'], check: () => recOf('ME-T008').환불완료 ? '' : '환불완료 기록 없음' });
+await step('다시 예약 허용 켜기 · 끄기(취소 고객 상세)', async () => {   // [REBOOK_OK_BTN_1130]
+  await detailAct('ME-T008', 'rebookOk'); await confirmYes();
+  if (!SP.getProperty('REBOOK_OK_ME-T008')) throw new Error('켜기 뒤 표시 없음');
+  await openDet('ME-T008'); const t = await page.evaluate(() => document.querySelector('#detailBody .btn[data-da="rebookOk"]').textContent);
+  if (!/끄기/.test(t)) throw new Error('허용 중인데 단추가 «' + t + '»');
+  await detailAct('ME-T008', 'rebookOk'); await confirmYes();
+}, { fns: ['adminRebookOk'], check: () => (SP.getProperty('REBOOK_OK_ME-T008') ? '끄기 뒤에도 표시가 남았다' : '') });
 await step('결과물 링크 · 전달', async () => {
   await detailAct('ME-T007', 'setResult'); await vis('#rOrig');
   await page.fill('#rOrig', 'https://drive.example/orig'); await page.fill('#rReto', 'https://drive.example/reto'); await confirmYes();
