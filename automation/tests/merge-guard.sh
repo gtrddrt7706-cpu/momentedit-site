@@ -25061,6 +25061,18 @@ nochk ' · 그 앞 개정 2026' privacy.html
 chk '식순 입장 음악을 직접 올린 경우: 곡 파일, 곡 정보(제목·가수), 입장 자리 · 가사 빼기를 고른 경우: 그 곡으로 만든 반주 구간' privacy.html 1
 chk '축사·덕담 원고, 그리고 함께 적어 주신 곡 이름·부르는 분 성함' privacy.html 1
 chk '이미 받던 입장 곡 파일' privacy.html 1   # 예전 수집을 감추지 않는다(J-1129-164 지시 · 이미 공고한 이력 그대로)
+# ── 2026-11-30 하객 화면 방(3-9) · 부장 J-1129-188 원고 자동 삭제 · 마이페이지 화면 몫(기능 스위치 끈 채 · 서버는 7부)
+chk 'SCRIPT_PURGE_1130' mypage.html 10                                     # 서버 scriptPurge { due | gone } 하나로 그림 · 날짜 셈 없음 · 글은 기획서 3부 칸 그대로
+chk 'var SCRIPT_PURGE_UI=false;' mypage.html 1                              # 켜는 날(서버 스위치 · 처리방침 문장과 같은 날)까지 꺼 둔다
+chk "gone:'예식 뒤 30일이 지나 원고를 지웠어요', fgone:" mypage.html 1
+chk "keep:'식순과 다른 자료는 그대로 있어요.' };" mypage.html 1
+chk "return '원고는 '+d+'에 지워져요';" mypage.html 1
+chk "return d+'에 원고를 지워요. 필요하시면 그 전에 복사해 두세요.';" mypage.html 1
+chk 'if(r.purged) return r.purged;' mypage.html 1
+chk "fgone:'예식 뒤 30일이 지나 파일을 지웠어요'" mypage.html 1           # 받은 파일도 같은 날 지운 줄(scriptPurge.files { gone, keys } · 7-0 꼴 · 부장 #1897 확인)
+chk 'function _spFilesOf(p){' mypage.html 1
+chk 'SCRIPT_PURGE_1130' scripts/audit/script-purge-ui.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/script-purge-ui.mjs >/dev/null 2>&1; _spu=$?; if [ "$_spu" = 1 ]; then echo 'FAIL script-purge-ui: 원고 자동 삭제 안내(7일 전 · 지운 뒤 · 내 완성물 · 스위치 꺼짐)가 어긋났습니다 — node scripts/audit/script-purge-ui.mjs'; fail=1; elif [ "$_spu" = 2 ]; then echo 'skip script-purge-ui: 브라우저 없음'; else echo 'ok script-purge-ui: 원고 자동 삭제 안내 · 스위치 꺼짐 그대로'; fi; fi
 # ★★[CONSOLE_NEXT_TEXT_1130 2026-11-30 6-0 명세 J-1129-126 · 기획서 ③-1] 당일 콘솔 진행 화면(진행자만) — «다음» 칸에 다음 멘트 글(그 큐의 c.text 글자 그대로) · 누를 때 한 줄(hintOf) · PC 1200 이상 전체 순서(블록 단위 · 두 번 눌러 이동) · 머리 줄 «끝 예상 HH:MM»
 #   스위치를 끈 채 들어간다(?nx=1 로만 · 꺼짐 = 지금 화면 · 검사 ⑥) · 고객 화면(embed=1)에는 한 줄도 안 낸다 · 소리 · GO · 큐 순서 · ritual-cue.js 는 그대로 · 다음 칸 높이 고정 — 동작은 console-next-1130 이 잰다(브라우저 · CI 칸 i)
 chk 'CONSOLE_NEXT_TEXT_1130' console.html 8
