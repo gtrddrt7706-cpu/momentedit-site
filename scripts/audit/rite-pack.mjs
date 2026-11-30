@@ -120,9 +120,9 @@ if (process.argv.includes('--console')) {
   const wav = (sec, f, sr = 16000) => { const n = Math.round(sr * sec), b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(f ? 6000 * Math.sin(2 * Math.PI * f * i / sr) : 0), 44 + i * 2); return b; };
   const CLIP = wav(0.6, 330), MRW = wav(2, 220);
   const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
-  let narrHits = 0;
+  let narrHits = 0, headHits = 0;
   const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
-    if (/^\/assets\/audio\/narration\/.+\.mp3$/.test(u)) { narrHits++; r.writeHead(200, { 'Content-Type': 'audio/wav', ETag: '"t1"' }); r.end(CLIP); return; }
+    if (/^\/assets\/audio\/narration\/.+\.mp3$/.test(u)) { if (q.method !== 'HEAD') narrHits++; else headHits++; r.writeHead(200, { 'Content-Type': 'audio/wav', ETag: '"t1"', 'Content-Length': CLIP.length }); r.end(q.method === 'HEAD' ? undefined : CLIP); return; }   /* HEAD = 판 맞추기([RITE_PACK_FRESH] · 인터넷 될 때만) — 소리 받기가 아니다 */
     const p = path.join(ROOT, u); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const port = srv.address().port, base = `http://127.0.0.1:${port}`;
   const wed = P.addDays(P.today(), 1);
