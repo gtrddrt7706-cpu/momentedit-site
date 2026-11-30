@@ -25253,6 +25253,7 @@ chk 'function adminRebookOk(code, on)' automation/admin/admin.gs 1   # [REBOOK_O
 chk 'adminRebookOk: adminRebookOk,' automation/admin/admin.gs 1   # [REBOOK_OK_BTN_1130] FNS 화이트리스트
 chk "if(d.rebookOn){ if(d.rebookOk)" admin.html 1   # [REBOOK_OK_BTN_1130] 단추는 취소 단계 · 스위치 켜졌을 때만
 chk "if(rbOn) a.push(!!(\$('cxRb')&&\$('cxRb').checked));" admin.html 1
+chk "].concat(rbOn?\[!!(\$('cxRb')&&\$('cxRb').checked)\]:\[\]),code,'취소 확정');" admin.html 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/rebook-mark.mjs >/dev/null 2>&1; _rm=$?; if [ "$_rm" != 0 ]; then echo "FAIL rebook-mark: 취소 창 다시 예약 허용 체크(꺼짐 그대로 · 세움 · 지움 · 기본 꺼짐)가 어긋났습니다 — node scripts/audit/rebook-mark.mjs [REBOOK_MARK_1130]"; fail=1; else echo "ok rebook-mark [REBOOK_MARK_1130]"; fi; fi
 # ★[HOME_DETAIL_R1_1130 2026-11-30 J-1129-198 R1 · 2-8 목록 · 대표님 14:47 «작은 것은 2-8 추천대로»] 홈 디테일 라운드 1
 chk 'HOME_DETAIL_R1_1130' index.html 5
@@ -25291,3 +25292,14 @@ chk 'REBOOK_ERR_SLOT' mypage.html 1   # [ㄴ] 경고 줄 자리 미리 비움
 nochk "<div class=\"cc-sub\">원하시면 새 시간으로 다시 예약하실 수 있어요.</div>" mypage.html 0
 # ★[STAMP_PING_QUIET_1130 2026-11-30 4-1 · COO 17:51] 배포 확인 핑이 «알 수 없는 동작 X3» 관리자 오류 메일로 가던 것 — 핑은 조용히 ok(바꾸는 것 없음)
 chk "case '__stamp_ping':" automation/consultation/consultation-booking.gs 1
+# [TEST_T26_1130 2026-11-30 COO · 4-1 부탁] T26 시험 발송은 PR 에 있는 함수로만 — 받는 사람 ADMIN_PHONE 고정(인자 없음) · 검사 cancel-t26 ⑧
+chk "function testKakaoT26() { _requireAdmin(); " automation/platform/95_notify.gs 1
+chk "return notifyTestKakao(null, 'cust.consultCanceled', { date: d, time: '14:50' }); }" automation/platform/95_notify.gs 1   # 받는 사람 null = ADMIN_PHONE · 시험 일시는 앞날짜(cancel-t26 ⑨)
+# ★[ETC_TIME_1130 · ACCEPT_CONSENT_1130 2026-11-30 CEO 19:12 · J-1129-124 Q1 · Q2] 관리자 변경 흐름 v1.1 — 흐름은 그대로 · 단추 이름 «고객 동의 받고 확정» + 한 줄 · 관리자 제안에만 «기타 시간»(고객 시간표 4칸 그대로) · 충돌은 상담 40분 겹침
+chk "ab('accept','고객 동의 받고 확정')" admin.html 1
+chk '고객과 통화 · 문자로 동의 받은 뒤 누르세요' admin.html 1
+nochk '✓ 변경 수락' admin.html   # [ACCEPT_CONSENT_1130] 옛 이름(고객 동의 없이 확정된다는 것을 숨김) 되살리지 않기
+chk 'if (normalizeDateKey(vals\[i\]\[dCol - 1\]) === dk && _slotOverlap_(' automation/consultation/consultation-booking.gs 1
+chk "SLOTS_WEEKDAY: \['11:30', '14:50', '18:10', '19:30'\]" automation/consultation/consultation-booking.gs 1   # 고객 시간표는 4칸 그대로(Q2)
+if command -v node >/dev/null 2>&1; then node scripts/audit/etc-time.mjs >/dev/null 2>&1; _et=$?; if [ "$_et" != 0 ]; then echo "FAIL etc-time: 관리자 기타 시간 · 겹침 충돌 · 변경 수락 이름이 어긋났습니다 — node scripts/audit/etc-time.mjs [ETC_TIME_1130]"; fail=1; else echo "ok etc-time [ETC_TIME_1130]"; fi; fi
+chk "li('밤 9시 ~ 아침 8시는 카톡이 아침 8시에 가요')" admin.html 1   # [PROPOSE_NIGHT_NOTE_1130] 야간 보류 시각(95_notify _nfIsNight)을 바꾸면 이 줄도 · etc-time ⑮
