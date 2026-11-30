@@ -10685,6 +10685,11 @@ nochk "'tribute-bow'" assets/ritual-open.js
 chk 'BALL_BOW_VIDEO_1023' assets/ritual-open.js 2   # 맞절 순간 = 무도회 맞절 영상(entry-look 파일 · 10/23 사장님 «브리저튼 맞절로 영상») · 큰절 영상은 여전히 없음
 chk 'BALL_BOW_VIDEO_1023' order-preview.html 1
 chk 'pk-scnote">이해를 돕는 연출 장면이에요</p>' order-preview.html 1   # [SCENE_NOTE_1023] 칸 아래 한 줄(사장님 «요약해서 · 조금 달라요 빼고») · «AI» 낱말 없음
+# ★[SCNOTE_OWN_LINE_1130 J-1129-205 · 대표님 PC 캡처 11/30] «이해를 돕는 연출 장면이에요»는 칸 목록 아래 제 줄(위 12px) — PC 끌어올림(-38px) 되살리기 금지(칸 밑으로 들어가 가려진다)
+chk 'SCNOTE_OWN_LINE_1130' order-preview.html 3
+chk '  .pk-scnote{padding-left:168px;margin:12px 0 30px}' order-preview.html 1
+nochk '.pk-scnote{padding-left:168px;margin:-38px' order-preview.html
+chk '  .pk-acts{gap:18px;margin-bottom:0}' order-preview.html 1
 chk 'SCENE_NOTE_1023' order-preview.html 3
 chk 'VIDEO_ENCODE' scripts/video/encode-moment.sh 1   # 장면 영상 굽는 규격(H.264 High · 720p · 2~3Mbps · 소리 없음 · faststart)
 chk 'TOAST_FILE_ONE' order-preview.html 1              # ② 잔 들기 장면 = toast.mp4 — 규격 17편과 한 이름(9/27 · 17편이 다 오면 케이크 영상이 나오던 것)
