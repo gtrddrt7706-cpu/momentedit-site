@@ -19,7 +19,7 @@
    D2 한 파일 — B13 을 하객 맞이 곡 카드로 받은 뒤 축사 «음악과 함께» 곡 카드 B13 은 다시 묻지 않는다(key bed 한 번)
    D3 보컬 곡 — 곡 이름 옆 «노래»(보컬 넷만) · 고르면 아래 «가사가 있는 곡이라 안내 말씀 때는 더 작게 깔려요» · 깔리면 나레이션 −6 더(−22)
    D4 [GPT③ R1-1] 초안이 통째로 바뀌면 이 탭에서 누른 축사 칩 기억도 비운다(저장에 없는 «음악과 함께»가 눌린 모양으로 남지 않는다)
-   D5 [GPT③ R1-7] 두 분이 올린 입장 곡을 스튜디오로 못 보냈으면 ④ 음악 첫 줄 «입장 곡 · 스튜디오로 보내지 못했어요» + «고치기»(R1_POLISH_1130 #7 옛 «이동하기»)
+   D5 [GPT③ R1-7] 두 분이 올린 입장 곡을 스튜디오로 못 보냈으면 ④ 음악 첫 줄 «입장 곡 · 스튜디오로 보내지 못했어요» + «이동하기»
    D6 축배 — «위하여» 전 축배 나레이션은 테이블 인사 곡 · 없으면 축배 바로 앞 순간 곡([BGM_TIMING_1101] · 종전 닫는 인사 곡 M6) · 뒤에 축배 곡(M7 · B28) · ★[CHEER_TAIL_1030] «위하여»가 순간의 마지막 줄이어도(END_FLOW_1030) 꼬리 4초에 축배 곡
    E [덧붙임 4] 1 연주자는 한국 고객이 읽는 이름(久石譲 → 히사이시 조) 2 곡 이름에 «(Instrumental)» 꼬리 없음 3 곡 이름이 한 줄(390 · 하객 맞이 «바다가 보이는 마을»)
      4 아는 영화 · 드라마 곡은 아랫줄 맨 앞에 출처(«하울의 움직이는 성 · 히사이시 조 · …») 5 여러 곡을 이어 트는 구간(하객 맞이 · 테이블 인사)은 «‹곡›부터 이어서 틀어요»
@@ -211,7 +211,7 @@ try {
     const d5 = await f.evaluate(() => { const mu0 = S.mu; S.mu = { src: 'up', t: '시험 곡', name: 'a.mp3', sid: 'x1' }; const d = document.createElement('div'); d.innerHTML = BgmForm.sumHtml();
       const li = d.querySelector('.bgm-sl'); S.mu = Object.assign({}, S.mu, { fid: 'F1' }); const d2 = document.createElement('div'); d2.innerHTML = BgmForm.sumHtml(); const li2 = d2.querySelector('.bgm-sl'); if (mu0 === undefined) delete S.mu; else S.mu = mu0;
       return { t: li ? li.querySelector('.mk-vn').textContent.trim() : '', b: li ? ((li.querySelector('.mk-vb') || {}).textContent || '') : '', t2: li2 ? li2.querySelector('.mk-vn').textContent.trim() : '', b2: li2 ? !!li2.querySelector('.mk-vb') : null }; });
-    ok(`${W} D5 [R1-7] 올린 곡을 스튜디오로 못 보냈으면 «입장 곡 · 스튜디오로 보내지 못했어요» + «고치기»(R1_POLISH_1130 #7 옛 «이동하기») · 보냈으면 곡 이름 · 단추 없음`, d5.t === '입장 곡 · 스튜디오로 보내지 못했어요' && d5.b === '고치기' && d5.t2 === '입장 곡 · ‹시험 곡›' && d5.b2 === false, d5);
+    ok(`${W} D5 [R1-7] 올린 곡을 스튜디오로 못 보냈으면 «입장 곡 · 스튜디오로 보내지 못했어요» + «이동하기» · 보냈으면 곡 이름 · 단추 없음`, d5.t === '입장 곡 · 스튜디오로 보내지 못했어요' && d5.b === '이동하기' && d5.t2 === '입장 곡 · ‹시험 곡›' && d5.b2 === false, d5);
     ok(`${W} C 오류 없음 · 가로 넘침 없음`, !errs.length && !(await f.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), errs);
     /* 9 당일 콘솔 */
     if (W === 390) {
