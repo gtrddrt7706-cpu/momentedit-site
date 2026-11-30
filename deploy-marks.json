@@ -4269,6 +4269,36 @@
    "fn": "adminCall",
    "mark": "REBOOK_OK_BTN_1130",
    "why": "화이트리스트에 adminRebookOk(REBOOK_OK_BTN_1130) · 옛것이면 단추가 «알 수 없는 요청»"
+  },
+  {
+   "file": "95_notify",
+   "fn": "testKakaoT26",
+   "mark": "TEST_T26_1130",
+   "why": "T26 시험 1건(ADMIN_PHONE 만) 새 함수(TEST_T26_1130) — 옛것이면 편집기에서 «함수 없음» · 다시 임시 함수를 만들게 된다"
+  },
+  {
+   "file": "95_notify",
+   "fn": "notifyTestKakao",
+   "mark": "TEST_T26_1130",
+   "why": "시험 값 덮어쓰기 셋째 인자(TEST_T26_1130) — 옛것이면 testKakaoT26 이 지난 날짜(7/1)로 나간다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "_slotTaken",
+   "mark": "ETC_TIME_1130",
+   "why": "충돌을 상담 시간(40분) 겹침으로(ETC_TIME_1130) — 옛것이면 기타 시간이 옆 예약과 겹쳐도 통과"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "_slotOverlap_",
+   "mark": "ETC_TIME_1130",
+   "why": "겹침 자 새 함수(ETC_TIME_1130) — 옛것이면 예약 충돌 검사가 «함수 없음»으로 멈춘다"
+  },
+  {
+   "file": "admin",
+   "fn": "adminProposeTime",
+   "mark": "ETC_TIME_1130",
+   "why": "관리자 제안 «기타 시간»(ETC_TIME_1130) — 옛것이면 기타 시간이 «예약 가능한 시간이 아닙니다»로 거절"
   }
  ],
  "fns": {
@@ -4839,6 +4869,7 @@
    "addT17",
    "testKakaoT17",
    "testKakaoAll",
+   "testKakaoT26",
    "setKakaoTemplates",
    "_nfTplMerge",
    "_nfTplMissing",
@@ -5120,6 +5151,7 @@
    "doAdminCancel",
    "submitApplication",
    "_slotTaken",
+   "_slotOverlap_",
    "submitSchedule",
    "submitProposal",
    "addProposalMemoColumn",
@@ -5549,7 +5581,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-11-30 22:30 · ead90a7",
+ "_생성": "2026-11-30 22:58 · 3d6a1e9",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6183,5 +6215,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "d3db5bf52521"
+ "_표식서명": "e3b48291258f"
 }
