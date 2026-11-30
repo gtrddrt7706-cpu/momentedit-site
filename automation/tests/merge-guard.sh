@@ -5168,6 +5168,15 @@ chk "h+=_pvcBar('', _pvcBtn('영상 올리기','data-pvcmode=\"upload\"'), '<div
 nochk '<b>준비한 영상 올리기</b>' mypage.html
 nochk '<b>필메이커에서 만들기</b><span>' mypage.html
 nochk '필메이커에서 만들거나 준비한 영상을' mypage.html
+# ★[DN_GATE_SAME_1107 · DN_GATE_FX_1107 2026-11-07 사장님 «여기 너무 허하지 않아?»] 애프터 웨딩 입구 — 두 칸 같은 모양(회색 '안 함' 걷음) · 고르면 바뀌는 것(사실만 · 계약서 v1.16 제3조②와 같은 뜻) · 기한 줄 없음(시스템 기한 없음)
+chk 'DN_GATE_FX_1107' mypage.html 2
+chk '스튜디오는 식당 정보와 예상 비용을 안내하고, 예약과 식사 비용은 두 분이 식당에 직접 해요' mypage.html 1
+nochk 'class="dn-gate-card dn-gate-skip"' mypage.html
+# ★[DN_GATE_B_1129 2026-11-29 대표님 «애프터 웨딩은 추천대로 진행» · 부장 J-1129-104] B안 확정 — 판은 내용만큼(dn-fit) · 두 칸 아래 «고르면 이렇게 바뀌어요» · A안 스위치는 걷었다
+chk 'DN_GATE_B_1129' mypage.html 2
+chk "+'</div>'+_dnFxBlock()+'</div>';" mypage.html 1
+nochk 'DN_GATE_V' mypage.html
+nochk '_dnPvCard():' mypage.html
 # ★[PV_STATE_1106 2026-11-06 4차 묶음 M04 · M05 · M06 · M07 · M08 · M09 · M16 · M21 · 대본 판정 «채택»] 식전 영상 상태 한 벌 —
 #   «사용하지 않기»가 옛 확정본보다 먼저 · 식순과 확실히 부딪힐 때만 한 줄 · 다시 확인(조회만) · 고치는 화면에도 기한 · 기한 지남(locked)은 다시 저장을 권하지 않는다 · 템플릿 비용과 추가 옵션 구분
 chk 'PV_STATE_1106' mypage.html 29
@@ -21225,6 +21234,7 @@ chk 'EST_TRUE_1031' assets/ritual-open.js 8
 chk 'EST_TRUE_1031' order-preview.html 1
 chk 'EST_TRUE_1031' console.html 2
 chk 'EST_TRUE_1031' scripts/audit/est-true.mjs 1
+chk 'function gatherSec(S) { return 83; }' assets/ritual-cue.js 1   # ★[CAP35_GATHER_1129 J-1129-167] 정원 35명(2026-11-22) 기준 모임 83초 · 옛 30명 75
 chk 'function textSec(S, k)' assets/ritual-open.js 1
 chk 'function gatherSec(S)' assets/ritual-cue.js 1
 if command -v node >/dev/null 2>&1; then if node scripts/audit/est-true.mjs >/dev/null 2>&1; then echo 'ok est-true'; else echo 'FAIL est-true: 행동별 실제 시간(live.est) 표가 어긋났습니다 — node scripts/audit/est-true.mjs'; fail=1; fi; fi
@@ -22887,8 +22897,10 @@ chk 'function _txOwn(el)' order-preview.html 1   # [B2_NA_10] 쓰는 원고로 �
 chk '다른 기기에서 이 글이 바뀌었어요. 쓰던 내용과 함께 확인해 주세요.' order-preview.html 1   # d-13
 chk 'S.fAt\[key\]=Math.max(Date.now(),(+S.fAt\[key\]||0)+1)' order-preview.html 1   # [B2_NA_11] 늦은 시계
 chk 'B2_NA_12' console.html 4   # 현장 콘솔 실패를 끝으로 치지 않는다
-chk "conStall('소리를 재생하지 못했어요.')" console.html 1
-chk "'재생이 막혔어요.'" console.html 2
+chk "conStall('재생하지 못했어요 (코드 M6)')" console.html 1   # ★[CON_STALL_CODE_1129 J-1129-167] 코드를 붙였다(ERR_CODES · 20자 안)
+chk "'재생이 막혔어요 (코드 M7)'" console.html 2
+chk 'CON_STALL_CODE_1129' console.html 3
+nochk '소리를 재생하지 못했어요' console.html 0
 chk 'function _goOther(t)' console.html 1   # [B2_NA_13]
 chk 'if (e.repeat && (e.code' console.html 1
 chk 'function letterFaceHint(S)' assets/ritual-cue.js 1   # [B2_NA_14]
@@ -25007,3 +25019,15 @@ chk '계약 금액 밖으로 스태프 간식비 · 선물비 · 사례비는 �
 chk '계약 금액 밖으로 스태프 간식비 · 선물비 · 사례비는 따로 받지 않습니다.' api/_kb.js 1
 chk '<p class="honor-one">계약하신 때에 따라 둘 중 하나가 적용됩니다.</p>' index.html 1   # [HONOR_A_1130] 두 단계는 더하지 않음(3-0 · 계약서 13조 ④)
 chk '계약하신 때에 따라 둘 중 하나가 적용됩니다' api/_kb.js 1
+# ★★[CONSOLE_NEXT_TEXT_1130 2026-11-30 6-0 명세 J-1129-126 · 기획서 ③-1] 당일 콘솔 진행 화면(진행자만) — «다음» 칸에 다음 멘트 글(그 큐의 c.text 글자 그대로) · 누를 때 한 줄(hintOf) · PC 1200 이상 전체 순서(블록 단위 · 두 번 눌러 이동) · 머리 줄 «끝 예상 HH:MM»
+#   스위치를 끈 채 들어간다(?nx=1 로만 · 꺼짐 = 지금 화면 · 검사 ⑥) · 고객 화면(embed=1)에는 한 줄도 안 낸다 · 소리 · GO · 큐 순서 · ritual-cue.js 는 그대로 · 다음 칸 높이 고정 — 동작은 console-next-1130 이 잰다(브라우저 · CI 칸 i)
+chk 'CONSOLE_NEXT_TEXT_1130' console.html 8
+chk "var NX_ON = !GUEST && QS.get('nx') === '1';" console.html 1   # 스위치 — 꺼져 있으면 지금 화면 그대로 · 주소 ?nx=1 로만 켠다(COO 조건 · 켜는 것은 6-0)
+chk "function nxText(c){ return c ? (ownTxtFor(c) || c.text || '') : ''; }" console.html 1   # 다음 멘트 = 지금 카드(#nTxt)와 같은 식 · 엔진 글 그대로
+chk "nxPaint(n1); ordPaint(); etaPaint();" console.html 1
+chk "body.guest .u1x, body.guest .ord, body.guest .bar .eta{display:none !important}" console.html 1   # 고객 화면엔 새 칸 없음
+chk "if (ORD_ARM && ORD_ARM.k === k && Date.now() - ORD_ARM.t < 4000) { ORD_ARM = null; fire(b.i); return; }" console.html 1   # 늘 떠 있는 줄은 두 번 눌러야 움직인다
+chk "if (q.fire === 'clock' && q.atMin != null && startAt && !clockGone(q)) t = Math.max(t, startAt + q.atMin \* 60000);" console.html 1   # 끝 예상 — 시각 큐 앞으로 당기지 않는다
+chk 'CONSOLE_NEXT_TEXT_1130' scripts/audit/console-next-1130.mjs 1
+chk "{ name: i, tests: 'console-next-1130' }" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
