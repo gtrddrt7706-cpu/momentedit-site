@@ -2703,6 +2703,7 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       case 'cardConfirm':        return jsonOut(handleCardConfirm(body));    // 98 · 카드결제 승인(토스) — 기능 플래그 OFF면 자동 차단
       case 'cardPayConfig':      return jsonOut(handleCardPayConfig(body));  // 98 · 카드결제 설정 조회(플래그 OFF면 enabled:false)
       case 'saveCashReceipt':    return jsonOut(handleSaveCashReceipt(body));
+      case 'savePubConsent':     return jsonOut(handleSavePubConsent(body));   // [PUBCONSENT_1129] 사진 공개 동의
       case 'submitResultSelection': return jsonOut(handleSubmitResultSelection(body));
       case 'getResultGallery': return jsonOut(handleGetResultGallery(body));   // MPD3_GAL B안 썸네일 갤러리(80_production)
       case 'requestExtraRetouch':   return jsonOut(handleRequestExtraRetouch(body));
