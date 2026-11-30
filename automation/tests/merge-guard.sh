@@ -20641,6 +20641,9 @@ chk 'DRESS_CARD_ON' mypage.html 4                                          # 카
 chk "var dressOn = !isSnap && !!d && _dressCardOn(d);" mypage.html 1
 chk "(isSnap||dressOn?'':'<div class=\"vg-row\"><span class=\"vg-k\">상담 · 시착</span>" mypage.html 1   # 진행 흐름 시착 줄은 드레스 카드가 보일 때만 뺀다(꺼짐 · 자체 준비 · 스냅은 그대로)
 chk '<span class="vg-k">챙겨 오실 것</span>' mypage.html 1                    # 확정 카드 방문 전 안내 — 드레스 카드가 보일 때만
+# ★[GROOM_FIT_1129 2026-11-29 부장 결정 «신랑 피팅 = 상담 날»] 상담 카드 «챙겨 오실 것» 신랑 줄 — 웨딩스냅이 아닐 때
+chk 'GROOM_FIT_1129' mypage.html 1
+chk "(!isSnap?'<span class=\"ln-bal\">신랑 피팅 때 예식 날 신을 구두와 셔츠를 가져와 주세요.</span>':'')" mypage.html 1
 chk 'DRESS_BAND_DOTS' dress.html 2                                         # 띠 바로 아래 점 줄 하나(«시착(기본 2벌)은 현장에서 다시 보고 정하셔도 돼요.» · DRESS_NO_DEADLINE)
 chk 'DRESS_BAND_WORDS' dress.html 1                                        # 띠 글 «원하시는 길이와 핏을 고르시면 그 드레스부터 보여 드려요»
 nochk '어울리는 드레스를 앞에' dress.html 0                                        # «어울리는»은 몸을 평가하는 말로 읽혔다
@@ -24830,7 +24833,7 @@ chk 'PRIV_ENTRY_SONG_1129' privacy.html 3
 chk 'id="entrysong"' privacy.html 1
 chk '두 분이 올린 입장 곡 파일과 그 곡으로 만든 반주 구간은 예식 뒤 <strong>30일</strong>에 삭제' privacy.html 1
 chk '2026년 11월 29일 (입장 곡 항목 추가' privacy.html 1
-chk '개정 시행일자 · 2026.11.29 (공고 2026.11.29)' privacy.html 1
+chk '· 직전 개정 2026년 11월 29일 (입장 곡 항목 추가' privacy.html 1   # [PRIV_OPEN_NOTICE_1129] 맨 위는 오픈 소식 개정으로 넘어갔다 · 11/29 입장 곡은 «직전 개정»으로 남는다
 # ★★[PICK_LISTEN_1129 2026-11-29 대표님 10:15 «좋아 추천대로»(DECISIONS_1128)] 입장 음악 «직접 고르기 = 들으면서 누르기» — 카드 숫자 칸(UP_TIDY 의 직접 적기 줄)은 걷고 «직접 고르기» 링크가 창을 연다(빌더 창 MK.muPick)
 #   창: 곡 틀기 · 10초 앞뒤 · 여기 · ±1초 · 여기부터 듣기(3초 전) · 숫자로 적기(작게 · #muOwn) · 이 자리로 → «직접 고른 자리» · 걷는 중 끝나면 이유 한 줄 · 실행 검사 scripts/audit/pick-listen.mjs
 chk 'PICK_LISTEN_1129' assets/entry-music.js 6
@@ -24904,7 +24907,31 @@ chk "getProperty('OPEN_NOTICE_ON')" automation/consultation/consultation-booking
 chk "action: 'openNotice'" api/open-notice.js 1
 chk 'OPEN_NOTICE_1129' scripts/audit/open-notice.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/open-notice.mjs >/dev/null 2>&1; _on=$?; if [ "$_on" != 0 ]; then echo "FAIL open-notice: 오픈 소식 받기(스위치 · 동의 · 한 줄 · 상한)가 어긋났습니다 — node scripts/audit/open-notice.mjs [OPEN_NOTICE_1129]"; fail=1; else echo "ok open-notice [OPEN_NOTICE_1129]"; fi; fi
+# ★[OPEN_NOTICE_MAIL_1129 · ON_FORM_1129 · PRIV_OPEN_NOTICE_1129 2026-11-29 부장 지시 J-1129-54 · 3-0 검토 docs #174] 오픈 소식 받기 — 켜기 전 네 곳
+#   ① 동의 칸 미리 체크 없음 · 체크해야 «받기» · 작은 글씨 네 줄  ② 처리방침 01 · 02 · 03 · 위탁  ③ 꼬리표 90일 · 지난 값 지움  ④ 확인 메일(광고 아님) · 오픈 메일 «(광고)» · 수신 거부
+#   동의 문장 · 안내 글은 대표님 승인 11/29 23:03(J-1129-83 «추천대로») — 글자를 바꾸면 아래 문장 핀이 빨강
+chk '모먼트에디트 오픈 소식(광고성 정보)을 이메일로 받는 데 동의해요.' index.html 1
+chk '<button type="submit" id="onBtn" disabled' index.html 1
+nochk '<input id="onConsent" type="checkbox"[^>]*checked' index.html 0
+chk '보관: 보내고 바로 지워요</span> <span style="white-space:nowrap">· 늦어도 신청일부터 1년</span> <span style="white-space:nowrap">· 거두시면 바로 지워요' index.html 1   # [ON_TERMS_NOWRAP_1129] 글자 그대로 · 덩어리마다 한 줄
+chk '<strong>오픈 소식 받기 (선택 · 별도 동의)</strong>' privacy.html 1
+chk '오픈 소식 발송 뒤 지체 없이 파기(발송 전이라도 신청일부터 1년이 지나면 파기)' privacy.html 1
+chk '브라우저 저장소에 <strong>최대 90일</strong> 저장하며' privacy.html 1
+chk 'Drive · Gmail(메일 발송)' privacy.html 1
+chk "if (o) localStorage.removeItem(K);" assets/utm-keep.js 1
+chk "var subject = '(광고) ' +" automation/consultation/consultation-booking.gs 1
+chk "if (a === 'onoff') return _openNoticeOffRun_(p);" automation/consultation/consultation-booking.gs 1
+chk "if (p.action === 'onoff') return _openNoticeOffPage_(p);" automation/consultation/consultation-booking.gs 1
+chk "OPEN_NOTICE_SEND_LIVE" automation/consultation/consultation-booking.gs 1
+chk 'OPEN_NOTICE_MAIL_1129' scripts/audit/open-notice.mjs 1
 # ★[REC_SOFT_C_1129 2026-11-29 부장 «잔잔하게 크기 = C»] 추천 곡 잔잔하게 9개 = 낮추지 않고 리미터(docs make_mr.py --soft-only) — GAS 표 지문도 새 판
 chk 'REC_SOFT_C_1129' automation/platform/80_production.gs 2
 chk "'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cbe26c'" automation/platform/80_production.gs 1
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
+# ★[ON_CHECK_SEAL_1129 2026-11-29 부장 검토 J-1129-54] 오픈 소식 동의 체크 칸 = 진사(브라우저 기본 파랑 금지)
+chk 'id="onConsent"[^>]*accent-color:var(--seal' index.html 1
+# ★[PRIV_DATE_FILL_1129 2026-11-29 3-1 교차 · 부장 J-1129-54 ①] 처리방침 맨 위 · 개정 공고일자 · 시행일자의 «○»는 병합하는 날로 채운다 — 채우기 전에는 빨강(빈 날짜가 라이브에 나가지 않게)
+if grep -qE '2026\.○|○월 ○일' privacy.html; then echo "FAIL priv-date-fill: privacy.html 에 «○» 날짜 자리가 남아 있다 — 맨 위 «개정 시행일자 · 2026.○.○ (공고 2026.○.○)» · 개정 공고일자 · 시행일자 첫 날을 병합하는 날로 채운다 [PRIV_DATE_FILL_1129]"; fail=1; else echo "ok priv-date-fill [PRIV_DATE_FILL_1129]"; fi
+# ★[J-1129-54 3-1 교차 ②] utm-keep.js 는 열 때마다 read() 로 90일 지난 꼬리표를 지운다
+chk '^  read();   // \[J-1129-54 3-1 교차 ②\]' assets/utm-keep.js 1
+chk 'ON_TERMS_NOWRAP_1129' scripts/audit/open-notice.mjs 1
