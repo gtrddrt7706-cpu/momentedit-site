@@ -1244,7 +1244,8 @@ function adminDetail(code) {
   d.priceSuggest = suggestContractTotal(product, d.pin.예식일);   // 계약 발송 모달 자동 제안(예식일→주말/공휴일→총액). null=예식일 미정
   var _rec = _parseJsonSafe(cust.get('동의기록'));
   d.contractReq = _rec.계약정보 || null;   // [02-2.5] 고객이 입력한 계약 정보(예식일·생년월일·주소). null=고객 요청 전
-  d.cashReceipt = _rec.현금영수증 || '';   // 현금영수증 발급 대상(고객 입력 휴대폰/사업자번호)
+  d.cashReceipt = _rec.현금영수증 || '';
+  d.pubConsent = _rec.pubConsent || null;   // [PUBCONSENT_1129] 사진 공개 동의 꼬리표(게시 담당은 올리기 전에 본다)   // 현금영수증 발급 대상(고객 입력 휴대폰/사업자번호)
   d.receipts = _cashReceiptLedger(cust);   // 현금영수증 발행 원장 — 마일스톤별 입금확인·금액·발행기록(발행 카드/큐)
   /* ★★[DEPOSIT_TICK 2026-08-16 시뮬레이션 점검] 예약금 입금확인이 비어 있으면 관리자에게 알린다.
      고객 화면은 «여기까지 왔으면 예약금은 이미 받았다»고 보고 예약금 행을 항상 '결제 완료'로 찍는다

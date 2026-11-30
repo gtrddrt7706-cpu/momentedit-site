@@ -233,6 +233,26 @@
    "file": "80_production",
    "fn": "_rfPrepForget",
    "why": "«준비할 것» 지운 파일을 기록에서 빼기"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleSavePubConsent",
+   "why": "사진 공개 동의 저장"
+  },
+  {
+   "file": "70_journey",
+   "fn": "buildPubConsentState",
+   "why": "사진 공개 동의 상태"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pubClean_",
+   "why": "사진 공개 동의 값 거르기"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pubSig_",
+   "why": "사진 공개 동의 기록 글"
   }
  ],
  "marks": [
@@ -3943,6 +3963,42 @@
    "fn": "_recPut_",
    "mark": "REC_SOFT_C_1129",
    "why": "추천 곡 잔잔하게 9개 지문(REC_SOFT_C_1129) — 옛것이면 push.py 가 새 rNsoft 에서 «아직»으로 멈춰 드라이브의 잔잔하게가 옛 판(원곡보다 6 ~ 9dB 작음)으로 남는다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleSavePubConsent",
+   "mark": "PUBCONSENT_1129",
+   "why": "사진 공개 동의 저장 · 두 분 동의 · 기록 줄 · 거둠 메일"
+  },
+  {
+   "file": "70_journey",
+   "fn": "buildPubConsentState",
+   "mark": "PUBCONSENT_1129",
+   "why": "마이페이지에 보이는 사진 공개 동의 몫"
+  },
+  {
+   "file": "60_mypage",
+   "fn": "handleGetMyState",
+   "mark": "PUBCONSENT_1129",
+   "why": "마이페이지 상태에 사진 공개 동의"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "doPost",
+   "mark": "PUBCONSENT_1129",
+   "why": "savePubConsent 길"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_errArea",
+   "mark": "PUBCONSENT_1129",
+   "why": "savePubConsent 오류 자리 S"
+  },
+  {
+   "file": "admin",
+   "fn": "adminDetail",
+   "mark": "PUBCONSENT_1129",
+   "why": "관리자 상세 사진 공개 꼬리표"
   }
  ],
  "fns": {
@@ -4093,6 +4149,10 @@
    "_crReject",
    "_cashReceiptOf",
    "handleSaveCashReceipt",
+   "_pubClean_",
+   "_pubSig_",
+   "buildPubConsentState",
+   "handleSavePubConsent",
    "_cashReceiptLedger",
    "buildPaymentState",
    "_balanceDDay",
@@ -4947,6 +5007,7 @@
    "_PAY_LOCK_HELD",
    "_PAY_LOCK_BUSY",
    "CR_BAD_MSG",
+   "PUB_LEVELS",
    "PG"
   ],
   "80_production": [
@@ -5196,7 +5257,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-11-29 22:46 · 022b7bb",
+ "_생성": "2026-11-30 10:28 · 8d27b05",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -5800,5 +5861,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "43cd2c0ab80d"
+ "_표식서명": "8b8fb83e133c"
 }
