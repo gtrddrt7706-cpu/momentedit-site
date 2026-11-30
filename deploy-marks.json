@@ -4209,6 +4209,36 @@
    "fn": "doPost",
    "mark": "STAMP_PING_QUIET_1130",
    "why": "배포 확인 핑(__stamp_ping)을 조용히 ok — 옛것이면 핑마다 «알 수 없는 동작 X3» 관리자 오류 메일"
+  },
+  {
+   "file": "70_journey",
+   "fn": "sendEveReminders",
+   "mark": "EVE_T25_1130",
+   "why": "T25 내일 예식 안내 · 예식 하루 전 18시 · 같은 예식 한 번 · off 면 0건"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_eveVars_",
+   "mark": "EVE_T25_1130",
+   "why": "T25 #{도착} · #{남은} 값(신청문안 쓰는 법 · 빈 날 «· 준비 체크는 모두 마치셨어요»)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "setupAllTriggers",
+   "mark": "EVE_T25_1130",
+   "why": "매일 18시 sendEveReminders 예약 실행 줄"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_nfCustomerMsg",
+   "mark": "EVE_T25_1130",
+   "why": "cust.eveReminder 빌더(#{이름} · #{도착} · #{남은})"
+  },
+  {
+   "file": "95_notify",
+   "fn": "importKakaoTemplates",
+   "mark": "EVE_T25_1130",
+   "why": "T2E 25 → cust.eveReminder(승인 11/30 15:04)"
   }
  ],
  "fns": {
