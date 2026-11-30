@@ -24920,6 +24920,7 @@ chk "getProperty('OPEN_NOTICE_ON')" automation/consultation/consultation-booking
 chk "action: 'openNotice'" api/open-notice.js 1
 chk 'OPEN_NOTICE_1129' scripts/audit/open-notice.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/open-notice.mjs >/dev/null 2>&1; _on=$?; if [ "$_on" != 0 ]; then echo "FAIL open-notice: 오픈 소식 받기(스위치 · 동의 · 한 줄 · 상한)가 어긋났습니다 — node scripts/audit/open-notice.mjs [OPEN_NOTICE_1129]"; fail=1; else echo "ok open-notice [OPEN_NOTICE_1129]"; fi; fi
+if command -v node >/dev/null 2>&1; then node scripts/audit/cancel-t26.mjs >/dev/null 2>&1; _t26=$?; if [ "$_t26" != 0 ]; then echo "FAIL cancel-t26: 관리자 취소 알림톡 T26 — 한 번 취소 = 한 통 · 셀프 취소엔 없음 · 꺼짐이면 0 · node scripts/audit/cancel-t26.mjs"; fail=1; fi; fi   # [CANCEL_T26_1130]
 # ★[OPEN_NOTICE_MAIL_1129 · ON_FORM_1129 · PRIV_OPEN_NOTICE_1129 2026-11-29 부장 지시 J-1129-54 · 3-0 검토 docs #174] 오픈 소식 받기 — 켜기 전 네 곳
 #   ① 동의 칸 미리 체크 없음 · 체크해야 «받기» · 작은 글씨 네 줄  ② 처리방침 01 · 02 · 03 · 위탁  ③ 꼬리표 90일 · 지난 값 지움  ④ 확인 메일(광고 아님) · 오픈 메일 «(광고)» · 수신 거부
 #   동의 문장 · 안내 글은 대표님 승인 11/29 23:03(J-1129-83 «추천대로») — 글자를 바꾸면 아래 문장 핀이 빨강
@@ -24966,3 +24967,6 @@ nochk ' · 그 앞 개정 2026' privacy.html
 chk '식순 입장 음악을 직접 올린 경우: 곡 파일, 곡 정보(제목·가수), 입장 자리 · 가사 빼기를 고른 경우: 그 곡으로 만든 반주 구간' privacy.html 1
 chk '축사·덕담 원고, 그리고 함께 적어 주신 곡 이름·부르는 분 성함' privacy.html 1
 chk '이미 받던 입장 곡 파일' privacy.html 1   # 예전 수집을 감추지 않는다(J-1129-164 지시 · 이미 공고한 이력 그대로)
+chk "'cust.consultCanceled': { to: 'customer', need: false, off: true," automation/platform/95_notify.gs 1   # [CANCEL_T26_1130] 템플릿 T26 승인 전엔 꺼 둔다 · 켜는 PR 에서 이 줄과 관리 화면 취소 창 줄을 함께 바꾼다
+chk 'if (!cr || !cr.fresh || cr.refundReq) return false;' automation/consultation/consultation-booking.gs 1   # [CANCEL_T26_1130] 한 번 취소 = 한 통(T22 나갔으면 T26 생략 · 이미 취소면 0)
+chk '_notifyAdminCancel_(' automation/consultation/consultation-booking.gs 3   # [CANCEL_T26_1130] 정의 + doAdminCancel + cancelByRow(고객 셀프 취소 길에는 없음)

@@ -602,7 +602,9 @@ function _maybeRefundAcctReq(sheet, colOf, r) { _gsr_();
     if (!bkPaid && !cuPaid) return;   // 수령분 없음 → 송금할 것 없음, 생략
     if (bkPaid && !cuPaid && _depositCardOf(code)) return;   // [DEPOSIT_CARD] 받은 돈이 카드 예약금뿐 — 카드 결제 취소로 돌려준다(계좌를 여쭐 일이 없다)
     notifyKakao('cust.refundAcctReq', code);
+    return true;   // [CANCEL_T26_1130] T22 를 불렀다 — 관리자 취소 알림(T26)은 이 취소에 겹쳐 보내지 않는다(한 번 취소 = 한 통)
   } catch (e) {}
+  return false;
 }
 function actCancel(sheet, colOf, r) { _gsr_();
   var names = coupleNames(r);
@@ -612,9 +614,11 @@ function actCancel(sheet, colOf, r) { _gsr_();
   var _cal = deleteCalendarEvent(sheet, colOf, r.num, names);
 
   // 2) 상태/취소일시 기록 (이미 '취소'면 상태는 그대로, 일시만 갱신)
+  var _fresh = false, _rq = false;   // [CANCEL_T26_1130] 이번에 새로 취소됐나 · T22 를 불렀나 — 관리자 취소 알림(_notifyAdminCancel_)이 본다
   if (String(r.get('상태') || '').trim() !== ST.CANCELLED) {
+    _fresh = true;
     writeCell(sheet, colOf, r.num, '상태', ST.CANCELLED);
-    _maybeRefundAcctReq(sheet, colOf, r);   // [REFUND_ACCT_REQ · FU4] 상태 전이(신규 취소)일 때만 — 재처리(이미 취소·일시만 갱신)는 이 분기 밖이라 재발송 없음
+    _rq = !!_maybeRefundAcctReq(sheet, colOf, r);   // [REFUND_ACCT_REQ · FU4] 상태 전이(신규 취소)일 때만 — 재처리(이미 취소·일시만 갱신)는 이 분기 밖이라 재발송 없음
   }
   writeCell(sheet, colOf, r.num, '취소일시', new Date());
   _bustAvailCache();   // 슬롯 해제 → 가능일 캐시 무효화
@@ -628,7 +632,7 @@ function actCancel(sheet, colOf, r) { _gsr_();
   }
   setCustomerStage(String(r.get('개인코드') || '').trim(), 'cancel');  // ★③ Customers 현재단계 → 취소(예외)
   _releaseWeddingHoldOnCancel(String(r.get('개인코드') || '').trim()); // 가예약(요청/승인) 자동 해제 · 모든 actCancel 경유 취소 공통
-  return { cal: _cal, mail: _mail };   // [CANCEL_RESULT] 부르는 곳이 «된 것만» 말하게
+  return { cal: _cal, mail: _mail, fresh: _fresh, refundReq: _rq };   // [CANCEL_RESULT] 부르는 곳이 «된 것만» 말하게 · [CANCEL_T26_1130] fresh · refundReq
 }
 
 // ── 고객 셀프 취소 ──────────────────────────────────────────
@@ -875,12 +879,24 @@ function serveAdminCancelD(token, row) { _gsr_();
 }
 
 // 관리자 취소 확정 — 캘린더 삭제 + 상태=취소 + 고객 취소 안내 메일 (계좌 입력 없음)
+/* ★★[CANCEL_T26_1130 2026-11-30 대표님 결정 J-1129-160 «보내» · J-1129-170] 관리자가 상담 · 촬영 예약을 취소하면 고객에게 알림톡 T26(cust.consultCanceled) 한 통.
+   부르는 곳 = 관리자 취소 길만(doAdminCancel: 관리 화면 · 관리자 메일 단추 / cancelByRow: 편집기 수동 취소) · 고객 스스로 취소(마이페이지 · 메일 링크)에는 안 붙인다(본인이 안다).
+   한 번 취소 = 한 통: 같은 취소에서 T22(환불 계좌 요청 · «예약이 취소되었어요»로 시작)가 나갔으면 T26 은 보내지 않는다(_maybeRefundAcctReq 가 true).
+   이번에 새로 취소된 때만(이미 취소된 행을 다시 눌러도 안 보낸다) · 실패해도 취소는 그대로 · 스위치 = 95_notify NOTIFY_EVENTS off(템플릿 승인 전 꺼 둠) */
+function _notifyAdminCancel_(row, cr) { _gsr_();
+  try {
+    if (!cr || !cr.fresh || cr.refundReq) return false;   // [CANCEL_T26_1130]
+    var code = String(row.get('개인코드') || '').trim(); if (!code) return false;
+    return notifyKakao('cust.consultCanceled', code, { date: row.get('선택날짜'), time: String(row.get('선택시간') || '').trim() }) !== false;
+  } catch (e) { return false; }
+}
 function doAdminCancel(sheet, colOf, row) { _gsr_();
   var status = String(row.get('상태') || '').trim();
   if (status === ST.CANCELLED) {
     return infoPage('이미 취소된 예약입니다', _whoWhen_(row), true);   // [CANCEL_SAME_WORDS]
   }
   var _cr = actCancel(sheet, colOf, row) || {}; // 캘린더삭제 + 상태=취소 + 취소일시 + 고객 취소안내 메일
+  _notifyAdminCancel_(row, _cr);   // [CANCEL_T26_1130] 관리자 취소 → 고객 알림톡 T26(T22 가 나갔으면 생략 · 스위치 꺼짐이면 발송 0)
   /* [CANCEL_RESULT 2026-10-09 라운드 6] 된 것만 말한다 — 캘린더를 못 지웠거나 안내 메일이 실패했는데 «삭제되고 · 발송되었습니다»라고 하지 않는다.
      빠진 것은 승인 · 수락과 같은 말(«빠진 것이 있어요» · B4)로 · 고객 처리이력에도 한 줄 */
   var _cm = []; if (_cr.cal === false) _cm.push('캘린더 일정 삭제'); if (_cr.mail === false) _cm.push('취소 안내 메일');
@@ -1721,6 +1737,7 @@ function cancelByRow() { _requireAdmin();
   var when = (r.get('선택날짜') ? prettyDate(r.get('선택날짜')) : '날짜미정') + ' ' + (r.get('선택시간') || '');
   Logger.log('취소 진행: ' + TARGET_ROW + '행 · ' + names + ' · ' + when);
   var _cr = actCancel(sheet, colOf, r) || {};
+  _notifyAdminCancel_(r, _cr);   // [CANCEL_T26_1130] 편집기 수동 취소도 관리자 취소 — 같은 규칙
   Logger.log('✅ 취소 완료 · 상태=취소 · 캘린더 ' + (_cr.cal === true ? '지움' : _cr.cal === false ? '못 지움(직접 지워 주세요)' : '지울 일정 없음') + ' · 안내 메일 ' + (_cr.mail === true ? '보냄' : _cr.mail === false ? '못 보냄(직접 연락해 주세요)' : _cr.mail === 'off' ? '꺼져 있음(설정)' : '이메일 없음'));   // [CANCEL_RESULT] 된 것만
 }
 
