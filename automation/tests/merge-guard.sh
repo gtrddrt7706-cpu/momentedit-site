@@ -24993,6 +24993,10 @@ chk 'if(_rfV||_rfP) h+=' admin.html 1   # [RF_HUB_1130] 준비 파일만 있어�
 chk 'function admPrepHtml(rf)' admin.html 1   # [RF_HUB_1130] 준비 파일 넷 줄(SendList.build 한 원천)
 chk 'src="/assets/send-list.js' admin.html 1   # [RF_HUB_1130] 관리 화면도 마이페이지와 같은 «준비할 것» 원천
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
+# ★[SEO_VERIFY_1129 2026-11-29 부장 지시 J-1129-128 ③] 값 없는 소유확인 메타(content="")는 두지 않는다 — 네이버 값은 index.html 주석 자리에 · 구글은 DNS TXT
+nochk 'site-verification" content=""' inquiry.html 0
+nochk 'site-verification" content=""' index.html 0
+chk 'SEO_VERIFY_1129' index.html 1
 # ★[ON_CHECK_SEAL_1129 2026-11-29 부장 검토 J-1129-54] 오픈 소식 동의 체크 칸 = 진사(브라우저 기본 파랑 금지)
 chk 'id="onConsent"[^>]*accent-color:var(--seal' index.html 1
 # ★[PRIV_DATE_FILL_1129 2026-11-29 3-1 교차 · 부장 J-1129-54 ①] 처리방침 맨 위 · 개정 공고일자 · 시행일자의 «○»는 병합하는 날로 채운다 — 채우기 전에는 빨강(빈 날짜가 라이브에 나가지 않게)
