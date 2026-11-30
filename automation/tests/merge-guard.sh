@@ -25208,4 +25208,4 @@ chk '.toc-list a .tn,.art-num,footer{font-variant-numeric:lining-nums}' contract
 chk '.toc-key{font-size:10px;' contract/v1-1.html 1
 # [TEST_T26_1130 2026-11-30 COO · 4-1 부탁] T26 시험 발송은 PR 에 있는 함수로만 — 받는 사람 ADMIN_PHONE 고정(인자 없음) · 검사 cancel-t26 ⑧
 chk "function testKakaoT26() { _requireAdmin(); " automation/platform/95_notify.gs 1
-chk "return notifyTestKakao(null, 'cust.consultCanceled'); }" automation/platform/95_notify.gs 1
+chk "return notifyTestKakao(null, 'cust.consultCanceled', { date: d, time: '14:50' }); }" automation/platform/95_notify.gs 1   # 받는 사람 null = ADMIN_PHONE · 시험 일시는 앞날짜(cancel-t26 ⑨)
