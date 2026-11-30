@@ -174,5 +174,62 @@ if (process.argv.includes('--console')) {
     }
   } finally { await br.close(); srv.close(); }
 }
+/* ⑧ --guard: 6-0 검토 셋(11/30) — ① 스위치 꺼짐 = main 과 같은 요청 · 화면 ② 두 분 파일이 팩을 이긴다 ③ 저장소(IDB) 실패면 조용히 지금 길 */
+if (process.argv.includes('--guard')) {
+  const pw = require('playwright'); const { execSync } = require('node:child_process');
+  const wav = (sec, f, sr = 16000) => { const n = Math.round(sr * sec), b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(f ? 6000 * Math.sin(2 * Math.PI * f * i / sr) : 0), 44 + i * 2); return b; };
+  const CLIP = wav(0.6, 330), VW = wav(1.2, 440);
+  let MAIN = ''; try { MAIN = execSync('git show origin/main:console.html', { cwd: ROOT, maxBuffer: 1 << 26 }).toString(); } catch (e) {}
+  const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
+    if (/^\/assets\/audio\/narration\/.+\.mp3$/.test(u)) { r.writeHead(200, { 'Content-Type': 'audio/wav' }); r.end(CLIP); return; }
+    if (u === '/console-main.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(MAIN); return; }
+    const p = path.join(ROOT, u); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : 'text/html' }); r.end(b); }); });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}`;
+  const wed = P.addDays(P.today(), 1), gas = { down: false };
+  const gasAns = (q) => { if (q.fn === 'adminRitualFiles') return { ok: true, wedding: wed, okMap: {}, sup: {}, files: [{ id: 'V0', key: 'g0', name: 'g0.wav' }, { id: 'V1', key: 'g1', name: 'g1.wav' }, { id: 'V3', key: 'g3', name: 'g3.wav' }] };
+    if (q.fn === 'adminRitualFileGet') return { ok: true, mime: 'audio/wav', data: VW.toString('base64') }; return { ok: false, error: '시험' }; };
+  const br = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const S0 = sOf('standard'), SV = Object.assign(JSON.parse(JSON.stringify(S0)), { guestVoice: 'couple', up: { g0: { id: 'V0' }, g1: { id: 'V1' }, g3: { id: 'V3' } } });
+  const open = async (file, S, q, init) => { const ctx = await br.newContext({ viewport: { width: 1280, height: 900 } }), log = [], errs = [];
+    await ctx.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; try { localStorage.setItem('me_admin_token', 'test'); } catch (e) {} });
+    if (init) await ctx.addInitScript(init);
+    await ctx.route('https://script.google.com/**', (rt) => { const b = JSON.parse(rt.request().postData() || '{}'); log.push('GAS:' + b.fn + ':' + ((b.args || [])[1] || '')); return gas.down ? rt.abort('internetdisconnected') : rt.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ result: gasAns(b) }) }); });
+    const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message)); pg.on('request', (r) => { const u = r.url(); if (u.startsWith(base)) log.push(u.slice(base.length).split('?')[0]); });
+    await pg.goto(`${base}/${file}?rf=TG&${q}S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`); await pg.waitForTimeout(2500); return { ctx, pg, log, errs }; };
+  const runEnd = async (pg) => { await pg.evaluate(() => { window.__st = []; }); await pg.click('#go'); await pg.waitForTimeout(300); if ((await pg.evaluate(() => window.__bgmSt().cur)) < 0) await pg.click('#go');
+    let last = '', same = 0; const t0 = Date.now(); let end = false, stalls = new Set();
+    while (Date.now() - t0 < 240000) { await pg.waitForTimeout(200); const st = await pg.evaluate(() => { const b = window.__bgmSt(), t = document.getElementById('toast'); return { cur: b.cur, phase: b.phase, t: t ? t.textContent : '' }; });
+      if (/재생하지 못했어요|멈췄어요/.test(st.t)) stalls.add(st.cur); if (st.phase === 'end') { end = true; break; } const sig = st.cur + st.phase; same = sig === last ? same + 1 : 0; last = sig; if (st.phase !== 'clip' && same >= 3) { await pg.evaluate(() => window.__bgmGo.tap()); same = 0; } }
+    return { end, stalls: [...stalls] }; };
+  try {
+    /* ① 스위치 꺼짐 — main 판과 요청 · 화면이 같다 */
+    if (!MAIN) ok('⑧① main 판을 못 읽음(origin/main)', false);
+    else {
+      const a = await open('console-main.html', SV, ''), b = await open('console.html', SV, '');
+      const norm = (L) => L.map((x) => x.replace('/console-main.html', '/console.html')).filter((x) => x !== '/assets/rite-pack.js').sort().join('\n');
+      const vb = await b.pg.evaluate(() => ({ fetchNative: /\[native code\]/.test(String(window.fetch)), sec: document.getElementById('rpkSec').hidden, on: window.__rpk().on, rf: window.__rfState() }));
+      const va = await a.pg.evaluate(() => ({ rf: window.__rfState() }));
+      const dbs = await b.pg.evaluate(() => indexedDB.databases ? indexedDB.databases().then((L) => L.map((d) => d.name)) : []);
+      ok('⑧① 스위치 꺼짐 — 요청 기록(GAS 이름 · 파일 id · 사이트 파일)이 main 판과 같다(rite-pack.js 한 줄만 다름)', norm(a.log) === norm(b.log), JSON.stringify({ main: a.log, now: b.log }).slice(0, 900));
+      ok('⑧① 스위치 꺼짐 — fetch 그대로(감싸지 않음) · 팩 칸 숨김 · 팩 저장소를 열지 않는다 · 두 분 소리 상태 main 과 같다', vb.fetchNative && vb.sec && vb.on === false && dbs.indexOf('me_rite_pack') < 0 && JSON.stringify(va.rf) === JSON.stringify(vb.rf), JSON.stringify({ vb, va, dbs }));
+      const ra = await runEnd(a.pg), rb = await runEnd(b.pg);
+      ok('⑧① 스위치 꺼짐 — 정석 끝까지 · 멈춤 main 과 같다(둘 다 0) · 페이지 오류 0', ra.end && rb.end && !ra.stalls.length && !rb.stalls.length && !a.errs.length && !b.errs.length, JSON.stringify({ ra, rb, e: a.errs.concat(b.errs).slice(0, 3) }));
+      await a.ctx.close(); await b.ctx.close();
+    }
+    /* ② 두 분 파일이 팩을 이긴다 — 전날 팩(나레이션 g0 자리 포함) → 다음 날 열면 CLIPS = 두 분 소리 · 팩 나레이션은 대신(RF_ORIG) */
+    { const d1 = await open('console.html', SV, 'rpk=1&'); await d1.pg.click('#rpkGet'); for (let z = 0; z < 60; z++) { await d1.pg.waitForTimeout(250); const s = await d1.pg.evaluate(() => window.__rpk()); if (s.m && !s.busy) break; } await d1.pg.close();
+      const d2p = await d1.ctx.newPage(); await d2p.goto(`${base}/console.html?rf=TG&rpk=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(SV)).toString('base64'))}`); await d2p.waitForTimeout(3000);
+      const v = await d2p.evaluate(() => window.__rpk().own);
+      ok('⑧② 두 분 목소리 자리 셋 — 지금 소리는 두 분 파일 · 팩 나레이션은 대신(RF_ORIG)으로만 · 순서 상관없이', Array.isArray(v) && v.length === 3 && v.every((x) => x[1] === true && x[2] === true), JSON.stringify(v));
+      await d1.ctx.close(); }
+    /* ③ 저장소 실패(사파리 · 용량 · 사생활 창) — 조용히 지금 길로 */
+    { const c = await open('console.html', S0, 'rpk=1&', () => { try { const o = IDBFactory.prototype.open; IDBFactory.prototype.open = function () { throw new DOMException('test', 'QuotaExceededError'); }; } catch (e) {} });
+      await c.pg.click('#rpkGet'); await c.pg.waitForTimeout(3000);
+      const v = await c.pg.evaluate(() => ({ r: window.__rpk(), line: document.getElementById('rpkLine').textContent }));
+      const r = await runEnd(c.pg);
+      ok('⑧③ 저장소 실패 — 페이지 오류 0 · 받기는 «받지 못했어요(코드)» 한 줄 · 정석 끝까지 멈춤 0(인터넷 있는 지금 길)', !c.errs.length && /받지 못했어요 \(코드 L\d\)/.test(v.line) && r.end && !r.stalls.length, JSON.stringify({ e: c.errs.slice(0, 3), line: v.line, r }));
+      await c.ctx.close(); }
+  } finally { await br.close(); srv.close(); }
+}
 console.log(bad ? `\n${bad}건 실패` : '\n모두 통과');
 process.exit(bad ? 1 : 0);
