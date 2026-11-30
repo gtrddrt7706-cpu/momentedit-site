@@ -25211,7 +25211,7 @@ chk '.toc-key{font-size:10px;' contract/v1-1.html 1
 # ★[HOME_DETAIL_R2_1130 2026-11-30 J-1129-198 R2 · 2-8 R2-live(docs 880c49c5) · 부장 추천대로] 홈 디테일 라운드 2 — 작은 것 셋
 chk 'HOME_DETAIL_R2_1130' index.html 3
 chk '기준은 20분, 담은 순간에 따라 7~25분으로 달라집니다.</div>' index.html 1      # #1 R1-04 큰 숫자 «20 min» 그대로(WAVE_SOFT) · 본문이 기준과 범위를 함께
-chk '기준은 20분, 본식 길이에 따라 15~33분입니다.</div>' index.html 1
+chk '기준은 20분, 본식 길이에 따라 15~33분이에요.</div>' index.html 1
 nochk '<div class="seq-time[^"]*">[0-9]*[~–-]' index.html                     # 큰 칸은 값 하나
 chk '<span class="pn-nb">최소 인원 조건 없음</span> · <span class="pn-nb">하객 35명까지 추가금 없음</span>' index.html 1   # #2 «조건 / 없음» 끊김 없음
 chk '.price-note span.pn-nb { display: inline; white-space: nowrap; margin-top: 0; }' index.html 1
