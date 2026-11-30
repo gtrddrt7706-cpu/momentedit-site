@@ -1305,6 +1305,7 @@ input[type=checkbox]{accent-color:var(--seal,#6B2A24)}   /* 체크 표시 = 진�
 .prh-due.sp-gone{font-size:13px;color:var(--sub)}
 .prh-sec .sp-keep{margin:10px 0 0}
 .prh-row+.mp-dotln.sp-note{margin:2px 0 10px}
+.sp-view{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;text-align:left;font-family:var(--serif-ko);font-size:14.5px;line-height:1.75;color:var(--accent);-webkit-user-select:text;user-select:text;max-height:55vh;overflow-y:auto}   /* [SCRIPT_VIEW_1130] 받은 글 그대로 · 길게 눌러 복사(기기대로) */
 .consult-card .sp-top{font-family:var(--serif-ko);font-size:12.5px;color:var(--sub);line-height:1.6;margin:4px 0 10px;word-break:keep-all;text-align:left}
 .consult-card .sp-top.sp-keep{margin:12px 0 0}
 .prh-due.prh-file{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 받은 파일 이름은 한 줄 · 넘치면 말줄임(이름 가운데서 줄이 갈리지 않게) */
@@ -8749,8 +8750,15 @@ function _prhList(p, snap){
   if(sp.gone){ rows.forEach(function(r){ if(r.req&&!r.got&&!r.closed&&r.status!=='part') L.left=Math.max(0,L.left-1); r.purged=SP_TXT.gone; r.got=true; r.closed=true; r.text=''; r.dueWord=''; r.word=''; });
     if(rows.length){ L.spKeep=true; L.send=L.send.filter(function(r){ return rows.indexOf(r)<0; }).concat(rows); }   // 끝난 줄은 아래로(send-list 규칙과 같다)
     if(L.nextDue&&!(L.send||[]).some(function(r){ return !r.got&&!r.closed&&r.dueYmd===L.nextDue; })){ L.nextDue=''; L.nextWord=''; } }
-  else { var t=rows.filter(function(r){ return r.got&&r.text; }); if(t.length) t[t.length-1].spNote=SP_TXT.note(sp.due); }
+  else { var t=rows.filter(function(r){ return r.got&&r.text; }); if(t.length) t[t.length-1].spNote=SP_TXT.note(sp.due); t.forEach(function(r){ r.spView=true; }); }   // [SCRIPT_VIEW_1130] 예식 뒤라 원고 줄 단추가 닫혀 있다 — «원고 보기»(읽기 전용)로 복사해 둘 자리를 준다
   return L;
+}
+/* ★[SCRIPT_VIEW_1130 2026-11-30 3-1 지적 · 부장 판정] 7일 전 점 줄은 «그 전에 복사해 두세요»인데 예식 뒤라 원고 줄 단추(글 고치기)가 닫혀 글을 열어 볼 자리가 없었다.
+   7일 전 ~ 지우는 날 동안 받은 글이 있는 덕담 · 축사 원고 줄에 «원고 보기» 하나 — 받은 글을 그대로 보여 주는 알림 창(닫기 하나 · 고치기 · 복사 단추 없음 · 길게 눌러 복사는 기기대로).
+   같은 SCRIPT_PURGE_UI 스위치 뒤(꺼진 판은 그대로) · 검사 scripts/audit/script-purge-ui.mjs */
+function _spView(id){
+  var r=_prhRowOf(id); if(!r||!r.spView||!r.text) return;
+  mpAlert({ title:r.name, bodyHtml:'<div class="sp-view">'+escapeHtml(r.text)+'</div>', confirmText:'닫기' });
 }
 function _prhList0(p, snap){
   p=p||{}; var rd=p.ritualDraft, S=(rd&&rd._v===3&&rd.S)||{}, prod=(window._mpStateD||{}).product;
@@ -8814,6 +8822,7 @@ function _prhSendRow(r){
     +'<div class="prh-main"><div class="prh-nm">'+escapeHtml(r.name)+(r.word?' <span class="prh-w prh-w-'+escapeHtml(r.status||'')+'">'+escapeHtml(r.word)+'</span>':'')+'</div>'
     +'<button type="button" class="prh-src" data-prh="go" data-go="'+escapeHtml(r.go||'')+'">'+escapeHtml(r.src||'')+'</button>'
     +(meta?'<div class="prh-due'+(r.purged?' sp-gone':'')+(r.got&&r.file?' prh-file':'')+'"'+(r.got&&r.file?' title="'+escapeHtml(meta)+'"':'')+'>'+escapeHtml(meta)+'</div>':'')+'</div>'
+    +(!act&&r.spView?'<button type="button" class="cc-btn-ghost trk-act prh-act" data-prh="spview" data-id="'+r.id+'">원고 보기</button>':'')   /* [SCRIPT_VIEW_1130] */
     +(act?'<button type="button" class="cc-btn-ghost trk-act prh-act" data-prh="'+(r.act==='open'?'go':'panel')+'" data-id="'+r.id+'" data-go="'+escapeHtml(r.go||'')+'"'+(r.act==='open'?'':' aria-expanded="'+open+'" aria-controls="prh_p_'+r.id+'"')+(busy?' disabled':'')+'>'+(busy?'보내는 중':act)+'</button>':'')
     +'</div>';
   if(open&&(r.act==='upload'||r.act==='paste')&&!r.purged) h+=_prhPanel(r);
@@ -8856,6 +8865,7 @@ function _prhClick(e){
   var b=e.target&&e.target.closest?e.target.closest('[data-prh]'):null; if(!b||b.disabled) return;
   var k=b.getAttribute('data-prh'), id=b.getAttribute('data-id');
   if(k==='close'){ _prhClose(); return; }
+  if(k==='spview'){ _spView(id); return; }   // [SCRIPT_VIEW_1130] 읽기 전용 «원고 보기»
   if(k==='go'){ _prhGo(b.getAttribute('data-go')); return; }
   if(k==='pcband'){ _pcBand(b); return; }   // [PREPCHK_1129] 띠 «하나씩 보기»
   if(k==='pcone'){ _pcOne(id); return; }    // [PREPCHK_1129] 줄 «답하기» · 챙긴 것 줄 — 그 질문 하나

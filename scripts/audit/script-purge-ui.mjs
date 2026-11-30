@@ -65,7 +65,8 @@ const look = (pg) => pg.evaluate(() => {
     note: q('#mp_prepInner .sp-note'), gone: q('#mp_prepInner .sp-gone'), keep: q('#mp_prepInner .sp-keep'), top: q('#mp_production .sp-top'),
     noteAfter: (() => { const n = document.querySelector('#mp_prepInner .sp-note'); const pv = n && n.previousElementSibling; return pv ? pv.id : ''; })(),
     copyBtn: [...document.querySelectorAll('#mp_prepInner button')].filter((b) => /복사/.test(b.textContent)).length,   // 원고 화면 안(대시보드의 링크 · 계좌 «복사»는 다른 기능)
-    blAct: !!document.querySelector('#prh_r_bl .prh-act'), spAct: !!document.querySelector('#prh_r_sp .prh-act'),
+    blAct: !!document.querySelector('#prh_r_bl .prh-act:not([data-prh="spview"])'), spAct: !!document.querySelector('#prh_r_sp .prh-act:not([data-prh="spview"])'),
+    view: [...document.querySelectorAll('[data-prh="spview"]')].map((b) => b.closest('.prh-row').id + ':' + b.textContent.trim()),   // [SCRIPT_VIEW_1130]
     works: !!document.querySelector('#mp_production .cc-title') && /내 완성물/.test(document.querySelector('#mp_production .cc-title').textContent),
     rows: ov ? [...ov.querySelectorAll('.prh-row')].map((r) => r.id) : [] };
 });
@@ -90,12 +91,19 @@ for (const pc of [false, true]) { // 1 7일 전 — 준비할 것 / 준비 체�
   ok(`1 7일 전 · ${nm} 화면 원고 줄 아래 점 줄 한 번 = «${TXT.note(DUE_MD)}» · 덕담 · 축사 원고 줄 뒤`, L1.note.length === 1 && L1.note[0] === TXT.note(DUE_MD) && /^prh_r_(bl|sp)$/.test(L1.noteAfter), L1);
   ok(`1 7일 전 · ${nm} «복사하기» 단추 없음(예식 뒤라 원고 줄 올리기 단추도 닫혀 있다 · 예식 날부터 닫힘 그대로)`, L1.copyBtn === 0 && !L1.blAct && !L1.spAct, L1);
   ok(`1 7일 전 · ${nm} 화면을 다시 그려도 카드 줄 한 줄은 같은 글`, L1.sub === TXT.soon(DUE_MD), L1.sub);
+  ok(`1 7일 전 · ${nm} 받은 글이 있는 덕담 · 축사 원고 줄에 «원고 보기» 하나씩 [SCRIPT_VIEW_1130]`, JSON.stringify(L1.view) === JSON.stringify(['prh_r_bl:원고 보기', 'prh_r_sp:원고 보기']) || JSON.stringify(L1.view.slice().sort()) === JSON.stringify(['prh_r_bl:원고 보기', 'prh_r_sp:원고 보기']), L1.view);
+  if (await pg.$('#prh_r_bl [data-prh="spview"]')) { await pg.click('#prh_r_bl [data-prh="spview"]'); await wait(600); }   // 없으면 아래 ok 가 빨강으로 센다(selftest)
+  const V = await pg.evaluate(() => { const m = document.getElementById('mpModal'); const b = document.querySelector('#mpModalBody .sp-view'); return { open: !!(m && m.classList.contains('open')), title: (document.getElementById('mpModalTitle') || {}).textContent, text: b ? b.textContent : null, btns: [...document.querySelectorAll('#mpModalActions button')].map((x) => x.textContent.trim()), inputs: document.querySelectorAll('#mpModalBody textarea, #mpModalBody input').length, sel: b ? getComputedStyle(b).userSelect || getComputedStyle(b).webkitUserSelect : '' }; });
+  ok(`1 7일 전 · ${nm} «원고 보기» = 받은 글 그대로(줄바꿈까지) · 제목 «덕담 원고» · 단추는 «닫기» 하나(고치기 · 복사 없음) · 입력 칸 0 · 글 고르기 됨`, V.open && V.title === '덕담 원고' && V.text === S_TX.tx['bless.p'] && JSON.stringify(V.btns) === '["닫기"]' && V.inputs === 0 && V.sel !== 'none', V);
+  if (V.open) { await pg.click('#mpModalActions button'); await wait(400); }
+  ok(`1 7일 전 · ${nm} «닫기» 뒤 원고 화면은 그대로 열려 있다`, await pg.evaluate(() => !!document.getElementById('mp_prepOverlay') && !document.getElementById('mpModal').classList.contains('open')));
   await ctx.close();
 }
 { // 2 지운 뒤
   const { ctx, pg } = await page(stOf(S_GONE, D({ gone: DUE })), 1280); const L0 = await look(pg); await open(pg); const L1 = await look(pg);
   ok(`2 지운 뒤 · 덕담 · 축사 줄 = «${TXT.gone}» 두 줄 · 입력 단추 없음`, L1.gone.length === 2 && L1.gone.every((t) => t === TXT.gone) && !L1.blAct && !L1.spAct, L1);
   ok('2 지운 뒤 · 지운 줄은 받은 줄 아래(끝난 것은 아래로)', L1.rows.slice(-2).join() === 'prh_r_bl,prh_r_sp' || L1.rows.filter((x) => /^prh_r_/.test(x)).slice(-2).join() === 'prh_r_bl,prh_r_sp' || (() => { const r = L1.rows.filter((x) => /^prh_r_(pv|mr|bl|sp|fx|mu|vg|ve)$/.test(x)); return r.slice(-2).join() === 'prh_r_bl,prh_r_sp'; })(), L1.rows);
+  ok('2 지운 뒤 · «원고 보기» 없음(지운 글은 없다) [SCRIPT_VIEW_1130]', L1.view.length === 0, L1.view);
   ok(`2 지운 뒤 · 아래 한 번 «${TXT.keep}»`, L1.keep.length === 1 && L1.keep[0] === TXT.keep, L1.keep);
   ok('2 지운 뒤 · 지운 원고 줄은 «남은 것»으로 안 센다(축가 반주만 받음 → «모두 받았어요» 또는 숫자에 원고 없음)', !/원고/.test(L0.sub || '') && (L0.sub === '모두 받았어요' || /^\d+개 남음/.test(L0.sub || '')) && L1.note.length === 0, L0.sub);
   const n0 = await page(stOf(S_GONE), 1280); await open(n0.pg); const N = await look(n0.pg); await n0.ctx.close();
@@ -140,18 +148,20 @@ for (const pc of [false, true]) { // 1 7일 전 — 준비할 것 / 준비 체�
 }
 { // 5 폭 · 캡처
   const scenes = [['1_준비할것_줄_7일전', stOf(S_TX, D({ due: DUE })), false, 'card'], ['2_준비할것_화면_7일전', stOf(S_TX, D({ due: DUE })), false, 'hub'], ['3_준비체크_화면_7일전', stOf(S_TX, D({ due: DUE })), true, 'hub'],
-    ['4_준비할것_화면_지운뒤', stOf(S_GONE, D({ gone: DUE, files: { gone: DUE, keys: ['mr'] } })), false, 'hub'], ['5_내완성물_7일전', works(S_TX, D({ due: DUE })), false, 'card'], ['6_내완성물_지운뒤', works(S_GONE, D({ gone: DUE })), false, 'card']];
+    ['4_준비할것_화면_지운뒤', stOf(S_GONE, D({ gone: DUE, files: { gone: DUE, keys: ['mr'] } })), false, 'hub'], ['5_내완성물_7일전', works(S_TX, D({ due: DUE })), false, 'card'], ['6_내완성물_지운뒤', works(S_GONE, D({ gone: DUE })), false, 'card'], ['7_원고보기_창_7일전', stOf(S_TX, D({ due: DUE })), false, 'view']];
   const over = [];
   for (const vw of [360, 390, 1280]) for (const [nm, st, pc, kind] of scenes) {
     const { ctx, pg } = await page(st, vw, { pc, dsf: SHOTS ? 2 : 1 });
+    if (kind === 'view') { await open(pg); const vb = await pg.$('#prh_r_bl [data-prh="spview"]'); if (vb) { await vb.click(); await wait(700); } }   // [SCRIPT_VIEW_1130]
     if (kind === 'hub') { await open(pg); if (pc) { await pg.evaluate(() => { const s = document.querySelector('.pc-layer, #pc_sheet'); const x = document.querySelector('[data-pc="x"]'); if (x) x.click(); }); await wait(300); } }
     const w = await wide(pg); if (w.doc > w.vw || w.b > 0) over.push([nm, vw, w]);
     if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true });
       if (kind === 'card') { await wait(4500); await pg.evaluate(() => document.querySelectorAll('canvas, [class*=confetti], [id*=confetti], [class*=petal]').forEach((e) => { e.style.display = 'none'; })); const el = await pg.$('#mp_production .consult-card'); if (el) { await el.scrollIntoViewIfNeeded(); await el.screenshot({ path: path.join(SHOTS, `${nm}_${vw}.png`) }); } }
+      else if (kind === 'view') { await pg.screenshot({ path: path.join(SHOTS, `${nm}_${vw}.png`) }); }
       else { await pg.evaluate(() => { const t = document.querySelector('#mp_prepInner .sp-note, #mp_prepInner .sp-gone'); if (t) t.scrollIntoView({ block: 'center' }); }); await wait(200); await pg.screenshot({ path: path.join(SHOTS, `${nm}_${vw}.png`) }); } }
     await ctx.close();
   }
-  ok('5 360 · 390 · 1280 × 장면 여섯 — 가로 넘침 0', over.length === 0, over);
+  ok('5 360 · 390 · 1280 × 장면 일곱 — 가로 넘침 0', over.length === 0, over);
 }
 ok('페이지 오류 0', errs.length === 0, errs.slice(0, 3));
 await br.close(); srv.close();
