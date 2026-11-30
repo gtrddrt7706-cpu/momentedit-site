@@ -1949,7 +1949,7 @@ function _holdCalDelete(hold) { _gsr_();
    대상: 계약상태 서명완료 · 현재단계 PRODUCTION_STAGES(입금완료 · 제작중) · 웨딩스냅 아님(촬영 · 예식이 아님) · 예식일 = 내일(한국 날짜 · _payWeddingYmd)
    한 번만: 보낸 뒤 스크립트 속성 EVE_<코드>_<예식일> 를 적는다 — 같은 고객 같은 예식에 두 번 안 간다 · 예식일이 바뀌면 새 예식이라 그날 다시 한 번
    ★스위치: NOTIFY_EVENTS['cust.eveReminder'].off 가 true 면 바로 끝난다(보냄 0 · 기록 0) — 준비 체크(마이페이지 PREPCHK_ON)를 켜는 날 함께 off 를 뗀다
-   변수: #{도착} 두 분 도착 시각(계약정보 weddingTime · 슬롯 저장값이 곧 도착 시각 [SLOT_CLOCK]) · #{남은} 식순 준비 목록에서 두 분이 챙길 것 중 아직 체크 안 한 것
+   변수: #{도착} 두 분 도착 시각(계약정보 weddingTime · 슬롯 저장값이 곧 도착 시각 · 95_notify SLOT_CLOCK 과 같은 뜻) · #{남은} 식순 준비 목록에서 두 분이 챙길 것 중 아직 체크 안 한 것
    도착 시각이 없으면 보내지 않고 관리자 메일 한 줄(보낼 글이 거짓이 되지 않게) · 21 ~ 8시 보류 규칙은 notifyKakao 가 그대로 지킨다 */
 function sendEveReminders() { _trigIn_(arguments[0]);   // [EVE_T25_1130] 내일 예식 안내 · 예식 하루 전 18시
   var meta = (typeof NOTIFY_EVENTS !== 'undefined') ? NOTIFY_EVENTS['cust.eveReminder'] : null;
@@ -1981,7 +1981,7 @@ function sendEveReminders() { _trigIn_(arguments[0]);   // [EVE_T25_1130] 내일
      ③ 마이페이지 «준비 체크»의 남은 것이 0 일 때만 «· 준비 체크는 모두 마치셨어요»(EVE_NONE)
    «남은 것» = assets/send-list.js SendList.build 의 left(보낼 것 중 못 받은 것 + 두 분이 준비할 것 중 체크 안 한 것) — 서버가 다 셀 수 없는 줄
    (두 분 목소리 · 식전 · 식중 영상)을 고른 분은 ③ 을 말하지 않는다(«모두 마치셨어요»가 거짓이 되지 않게 · 그때는 ②) */
-function _eveVars_(cust) { _gsr_();
+function _eveVars_(cust) { _gsr_();   // [EVE_T25_1130] #{도착} · #{남은}(부장 판정 (가))
   var rec = {}; try { rec = _parseJsonSafe(cust.get('동의기록')) || {}; } catch (e) { rec = {}; }
   var t = String(((rec.계약정보 || {}).weddingTime) || '').trim(), m = t.match(/^(\d{1,2}):(\d{2})$/), arrive = '';
   if (m) { var h = +m[1], mi = +m[2]; arrive = (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + '시' + (mi ? ' ' + mi + '분' : ''); }   // 09:00 → 오전 9시 · 12:20 → 오후 12시 20분
