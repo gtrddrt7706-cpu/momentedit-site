@@ -69,6 +69,7 @@ function handleGetMyState(body) { _gsr_(); /* [GSR_GATE 2026-10-09] 공개 함�
     invitation: buildInvitationState(r),  // [04] 청첩장 트랙(draft·발행 결과). 제작 단계에 노출
     result: buildResultState(r),  // [05] 결과물 단계(예식완료/결과물전달). 링크 표시(읽기). 없으면 null
     coupon: buildCouponState(r),  // [보상] 커피쿠폰 — 관리자가 발급하면 마이페이지에 바코드 표시(없으면 null)
+    pubConsent: (typeof buildPubConsentState === 'function') ? buildPubConsentState(r) : null,   // [PUBCONSENT_1129] 사진 공개 동의(답 없으면 null = 쓰지 않음)
     ledger: buildLedgerState(r),  // [02-6] '내 내역' · 결제·현금영수증·서류를 단계와 무관하게 한곳에(없으면 null)
     refund: buildRefundQuote(r),  // [02-8] 지금 취소 시 환불 예상(계약서 7조·9조·4조⑧ · 70_journey). 서명완료 또는 예약금 입금 후에만 · 취소·노쇼·미계약은 null
     change: buildChangeState(r),  // [02-9] 예식일 변경(계약서 8조① · 70_journey). 서명완료·시그니처만 · {request,used,history,eligible}(없으면 null)

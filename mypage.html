@@ -2475,7 +2475,8 @@ button.pvc-poster{cursor:pointer;-webkit-tap-highlight-color:transparent}
 <script src="/assets/send-list.js?v=1123a"></script><!-- ★[PREP_HUB_1123] «준비할 것» 목록의 원천(순수 함수 · 관리 화면도 같은 파일) -->
 <script src="/assets/snap-refs.js"></script><!-- [SNAP_REFS] 스냅 기획 레퍼런스 목록(단 하나의 원천) — 인라인 스크립트보다 앞 -->
 <script src="/assets/dress-refs.js"></script><!-- [DRESS_REFS] 시착 드레스 목록(단 하나의 원천) · 스위치 live 가 꺼져 있으면 카드가 그려지지 않는다 -->
-<script src="/assets/photo-refs.js"></script><!-- [PHOTO_EX_VIEW] 가족 · 친구 스냅 예시 사진 목록(단 하나의 원천) -->
+<script src="/assets/photo-refs.js"></script>
+<script src="/assets/pub-consent.js?v=1129a"></script><!-- ★[PUBCONSENT_1129] 사진 공개 동의(계약서 제13조 ③) · 스위치 PUBCONSENT_ON 이 꺼져 있으면 아무것도 그리지 않는다 --><!-- [PHOTO_EX_VIEW] 가족 · 친구 스냅 예시 사진 목록(단 하나의 원천) -->
 
 <script>
 /* ═══════════════════════════════════════════════
@@ -5470,7 +5471,7 @@ function renderLedger(l){
     holdSec+
     paySec+
     chgSec+'<div class="led-sec"><div class="led-h">현금영수증</div>'+recRows+crNote+crEdit+'</div>'+
-    '<div class="led-sec"><div class="led-h">서류</div>'+docRows+'</div>'+
+    '<div class="led-sec"><div class="led-h">서류</div>'+docRows+_pubLedRow()+'</div>'+   // ★[PUBCONSENT_1129]
     refundSec+
     _ledFootHtml()+
     '</div>';
@@ -5539,6 +5540,8 @@ function doEditCashReceipt(tail){
       ok:function(){ loadMyState(); }, fail:function(line){ _errAlert('소득공제 번호를 저장하지 못했어요', line); } });
   });
 }
+// ★[PUBCONSENT_1129] 내 내역 «서류»의 사진 공개 동의 줄 — 한 번 답했거나 보정본 단계에 닿은 뒤부터(언제든 바꾸기 · 거두기) · 스위치가 꺼져 있으면 ''
+function _pubLedRow(){ if(!window.mePub || !window.mePub.on) return ''; var d=window._mpStateD||{}, r=d.result||{}; var reached=!!d.pubConsent || (!!r.보정본 && ['컨펌대기','컨펌완료','전달완료'].indexOf(r.status)>=0); return reached ? window.mePub.rowHtml('led') : ''; }
 // [③] 시착 동의 내용 재열람 — 내 내역 '서류'에서. 서명 이미지는 payload(dc.sig)에 실려와 로딩 없이 즉시 표기.
 function showFittingTerms(docs){
   var fd=null; (docs||[]).forEach(function(dc){ if(!fd&&dc.terms&&dc.terms.length) fd=dc; });
@@ -7834,6 +7837,7 @@ function renderResult(res, nm, code){
        «준비 중»만 쓰고 주수는 쓰지 않는다(6주가 지나도 그대로 떠 지난 기한을 약속하게 된다). 영상 도착 알림은 따로 없어서 «알려드릴게요»라 하지 않는다. */
     var _vidWait=!!dl && !res.isSnap && !res.영상;
     if(_vidWait) dl+='<div class="dl-row"><span>예식 영상</span><span class="trk-st">준비 중</span></div>';
+    if(hasReto && window.mePub) dl+=window.mePub.rowHtml('card');   // ★[PUBCONSENT_1129] 사진 공개 동의 줄 · 스위치가 꺼져 있으면 ''
     if(!dl) dl='<div class="cc-mini" style="color:var(--label-soft)">파일 링크는 정리되는 대로 여기 표시되고, 카카오톡·메일로도 보내드려요.</div>';
     if(_vidWait) dl+='<div class="cc-mini" style="margin-top:8px;color:var(--label-soft)">예식 영상은 준비되는 대로 이 목록에 올려드릴게요.</div>';
     // [KEEP_UNTIL_DATE 2026-07-25] 보관 만료일을 날짜로 명시 — 전달일+6개월(서버 sendArchiveExpiryNotices와 동일 계산·같은 롤오버) · 전달일 없거나 '?'면 종전 기간 문구 폴백(회의 E-2)
@@ -7893,6 +7897,7 @@ function renderResult(res, nm, code){
     + row('④','보정본', r4)
     + (res.isSnap?'':row('⑤','예식 영상', res.영상?link(res.영상,'영상 보기'):(st==='전달완료'?chip('준비 중'):chip('곧 열려요'))))
     + '</div>';
+  if(hasReto && window.mePub) h+=window.mePub.rowHtml('trk');   // ★[PUBCONSENT_1129] 사진 공개 동의 줄 — 보정본 단계부터 · 스위치(assets/pub-consent.js)가 꺼져 있으면 ''
   // 보관 안심 — 다운로드할 결과물이 생겼고 + 보관 기간이 설정돼 있을 때만(막연한 약속 방지)
   if((res.원본 || hasReto) && _eta(DOWNLOAD_KEEP)){
     h+='<div class="cc-mini" style="margin:2px 0 2px;color:var(--label-soft)">받으신 파일은 전달일부터 <b>'+escapeHtml(DOWNLOAD_KEEP)+'</b> 보관해요<span style="white-space:nowrap">(만료 7일 전 안내).</span> 천천히 받으셔도 돼요.</div>';   // [KEEP_PAREN_NOWRAP 2026-09-26 · 검토] 괄호 덩어리는 한 줄에 — 11px 에서도 320 «(만료 7일 / 전 안내)»·340 «(만료 7일 전 / 안내)»로 괄호 안이 갈렸다(BASE 실측). 글자 크기는 11px 그대로(L6-KO-11PX 기각 · TYPO_SCALE7)
