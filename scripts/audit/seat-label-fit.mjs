@@ -125,7 +125,7 @@ try {
       if (!has) { mineMissing = mineMissing || `${pg}: ${fn} 이 전역에 없다(판을 그려 잴 수 없다)`; continue; }
       for (const R of [room, room2]) for (let ti = 0; ti < R.length; ti++) for (let si = 0; si < R[ti].occ.length; si++) for (const nm of ['외삼촌김철수', 'Christopher Lee', '사촌동생']) {
         const hit = { no: R[ti].no, label: R[ti].label || ('테이블 ' + R[ti].no), side: R[ti].side, hti: ti, mi: [si], nm, room: R };
-        const m = await P.evaluate(({ fn, hit, M }) => { const fr = document.getElementById('fr'); fr.innerHTML = window[fn](hit); return eval(M); }, { fn, hit, M: MEASURE });
+        const m = await P.evaluate(({ fn, hit, M }) => { const fr = document.getElementById('fr'); fr.innerHTML = window[fn](hit); if (typeof window.mineFit === 'function') window.mineFit(fr); else if (typeof window.gmapCenter === 'function') window.gmapCenter(fr); return eval(M); }, { fn, hit, M: MEASURE });   // [NAME_FIT_1129] 실제 화면처럼 넣은 뒤 맞추기(mineFit · gmapCenter)까지
         mine[pg].n++; if (bad(m)) { mine[pg].bad += bad(m); mine[pg].ex = mine[pg].ex || `${nm} n${R[ti].occ.length} 자리${si}@${w} ` + brief(m); }
       }
     }
