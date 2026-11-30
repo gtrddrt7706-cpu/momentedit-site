@@ -10684,13 +10684,16 @@ nochk "'entry-bow'" order-preview.html
 nochk "'tribute-bow'" assets/ritual-open.js
 chk 'BALL_BOW_VIDEO_1023' assets/ritual-open.js 2   # 맞절 순간 = 무도회 맞절 영상(entry-look 파일 · 10/23 사장님 «브리저튼 맞절로 영상») · 큰절 영상은 여전히 없음
 chk 'BALL_BOW_VIDEO_1023' order-preview.html 1
-chk 'pk-scnote">이해를 돕는 연출 장면이에요</p>' order-preview.html 1   # [SCENE_NOTE_1023] 칸 아래 한 줄(사장님 «요약해서 · 조금 달라요 빼고») · «AI» 낱말 없음
-# ★[SCNOTE_OWN_LINE_1130 J-1129-205 · 대표님 PC 캡처 11/30] «이해를 돕는 연출 장면이에요»는 칸 목록 아래 제 줄(위 12px) — PC 끌어올림(-38px) 되살리기 금지(칸 밑으로 들어가 가려진다)
-chk 'SCNOTE_OWN_LINE_1130' order-preview.html 3
-chk '  .pk-scnote{padding-left:168px;margin:12px 0 30px}' order-preview.html 1
-nochk '.pk-scnote{padding-left:168px;margin:-38px' order-preview.html
-chk '  .pk-acts{gap:18px;margin-bottom:0}' order-preview.html 1
-chk 'SCENE_NOTE_1023' order-preview.html 3
+# ★★[SCENE_TAG_1130 J-1129-226 ③ · 대표님 11/30 20:05 · 20:06] 칸 목록 아래 «이해를 돕는 연출 장면이에요» 한 줄 걷음(SCENE_NOTE_1023 · SCNOTE_OWN_LINE_1130 을 바꿈 · 되살리기 금지) → 도는 장면 영상 오른쪽 아래 «연출 장면»(네 곳 · _scnTag 하나)
+nochk 'pk-scnote">이해를 돕는 연출 장면이에요' order-preview.html
+nochk '.pk-scnote{' order-preview.html
+chk 'SCENE_TAG_1130' order-preview.html 7
+chk "function _scnTag(){ return '<span class=\"scn-tag\" aria-hidden=\"true\">연출 장면</span>'; }" order-preview.html 1
+chk '_scnTag()' order-preview.html 5
+chk 'video.on~.scn-tag{opacity:1}' order-preview.html 1
+chk '  .pk-acts{gap:18px;margin-bottom:48px}' order-preview.html 1
+chk 'SCENE_TAG_1130' scripts/audit/scene-tag.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/scene-tag.mjs >/dev/null 2>&1; _sct=$?; if [ "$_sct" = 1 ]; then echo 'FAIL scene-tag — 장면 영상 «연출 장면» 표시 (node scripts/audit/scene-tag.mjs)'; fail=1; elif [ "$_sct" = 0 ]; then echo 'ok scene-tag'; else echo 'skip scene-tag (브라우저 없음)'; fi; fi
 chk 'VIDEO_ENCODE' scripts/video/encode-moment.sh 1   # 장면 영상 굽는 규격(H.264 High · 720p · 2~3Mbps · 소리 없음 · faststart)
 chk 'TOAST_FILE_ONE' order-preview.html 1              # ② 잔 들기 장면 = toast.mp4 — 규격 17편과 한 이름(9/27 · 17편이 다 오면 케이크 영상이 나오던 것)
 chk 'TOAST_FILE_ONE' scripts/audit/listen-page.mjs 3   # 10-1 잔 들기 = toast · 10-2 화면이 찾는 이름 ⊂ 17편(실브라우저)
