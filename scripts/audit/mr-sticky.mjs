@@ -40,8 +40,8 @@ const errs=[];
   await ctx.close(); }
 /* 3 새 기기 */
 { const ctx=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:SHOT?2:1,hasTouch:true}); const pg=await ctx.newPage(); pg.on('pageerror',e=>errs.push(e.message));
-  await toEntry(pg,'?embed=1'); await upload(pg); const c3=await chips(pg); const ls3=await pg.evaluate(()=>localStorage.getItem('me_mr_on')); await shot(pg,'4-new-device-embed-on-390','.ls-mr');
-  ok('3 새 기기(기억 없음 · ?embed=1 · ?mr=1 없이) — 올리면 칩 셋(기본 켬 [MR_ALL_ON_1130]) · 기기에 아무것도 안 적음', c3&&c3.join('|')==='원곡 그대로|가사 빼고|잔잔하게'&&ls3===null, {c3,ls3}); await ctx.close(); }
+  await toEntry(pg,'?embed=1'); await upload(pg); const c3=await chips(pg); const ls3=await pg.evaluate(()=>localStorage.getItem('me_mr_on')); await shot(pg,'4-new-device-embed-off-390','.ls-mu .mu-box');
+  ok('3 새 기기(기억 없음 · ?embed=1 · ?mr=1 없이) — 올려도 칩 줄 없음(기본 꺼짐 [MR_ALL_OFF_1130]) · 기기에 아무것도 안 적음', c3===null&&ls3===null, {c3,ls3}); await ctx.close(); }
 /* 4 안내 한 줄 */
 for(const W of [390,1280]){ const ctx=await br.newContext({viewport:{width:W,height:W<1000?844:900},deviceScaleFactor:SHOT?2:1,hasTouch:W<1000}); const pg=await ctx.newPage(); pg.on('pageerror',e=>errs.push(e.message));
   await toEntry(pg,''); const h0=await hint(pg); await shot(pg,`hint-none-${W}`,'.ls-mu');
