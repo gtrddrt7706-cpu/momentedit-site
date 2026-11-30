@@ -25207,7 +25207,7 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/console-smr-1130.mjs
 #   두 분 목록 파일(입장 곡 · 입장 반주 · 축가 반주)은 GAS 답 받는 길 한 곳에서 두고 끊기면 둔 답으로 · 빠진 것은 시작 전 한 번(막지 않음) · 영상 · 서비스 워커는 없다(6-0 결정 1 · 3) · 설계 docs/handoff/rite-pack-design.md
 chk 'RITE_PACK_1130' console.html 3
 chk "var RPK_ON = !GUEST && MODE !== 'preview' && QS.get('rpk') === '1'" console.html 1   # 스위치 — 꺼져 있으면 지금 그대로
-chk "return RitePack.attach(L, CLIPS, RF_OWN, RF_ORIG);" console.html 1   # 팩 → CLIPS(빼면 끊긴 날 나레이션이 서버로 가 멈춤)
+chk "return RitePack.attach(L, CLIPS, RF_OWN, RF_ORIG, null, RPK.url);" console.html 1   # 팩 → CLIPS(빼면 끊긴 날 나레이션이 서버로 가 멈춤)
 chk 'RITE_PACK_SLUG' assets/rite-pack.js 2   # 큐 슬러그로 짝(파일 이름에서 떼면 예시 문구 파일 4곳 멈춤 · 11/30 실측)
 chk 'RITE_PACK_MEXP' assets/rite-pack.js 1   # 팩 표 지울 날(없으면 다음 날 열 때 지워져 «안 받음»)
 chk 'RITE_PACK_1130' scripts/audit/rite-pack.mjs 1

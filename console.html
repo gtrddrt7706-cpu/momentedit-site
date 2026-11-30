@@ -3102,7 +3102,7 @@ document.addEventListener('keydown', function(e){
 
 /* ★★[RITE_PACK_1130 2026-11-30 6-0 설계 검토 통과 · J-1129-173] 예식 팩(③-3 오프라인) — 스위치 ?rpk=1(꺼진 채 들어간다) · 설계 docs/handoff/rite-pack-design.md · 검사 scripts/audit/rite-pack.mjs
      ① 나레이션: 전날 «예식 팩 받기»가 이 식순의 나레이션(엔진 큐 file · alt · rescue)을 IndexedDB(me_rite_pack)에 둔다 · 열 때 CLIPS[슬러그]에 물린다(#fClips 와 같은 규칙 [CON_OWN_FIRST] · 손으로 고른 클립 폴더가 이긴다)
-        — 종전엔 큐마다 서버 mp3 를 그때 받아 인터넷이 끊기면 «소리를 재생하지 못했어요»(6-0 11/29 점검 · 정석 25번째 뒤 3곳)
+        — 종전엔 큐마다 서버 mp3 를 그때 받아 인터넷이 끊기면 재생 실패로 멈췄다(6-0 11/29 점검 · 정석 25번째 뒤 3곳)
      ② 두 분 목록 파일(입장 곡 · 입장 곡 반주 · 축가 반주 · 두 분 목소리): GAS 답을 받는 길(adminRitualFiles · adminRitualFileGet) 한 곳에서 받은 답을 이 기기에 두고, 연결이 끊겨 실패하면 둔 답으로 돌려준다
         — 받는 쪽 코드(rfPrefetch · esdMrPrep · SMR)는 그대로 · 지울 날 = 예식 다음 날 · 예식일을 모르면 두지 않는다([VC_DEC_1030_8] 같은 규칙)
      ③ 빠진 것: 시작 전에 줄마다 · «시작»을 처음 누를 때 한 번 띄우고(막지 않음 · 6-0 결정 2) 다시 누르면 시작
