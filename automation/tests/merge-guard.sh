@@ -25303,3 +25303,8 @@ chk 'if (normalizeDateKey(vals\[i\]\[dCol - 1\]) === dk && _slotOverlap_(' autom
 chk "SLOTS_WEEKDAY: \['11:30', '14:50', '18:10', '19:30'\]" automation/consultation/consultation-booking.gs 1   # 고객 시간표는 4칸 그대로(Q2)
 if command -v node >/dev/null 2>&1; then node scripts/audit/etc-time.mjs >/dev/null 2>&1; _et=$?; if [ "$_et" != 0 ]; then echo "FAIL etc-time: 관리자 기타 시간 · 겹침 충돌 · 변경 수락 이름이 어긋났습니다 — node scripts/audit/etc-time.mjs [ETC_TIME_1130]"; fail=1; else echo "ok etc-time [ETC_TIME_1130]"; fi; fi
 chk "li('밤 9시 ~ 아침 8시는 카톡이 아침 8시에 가요')" admin.html 1   # [PROPOSE_NIGHT_NOTE_1130] 야간 보류 시각(95_notify _nfIsNight)을 바꾸면 이 줄도 · etc-time ⑮
+# ★★[CAL_FLOOR_SRV_1130 2026-11-30 J-1129-181 · 대표님 09:34 · COO «7부가 맡음»] 고객이 새로 고르는 예식일 바닥(2027-07-01)을 서버도 지킨다 — 계약 요청 · 임시고정 변경 · 예식일 변경(toDate) · 상담 신청 임시고정 · 저장된 날짜는 그대로 · 관리자 계약서 발송 창은 손대지 않음
+chk "^var CAL_FLOOR_YMD = '2027-07-01';" automation/platform/70_journey.gs 1   # 화면 값(assets/cal-floor.js)과 같아야 한다 — cal-floor-srv ④ 가 대조
+chk '_calFloorBad_(' automation/platform/70_journey.gs 5
+chk '_calFloorBad_(_hd,' automation/consultation/consultation-booking.gs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor-srv.mjs >/dev/null 2>&1; _cf=$?; if [ "$_cf" != 0 ]; then echo "FAIL cal-floor-srv: 예식일 바닥(서버) · 화면 값 대조 · 저장된 날짜 그대로가 어긋났습니다 — node scripts/audit/cal-floor-srv.mjs [CAL_FLOOR_SRV_1130]"; fail=1; else echo "ok cal-floor-srv [CAL_FLOOR_SRV_1130]"; fi; fi

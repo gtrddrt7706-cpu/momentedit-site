@@ -1195,6 +1195,7 @@ function submitSchedule(token, dateKey, time, flexArr, etc, hold, cashReceipt, p
           var _cs = getCustomersSheet(), _cco = buildHeaderIndex(_cs), _cust = findCustomerByCode(_hc);
           if (_cust && !_weddingSlotTaken(_cs, _cco, _hd, _hs, _hc)) {
             var _rec = _parseJsonSafe(_cust.get('동의기록')), _ex = _rec.가예약;
+            if (typeof _calFloorBad_ === 'function' && _calFloorBad_(_hd, [_ex && _ex.date, _ymdOf(_cust.get('예식일'))])) throw new Error('hold-floor');   // [CAL_FLOOR_SRV_1130] 바닥 앞 새 임시고정은 저장하지 않는다(본 예약은 그대로 · best-effort 와 같은 길)
             if (!(_ex && _ex.status === '승인' && _ex.date === _hd && _ex.slot === _hs)) {   // 이미 승인된 동일 홀드면 보존(재제출이 승인→요청으로 되돌리지 않게)
               _rec.가예약 = { date: _hd, slot: _hs, status: '요청', at: fmtKST(new Date()) };
               touchCustomer(_cs, _cco, _cust.num, { '동의기록': JSON.stringify(_rec) });
