@@ -1509,10 +1509,9 @@ chk 'BTN_TIER' index.html 4                    # 버튼 2단 체계(채움=전�
 chk 'MAP_BREATH' index.html 1                  # 지도 블록 상하 여백 80/88 — margin-top만 두고 아래를 0으로 되돌리면 다시 푸터에 끼인다
 chk 'HERO_KO_LINE' index.html 2               # [HERO_KO_GO_1122 대표님 11/22] 첫 화면 한글 캡션 한 줄 «작은 결혼식 · 2027년 4월 고양에서»
 chk '<p class="hero-logo-ko" id="heroKo">작은 결혼식 · 2027년 하반기 고양에서</p>' index.html 1   # [HERO_KO_GO_1122 · J48_OPEN_TBD_1129]
-chk 'HERO_KO_STATIC_1130' index.html 1        # [J-1129-148 정본 ⑤] 옛 오픈일(2027-04-29) 날짜 전환 스크립트(옛 HERO_KO_OPEN)를 뺐다 — 오픈 미정 동안 글 고정
-nochk 'HERO_KO_OPEN\] 한국 시간 날짜 문자열' index.html   # 옛 날짜 전환 스크립트가 돌아오면 빨강
-chk 'HERO_KO_STATIC_1130' scripts/audit/hero-ko-open.mjs 2
-if command -v node >/dev/null 2>&1; then node scripts/audit/hero-ko-open.mjs >/dev/null 2>&1; _hk=$?; if [ "$_hk" = 1 ]; then echo 'FAIL hero-ko-open: 첫 화면 한글 한 줄이 고정 문구가 아니거나 날짜로 바꾸는 스크립트가 돌아왔습니다(HERO_KO_STATIC_1130) — node scripts/audit/hero-ko-open.mjs'; fail=1; else echo 'ok hero-ko-open: 오픈 전 «2027년 4월 고양에서» · 오픈 날부터 «고양에서»'; fi; fi
+chk 'HERO_KO_OPEN' index.html 2               # 오픈(2027-04-29 KST)부터 날짜만 빠짐 — hero-ko-open.mjs 가 날짜 전/후 둘 다 잰다
+chk 'HERO_KO_OPEN' scripts/audit/hero-ko-open.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/hero-ko-open.mjs >/dev/null 2>&1; _hk=$?; if [ "$_hk" = 1 ]; then echo 'FAIL hero-ko-open: 첫 화면 한글 한 줄이 날짜(오픈 2027-04-29 KST) 전 · 후에 결정과 다릅니다 — node scripts/audit/hero-ko-open.mjs'; fail=1; else echo 'ok hero-ko-open: 오픈 전 «2027년 4월 고양에서» · 오픈 날부터 «고양에서»'; fi; fi
 chk 'PILL_FOCUS_ROUND_1119' order-preview.html 1  # [2026-11-19 NIGHT20 #13 R3X2] 알약 단추는 키보드 초점에서도 둥글게(전역 4px 에 지지 않게)
 chk 'NEXT_SEG_1119' order-preview.html 2          # [2026-11-19 NIGHT20 #13 R3X2] ② 다음 단추 글은 «·» 마디째로만 줄바꿈(320 «하객 / 맞이 안내» 끊김)
 chk 'DEPOSIT_WORD_1119' index.html 2             # [2026-11-19 대표님 «추천대로» · DEC3] 예약금은 «입금» 한 낱말(FAQ · 예약 및 환불)
@@ -12035,7 +12034,6 @@ chk '<span class="lf-mark" aria-hidden="true">From.</span>' live.html 2
 chk 'NAV_FOCUS_BG' index.html 1
 # ── [HALLMARK_FIX_1114 묶음 1] 화면 점검(docs/design-audit-20261114.md)에서 넣기로 한 것 — 되돌리면 겹침 · 줄 꺾임 · 머리 줄 덜컥임이 돌아온다 ──
 chk 'NAV_BG_NONE_OWNER_1114' index.html 1               # H-1·2 는 2026-11-14 사장님이 뺌 — PC 평소 메뉴는 바탕 없이(되살리면 빨강)
-chk 'NAV_CREAM_PREVIEW_1130' index.html 2               # ★미리보기(J-1129-148): H-1·2 안 1 을 다시 넣음 — 11/14 결정과 부딪힘 · 대표님 번호 승인 전 병합 금지 · 안 되면 이 커밋 revert
 nochk 'NAV_SOLID_BG_1114' index.html
 chk 'CTA_NARROW_1114' index.html 1                      # H-3 폰 360 전환 CTA 한 줄(좌우 여백만 24px · 글자 격은 CTA_TYPE_QUIET 그대로)
 chk 'GA_TAB_NARROW_1114' index.html 1                   # H-4 폰 360 탭 한 줄(좌우 여백 10px)
@@ -12300,7 +12298,7 @@ esac
 #     ★[GUESTS_OPEN 2026-09-26] 그 고정은 걷었다 — 바로 아래 GUESTS_OPEN 블록이 까닭과 남긴 닻 둘을 적는다.
 #   실측: 320·360·390·430·1280 다섯 폭 전부 1줄 · 320px 여유 38px(종전 12px) · 문서 높이 변화 0.
 chk 'HERO_SUB_OPEN' index.html 1
-chk 'hero-tease-sub">가족도 친구도, 서른다섯 분과 함께하는 하루' index.html 1   # [HOME_C_PREVIEW_1130] 시안 «후 3판» 둘째 줄로 바뀜(같은 PR) · 옛 줄 «양가 가족과 가까운 분들, 140분의 웨딩»
+chk '양가 가족과 가까운 분들, 140분의 웨딩' index.html 1
 # ★[NOCHK_QUOTES_ITSELF] 처음엔 nochk '양가 가족만 모시는' 으로 걸었다가 «내 근거 주석»에 걸렸다.
 #   바꾼 이유를 적으려면 옛 문장을 인용해야 하는데, 그러면 그 인용이 곧 위반이 된다.
 #   → 마크업만 겨냥한다. 주석은 남고 «살아 있는 문장»만 지켜진다.
@@ -23726,13 +23724,6 @@ chk 'GROOM_B_1129' index.html 1
 nochk '셔츠와 바지만 챙겨' index.html                                              # 옛 «재킷·보타이만» 문구가 돌아오면 빨강
 nochk '셔츠·바지 등 기본 의상은 직접' api/_kb.js
 nochk '셔츠·바지 등 기본 의상은 직접' assets/advisor-kb.js
-# ★[GROOM_COPY_1130 2026-11-30 J-1129-165 · docs PR #183 표] 질문 «신랑 예복» · 셔츠 깃 · 가죽 구두 조건 · «재킷·바지 세트» 통일 · 시착 주술
-chk "label: '드레스 · 신랑 예복이 포함인가요?'" assets/advisor-kb.js 1
-nochk "label: '드레스 · 턱시도가 포함인가요?'" assets/advisor-kb.js
-nochk '흰 셔츠와 검정 구두·양말만' assets/advisor-kb.js
-nochk '흰 셔츠와</span> 검정 구두·양말만' index.html
-chk '흰 셔츠(목 끝까지 잠기는 일반 <span style="white-space:nowrap">깃)와</span> 검정 가죽 구두·검정 양말만' index.html 1
-nochk '드레스 시착이 기본 2벌(디렉터 큐레이션) 제공되며' assets/advisor-kb.js
 nochk '검증한 인근 식당' index.html                                               # [H4_22] 식당 데이터에 검증 완료 기록 없음(대본 «검증» 빼기)
 nochk '검증한 인근 식당' api/_kb.js
 nochk '검증한 인근 식당' assets/advisor-kb.js
@@ -25032,10 +25023,6 @@ chk 'if(_rfV||_rfP) h+=' admin.html 1   # [RF_HUB_1130] 준비 파일만 있어�
 chk 'function admPrepHtml(rf)' admin.html 1   # [RF_HUB_1130] 준비 파일 넷 줄(SendList.build 한 원천)
 chk 'src="/assets/send-list.js' admin.html 1   # [RF_HUB_1130] 관리 화면도 마이페이지와 같은 «준비할 것» 원천
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
-# ★[FAQ_GUARANTEE_1130 2026-11-30 J-1129-175 대표님 결정 ⑤] 홈 FAQ 보증인원 질문 — 화면 · JSON-LD 둘 다(docs PR #158 44346b5 안 2 글자 그대로)
-chk '<span>웨딩홀처럼 보증인원과 식대를 미리 정해야 하나요?</span>' index.html 1
-chk '"name": "웨딩홀처럼 보증인원과 식대를 미리 정해야 하나요?"' index.html 1
-chk 'FAQ_EG_GRID_680_1130' index.html 1                 # HALLMARK H-5 — 칩 2×2 를 폰 전체로(이 커밋만 되돌리면 389 이하로 돌아감)
 # ★[CANON_FIX_1130 2026-11-30 J-1129-148 정본 ③⑥ · docs PR #153 기획 3-16] 상담 신청서 희망 시기 예시 = 오픈 표현(2027 하반기 예상)과 맞게 · 메타 검색어 35명
 chk '<label for="dateRange">예: 2027년 하반기 중 · 2027년 가을</label>' inquiry.html 1
 nochk '예: 2027년 5월 중' inquiry.html
@@ -25179,20 +25166,6 @@ chk "if (typeof REBOOK_ON === 'undefined' || REBOOK_ON !== true) return false;" 
 chk 'var _rbOk = _rebookMark_(code, rebook);' automation/admin/admin.gs 1
 chk "if(rbOn) a.push(!!(\$('cxRb')&&\$('cxRb').checked));" admin.html 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/rebook-mark.mjs >/dev/null 2>&1; _rm=$?; if [ "$_rm" != 0 ]; then echo "FAIL rebook-mark: 취소 창 다시 예약 허용 체크(꺼짐 그대로 · 세움 · 지움 · 기본 꺼짐)가 어긋났습니다 — node scripts/audit/rebook-mark.mjs [REBOOK_MARK_1130]"; fail=1; else echo "ok rebook-mark [REBOOK_MARK_1130]"; fi; fi
-# ★[HOME_DETAIL_R1_1130 2026-11-30 J-1129-198 R1 · 2-8 목록 · 대표님 14:47 «작은 것은 2-8 추천대로»] 홈 디테일 라운드 1
-chk 'HOME_DETAIL_R1_1130' index.html 5
-chk '저희가 준비한 안내 목소리 ·</span>' index.html 1                       # R1-01 «·»는 앞 항목 끝(줄 첫머리에 오지 않게)
-nochk '<span class="fl-lg">· ' index.html
-chk 'grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 64px; margin-top: 80px;' index.html 1   # R1-02 PC 네 기능 2×2
-nochk '여기서는 화면 예시를 보여 드립니다.<br' index.html                   # R1-03 준비 끝 되풀이 한 줄 없음(진행 끝 한 줄만)
-chk '<p class="fl-end">여기서는 화면 예시입니다.' index.html 1
-nochk 'AI 성우의 정중한 나레이션과 함께' index.html                          # R1-05 홈 설명은 «안내 목소리»(포함 표 · FAQ 는 그대로)
-nochk '<p>AI 성우 나레이션과 대본 가이드로' index.html
-chk '.terms-value a\[href\*="pf.kakao.com"\]::before' index.html 1          # R1-07 누름 44(보이지 않는 영역 · 줄 높이 그대로)
-chk '착용&nbsp;1벌&nbsp;포함' index.html 1                                      # R1-10 외톨이 낱말 · 줄 앞 «·» 셋
-chk '평일 150,000원)&nbsp;· <strong>중도금 40%' index.html 1
-chk '식당&#8288;·&#8288;인원에 따라' index.html 1
-chk '원&#8288;·주말&nbsp;330만' index.html 1
 # ★★[SONG_MR_1130 2026-11-30 6-0 명세 J-1129-126 ③-2a · 1-0 값] 당일 콘솔 축가 반주(MR) — 스위치 ?smr=1 로만(꺼짐 = 지금 화면 · 소리) · 목록 key 'mr'(스튜디오 확인 ✓ 먼저 → 가장 새 파일) · −16 LUFS · 정점 −1 dBFS 이득만(자르기 · 페이드 · 다듬기 없음) ·
 #   축가 사람 구간 첫 GO = MR 시작(저절로 틀지 않음) · 틀고 있으면 멈춤 · «MR 처음부터» · 끝 · 멈춘 뒤 GO = 축가 마무리 · 파일 없음 «MR 없음 · 넘기기» · 전체 정지 · 뒤로 = 거둠 · 음악만 멈춤 = 마스터 아래 — 동작은 console-smr-1130 이 잰다(브라우저 · CI 칸 i)
 chk 'SONG_MR_1130' console.html 8
