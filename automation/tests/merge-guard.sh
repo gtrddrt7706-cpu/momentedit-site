@@ -24902,7 +24902,12 @@ chk "가사 빼고는 처음 한 번 67MB 정도 받아요" assets/entry-music.j
 chk "url: '/assets/vendor/mdx/UVR-MDX-NET-Inst_HQ_3.onnx', bytes: 66759214, sha: '317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc'" assets/entry-mr-worker.js 1
 chk "import \* as ort from '/assets/vendor/ort-1.22.0/ort.webgpu.min.mjs';" assets/entry-mr-worker.js 1
 nochk "cdn.jsdelivr.net\|huggingface.co" assets/entry-mr-worker.js
-nochk "MR_ON=true" assets/entry-music.js
+# ★★[MR_ALL_ON_1130 J-1129-195 대표님 11/30 «반영해 봐»] 스위치 기본 켬(종전 nochk "MR_ON=true" = 끈 채 들어가기 · MR_SWITCH_1129) — ?mr=0 이면 끄고 기기에 기억 · MR_TEST 는 ?mr=1 만 · 되돌림 PR 이 열려 있다
+chk 'MR_ALL_ON_1130' assets/entry-music.js 1
+chk "return localStorage.getItem('me_mr_on')!=='0'; }catch(x){ return true; } })();" assets/entry-music.js 1
+chk "try{ localStorage.setItem('me_mr_on','0'); }catch(x){} return false; }" assets/entry-music.js 1   # ?mr=0 = 끄고 기기에 «꺼짐» 기억
+chk 'var MR_TEST=(function(){ try{ return /' assets/entry-music.js 1   # 받기 · 만들기 초는 ?mr=1 에서만(바로 다음 글이 mr=1)
+chk 'mr=1(&|\$)/.test(location.search); }catch(x){ return false; } })();' assets/entry-music.js 1
 # ★★[MR_STICKY_1129 J-1129-30 · MU_UP_HINT_1129 J-1129-117 2026-11-29 부장 · COO 승인] 시험 스위치를 그 기기에 붙여 둔다(?mr=1 → me_mr_on=1 · ?mr=0 → 지움 · 손님 기기 기본은 꺼짐 그대로)
 #   · 입장 음악 아래 한 줄 «두 분이 고른 곡을 누르면 곡을 올릴 수 있어요»(안 골랐으면 «고르지 않으시면 스튜디오가 준비해요»와 한 줄 · «두 분이 고른 곡»이면 걷힘) · 실행 검사 scripts/audit/mr-sticky.mjs
 chk 'MR_STICKY_1129' assets/entry-music.js 1
