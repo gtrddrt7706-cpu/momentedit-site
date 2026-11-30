@@ -25102,3 +25102,4 @@ chk '<button type="button" class="rf-purge" data-fk="rfpurge" onclick="rfPurgeMi
 chk 'EXREQ_GHOST' mypage.html 1
 chk 'NOW_ORIG_2W' mypage.html 1
 chk '원본 사진은 예식 뒤 2주 안에 이 화면에서 받으실 수 있어요.' mypage.html 1
+chk '_o2w != null && _o2w < 0 && _o2w >= -14' mypage.html 1   # [NOW_ORIG_2W_DATE J-1129-198 R4-1] 원본 2주 줄은 예식 뒤 14일 안에만

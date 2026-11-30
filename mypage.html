@@ -4725,7 +4725,8 @@ function renderMyPage(d){
       var _sdu=_snapDue(_sp); if(_sdu && _sdu.days<=21 && _sdu.days>3){ sub=(sub?sub+'\n':'')+(_sdu.today?'스냅 기획은 오늘까지 골라 주세요.':_sdu.late?('스냅 기획은 '+_sdu.edit+'('+_sdu.editDow+')까지 고르실 수 있어요.'):('스냅 기획은 '+_sdu.due+'('+_sdu.dueDow+')까지 골라 주세요.')); } } }catch(e){}   // [SNAP_EDIT_UNTIL] 늦은 날 줄은 날짜로(잠기기 전날)
     /* ★[NOW_ORIG_2W 2026-11-30 J-1129-198 디자인 R3-5 · 부장 판정] 예식 다음 날 «결과물을 준비하고 있어요» 아래 한 줄 — 원본이 언제 오는지.
          계약서 핵심 요약 «원본 예식 후 2주» 그대로 · 날짜 계산 없음 · 보정본 · 영상은 넣지 않는다 · 결과물 단계가 열리면(대기 · 원본 링크 — 아래 «예상 일정»이 말한다) 붙이지 않는다 · 스냅 상품은 뺀다 */
-    if (head === '결과물을 준비하고 있어요' && d.product !== '웨딩스냅' && !(d.result && (d.result.원본 || d.result.status))) sub = (sub ? sub + '\n' : '') + '원본 사진은 예식 뒤 2주 안에 이 화면에서 받으실 수 있어요.';
+    var _o2w = null; try { _o2w = _kstDdayOf((d.production && d.production.base && d.production.base.weddingDate) || d.weddingDate || ''); } catch (e) {}   // ★[NOW_ORIG_2W_DATE 2026-11-30 J-1129-198 R4-1] 예식 뒤 14일 안(D+1 ~ D+14)에만 · 날짜를 모르면 붙이지 않는다 — 원본이 늦어져도 지난 약속을 말하지 않게
+    if (head === '결과물을 준비하고 있어요' && d.product !== '웨딩스냅' && !(d.result && (d.result.원본 || d.result.status)) && _o2w != null && _o2w < 0 && _o2w >= -14) sub = (sub ? sub + '\n' : '') + '원본 사진은 예식 뒤 2주 안에 이 화면에서 받으실 수 있어요.';
     $('mp_nowHead').textContent = head;
     var subEl = $('mp_nowSub');
     /* ★[NOW_SUB_BAL 2026-09-26 · 통합 점검 L6] 부제는 문장('\n')마다 한 덩어리(.ln-bal = display:block + text-wrap:balance)로 고르게 —
