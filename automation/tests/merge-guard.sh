@@ -25097,3 +25097,5 @@ chk "'acceptProposal', 'rebookPick'" automation/platform/95_notify.gs 1
 chk 'REBOOK_1130' scripts/audit/rebook.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/rebook.mjs >/dev/null 2>&1; _rb=$?; if [ "$_rb" != 0 ]; then echo "FAIL rebook: 다시 예약하기(스위치 · 허용 표시 · 예약금 갈래 · 단계 · 끈 판 그대로)가 어긋났습니다 — node scripts/audit/rebook.mjs [REBOOK_1130]"; fail=1; else echo "ok rebook [REBOOK_1130]"; fi; fi
 chk "if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) renderConsult" mypage.html 1
+# ★[STAMP_PING_QUIET_1130 2026-11-30 4-1 · COO 17:51] 배포 확인 핑이 «알 수 없는 동작 X3» 관리자 오류 메일로 가던 것 — 핑은 조용히 ok(바꾸는 것 없음)
+chk "case '__stamp_ping':" automation/consultation/consultation-booking.gs 1

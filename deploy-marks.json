@@ -4131,6 +4131,12 @@
    "fn": "_errArea",
    "mark": "REBOOK_1130",
    "why": "rebookPick 실패도 B 자리(REBOOK_1130)"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "doPost",
+   "mark": "STAMP_PING_QUIET_1130",
+   "why": "배포 확인 핑(__stamp_ping)을 조용히 ok — 옛것이면 핑마다 «알 수 없는 동작 X3» 관리자 오류 메일"
   }
  ],
  "fns": {
@@ -5397,7 +5403,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-11-30 14:37 · 58f630e",
+ "_생성": "2026-11-30 18:00 · 9de61f1",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6007,5 +6013,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "d78352c2ada0"
+ "_표식서명": "f343efab411d"
 }
