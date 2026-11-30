@@ -2123,15 +2123,17 @@ function _scriptPurgeHas_(rd) { _gsr_(); var tx = (rd && rd.S && rd.S.tx) || {};
      관리 화면(opts.admin)은 늘 due · gone · live 를 받아 «시험 모드»까지 그린다. 화면은 날짜를 계산하지 않는다 — 언제 주나는 여기 한 곳 */
 function _scriptPurgeState_(code, wed, rd, opts) { _gsr_();
   if (!SCRIPT_PURGE_ON) return null;   // [SCRIPT_PURGE_1130]
-  var admin = !!(opts && opts.admin), live = _pgLive_();
-  var props = PropertiesService.getScriptProperties(), gone = String(props.getProperty('SCRIPT_GONE_' + String(code || '').trim().toUpperCase()) || '');
-  if (gone) return admin ? { due: '', gone: gone, live: live } : { due: '', gone: gone };
-  if (!wed || !_scriptPurgeHas_(rd)) return null;
-  var due = _scriptPurgeDue_(_ymdOf(wed), String(props.getProperty('SCRIPT_PURGE_FROM') || '')); if (!due) return null;
-  if (admin) return { due: due, gone: '', live: live };
-  if (!live) return null;   // [SCRIPT_PURGE_UI_RULE] 실제 삭제가 꺼져 있으면 두 분께 날짜를 약속하지 않는다
-  if (_kstYmd(new Date()) < _pgAddDays_(due, -7)) return null;   // 7일 전부터
-  return { due: due, gone: '' };
+  var admin = !!(opts && opts.admin), live = _pgLive_(), cd = String(code || '').trim().toUpperCase();
+  var props = PropertiesService.getScriptProperties(), gone = String(props.getProperty('SCRIPT_GONE_' + cd) || '');
+  /* [SCRIPT_PURGE_FILES_GONE 2026-11-30 3-9 협의] filesGone = 30일 파일 정리(_pgVoiceFiles_)가 PG.LIVE 로 실제로 영구 삭제한 날(RFPERM_ · 고객이 «모두 지우기»로 일찍 지운 RFGONE 과 다르다)
+     — 축가 반주 · 준비한 순서 · 원고 파일과 곡 이름 · 부르는 분 성함이 이날 함께 사라졌다 · 두 분 화면이 파일 줄을 «예식 뒤 30일이 지나 파일을 지웠어요»로 바꾼다 */
+  var fg = String(props.getProperty('RFPERM_' + cd) || '');
+  var pack = function (due, g) { var o = { due: due, gone: g, filesGone: fg }; if (admin) o.live = live; return o; };
+  if (gone) return pack('', gone);
+  var due = (wed && _scriptPurgeHas_(rd)) ? _scriptPurgeDue_(_ymdOf(wed), String(props.getProperty('SCRIPT_PURGE_FROM') || '')) : '';
+  if (due && admin) return pack(due, '');
+  if (due && live && _kstYmd(new Date()) >= _pgAddDays_(due, -7)) return pack(due, '');   // [SCRIPT_PURGE_UI_RULE] 두 분께는 실제 삭제 켜짐 · 7일 전부터만
+  return fg ? pack('', '') : null;
 }
 function _pgLive_() { try { return PropertiesService.getScriptProperties().getProperty(PG.LIVE) === 'Y'; } catch (e) { return false; } }
 // 달력 개월 — 말일이 없으면 그 달의 마지막 날(8/31 + 6개월 = 2/28 · 종전 Date 넘김은 3/3)
