@@ -448,7 +448,7 @@ body{
   <div class="brand">Moment Edit</div>
   <p class="page-t">하객 안내</p><!-- [GUIDE_NAME_OWNER_1115] 음성이 부르는 이름 · 모든 상태(불러오는 중 · 종료 · 실패)에 보인다 -->
   <main id="root"><div class="card"><div class="state" role="status"><span class="bdot"></span>안내를 불러오는 중이에요…</div></div></main>
-<script src="/assets/seat-plan.js?v=1129a"></script><!-- [SEAT_PLAN_9] 좌석 번호 · 의자 방향 단일 원천 -->
+<script src="/assets/seat-plan.js?v=1130a"></script><!-- [SEAT_PLAN_9] 좌석 번호 · 의자 방향 단일 원천 -->
 <script src="/assets/dining-data.js?v=1105a"></script><!-- [B2_MA_64] 식사 · 카페 판정 목록(마이페이지 · 당일 콘솔과 같은 원천 · DINE_DATA_NI16) -->
 </div>
 <script>
@@ -1062,7 +1062,7 @@ function _mtLb(p){ var g=(Math.abs(p.y)<0.49*41)?8:1, s='--lb-ax:'+p.x.toFixed(1
   return s; }
 // 홀 전체 배치(익명) — room=[{no,label,side,occ[]}] · hti=본인 테이블 · mi=본인 자리 · nm=본인 이름만 표시(타인 명단 비노출)
 // [SEAT_PLAN_9] 배치도를 가로로 미는 상자(.gmap)에서 처음 위치 — 좌측 묶음이 통째로 보이는 자리 · 내 자리가 안 보이면 그 자리를 가운데로(옆으로만) · 그림이 다 들어가면 «옆으로 밀면» 줄을 숨긴다
-function gmapCenter(root){ try{ Array.prototype.forEach.call((root||document).querySelectorAll('[data-gmap]'),function(g){ var w=g; ME_SEAT_PLAN.fitNames(g, '.smap-s .gr-nm, .smap-s .gr-me');   // [NAME_FIT_1129] 자리를 잡기 전에 이름표 줄부터
+function gmapCenter(root){ try{ Array.prototype.forEach.call((root||document).querySelectorAll('[data-gmap]'),function(g){ var w=g; ME_SEAT_PLAN.fitNames(g, '.smap-s .gr-nm, .smap-s .gr-me'); if(g._grp){ ME_SEAT_PLAN.edgeCue(g); return; }   /* [SIDE_VIEW_1130] 넘치는 그림은 fitNames 가 내 자리 쪽(없으면 좌측) 묶음을 통째로 보여 준다 */   // [NAME_FIT_1129] 자리를 잡기 전에 이름표 줄부터
   var me=g.querySelector('.smap-s .gr-me,.smap-s .gr-dot.me')||g.querySelector('.smap-t.hit'); if(!me){ g.scrollLeft=0; ME_SEAT_PLAN.edgeCue(g); return; }   // 내 자리가 없는 전체 공개 그림은 좌측 묶음이 통째로 보이는 자리에서 시작(seat.html gmapFit 과 같은 시작)
   w.scrollLeft=0; var wr=w.getBoundingClientRect(), mr=me.getBoundingClientRect(); if(mr.left<wr.left+24 || mr.right>wr.right-24) w.scrollLeft+=(mr.left+mr.width/2)-(wr.left+wr.width/2); ME_SEAT_PLAN.edgeCue(g); }); }catch(e){} }   // 좌측 묶음이 통째로 보이는 자리에서 시작 · 내 자리가 안 보일 때만 그 자리를 가운데로(seat.html mineFit 과 같은 규칙)
 function seatRoomHtml(hit){

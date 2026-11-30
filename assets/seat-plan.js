@@ -128,7 +128,8 @@
     function mk(dir){
       var b = document.createElement('button'); b.type = 'button'; b.className = 'smap-cue ' + dir; b.hidden = true;
       b.innerHTML = dir === 'r' ? ((o.r || '우측 테이블') + ' <i aria-hidden="true">›</i>') : ('<i aria-hidden="true">‹</i> ' + (o.l || '좌측 테이블'));
-      b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); var max = sc.scrollWidth - sc.clientWidth, to = sc.scrollLeft + Math.max(120, sc.clientWidth * .8) * (dir === 'r' ? 1 : -1); if(to > max - 60) to = max; if(to < 60) to = 0;   // 끝 근처면 끝까지(알약이 둘 다 떠 있는 어중간한 자리에 멈추지 않게)
+      b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); if(sc._grp){ P.sideView(sc, dir === 'r' ? 'R' : 'L', true); return; }   // [SIDE_VIEW_1130] 이름표를 재는 그림은 그쪽 묶음이 통째로 보이는 자리로
+        var max = sc.scrollWidth - sc.clientWidth, to = sc.scrollLeft + Math.max(120, sc.clientWidth * .8) * (dir === 'r' ? 1 : -1); if(to > max - 60) to = max; if(to < 60) to = 0;   // 끝 근처면 끝까지(알약이 둘 다 떠 있는 어중간한 자리에 멈추지 않게)
         try { sc.scrollTo({ left: to, behavior: 'smooth' }); } catch(_){ sc.scrollLeft = to; } });
       par.appendChild(b); return b;
     }
@@ -138,6 +139,8 @@
       R.style.top = L.style.top = t; R.style.right = (par.clientWidth - (sc.offsetLeft + sc.clientWidth) + ins) + 'px'; L.style.left = (sc.offsetLeft + ins) + 'px';
       R.hidden = !over || x >= max - 4; L.hidden = !over || x <= 4;
       sc.classList.toggle('cue-r', over && x < max - 4); sc.classList.toggle('cue-l', over && x > 4);
+      var sv = over && svMask(sc, x, sc.clientWidth);   // [SIDE_VIEW_1130] 한쪽 묶음이 통째로 보이면 흐림은 그 묶음 밖 빈 자리에만 · 다 보이는 쪽 알약은 숨긴다
+      if(sv){ R.hidden = R.hidden || sv.r; L.hidden = L.hidden || sv.l; }
       /* ★[CUE_BAND_1129 2026-11-29 부장 J-1129-99 · 하객 화면 점검 틀림 1] 좌우로 밀리는(확대된) 그림은 맨 위에 알약 띠(40px)를 둔다 —
          «전체 보기» · «우측 테이블 ›» 알약(위에서 6px · 높이 28px)이 그림 첫 줄 자리 이름표(1번 테이블 맨 위)를 덮어, 그 자리 하객이 확대해도 자기 이름을 못 봤다.
          좌석표(seat) · 하객 안내(guide) · 마이페이지 편집기가 함께 쓴다 · 한눈 그림(smap-ov) · 넓은 화면(넘침 없음)에는 띠가 없다 */
@@ -170,18 +173,18 @@
         var fx = Math.min(1, Math.max(0, (e.clientX - r0.left) / r0.width)), fy = Math.min(1, Math.max(0, (e.clientY - r0.top) / r0.height));
         P.zoomAt(sc, fx, fy, e.clientY);
       }, true);
-      try { window.addEventListener('resize', function(){ if(sc.isConnected) sc._ovApply(); }); } catch(e){}
+      try { window.addEventListener('resize', function(){ if(sc.isConnected){ sc._ovNeed = false; sc._ovApply(); } }); } catch(e){}
       sc._ov = { hint: hint, back: back, key: key };
     }
     sc._ovApply = function(){
       var u = sc._ov; sc.classList.remove('smap-ov'); sc.style.removeProperty('--m');
-      var over = sc.scrollWidth > sc.clientWidth + 2;
+      var over = sc.scrollWidth > sc.clientWidth + 2 || !!sc._ovNeed;   // [SIDE_VIEW_1130] 넓은 화면이라도 이름표를 펴느라 그림이 넘치면(_ovNeed) 폰과 같이 한눈 그림부터
       var bot = (par.clientHeight - (sc.offsetTop + sc.offsetHeight) + 8) + 'px';
       u.hint.style.bottom = bot; u.back.style.top = (sc.offsetTop + 6) + 'px'; u.back.style.left = (sc.offsetLeft + sc.clientWidth / 2) + 'px';   // «전체 보기»는 위 가운데(좌우 알약 사이) · 긴 그림 아래는 화면 밖일 때가 많다
       if(over && !P._zoomed[key]){
         var cs = getComputedStyle(sc), inner = sc.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
         var m = Math.floor((inner - 2) / MAP_W * 10) / 10;
-        sc.style.setProperty('--m', m + 'px'); sc.classList.add('smap-ov'); sc.scrollLeft = 0;
+        sc.style.setProperty('--m', m + 'px'); sc.classList.add('smap-ov'); sc.scrollLeft = 0; sc._grp = null; svClear(sc);
         sc.setAttribute('aria-label', '전체 배치도 · 누르면 크게 보여요');
       } else sc.removeAttribute('aria-label');
       u.hint.hidden = !(over && !P._zoomed[key]); u.back.hidden = !(over && P._zoomed[key]);
@@ -191,15 +194,61 @@
     };
     sc._ovApply();
   };
+  /* ★[SIDE_VIEW_1130 2026-11-30 부장 J-1129-99 돌려보내기 2회] 확대 그림은 «한쪽 묶음 통째로» 보여 준다 — 이름표를 펴느라(fitNames) 그림이 넓어지자
+     390 확대 화면 오른쪽 끝 이름표(1번 테이블 «김민수진» 등)가 화면 가장자리 · 흐림(34px)에 걸려 잘려 보였다.
+     ① 좌측(또는 우측) 테이블 + 이름표 + 쪽 이름을 한 묶음으로 재서 그 묶음이 화면 안에 다 들어오는 자리로 민다(처음 · 누른 쪽 · 알약 · 내 자리 쪽)
+     ② 흐림은 그 묶음 밖 빈 자리(통로)에만 · 묶음 너머(다른 쪽 테이블)는 가린다 — 잘린 이름표가 보이지 않는다 · 다 보이는 쪽 알약은 숨긴다
+     ③ 넓은 화면(PC)이라도 이름표를 펴느라 그림이 넘치면 폰과 같이 한눈 그림부터(_ovNeed). 손으로 밀어 가운데에 멈추면 옛 34px 흐림 그대로.
+     이름표끼리 안 겹치기(NAME_FIT_1129)가 먼저다 — 넓히는 데 상한을 두면 360 · 390 최악 이름에서 2 ~ 3곳이 겹쳐 상한은 두지 않았다.
+     좌석표(seat) · 하객 안내(guide)처럼 fitNames 를 부르는 그림만 · 마이페이지 편집기는 그대로. 검사 scripts/audit/seat-label-cut.mjs */
+  function grp(sc){
+    var mp = sc.querySelector('.smap'); if(!mp) return null;
+    var r0 = sc.getBoundingClientRect(), x0 = r0.left + sc.clientLeft - sc.scrollLeft, mr = mp.getBoundingClientRect(), cx = mr.left + mr.width / 2;
+    var L = [1e9, -1e9], Rg = [1e9, -1e9];
+    [].forEach.call(sc.querySelectorAll('.smap-t, .smap-side, ' + (sc._nmSel || '.smap-s > *')), function(e){
+      var b = e.getBoundingClientRect(); if(!b.width) return; var s = (b.left + b.right) / 2 < cx ? L : Rg;
+      s[0] = Math.min(s[0], b.left - x0); s[1] = Math.max(s[1], b.right - x0); });
+    var g = { L: L[1] > L[0] ? L : null, R: Rg[1] > Rg[0] ? Rg : null };
+    return (g.L || g.R) ? g : null;
+  }
+  function svClear(sc){ sc.style.removeProperty('-webkit-mask-image'); sc.style.removeProperty('mask-image'); }
+  function svMask(sc, x, cw){
+    var g = sc._grp; if(!g){ svClear(sc); return false; }
+    var segs = [g.L, g.R].filter(Boolean), ins = segs.filter(function(s){ return s[0] >= x - 1 && s[1] <= x + cw + 1; });
+    if(!ins.length){ svClear(sc); return false; }
+    var lo = Math.min.apply(null, ins.map(function(s){ return s[0]; })), hi = Math.max.apply(null, ins.map(function(s){ return s[1]; }));
+    var pe = -1e9, ns = 1e9; segs.forEach(function(s){ if(s[1] < lo) pe = Math.max(pe, s[1]); if(s[0] > hi) ns = Math.min(ns, s[0]); });
+    var max = sc.scrollWidth - cw, B = 0, A = 0, C = cw + 2, D = cw + 2;
+    if(x > 4){ B = Math.max(0, lo - x - 3); A = Math.max(0, Math.max(pe - x + 2, B - 34)); }   // 왼쪽 흐림: 묶음 시작 앞 빈 자리에만(최대 34px)
+    if(x < max - 4){ C = Math.min(cw, hi - x + 3); D = Math.min(cw, Math.min(ns - x - 2, C + 34)); if(D < C) D = C; }
+    var f = (A === B && B === 0 ? 'transparent 0px,#000 0px' : 'transparent ' + A.toFixed(1) + 'px,#000 ' + B.toFixed(1) + 'px') + ',#000 ' + C.toFixed(1) + 'px,transparent ' + D.toFixed(1) + 'px';
+    var mi = 'linear-gradient(to right,' + f + ')'; sc.style.setProperty('-webkit-mask-image', mi); sc.style.setProperty('mask-image', mi);
+    return { l: !!(g.L && g.L[0] >= x - 1 && g.L[1] <= x + cw + 1), r: !!(g.R && g.R[0] >= x - 1 && g.R[1] <= x + cw + 1) };
+  }
+  P.sideView = function(sc, side, smooth){
+    if(!sc) return;
+    if(sc.classList.contains('smap-ov')){ sc._grp = null; svClear(sc); return; }
+    var max = sc.scrollWidth - sc.clientWidth, g = max > 2 ? grp(sc) : null; sc._grp = g;
+    if(!g){ svClear(sc); if(sc._cue) sc._cue(); return; }
+    var mp = sc.querySelector('.smap'), mr = mp.getBoundingClientRect(), cx = mr.left + mr.width / 2;
+    var me = sc.querySelector('.smap-s .hit, .smap-s .gr-me, .smap-s .gr-dot.me, .smap-t.hit'), hk = me ? (me.textContent || '') + '|' + [].indexOf.call(sc.querySelectorAll('*'), me) : '';
+    if(side){ sc._side = side; sc._sideBy = 1; }
+    else if(hk !== (sc._hk || '')){ if(me && !sc._sideBy){ var mb = me.getBoundingClientRect(); sc._side = (mb.left + mb.right) / 2 < cx ? 'L' : 'R'; } }
+    sc._hk = hk; sc._sideBy = 0;   // 누른 쪽 · 알약은 그 한 번만 · 그다음 새 검색(내 자리가 바뀜)은 내 자리 쪽
+    var s = g[sc._side === 'R' ? 'R' : 'L'] || g.L || g.R, cw = sc.clientWidth, pad = Math.max(0, Math.min(12, (cw - (s[1] - s[0])) / 2));
+    var to = (s === g.R) ? s[1] + pad - cw : s[0] - pad; to = Math.max(0, Math.min(max, Math.round(to)));
+    if(smooth){ try { sc.scrollTo({ left: to, behavior: 'smooth' }); } catch(e){ sc.scrollLeft = to; } } else sc.scrollLeft = to;
+    if(sc._cue) sc._cue();
+  };
   /* ★[NAME_FIT_1129 2026-11-29 부장 J-1129-99 돌려보내기 1회] 하객 좌석 이름표 — 11px 한 줄이 기본(칸은 이름만큼) · 이웃 이름표 · 번호 · 테이블 원 · 그림 밖과
      겹칠 때만 두 줄(.nm2 · 띄어쓰기 자리 · 없으면 그린 쪽이 성 뒤에 둔 <wbr> 자리 · 낱말은 끊지 않는다 · 긴 낱말은 칸이 늘어난다).
      겹침은 그린 뒤에만 알 수 있어 그린 뒤 · 확대할 때(_ovApply) · 글꼴이 온 뒤에 다시 잰다. 좌석표(seat) · 하객 안내(guide)가 부른다 · 마이페이지 편집기는 부르지 않는다 */
   P.fitNames = function(sc, sel){
-    if(!sc || !sel) return;
+    if(!sc || !sel) return; sc._nmSel = sel;
     var run = function(){
       var labs = [].slice.call(sc.querySelectorAll(sel)); if(!labs.length) return;
       labs.forEach(function(l){ l.classList.remove('nm2'); });
-      if(sc.classList.contains('smap-ov')){ sc._nmM = 0; return; }   // 한눈 그림(점)은 overview 가 --m 을 정한다 — 건드리지 않는다
+      if(sc.classList.contains('smap-ov')){ sc._nmM = 0; sc._grp = null; svClear(sc); return; }   // 한눈 그림(점)은 overview 가 --m 을 정한다 — 건드리지 않는다
       if(sc._nmM){ sc.style.removeProperty('--m'); sc._nmM = 0; }
       var mp = sc.querySelector('.smap'); if(!mp || !mp.getBoundingClientRect().width) return;
       var R = function(e){ return e.getBoundingClientRect(); };
@@ -226,6 +275,8 @@
         if(grow >= 9) break;
         grow++; sc._nmM = m0 + 4 * grow; sc.style.setProperty('--m', sc._nmM + 'px');
       }
+      if(sc._ov && !P._zoomed[sc._ov.key] && !sc._ovNeed && sc.scrollWidth > sc.clientWidth + 2){ sc._ovNeed = true; sc._ovApply(); return; }   // 이름표를 펴느라 넘친 넓은 화면 → 한눈 그림부터(_ovApply 가 다시 부른다)
+      P.sideView(sc);
     };
     sc._nmFit = run; run();
     try { if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if(sc.isConnected) run(); }); } catch(e){}
@@ -234,9 +285,9 @@
   P.zoomAt = function(sc, fx, fy, vy){
     if(!sc || !sc._ov) return; var mp = sc.querySelector('.smap'); if(!mp) return;
     var m0 = parseFloat(sc.style.getPropertyValue('--m')) || 0;
-    P._zoomed[sc._ov.key] = true; sc._ovApply();
+    P._zoomed[sc._ov.key] = true; sc._side = fx < .5 ? 'L' : 'R'; sc._sideBy = 1; sc._ovApply();   // [SIDE_VIEW_1130] 누른 쪽 묶음을 통째로
     var r = mp.getBoundingClientRect(), m1 = r.width / MAP_W;
-    sc.scrollLeft = fx * mp.offsetWidth - sc.clientWidth / 2;
+    if(!sc._grp) sc.scrollLeft = fx * mp.offsetWidth - sc.clientWidth / 2;
     if(vy != null){ try { var r2 = mp.getBoundingClientRect(); window.scrollBy(0, (r2.top + fy * r2.height) - vy); } catch(e){} }
     if(m0 && m1 && !(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches)){
       mp.style.transformOrigin = (fx * 100).toFixed(1) + '% ' + (fy * 100).toFixed(1) + '%'; mp.style.setProperty('--z0', (m0 / m1).toFixed(3));

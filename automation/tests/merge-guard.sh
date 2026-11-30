@@ -24923,3 +24923,12 @@ chk 'id="letterForm" autocomplete="off" novalidate' live.html 1
 chk 'LETTER_LIVE_1129' live.html 5                                          # ④ 보내기 결과 줄(aria-live) · 성공 = 결과 제목 · 실패 = «다시 시도»로 초점
 chk 'id="lfLive" role="status" aria-live="polite"' live.html 1
 chk 'try { retryBtn.focus(); } catch (_) {}' live.html 1
+chk 'SIDE_VIEW_1130' assets/seat-plan.js 5                                  # ② 돌려보내기 2회 — 확대 그림은 한쪽 묶음(테이블 + 이름표) 통째로 · 흐림은 빈 자리에만 · 넓은 화면도 넘치면 한눈 그림부터
+chk 'P.sideView = function(sc, side, smooth)' assets/seat-plan.js 1
+chk 'var sv = over && svMask(sc, x, sc.clientWidth);' assets/seat-plan.js 1
+chk "if(sc._grp){ P.sideView(sc, dir === 'r' ? 'R' : 'L', true); return; }" assets/seat-plan.js 1
+chk 'var over = sc.scrollWidth > sc.clientWidth + 2 || !!sc._ovNeed;' assets/seat-plan.js 1
+chk "if(g&&g._grp) return;" seat.html 1
+chk "if(g._grp){ ME_SEAT_PLAN.edgeCue(g); return; }" guide.html 1
+chk 'SIDE_VIEW_1130' scripts/audit/seat-label-cut.mjs 2                       # 실렌더 검사 «잘리거나 흐림에 걸린 이름표 0»(처음 · 확대 × 360 · 390 · 1280) · 반증: 지난 판(081dafc)으로 돌리면 빨강 8
+if command -v node >/dev/null 2>&1; then node scripts/audit/seat-label-cut.mjs >/dev/null 2>&1; _slc=$?; if [ "$_slc" = 1 ]; then echo 'FAIL seat-label-cut: 좌석 · 안내 그림 처음 화면 · 확대 화면에 잘리거나 흐림에 걸린 이름표가 있습니다 — node scripts/audit/seat-label-cut.mjs'; fail=1; elif [ "$_slc" = 2 ]; then echo 'skip seat-label-cut: 브라우저 없음'; else echo 'ok seat-label-cut: 처음 · 확대 화면 이름표 잘림 · 흐림 0 (360 · 390 · 1280)'; fi; fi
