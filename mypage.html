@@ -4721,6 +4721,9 @@ function renderMyPage(d){
        선택 항목이라 헤드라인을 뺏지 않고 서브 끝에만 붙인다(지금 할 일의 주인공은 그대로). 결과물 단계엔 붙이지 않는다. */
     try{ var _sp=d.production; if(_sp && _sp.snapV2 && !(d.result && d.result.status) && typeof _snapFilledD==='function' && !_snapFilledD(_sp.snapDraft||{}) && !((_sp.snapMeta||{}).lock)){
       var _sdu=_snapDue(_sp); if(_sdu && _sdu.days<=21 && _sdu.days>3){ sub=(sub?sub+'\n':'')+(_sdu.today?'스냅 기획은 오늘까지 골라 주세요.':_sdu.late?('스냅 기획은 '+_sdu.edit+'('+_sdu.editDow+')까지 고르실 수 있어요.'):('스냅 기획은 '+_sdu.due+'('+_sdu.dueDow+')까지 골라 주세요.')); } } }catch(e){}   // [SNAP_EDIT_UNTIL] 늦은 날 줄은 날짜로(잠기기 전날)
+    /* ★[REBOOK_NOW_1130 2026-11-30 J-1129-174 켜기 전 점검 ㄱ · 3-1 · 부장] 허용된 취소면 NOW 부제를 «카카오톡으로 알려 주세요»(서버 글) 대신 다시 예약 말로 — 바로 아래 카드의 «다시 예약하기» 단추와 같은 길.
+         같은 말을 두 번 쓰지 않게 카드는 제목 · 단추만 둔다([NOW_CARD_ONCE]) */
+    if (typeof REBOOK_UI_ON !== 'undefined' && REBOOK_UI_ON && d.stage === '취소' && d.consult && d.consult.rebook) sub = '새 시간으로 다시 예약하실 수 있어요.';
     $('mp_nowHead').textContent = head;
     var subEl = $('mp_nowSub');
     /* ★[NOW_SUB_BAL 2026-09-26 · 통합 점검 L6] 부제는 문장('\n')마다 한 덩어리(.ln-bal = display:block + text-wrap:balance)로 고르게 —
@@ -5747,9 +5750,9 @@ function _rebookGo(c, url){
     + '<div role="group" aria-label="받은 예약금" style="display:flex;flex-direction:column;gap:8px">'
     + '<button type="button" class="rev-chip" data-rbpick="use" aria-pressed="false" style="width:100%">받은 예약금을 새 예약에 쓸게요</button>'
     + '<button type="button" class="rev-chip" data-rbpick="refund" aria-pressed="false" style="width:100%">환불은 그대로 받고 새로 낼게요</button>'
-    + '</div><div id="mp_rbErr" class="mp-dotln" style="display:none"></div>';
+    + '</div><div id="mp_rbErr" class="mp-dotln" style="visibility:hidden;min-height:1.7em" aria-live="polite">\u00a0</div>';   // ★[REBOOK_ERR_SLOT 2026-11-30 켜기 전 점검 ㄴ] 경고 줄 자리를 미리 비워 둔다 — 글이 떠도 창이 밀리지 않게
   mpModalOpen({ title:'다시 예약하기', bodyHtml: html, confirmText:'시간 고르러 가기', cancelText:'닫기',
-    check: function(){ if(!pick){ var e=$('mp_rbErr'); if(e){ e.textContent='하나를 골라 주세요'; e.style.display=''; } return false; } return true; } }).then(function(ok){
+    check: function(){ if(!pick){ var e=$('mp_rbErr'); if(e){ e.textContent='하나를 골라 주세요'; e.style.visibility='visible'; } return false; } return true; } }).then(function(ok){
     if(!ok) return;
     _act({ p:{action:'rebookPick', token:getToken(), pick:pick}, L:'B', base:'잠시 뒤 다시 눌러 주세요',
       done:function(d){ return !!(d && d.consult && d.consult.rebookPicked === pick); },
@@ -5877,7 +5880,7 @@ function renderConsult(c, product, d, boxArg, demo){
     cta  = '<button type="button" class="cc-btn" id="mp_acceptProp">이 시간으로 수락</button>' + (url ? '<a class="cc-btn-ghost" href="'+escapeHtml(url)+'">다른 시간 보기</a>' : '');
   } else if (s === '취소'){
     if (REBOOK_UI_ON && c.rebook && url){   /* ★[REBOOK_1130 J-1129-174] 관리자가 다시 예약을 허용한 취소만 · 스위치가 꺼져 있거나 허용이 없으면 아래 지금 문구 그대로 */
-      body = '<div class="cc-title">취소된 예약이에요</div><div class="cc-sub">원하시면 새 시간으로 다시 예약하실 수 있어요.</div>';
+      body = '<div class="cc-title">취소된 예약이에요</div>';   // [REBOOK_NOW_1130] 설명은 NOW 한 곳(«새 시간으로 다시 예약하실 수 있어요.») · 카드는 제목 · 단추
       cta = '<button type="button" class="cc-btn" id="mp_rebookBtn">다시 예약하기</button>';
     } else
     body = '<div class="cc-title">취소된 예약이에요</div><div class="cc-sub">다시 진행을 원하시면 카카오톡으로 문의해 주세요.</div>';
