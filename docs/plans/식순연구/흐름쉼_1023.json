@@ -2110,26 +2110,6 @@
    "kind": "A"
   },
   {
-   "file": "narr-candle-in-mothers",
-   "key": "151_narr-candle-in-mothers",
-   "i": 0,
-   "text": "이제 양가 어머님께서 두 사람의 행복한 앞날을 기원하며 축복의 불을 밝혀 주시겠습니다.",
-   "next": "단상 위로 올라와 주십시오.",
-   "after_now": 1,
-   "after_new": 1.0,
-   "kind": "C"
-  },
-  {
-   "file": "narr-candle-in-mothers",
-   "key": "151_narr-candle-in-mothers",
-   "i": 1,
-   "text": "단상 위로 올라와 주십시오.",
-   "next": "두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.",
-   "after_now": 1.5,
-   "after_new": 1.5,
-   "kind": "A"
-  },
-  {
    "file": "narr-candle-in-mothers-ex3",
    "key": "152_narr-candle-in-mothers-ex3",
    "i": 0,

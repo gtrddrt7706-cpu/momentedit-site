@@ -8240,6 +8240,14 @@ chk 'if (O.narExCue) cues.forEach(function (c)' assets/ritual-cue.js 1
 chk "'narr-open-ex2', 'narr-open-ex3', 'narr-open-ex4', 'narr-candle-in-mothers'," assets/ritual-cue.js 1   # ★[BASE_SWAP_1023 검토 156] 기본 ↔ 예시 2 · FILES 148 ~ 151 (번호는 한 번 붙으면 바꾸지 않는다)
 # ★[CANDLE_MOM_1130 J-1129-177 · CEO 23:56] 151 화촉 어머님 글 = 새 녹음(우성)과 같은 글 · 옛 «이제 양가 어머님께서 … 축복의 불을 밝혀 주시겠습니다. 단상 위로 …» 되살리기 금지
 chk 'CANDLE_MOM_1130' assets/ritual-open.js 1
+chk 'CANDLE_MOM_1130' scripts/audit/narr-words.mjs 2   # 263 → 151 «오늘의» 한 겹침만 예외(CEO 글)
+# ★[GW309_NEW_1201 J-1129-177 · 대표님 01:11 T309_1] 309 새 글 · 347 은 옛 조각 그대로 · 옛 309 글 되살리기 금지
+chk 'GW309_NEW_1201' assets/ritual-cue.js 1
+chk "GUEST_PARTS['guest-w-10m-n20'] = [gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.')" assets/ritual-cue.js 1
+chk 'GW309_NEW_1201' scripts/audit/narr-words.mjs 1
+# [J177_151_NEW_1201] 영상 없는 날 151 앞 263 없음(종전 흐름 · 대표님이 들으신 흐름)
+chk 'J177_151_NEW_1201' assets/ritual-cue.js 1
+chk 'J177_151_NEW_1201' scripts/audit/open-course.mjs 1
 chk "mothers: '오늘의 두 사람이 있기까지, 모든 순간 최선을 다해 주신, 어머님의 사랑과 헌신이 있었습니다." assets/ritual-open.js 1
 nochk "mothers: '이제 양가 어머님께서 두 사람의 행복한 앞날을 기원하며" assets/ritual-open.js
 chk "'toast-toast-ex2', 'toast-toast-ex3', 'narr-table-in-ex2'" assets/ritual-cue.js 1   # FILES 188 ~ 190
@@ -15917,7 +15925,7 @@ chk "if (bc.k === 'song' && bn.k === 'tribute' && !BRIDGE_OPEN.test(_nxT) && !(O
 chk "&& (bn.k === 'song' || !CLAP_ASK.test(_nxT))) _more.push('bridge-b10-speech-clap');" assets/ritual-cue.js 1   # [B2_FIX_NA_35 2026-11-06] 축사 → 축가는 여는 말이 박수를 청해도 246 · 그 밖은 종전 ⑤
 chk 'TOAST_PUTDOWN_1018' assets/ritual-cue.js 1
 chk "→ 음악 → 하객이 잔을 내려놓음 · 두 분도 잔을 건넴'" assets/ritual-story.js 1   # ★[REVIEW26_1023 검토 150] 옛 핀 «chk "'하객이 잔을 내려놓음 · 두 분도 잔을 건넴'"»
-chk '기원하며 축복의 불을 밝혀 주시겠습니다' assets/ritual-open.js 2   # ★[SRC_ALL_1023 검토 144 · 사장님 10/23 «자료집 글로만»] 151 · 154 = 자료 G 원문 되돌림(옛 핀 «밝혀 주시겠습니다» 3 · 남은 하나는 쉬는 parents 판)
+chk '기원하며 축복의 불을 밝혀 주시겠습니다' assets/ritual-open.js 1   # [J177_151_NEW_1201] 2 → 1 — 151 어머님 판은 CEO 23:56 새 글(대표님 00:15 «좋아요») · 아버님 판 한 곳만 남는다 · ★[SRC_ALL_1023 검토 144 · 사장님 10/23 «자료집 글로만»] 151 · 154 = 자료 G 원문 되돌림(옛 핀 «밝혀 주시겠습니다» 3 · 남은 하나는 쉬는 parents 판)
 # ★[SRC_ALL_1023 검토 144 · 사장님 10/23 «자료집 글로만»] 옛 nochk «밝히겠습니다» 걷음(위 줄이 지킨다)
 chk 'MOOD_FIT_1018' assets/ritual-cue.js 2
 chk 'var MOOD_SHIFT = { matjeol: \[0, 1, 3, 2\]' assets/ritual-cue.js 1   # ★[BASE_SWAP_1023 검토 156] 기본 ↔ 예시 2
