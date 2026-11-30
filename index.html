@@ -2276,6 +2276,12 @@ section:not(#rsvp) > *:last-child {
   border-color: var(--gold);
   box-shadow: 0 16px 40px rgba(184, 154, 117, 0.14);
 }
+.honor-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 16px; text-align: center; word-break: keep-all; }  /* [HONOR_A_1130] 사전 예약 · 오픈 후 두 줄 */
+.honor-when { font-size: 11px; letter-spacing: 0.04em; color: var(--gold-text); }
+.honor-what { font-size: 14px; color: var(--accent); font-weight: 400; line-height: 1.7; }
+.honor-nb { white-space: nowrap; }
+.honor-one { font-size: 12px; color: var(--light); margin: -4px 0 16px; text-align: center; word-break: keep-all; }
+.honor-worth { display: block; font-size: 12px; color: var(--light); margin-top: 2px; }
 .price-block.highlight::before {
   content: "OPENING";
   position: absolute;
@@ -6916,6 +6922,7 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
     <div class="price-note" style="margin-top:14px">
       <span>✓ VAT 포함 · 최소 인원 조건 없음 · 하객 35명까지 추가금 없음</span>
       <span>✓ 예식 150일 전까지는 전액 돌려드립니다 · 드레스 시착 비용만 제외</span>
+      <span>✓ 계약 금액 밖으로 스태프 간식비 · 선물비 · 사례비는 따로 받지 않습니다</span><!-- ★[STAFF_TIP_NONE_1130 · J-1129-187 대표님 11/30 13:58 «간식비를 왜 받아» · 모든 고객 약속] 3-0 이 준 고객 화면용 문장 그대로(합쇼체 확정판 · 목록이라 끝 마침표만 뺌) · 계약서 v1.19 제4조 새 항과 같은 뜻 · 같은 날 병합 · 우대 칸(사전 예약)과 섞지 않는다 -->
     </div>
     <div style="margin-top:14px;font-size:11px;color:var(--gold-text);letter-spacing:0.04em">하루 세 팀까지만 맡습니다</div>
     <!-- INCLUDED VS OPTIONAL — 추가비용 투명성 -->
@@ -6974,10 +6981,15 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
 <div class="reveal">
   <div class="price-block highlight">
     <div class="price-title">Archive Opening Honor</div>
-    <div style="display:inline-block;font-size:11px;letter-spacing:0.04em;color:var(--gold-text);border:1px solid var(--gold);border-radius: 4px;padding:4px 14px;margin-bottom:16px;font-weight:500">2027 상반기 계약 한정</div>
+    <!-- ★[HONOR_A_1130 · J-1129-187 대표님 11/30 13:52 «추천대로 진행»] 사전 예약 혜택 카드 3판 A(docs PR #190 · operations/plans/사전예약_혜택_3판_1130.md 4장 · 보정은 +8장으로 약 30만 원 상당 · 부장 지시)
+         · 꼬리표 «오픈 전 사전 예약 · 오픈 후 6개월 계약 한정» · 두 줄 글 = 3-0 확정판(계약한 때에 따라 둘 중 하나만 · 합쳐 받지 않음)(옛 «2027 상반기 계약 한정» [HONOR_BASIS] 은 이 결정으로 바뀜) · 가격 330 / 250 그대로 · 현금 할인 없음
+         · 3-0 계약서 v1.19(제13조 ④)와 같은 날 병합 -->
+    <div style="display:inline-block;font-size:11px;letter-spacing:0.04em;color:var(--gold-text);border:1px solid var(--gold);border-radius: 4px;padding:4px 14px;margin-bottom:16px;font-weight:500">오픈 전 사전 예약 · 오픈 후 6개월 계약 한정</div>
     <p style="font-size:13px;color:var(--sub);margin-bottom:8px">브랜드의 시작을 함께해 주시는 부부를 위한 예우입니다</p>
     <p style="font-size:12px;color:var(--light);margin-bottom:20px">두 분의 기록이 모먼트에디트의 첫 아카이브에 정중히 담깁니다.</p>
-    <div style="font-size:14px;color:var(--accent);font-weight:400;margin-bottom:16px">보정 셀렉트 컷 +10장 추가 제공</div>
+    <div class="honor-row"><span class="honor-when">오픈 전 사전 예약</span><span class="honor-what"><span class="honor-nb">의상 시착 +1벌</span> <span class="honor-nb">· 신부 2부 드레스 1벌</span> <span class="honor-nb">· 보정 셀렉트 +8장</span><span class="honor-worth">약 30만 원 상당</span></span></div>
+    <div class="honor-row"><span class="honor-when">오픈 뒤 6개월 안 계약</span><span class="honor-what">보정 셀렉트 +10장<span class="honor-worth">20만 원 상당</span></span></div>
+    <p class="honor-one">계약하신 때에 따라 둘 중 하나가 적용됩니다.</p><!-- [HONOR_A_1130] 3-0 덧 «계약서 13조 ④ · 처음 체결한 때에 따라 한 가지만(서로 더하지 않음)» -->
     <div class="price-note">가격은 Standard Investment와 동일하게 적용됩니다</div>
   </div>
 </div>

@@ -1406,7 +1406,12 @@ chk '도로명 주소는 확정되면 안내드립니다' index.html 1
 # ★[HONOR_BASIS 2026-09-06 사용자 답변 "계약기준"] 「2027 상반기 한정」이 「2027년 하반기 오픈」과
 #   어긋나 보였다(하반기에 여는데 상반기 한정이면 예식을 못 한다). 기준이 «계약»임을 한 단어로 밝힌다.
 #   ★「계약」을 빼면 예식일 기준으로 읽혀 다시 모순이 된다.
-chk '2027 상반기 계약 한정' index.html 1
+chk '오픈 전 사전 예약 · 오픈 후 6개월 계약 한정' index.html 1   # [HONOR_A_1130 J-1129-187 대표님 11/30 13:52] 옛 «2027 상반기 계약 한정» → 카드 3판 기간(같은 PR 에서 핀 바꿈)
+nochk '>2027 상반기 계약 한정<' index.html
+chk '의상 시착 +1벌</span> <span class="honor-nb">· 신부 2부 드레스 1벌</span> <span class="honor-nb">· 보정 셀렉트 +8장' index.html 1
+chk '오픈 뒤 6개월 안 계약' index.html 1
+chk '의상 시착 +1벌 · 신부 2부 드레스 1벌 · 보정 셀렉트 +8장 (약 30만 원 상당)' api/_kb.js 1
+chk '의상 시착 +1벌 · 신부 2부 드레스 1벌 · 보정 셀렉트 +8장(약 30만 원 상당)' assets/advisor-kb.js 1
 chk 'HOME_TAP40' index.html 1                   # 텍스트 링크 히트영역 ::before (규칙 블록)
 # ★★[FOLD_319 2026-09-06 사용자 "추천대로"] 320px 미만에서만 도는 블록.
 #   280px 에서 가로로 12px, 300px 에서 2px 이 샜다(갤럭시 폴드 커버 화면 정도).
@@ -25094,6 +25099,11 @@ chk "fgone:'예식 뒤 30일이 지나 파일을 지웠어요'" mypage.html 1   
 chk 'function _spFilesOf(p){' mypage.html 1
 chk 'SCRIPT_PURGE_1130' scripts/audit/script-purge-ui.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/script-purge-ui.mjs >/dev/null 2>&1; _spu=$?; if [ "$_spu" = 1 ]; then echo 'FAIL script-purge-ui: 원고 자동 삭제 안내(7일 전 · 지운 뒤 · 내 완성물 · 스위치 꺼짐)가 어긋났습니다 — node scripts/audit/script-purge-ui.mjs'; fail=1; elif [ "$_spu" = 2 ]; then echo 'skip script-purge-ui: 브라우저 없음'; else echo 'ok script-purge-ui: 원고 자동 삭제 안내 · 스위치 꺼짐 그대로'; fi; fi
+# ★[STAFF_TIP_NONE_1130 2026-11-30 J-1129-187 대표님 «간식비를 왜 받아»] 모든 고객 약속 — 홈 가격 칸 · AI 상담에 3-0 고객 화면용 문장 그대로(계약서 v1.19 제4조와 같은 날)
+chk '계약 금액 밖으로 스태프 간식비 · 선물비 · 사례비는 따로 받지 않습니다' index.html 1
+chk '계약 금액 밖으로 스태프 간식비 · 선물비 · 사례비는 따로 받지 않습니다.' api/_kb.js 1
+chk '<p class="honor-one">계약하신 때에 따라 둘 중 하나가 적용됩니다.</p>' index.html 1   # [HONOR_A_1130] 두 단계는 더하지 않음(3-0 · 계약서 13조 ④)
+chk '계약하신 때에 따라 둘 중 하나가 적용됩니다' api/_kb.js 1
 # ★★[CONSOLE_NEXT_TEXT_1130 2026-11-30 6-0 명세 J-1129-126 · 기획서 ③-1] 당일 콘솔 진행 화면(진행자만) — «다음» 칸에 다음 멘트 글(그 큐의 c.text 글자 그대로) · 누를 때 한 줄(hintOf) · PC 1200 이상 전체 순서(블록 단위 · 두 번 눌러 이동) · 머리 줄 «끝 예상 HH:MM»
 #   스위치를 끈 채 들어간다(?nx=1 로만 · 꺼짐 = 지금 화면 · 검사 ⑥) · 고객 화면(embed=1)에는 한 줄도 안 낸다 · 소리 · GO · 큐 순서 · ritual-cue.js 는 그대로 · 다음 칸 높이 고정 — 동작은 console-next-1130 이 잰다(브라우저 · CI 칸 i)
 chk 'CONSOLE_NEXT_TEXT_1130' console.html 8
