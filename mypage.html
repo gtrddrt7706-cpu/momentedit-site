@@ -406,10 +406,10 @@ footer .f-footer-logo{width:min(180px,42vw);height:auto;display:block;margin:0 a
 .consult-card .cc-note{font-family:var(--serif-ko);font-size:12px;color:var(--light);line-height:1.65;margin-top:10px;text-wrap:balance}   /* [LN_BAL] 안내 한 줄이 두 줄로 접힐 때 한 마디만 떨어지지 않게 */
 .consult-card .cc-actions{margin-top:18px;display:flex;flex-direction:column;gap:8px}
 .consult-card .cc-actions:empty{display:none}
-.cc-btn{display:block;width:100%;text-align:center;padding:14px 0;border:none;border-radius:6px;font-family:var(--serif-ko);font-size:13px;font-weight:500;letter-spacing:.08em;background:#4E3F31;color:#fff;text-decoration:none;cursor:pointer;transition:background .3s}   /* [CC_BTN_TRACK 2026-09-25 코워크 5편 ⑤] 자간 .16em → .08em — 라벨 34곳이 전부 한글이라 「일 정 선 택」으로 흩어졌다([KO_TRACK_SPLIT] · .btn 과 같은 값) */
+.cc-btn{display:block;width:100%;text-align:center;padding:14px 0;border:none;border-radius:6px;font-family:var(--serif-ko);font-size:13px;font-weight:500;letter-spacing:.08em;background:var(--seal);color:#fff;text-decoration:none;cursor:pointer;transition:background .3s}   /* [CC_BTN_TRACK 2026-09-25 코워크 5편 ⑤] 자간 .16em → .08em — 라벨 34곳이 전부 한글이라 「일 정 선 택」으로 흩어졌다([KO_TRACK_SPLIT] · .btn 과 같은 값) */
 /* ★[CC_BTN_KO 2026-09-27 사장님 «마이페이지 전체 일관성»] 글꼴 var(--serif) → var(--serif-ko). 마이페이지 --serif 는 Cormorant · Georgia 로 끝나 한글이 없다 —
      라벨 34곳이 전부 한글이라 한글은 기기 기본 명조(아이폰 AppleMyungjo 등)로 떨어져, 바로 옆 .cc-btn-ghost(Noto Serif KR)와 다른 글꼴로 섰다. */
-.cc-btn:hover{background:#3A2D22}
+.cc-btn:hover{background:#511F1A}   /* ★[PRIMARY_SEAL 2026-11-30 J-1129-198 디자인 R2-1 · 대표님 «추천대로» · 부장 판정] 마이페이지 주 단추 기본값 셋(.cc-btn · .mp-modal-btn-primary · .sdb-ok)을 진사(var(--seal) #6B2A24)로 — 종전 먹빛 #4E3F31 · 흰 글자 대비 약 10:1 · 날짜 고른 칸(.dt-day.selected)은 그대로 · 식순 창(.btn-next)은 1부 화면이라 그대로 */
 .cc-btn:active{background:#9C7E55}
 .cc-btn.cc-btn-seal{background:var(--seal)}   /* ★[RES_BTN_SEAL 2026-11-30 J-1129-198 디자인 R1 #11 · 대표님 «추천대로»] 결과물 · 후기 구역의 주 단추(입금했어요 · 추가 보정 신청 · 고른 컷 제출 · 확인했어요 · 수정 요청 보내기 · 후기 보내기)도 진사 — 결제 «입금했어요»와 한 색 · 흰 글자 대비 약 10:1 */   /* 진사 포인트 CTA — 결정적 액션(서명·계약요청·입금신호·추천)만, 화면당 1개 */
 .cc-btn.cc-btn-seal:hover{background:#511F1A}
@@ -1297,7 +1297,7 @@ input[type=checkbox]{accent-color:var(--seal,#6B2A24)}   /* 체크 표시 = 진�
 .prh-empty{margin:28px 0;font-family:var(--serif-ko);font-size:14px;color:var(--sub);text-align:center;line-height:1.7}
 .prh-sec{margin:18px 0 0;padding:16px 16px 4px;background:var(--card-white,#fff);border:1px solid var(--border);border-radius:8px;box-shadow:var(--card-shadow)}
 .prh-st{margin:0;font-family:var(--serif-ko);font-size:15px;font-weight:500;color:var(--accent);letter-spacing:.01em}
-.prh-ss{margin:2px 0 6px;font-size:12.5px;color:var(--label-soft);line-height:1.6}
+.prh-ss{margin:2px 0 6px;font-size:12px;color:var(--label-soft);line-height:1.6}
 .prh-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--divider,#EDEAE4);text-align:left}
 .prh-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .prh-nm{font-family:var(--serif-ko);font-size:14px;color:var(--accent);line-height:1.5;word-break:keep-all}
@@ -1915,7 +1915,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     .dk-chip .dk-sub{display:block;font-size:10px;color:var(--label-soft);font-weight:500;margin-top:2px;letter-spacing:0}
     .dk-chip.on .dk-sub{color:var(--sub)}
     .sdb-note{font-family:var(--serif-ko);font-size:11px;line-height:1.5;color:var(--label-soft);text-align:center;margin-top:9px;word-break:keep-all}
-    .sdb-ok{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:8px;background:#4E3F31;color:#fff;font-family:var(--serif-ko);font-size:13px;letter-spacing:.02em;cursor:pointer}
+    .sdb-ok{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:8px;background:var(--seal,#6B2A24);color:#fff;font-family:var(--serif-ko);font-size:13px;letter-spacing:.02em;cursor:pointer}
     .sdb-ok:active{background:#3A2D22}
     /* [ALC_ONE] 요약 카드의 알콜 한 줄 — 행사 전체의 약속이라 자리 창이 아니라 전체를 보여 주는 카드에 둔다 */
     .ss-alc{margin-top:9px;padding-top:9px;border-top:1px solid var(--border);font-family:var(--serif-ko);font-size:11.5px;line-height:1.6;color:var(--sub);text-align:center;word-break:keep-all}
@@ -2173,8 +2173,8 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     .mp-modal-card.is-scroll .mp-modal-title{box-shadow:0 12px 14px -12px rgba(40,28,16,0.12)}
     .mp-modal-card.is-scroll .mp-modal-actions{box-shadow:0 -12px 14px -12px rgba(40,28,16,0.12)}
     .mp-modal-btn{padding:13px 18px;border-radius:6px;font-family:var(--serif-ko,serif);font-size:14px;font-weight:500;cursor:pointer;border:1px solid transparent;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
-    .mp-modal-btn-primary{background:#4E3F31;color:#fff;letter-spacing:.04em;box-shadow:0 3px 10px rgba(78,63,49,0.28)}
-    .mp-modal-btn-primary:hover{background:#3A2D22}
+    .mp-modal-btn-primary{background:var(--seal,#6B2A24);color:#fff;letter-spacing:.04em;box-shadow:0 3px 10px rgba(107,42,36,0.28)}   /* [PRIMARY_SEAL] */
+    .mp-modal-btn-primary:hover{background:#5B1E18}
 .mp-modal-btn-seal{background:var(--seal,#6B2A24);color:#fff;letter-spacing:.04em;box-shadow:0 3px 10px rgba(107,42,36,0.28)}
 .mp-modal-btn-seal:hover{background:#5B1E18}
     .mp-modal-btn-ghost{background:transparent;color:var(--light,#6E6959);border-color:var(--border,#DDD8D1)}
@@ -2206,7 +2206,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
    입력 화면(청첩장 · 예식 후 식사/최종 · 좌석 · 가족·친구 스냅 · 스냅 기획)의 아래 단추 줄 = 식순 빌더(order-preview.html .nav)와 같은 막대.
    ①화면 아래에 붙는다 — 긴 화면에서도 «다음»이 늘 보인다(식순 [ORD_STICKYNAV]과 같은 이유).
    ②위 15px 는 흐려지며 끝난다 — 불투명한 띠로 자르면 글이 끝난 줄 알고 스크롤을 멈춘다.
-   ③되돌아가는 쪽(이전 · 수정하기)은 좁은 회색 · 앞으로 가는 단추는 넓은 먹빛(.cc-btn #4E3F31 = 식순 .btn-next).
+   ③되돌아가는 쪽(이전 · 수정하기)은 좁은 회색 · 앞으로 가는 단추는 넓은 주 단추(.cc-btn · 2026-11-30 부터 진사 [PRIMARY_SEAL] · 식순 .btn-next 는 1부 결정 따로).
    ④오류 한 줄(.wz-err)은 막대 안 — 막대가 아래에 붙으면 내용 끝의 오류 줄은 화면 밖에 숨는다.
    «저장 · 나가기»는 종전대로 카드 맨 위 오른쪽(wizActs · [EXIT_TAP44] 자주 누르는 «다음»과 손가락 거리를 둔다).
    ★막대가 붙는 것은 전체화면(.mp-fs · 스냅/가족·친구 스냅 겹화면) 안에서만 — 되살리지 말 것: 단추를 내용 끝으로 되돌리면
@@ -7551,10 +7551,12 @@ function _myWorksHtml(p, inv){
   if((t.dining||'')==='완료' && _dnHas(p.diningDraft)) rows.push(line('예식 후 식사'));   // [DN_ROW_TRUTH]
   if((t.ritual||'')==='완료') rows.push(line('식순'));
   if(p.guideToken) rows.push(line('하객 안내', view(guideUrl(p.guideToken),'보기')));
-  if(!rows.length) return '';
+  var _kn=_rfKeepNote(p.ritualDraft, p.base, p.voice);   // [POST_WED_READONLY] 두 분 목소리 내려받기도 예식 뒤 카드에
+  if(!rows.length && !_kn) return '';
   return '<div class="consult-card"><div class="cc-eyebrow en-22">Production</div>'   // ★[MYWORKS_HEAD_CENTER 2026-11-30 J-1129-198 디자인 R1 #4] 머리는 다른 카드처럼 가운데 · 목록과 끝 안내는 왼쪽 그대로
     +'<div class="cc-title">내 완성물</div>'
-    +'<div class="trk-list" style="text-align:left">'+rows.join('')+'</div>'
+    +_kn
+    +(rows.length?'<div class="trk-list" style="text-align:left">'+rows.join('')+'</div>':'')
     +'<div class="cc-note" style="text-align:left;margin-top:12px">예식이 끝나 편집은 닫아 두었어요. 필요한 변경은 카카오톡으로 알려 주세요.</div></div>';
 }
 function renderProduction(p, inv){
@@ -7562,9 +7564,15 @@ function renderProduction(p, inv){
   var box=$('mp_production'); if(!box) return;
   _prodFsSync();
   // MPD4_H4 전달완료(결과물전달) 후엔 편집 대시보드 대신 읽기전용 '내 완성물' — 진행 중 편집 플로우가 있으면 그대로(저장 유실 방지)
-  if(['결과물전달','후기'].indexOf((window._mpStateD&&window._mpStateD.stage)||'')>=0 /* STAGE_REVIEW */ && p && !INVFLOW.active && !(typeof TRKFLOW!=='undefined'&&TRKFLOW.active) && !SEATFLOW.active){
+  /* ★[POST_WED_READONLY 2026-11-30 J-1129-198 디자인 R2-2 · 부장 판정] 예식 다음 날부터(결과물 전달 전 «예식완료» 포함) 준비 카드 대신 «내 완성물» 읽기 전용 —
+       머리는 «예식을 마쳤어요»인데 «시작하기 · 정하기 · 마감 지남 · 답하기»가 그대로 열려 있었다(R2 · 준비 체크 끈 판의 빈 체크 칸 넷도). 종전엔 결과물전달부터였다.
+       ★두 분 목소리 내려받기(REC_KEEP · 예식 뒤 7 ~ 30일)는 «내 완성물»이 함께 싣는다 · 끝난 것도 내려받을 것도 없으면 카드를 숨긴다. */
+  var _pwDd=null; try{ _pwDd=_kstDdayOf(p&&p.base&&p.base.weddingDate); }catch(e){}
+  var _pwPost=(['결과물전달','후기'].indexOf((window._mpStateD&&window._mpStateD.stage)||'')>=0 /* STAGE_REVIEW */) || (_pwDd!=null && _pwDd<0);
+  if(_pwPost && p && !INVFLOW.active && !(typeof TRKFLOW!=='undefined'&&TRKFLOW.active) && !SEATFLOW.active){
     var _mw=_myWorksHtml(p, inv);
     if(_mw){ box.innerHTML=_mw; box.style.display='block'; return; }
+    box.style.display='none'; box.innerHTML=''; return;   // [POST_WED_READONLY]
   }   // 편집 플로우 활성/종료에 맞춰 풀스크린 클래스 동기화(가드가 early-return 하기 전에 먼저)
   if(!p){
     // 서버 상태가 제작 카드를 숨기는 순간(입금 홀드·단계 롤백)에도, 진행 중 편집은 강제 종료하지 않는다 —

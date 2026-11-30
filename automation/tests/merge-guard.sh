@@ -25085,3 +25085,13 @@ chk 'class="cc-btn cc-btn-seal" id="mp_svSubmit"' mypage.html 1
 chk 'class="cc-btn cc-btn-seal" id="mp_exReq"' mypage.html 1
 chk "if(!(_pa&&_pa.납부액) && !p.payerName){ box.style.display='none'; box.innerHTML=''; return; }" mypage.html 1
 chk '@media (min-width:1000px){ main.wide{max-width:704px}' mypage.html 1
+# ★[J-1129-198 R2 · 3-1 R2 목록 · 부장 판정] R2-1 주 단추 기본값 진사 · R2-2 예식 다음 날부터 «내 완성물» 읽기 전용(두 분 목소리 내려받기 함께) · R2-3 준비 창 묶음 설명 12px
+chk 'PRIMARY_SEAL' mypage.html 2
+chk 'letter-spacing:.08em;background:var(--seal);color:#fff' mypage.html 1
+chk '.mp-modal-btn-primary{background:var(--seal,#6B2A24)' mypage.html 1
+chk 'border-radius:8px;background:var(--seal,#6B2A24);color:#fff;font-family:var(--serif-ko);font-size:13px;letter-spacing:.02em' mypage.html 1
+chk '.dt-day.selected{background:#4E3F31' mypage.html 1
+chk 'POST_WED_READONLY' mypage.html 3
+chk "(_pwDd!=null && _pwDd<0)" mypage.html 1
+chk "var _kn=_rfKeepNote(p.ritualDraft, p.base, p.voice);" mypage.html 1
+chk '.prh-ss{margin:2px 0 6px;font-size:12px;' mypage.html 1
