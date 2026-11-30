@@ -92,7 +92,7 @@ try {
     ok('③ 나오는 동안 PageDown(GO) 은 쉰다 · 순서 그대로', !v2.paused && (await pos(c.p)).startsWith((i + 1) + ' /') && (await pj(c.p)).ph === 'play', { v2, pos: await pos(c.p) });
     await c.p.waitForFunction(() => window.__pjv().ph === 'end', null, { timeout: 15000 }).catch(() => {}); await c.p.waitForTimeout(900);
     const v3 = await sc(scr), m3 = await mainTxt(c.p);
-    ok('③ 끝 — 창은 검은 화면(페이드 꺼짐) · 큰 단추 «다음 · … · 영상 끝»', (await pj(c.p)).ph === 'end' && v3.on === false && /^다음/.test(m3) && /영상 끝/.test(m3), { v3, m3 });
+    ok('③ 끝 — 창은 검은 화면(페이드 꺼짐 · 안내 글 다시 안 뜸) · 큰 단추 «다음 · … · 영상 끝»', (await pj(c.p)).ph === 'end' && v3.on === false && v3.hint === false && /^다음/.test(m3) && /영상 끝/.test(m3), { v3, m3 });
     await tap(c.p); await c.p.waitForTimeout(400);
     ok('③ 그다음 GO = 다음 순서', (await pos(c.p)).startsWith((i + 2) + ' /'), await pos(c.p));
 

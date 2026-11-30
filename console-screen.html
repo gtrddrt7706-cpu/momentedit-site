@@ -31,7 +31,8 @@ var V = document.getElementById('v'), FR = document.getElementById('fr'), HINT =
 var CH = ('BroadcastChannel' in window) ? new BroadcastChannel('me-screen') : null;
 var AC = null, GN = null, GAIN = 1, KIND = '', FADE_MS = 800, stopT = null;
 function say(ev, x){ if (!CH) return; var m = { to: 'console', ev: ev, kind: KIND, t: Math.round((V.currentTime || 0) * 100) / 100, dur: isFinite(V.duration) ? Math.round(V.duration * 100) / 100 : 0 }; if (x) for (var k in x) m[k] = x[k]; try { CH.postMessage(m); } catch (e) {} }
-function hintSync(){ HINT.hidden = !!document.fullscreenElement || !V.paused; }
+var SEEN = false;   // 한 번이라도 틀었거나 누른 뒤에는 안내를 다시 띄우지 않는다(영상이 끝난 검은 화면에 글이 다시 뜨지 않게 · 손님이 보는 화면)
+function hintSync(){ if (!V.paused) SEEN = true; HINT.hidden = SEEN || !!document.fullscreenElement; }
 /* 이득 — 1 이하면 재생기 볼륨 · 1 넘으면 Web Audio(누름을 받은 뒤에만 열린다 · 못 열면 볼륨 1) */
 function gainApply(){ if (GAIN <= 1) { V.volume = Math.max(0, GAIN); return; }
   try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); var s = AC.createMediaElementSource(V); GN = AC.createGain(); s.connect(GN); GN.connect(AC.destination); }
@@ -52,7 +53,7 @@ V.addEventListener('loadedmetadata', function(){ say('ready'); });
 if (CH) CH.onmessage = function(e){ var m = e.data || {}; if (m.to !== 'screen') return;
   if (m.cmd === 'load') load(m.url, m.gain, m.kind); else if (m.cmd === 'play') play(); else if (m.cmd === 'pause') pause(); else if (m.cmd === 'resume') resume(); else if (m.cmd === 'stop') stop(); else if (m.cmd === 'ping') say('hello'); };
 /* 한 번 누르면 전체 화면 — 그 누름이 이 창의 소리 재생 허락(사용자 동작)도 된다 */
-document.addEventListener('click', function(){ if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){}); if (AC && AC.state === 'suspended') AC.resume(); say('tap'); });
+document.addEventListener('click', function(){ if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){}); if (AC && AC.state === 'suspended') AC.resume(); SEEN = true; hintSync(); say('tap'); });
 document.addEventListener('fullscreenchange', hintSync);
 window.addEventListener('beforeunload', function(){ say('bye'); });
 window.__screen = function(){ return { kind: KIND, src: V.getAttribute('src') || '', paused: V.paused, t: V.currentTime, on: FR.classList.contains('on'), gain: GAIN, vol: V.volume, gn: GN ? GN.gain.value : null, hint: !HINT.hidden }; };   // 읽기 전용 · 검사가 본다
