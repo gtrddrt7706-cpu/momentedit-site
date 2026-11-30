@@ -25158,7 +25158,7 @@ chk "if (q.fire === 'clock' && q.atMin != null && startAt && !clockGone(q)) t = 
 chk 'CONSOLE_NEXT_TEXT_1130' scripts/audit/console-next-1130.mjs 1
 chk 'body.nx .u1x .hn:empty + .nxw .nx{height:calc(7.8em + 6px);-webkit-line-clamp:5}' console.html 1   # [NX_HN_FOLD_1130] 누를 때 없는 큐 · 빈 두 줄을 접고 멘트 글 자리로(칸 높이 그대로) — console-next-1130 ①
 chk 'NX_HN_FOLD_1130' scripts/audit/console-next-1130.mjs 1
-chk "{ name: i, tests: 'console-next-1130 console-smr-1130' }" .github/workflows/merge-guard.yml 1
+chk "{ name: i, tests: 'console-next-1130 console-smr-1130 console-screen-1130' }" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
 chk "'cust.consultCanceled': { to: 'customer', need: false, off: true," automation/platform/95_notify.gs 1   # [CANCEL_T26_1130] 템플릿 T26 승인 전엔 꺼 둔다 · 켜는 PR 에서 이 줄과 관리 화면 취소 창 줄을 함께 바꾼다
 chk 'if (!cr || !cr.fresh || cr.refundReq) return false;' automation/consultation/consultation-booking.gs 1   # [CANCEL_T26_1130] 한 번 취소 = 한 통(T22 나갔으면 T26 생략 · 이미 취소면 0)
@@ -25206,3 +25206,15 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/console-smr-1130.mjs
 # ★[CT_NUM_LINING 2026-11-30 J-1129-198 R2-4 · 부장 판정] 계약서 조 번호 · 목차 · 바닥글 숫자 lining-nums · 목차 «중요» 10px — CSS 만(계약 글 그대로)
 chk '.toc-list a .tn,.art-num,footer{font-variant-numeric:lining-nums}' contract/v1-1.html 1
 chk '.toc-key{font-size:10px;' contract/v1-1.html 1
+# ★★[SCREEN_VIDEO_1130 2026-11-30 6-0 명세 J-1129-126 ③-2b · 1-0 값] 당일 콘솔 영상 창(프로젝터) — 스위치 ?pjv=1 로만(꺼짐 = 지금 화면) · 새 창 console-screen.html(검은 화면 · 16:9 담기 · 시작/끝 페이드 · BroadcastChannel 'me-screen') ·
+#   창 관리(getScreenDetails) 권한이면 외부 화면 좌표로 · 아니면 두 번째 창 · 파일은 설정 화면에서 이 기기 것(서버로 보내지 않음) · −16 LUFS 이득 · 영상 큐 사람 구간 첫 GO = 영상 시작 · 나오는 동안 GO 쉼 · «영상 멈춤» · «영상 처음부터» · 끝 = 검은 화면 · 거두기 = stop
+#   손님에게 보이는 화면이라 켜기 전 4단계 검토(6-0 → COO → CEO) · 처음 한 번 «창 관리» 권한 허용은 대표님(실기기 리허설) — 동작은 console-screen-1130 이 잰다(브라우저 · CI 칸 i)
+chk 'SCREEN_VIDEO_1130' console.html 6
+chk 'SCREEN_VIDEO_1130' console-screen.html 1
+chk "var PJV_ON = !GUEST && QS.get('pjv') === '1';" console.html 1   # 스위치 — 꺼져 있으면 지금 화면 그대로
+chk "if (typeof pjvTap === 'function' && pjvTap()) return;" console.html 1   # 영상 큐 사람 구간 첫 GO = 영상 창 열기 · 영상 시작
+chk "  if (PJV.ph === 'play') return true;" console.html 1   # 나오는 동안 GO 쉼(프리젠터 실수로 영상이 끊기지 않게)
+chk "html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}" console-screen.html 1   # 영상이 없는 동안 검은 화면 · 커서 없음
+nochk "setSinkId" console-screen.html   # 소리는 맥북 → 스피커 한 길(1-0)
+chk 'SCREEN_VIDEO_1130' scripts/audit/console-screen-1130.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/console-screen-1130.mjs >/dev/null 2>&1; _cv=$?; if [ "$_cv" = 1 ]; then echo 'FAIL console-screen-1130: 당일 콘솔 영상 창(설정 칸 · 파일 · 창 열기 · 시작 · GO 쉼 · 멈춤 · 처음부터 · 끝 · 전체 정지 · 파일 없음 · 스위치)이 깨졌습니다 — node scripts/audit/console-screen-1130.mjs'; fail=1; elif [ "$_cv" = 0 ]; then echo 'ok console-screen-1130: 당일 콘솔 영상 창'; else echo 'skip console-screen-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi

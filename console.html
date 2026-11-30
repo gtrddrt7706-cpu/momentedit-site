@@ -184,6 +184,12 @@ body.guest .u1x, body.guest .ord, body.guest .bar .eta{display:none !important}
 #smrChk .kv .k{flex:0 0 7.5em;color:var(--dim,#6E6959)}
 #smrChk .kv .v{min-width:0;word-break:keep-all}
 body.guest #smrSec, body.guest #bMr, body.guest #bMrStop{display:none !important}
+#pjvChk .kv{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#DDD8D1);font-size:14px;flex-wrap:wrap}   /* [SCREEN_VIDEO_1130] 소리 파일 확인 칸과 같은 줄 */
+#pjvChk .kv .k{flex:0 0 7.5em;color:var(--dim,#6E6959)}
+#pjvChk .kv .v{flex:1;min-width:0;word-break:keep-all}
+#pjvChk input[type=file]{font-size:13px;max-width:100%}
+.pjv-open{margin-top:10px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--text);background:var(--bg2)}
+body.guest #pjvSec, body.guest #bPjStop, body.guest #bPjRe{display:none !important}
 /* [CONSOLE_NEXT_TEXT_1130 ④] 폰 머리 줄 — 끝 예상이 들어오며 한 줄에 안 들어갔다(옛 판도 «≡ 큐 목록» · «3 / 24»가 두 줄로 꺾였다 · 390 실렌더) · 코스 이름만 말줄임 · 나머지는 한 줄 · «끝 예상» → «끝» · 시계 초는 숨김 */
 @media (max-width:559px){
   body.nx .bar{gap:8px;padding:10px 12px}
@@ -666,6 +672,13 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     <h2>축가 반주</h2>
     <div id="smrChk"></div>
   </div>
+  <!-- ★[SCREEN_VIDEO_1130 2026-11-30 6-0 명세 ③-2b] 영상 화면 — 스위치 ?pjv=1 일 때만 · 당일 맥북에 받아 둔 영상을 여기서 고른다(서버로 보내지 않음 · 망이 끊겨도 됨) · 창은 외부 화면(HDMI)에 -->
+  <div class="sec" id="pjvSec" hidden>
+    <h2>영상 화면</h2>
+    <p class="note">맥북에 받아 둔 영상을 고르세요. 이 기기 안에서만 틀어요.</p>
+    <div id="pjvChk"></div>
+    <button type="button" class="pjv-open" id="pjvOpen">영상 창 열기</button>
+  </div>
 
   <p class="note" id="conResume" hidden style="text-align:center;margin:0 0 10px"></p><!-- [CON_RELOAD_GUARD] -->
   <button class="go" id="go">시작</button>
@@ -727,7 +740,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
         <div class="safe" id="nSafe" hidden></div>
         <div class="prog" id="nProg"><i></i></div>
         <div class="door-l" id="nDoor" hidden></div><!-- [DOOR_LEAD] 입장 장면에서만 -->
-        <div class="tm"><span id="nEl">0:00</span><button type="button" class="spk" id="bSpk" hidden>다음 분<small>시간 새로</small></button><button type="button" class="spk" id="bTake" hidden>천천히<small>한 번만</small></button><button type="button" class="spk" id="bMrStop" hidden>MR 멈춤<small>GO 는 쉬어요</small></button><button type="button" class="spk" id="bMr" hidden>MR 처음부터<small>앞부분부터 다시</small></button><span id="nTo">0:00</span></div><!-- [BLESS_PER_SPEAKER] 덕담 · 다음 분께 마이크를 건넬 때 -->
+        <div class="tm"><span id="nEl">0:00</span><button type="button" class="spk" id="bSpk" hidden>다음 분<small>시간 새로</small></button><button type="button" class="spk" id="bTake" hidden>천천히<small>한 번만</small></button><button type="button" class="spk" id="bPjStop" hidden>영상 멈춤<small>GO 는 쉬어요</small></button><button type="button" class="spk" id="bPjRe" hidden>영상 처음부터<small>앞부분부터 다시</small></button><button type="button" class="spk" id="bMrStop" hidden>MR 멈춤<small>GO 는 쉬어요</small></button><button type="button" class="spk" id="bMr" hidden>MR 처음부터<small>앞부분부터 다시</small></button><span id="nTo">0:00</span></div><!-- [BLESS_PER_SPEAKER] 덕담 · 다음 분께 마이크를 건넬 때 -->
       </div>
     </div>
     <div class="up">
@@ -840,6 +853,8 @@ var NX_ON = !GUEST && QS.get('nx') !== '0';
 if (NX_ON) document.body.classList.add('nx');
 /* ★[SONG_MR_1130 2026-11-30 6-0 명세 ③-2a · COO 조건] 축가 반주(MR)도 스위치를 끈 채 들어간다 — 꺼져 있으면 지금 화면 · 소리 그대로(받지 않고 · 단추도 바꾸지 않는다) · 시험은 주소 ?smr=1 로만 · 고객 화면에는 켜지지 않는다 */
 var SMR_ON = !GUEST && QS.get('smr') === '1';
+/* ★[SCREEN_VIDEO_1130 2026-11-30 6-0 명세 ③-2b · COO 조건] 영상 창(프로젝터)도 스위치를 끈 채 — 꺼져 있으면 지금 화면 그대로 · 시험은 주소 ?pjv=1 로만 · 고객 화면에는 켜지지 않는다 · 손님에게 보이는 화면이라 켜기 전 4단계 검토(6-0 → COO → CEO) */
+var PJV_ON = !GUEST && QS.get('pjv') === '1';
 /* ★[PREVIEW_LOGIN_1122 2026-11-22 대표님 «로그인해야 확인할 수 있게 · 신랑 신부는 아이디 공유»] 예식 미리 듣기는 로그인한 두 분만 연다.
    이 기기에 두 분 로그인(me_token) 또는 관리자 로그인(me_admin_token)이 없으면 마이페이지 로그인으로 보내고, 로그인 뒤 이 주소로 돌아온다(mypage ?next=).
    현장 진행(관리자 · 디렉터 판 · mode 없음)은 그대로 · 주소의 S 는 그대로 쓴다(빌더에서 아직 저장 안 한 초안도 들을 수 있게) */
@@ -2564,7 +2579,8 @@ function render(){
     main.innerHTML = '다음 <small>' + (n1 ? esc(n1.name) : '마무리') + '</small>';
     main.className = 'main';
   }
-  if (typeof smrMain === 'function') smrMain(main, c, n1);   // [SONG_MR_1130] 축가 사람 구간이면 큰 단추를 MR 단추로(스위치를 켰을 때만)
+  if (typeof smrMain === 'function') smrMain(main, c, n1);
+  if (typeof pjvMain === 'function') pjvMain(main, c, n1);   // [SCREEN_VIDEO_1130]   // [SONG_MR_1130] 축가 사람 구간이면 큰 단추를 MR 단추로(스위치를 켰을 때만)
 }
 
 /* 시각 고정 큐가 실제로 몇 시에 나가는지 */
@@ -2590,11 +2606,11 @@ function up(n1, n2){
     var when = (c.fire === 'clock' && startAt) ? (clockGone(c) ? '직접 진행' : ('시각에 · ' + clockAt(c))) : fireLabel(c.fire);   // [B2_NA_61]
     el.querySelector('.nm').innerHTML = esc(c.name) + '<small>' + when
       + ((!(NX_ON && id === 'u1') && hintOf(c)) ? ' · ' + esc(hintOf(c)) : '') + (c.no ? ' · ' + c.no + '번' : ' · 녹음 없음')   // [B2_NA_16]   // [CONSOLE_NEXT_TEXT_1130 ②] «다음» 칸의 누를 때는 아래 한 줄로 크게(nxPaint) · «그다음»은 그대로 작게
-      + (c.alt ? ' · ' + Math.round(c.alt.overSec / 60) + '분 넘으면 문안 자동 교체' : '') + (typeof smrLine === 'function' ? smrLine(c) : '') + '</small>';   // [SONG_MR_1130] 축가 큐면 «MR · 파일 이름 · 길이»
+      + (c.alt ? ' · ' + Math.round(c.alt.overSec / 60) + '분 넘으면 문안 자동 교체' : '') + (typeof smrLine === 'function' ? smrLine(c) : '') + (typeof pjvLine === 'function' ? pjvLine(c) : '') + '</small>';   // [SONG_MR_1130] 축가 큐면 «MR · 파일 이름 · 길이»
     el.querySelector('.es').textContent = fmt(c.est) + (c.live ? ' +' + (c.live.showT || fmt(c.live.est)) : '');   // [EST_TRUE_1031] 자유 순서 = «두 분이 정한 만큼»(숫자 대신)
   }
   set('u1', n1, '다음'); set('u2', n2, '그다음');
-  nxPaint(n1); ordPaint(); etaPaint(); if (typeof smrSync === 'function') smrSync();   // [CONSOLE_NEXT_TEXT_1130] 진행자 화면만(셋 다 GUEST 면 바로 걷는다)
+  nxPaint(n1); ordPaint(); etaPaint(); if (typeof smrSync === 'function') smrSync(); if (typeof pjvSync === 'function') pjvSync();   // [CONSOLE_NEXT_TEXT_1130] 진행자 화면만(셋 다 GUEST 면 바로 걷는다)
   /* ★[GUEST_FRAME 2026-08-16] 다 들은 뒤에는 레일이 「다음 마무리 / 그다음 마무리」로 같은 말을
      두 번 했다(끝 화면 실렌더). 카드는 '다 들으셨어요'라 말하는데 그 아래에서 아직 다음이
      있는 것처럼 읽힌다. 자리는 그대로 두고 **글자만 감춘다** — 지우면 레일 높이가 줄어
@@ -2732,6 +2748,72 @@ function smrLine(c){ if (!SMR || !SMR_ON || !smrCue(c)) return ''; return SMR.st
 $('#bMrStop').addEventListener('click', function(){ if (!smrHere() || SMR.ph !== 'play' || SMR.i !== cur) return; try { SMR.el.pause(); } catch (e) {} SMR.ph = 'pause'; toast('MR 멈춤 · GO 는 축가 마무리'); render(); });
 $('#bMr').addEventListener('click', function(){ if (!smrHere() || SMR.st !== 'ok') return; SMR.i = cur; smrPlay(); toast('MR 을 처음부터 틀어요'); render(); });
 window.__smr = function(){ var el = SMR.el; return { on: SMR_ON, st: SMR.st, id: SMR.id, name: SMR.name, dur: Math.round(SMR.dur * 100) / 100, g: Math.round(SMR.g * 1e4) / 1e4, lu: SMR.lu == null ? null : Math.round(SMR.lu * 100) / 100, pk: Math.round(SMR.pk * 1e4) / 1e4, ph: SMR.ph, i: SMR.i, t: el ? Math.round(el.currentTime * 100) / 100 : null, paused: el ? el.paused : null, gn: SMR.gn ? Math.round(SMR.gn.gain.value * 1e4) / 1e4 : null, master: gMaster ? Math.round(gMaster.gain.value * 1e4) / 1e4 : null }; };   // 읽기 전용 · 검사(console-smr-1130)가 본다
+/* ★★[SCREEN_VIDEO_1130 2026-11-30 6-0 명세 J-1129-126 ③-2b · 1-0 값] 영상 창(프로젝터) — 식전 · 식중 영상을 외부 화면(HDMI)의 영상 창(console-screen.html)에 튼다.
+   창: 창 관리(Window Management · getScreenDetails) 권한이 있으면 외부 화면 좌표 · 크기로 연다 · 거부 · 미지원 · 외부 화면 없음이면 두 번째 창(끌어다 놓기 안내 한 줄)으로 · 창에서 한 번 누르면 전체 화면
+   파일: 설정 화면에서 당일 맥북에 받아 둔 영상을 고른다(식전 · 식중 칸 하나씩 · blob · 서버로 보내지 않음) · 소리 크기 = 축가 반주와 같은 셈(−16 LUFS · 정점 −1 · 이득만 · 재기 실패면 0 dB)
+   콘솔 ↔ 창: BroadcastChannel('me-screen') — load · play · pause · resume · stop / hello · ready · playing · ended · blocked · error · bye
+   트는 때: 영상 큐(식전 영상 소개 k 'prevideo' · 식중 영상 k 'midvid' live.doing 'watch')의 사람 구간 첫 GO = «영상 시작»(창이 없으면 «영상 창 열기») · 나오는 동안 GO 는 쉰다(축가 반주와 같은 꼴 · SMR_GO_REST_1130) · 멈춤은 «영상 멈춤» 단추로만 ·
+         끝나면 검은 화면으로 페이드 · 큰 단추 = 다음(«영상이 끝나면» 큐) · 파일이 없으면 «영상 없음 · 넘기기»(그때는 지금처럼 디렉터가 따로 · [재생 안 됨]도 그대로)
+   거두기: 순서가 바뀌거나 사람 구간을 벗어나면(전체 정지 · 뒤로 · 재생 안 됨) 창에 stop(검은 화면) · 배경음은 엔진대로(영상 사람 구간 = 완전히 끔)
+   검사 scripts/audit/console-screen-1130.mjs */
+var PJV = { f: {}, win: null, alive: false, placed: false, i: -1, ph: '', kind: '' };
+var PJV_CH = (PJV_ON && 'BroadcastChannel' in window) ? new BroadcastChannel('me-screen') : null;
+var PJV_LAB = { pre: '식전 영상', mid: '식중 영상' };
+function pjvKind(c){ if (!c || !c.live) return ''; if (c.k === 'prevideo') return 'pre'; if (c.k === 'midvid' && c.live.doing === 'watch') return 'mid'; return ''; }
+function pjvKinds(){ if (!PJV_ON || MODE === 'preview') return []; var o = {}; try { (RitualCue.build(S, { mode: MODE }).cues || []).forEach(function(c){ var k = pjvKind(c); if (k) o[k] = 1; }); } catch (e) {} return ['pre', 'mid'].filter(function(k){ return o[k]; }); }
+function pjvSend(m){ if (!PJV_CH) return; m.to = 'screen'; try { PJV_CH.postMessage(m); } catch (e) {} }
+if (PJV_CH) PJV_CH.onmessage = function(e){ var m = e.data || {}; if (m.to !== 'console') return;
+  if (m.ev === 'hello' || m.ev === 'tap' || m.ev === 'ready') { if (!PJV.alive) { PJV.alive = true; pjvPaint(); try { render(); } catch (x) {} } }
+  else if (m.ev === 'bye') { PJV.alive = false; PJV.win = null; pjvPaint(); try { render(); } catch (x) {} }
+  else if (m.ev === 'ended' && PJV.ph === 'play' && PJV.i === cur) { PJV.ph = 'end'; toast('영상이 끝났어요 · GO 로 다음'); try { render(); } catch (x) {} }
+  else if ((m.ev === 'blocked' || m.ev === 'error') && PJV.i === cur && PJV.ph === 'play') { PJV.ph = ''; toast(m.ev === 'blocked' ? '영상 창을 한 번 눌러 주세요' : '영상을 틀지 못했어요'); try { render(); } catch (x) {} } };
+function pjvPaint(){ var sec = $('#pjvSec'), box = $('#pjvChk'), ks = pjvKinds(); if (!sec || !box) return;
+  if (!PJV_ON || GUEST || !ks.length) { sec.hidden = true; return; } sec.hidden = false;
+  ks.forEach(function(k){ var row = document.getElementById('pjvRow-' + k);
+    if (!row) { row = document.createElement('div'); row.className = 'kv'; row.id = 'pjvRow-' + k;
+      row.innerHTML = '<span class="k">' + PJV_LAB[k] + '</span><span class="v" id="pjvV-' + k + '"></span><input type="file" accept="video/*" id="pjvF-' + k + '" aria-label="' + PJV_LAB[k] + ' 파일 고르기">';
+      box.appendChild(row); row.querySelector('input').addEventListener('change', function(){ pjvPick(k, this.files && this.files[0]); }); }
+    var f = PJV.f[k], v = document.getElementById('pjvV-' + k);
+    v.textContent = !f ? '아직 안 고름 · 안 고르면 디렉터가 따로 틀어요' : f.st === 'busy' ? f.name + ' · 크기 재는 중…' : '✓ ' + f.name + ' · ' + fmt(f.dur) + (f.lu == null ? ' · 크기는 원본 그대로' : ''); });
+  var ob = $('#pjvOpen'); if (ob) ob.textContent = PJV.alive ? '영상 창 열림 · 다시 열기' : '영상 창 열기'; }
+/* 파일 고르기 — 길이 · 소리 크기를 재고 blob 주소를 둔다(창에는 틀 때 보낸다) */
+function pjvPick(k, file){ if (!file) return; var old = PJV.f[k]; if (old && old.url) { try { URL.revokeObjectURL(old.url); } catch (e) {} }
+  var f = PJV.f[k] = { name: file.name, url: URL.createObjectURL(file), dur: 0, g: 1, lu: null, st: 'busy' }; pjvPaint();
+  var vd = document.createElement('video'); vd.preload = 'metadata'; vd.onloadedmetadata = function(){ if (PJV.f[k] === f) { f.dur = isFinite(vd.duration) ? vd.duration : 0; pjvPaint(); try { render(); } catch (e) {} } }; vd.src = f.url;
+  file.arrayBuffer().then(function(ab){ return smrDecode(ab); }).then(function(b){ if (PJV.f[k] !== f) return; var m = smrGain(b); f.g = m.g; f.lu = m.lu; if (!f.dur) f.dur = b.duration; })
+    .catch(function(){}).then(function(){ if (PJV.f[k] !== f) return; f.st = 'ok'; pjvPaint(); try { render(); } catch (e) {} }); }
+/* 창 열기 — 창 관리 권한이면 외부 화면에 · 아니면 두 번째 창 */
+function pjvOpen(){ var url = '/console-screen.html', done = function(w, placed){ PJV.win = w || null; PJV.placed = !!placed;
+    toast(!w ? '창이 막혔어요 · 팝업을 허용해 주세요' : placed ? '외부 화면에 열었어요 · 한 번 눌러 전체 화면' : '영상 창을 외부 화면으로 끌어 주세요'); pjvPaint(); };
+  var plain = function(){ return window.open(url, 'meScreen', 'popup,width=960,height=540'); };
+  if (!window.getScreenDetails) { done(plain(), false); return; }
+  window.getScreenDetails().then(function(sd){ var ext = (sd.screens || []).filter(function(x){ return x !== sd.currentScreen; })[0];
+    if (!ext) { done(plain(), false); return; }
+    done(window.open(url, 'meScreen', 'popup,left=' + ext.availLeft + ',top=' + ext.availTop + ',width=' + ext.availWidth + ',height=' + ext.availHeight), true); }, function(){ done(plain(), false); }); }
+$('#pjvOpen').addEventListener('click', pjvOpen);
+function pjvHere(){ if (!PJV) return ''; var c = cur >= 0 && R ? cueAt(cur) : null; return (PJV_ON && !GUEST && MODE !== 'preview' && phase === 'live') ? pjvKind(c) : ''; }
+function pjvStop(){ if (PJV.i >= 0 && PJV.ph) pjvSend({ cmd: 'stop' }); PJV.ph = ''; PJV.i = -1; }
+function pjvTap(){ var k = pjvHere(), f = k && PJV.f[k]; if (!k || !f || f.st !== 'ok') return false;
+  if (PJV.i !== cur) { PJV.i = cur; PJV.ph = ''; PJV.kind = k; }
+  if (PJV.ph === '') { if (!PJV.alive) { pjvOpen(); return true; }
+    pjvSend({ cmd: 'load', url: f.url, gain: f.g, kind: k }); pjvSend({ cmd: 'play' }); PJV.ph = 'play'; toast('영상 시작 · 멈춤은 화면 단추로'); render(); return true; }
+  if (PJV.ph === 'play') return true;   // 나오는 동안 GO 는 쉰다(축가 반주와 같은 꼴 · 프리젠터 실수로 영상이 끊기지 않게)
+  return false; }   // 멈춤 · 끝난 뒤 GO = 다음 순서
+function pjvSync(){ if (!PJV) return; if (PJV.i >= 0 && (PJV.i !== cur || phase !== 'live')) pjvStop();
+  var on = !!pjvHere() && PJV.i === cur, a = $('#bPjStop'), b = $('#bPjRe'); if (a) a.hidden = !(on && PJV.ph === 'play'); if (b) b.hidden = !(on && (PJV.ph === 'pause' || PJV.ph === 'end')); }
+function pjvMain(main, c, n1){ var k = pjvHere(); if (!k) return; var f = PJV.f[k], nx = n1 ? esc(n1.name) : '마무리';
+  if (!f || f.st !== 'ok') { main.innerHTML = (f ? '영상 준비 중' : '영상 없음 · 넘기기') + ' <small>' + nx + ' · 영상은 디렉터가 따로</small>'; main.className = 'main'; return; }
+  var ph = PJV.i === cur ? PJV.ph : '';
+  if (ph === '' && !PJV.alive) { main.innerHTML = '영상 창 열기 <small>외부 화면에 띄운 뒤 «영상 시작»</small>'; main.className = 'main'; }
+  else if (ph === '') { main.innerHTML = '영상 시작 <small>' + esc(f.name) + ' · ' + fmt(f.dur) + '</small>'; main.className = 'main'; }
+  else if (ph === 'play') { main.innerHTML = '영상 나오는 중 <small>' + esc(f.name) + ' · GO 는 쉬어요 · 멈춤은 «영상 멈춤» 단추</small>'; main.className = 'main wait'; }
+  else { main.innerHTML = '다음 <small>' + nx + (ph === 'pause' ? ' · 영상 멈춤 중' : ' · 영상 끝') + '</small>'; main.className = 'main'; } }
+function pjvLine(c){ if (!PJV || !PJV_ON) return ''; var k = pjvKind(c); if (!k) return ''; var f = PJV.f[k]; return f && f.st === 'ok' ? ' · 영상 · ' + esc(f.name) + ' · ' + fmt(f.dur) : ' · 영상 파일 없음'; }
+$('#bPjStop').addEventListener('click', function(){ if (!pjvHere() || PJV.ph !== 'play' || PJV.i !== cur) return; pjvSend({ cmd: 'pause' }); PJV.ph = 'pause'; toast('영상 멈춤 · GO 는 다음 순서'); render(); });
+$('#bPjRe').addEventListener('click', function(){ var k = pjvHere(), f = k && PJV.f[k]; if (!f || f.st !== 'ok') return; PJV.i = cur; pjvSend({ cmd: 'load', url: f.url, gain: f.g, kind: k }); pjvSend({ cmd: 'play' }); PJV.ph = 'play'; toast('영상을 처음부터 틀어요'); render(); });
+if (PJV_CH) pjvSend({ cmd: 'ping' });   // 이미 열린 창이 있으면 답한다(콘솔을 다시 열었을 때)
+try { pjvPaint(); } catch (e) {}
+window.__pjv = function(){ var o = {}; Object.keys(PJV.f).forEach(function(k){ var f = PJV.f[k]; o[k] = { name: f.name, st: f.st, dur: Math.round(f.dur * 100) / 100, g: Math.round(f.g * 1e4) / 1e4, lu: f.lu == null ? null : Math.round(f.lu * 100) / 100 }; }); return { on: PJV_ON, alive: PJV.alive, placed: PJV.placed, i: PJV.i, ph: PJV.ph, kind: PJV.kind, f: o }; };   // 읽기 전용 · 검사가 본다
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]; }); }
 /* ★[CODE_NOWRAP 2026-10-07 1라운드 점검] «(코드 L9 · 7KQ2)»가 괄호 안에서 줄이 갈리지 않게 한 덩어리(.ec-nw · white-space:nowrap)로 — 마이페이지 _errHtml · 식순 화면 _ecNw 와 같은 모양.
    h 는 이미 이스케이프한 HTML(코드 글자에는 &<>" 가 없다) · 글 자체는 그대로 */
@@ -2778,7 +2860,8 @@ function mainTap(){
   }
   /* ★[BGM_CONSOLE2_1023 TOAST_GO] 축배 «위하여» 사람 구간 — 첫 GO 는 다음 순서가 아니라 축배 음악을 0.6초에 올린다(두 분 · 하객의 «위하여!»가 끝난 뒤) · 마무리는 그다음 GO */
   if (!GUEST && MODE !== 'preview' && ESD.paused && !ESD.run && esdIn(cueAt(cur))) { if (esdResume()) { toast('입장 곡을 멈춘 자리부터 이어요 · 다음 GO 로 이어 갑니다'); render(); return; } }   /* ★[B2_K16] 정지 뒤 첫 GO = 입장 곡 잇기(다음 큐는 그다음 GO) */
-  if (typeof smrTap === 'function' && smrTap()) return;   // [SONG_MR_1130] 축가 사람 구간 — MR 시작 · 멈춤(스위치를 켰고 반주를 받아 뒀을 때만 · 멈춘 뒤 GO 는 다음 순서)
+  if (typeof smrTap === 'function' && smrTap()) return;
+  if (typeof pjvTap === 'function' && pjvTap()) return;   // [SCREEN_VIDEO_1130] 영상 큐 사람 구간 — 영상 창 열기 · 영상 시작 · 나오는 동안 GO 쉼(스위치를 켰을 때만)   // [SONG_MR_1130] 축가 사람 구간 — MR 시작 · 멈춤(스위치를 켰고 반주를 받아 뒀을 때만 · 멈춘 뒤 GO 는 다음 순서)
   if (!GUEST && MODE !== 'preview' && phase === 'live' && cheerPending()) { var _cl = cueAt(cur).live.cheer; cheerAt = cur; segCheer(); duckTo(_cl.level, _cl.upMs); toast('축배 음악을 올렸어요 · 다음 GO 로 이어 갑니다'); render(); return; }
   if (phase === 'end') {
     resetRun(); render();
