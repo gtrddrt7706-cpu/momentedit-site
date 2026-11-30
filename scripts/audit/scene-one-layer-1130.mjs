@@ -29,12 +29,12 @@ for (const W of [390, 1280]) for (const Q of ['', '?embed=1']) {
   const vis = (k) => pg.evaluate(async (k) => { _mkGoNow(k); await new Promise((r) => setTimeout(r, 600)); const l = [...document.querySelectorAll('.lv')].find((e) => e.offsetParent); if (!l) return null;
     const st = l.querySelector('.lv-still'), v = l.querySelector('video'), V = () => st ? getComputedStyle(st).visibility : '';
     const fire = async (t, ms) => { if (v) v.dispatchEvent(new Event(t)); await new Promise((r) => setTimeout(r, ms)); return V(); };
-    const out = { vid: !!v, iso: getComputedStyle(l).isolation, shade: /linear-gradient/.test(getComputedStyle(l, '::after').backgroundImage), before: V() };
+    const out = { vid: !!v, iso: getComputedStyle(l).isolation, shade: /linear-gradient/.test(getComputedStyle(l, '::after').backgroundImage), rest0: !!(v && v.classList.contains('rest')), before: V() };   /* ★[SCENE_BEFORE_STATE_1201] 들어온 직후는 영상 상태를 따른다 — 영상이 실제로 도는 브라우저(CI)는 그새 멈춤 · 끝(.rest)일 수 있다 · 그때는 그림 한 벌(visible)이 맞다 */
     if (v) { out.playing = await fire('playing', 450); out.pause = await fire('pause', 30); out.again = await fire('playing', 450); out.ended = await fire('ended', 30); }
     return out; }, k);
   const tag = `${W}${Q || ' 공개'}`;
   for (const k of ['guest', 'entry', 'tribute']) { const r = await vis(k);
-    ok(`${tag} ① ${k} 순간 카드 — 영상 보임(돌기 전 · 도는 중) = 밑 그림 숨김 · 멈춤 · 끝 = 곧바로 보임 · 한 덩어리`, r && r.vid && r.before === 'hidden' && r.playing === 'hidden' && r.pause === 'visible' && r.again === 'hidden' && r.ended === 'visible' && r.iso === 'isolate' && r.shade, r); }
+    ok(`${tag} ① ${k} 순간 카드 — 영상 보임(돌기 전 · 도는 중) = 밑 그림 숨김 · 멈춤 · 끝 = 곧바로 보임 · 들어온 직후도 그 상태대로 한 벌 · 한 덩어리`, r && r.vid && r.before === (r.rest0 ? 'visible' : 'hidden') && r.playing === 'hidden' && r.pause === 'visible' && r.again === 'hidden' && r.ended === 'visible' && r.iso === 'isolate' && r.shade, r); }
   { const r = await vis('_after'); ok(`${tag} ② 영상 없는 칸(본식 뒤) — 밑 그림 늘 보임`, r && !r.vid && r.before === 'visible', r); }
   if (!Q) { const r = await pg.evaluate(async () => { opGoStep('pick'); await new Promise((r) => setTimeout(r, 400)); opPv('entry'); await new Promise((r) => setTimeout(r, 900));
       const m = document.getElementById('pvM'), st = m && m.querySelector('.pv-still'), v = m && m.querySelector('video.pv-v'); if (!st || !v) return { st: !!st, v: !!v };

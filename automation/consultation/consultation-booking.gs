@@ -1027,9 +1027,20 @@ function _slotTaken(dateKey, time, exceptRowNum) { _gsr_();
     var rn = SYS.DATA_START_ROW + i;
     if (rn === exceptRowNum) continue;                                   // 자기 행 제외
     if (LOCKED_STATES.indexOf(String(vals[i][sCol - 1]).trim()) === -1) continue;  // LOCKED 만
-    if (normalizeDateKey(vals[i][dCol - 1]) === dk && String(vals[i][tCol - 1]).trim() === tm) return true;
+    if (normalizeDateKey(vals[i][dCol - 1]) === dk && _slotOverlap_(String(vals[i][tCol - 1]).trim(), tm)) return true;   // [ETC_TIME_1130] 같은 시각 → 상담 시간(40분)이 겹치면
   }
   return false;
+}
+/* ★[ETC_TIME_1130 2026-11-30 CEO 19:12 · J-1129-124 Q2] 관리자 변경 제안에 «기타 시간»이 생겨 정해진 칸(11:30 · 14:50 · 18:10 · 19:30 · 주말 18:20) 밖 시각이 들어온다.
+   그래서 충돌은 «글자가 같은가»가 아니라 «상담 시간(SLOT_DURATION_MIN)이 겹치는가»로 잰다. 정해진 칸끼리는 80분 이상 떨어져 있어 예전과 결과가 같다.
+   시각을 못 읽으면 예전처럼 글자로만 비교한다. */
+function _slotOverlap_(a, b) { _gsr_();
+  a = String(a || '').trim(); b = String(b || '').trim();
+  if (a === b) return true;
+  var ma = /^(\d{1,2}):(\d{2})$/.exec(a), mb = /^(\d{1,2}):(\d{2})$/.exec(b);
+  if (!ma || !mb) return false;
+  var d = Math.abs((Number(ma[1]) * 60 + Number(ma[2])) - (Number(mb[1]) * 60 + Number(mb[2])));
+  return d < CONFIG.SLOT_DURATION_MIN;   // [ETC_TIME_1130]
 }
 
 // 화면 B 제출 → 선택 기록(상태=시간선택완료) + 미쿠 알림 메일②
@@ -2640,19 +2651,25 @@ function handleGetAvailability(body) { _gsr_();
   // [취소 동기화] 관리자/고객이 취소한 예약(또는 예외 단계 고객) — 새로고침해도 선택 화면 대신 취소 상태로 전환되게 플래그
   var _bst = a.consult ? String(a.consult.get('상태') || '').trim() : '';
   var _cst = a.cust ? String(a.cust.get('현재단계') || '').trim() : '';
-  if (_bst === ST.CANCELLED || STAGE_EXCEPTIONS.indexOf(_cst) !== -1) {
+  /* ★[REBOOK_SESSION_1130 2026-11-30 J-1129-174 · 켠 판에서 찾음] 마이페이지 «다시 예약하기»는 /schedule?me=1(이 세션 길)로 온다 — 허용된 취소(_rebookOk_)는 막지 않는다.
+       종전엔 GAS 화면 길(serveScheduleB · submitSchedule)만 열려 있어, 예약금을 고르고 넘어오면 «취소된 상태»로 마이페이지로 되돌아갔다.
+       예약금을 아직 안 골랐으면(_rebookPlan_ error) 그 말로 거절 · «환불 그대로»(refund · refunded)면 예약금을 다시 받는 화면 · 취소된 옛 시간은 «지금 잡힌 시간»으로 안 보인다 */
+  var _rbA = (_bst === ST.CANCELLED && a.consult && typeof _rebookOk_ === 'function' && _rebookOk_(a.code)) ? _rebookPlan_(a.consult) : null;
+  if (_rbA && _rbA.error) return { ok: false, error: _rbA.error };
+  if (!_rbA && (_bst === ST.CANCELLED || STAGE_EXCEPTIONS.indexOf(_cst) !== -1)) {
     return { ok: false, cancelled: true, error: '취소된 예약입니다.' };
   }
   var data = _cachedAvailability();   // 전역 캐시(캘린더 쿼리 생략) → 일정선택 페이지 로딩 가속
   var names = a.consult ? coupleNames(a.consult) : (a.cust ? customerNames(a.cust) : '');
   var _hRec = a.cust ? _parseJsonSafe(a.cust.get('동의기록')).가예약 : null;   // [임시고정 연동] 재선택 방향 제한용
   var _dep = _consultDeposit(a.consult, a.cust);   // [RESCHED_NOW]
+  if (_rbA) { if (_rbA.kind !== 'use') _dep = { paid: false, card: false }; }   // [REBOOK_SESSION_1130] submitSchedule 의 _dep.paid 와 같은 판정
   return { ok: true, avail: data.avail, full: data.full,
-    currentDate: a.consult ? _padYmd(a.consult.get('선택날짜')) : '',
+    currentDate: (a.consult && !_rbA) ? _padYmd(a.consult.get('선택날짜')) : '',
     /* [RESCHED_NOW 2026-10-09 점검 D-3] 마이페이지 «시간 변경»으로 온 분 — 지금 잡힌 시간 · 상태 · 이미 낸 예약금(입금 확인 또는 카드 승인)을 화면에 알려 준다.
        화면은 이 값으로 «지금 잡힌 시간» 한 줄을 보이고, 낸 예약금이면 예약금 · 계좌 · 입금자명 · 카드 칸을 걷는다(옛 서버는 값이 없어 종전 그대로) */
-    currentTime: a.consult ? _hhmmOf_(a.consult.get('선택시간')) : '',
-    currentStatus: a.consult ? _consultStatusOf_(a.consult) : '',
+    currentTime: (a.consult && !_rbA) ? _hhmmOf_(a.consult.get('선택시간')) : '',
+    currentStatus: (a.consult && !_rbA) ? _consultStatusOf_(a.consult) : '',   // [REBOOK_SESSION_1130] 다시 예약은 «처음 고르기» 화면
     depositPaid: _dep.paid, depositCard: _dep.card,
     holdActive: !!(_hRec && (_hRec.status === '요청' || _hRec.status === '승인')),
     slotsWeekday: CONFIG.SLOTS_WEEKDAY, slotsWeekend: CONFIG.SLOTS_WEEKEND, duration: CONFIG.SLOT_DURATION_MIN,
@@ -2670,7 +2687,8 @@ function handleSubmitSchedule(body) { _gsr_();
   // [취소 동기화] 페이지를 열어둔 사이 취소된 경우 — 제출 시점에도 차단(프런트가 cancelled로 마이페이지 전환)
   var _bst2 = String(a.consult.get('상태') || '').trim();
   var _cst2 = a.cust ? String(a.cust.get('현재단계') || '').trim() : '';
-  if (_bst2 === ST.CANCELLED || STAGE_EXCEPTIONS.indexOf(_cst2) !== -1) {
+  var _rbS = (_bst2 === ST.CANCELLED && typeof _rebookOk_ === 'function' && _rebookOk_(a.code));   // [REBOOK_SESSION_1130] 허용된 취소는 submitSchedule 이 예약금 판정 · 반영까지 한다
+  if (!_rbS && (_bst2 === ST.CANCELLED || STAGE_EXCEPTIONS.indexOf(_cst2) !== -1)) {
     return { ok: false, cancelled: true, error: '취소된 예약이라 일정을 선택할 수 없어요.' };
   }
   var consultToken = String(a.consult.get('토큰') || '');
@@ -2827,6 +2845,8 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       // ── 옛 상담 신청 (action 없음) — [APPLY_A_RETIRE 2026-10-09] 받지 않는다 · 신청은 inquiry.html(signup) ──
       case '':
         return jsonOut({ ok: false, ecode: 'B0', moved: APPLY_URL, error: APPLY_MOVED + ' · ' + APPLY_URL });
+      case '__stamp_ping':   // [STAMP_PING_QUIET_1130] 배포 확인(4-1)이 /exec 에 보내는 빈 요청 — 지문은 위 deployStamp() 가 이미 남겼다 · 오류 메일(X3)로 가지 않게 조용히 ok · 아무것도 바꾸지 않는다
+        return jsonOut({ ok: true });
       default:   // [ERR_CODE_GAS] 화면에 새 동작이 있는데 GAS 를 새로 배포하지 않았을 때 — 설정 · 배포(3) · 관리자 메일
         return jsonOut({ ok: false, ecode: (typeof _errArea === 'function' ? _errArea(action) : 'X') + '3', _why: '알 수 없는 동작 ' + action.slice(0, 40) + ' · GAS 새 배포 확인', error: '지금은 처리할 수 없어요 · 잠시 뒤 다시 눌러 주세요' });   // [UNKNOWN_ACT_DOT 2026-10-08] 한 줄 말투(가운데 마침표가 카드에서 두 줄을 만들었다)
     }
