@@ -14,8 +14,8 @@ const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const indexText = index.replace(/<span style="white-space:nowrap">|<\/span>/g, '').replace(/<\/span> <span[^>]*>/g, ' ');   // [ON_TERMS_NOWRAP_1129] 묶음 태그를 걷은 글 — 글자는 docs #174 그대로인지
 
 console.log('━━ open-notice — ① 화면 스위치');
-ok('화면 스위치 OPEN_NOTICE_ON = false · 상자는 hidden', /var OPEN_NOTICE_ON = false;/.test(index) && /<div id="openNotice" class="open-notice" hidden/.test(index));
-ok('동의 칸 · 꼬리표(meUtm)를 함께 보낸다', /id="onConsent"/.test(index) && /window\.meUtm/.test(index.slice(index.indexOf('OPEN_NOTICE_ON = false'))));
+ok('화면 스위치는 날짜로(한국 2026-12-14 부터 · [OPEN_NOTICE_DATE_1214] · 전날 꺼짐 · 당일 켜짐은 open-notice-date.mjs) · 상자는 hidden 으로 시작', /var OPEN_NOTICE_FROM = '2026-12-14';/.test(index) && /<div id="openNotice" class="open-notice" hidden/.test(index));
+ok('동의 칸 · 꼬리표(meUtm)를 함께 보낸다', /id="onConsent"/.test(index) && /window\.meUtm/.test(index.slice(index.indexOf('var OPEN_NOTICE_FROM'))));
 ok('[J-1129-54 ①] 동의 칸은 미리 체크 없음 · «받기»는 처음 꺼짐 · 체크해야 켜짐', /<input id="onConsent" type="checkbox"(?![^>]*checked)[^>]*>/.test(index) && /<button type="submit" id="onBtn" disabled/.test(index) && /cs\.addEventListener\('change',sync\)/.test(index) && /if\(!cs\.checked\)\{ sync\(\); return; \}/.test(index));
 ok('[ON_CHECK_SEAL_1129] 동의 체크 칸은 브랜드 색(accent-color --seal)', /<input id="onConsent"[^>]*accent-color:var\(--seal/.test(index));
 ok('[J-1129-54 ①] 동의 문장(광고성 정보) · 작은 글씨 네 줄 · 처리방침 링크', ['모먼트에디트 오픈 소식(광고성 정보)을 이메일로 받는 데 동의해요.', '받는 것: 이메일 주소 · 어디서 보고 오셨는지(링크 꼬리표) · 신청 일시', '쓰는 곳: 오픈 소식 이메일 한 번', '보관: 보내고 바로 지워요 · 늦어도 신청일부터 1년 · 거두시면 바로 지워요', '동의하지 않으셔도 돼요. 그러면 오픈 소식 이메일만 받지 못해요.', 'href="./privacy.html#open-notice"'].every((t) => index.includes(t) || indexText.includes(t)));
