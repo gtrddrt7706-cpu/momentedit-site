@@ -1519,7 +1519,7 @@ nochk '예약금 100,000원 송금' api/_kb.js 0
 nochk '예약금 100,000원 송금' assets/advisor-kb.js 0
 chk 'PRIV_REP_EMAIL_1119' privacy.html 2          # [2026-11-19 대표님 «추천대로» · DEC4] 필수 항목 «대표 이메일» · 맨 위 개정일
 nochk '대표 연락처(휴대전화), 신랑·신부 이메일' privacy.html 0
-chk '그 전 개정 2026년 11월 14일 (식중 영상 항목 추가' privacy.html 1   # ★[PRIV_PREP_1123] 11/23 개정이 맨 위로 오며 이름표가 한 칸씩 내려갔다(직전 11/19 · 그 전 11/14 · 그보다 전 10/31 · 이전 10/8)
+chk '2026년 11월 14일 (식중 영상 항목 추가' privacy.html 1   # [PRIV_REV_ONE_LINE_1130] 이름표(그 전 개정) 걷음 · 개정 한 건 = 한 줄   # ★[PRIV_PREP_1123] 11/23 개정이 맨 위로 오며 이름표가 한 칸씩 내려갔다(직전 11/19 · 그 전 11/14 · 그보다 전 10/31 · 이전 10/8)
 chk 'CAL_OPEN_FLOOR' inquiry.html 2             # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 달력은 오픈일(2027-04-29) 전 날짜를 못 고른다
 chk 'SLOT_SUB_ARRIVE' assets/sequence-modal.js 1 # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 시간표 탭 아랫줄은 «도착» 시각
 chk 'KAKAO_LINK_INQ' inquiry.html 4             # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] «카카오톡으로 문의» 자리에 채널 링크 · 없는 전화 안내 걷음
@@ -17965,7 +17965,7 @@ chk '2026년 10월 8일' privacy.html 2   # [PRIVACY_REV_1031] 3 → 2 — 개�
 # ★[PRIVACY_REV_1031 2026-10-31 사장님 승인] 처리방침 개정 공고 · 시행 10/31 — 두 분 목소리 보관 기간 구체화(VC_DECISIONS_1030 · 7일 전 AI 목소리 삭제 · 예식일 없음 90일).
 #   보관을 줄이기만 해 정보주체에게 불리하지 않다 → 10조 단서로 공고일 시행. 맨 위 날짜는 VOICE_UP.from 보다 늦어도 된다(voice-open.mjs) · «부터» 날짜 10/8 은 그대로
 chk '2026년 10월 31일 (두 분 목소리 보관 기간 구체화' privacy.html 1   # [MID_OPEN_1114] 맨 위는 11/14 로 넘어갔다 · 10/31 은 «직전 개정»으로 남는다
-chk '이전 개정 2026년 10월 8일 (두 분 목소리 항목 추가' privacy.html 1   # [PRIV_REP_EMAIL_1119 · RULES_SLIM ⑧] 11/19 개정이 맨 위로 오며 이력 이름표가 «직전 11/14 · 그 전 10/31 · 이전 10/8 · 그보다 앞선 9/26»으로 한 칸씩 밀렸다
+chk '2026년 10월 8일 (두 분 목소리 항목 추가' privacy.html 1   # [PRIV_REV_ONE_LINE_1130] 이름표(이전 개정) 걷음   # [PRIV_REP_EMAIL_1119 · RULES_SLIM ⑧] 11/19 개정이 맨 위로 오며 이력 이름표가 «직전 11/14 · 그 전 10/31 · 이전 10/8 · 그보다 앞선 9/26»으로 한 칸씩 밀렸다
 chk 'PRIVACY_REV_1031' privacy.html 2
 chk 'PRIVACY_REV_1031' scripts/audit/voice-open.mjs 4
 chk 'VOICE_OPEN_1008' deploy-marks.json 1
@@ -18517,7 +18517,7 @@ chk 'ADM_AI_LINE_D' admin.html 2
 chk 'function prodTrackDetail(dd,rd,fd,sd,seatToken,gi,sn,d)' admin.html 1
 chk "_lastQuery=q; _lastQueryKind='err';" admin.html 1
 chk 'ADM_CODE_NB' admin.html 2
-chk "||s3d.pvVoice==='couple') h+=" admin.html 1
+chk "||s3d.pvVoice==='couple'), _rfP=" admin.html 1   # [ADM_PV_VOICE_BTN] 식전 영상 소개만 두 분 목소리여도 칸이 열린다 · [RF_HUB_1130] 조건이 _rfV 로 옮겨 감(준비 파일만 있어도 열림)
 nochk "mErr('오류: '" admin.html
 nochk "toast('서버 연결이 안 돼요" admin.html
 nochk "toast('검색 실패')" admin.html
@@ -20641,6 +20641,9 @@ chk 'DRESS_CARD_ON' mypage.html 4                                          # 카
 chk "var dressOn = !isSnap && !!d && _dressCardOn(d);" mypage.html 1
 chk "(isSnap||dressOn?'':'<div class=\"vg-row\"><span class=\"vg-k\">상담 · 시착</span>" mypage.html 1   # 진행 흐름 시착 줄은 드레스 카드가 보일 때만 뺀다(꺼짐 · 자체 준비 · 스냅은 그대로)
 chk '<span class="vg-k">챙겨 오실 것</span>' mypage.html 1                    # 확정 카드 방문 전 안내 — 드레스 카드가 보일 때만
+# ★[GROOM_FIT_1129 2026-11-29 부장 결정 «신랑 피팅 = 상담 날»] 상담 카드 «챙겨 오실 것» 신랑 줄 — 웨딩스냅이 아닐 때
+chk 'GROOM_FIT_1129' mypage.html 1
+chk "(!isSnap?'<span class=\"ln-bal\">신랑 피팅 때 예식 날 신을 구두와 셔츠를 가져와 주세요.</span>':'')" mypage.html 1
 chk 'DRESS_BAND_DOTS' dress.html 2                                         # 띠 바로 아래 점 줄 하나(«시착(기본 2벌)은 현장에서 다시 보고 정하셔도 돼요.» · DRESS_NO_DEADLINE)
 chk 'DRESS_BAND_WORDS' dress.html 1                                        # 띠 글 «원하시는 길이와 핏을 고르시면 그 드레스부터 보여 드려요»
 nochk '어울리는 드레스를 앞에' dress.html 0                                        # «어울리는»은 몸을 평가하는 말로 읽혔다
@@ -24830,7 +24833,7 @@ chk 'PRIV_ENTRY_SONG_1129' privacy.html 3
 chk 'id="entrysong"' privacy.html 1
 chk '두 분이 올린 입장 곡 파일과 그 곡으로 만든 반주 구간은 예식 뒤 <strong>30일</strong>에 삭제' privacy.html 1
 chk '2026년 11월 29일 (입장 곡 항목 추가' privacy.html 1
-chk '개정 시행일자 · 2026.11.29 (공고 2026.11.29)' privacy.html 1
+chk '            2026년 11월 29일 (입장 곡 항목 추가' privacy.html 1   # [PRIV_REV_ONE_LINE_1130] «지난 개정» 칸 첫 줄(맨 위가 아니다) · 이름표(직전 개정) 걷음   # [PRIV_OPEN_NOTICE_1129] 맨 위는 오픈 소식 개정으로 넘어갔다 · 11/29 입장 곡은 «직전 개정»으로 남는다
 # ★★[PICK_LISTEN_1129 2026-11-29 대표님 10:15 «좋아 추천대로»(DECISIONS_1128)] 입장 음악 «직접 고르기 = 들으면서 누르기» — 카드 숫자 칸(UP_TIDY 의 직접 적기 줄)은 걷고 «직접 고르기» 링크가 창을 연다(빌더 창 MK.muPick)
 #   창: 곡 틀기 · 10초 앞뒤 · 여기 · ±1초 · 여기부터 듣기(3초 전) · 숫자로 적기(작게 · #muOwn) · 이 자리로 → «직접 고른 자리» · 걷는 중 끝나면 이유 한 줄 · 실행 검사 scripts/audit/pick-listen.mjs
 chk 'PICK_LISTEN_1129' assets/entry-music.js 6
@@ -24854,6 +24857,13 @@ chk "url: '/assets/vendor/mdx/UVR-MDX-NET-Inst_HQ_3.onnx', bytes: 66759214, sha:
 chk "import \* as ort from '/assets/vendor/ort-1.22.0/ort.webgpu.min.mjs';" assets/entry-mr-worker.js 1
 nochk "cdn.jsdelivr.net\|huggingface.co" assets/entry-mr-worker.js
 nochk "MR_ON=true" assets/entry-music.js
+# ★★[MR_STICKY_1129 J-1129-30 · MU_UP_HINT_1129 J-1129-117 2026-11-29 부장 · COO 승인] 시험 스위치를 그 기기에 붙여 둔다(?mr=1 → me_mr_on=1 · ?mr=0 → 지움 · 손님 기기 기본은 꺼짐 그대로)
+#   · 입장 음악 아래 한 줄 «두 분이 고른 곡을 누르면 곡을 올릴 수 있어요»(안 골랐으면 «고르지 않으시면 스튜디오가 준비해요»와 한 줄 · «두 분이 고른 곡»이면 걷힘) · 실행 검사 scripts/audit/mr-sticky.mjs
+chk 'MR_STICKY_1129' assets/entry-music.js 1
+chk "localStorage.setItem('me_mr_on','1'); }catch(x){} return true; }" assets/entry-music.js 1   # ?mr=1 이면 이 기기에 붙여 둔다
+chk 'MU_UP_HINT_1129' assets/entry-music.js 1
+chk "var MU_UP_HINT='두 분이 고른 곡을 누르면 곡을 올릴 수 있어요';" assets/entry-music.js 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/mr-sticky.mjs >/dev/null 2>&1; _mrs=$?; if [ "$_mrs" = 1 ]; then echo 'FAIL mr-sticky: 시험 스위치 기기 기억 · 입장 음악 올리기 안내 [MR_STICKY_1129 · MU_UP_HINT_1129]'; fail=1; else echo "ok mr-sticky($_mrs)"; fi; fi
 for _v in assets/vendor/mdx/UVR-MDX-NET-Inst_HQ_3.onnx assets/vendor/ort-1.22.0/ort.webgpu.min.mjs assets/vendor/ort-1.22.0/ort-wasm-simd-threaded.jsep.mjs assets/vendor/ort-1.22.0/ort-wasm-simd-threaded.jsep.wasm; do if [ -f "$_v" ]; then echo "ok vendor $_v"; else echo "FAIL vendor 없음 $_v [MR_VENDOR_1129]"; fail=1; fi; done
 if command -v node >/dev/null 2>&1; then node scripts/audit/mr-chips.mjs >/dev/null 2>&1; _mrc=$?; if [ "$_mrc" = 1 ]; then echo 'FAIL mr-chips: 입장 곡 «멘트 아래» 칩 [MR_CHIPS_1129]'; fail=1; else echo "ok mr-chips($_mrc)"; fi; fi
 # ★★[MR_KEY_1129 2026-11-29 대표님 «원곡 그대로 · 가사 빼고 · 잔잔하게»] 입장 반주 파일 열쇠 mumr — 두 분이 올린 곡으로 «가사 빼고»를 고르면 빌더가 만든 반주 구간(WAV)이
@@ -24875,6 +24885,19 @@ nochk "  'songs.json': 'b61c1f59a9d6a1ae963525b9c8d2ffe99e5b9f5592f427893e2f3b6c
 # ★[MR_TEST_TIMER_1129 부장 11/29 «실기기 확인 · 받는 시간 · 만드는 시간»] 시험 주소(?mr=1)에서만 «가사 빼고» 칩 아래에 받기 · 만들기 초 — 고객 화면에는 없다
 chk 'MR_TEST_TIMER_1129' assets/entry-music.js 1
 chk "return ' · 받기 '+dl+'초 · 만들기 '+mk+'초';" assets/entry-music.js 1
+# ★[PUBCONSENT_1129 2026-11-29 J-1129-43 · 계약서 제13조 ③] 사진 공개 동의 — 스위치 끈 채 · 두 장 · 저장하기 전엔 저장 0 [PUB_SAVE_ONLY] · 두 분 동의 · 거둠 메일
+chk 'var PUBCONSENT_ON = false;' assets/pub-consent.js 1
+chk 'PUB_SAVED_CLOSED' assets/pub-consent.js 1   # [J-1129-154 상1] 저장 중 닫아도 줄을 새로 그림
+chk 'PUB_BUSY' assets/pub-consent.js 2
+chk 'PUB_FOCUS_TRAP' assets/pub-consent.js 1
+chk 'PUB_FOCUS_BACK' assets/pub-consent.js 2
+chk 'PUBCONSENT_1129' mypage.html 4
+chk 'PUBCONSENT_1129' admin.html 2
+chk 'function handleSavePubConsent(body) { _gsr_();' automation/platform/70_journey.gs 1
+chk "case 'savePubConsent'" automation/consultation/consultation-booking.gs 1
+chk "'savePubConsent'" automation/platform/95_notify.gs 1
+chk 'PUBCONSENT_1129' scripts/audit/pub-consent.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/pub-consent.mjs >/dev/null 2>&1; _pub=$?; if [ "$_pub" = 1 ]; then echo "FAIL pub-consent: 사진 공개 동의 — 꺼진 판이 지금 화면과 다르거나 · 저장하기 전에 저장되거나 · 서버가 한 분 동의를 받는다 — node scripts/audit/pub-consent.mjs"; fail=1; else echo "ok pub-consent ($_pub)"; fi; fi   # [PUBCONSENT_1129]
 # ★[UTM_KEEP_1129 2026-11-29 부장 지시 · 2-0 마케팅] 유입 꼬리표 — 첫 방문 utm 셋만 기억 · 상담 신청서가 «유입 꼬리표» 한 줄로 보냄 · 상담예약 시트 «유입꼬리표» 칸 · 관리 화면 «경로» 묶음
 chk 'UTM_KEEP_1129' assets/utm-keep.js 1
 chk 'src="/assets/utm-keep.js"' index.html 1
@@ -24897,9 +24920,35 @@ chk "getProperty('OPEN_NOTICE_ON')" automation/consultation/consultation-booking
 chk "action: 'openNotice'" api/open-notice.js 1
 chk 'OPEN_NOTICE_1129' scripts/audit/open-notice.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/open-notice.mjs >/dev/null 2>&1; _on=$?; if [ "$_on" != 0 ]; then echo "FAIL open-notice: 오픈 소식 받기(스위치 · 동의 · 한 줄 · 상한)가 어긋났습니다 — node scripts/audit/open-notice.mjs [OPEN_NOTICE_1129]"; fail=1; else echo "ok open-notice [OPEN_NOTICE_1129]"; fi; fi
+# ★[OPEN_NOTICE_MAIL_1129 · ON_FORM_1129 · PRIV_OPEN_NOTICE_1129 2026-11-29 부장 지시 J-1129-54 · 3-0 검토 docs #174] 오픈 소식 받기 — 켜기 전 네 곳
+#   ① 동의 칸 미리 체크 없음 · 체크해야 «받기» · 작은 글씨 네 줄  ② 처리방침 01 · 02 · 03 · 위탁  ③ 꼬리표 90일 · 지난 값 지움  ④ 확인 메일(광고 아님) · 오픈 메일 «(광고)» · 수신 거부
+#   동의 문장 · 안내 글은 대표님 승인 11/29 23:03(J-1129-83 «추천대로») — 글자를 바꾸면 아래 문장 핀이 빨강
+chk '모먼트에디트 오픈 소식(광고성 정보)을 이메일로 받는 데 동의해요.' index.html 1
+chk '<button type="submit" id="onBtn" disabled' index.html 1
+nochk '<input id="onConsent" type="checkbox"[^>]*checked' index.html 0
+chk '보관: 보내고 바로 지워요</span> <span style="white-space:nowrap">· 늦어도 신청일부터 1년</span> <span style="white-space:nowrap">· 거두시면 바로 지워요' index.html 1   # [ON_TERMS_NOWRAP_1129] 글자 그대로 · 덩어리마다 한 줄
+chk '<strong>오픈 소식 받기 (선택 · 별도 동의)</strong>' privacy.html 1
+chk '오픈 소식 발송 뒤 지체 없이 파기(발송 전이라도 신청일부터 1년이 지나면 파기)' privacy.html 1
+chk '브라우저 저장소에 <strong>최대 90일</strong> 저장하며' privacy.html 1
+chk 'Drive · Gmail(메일 발송)' privacy.html 1
+chk "if (o) localStorage.removeItem(K);" assets/utm-keep.js 1
+chk "var subject = '(광고) ' +" automation/consultation/consultation-booking.gs 1
+chk "if (a === 'onoff') return _openNoticeOffRun_(p);" automation/consultation/consultation-booking.gs 1
+chk "if (p.action === 'onoff') return _openNoticeOffPage_(p);" automation/consultation/consultation-booking.gs 1
+chk "OPEN_NOTICE_SEND_LIVE" automation/consultation/consultation-booking.gs 1
+chk 'OPEN_NOTICE_MAIL_1129' scripts/audit/open-notice.mjs 1
 # ★[REC_SOFT_C_1129 2026-11-29 부장 «잔잔하게 크기 = C»] 추천 곡 잔잔하게 9개 = 낮추지 않고 리미터(docs make_mr.py --soft-only) — GAS 표 지문도 새 판
 chk 'REC_SOFT_C_1129' automation/platform/80_production.gs 2
 chk "'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cbe26c'" automation/platform/80_production.gs 1
+chk "li('고객에게 알림이 자동으로 가지 않아요 · 직접 연락해 주세요')" admin.html 1   # [ADM_CANCEL_NOTE_1130] 관리자 취소는 고객에게 자동 안내가 없다 · 창이 그 사실을 말한다(취소 카톡이 생기면 함께 바꿈)
+chk "li('제안한 시간으로 확정돼요')+li('고객에게 확정 메일이 가요')" admin.html 1   # [ADM_CANCEL_NOTE_1130] 수락도 승인처럼 고객에게 확정 메일이 간다 · 창이 말한다
+chk '.modal-ov>.modal{margin:auto}' admin.html 1   # [ADM_MODAL_TOP_1130] 긴 확인 창의 위쪽이 폰에서 잘려 못 보던 것(가운데 정렬 넘침)
+chk 'sup: _rfStudioUps(code), prep: prep };' automation/platform/80_production.gs 1   # [RF_HUB_1130] 받은 자료 한 판 — 준비 파일 넷 기록을 관리 화면에 내려준다(덧붙임만 · 6-0 창구)
+chk "pm\[key\].st = on ? 'ready' : '';" automation/platform/80_production.gs 1   # [RF_HUB_1130] 준비 파일 ✓ = 두 분 화면 «당일 준비 완료»
+chk 'function adminRitualPrepSt(code, key, st)' automation/platform/80_production.gs 1   # [RF_HUB_1130] «다듬는 중» 표시
+chk 'if(_rfV||_rfP) h+=' admin.html 1   # [RF_HUB_1130] 준비 파일만 있어도 «받은 자료» 칸이 열린다
+chk 'function admPrepHtml(rf)' admin.html 1   # [RF_HUB_1130] 준비 파일 넷 줄(SendList.build 한 원천)
+chk 'src="/assets/send-list.js' admin.html 1   # [RF_HUB_1130] 관리 화면도 마이페이지와 같은 «준비할 것» 원천
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
 # ── 2026-11-29 하객 화면 방 · 부장 J-1129-99 고칠 것 넷(점검 docs #179 · 틀림 1 · 확인 3)
 chk 'CUE_BAND_1129' assets/seat-plan.js 2                                   # ① 확대 그림 맨 위 알약 띠 40px — «전체 보기»가 1번 테이블 맨 위 이름표를 덮지 않게(좌석표 · 하객 안내 · 마이페이지 편집기)
@@ -24932,3 +24981,19 @@ chk "if(g&&g._grp) return;" seat.html 1
 chk "if(g._grp){ ME_SEAT_PLAN.edgeCue(g); return; }" guide.html 1
 chk 'SIDE_VIEW_1130' scripts/audit/seat-label-cut.mjs 2                       # 실렌더 검사 «잘리거나 흐림에 걸린 이름표 0»(처음 · 확대 × 360 · 390 · 1280) · 반증: 지난 판(081dafc)으로 돌리면 빨강 8
 if command -v node >/dev/null 2>&1; then node scripts/audit/seat-label-cut.mjs >/dev/null 2>&1; _slc=$?; if [ "$_slc" = 1 ]; then echo 'FAIL seat-label-cut: 좌석 · 안내 그림 처음 화면 · 확대 화면에 잘리거나 흐림에 걸린 이름표가 있습니다 — node scripts/audit/seat-label-cut.mjs'; fail=1; elif [ "$_slc" = 2 ]; then echo 'skip seat-label-cut: 브라우저 없음'; else echo 'ok seat-label-cut: 처음 · 확대 화면 이름표 잘림 · 흐림 0 (360 · 390 · 1280)'; fi; fi
+# ★[ON_CHECK_SEAL_1129 2026-11-29 부장 검토 J-1129-54] 오픈 소식 동의 체크 칸 = 진사(브라우저 기본 파랑 금지)
+chk 'id="onConsent"[^>]*accent-color:var(--seal' index.html 1
+# ★[PRIV_DATE_FILL_1129 2026-11-29 3-1 교차 · 부장 J-1129-54 ①] 처리방침 맨 위 · 개정 공고일자 · 시행일자의 «○»는 병합하는 날로 채운다 — 채우기 전에는 빨강(빈 날짜가 라이브에 나가지 않게)
+if grep -qE '2026\.○|○월 ○일' privacy.html; then echo "FAIL priv-date-fill: privacy.html 에 «○» 날짜 자리가 남아 있다 — 맨 위 «개정 시행일자 · 2026.○.○ (공고 2026.○.○)» · 개정 공고일자 · 시행일자 첫 날을 병합하는 날로 채운다 [PRIV_DATE_FILL_1129]"; fail=1; else echo "ok priv-date-fill [PRIV_DATE_FILL_1129]"; fi
+# ★[J-1129-54 3-1 교차 ②] utm-keep.js 는 열 때마다 read() 로 90일 지난 꼬리표를 지운다
+chk '^  read();   // \[J-1129-54 3-1 교차 ②\]' assets/utm-keep.js 1
+chk 'ON_TERMS_NOWRAP_1129' scripts/audit/open-notice.mjs 1
+# ★[PRIV_REV_ONE_LINE_1130 2026-11-30 J-1129-164 · 3-1 고객 글 진단 docs #183 표 1~5] 처리방침 글 손질 — 개정 한 건 = 한 줄(내용 · 날짜 그대로 · 순서 이름표만 걷음) · 입장 곡 항목 «고른 경우» 겹침 풀기 · «원고, 그리고 … 성함»
+chk 'PRIV_REV_ONE_LINE_1130' privacy.html 1
+chk '<span class="spec-key">지난 개정</span>' privacy.html 1
+chk '수집 항목을 줄이는 변경 · 정보주체에게 불리하지 않은 변경이라 10조 단서에 따라 공고와 동시에 시행)' privacy.html 1   # 11/19 줄 괄호 안으로
+nochk '수집 항목을 줄이는 변경) · 정보주체에게 불리하지 않은 변경이라 10조 단서' privacy.html
+nochk ' · 그 앞 개정 2026' privacy.html
+chk '식순 입장 음악을 직접 올린 경우: 곡 파일, 곡 정보(제목·가수), 입장 자리 · 가사 빼기를 고른 경우: 그 곡으로 만든 반주 구간' privacy.html 1
+chk '축사·덕담 원고, 그리고 함께 적어 주신 곡 이름·부르는 분 성함' privacy.html 1
+chk '이미 받던 입장 곡 파일' privacy.html 1   # 예전 수집을 감추지 않는다(J-1129-164 지시 · 이미 공고한 이력 그대로)
