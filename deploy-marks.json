@@ -4197,6 +4197,12 @@
    "fn": "adminDetail",
    "mark": "REBOOK_MARK_1130",
    "why": "상세에 rebookOn(REBOOK_MARK_1130) — 옛것이면 켠 뒤에도 취소 창에 체크가 안 보인다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleSignContract",
+   "mark": "CONTRACT_V119",
+   "why": "계약서 v1.19(4조⑨ 별도 금품의 금지 · 13조④ 예우 두 단계) — 이 파일이 옛것이면 새 문서 서명자가 v1.18 로 찍혀 옛 보존본을 본다"
   }
  ],
  "fns": {

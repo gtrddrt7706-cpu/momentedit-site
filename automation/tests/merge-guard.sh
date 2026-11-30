@@ -1923,7 +1923,7 @@ chk 'AI 음성으로 미리 제작되며' mypage.html 1                  # 판�
 chk 'AI 음성으로 미리 제작되며' contract/v1-1.html 1
 chk 'CONTRACT_V16' mypage.html 2                              # v1.5→보존본 매핑 + 넷째 줄 주석
 chk "archive/v1-5" mypage.html 1                              # 옛 서명자 열람 경로
-chk "docVersion: 'v1.18'" automation/platform/70_journey.gs 1  # 서명 스냅샷 버전(GAS 재배포 필요) — v1.7=금액 인상[PRICE_2026_08]
+chk "docVersion: 'v1.19'" automation/platform/70_journey.gs 1  # 서명 스냅샷 버전(GAS 재배포 필요) — v1.7=금액 인상[PRICE_2026_08]
 chk '정성껏 고른 목소리로 진행됩니다' assets/ritual-data.js 2   # ★[REVIEW31_1023 검토 157-1] 01 · 02 = G4 표 2 «다정» 판 · ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «미리 준비한 안내 음성으로 진행…» · 옛 주석 ①하객 맞이 음성(완곡)
 chk 'AI 음성 안내로 진행합니다' admin.html 1                   # ②식순지 인쇄물(명시)
 nochk '식순지엔 AI 음성 안내로 적혀요' order-preview.html      # 빌더 화면에서는 뺀 줄
@@ -2618,7 +2618,7 @@ chk 'archive/v1-4.html' mypage.html 1
 # [CONTRACT_V16 2026-08-13] 계약서 v1.6(AI 음성 안내 확인 줄) · v1.5 서명자는 보존본으로 열람
 chk 'archive/v1-5.html' admin.html 1
 chk 'archive/v1-5.html' mypage.html 1
-chk "docVersion: 'v1.18'" automation/platform/70_journey.gs 1
+chk "docVersion: 'v1.19'" automation/platform/70_journey.gs 1
 
 # [FILE_NO_SOURCE] mp3 번호는 엔진(RitualCue.fileOf = FILES 인덱스+1)에서만 온다.
 #   ★대본 생성기가 1부터 세어 붙이던 시절, 폐지 클립(53 narr-ringwarm-out)이 FILES 에 자리로
@@ -4172,8 +4172,8 @@ fi
 #     240만(8/15 인상 전) · 280/210만(8/14 인상 전). 8/14~8/15 창이 이틀뿐이라 지우기 쉽다.
 chk "'시그니처': { 평일: 2500000, 주말: 3300000 }" automation/platform/70_journey.gs 1
 chk 'value="2400000">평일 · 240만 (8/15 인상 전)' admin.html 1
-chk 'v1\.18' contract/v1-1.html 6   # [CONTRACT_V118 2026-11-22 결제 수단 · 메타 · hero · 예시 · 서명 줄 · 꼬리 · 머리 주석] [CONTRACT_V117 2026-11-22 하객 35명 · 메타 · hero · 예시 · 서명 줄 · 꼬리 · 머리 주석] [CONTRACT_V116 · 머리 주석 포함] [CONTRACT_V115] [CONTRACT_V114] [CONTRACT_V113] [CONTRACT_V111] [CONTRACT_V110] [CONTRACT_VER] hero-meta 포함 다섯 자리 — 2026-09-19 전수조사에서 hero 만 v1.3 으로 남아 있었다
-chk "docVersion: 'v1.18'" automation/platform/70_journey.gs 1
+chk 'v1\.19' contract/v1-1.html 6   # [CONTRACT_V119 2026-11-30 금품 · 예우 두 단계 · 메타 · hero · 예시 · 서명 줄 · 꼬리 · 머리 주석] [CONTRACT_V118 2026-11-22 결제 수단 · 메타 · hero · 예시 · 서명 줄 · 꼬리 · 머리 주석] [CONTRACT_V117 2026-11-22 하객 35명 · 메타 · hero · 예시 · 서명 줄 · 꼬리 · 머리 주석] [CONTRACT_V116 · 머리 주석 포함] [CONTRACT_V115] [CONTRACT_V114] [CONTRACT_V113] [CONTRACT_V111] [CONTRACT_V110] [CONTRACT_VER] hero-meta 포함 다섯 자리 — 2026-09-19 전수조사에서 hero 만 v1.3 으로 남아 있었다
+chk "docVersion: 'v1.19'" automation/platform/70_journey.gs 1
 chk "v1-6.html" mypage.html 1
 chk "v1-7.html" mypage.html 1
 # 평일 240만이 적힌 보존본 — 8/14~8/15 이틀 창의 서명자가 여는 문서다
@@ -13410,7 +13410,7 @@ if command -v node >/dev/null 2>&1; then
 fi
 chk 'CONTRACT_VER_ONE' scripts/audit/contract-version.mjs 1
 chk 'CONTRACT_VER_ONE' automation/tests/merge-guard.sh 3
-chk 'Version v1.18' contract/v1-1.html 1   # [CONTRACT_V118]
+chk 'Version v1.19' contract/v1-1.html 1   # [CONTRACT_V119]
 chk 'Version v1.17' contract/archive/v1-17.html 1   # [CONTRACT_V118] v1.17 보존본(결제 계좌이체만)
 chk 'Version v1.16' contract/archive/v1-16.html 1   # [CONTRACT_V117] v1.16 보존본(하객 최대 30명)
 chk 'CONTRACT_V117' contract/v1-1.html 1
@@ -25104,6 +25104,21 @@ chk '계약 금액 밖으로 스태프 간식비 · 선물비 · 사례비는 �
 chk '계약 금액 밖으로 스태프 간식비 · 선물비 · 사례비는 따로 받지 않습니다.' api/_kb.js 1
 chk '<p class="honor-one">계약하신 때에 따라 둘 중 하나가 적용됩니다.</p>' index.html 1   # [HONOR_A_1130] 두 단계는 더하지 않음(3-0 · 계약서 13조 ④)
 chk '계약하신 때에 따라 둘 중 하나가 적용됩니다' api/_kb.js 1
+# ★★[CONTRACT_V119 2026-11-30 대표님 «추천대로 진행» · J-1129-187 · 부장 지시] 계약서 v1.19 — 제4조⑨ 별도 금품의 금지(모든 고객 · 문장은 부장 확정본 · 홈 · AI 상담과 같은 말) · 제13조④ 예우 두 단계
+#   금액 · 환불 조항은 그대로(refund-terms-same) · v1.18 서명자는 보존본으로(contract-version)
+chk 'CONTRACT_V119' contract/v1-1.html 1
+chk 'CONTRACT_V119' automation/platform/70_journey.gs 3
+chk 'Version v1.18' contract/archive/v1-18.html 1
+chk "if(v==='v1.18') return '/contract/archive/v1-18.html';" mypage.html 1
+chk "if(v==='v1.18') return '/contract/archive/v1-18.html';" admin.html 1
+chk "'을'은 본 계약금액 외에 '을' 또는 '을'의 직원에 대한 간식비·선물비·사례비 등 어떠한 명목의 금품도 '갑'에게 요구하거나 받지 아니한다." contract/v1-1.html 1
+chk '<span class="clause-n">⑩</span> <strong>면책 단서.</strong> 본 조(제9항은 제외한다)의 적용은' contract/v1-1.html 1
+chk "<strong>정식 오픈 전 사전 예약으로 체결한 계약과 정식 오픈일부터 6개월이 지나기 전까지 체결한 계약에 적용하며</strong>, 계약을 처음 체결한 때에 따라 다음 각 호 중 하나만 적용한다(각 호의 예우는 서로 더하지 아니한다)." contract/v1-1.html 1
+chk '<li>정식 오픈 전 사전 예약으로 체결한 계약: 제3조 제6항의 의상 시착 2벌에 1벌을 더함(더한 1벌은 비용을 받거나 공제하지 아니한다) · 신부 2부 드레스 1벌 · 보정 셀렉트 8장 추가' contract/v1-1.html 1
+chk '<li>정식 오픈일 이후 체결한 계약: 보정 셀렉트 10장 추가' contract/v1-1.html 1
+chk "제1호의 예우를 적용한다. 다만 보정 셀렉트는 제1호의 8장 대신 그 계약에서 정한 10장 추가를 그대로 유지한다." contract/v1-1.html 1
+nochk '운영 초기 한정(2027년 상반기 계약) 예우인' contract/v1-1.html
+chk '운영 초기 한정(2027년 상반기 계약) 예우인' contract/archive/v1-18.html 1
 # ★★[CONSOLE_NEXT_TEXT_1130 2026-11-30 6-0 명세 J-1129-126 · 기획서 ③-1] 당일 콘솔 진행 화면(진행자만) — «다음» 칸에 다음 멘트 글(그 큐의 c.text 글자 그대로) · 누를 때 한 줄(hintOf) · PC 1200 이상 전체 순서(블록 단위 · 두 번 눌러 이동) · 머리 줄 «끝 예상 HH:MM»
 #   스위치를 끈 채 들어간다(?nx=1 로만 · 꺼짐 = 지금 화면 · 검사 ⑥) · 고객 화면(embed=1)에는 한 줄도 안 낸다 · 소리 · GO · 큐 순서 · ritual-cue.js 는 그대로 · 다음 칸 높이 고정 — 동작은 console-next-1130 이 잰다(브라우저 · CI 칸 i)
 chk 'CONSOLE_NEXT_TEXT_1130' console.html 8
