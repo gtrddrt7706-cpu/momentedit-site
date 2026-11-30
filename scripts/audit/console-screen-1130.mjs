@@ -116,9 +116,17 @@ try {
     await c.cx.close(); }
   { const c = await open('&pjv=1'); await pick(c.p, VID); await c.p.click('#go'); await c.p.waitForTimeout(400);
     const i = await idx(c.p, 'pre'); await toLive(c.p, i); const m = await mainTxt(c.p);
-    ok('⑤ 창이 안 열렸으면 큰 단추 «영상 창 열기»', /^영상 창 열기/.test(m), m);
-    const [scr] = await Promise.all([c.cx.waitForEvent('page', { timeout: 8000 }).catch(() => null), tap(c.p)]);
-    ok('⑤ 그 GO 가 영상 창을 연다(순서는 그대로)', !!scr && (await pos(c.p)).startsWith((i + 1) + ' /'), { scr: !!scr, pos: await pos(c.p) });
+    ok('⑤ [PJV_NO_PROMPT_LIVE] 창이 안 열렸으면 큰 단추 «영상 창 없음 · 넘기기»', /^영상 창 없음 · 넘기기/.test(m), m);
+    const [scr] = await Promise.all([c.cx.waitForEvent('page', { timeout: 3000 }).catch(() => null), tap(c.p)]); await c.p.waitForTimeout(400);
+    ok('⑤ [PJV_NO_PROMPT_LIVE] 그 GO 는 창 · 권한 창을 띄우지 않고 다음 순서로(손님 앞에서 창이 튀어나오지 않게)', !scr && (await pos(c.p)).startsWith((i + 2) + ' /'), { scr: !!scr, pos: await pos(c.p) });
+    await c.cx.close(); }
+  /* ── ⑤ [PJV_BIG_FILE] 300MB 넘는 영상 — 통째로 읽어 재지 않는다 · 이득 1 · «크기는 원본 그대로» ── */
+  { const big = path.join(TMP, 'big-film.mp4'); const fd = fs.openSync(big, 'w'); fs.ftruncateSync(fd, 301 * 1048576); fs.closeSync(fd);
+    const c = await open('&pjv=1'); const t0 = Date.now(); await c.p.setInputFiles('#pjvF-pre', big);
+    await c.p.waitForFunction(() => { const s = window.__pjv(); return s.f.pre && s.f.pre.st === 'ok'; }, null, { timeout: 20000 }).catch(() => {});
+    const s = await pj(c.p), v = await c.p.textContent('#pjvV-pre');
+    ok('⑤ [PJV_BIG_FILE] 300MB 넘는 파일 — 통째로 읽지 않고(건너뜀 표시) · 이득 1 · «크기는 원본 그대로» · 오류 없음', s.f.pre && s.f.pre.st === 'ok' && s.f.pre.m === 'skip' && s.f.pre.lu === null && s.f.pre.g === 1 && /크기는 원본 그대로/.test(v) && c.er.length === 0, { f: s.f.pre, v, ms: Date.now() - t0, er: c.er });
+    fs.unlinkSync(big);
     await c.cx.close(); }
 
   /* ── ⑥ 스위치 꺼짐 · ⑦ 고객 화면 ── */
