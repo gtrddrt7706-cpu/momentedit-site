@@ -2117,13 +2117,21 @@ function _scriptPurgeDue_(wed, from) { _gsr_();   // [SCRIPT_PURGE_1130] 삭제 
   return (a && b) ? (a > b ? a : b) : (a || '');
 }
 function _scriptPurgeHas_(rd) { _gsr_(); var tx = (rd && rd.S && rd.S.tx) || {}; return SCRIPT_PURGE_KEYS.some(function (k) { return String(tx[k] || '').trim() !== ''; }); }
-/* 두 분 화면 · 관리 화면이 함께 쓰는 값 — 스위치가 꺼져 있으면 null(아무것도 안 그린다) · { due, gone, live } */
-function _scriptPurgeState_(code, wed, rd) { _gsr_();
+/* 두 분 화면 · 관리 화면이 함께 쓰는 값 — 기능 스위치가 꺼져 있으면 null(아무것도 안 그린다).
+   ★[SCRIPT_PURGE_UI_RULE 2026-11-30 3-9 협의] 두 분 화면(admin 아님)에는 «약속을 지킬 수 있을 때만» 준다 — 실제 삭제(PG.LIVE)가 꺼져 있으면 due 가 지나도 안 지워져
+     «○월 ○일에 지워져요»가 거짓 약속이 되므로 null · due 는 «삭제 7일 전 ~ 지우는 날»에만 · gone 은 실제로 지운 분만(SCRIPT_GONE_ · 다음 날에도 계속).
+     관리 화면(opts.admin)은 늘 due · gone · live 를 받아 «시험 모드»까지 그린다. 화면은 날짜를 계산하지 않는다 — 언제 주나는 여기 한 곳 */
+function _scriptPurgeState_(code, wed, rd, opts) { _gsr_();
   if (!SCRIPT_PURGE_ON) return null;   // [SCRIPT_PURGE_1130]
+  var admin = !!(opts && opts.admin), live = _pgLive_();
   var props = PropertiesService.getScriptProperties(), gone = String(props.getProperty('SCRIPT_GONE_' + String(code || '').trim().toUpperCase()) || '');
-  if (gone) return { due: '', gone: gone, live: _pgLive_() };
+  if (gone) return admin ? { due: '', gone: gone, live: live } : { due: '', gone: gone };
   if (!wed || !_scriptPurgeHas_(rd)) return null;
-  return { due: _scriptPurgeDue_(_ymdOf(wed), String(props.getProperty('SCRIPT_PURGE_FROM') || '')), gone: '', live: _pgLive_() };
+  var due = _scriptPurgeDue_(_ymdOf(wed), String(props.getProperty('SCRIPT_PURGE_FROM') || '')); if (!due) return null;
+  if (admin) return { due: due, gone: '', live: live };
+  if (!live) return null;   // [SCRIPT_PURGE_UI_RULE] 실제 삭제가 꺼져 있으면 두 분께 날짜를 약속하지 않는다
+  if (_kstYmd(new Date()) < _pgAddDays_(due, -7)) return null;   // 7일 전부터
+  return { due: due, gone: '' };
 }
 function _pgLive_() { try { return PropertiesService.getScriptProperties().getProperty(PG.LIVE) === 'Y'; } catch (e) { return false; } }
 // 달력 개월 — 말일이 없으면 그 달의 마지막 날(8/31 + 6개월 = 2/28 · 종전 Date 넘김은 3/3)

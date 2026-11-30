@@ -1670,7 +1670,7 @@ function adminRitualFiles(code) {
   /* ★[RF_HUB_1130 2026-11-30 7부 받은 자료 한 판 J-1129-146] 준비 파일 넷(RF_PREP) 받은 기록을 덧붙인다 — 관리 화면이 줄 · 상태 · 곡 이름 · 부르는 분을 그린다.
      덧붙임만(files · okMap · sup · vc 그대로) · 콘솔(6부)은 읽기만 · 꼴을 바꿀 땐 6-0 에 먼저 한 줄(11/30 창구) */
   var prep = {}; try { prep = _rfPrepGet(code); } catch (e) { prep = {}; }   // [RF_HUB_1130]
-  var sp = null; try { sp = (typeof _scriptPurgeState_ === 'function' && cust) ? _scriptPurgeState_(code, cust.get('예식일'), (_prodLoad(cust) || {}).ritualDraft) : null; } catch (e) { sp = null; }   // ★[SCRIPT_PURGE_1130] 관리 화면 «삭제 예정일» 한 줄 · 덧붙임만(6-0 창구)
+  var sp = null; try { sp = (typeof _scriptPurgeState_ === 'function' && cust) ? _scriptPurgeState_(code, cust.get('예식일'), (_prodLoad(cust) || {}).ritualDraft, { admin: true }) : null; } catch (e) { sp = null; }   // ★[SCRIPT_PURGE_1130] 관리 화면 «삭제 예정일» 한 줄 · 덧붙임만(6-0 창구)
   return { ok: true, code: code, wedding: wy, lateAfter: late, files: out, okMap: okMap, gone: props.getProperty('RFGONE_' + code) || '', vc: vc, sup: _rfStudioUps(code), prep: prep, scriptPurge: sp, fileDue: (wy ? _pgAddDays_(wy, +(PropertiesService.getScriptProperties().getProperty('RITUAL_FILE_PURGE_DAYS') || PG.VOICE_DAYS) || PG.VOICE_DAYS) : ''), purgeLive: (typeof _pgLive_ === 'function') ? _pgLive_() : false };   // [SCRIPT_PURGE_1130] fileDue · purgeLive   // [RF_CON_NOOLD] 스튜디오가 대신 올린 기록 — 콘솔 · 관리 화면이 빈 줄에 쓰는 유일한 대체 파일
 }
 /* ★[RF_STUDIO_UP 2026-09-28 코워크 0928 6-7] 스튜디오 대신 올리기 — 카톡 · 메일로 파일을 보낸 고객을 위해 관리 화면이 줄마다 올린다.
