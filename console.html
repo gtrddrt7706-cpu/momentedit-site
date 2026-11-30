@@ -1731,14 +1731,14 @@ function esdMrLive(PL, dry){ var Sg = ESD.Sg, b = Sg && Sg.buf; if (!b || b.numb
   o.copyToChannel(m, 0); ESD.mrLive = { src: b, n: n, buf: o }; return o; }
 /* 이번 GO 에 낼 «멘트 아래» 소리 하나 — 점검 줄(esdLab)과 장면(esdTry)이 같은 판단을 쓴다 · dry = 점검 줄(만들지는 않는다) */
 function esdMrPick(PL, dry){ var w = esdMrWant(), M = ESD.mr || {}, mu = S.mu || {}, mrf = (mu.mrf && typeof mu.mrf === 'object') ? mu.mrf : {};
-  if (w === 'orig') return { kind: 'orig', line: '멘트 아래 · 원곡 그대로' };
+  if (w === 'orig') return { kind: 'orig', line: '멘트 나올 때 · 그대로' };   /* [MR_ROW_NAME_1130] 이름 = 식순 화면 MR_N 과 같게(멘트 나올 때 · 그대로 · 반주만 · 모노 · 대표님 18:52) */
   if (M.want === w && M.st === 'ok' && M.buf && (!PL || (M.a <= PL.off + 0.05 && M.a + M.buf.duration >= PL.H - 0.05)))
-    return { kind: w, file: true, buf: M.buf, a: M.a, line: w === 'ai' ? '멘트 아래 · 가사 빼고' : '멘트 아래 · 잔잔하게' };
-  var lv = esdMrLive(PL, dry); if (!lv) return { kind: 'orig', line: '잔잔하게 못 만듦 · 원곡 그대로' };
-  var line = w === 'soft' ? '멘트 아래 · 잔잔하게'
-    : M.st === 'busy' ? '가사 빼고 반주 받는 중 · 지금은 잔잔하게로'
-    : (mu.src === 'up' && M.st === 'none' && (mrf.st === 'studio' || !mrf.fid)) ? '가사 빼기 · 스튜디오가 만들 것 · 지금은 잔잔하게로'
-    : '가사 빼고 반주 없음 · 잔잔하게로';
+    return { kind: w, file: true, buf: M.buf, a: M.a, line: w === 'ai' ? '멘트 나올 때 · 반주만' : '멘트 나올 때 · 모노' };
+  var lv = esdMrLive(PL, dry); if (!lv) return { kind: 'orig', line: '모노 못 만듦 · 그대로' };
+  var line = w === 'soft' ? '멘트 나올 때 · 모노'
+    : M.st === 'busy' ? '반주 받는 중 · 지금은 모노로'
+    : (mu.src === 'up' && M.st === 'none' && (mrf.st === 'studio' || !mrf.fid)) ? '반주만 · 스튜디오가 만들 것 · 지금은 모노로'
+    : '반주 파일 없음 · 모노로';
   return { kind: 'soft', file: false, buf: dry ? null : lv, a: 0, line: line }; }
 /* 원곡(src)을 dest 에 잇는다 — 반주가 있으면 원곡은 0 · 반주는 1 로 두었다가 곡 시각 H − 0.3 에서 0.3초 같은 힘 크로스페이드 · when = 원곡이 pos 초에서 소리 나는 시각 */
 function esdMrWire(a, pk, src, dest, when, pos, H){ if (!pk || pk.kind === 'orig' || !pk.buf || !(pos < H - ESD_MR_XF)) { src.connect(dest); return null; }
