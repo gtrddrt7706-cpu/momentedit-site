@@ -752,6 +752,8 @@ function addKakaoTemplate(event, templateId) { _requireAdmin();
 function addT17() { _requireAdmin(); return addKakaoTemplate('cust.consultDone', 'KA01TP260612112333511yHo1QiOBlDb'); }
 function testKakaoT17() { _requireAdmin(); return notifyTestKakao(null, 'cust.consultDone'); }   // ADMIN_PHONE으로 발송(하드코딩 개인번호 제거)
 function testKakaoAll() { _requireAdmin(); return notifyTestKakaoAll(); }                        // ADMIN_PHONE으로 발송
+// [TEST_T26_1130 2026-11-30 COO · 4-1 부탁] T26(상담 · 촬영 취소) 시험 1건 — ADMIN_PHONE 으로만 · 발송 스위치(off)와 상관없이 · 편집기 임시 함수 대신 이것을 실행
+function testKakaoT26() { _requireAdmin(); /* [TEST_T26_1130] 받는 사람은 늘 ADMIN_PHONE(인자 없음) · 고객 번호로 가는 길 없음 */ return notifyTestKakao(null, 'cust.consultCanceled'); }
 
 // 3-2) 카톡 템플릿코드 일괄 등록 — 솔라피 콘솔 각 템플릿의 '템플릿 코드'를 아래 빈칸에 채우고 1회 실행하면 KAKAO_TEMPLATES에 더한다.
 //   ★빈칸은 건드리지 않는다(이미 매핑된 알림은 그대로 · TPL_KEEP). 보통은 이것 대신 importKakaoTemplates 가 편하다(이름 T## 으로 자동).

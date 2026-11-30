@@ -31,6 +31,7 @@
 | `notifyTestAdminSms` | 95_notify | 관리자 폰 테스트 문자 1건(실발송) |
 | `notifyTestCustomerByCode('코드')` | 95_notify | 고객 알림 테스트(실발송·야간보류 무시) |
 | `notifyTestKakao('번호'[,'이벤트'])` | 95_notify | 카톡(알림톡) 직접 테스트 — 지정 번호로 승인·매핑된 템플릿 1건 실발송(카톡만·SMS 대체 끔). 템플릿ID 미매핑이면 로그로 안내 |
+| `testKakaoT26` | 95_notify | T26(상담 · 촬영 취소) 알림톡 시험 1건 — 받는 사람은 늘 `ADMIN_PHONE` · 발송 스위치(off)와 상관없이 · 편집기에 임시 함수를 만들지 않고 이것을 실행 [TEST_T26_1130] |
 | `importKakaoTemplates` | 95_notify | ★알림톡 템플릿 승인 뒤 **이것 하나**로 잇는다 — 솔라피에서 **승인된** 템플릿을 불러와 이름의 T 번호(T01~T22)로 알림에 매핑. 기존 매핑은 지우지 않고 **더한다**(TPL_KEEP · 2026-09-25 전에는 통째로 덮어써 이름이 T## 가 아닌 매핑이 빠졌다). 검수 중인 것은 건너뛰니 승인날 때마다 다시 돌려도 된다. 저장 뒤 아직 빠진 알림을 이름으로 로그. ★템플릿 이름이 `T20 원본 도착`처럼 번호로 시작해야 찾는다. 같은 파일 `setKakaoTemplates` 는 칸이 비면 아무것도 안 바꾼다 |
 | `flushHeldNotifies` | 95_notify | 야간 보류 알림 즉시 발송(평소엔 8시 트리거 자동) |
 | `notifyBalanceCheck` | 95_notify | 솔라피 잔액이 임계(`SOLAPI_LOW_BALANCE`·기본 3000원·자동충전 5000보다 낮게) 이하면 관리자에게 GAS 이메일 경고 1통(하루 1통). aiDaily 매일 + 발송 활동 시 시간당 1회(_nfMaybeBalanceCheck) 호출. 솔라피 안 거치는 메일이라 잔액 0이어도 발송됨 |

@@ -25206,3 +25206,6 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/console-smr-1130.mjs
 # ★[CT_NUM_LINING 2026-11-30 J-1129-198 R2-4 · 부장 판정] 계약서 조 번호 · 목차 · 바닥글 숫자 lining-nums · 목차 «중요» 10px — CSS 만(계약 글 그대로)
 chk '.toc-list a .tn,.art-num,footer{font-variant-numeric:lining-nums}' contract/v1-1.html 1
 chk '.toc-key{font-size:10px;' contract/v1-1.html 1
+# [TEST_T26_1130 2026-11-30 COO · 4-1 부탁] T26 시험 발송은 PR 에 있는 함수로만 — 받는 사람 ADMIN_PHONE 고정(인자 없음) · 검사 cancel-t26 ⑧
+chk "function testKakaoT26() { _requireAdmin(); " automation/platform/95_notify.gs 1
+chk "return notifyTestKakao(null, 'cust.consultCanceled'); }" automation/platform/95_notify.gs 1
