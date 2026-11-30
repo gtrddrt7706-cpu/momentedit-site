@@ -1974,23 +1974,41 @@ function sendEveReminders() { _trigIn_(arguments[0]);   // [EVE_T25_1130] 내일
   if (miss.length) { try { if (typeof _nfAdminLineEmail === 'function') _nfAdminLineEmail('내일 예식 안내(T25)를 못 보냈어요 · 도착 시각이 비어 있음 ' + miss.length + '건 · ' + miss.join(', ')); } catch (e) {} }
   return { ok: true, sent: sent, miss: miss.length };
 }
-/* [EVE_T25_1130] T25 변수 값 — 신청문안 «T25» 칸의 쓰는 법 그대로(#{도착} «오전 9시» · #{남은} «· 챙기실 것: 반지 두 개» 최대 한 줄 · 사람 이름 없음 · 역할 · 물건 이름만) */
+/* [EVE_T25_1130] T25 변수 값 — 신청문안 «T25» 칸의 쓰는 법 그대로(#{도착} «오전 9시» · 사람 이름 없음 · 역할 · 물건 이름만)
+   #{남은}(부장 판정 (가) 11/30 · 3-1 검토) — 셋 중 하나:
+     ① 두 분이 챙길 물건이 남았으면 «· 챙기실 것: A · B 외 n개»
+     ② 물건은 다 챙겼는데 다른 남은 것이 있으면 «· 남은 준비는 마이페이지에서 확인해 주세요»
+     ③ 마이페이지 «준비 체크»의 남은 것이 0 일 때만 «· 준비 체크는 모두 마치셨어요»(EVE_NONE)
+   «남은 것» = assets/send-list.js SendList.build 의 left(보낼 것 중 못 받은 것 + 두 분이 준비할 것 중 체크 안 한 것) — 서버가 다 셀 수 없는 줄
+   (두 분 목소리 · 식전 · 식중 영상)을 고른 분은 ③ 을 말하지 않는다(«모두 마치셨어요»가 거짓이 되지 않게 · 그때는 ②) */
 function _eveVars_(cust) { _gsr_();
   var rec = {}; try { rec = _parseJsonSafe(cust.get('동의기록')) || {}; } catch (e) { rec = {}; }
   var t = String(((rec.계약정보 || {}).weddingTime) || '').trim(), m = t.match(/^(\d{1,2}):(\d{2})$/), arrive = '';
   if (m) { var h = +m[1], mi = +m[2]; arrive = (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + '시' + (mi ? ' ' + mi + '분' : ''); }   // 09:00 → 오전 9시 · 12:20 → 오후 12시 20분
-  var names = [];
+  var names = [], other = 0, unsure = false;
   try {
-    var rd = (_prodLoad(cust) || {}).ritualDraft || {}, S = rd.S || {}, prep = (rd.summary && Array.isArray(rd.summary.prep)) ? rd.summary.prep : [], mkc = S.mkc || {}, on = S.on || {}, jOf = {};
-    prep.forEach(function (q) {   // assets/send-list.js «두 분이 준비할 것»과 같은 셈(순간마다 순번 j · 체크 열쇠 p:<순간>:<j> · 'site' 는 안 챙김)
+    var code = String(cust.get('개인코드') || '').trim(), wed = _payWeddingYmd(cust);
+    var rd = (_prodLoad(cust) || {}).ritualDraft || {}, S = rd.S || {}, prep = (rd.summary && Array.isArray(rd.summary.prep)) ? rd.summary.prep : [], mkc = S.mkc || {}, jOf = {};
+    var ALWAYS = { guest: 1, entry: 1, matjeol: 1 }, RETIRED = { cake: 1 };   // send-list.js onOf 와 같은 규칙
+    var onOf = function (k) { return !!(ALWAYS[k] || (!RETIRED[k] && S.on && S.on[k])); };
+    prep.forEach(function (q) {   // send-list.js «② 두 분이 준비할 것»과 같은 셈(순간마다 순번 j · 체크 열쇠 p:<순간>:<j> · 'site' 는 체크가 아님)
       if (!q || !q.k) return;
-      var j = jOf[q.k] = (jOf[q.k] == null ? 0 : jOf[q.k] + 1);
-      if ((q.cat || 'send') !== 'bring' || (q.who && q.who !== 'couple') || !on[q.k]) return;
-      var v = mkc['p:' + q.k + ':' + j]; if (v && v !== 'site') return;
-      var w = String(q.what || ''), cut = w.indexOf(' · '), nm = (cut > 0 ? w.slice(0, cut) : w).trim(); if (nm && names.indexOf(nm) < 0) names.push(nm);
+      var j = jOf[q.k] = (jOf[q.k] == null ? 0 : jOf[q.k] + 1), cat = q.cat || 'send';
+      if (cat !== 'ask' && cat !== 'bring') return;
+      if ((q.k === 'bless' || q.k === 'free') && cat === 'ask') return;   // 덕담 · 축사 원고는 «보낼 것»에서 센다
+      if (!onOf(q.k)) return;
+      var v = mkc['p:' + q.k + ':' + j]; if (v && v !== 'site') return;   // 체크한 것
+      if (cat === 'bring' && (!q.who || q.who === 'couple')) { var w = String(q.what || ''), cut = w.indexOf(' · '), nm = (cut > 0 ? w.slice(0, cut) : w).trim(); if (nm && names.indexOf(nm) < 0) names.push(nm); }
+      else other++;   // 부탁 · 부모님 몫 등 — 물건은 아니지만 남은 것
     });
-  } catch (e) { names = []; }
-  var left = names.length ? ('· 챙기실 것: ' + names.slice(0, 2).join(' · ') + (names.length > 2 ? ' 외 ' + (names.length - 2) + '개' : '')) : EVE_NONE;
+    var files = (typeof _rfPrepPub === 'function') ? _rfPrepPub(code) : {};
+    if (typeof _prepMissOf_ === 'function') other += (_prepMissOf_(S, files, wed, '').n || 0);   // 보낼 것 넷(축가 반주 · 준비한 순서 · 덕담 · 축사 원고) — 관리 화면과 같은 셈
+    else unsure = true;
+    if (S.mu && S.mu.src === 'up' && !S.mu.fid) other++;   // 직접 올리기로 한 입장 곡
+    if (S.guestVoice === 'couple' || S.entryVoice === 'couple' || (S.on && (S.on.prevideo || S.on.midvideo))) unsure = true;   // 두 분 목소리 · 상영 영상 — 서버가 화면과 같은 셈을 다 못 한다
+  } catch (e) { unsure = true; }
+  var left = names.length ? ('· 챙기실 것: ' + names.slice(0, 2).join(' · ') + (names.length > 2 ? ' 외 ' + (names.length - 2) + '개' : ''))
+    : (other || unsure) ? EVE_REST : EVE_NONE;
   return { arrive: arrive, left: left };
 }
 function sendHoldExpiryNotices() { _trigIn_(arguments[0]);

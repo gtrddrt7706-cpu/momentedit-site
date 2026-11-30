@@ -495,6 +495,7 @@ function _nfDday(d) { _gsr_(); return (typeof d === 'number' && isFinite(d) && d
 
 var NF_MYPAGE = 'momentedit.kr/mypage.html';
 var EVE_NONE = '· 준비 체크는 모두 마치셨어요';   // [EVE_T25_1130] #{남은} 빈 날 값(부장 판정 11/30 · 마이페이지 «준비 체크» 이름 · 버튼 «준비 확인하기»와 이어진다)
+var EVE_REST = '· 남은 준비는 마이페이지에서 확인해 주세요';   // [EVE_T25_1130] 챙길 물건은 다 챙겼는데 다른 남은 것이 있는 날(부장 판정 (가) 11/30)
 // [MPD3_D2 2026-07-25] 알림 → 카드 딥링크 — 마이페이지 링크에 이벤트별 ?focus= 부여(프론트가 해당 카드로 스크롤+1회 강조 · 미지 값은 프론트가 무시).
 //   이벤트↔카드 매핑표: consult=상담/예약 카드(mp_consult) · fitting=시착 동의(mp_fitting) · contract=계약서/계약정보·예식일 변경(mp_contract)
 //   mid=중도금(mp_midpayment) · balance=잔금(mp_balance) · result=결과물(mp_result) · production=예식 준비(mp_production)
@@ -553,7 +554,7 @@ function _nfCustomerMsg(event, name, x) { _gsr_();
                                      값은 sendEveReminders 가 _eveVars_ 로 만들어 넘긴다 · 비어 오면 같은 규칙으로 채운다(승인 본문 줄이 비지 않게) */
       var _ea = String(x.arrive || '').trim() || '마이페이지에서 확인해 주세요', _el = String(x.left || '').trim() || EVE_NONE;
       return { vars: { '#{이름}': name, '#{도착}': _ea, '#{남은}': _el },
-        text: '[모먼트에디트] ' + name + '님, 모먼트에디트와 계약하신 예식이 내일이에요. 두 분 도착: ' + _ea + ' ' + _el + ' 준비는 마이페이지에서 확인하실 수 있어요. ' + _nfMy('production') };
+        text: '[모먼트에디트] ' + name + '님, 모먼트에디트와 계약하신 예식이 내일이에요. 두 분 도착: ' + _ea + '. ' + _el.replace(/^·\s*/, '') + (/[.!?]$/.test(_el) ? '' : '.') + ' 준비는 마이페이지에서 확인하실 수 있어요. ' + _nfMy('production') };   // [EVE_T25_1130] 마침표 한 번(3-1 검토)
     }
     case 'cust.videoDue': {   /* ★[MID_VIDEO_1106 체크리스트 13] 영상 확정 기한 — 무엇(식전 영상 · 식중 영상) · 기한(예식 7일 전 23:59) · 안 보내면 영상 없이 */
       var _vd = String(x.due || ''), _vm = _vd.match(/^(\d{4})-(\d{2})-(\d{2})$/), _vt = _vm ? ((+_vm[2]) + '월 ' + (+_vm[3]) + '일') : '예식 7일 전';

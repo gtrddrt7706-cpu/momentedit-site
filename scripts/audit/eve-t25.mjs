@@ -20,9 +20,9 @@ const clearEve = () => { const all = props.getProperties ? props.getProperties()
 const eveKeys = () => Object.keys((props.getProperties && props.getProperties()) || {}).filter((k) => /^EVE_/.test(k));
 const S0 = { on: { ring: 1, song: 1, bless: 1 }, mkc: {} };
 const PREP = [{ k: 'ring', cat: 'bring', who: 'couple', what: '반지 두 개 · 평소 끼던 반지여도 괜찮아요' }, { k: 'song', cat: 'ask', who: 'couple', what: '신랑 친구께 축가 부탁드리기' }, { k: 'bless', cat: 'bring', who: 'parents', what: '덕담 원고' }];
-let draft = { S: S0, summary: { prep: PREP } };
+let draft = { S: S0, summary: { prep: PREP } }, files = {};
 G._prodLoad = () => ({ ritualDraft: draft });
-const spy = () => { G.notifyKakao = (ev, code, x) => { sent.push({ ev, code, x }); return true; }; G._nfAdminLineEmail = (t) => { adminLines.push(String(t)); }; G._prodLoad = () => ({ ritualDraft: draft }); };   // world() 가 부를 때마다 제 발송 가로채기로 덮는다 — 고객을 세운 뒤 다시 건다
+const spy = () => { G.notifyKakao = (ev, code, x) => { sent.push({ ev, code, x }); return true; }; G._nfAdminLineEmail = (t) => { adminLines.push(String(t)); }; G._prodLoad = () => ({ ritualDraft: draft }); G._rfPrepPub = () => files; };   // world() 가 부를 때마다 제 발송 가로채기로 덮는다 — 고객을 세운 뒤 다시 건다
 const cust0 = (wed, over) => world(Object.assign({ 신랑이름: '김희준', 신부이름: '이미쿠', 상품타입: '시그니처', 개인코드: 'ME-EVE', 이메일: 't@example.com', 연락처: '01012345678', 현재단계: '제작중', 계약상태: '서명완료', 계약서버전: 'v1', 예식일: wed,
   동의기록: JSON.stringify({ 계약정보: { weddingDate: wed, weddingTime: '12:20' } }) }, over || {}), { 상태: '확정', 입금확인: '확인', 선택날짜: kstAhead(-150), 선택시간: '14:50', 토큰: 'BKTOK' });   // 가명
 const cust = (wed, over) => { const w = cust0(wed, over); spy(); return w; };
@@ -56,9 +56,22 @@ ok('③ 도착 시각이 없으면 0 · 기록 0 · 관리자 메일 한 줄(코
 // ④ 변수 값
 cust(TOM, { 동의기록: JSON.stringify({ 계약정보: { weddingDate: TOM, weddingTime: '09:00' } }) }); clearEve(); run();
 ok('④ #{도착} 09:00 → «오전 9시»', sent[0] && sent[0].x.arrive === '오전 9시', sent[0] && sent[0].x);
-draft = { S: { on: { ring: 1, song: 1, bless: 1 }, mkc: { 'p:ring:0': 1 } }, summary: { prep: PREP } };
-cust(TOM); clearEve(); run();
-ok('④ 챙길 것을 다 체크했으면 #{남은} = «· 준비 체크는 모두 마치셨어요»(부장 판정)', sent[0] && sent[0].x.left === '· 준비 체크는 모두 마치셨어요', sent[0] && sent[0].x);
+const REST = '· 남은 준비는 마이페이지에서 확인해 주세요', NONE = '· 준비 체크는 모두 마치셨어요';
+const PR2 = [{ k: 'ring', cat: 'bring', who: 'couple', what: '반지 두 개' }, { k: 'song', cat: 'ask', who: 'couple', what: '신랑 친구께 축가 부탁드리기' }];
+const leftOf = (S, f) => { draft = { S, summary: { prep: PR2 } }; files = f || {}; cust(TOM); clearEve(); run(); return sent[0] && sent[0].x.left; };
+let L;
+L = leftOf({ on: { ring: 1, song: 1 }, mkc: { 'p:ring:0': 1 } });
+ok(`④ (가) 물건은 다 챙겼는데 부탁(축가)이 남음 → «${REST}»`, L === REST, L);
+L = leftOf({ on: { ring: 1, song: 1 }, mkc: { 'p:ring:0': 1, 'p:song:0': 1 } });
+ok(`④ (가) 물건 · 부탁은 다 했는데 보낼 파일(축가 반주)이 안 옴 → «${REST}»`, L === REST, L);
+L = leftOf({ on: { ring: 1, song: 1 }, mkc: { 'p:ring:0': 1, 'p:song:0': 1 } }, { mr: { id: 'F1', name: 'mr.mp3' } });
+ok(`④ (가) 남은 것 0(물건 · 부탁 · 파일 다) → «${NONE}»`, L === NONE, L);
+L = leftOf({ on: { ring: 1, song: 1 }, mkc: { 'p:ring:0': 1, 'p:song:0': 1 }, guestVoice: 'couple' }, { mr: { id: 'F1', name: 'mr.mp3' } });
+ok(`④ (가) 서버가 다 셀 수 없는 줄(두 분 목소리)을 고른 분은 «모두 마치셨어요»를 말하지 않는다 → «${REST}»`, L === REST, L);
+L = leftOf({ on: { ring: 1, song: 1 }, mkc: { 'p:song:0': 1 } }, { mr: { id: 'F1', name: 'mr.mp3' } });
+ok('④ (가) 물건이 남았으면 물건 이름(다른 것이 다 끝났어도)', L === '· 챙기실 것: 반지 두 개', L);
+L = leftOf({ on: { ring: 1, song: 1 }, mkc: { 'p:ring:0': 1, 'p:song:0': 1 }, mu: { src: 'up' } }, { mr: { id: 'F1', name: 'mr.mp3' } });
+ok(`④ (가) 직접 올리기로 한 입장 곡이 안 옴 → «${REST}»`, L === REST, L);
 const P4 = ['반지 두 개', '혼인 서약서', '부케', '구두'].map((w, i) => ({ k: 'm' + i, cat: 'bring', who: 'couple', what: w }));
 draft = { S: { on: { m0: 1, m1: 1, m2: 1, m3: 1 }, mkc: {} }, summary: { prep: P4 } };
 cust(TOM); clearEve(); run();
@@ -68,6 +81,8 @@ ok('④ 빌더 변수 = #{이름} · #{도착} · #{남은}', JSON.stringify(Obj
 const msg0 = G._nfCustomerMsg('cust.eveReminder', '희준·미쿠', {});
 ok('④ 빌더 — 값이 비어 와도 승인 본문 줄이 비지 않는다(#{남은} 빈 날 값)', msg0.vars['#{남은}'] === '· 준비 체크는 모두 마치셨어요' && !!msg0.vars['#{도착}'], msg0.vars);
 ok('④ 대체 메일 글에 전각 줄표 없음', msg.text.indexOf('—') < 0, msg.text);
+const mN = G._nfCustomerMsg('cust.eveReminder', '희준·미쿠', { arrive: '오전 9시', left: NONE }).text, mR = G._nfCustomerMsg('cust.eveReminder', '희준·미쿠', { arrive: '오전 9시', left: REST }).text, mD = G._nfCustomerMsg('cust.eveReminder', '희준·미쿠', { arrive: '오전 9시', left: '· 메모.' }).text;
+ok('② 대체 메일 — #{남은} 뒤 마침표 한 번(«마치셨어요. 준비는») · 이미 마침표면 두 번 안 붙음 · 줄머리 «· » 없음', /마치셨어요\. 준비는/.test(mN) && /확인해 주세요\. 준비는/.test(mR) && /메모\. 준비는/.test(mD) && !/\.\./.test(mD) && !/ · 준비 체크/.test(mN), [mN, mD]);
 const md = fs.readFileSync(path.join(ROOT, 'automation/알림톡_템플릿_신청문안.md'), 'utf8');
 const APPROVED = '#{이름}님, 모먼트에디트와 계약하신 예식이 내일이에요.\n\n· 두 분 도착: #{도착}\n#{남은}\n\n본 메시지는 모먼트에디트와 예식 계약을 하신 고객님께, 예식 하루 전에 발송되는 정보성 메시지입니다.\n';
 const sec1 = md.split('## 1. 등록 템플릿')[1].split('## 2. 승인 후')[0];

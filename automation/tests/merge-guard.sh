@@ -25103,6 +25103,9 @@ chk 'EVE_T25_1130' automation/platform/95_notify.gs 6
 chk "'cust.eveReminder':     { to: 'customer', need: false, off: true," automation/platform/95_notify.gs 1   # 켜기 전까지 off — 아무것도 안 나간다
 chk "'25': \['cust.eveReminder'\]" automation/platform/95_notify.gs 1
 chk "var EVE_NONE = '· 준비 체크는 모두 마치셨어요';" automation/platform/95_notify.gs 1   # #{남은} 빈 날 값(부장 판정)
+chk "var EVE_REST = '· 남은 준비는 마이페이지에서 확인해 주세요';" automation/platform/95_notify.gs 1   # 물건은 다 챙겼는데 다른 남은 것(부장 판정 (가) · 3-1 검토)
+chk "    : (other || unsure) ? EVE_REST : EVE_NONE;" automation/platform/70_journey.gs 1   # «모두 마치셨어요»는 남은 것 0 일 때만
+chk "(/\[.!?\]\$/.test(_el) ? '' : '.')" automation/platform/95_notify.gs 1   # 대체 메일 #{남은} 뒤 마침표 한 번
 chk "function sendEveReminders() { _trigIn_(arguments\[0\]);" automation/platform/70_journey.gs 1
 chk "if (!meta || meta.off) return { ok: true, skipped: 'off', sent: 0 };" automation/platform/70_journey.gs 1
 chk "{ fn: 'sendEveReminders',        hour: 18," automation/platform/70_journey.gs 1
