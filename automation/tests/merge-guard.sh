@@ -24583,6 +24583,33 @@ if command -v node >/dev/null 2>&1; then _ph=$(node scripts/audit/prep-hub.mjs 2
     *) echo 'ok prep-hub: 화면은 재지 못했습니다(브라우저 없음) — 서버 · 목록은 통과' ;;
   esac
 fi
+# ★★[PREPCHK_1129 2026-11-29 부장 지시 · 준비 체크 단계 1] «준비할 것» → «준비 체크»(기능 스위치 PREPCHK_ON=false 로 병합 · 켜는 것은 따로 한 줄 PR)
+#   끈 판 = 지금 «준비할 것» 그대로(위 prep-hub 가 잰다) · 켠 판 = prep-check-ui(실화면 · __PREPCHK_FORCE) · 묶음 · 셈 · 질문 글 = prep-check(순수 함수 · 깨 보기)
+if command -v node >/dev/null 2>&1; then _pc=$(node scripts/audit/prep-check.mjs 2>&1); _pcr=$?
+  if [ "$_pcr" = 0 ]; then echo 'ok prep-check: 묶음 · 질문 넷 · 한 숫자 · 기기 기록 · 깨 보기'; else echo 'FAIL prep-check: 준비 체크 셈이 어긋났다 — node scripts/audit/prep-check.mjs'; printf '%s\n' "$_pc" | grep -E '^FAIL' | sed 's/^/    | /'; fail=1; fi
+  _pu=$(node scripts/audit/prep-check-ui.mjs 2>&1); _pur=$?
+  case "$_pur" in
+    0) echo 'ok prep-check-ui: 끈 판 «준비할 것» · 켠 판 줄 · 정리 화면 · 질문 창 · 끝 화면 · 칩 y748 · 아래 52' ;;
+    1) echo 'FAIL prep-check-ui: 준비 체크 화면이 어긋났다 — node scripts/audit/prep-check-ui.mjs'; printf '%s\n' "$_pu" | grep -E '^FAIL' | sed 's/^/    | /'; fail=1 ;;
+    *) echo 'ok prep-check-ui: 화면은 재지 못했습니다(브라우저 없음) — 셈은 prep-check 가 잰다' ;;
+  esac
+fi
+chk 'PREPCHK_1129' mypage.html 10
+chk 'var PREPCHK_ON=false;   // \[PREPCHK_1129\] 준비 체크 단계 1' mypage.html 1
+chk "window.__PREPCHK_FORCE===true" mypage.html 1
+chk "if(_pcOn()){ _pcRender(inner, L); return; }" mypage.html 1
+chk "html:row('준비할 것', '', 'mp_prepHub', '열기'" mypage.html 1   # 끈 판 줄 이름 그대로(옛 이름은 스위치를 끈 판에만)
+chk 'PREPCHK_1129' assets/prep-check.js 1
+chk '/assets/prep-check.js' mypage.html 1
+nochk 'prepchk=' mypage.html   # URL 값으로 켜지 않는다(고객이 켤 수 없게)
+# ★[PC_CHIP_BTN_1129 · PC_END_GROW_1129 · PC_LATE_ORDER_1129 · PC_SLOT_LEFT_1129 2026-11-29 부장 J-1129-99 · 3-1 J-1129-151] 준비 체크 질문 창 1회 반영
+chk 'PC_CHIP_BTN_1129' mypage.html 1
+nochk 'class="rev-chip pc-chip.*role="radio"' mypage.html
+nochk 'wz-err pc-err" role="alert"' mypage.html
+chk 'function _pcGrow(paint)' mypage.html 1
+chk 'PC_LATE_ORDER_1129' mypage.html 1
+chk 'PC_LATE_ORDER_1129' assets/prep-check.js 2
+chk '.pc-slot .wz-err{margin:0;font-family:var(--serif-ko);font-size:12px;line-height:1.6;color:var(--seal);text-align:left' mypage.html 1
 # ★[BOW_LINE_PLAIN_1123 2026-11-23 사장님 «자세 보기가 있으니 팁은 빼고 일반적으로 문구만»] 맞절 줄 머리 «팁 · 사진에 예쁘게 남는 인사예요» 걷음 · 짧은 판 «두 분이 마주 보고 서로에게 인사해요. 자세 보기»
 chk 'BOW_LINE_PLAIN_1123' order-preview.html 1
 nochk '팁 · 사진에 예쁘게 남는 인사' order-preview.html 0
