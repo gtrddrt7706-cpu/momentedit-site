@@ -18148,7 +18148,7 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/err-builder.mjs >/de
 chk 'PAY_UNKNOWN' automation/platform/98_pay_card.gs 5
 chk 'function _tossConfirmSafe(cfg, paymentKey, orderId, amount)' automation/platform/98_pay_card.gs 1
 nochk "error: '결제 승인에 실패했습니다. ' + (t.error || '')" automation/platform/98_pay_card.gs
-chk "if (!viaSession && isExpired(row.get('신청일시')))" automation/consultation/consultation-booking.gs 1
+chk "if (!viaSession && !_rbPlan && isExpired(row.get('신청일시')))" automation/consultation/consultation-booking.gs 1   # [REBOOK_1130] 세션 길은 기한 없음 그대로 + 허용된 다시 예약(_rbPlan · REBOOK_ON 꺼지면 늘 null)만 덧붙음 — 옛 기대를 새 줄로
 chk 'SCHED_SESSION_NO_EXPIRE' automation/consultation/consultation-booking.gs 2
 chk 'ADMIN_EXC_WHY' automation/consultation/consultation-booking.gs 1
 chk 'GETCOUPLE_JSON_ERR' automation/consultation/consultation-booking.gs 1
@@ -18835,7 +18835,7 @@ chk "font-size:16px;color:#3A2D22;background:#fff;outline:none}" automation/cons
 chk "line-height:1.85;color:#5A554C;text-wrap:pretty}" automation/consultation/consultation-booking.gs 1
 chk "margin-bottom:14px;text-wrap:pretty}" admin.html 1
 chk "title:'링크 확인이 필요해요'" admin.html 1
-chk "return { cal: _cal, mail: _mail };" automation/consultation/consultation-booking.gs 1
+chk "return { cal: _cal, mail: _mail, fresh: _fresh, refundReq: _rq };" automation/consultation/consultation-booking.gs 1   # [CANCEL_RESULT] 된 것만 말하게 · [CANCEL_T26_1130] fresh · refundReq 를 더했다(관리자 취소 알림이 T22 와 겹치지 않게)
 chk "if (!existingId) return null;" automation/consultation/consultation-booking.gs 1
 chk "'예약 정보가 바뀌었어요 · 새로고침해 주세요'" automation/admin/admin.gs 6
 chk "_trigMark_(_tl ? 'TRIG_PROBE' : 'TRIG_PROBE_X'" automation/platform/70_journey.gs 1
@@ -22897,6 +22897,9 @@ chk "'재생이 막혔어요 (코드 M7)'" console.html 2
 chk 'CON_STALL_CODE_1129' console.html 3
 nochk '소리를 재생하지 못했어요' console.html 0
 chk 'function _goOther(t)' console.html 1   # [B2_NA_13]
+chk "\['#bBack', '#bMute', '#bWait'\].forEach(function(s){ var b = \$(s); if (b) b.addEventListener('click', function(e){ if (e.detail > 0)" console.html 1   # ★[PRESENTER_BLUR_1130 J-1129-163] 보조 단추 셋은 포인터로 누른 뒤 손을 뗀다(키보드로 온 것은 그대로)
+chk "&& !(e.code === 'PageDown' && String(e.target.tagName || '') === 'BUTTON')) return;" console.html 1   # ★[PRESENTER_NEXT_1130] 단추에 손이 있어도 PageDown = 다음 · 막대 방향키 · 단추 Space 는 종전대로
+nochk "if (_goOther(e.target) && e.code !== 'Escape') return;" console.html 0
 chk 'if (e.repeat && (e.code' console.html 1
 chk 'function letterFaceHint(S)' assets/ritual-cue.js 1   # [B2_NA_14]
 chk "aid:'letter:face'" order-preview.html 1
@@ -24592,6 +24595,18 @@ chk 'SEND_LIST_SYNC' assets/send-list.js 2
 if command -v node >/dev/null 2>&1; then node scripts/audit/send-list-sync.mjs >/dev/null 2>&1; _sl=$?; node scripts/audit/send-list-sync.mjs --selftest >/dev/null 2>&1; _sls=$?
   if [ "$_sl" = 0 ] && [ "$_sls" = 0 ]; then echo 'ok send-list-sync: «준비할 것» 규칙 = 원천 ritual-open prepOf · 깨 보기 빨강'; else echo 'FAIL send-list-sync: «준비할 것» 규칙이 원천과 갈라졌다 — node scripts/audit/send-list-sync.mjs'; fail=1; fi
 fi
+# ★[PREP_MISS_1130 2026-11-30 7부 J-1129-146 ③] 관리자 홈 «자료 빠짐 n» 칩 · 아침 보고 «준비 파일 마감 3일 안» — 서버(admin.gs _prepMissOf_)가 send-list.js 규칙으로 센다
+chk 'function _prepMissOf_(S, prep, wed, today)' automation/admin/admin.gs 1   # [PREP_MISS_1130] 원천 규칙을 옮긴 한 함수
+chk 'PREP_MISS_SYNC' automation/admin/admin.gs 1   # [PREP_MISS_SYNC] 홈 «자료 빠짐» 규칙 = send-list.js(scripts/audit/prep-miss-sync.mjs)
+chk 'if (_pm.n) prepMiss\[code\] = { n: _pm.n, late: _pm.late };' automation/admin/admin.gs 1   # [PREP_MISS_1130] 홈 응답에 코드 → 자료 빠짐 n · 마감 지남
+chk 'kindLine: kindLine, prepDue: prepDue,' automation/admin/admin.gs 1   # [PREP_MISS_1130] 아침 보고 줄(코드만 · 이름 · 연락처 없음)
+chk "if (brief.prepDue && brief.prepDue.length) rows.push(\['준비 파일 마감 3일 안" automation/platform/96_ai_cost.gs 1   # [PREP_MISS_1130] 아침 보고에 있을 때만 한 줄
+chk "+pmChip(it.code)+'</div>'+" admin.html 1   # [PREP_MISS_1130] 처리할 일 이름 옆 칩
+chk "+pmChip(c.code)+" admin.html 1   # [PREP_MISS_1130] 진행 중 현황 이름 옆 칩
+if command -v node >/dev/null 2>&1; then node scripts/audit/prep-miss-sync.mjs >/dev/null 2>&1; _pm=$?; node scripts/audit/prep-miss-sync.mjs --selftest >/dev/null 2>&1; _pms=$?
+  if [ "$_pm" = 0 ] && [ "$_pms" = 0 ]; then echo 'ok prep-miss-sync: 홈 «자료 빠짐» 규칙 = send-list.js · 깨 보기 빨강'; else echo 'FAIL prep-miss-sync: 홈 «자료 빠짐» 규칙이 send-list.js 와 갈라졌다 — node scripts/audit/prep-miss-sync.mjs'; fail=1; fi
+  node scripts/audit/prep-miss-home.mjs >/dev/null 2>&1 && echo 'ok prep-miss-home: 진짜 adminHome 여러 고객 · 칩 · 아침 보고 줄 · 보낸 것 0' || { echo 'FAIL prep-miss-home: node scripts/audit/prep-miss-home.mjs'; fail=1; }
+fi
 if command -v node >/dev/null 2>&1; then _ph=$(node scripts/audit/prep-hub.mjs 2>&1); _phr=$?
   case "$_phr" in
     0) echo 'ok prep-hub: «준비할 것» 줄 · 전체 화면 · 올리기 · 체크 · 원고 · 서버 열쇠' ;;
@@ -24899,7 +24914,12 @@ chk "가사 빼고는 처음 한 번 67MB 정도 받아요" assets/entry-music.j
 chk "url: '/assets/vendor/mdx/UVR-MDX-NET-Inst_HQ_3.onnx', bytes: 66759214, sha: '317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc'" assets/entry-mr-worker.js 1
 chk "import \* as ort from '/assets/vendor/ort-1.22.0/ort.webgpu.min.mjs';" assets/entry-mr-worker.js 1
 nochk "cdn.jsdelivr.net\|huggingface.co" assets/entry-mr-worker.js
-nochk "MR_ON=true" assets/entry-music.js
+# ★★[MR_ALL_ON_1130 J-1129-195 대표님 11/30 «반영해 봐»] 스위치 기본 켬(종전 nochk "MR_ON=true" = 끈 채 들어가기 · MR_SWITCH_1129) — ?mr=0 이면 끄고 기기에 기억 · MR_TEST 는 ?mr=1 만 · 되돌림 PR 이 열려 있다
+chk 'MR_ALL_ON_1130' assets/entry-music.js 1
+chk "return localStorage.getItem('me_mr_on')!=='0'; }catch(x){ return true; } })();" assets/entry-music.js 1
+chk "try{ localStorage.setItem('me_mr_on','0'); }catch(x){} return false; }" assets/entry-music.js 1   # ?mr=0 = 끄고 기기에 «꺼짐» 기억
+chk 'var MR_TEST=(function(){ try{ return /' assets/entry-music.js 1   # 받기 · 만들기 초는 ?mr=1 에서만(바로 다음 글이 mr=1)
+chk 'mr=1(&|\$)/.test(location.search); }catch(x){ return false; } })();' assets/entry-music.js 1
 # ★★[MR_STICKY_1129 J-1129-30 · MU_UP_HINT_1129 J-1129-117 2026-11-29 부장 · COO 승인] 시험 스위치를 그 기기에 붙여 둔다(?mr=1 → me_mr_on=1 · ?mr=0 → 지움 · 손님 기기 기본은 꺼짐 그대로)
 #   · 입장 음악 아래 한 줄 «두 분이 고른 곡을 누르면 곡을 올릴 수 있어요»(안 골랐으면 «고르지 않으시면 스튜디오가 준비해요»와 한 줄 · «두 분이 고른 곡»이면 걷힘) · 실행 검사 scripts/audit/mr-sticky.mjs
 chk 'MR_STICKY_1129' assets/entry-music.js 1
@@ -24929,7 +24949,7 @@ nochk "  'songs.json': 'b61c1f59a9d6a1ae963525b9c8d2ffe99e5b9f5592f427893e2f3b6c
 chk 'MR_TEST_TIMER_1129' assets/entry-music.js 1
 chk "return ' · 받기 '+dl+'초 · 만들기 '+mk+'초';" assets/entry-music.js 1
 # ★[PUBCONSENT_1129 2026-11-29 J-1129-43 · 계약서 제13조 ③] 사진 공개 동의 — 스위치 끈 채 · 두 장 · 저장하기 전엔 저장 0 [PUB_SAVE_ONLY] · 두 분 동의 · 거둠 메일
-chk 'var PUBCONSENT_ON = false;' assets/pub-consent.js 1
+chk 'var PUBCONSENT_ON = true;' assets/pub-consent.js 1   # [PUBCONSENT_ON_1130 J-1129-189 대표님 11/30 «추천대로 진행»] 켬 · 되돌리기는 false 한 줄
 chk 'PUB_SAVED_CLOSED' assets/pub-consent.js 1   # [J-1129-154 상1] 저장 중 닫아도 줄을 새로 그림
 chk 'PUB_BUSY' assets/pub-consent.js 2
 chk 'PUB_FOCUS_TRAP' assets/pub-consent.js 1
@@ -24963,6 +24983,7 @@ chk "getProperty('OPEN_NOTICE_ON')" automation/consultation/consultation-booking
 chk "action: 'openNotice'" api/open-notice.js 1
 chk 'OPEN_NOTICE_1129' scripts/audit/open-notice.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/open-notice.mjs >/dev/null 2>&1; _on=$?; if [ "$_on" != 0 ]; then echo "FAIL open-notice: 오픈 소식 받기(스위치 · 동의 · 한 줄 · 상한)가 어긋났습니다 — node scripts/audit/open-notice.mjs [OPEN_NOTICE_1129]"; fail=1; else echo "ok open-notice [OPEN_NOTICE_1129]"; fi; fi
+if command -v node >/dev/null 2>&1; then node scripts/audit/cancel-t26.mjs >/dev/null 2>&1; _t26=$?; if [ "$_t26" != 0 ]; then echo "FAIL cancel-t26: 관리자 취소 알림톡 T26 — 한 번 취소 = 한 통 · 셀프 취소엔 없음 · 꺼짐이면 0 · node scripts/audit/cancel-t26.mjs"; fail=1; fi; fi   # [CANCEL_T26_1130]
 # ★[OPEN_NOTICE_MAIL_1129 · ON_FORM_1129 · PRIV_OPEN_NOTICE_1129 2026-11-29 부장 지시 J-1129-54 · 3-0 검토 docs #174] 오픈 소식 받기 — 켜기 전 네 곳
 #   ① 동의 칸 미리 체크 없음 · 체크해야 «받기» · 작은 글씨 네 줄  ② 처리방침 01 · 02 · 03 · 위탁  ③ 꼬리표 90일 · 지난 값 지움  ④ 확인 메일(광고 아님) · 오픈 메일 «(광고)» · 수신 거부
 #   동의 문장 · 안내 글은 대표님 승인 11/29 23:03(J-1129-83 «추천대로») — 글자를 바꾸면 아래 문장 핀이 빨강
@@ -24993,6 +25014,37 @@ chk 'if(_rfV||_rfP) h+=' admin.html 1   # [RF_HUB_1130] 준비 파일만 있어�
 chk 'function admPrepHtml(rf)' admin.html 1   # [RF_HUB_1130] 준비 파일 넷 줄(SendList.build 한 원천)
 chk 'src="/assets/send-list.js' admin.html 1   # [RF_HUB_1130] 관리 화면도 마이페이지와 같은 «준비할 것» 원천
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
+# ── 2026-11-29 하객 화면 방 · 부장 J-1129-99 고칠 것 넷(점검 docs #179 · 틀림 1 · 확인 3)
+chk 'CUE_BAND_1129' assets/seat-plan.js 2                                   # ① 확대 그림 맨 위 알약 띠 40px — «전체 보기»가 1번 테이블 맨 위 이름표를 덮지 않게(좌석표 · 하객 안내 · 마이페이지 편집기)
+chk "sc.classList.toggle('smap-band', over);" assets/seat-plan.js 1
+chk ".smap-scroll.smap-band{padding-top:40px!important}" assets/seat-plan.js 1
+chk 'SEAT_NAME_FULL_1129' seat.html 1                                       # ② 좌석 이름표 말줄임 없음 — 네 글자 9.5px 한 줄 · 다섯 글자 이상 두 줄
+chk 'SEAT_NAME_FULL_1129' guide.html 1
+chk 'NAME_FIT_1129' assets/seat-plan.js 2                                   # ② 돌려보내기 1회 — 11px 한 줄 · 겹칠 때만 두 줄(띄어쓰기 · 성 뒤에서만 · 낱말을 끊지 않는다)
+chk 'P.fitNames = function(sc, sel)' assets/seat-plan.js 1
+chk 'if(typeof sc._nmFit === "function") sc._nmFit();' assets/seat-plan.js 1
+chk 'function nmHtml(nm)' seat.html 1
+chk 'function nmHtml(nm)' guide.html 1
+chk "ME_SEAT_PLAN.fitNames(g, '.smap-s .seat')" seat.html 1
+chk "ME_SEAT_PLAN.fitNames(g, '.smap-s .gr-nm, .smap-s .gr-me')" guide.html 1
+chk '.gmap .smap-s .seat{position:static;transform:none;max-width:none;font-size:11px;' seat.html 1
+nochk 'font-size:9.5px;padding:3px 5px;text-overflow:clip' seat.html      # 이름표는 11px 아래로 줄이지 않는다(부장 검토)
+nochk 'word-break:break-all;line-height:1.25' seat.html                   # 낱말 · 글자 가운데서 끊지 않는다(부장 검토)
+nochk 'word-break:break-all;line-height:1.25' guide.html
+chk 'LETTER_NOVALIDATE_1129' live.html 1                                    # ③ 빈 편지도 브라우저 말풍선 대신 칸 아래 오류 줄
+chk 'id="letterForm" autocomplete="off" novalidate' live.html 1
+chk 'LETTER_LIVE_1129' live.html 5                                          # ④ 보내기 결과 줄(aria-live) · 성공 = 결과 제목 · 실패 = «다시 시도»로 초점
+chk 'id="lfLive" role="status" aria-live="polite"' live.html 1
+chk 'try { retryBtn.focus(); } catch (_) {}' live.html 1
+chk 'SIDE_VIEW_1130' assets/seat-plan.js 5                                  # ② 돌려보내기 2회 — 확대 그림은 한쪽 묶음(테이블 + 이름표) 통째로 · 흐림은 빈 자리에만 · 넓은 화면도 넘치면 한눈 그림부터
+chk 'P.sideView = function(sc, side, smooth)' assets/seat-plan.js 1
+chk 'var sv = over && svMask(sc, x, sc.clientWidth);' assets/seat-plan.js 1
+chk "if(sc._grp){ P.sideView(sc, dir === 'r' ? 'R' : 'L', true); return; }" assets/seat-plan.js 1
+chk 'var over = sc.scrollWidth > sc.clientWidth + 2 || !!sc._ovNeed;' assets/seat-plan.js 1
+chk "if(g&&g._grp) return;" seat.html 1
+chk "if(g._grp){ ME_SEAT_PLAN.edgeCue(g); return; }" guide.html 1
+chk 'SIDE_VIEW_1130' scripts/audit/seat-label-cut.mjs 2                       # 실렌더 검사 «잘리거나 흐림에 걸린 이름표 0»(처음 · 확대 × 360 · 390 · 1280) · 반증: 지난 판(081dafc)으로 돌리면 빨강 8
+if command -v node >/dev/null 2>&1; then node scripts/audit/seat-label-cut.mjs >/dev/null 2>&1; _slc=$?; if [ "$_slc" = 1 ]; then echo 'FAIL seat-label-cut: 좌석 · 안내 그림 처음 화면 · 확대 화면에 잘리거나 흐림에 걸린 이름표가 있습니다 — node scripts/audit/seat-label-cut.mjs'; fail=1; elif [ "$_slc" = 2 ]; then echo 'skip seat-label-cut: 브라우저 없음'; else echo 'ok seat-label-cut: 처음 · 확대 화면 이름표 잘림 · 흐림 0 (360 · 390 · 1280)'; fi; fi
 # ★[ON_CHECK_SEAL_1129 2026-11-29 부장 검토 J-1129-54] 오픈 소식 동의 체크 칸 = 진사(브라우저 기본 파랑 금지)
 chk 'id="onConsent"[^>]*accent-color:var(--seal' index.html 1
 # ★[PRIV_DATE_FILL_1129 2026-11-29 3-1 교차 · 부장 J-1129-54 ①] 처리방침 맨 위 · 개정 공고일자 · 시행일자의 «○»는 병합하는 날로 채운다 — 채우기 전에는 빨강(빈 날짜가 라이브에 나가지 않게)
@@ -25009,15 +25061,53 @@ nochk ' · 그 앞 개정 2026' privacy.html
 chk '식순 입장 음악을 직접 올린 경우: 곡 파일, 곡 정보(제목·가수), 입장 자리 · 가사 빼기를 고른 경우: 그 곡으로 만든 반주 구간' privacy.html 1
 chk '축사·덕담 원고, 그리고 함께 적어 주신 곡 이름·부르는 분 성함' privacy.html 1
 chk '이미 받던 입장 곡 파일' privacy.html 1   # 예전 수집을 감추지 않는다(J-1129-164 지시 · 이미 공고한 이력 그대로)
+# ── 2026-11-30 하객 화면 방(3-9) · 부장 J-1129-188 원고 자동 삭제 · 마이페이지 화면 몫(기능 스위치 끈 채 · 서버는 7부)
+chk 'SCRIPT_PURGE_1130' mypage.html 10                                     # 서버 scriptPurge { due | gone } 하나로 그림 · 날짜 셈 없음 · 글은 기획서 3부 칸 그대로
+chk 'var SCRIPT_PURGE_UI=false;' mypage.html 1                              # 켜는 날(서버 스위치 · 처리방침 문장과 같은 날)까지 꺼 둔다
+chk "gone:'예식 뒤 30일이 지나 원고를 지웠어요', fgone:" mypage.html 1
+chk "keep:'식순과 다른 자료는 그대로 있어요.' };" mypage.html 1
+chk "return '원고는 '+d+'에 지워져요';" mypage.html 1
+chk "return d+'에 원고를 지워요. 필요하시면 그 전에 복사해 두세요.';" mypage.html 1
+chk 'if(r.purged) return r.purged;' mypage.html 1
+chk "fgone:'예식 뒤 30일이 지나 파일을 지웠어요'" mypage.html 1           # 받은 파일도 같은 날 지운 줄(scriptPurge.files { gone, keys } · 7-0 꼴 · 부장 #1897 확인)
+chk 'function _spFilesOf(p){' mypage.html 1
+chk 'SCRIPT_PURGE_1130' scripts/audit/script-purge-ui.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/script-purge-ui.mjs >/dev/null 2>&1; _spu=$?; if [ "$_spu" = 1 ]; then echo 'FAIL script-purge-ui: 원고 자동 삭제 안내(7일 전 · 지운 뒤 · 내 완성물 · 스위치 꺼짐)가 어긋났습니다 — node scripts/audit/script-purge-ui.mjs'; fail=1; elif [ "$_spu" = 2 ]; then echo 'skip script-purge-ui: 브라우저 없음'; else echo 'ok script-purge-ui: 원고 자동 삭제 안내 · 스위치 꺼짐 그대로'; fi; fi
 # ★★[CONSOLE_NEXT_TEXT_1130 2026-11-30 6-0 명세 J-1129-126 · 기획서 ③-1] 당일 콘솔 진행 화면(진행자만) — «다음» 칸에 다음 멘트 글(그 큐의 c.text 글자 그대로) · 누를 때 한 줄(hintOf) · PC 1200 이상 전체 순서(블록 단위 · 두 번 눌러 이동) · 머리 줄 «끝 예상 HH:MM»
 #   스위치를 끈 채 들어간다(?nx=1 로만 · 꺼짐 = 지금 화면 · 검사 ⑥) · 고객 화면(embed=1)에는 한 줄도 안 낸다 · 소리 · GO · 큐 순서 · ritual-cue.js 는 그대로 · 다음 칸 높이 고정 — 동작은 console-next-1130 이 잰다(브라우저 · CI 칸 i)
 chk 'CONSOLE_NEXT_TEXT_1130' console.html 8
-chk "var NX_ON = !GUEST && QS.get('nx') === '1';" console.html 1   # 스위치 — 꺼져 있으면 지금 화면 그대로 · 주소 ?nx=1 로만 켠다(COO 조건 · 켜는 것은 6-0)
+chk "var NX_ON = !GUEST && QS.get('nx') !== '0';" console.html 1   # [NX_DEFAULT_ON_1130] 대표님 11/30 «켬» — 진행자 화면 기본 켜짐 · 되돌릴 길 ?nx=0 · 고객 화면은 꺼짐(옛 «?nx=1 로만»은 은퇴)
+nochk "var NX_ON = !GUEST && QS.get('nx') === '1';" console.html
+chk 'NX_DEFAULT_ON_1130' scripts/audit/console-next-1130.mjs 2
 chk "function nxText(c){ return c ? (ownTxtFor(c) || c.text || '') : ''; }" console.html 1   # 다음 멘트 = 지금 카드(#nTxt)와 같은 식 · 엔진 글 그대로
 chk "nxPaint(n1); ordPaint(); etaPaint();" console.html 1
 chk "body.guest .u1x, body.guest .ord, body.guest .bar .eta{display:none !important}" console.html 1   # 고객 화면엔 새 칸 없음
 chk "if (ORD_ARM && ORD_ARM.k === k && Date.now() - ORD_ARM.t < 4000) { ORD_ARM = null; fire(b.i); return; }" console.html 1   # 늘 떠 있는 줄은 두 번 눌러야 움직인다
 chk "if (q.fire === 'clock' && q.atMin != null && startAt && !clockGone(q)) t = Math.max(t, startAt + q.atMin \* 60000);" console.html 1   # 끝 예상 — 시각 큐 앞으로 당기지 않는다
 chk 'CONSOLE_NEXT_TEXT_1130' scripts/audit/console-next-1130.mjs 1
-chk "{ name: i, tests: 'console-next-1130' }" .github/workflows/merge-guard.yml 1
+chk 'body.nx .u1x .hn:empty + .nxw .nx{height:calc(7.8em + 6px);-webkit-line-clamp:5}' console.html 1   # [NX_HN_FOLD_1130] 누를 때 없는 큐 · 빈 두 줄을 접고 멘트 글 자리로(칸 높이 그대로) — console-next-1130 ①
+chk 'NX_HN_FOLD_1130' scripts/audit/console-next-1130.mjs 1
+chk "{ name: i, tests: 'console-next-1130 console-smr-1130' }" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
+chk "'cust.consultCanceled': { to: 'customer', need: false, off: true," automation/platform/95_notify.gs 1   # [CANCEL_T26_1130] 템플릿 T26 승인 전엔 꺼 둔다 · 켜는 PR 에서 이 줄과 관리 화면 취소 창 줄을 함께 바꾼다
+chk 'if (!cr || !cr.fresh || cr.refundReq) return false;' automation/consultation/consultation-booking.gs 1   # [CANCEL_T26_1130] 한 번 취소 = 한 통(T22 나갔으면 T26 생략 · 이미 취소면 0)
+chk '_notifyAdminCancel_(' automation/consultation/consultation-booking.gs 3   # [CANCEL_T26_1130] 정의 + doAdminCancel + cancelByRow(고객 셀프 취소 길에는 없음)
+# ★[REBOOK_1130 2026-11-30 J-1129-174 2단계 · 부장 확인 docs #191] 관리자 취소 뒤 «다시 예약하기»(고객 길만) — 서버 · 화면 스위치 둘 다 꺼진 채로 들어간다
+#   켜는 날: 대표님 승인(예약금 두 갈래) + 관리 화면 허용 체크 · REBOOK_OK 저장 · T26(7부 몫) · 끈 판은 지금 화면 · 거절 글 그대로
+chk '^var REBOOK_ON = false;' automation/consultation/consultation-booking.gs 1
+chk '^var REBOOK_UI_ON = false;' mypage.html 1
+chk "case 'rebookPick':" automation/consultation/consultation-booking.gs 1
+chk "'acceptProposal', 'rebookPick'" automation/platform/95_notify.gs 1
+chk 'REBOOK_1130' scripts/audit/rebook.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/rebook.mjs >/dev/null 2>&1; _rb=$?; if [ "$_rb" != 0 ]; then echo "FAIL rebook: 다시 예약하기(스위치 · 허용 표시 · 예약금 갈래 · 단계 · 끈 판 그대로)가 어긋났습니다 — node scripts/audit/rebook.mjs [REBOOK_1130]"; fail=1; else echo "ok rebook [REBOOK_1130]"; fi; fi
+chk "if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) renderConsult" mypage.html 1
+# ★★[SONG_MR_1130 2026-11-30 6-0 명세 J-1129-126 ③-2a · 1-0 값] 당일 콘솔 축가 반주(MR) — 스위치 ?smr=1 로만(꺼짐 = 지금 화면 · 소리) · 목록 key 'mr'(스튜디오 확인 ✓ 먼저 → 가장 새 파일) · −16 LUFS · 정점 −1 dBFS 이득만(자르기 · 페이드 · 다듬기 없음) ·
+#   축가 사람 구간 첫 GO = MR 시작(저절로 틀지 않음) · 틀고 있으면 멈춤 · «MR 처음부터» · 끝 · 멈춘 뒤 GO = 축가 마무리 · 파일 없음 «MR 없음 · 넘기기» · 전체 정지 · 뒤로 = 거둠 · 음악만 멈춤 = 마스터 아래 — 동작은 console-smr-1130 이 잰다(브라우저 · CI 칸 i)
+chk 'SONG_MR_1130' console.html 8
+chk "var SMR_ON = !GUEST && QS.get('smr') === '1';" console.html 1   # 스위치 — 꺼져 있으면 지금 화면 · 소리 그대로
+chk "if (typeof smrTap === 'function' && smrTap()) return;" console.html 1   # 축가 사람 구간 첫 GO = MR 시작(입장 곡 잇기 · 축배 오름과 같은 자리)
+chk "if (ok && ok.id) fs.forEach(function(x){ if (!f && x.key === 'mr' && String(x.id) === String(ok.id)) f = x; });" console.html 1   # 스튜디오 확인 ✓ 파일 먼저
+chk "var SMR_LUFS = -16, SMR_PEAK_DB = -1;" console.html 1   # 1-0 값(−16 LUFS · 정점 −1)
+chk "function smrSync(){ if (!SMR) return; if (SMR.i >= 0 && (SMR.i !== cur || phase !== 'live')) smrStop();" console.html 1   # 순서가 바뀌거나 사람 구간을 벗어나면 거둔다(전체 정지 · 뒤로 · 점프)
+chk 'SONG_MR_1130' scripts/audit/console-smr-1130.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/console-smr-1130.mjs >/dev/null 2>&1; _smr=$?; if [ "$_smr" = 1 ]; then echo 'FAIL console-smr-1130: 당일 콘솔 축가 반주(받기 · 크기 · 시작 · 멈춤 · 처음부터 · 끝 · 거두기 · 파일 없음 · 스위치)가 깨졌습니다 — node scripts/audit/console-smr-1130.mjs'; fail=1; elif [ "$_smr" = 0 ]; then echo 'ok console-smr-1130: 당일 콘솔 축가 반주'; else echo 'skip console-smr-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
