@@ -25211,6 +25211,8 @@ chk "return RitePack.attach(L, CLIPS, RF_OWN, RF_ORIG);" console.html 1   # 팩 
 chk 'RITE_PACK_SLUG' assets/rite-pack.js 2   # 큐 슬러그로 짝(파일 이름에서 떼면 예시 문구 파일 4곳 멈춤 · 11/30 실측)
 chk 'RITE_PACK_MEXP' assets/rite-pack.js 1   # 팩 표 지울 날(없으면 다음 날 열 때 지워져 «안 받음»)
 chk 'RITE_PACK_1130' scripts/audit/rite-pack.mjs 1
+chk 'RITE_PACK_FRESH' assets/rite-pack.js 1   # 같은 슬러그로 바뀐 나레이션은 인터넷 될 때 열면 그 파일만 새 판(1-0 부탁 J-177)
+chk 'return rpkFresh();' console.html 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/rite-pack.mjs >/dev/null 2>&1; _rpk=$?; if [ "$_rpk" != 0 ]; then echo 'FAIL rite-pack: 예식 팩(목록 · 슬러그 · 판 · 지울 날 · 축가 반주 key)이 깨졌습니다 — node scripts/audit/rite-pack.mjs (브라우저 검사는 --live · --console)'; fail=1; else echo 'ok rite-pack: 예식 팩'; fi; fi
 # ★[CT_NUM_LINING 2026-11-30 J-1129-198 R2-4 · 부장 판정] 계약서 조 번호 · 목차 · 바닥글 숫자 lining-nums · 목차 «중요» 10px — CSS 만(계약 글 그대로)
 chk '.toc-list a .tn,.art-num,footer{font-variant-numeric:lining-nums}' contract/v1-1.html 1

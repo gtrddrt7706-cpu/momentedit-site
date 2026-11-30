@@ -92,7 +92,7 @@
       return f(it.url, { cache: 'reload' }).then(function (r) {
         if (!r || !r.ok) { var e = new Error('http'); e.code = 'L0'; throw e; }
         var tag = (r.headers && r.headers.get && (r.headers.get('etag') || r.headers.get('last-modified'))) || '';
-        return r.blob().then(function (b) { if (!b || !b.size) { var e2 = new Error('empty'); e2.code = 'L7'; throw e2; } return put(it.key, { blob: b, mime: b.type || 'audio/mpeg', bytes: b.size, tag: tag, slugs: (it.slugs || [it.slug]).filter(Boolean), exp: exp, at: now != null ? now : Date.now() }).then(function (w) { if (!w) { var e3 = new Error('put'); e3.code = 'L4'; throw e3; } return b.size; }); });
+        return r.blob().then(function (b) { if (!b || !b.size) { var e2 = new Error('empty'); e2.code = 'L7'; throw e2; } return put(it.key, { blob: b, mime: b.type || 'audio/mpeg', bytes: b.size, tag: tag, url: it.url, file: it.file, slugs: (it.slugs || [it.slug]).filter(Boolean), exp: exp, at: now != null ? now : Date.now() }).then(function (w) { if (!w) { var e3 = new Error('put'); e3.code = 'L4'; throw e3; } return b.size; }); });
       }, function () { var e = new Error('net'); e.code = 'L6'; throw e; })
         .then(function (sz) { res.ok.push({ key: it.key, bytes: sz }); if (opt.onStep) opt.onStep(res.ok.length + res.fail.length, L.length); },
           function (e) { res.fail.push({ key: it.key, file: it.file, code: (e && e.code) || 'L9' }); if (opt.onStep) opt.onStep(res.ok.length + res.fail.length, L.length); });
@@ -100,6 +100,24 @@
     var lane = function () { if (i >= L.length) return Promise.resolve(); var it = L[i++]; return one(it).then(lane); };
     var lanes = []; for (var k = 0; k < n; k++) lanes.push(lane());
     return Promise.all(lanes).then(function () { return res; });
+  }
+
+  /* ★[RITE_PACK_FRESH 2026-11-30 1-0 부탁 J-177] 같은 슬러그로 파일이 바뀔 수 있다(대표님 «좋음» 뒤 다시 받은 녹음) — 팩에 받을 때의 판(ETag · Last-Modified · 크기)을 두고,
+     인터넷이 될 때 열면 HEAD 로 서버 판과 맞춰 본다 · 다르면 그 파일만 다시 받는다(받기 실패면 옛 판 그대로 · 끊긴 날엔 묻지 않는다) · 나레이션 파일 표 · 슬러그는 1부 몫이라 읽기만 */
+  function checkNarr(opt) {
+    opt = opt || {}; var f = opt.fetch || (typeof fetch !== 'undefined' ? fetch : null);
+    return keys().then(function (ks) {
+      var L = ks.filter(function (k) { return /^n\|/.test(k); });
+      return Promise.all(L.map(function (k) { return get(k).then(function (r) {
+        if (!r || !r.url) return null;
+        return f(r.url, { method: 'HEAD', cache: 'no-store' }).then(function (h) {
+          if (!h || !h.ok) return null;
+          var tag = (h.headers.get('etag') || h.headers.get('last-modified') || ''), len = +(h.headers.get('content-length') || 0);
+          var changed = (tag && r.tag && tag !== r.tag) || (len && r.bytes && len !== r.bytes);
+          return changed ? { kind: 'n', key: k, file: r.file || k.slice(2), url: r.url, slugs: r.slugs || [], slug: (r.slugs || [])[0] || '' } : null;
+        }, function () { return null; });
+      }); })).then(function (A) { return A.filter(Boolean); });
+    });
   }
 
   /* ── 두 분 목록 파일 바이트(입장 곡 · 반주 · 축가 반주) — 예식일을 모르면 두지 않는다 ── */
@@ -132,7 +150,7 @@
   /* ── 콘솔에 물리기 — #fClips 와 같은 규칙 [CON_OWN_FIRST] ──
      · 두 분 소리가 물린 자리(RF_OWN)는 덮지 않고 나레이션 대신(RF_ORIG)으로
      · 이미 물린 것(디렉터가 고른 클립 폴더 · 앞서 물린 팩)은 덮지 않는다(손으로 고른 것이 이긴다) */
-  function attach(items, CLIPS, RF_OWN, RF_ORIG, mkUrl) {
+  function attach(items, CLIPS, RF_OWN, RF_ORIG, mkUrl, track) {   // track[슬러그] = 팩이 물린 주소([RITE_PACK_FRESH] 새 판으로 바꿀 때 팩이 물린 자리만 바꾼다)
     mkUrl = mkUrl || function (b) { return URL.createObjectURL(b); };
     var L = (items || []).filter(function (it) { return it.kind === 'n'; }), n = 0;
     return Promise.all(L.map(function (it) {
@@ -140,9 +158,9 @@
         if (!r || !r.blob || dead(r)) return;
         var sls = (r.slugs && r.slugs.length) ? r.slugs : (it.slugs || [it.slug]), u = null;   // [RITE_PACK_SLUG] 받을 때 적은 큐 슬러그
         sls.filter(Boolean).forEach(function (sl) {
-          if (RF_OWN && RF_OWN[sl]) { if (RF_ORIG && !RF_ORIG[sl]) { RF_ORIG[sl] = u = u || mkUrl(r.blob); n++; } return; }
+          if (RF_OWN && RF_OWN[sl]) { if (RF_ORIG && !RF_ORIG[sl]) { RF_ORIG[sl] = u = u || mkUrl(r.blob); if (track) track[sl] = u; n++; } return; }
           if (CLIPS[sl]) return;
-          CLIPS[sl] = u = u || mkUrl(r.blob); n++;
+          CLIPS[sl] = u = u || mkUrl(r.blob); if (track) track[sl] = u; n++;
         });
       });
     })).then(function () { return n; });
@@ -156,7 +174,7 @@
     today: today, addDays: addDays, dead: dead, sHash: sHash, hash4: hash4, canon: canon,
     narrNeed: narrNeed, need: need, ownNeed: ownNeed, OWN_LAB: OWN_LAB, missing: missing,
     open: open, put: put, get: get, keys: keys, del: del, sweep: sweep,
-    fetchNarr: fetchNarr, ownKey: ownKey, putList: putList, getList: getList, putOwn: putOwn, getOwn: getOwn,
+    fetchNarr: fetchNarr, checkNarr: checkNarr, ownKey: ownKey, putList: putList, getList: getList, putOwn: putOwn, getOwn: getOwn,
     narrVer: narrVer, putManifest: putManifest, getManifest: getManifest, line: line, whenOf: whenOf,
     attach: attach, persist: persist
   };

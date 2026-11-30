@@ -3108,7 +3108,7 @@ document.addEventListener('keydown', function(e){
      ③ 빠진 것: 시작 전에 줄마다 · «시작»을 처음 누를 때 한 번 띄우고(막지 않음 · 6-0 결정 2) 다시 누르면 시작
      ④ 영상은 담지 않는다(③-2b 맥북 로컬 파일 · 6-0 결정 1) · 서비스 워커 없음(1단계 · 탭을 다시 열려면 인터넷 · 6-0 결정 3) */
 var RPK_ON = !GUEST && MODE !== 'preview' && QS.get('rpk') === '1' && !!window.RitePack && !!window.indexedDB;
-var RPK = { m: null, busy: false, step: '', saved: {}, asked: {}, shown: false, why: '' };
+var RPK = { m: null, busy: false, step: '', saved: {}, asked: {}, shown: false, why: '', url: {}, fresh: 0 };   // url[슬러그] = 팩이 물린 주소([RITE_PACK_FRESH])
 function rpkCk(){ return segCk(); }
 function rpkNeedN(){ try { return RitePack.need({ cues: RitualCue.build(S, { mode: MODE }).cues, clipDir: PARAM.clipDir }); } catch (e) { return []; } }
 function rpkU8(b64){ var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
@@ -3129,7 +3129,15 @@ function rpkWrap(){ var f0 = window.fetch.bind(window);
         if (d.data) RitePack.putOwn(rf, '', id, d.mime, rpkU8(d.data), RF_WED).then(function(w){ if (w) { RPK.saved[id] = 1; rpkPaint(); } }); }, function(){}); } catch (x) {} return r; }, back); }; }
 /* ① 팩의 나레이션을 CLIPS 에 — 팩에 있는 것 전부(식순 칩을 바꿔도 이어서) · 슬러그는 받을 때 적은 큐 슬러그([RITE_PACK_SLUG] · 예시 문구 파일은 파일 이름과 다르다) */
 function rpkAttach(){ return RitePack.keys().then(function(ks){ var L = ks.filter(function(k){ return /^n\|/.test(k); }).map(function(k){ return { kind: 'n', key: k, file: k.slice(2) }; });
-  return RitePack.attach(L, CLIPS, RF_OWN, RF_ORIG); }).then(function(n){ return n; }, function(){ return 0; }); }
+  return RitePack.attach(L, CLIPS, RF_OWN, RF_ORIG, null, RPK.url); }).then(function(n){ return n; }, function(){ return 0; }); }
+/* ★[RITE_PACK_FRESH 2026-11-30 1-0 부탁 J-177] 인터넷이 될 때 열면 팩 나레이션 판을 서버와 맞춰 본다 — 같은 슬러그로 바뀐 파일만 다시 받아 팩이 물린 자리만 바꾼다(손으로 고른 클립 · 두 분 소리는 그대로) · 시작 전에만 */
+function rpkFresh(){ if (navigator.onLine === false || cur >= 0) return Promise.resolve(0);
+  return RitePack.checkNarr().then(function(ch){ if (!ch.length || cur >= 0) return 0;
+    return RitePack.fetchNarr(ch).then(function(r){ return Promise.all(r.ok.map(function(o){ return RitePack.get(o.key).then(function(x){ if (!x || !x.blob || cur >= 0) return 0; var nu = URL.createObjectURL(x.blob);
+      (x.slugs || []).forEach(function(sl){ var old = RPK.url[sl]; if (!old) return; if (CLIPS[sl] === old) CLIPS[sl] = nu; if (RF_ORIG[sl] === old) RF_ORIG[sl] = nu; RPK.url[sl] = nu; }); return 1; }); })); })
+      .then(function(A){ var n = A.reduce(function(a, b){ return a + b; }, 0); RPK.fresh = n; if (n) RPK.why = '나레이션 ' + n + '개 새 판으로 받음';
+        return n && RPK.m ? RitePack.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return /^n\|/.test(k); }).map(function(k){ return RitePack.get(k).then(function(x){ return { key: k, tag: x && x.tag, bytes: x && x.bytes }; }); })); })
+          .then(function(recs){ RPK.m = Object.assign({}, RPK.m, { nVer: RitePack.narrVer(recs) }); return RitePack.putManifest(rpkCk(), RPK.m); }).then(function(){ return n; }) : n; }); }, function(){ return 0; }); }
 function rpkHave(){ return RitePack.keys().then(function(ks){ var h = {}; ks.forEach(function(k){ h[k] = 1; }); return h; }, function(){ return {}; }); }
 /* ③ 빠진 것 — 지금 식순 기준 · 받는 중인 줄은 세지 않는다(그 기다림은 종전 시작 잠금이 맡는다) */
 function rpkMissing(h){ var out = [], N = rpkNeedN(), nm = N.filter(function(it){ return !h[it.key]; });
@@ -3163,9 +3171,9 @@ function rpkGoGuard(e){ if (!RPK_ON || RPK.shown || !e.target || !e.target.close
 if (RPK_ON) { try { rpkWrap(); } catch (e) {}
   document.addEventListener('click', rpkGoGuard, true);
   $('#rpkGet').onclick = rpkGet;
-  RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach(); }).then(function(){ rpkPaint(); });
+  RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach(); }).then(function(){ rpkPaint(); return rpkFresh(); }).then(function(){ rpkPaint(); }, function(){});
   setInterval(function(){ if (cur < 0 && !RPK.busy) rpkPaint(); }, 1500); }   // 시작 전에만 다시 센다(받는 줄의 상태가 바뀌면 따라가게)
-window.__rpk = function(){ return { on: RPK_ON, m: RPK.m, miss: RPK.miss || [], busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
+window.__rpk = function(){ return { on: RPK_ON, m: RPK.m, miss: RPK.miss || [], busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
 paint();
 try { rehPaint(); } catch (e) {}   // [REHEARSAL]
 try { rfPrefetch(); } catch (e) {}   // [REC_ADMIN] 두 분 목소리 — 시작 전에 받아 둔다
