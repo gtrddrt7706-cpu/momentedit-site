@@ -303,7 +303,12 @@ function buildConsultState(code) { _gsr_(); /* [B19_LOCK 2026-10-09] 취소 링�
     canCancel: within || picked,
     byCard: byCard,                                  // [DEPOSIT_CARD] 카드로 낸 예약금 — 환불은 카드 취소(계좌 불요)
     deposit: deposit,                                // [CONSULT_DEPOSIT] {amount, confirmed} — 상담 카드 예약금 한 줄
-    scheduleUrl: consultToken ? (scheduleUrl(consultToken) + '&me=1') : '',  // ?page=schedule&token=&me=1 (마이페이지 진입 → 완료 후 마이페이지 복귀)
+    scheduleUrl: consultToken ? (scheduleUrl(consultToken) + '&me=1') : '',
+    /* ★[REBOOK_1130 J-1129-174] 관리자 취소 뒤 «다시 예약하기» — 스위치 + 허용 표시(REBOOK_OK_<코드>)가 있을 때만 true · 꺼져 있으면 늘 false(카드 그대로)
+       rebookPick = 환불 송금 전 예약금이 있어 고객이 «새 예약에 씀 / 환불 받고 새로 냄»을 골라야 하는가 · rebookPicked = 이미 고른 값('use' | 'refund' | '') */
+    rebook: (status === ST.CANCELLED && typeof _rebookOk_ === 'function') ? _rebookOk_(code) : false,
+    rebookPick: (function () { try { if (status !== ST.CANCELLED || typeof _rebookOk_ !== 'function' || !_rebookOk_(code)) return false; if (String(cr.get('입금확인') || '').trim() !== '확인') return false; var _c = findCustomerByCode(code); return !(_c && _parseJsonSafe(_c.get('동의기록')).환불완료); } catch (e) { return false; } })(),
+    rebookPicked: (function () { try { var _c = findCustomerByCode(code); var p = _c ? String((_parseJsonSafe(_c.get('동의기록')).rebookDeposit || {}).pick || '') : ''; return (p === 'use' || p === 'refund') ? p : ''; } catch (e) { return ''; } })(),  // ?page=schedule&token=&me=1 (마이페이지 진입 → 완료 후 마이페이지 복귀)
     cancelUrl: (within && consultToken) ? cancelPageUrl_(consultToken) : '',  // [③-1] 예약취소 → 자사몰 momentedit.kr/cancel(이메일 취소와 동일 경로 · GAS HtmlService Drive오류 우회). 확정+24h前에만.
     proposedDate: cr.get('변경제안날짜') ? prettyDate(cr.get('변경제안날짜')) : '',
     proposedTime: String(cr.get('변경제안시간') || '').trim(),
