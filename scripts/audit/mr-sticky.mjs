@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* ★★[MR_STICKY_1129 J-1129-30 · MU_UP_HINT_1129 J-1129-117 2026-11-29 부장 · COO 승인] 진짜 식순 화면(order-preview · 390 · 1280)
    1 ?mr=1 로 한 번 열면 그 기기에 me_mr_on=1 — 같은 기기에서 ?embed=1(마이페이지 안 식순 꼴 · ?mr=1 없이)로 열어 곡을 올리면 «멘트 아래» 칩 셋이 나온다
-   2 ?mr=0 이면 지운다 — 같은 기기에서 다시 열어 올리면 칩 줄 없음
-   3 새 기기(?mr=1 없이) — 올려도 칩 줄 없음(손님 기기는 그대로 꺼짐 · MR_SWITCH_1129)
+   2 ?mr=0 이면 이 기기에 «꺼짐»(me_mr_on=0) — 같은 기기에서 다시 열어 올리면 칩 줄 없음
+   3 새 기기(?mr=1 없이) — ★[MR_ALL_ON_1130 대표님 11/30] 기본 켬이라 올리면 칩 셋(종전: 칩 없음 · MR_SWITCH_1129)
    4 입장 음악 아래 한 줄 — 안 골랐으면 «두 분이 고른 곡을 누르면 곡을 올릴 수 있어요 · 고르지 않으시면 스튜디오가 준비해요» ·
      «스튜디오가 고른 곡»이면 «두 분이 고른 곡을 누르면 곡을 올릴 수 있어요» · «두 분이 고른 곡»을 누르면 걷힌다 · 칩 줄 그대로
    SHOT=<폴더> 면 캡처(2배). 종료 코드 0 통과 · 1 실패 · 2 못 잼 */
@@ -36,12 +36,12 @@ const errs=[];
   await pg.evaluate(()=>{ try{ localStorage.removeItem('me_ritual_draft'); }catch(e){} }); await ctx.clearCookies();
   await toEntry(pg,'?embed=1'); const pre=await pg.evaluate(()=>!!(window.S&&S.mu)); if(!pre) await upload(pg); else { await pg.waitForTimeout(800); }
   const c2=await chips(pg); await shot(pg,'3-mr0-embed-off-390','.ls-mu .mu-box');
-  ok('2 ?mr=0 → 지움 · ?embed=1 다시 열어 올림 → 칩 줄 없음', ls2===null&&c2===null, {ls2,c2,pre});
+  ok('2 ?mr=0 → 이 기기에 «꺼짐»(me_mr_on=0) · ?embed=1 다시 열어 올림 → 칩 줄 없음 [MR_ALL_ON_1130]', ls2==='0'&&c2===null, {ls2,c2,pre});
   await ctx.close(); }
 /* 3 새 기기 */
 { const ctx=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:SHOT?2:1,hasTouch:true}); const pg=await ctx.newPage(); pg.on('pageerror',e=>errs.push(e.message));
-  await toEntry(pg,'?embed=1'); await upload(pg); const c3=await chips(pg); const ls3=await pg.evaluate(()=>localStorage.getItem('me_mr_on')); await shot(pg,'4-new-device-embed-off-390','.ls-mu .mu-box');
-  ok('3 새 기기(기억 없음 · ?embed=1 · ?mr=1 없이) — 올려도 칩 줄 없음 · 기기에 아무것도 안 적음', c3===null&&ls3===null, {c3,ls3}); await ctx.close(); }
+  await toEntry(pg,'?embed=1'); await upload(pg); const c3=await chips(pg); const ls3=await pg.evaluate(()=>localStorage.getItem('me_mr_on')); await shot(pg,'4-new-device-embed-on-390','.ls-mr');
+  ok('3 새 기기(기억 없음 · ?embed=1 · ?mr=1 없이) — 올리면 칩 셋(기본 켬 [MR_ALL_ON_1130]) · 기기에 아무것도 안 적음', c3&&c3.join('|')==='원곡 그대로|가사 빼고|잔잔하게'&&ls3===null, {c3,ls3}); await ctx.close(); }
 /* 4 안내 한 줄 */
 for(const W of [390,1280]){ const ctx=await br.newContext({viewport:{width:W,height:W<1000?844:900},deviceScaleFactor:SHOT?2:1,hasTouch:W<1000}); const pg=await ctx.newPage(); pg.on('pageerror',e=>errs.push(e.message));
   await toEntry(pg,''); const h0=await hint(pg); await shot(pg,`hint-none-${W}`,'.ls-mu');
