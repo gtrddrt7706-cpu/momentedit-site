@@ -36,6 +36,9 @@ ok(/<option value="__etc">기타 시간<\/option>/.test(html) && /id="pEtc" min=
 ok(html.indexOf("].concat(etc?[true]:[]),code,'제안 보내기')") !== -1, '⑪ 기타 시간일 때만 서버에 etc 를 보낸다');
 ok(html.indexOf("ab('accept','고객 동의 받고 확정')") !== -1 && html.indexOf('고객과 통화 · 문자로 동의 받은 뒤 누르세요') !== -1 && html.indexOf('✓ 변경 수락') === -1, '⑫ Q1 단추 이름 · 옆 한 줄 · 옛 이름 0');
 ok(/title:'고객 동의 받고 확정할까요\?'/.test(html), '⑬ 확인 창도 같은 말');
+// ⑮ Q3 · 제안 창 야간 보류 한 줄 = 95_notify 의 실제 시각(21 ~ 8시)과 같은 말
+const nf = fs.readFileSync(path.join(ROOT, 'automation/platform/95_notify.gs'), 'utf8');
+ok(html.indexOf("li('밤 9시 ~ 아침 8시는 카톡이 아침 8시에 가요')") !== -1 && /return h >= 21 \|\| h < 8;/.test(nf), '⑮ 제안 창 한 줄 «밤 9시 ~ 아침 8시는 카톡이 아침 8시에 가요» · 야간 보류 시각과 같다');
 // ⑭ 고객 시간표는 그대로
 const bk = fs.readFileSync(path.join(ROOT, 'automation/consultation/consultation-booking.gs'), 'utf8');
 ok(/SLOTS_WEEKDAY: \['11:30', '14:50', '18:10', '19:30'\]/.test(bk) && /SLOTS_WEEKEND: \['18:20'\]/.test(bk), '⑭ 고객 시간표 4칸 · 주말 1칸 그대로');

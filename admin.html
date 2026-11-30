@@ -4303,7 +4303,7 @@ function openPropose(code,names){
       '<div class="field"><label>시간</label><select id="pTime"><option value="">날짜를 먼저 선택</option></select></div>'+
       '<div class="field" id="pEtcF" hidden><label>기타 시간</label><input type="time" id="pEtc" min="09:00" max="21:00" step="300"></div>'+   /* [ETC_TIME_1130] 관리자 제안에만 · 고객 시간표는 4칸 그대로 */
       '<div class="field"><label>메모(선택)</label><input type="text" id="pMemo" placeholder="고객에게 전할 한마디"></div>';
-    openModal({ title:'시간 변경 제안', text:bumpName(names)+'님께 새 시간을 제안해요.', extra:extra, yes:'제안 보내기',
+    openModal({ title:'시간 변경 제안', text:bumpName(names)+'님께 새 시간을 제안해요.'+li('밤 9시 ~ 아침 8시는 카톡이 아침 8시에 가요'), extra:extra, yes:'제안 보내기',   /* [PROPOSE_NIGHT_NOTE_1130 2026-11-30 J-1129-124 Q3 · COO «추천대로»] 95_notify 야간 보류(_nfIsNight 21 ~ 8시)와 같은 말 */
       init:function(){ var pd=$('pDate'), pt=$('pTime'); if(pd) pd.addEventListener('change',function(){ fillTimes(pd.value); _etcShow(); }); if(pt) pt.addEventListener('change',_etcShow); },
       onYes:function(){ var nd=$('pDate').value, nt=$('pTime').value, etc=(nt==='__etc'); if(etc) nt=($('pEtc')&&$('pEtc').value)||''; if(!nd||!nt){ mErr(etc?'기타 시간을 넣어 주세요.':'날짜와 시간을 선택해 주세요.'); return; }
         runAct(['adminProposeTime',code,nd,nt,$('pMemo').value||''].concat(etc?[true]:[]),code,'제안 보내기'); } });   /* [ETC_TIME_1130] etc 는 기타 시간일 때만 */
