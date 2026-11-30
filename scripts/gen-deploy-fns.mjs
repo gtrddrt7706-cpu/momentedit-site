@@ -134,6 +134,7 @@ const PROPS = {
   NS_OVERFLOW: ['state'],   // [NOTICE_OVERFLOW] 시간당 상한을 넘어 메일로 못 보낸 실패 알림(아침 보고가 읽고 지운다)   // [TRIG_IN 2026-10-09] 예약 실행을 진짜 트리거로 알아봤는가 · 알아보기 전 모양(70_journey _trigIn_)
   TRIG_UIDS_KNOWN: ['state'], TRIG_LIST_FAIL: ['state'],   // [TRIG_LIST_KNOWN 2026-10-09] 진짜로 읽은 예약 실행 아이디(마지막으로 알던 목록) · 목록도 아는 목록도 없어 막은 적
   WEDDING_BLOCKS: ['state'], DEPLOY_CODE_FINGERPRINT: ['state'],
+  REBOOK_OK_: ['state'],   /* [REBOOK_1130] 관리자 취소 뒤 «다시 예약 허용» 표시(개인코드가 뒤에 붙는 접두사 · 관리 화면이 넣고 다시 예약이 끝나면 지운다) */
   NOTIFY_FAIL_: ['state'], NOTIFY_FAILMAIL_: ['state'],   /* 날짜가 뒤에 붙는 접두사 */
   SNAPBRIEF_: ['state'],   /* [SNAP_BRIEF] 촬영 브리프 주소 → 개인코드(주소 토큰이 뒤에 붙는 접두사 · adminSnapBrief 가 만들고 purgeSnapRefs 가 지운다) */
   KAKAO_REST_KEY: ['state'], KAKAO_TEMPLATES: ['state'],  /* 설정 함수가 넣어 두는 값 */
