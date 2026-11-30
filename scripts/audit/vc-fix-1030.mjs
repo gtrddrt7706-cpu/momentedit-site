@@ -22,7 +22,7 @@ try {
   await pg.goto(`http://127.0.0.1:${port}/order-preview.html`, { waitUntil: 'load' }); await wait(500);
   const r = await pg.evaluate(() => {
     courseStarted = true; Object.assign(S, { guestVoice: 'couple', entryVoice: 'couple', vfill: { guest: 'ai', entry: 'ai' } });
-    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true;
+    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */
     VC.st = { ok: true, groom: { consent: true, ready: true, left: 19 }, bride: { consent: true, ready: true, left: 19 } };
     window._vc0 = () => Promise.resolve({ ok: false, error: 'x' });
     const ai = (k, o) => Object.assign({ n: 'AI', id: 'F_' + k + Math.random().toString(36).slice(2, 6), src: 'ai', by: _vcLineWho(k), tx: _txSig(_recNeed(k)), tempo: _tKey(k), pause: _pKey(k), wq: _slKeyOk(k) ? _slWhoSig(k) : undefined }, o || {});

@@ -90,7 +90,7 @@ const GUM = () => { const md = navigator.mediaDevices; if (!md || !md.getUserMed
   md.getUserMedia = (c) => { const p = g(c).then((s) => { window.__streams.push(s); return s; }); if (window.__gumMode !== 'defer') return p; return new Promise((ok, no) => { window.__pend.push(() => p.then(ok, no)); }); }; };
 const PREP = (o) => { courseStarted = true; if (o.first) { S.on = S.on || {}; ['entry', 'prevideo'].forEach((k) => { S.on[k] = 1; });
     S.guestVoice = S.entryVoice = S.pvVoice = 'couple'; S.vfill = { guest: 'ai', entry: 'ai', prevideo: 'ai' }; S.pvText = '두 사람의 이야기를 영상으로 준비했습니다.'; if (o.S) Object.assign(S, o.S); }
-  RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; RitualOpen.FEATURE.practiceTts = true;
+  RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ RitualOpen.FEATURE.practiceTts = true;
   window.__toasts = []; let _t = MK.toast; Object.defineProperty(MK, 'toast', { configurable: true, get: () => _t, set: (v) => { _t = v; if (v) window.__toasts.push(String(v)); } });   // 알림은 한 번 그리고 지워진다 — 놓치지 않게 적어 둔다
   window.__plays = []; const _pl = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (/^blob:/.test(this.src || '') && this === (typeof TUNE_EL !== 'undefined' ? TUNE_EL : null)) window.__plays.push({ t: Date.now(), d: this.duration }); return _pl.apply(this, arguments); };
   for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'listen') { idx = i; render(); } mkGo('_voice'); };

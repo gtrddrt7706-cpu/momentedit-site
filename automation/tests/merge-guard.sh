@@ -25000,3 +25000,27 @@ nochk ' · 그 앞 개정 2026' privacy.html
 chk '식순 입장 음악을 직접 올린 경우: 곡 파일, 곡 정보(제목·가수), 입장 자리 · 가사 빼기를 고른 경우: 그 곡으로 만든 반주 구간' privacy.html 1
 chk '축사·덕담 원고, 그리고 함께 적어 주신 곡 이름·부르는 분 성함' privacy.html 1
 chk '이미 받던 입장 곡 파일' privacy.html 1   # 예전 수집을 감추지 않는다(J-1129-164 지시 · 이미 공고한 이력 그대로)
+# ★★[PK_TWO_LINE_1130 · PK_PAIR_ONE_1130 · PK_LONG_OFF_1130 · PK_CNT_OFF_1130 · GUEST_VS_FIRST_1130 · CG_HEAD_GAP_1130 2026-11-30 대표님 14:22 ~ 14:26 · J-1129-196 · 197] 되살리기 금지 — 11/30 대표님
+#   ① 순간 고르기 칸 글은 늘 두 줄(폭 12em · keep-all · balance · 높이 2.9em) ② 축사 · 축가 · 감사 인사 · 감사문 카드는 한 줄 ③ «긴 순간» 표시 걷음 ④ 카운터 줄 걷음 · 넘을 때만 한 줄
+#   ⑤ 하객 맞이 첫 진입 = «안내 목소리, 무엇이 다른가요» 창 열림 · 고르기 · 나중에 고를게요 · S.vsAsked ⑥ 제목 위 · 칩 아래 간격 = :root --cg-head-gap 12px
+chk 'PK_TWO_LINE_1130' order-preview.html 2
+chk 'max-width:12em;min-height:2.9em;word-break:keep-all;text-wrap:balance' order-preview.html 1
+chk 'PK_PAIR_ONE_1130' order-preview.html 3
+chk '.pk-pairtx .pk-s{cursor:pointer;-webkit-line-clamp:1;min-height:1.45em;white-space:nowrap;text-overflow:ellipsis}' order-preview.html 1
+chk 'PK_LONG_OFF_1130' order-preview.html 1
+chk "function _pkLong(k,ek){ return ''; }" order-preview.html 1
+nochk "<span class=\"pk-long\">긴 순간" order-preview.html
+chk 'PK_CNT_OFF_1130' order-preview.html 3
+chk "function _cntLine(cls){ return ''; }" order-preview.html 1
+nochk '고른 본식 순간 <b>' order-preview.html
+chk "var PK_CNT_SAY={ n:{title:'본식 순간은 6개까지 담을 수 있어요'}" order-preview.html 1
+chk 'PK_CNT_OFF_1130' scripts/audit/body-cap.mjs 1
+chk 'PK_CNT_OFF_1130' scripts/audit/mid17-pick.mjs 1
+chk 'GUEST_VS_FIRST_1130' order-preview.html 4
+chk "if(k==='guest'&&!S.vsAsked&&_vsOk()&&!VS.open&&!LP.big&&!VC.read&&!VC.panel&&!MK_REC){ VS.open=true; VS.ph='info';" order-preview.html 1
+chk 'window.mkVsInfoPick=function(v){' order-preview.html 1
+chk 'GUEST_VS_FIRST_1130' scripts/audit/voice-setup.mjs 2
+chk 'CG_HEAD_GAP_1130' order-preview.html 3
+chk '--cg-head-gap:12px;' order-preview.html 1
+chk 'margin-bottom:calc(var(--cg-head-gap) - 6px)' order-preview.html 2
+chk 'GUEST_VS_FIRST_1130' scripts/audit/mini-off-ai.mjs 1
