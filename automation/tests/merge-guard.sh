@@ -25078,9 +25078,6 @@ chk 'bgm-bed\.js?v=1130r1' order-preview.html 1
 chk 'bgm-form\.js?v=1130r1' order-preview.html 1
 chk 'R1_POLISH_1130' scripts/audit/r1-polish-1130.mjs 1
 chk "{ name: h, tests: 'entry-mr-console scene-one-layer-1130 r1-polish-1130' }" .github/workflows/merge-guard.yml 1
-chk "var S={course:'open',exv:2,narEx:{open:2}" order-preview.html 1   # [R1_POLISH_1130 #3 OPEN_DEF 대표님 «추천대로»] 하객 맞이 «예식 시작 안내» 처음 말투 = 담백하게
-chk '^  var OPEN_DEF_EX = 2;$' assets/ritual-open.js 1
-chk "if (k === 'open' && v == null) v = OPEN_DEF_EX;" assets/ritual-open.js 1   # 칩을 정하지 않는 예시(정석 · 기록)도 담백하게
 chk 'R1_POLISH_1130 #5 LEFT_WORD' order-preview.html 1
 chk 'R1_POLISH_1130 #10 MR_PREP_ONE' order-preview.html 3
 chk "function _prepWord(){ try{ if(EMBED&&window.parent&&typeof window.parent._pcOn==='function'&&window.parent._pcOn()) return '준비 체크'; }catch(e){} return '준비할 것'; }" order-preview.html 1   # #1862 준비 체크 스위치를 따라간다

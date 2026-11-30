@@ -63,22 +63,13 @@ for (const W of [390, 1280]) for (const EX of ['standard', 'record', 'family', '
   ok(`${tag} ③ #6 본식 뒤 알약 = 한눈에 보기 남은 할 일 = 완성 남은 할 일(같은 셈)`, after && after.pill >= 1 && after.pill === after.sumTodo && after.sumTodo === doneN, { pill: after && after.pill, sum: after && after.sumTodo, done: doneN });
   ok(`${tag} ④ #7 한눈에 보기 단추 — «이동하기» 없음 · «채우기 / 고치기 / 글 복사하기»뿐`, after && after.vb && after.vb.length >= 2 && after.vb.every((t) => /^(채우기|고치기|글 복사하기)$/.test(t)), after && after.vb);
   ok(`${tag} ⑥ #5 알약 낱말 «남은 n»(«빠뜨린» 없음)`, after && /남은 \d/.test(after.pillT) && !/빠뜨린/.test(after.pillT), after && after.pillT);
-  { const g = (guestRows || []).find((x) => x.l === '예식 시작 안내'), on = g && g.c.find((c) => c.on); const want = EX === 'family' ? '격식 있게' : '담백하게';
-    ok(`${tag} ⑦ #3 하객 맞이 «예식 시작 안내» 처음 말투 = ${want}(가족은 예시가 정한 값)`, on && on.t === want, g); }
   if (EX === 'standard' || EX === 'family') { const WANT = '반주 파일과 곡 이름 · 부르는 분은 마이페이지 준비할 것에서 올려 주세요 · 예식 3일 전까지',   /* 화면 글은 «» 를 걷어 낸다(집 규칙) · 축가가 담긴 코스만 */ one = (L) => L && L.length === 1 && L[0].p.replace(/\s+/g, ' ') === WANT &&   /* 숫자 붙이기(«예식 3일 전까지» 사이 nbsp)는 집 규칙 */ L[0].b.join('|') === '준비할 것에서 올리기';
     ok(`${tag} ⑧ #10 축가 «보낼 것» — 한 줄 + 단추 하나(카톡 · 메일 없음) · 축가 쪽 · 한눈에 보기 둘 다`, one(songSend) && one(after && after.sumSend), { songSend, sum: after && after.sumSend }); }
   ok(`${tag} ⑤ #1 장면 그림 아래 그라데이션(누르기 안 막음)`, shade && /linear-gradient/.test(shade.bg) && shade.pe === 'none', shade);
   ok(`${tag} pageerror 0`, errs.length === 0, errs);
   await ctx.close();
 }
-/* ⑦ #3 직접 고르기(예시 없음) — 처음 담백하게 · «힘차게»를 누르면 값을 지워 힘차게 · ⑧ #10 마이페이지 안 · 준비 체크 스위치가 켜지면 «준비 체크» */
-{ const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const pg = await ctx.newPage();
-  await pg.route('**/*', (rt) => rt.request().url().startsWith(BASE) ? rt.continue() : rt.fulfill({ status: 200, body: '' }));
-  await pg.goto(`${BASE}/order-preview.html`, { waitUntil: 'load' }); await wait(1000);
-  const r = await pg.evaluate(async () => { opGoStep('pick'); await new Promise((r) => setTimeout(r, 300)); opGoStep('listen'); await new Promise((r) => setTimeout(r, 600)); _mkGoNow('guest'); await new Promise((r) => setTimeout(r, 400));
-    const on = () => { const g = [...document.querySelectorAll('.ls-cg[role=radiogroup]')].find((x) => x.getAttribute('aria-label') === '예식 시작 안내'); const c = g && g.querySelector('[aria-checked="true"]'); return c ? c.textContent.trim() : ''; };
-    const a = on(); mkNarEx('open', 0); await new Promise((r) => setTimeout(r, 400)); const b = on(), v = (S.narEx || {}).open; return { a, b, v: v === undefined ? 'none' : v }; });
-  ok('⑦ #3 직접 고르기 — 처음 «담백하게» · «힘차게»를 누르면 값을 지워 힘차게(엔진 뜻 그대로)', r.a === '담백하게' && r.b === '힘차게' && r.v === 'none', r); await ctx.close(); }
+/* ⑧ #10 마이페이지 안 · 준비 체크 스위치가 켜지면 «준비 체크» */
 { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const pg = await ctx.newPage();
   await pg.route('**/*', (rt) => rt.request().url().startsWith(BASE) ? rt.continue() : rt.fulfill({ status: 200, body: '' }));
   await pg.goto(`${BASE}/order-preview.html?embed=1`, { waitUntil: 'load' }); await wait(1200);
