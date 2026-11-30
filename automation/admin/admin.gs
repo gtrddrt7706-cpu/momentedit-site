@@ -244,6 +244,7 @@ function adminCall(token, fn, args) { _gsr_();
       adminRitualFiles: adminRitualFiles, adminRitualFileGet: adminRitualFileGet, adminRitualFileOk: adminRitualFileOk, adminRitualPrepSt: adminRitualPrepSt, adminVoiceUsage: adminVoiceUsage, adminVoiceRead: adminVoiceRead, adminRitualFileUp: adminRitualFileUp,   // [VOICE_CLONE_0928] AI 목소리 칸 · 글자 · 읽은 녹음 · [RF_STUDIO_UP] 스튜디오 대신 올리기(80_production)   // [RF_HUB_1130] adminRitualPrepSt — 준비 파일 «다듬는 중»(없으면 단추가 «알 수 없는 요청»)
         // [REC_ADMIN] 두 분 목소리 — 관리 화면 목록 · 들어 보기 · 확인 ✓ / 당일 콘솔 미리 받기(80_production)
       adminNotifyText: adminNotifyText,   // [ADM_AC5]
+      adminRebookOk: adminRebookOk,   // [REBOOK_OK_BTN_1130] 취소된 고객 «다시 예약 허용» 켜기 · 끄기
       adminErrLog: adminErrLog,   // [ERR_CODE_GAS] 오류기록 — 고객 상세 «최근 실패» · 검색창의 사고번호(95_notify)
       /* ★★[CONTACT_FIX] 여기 등록을 빠뜨리면 화면·서버를 다 만들어도 기능이 통째로 죽는다 —
          adminCall 이 `{ok:false, error:'알 수 없는 요청: …'}` 를 돌려주고, 화면은 멀쩡히 그려지며
@@ -624,6 +625,51 @@ function _prepMissOf_(S, prep, wed, today) { _gsr_();
 // ============================ 홈 — 처리할 일 큐 + 진행 중 현황 (⑧ 재구성) ============================
 // v1(상담 4그룹) → Customers 주도 순회 + 상담예약 조인(개인코드). read 2번(풀폭)·인메모리 계산.
 // 끝난 고객(예외 미계약·취소·노쇼 + 결과물전달) = 아카이브 → 큐·현황 제외.
+/* ★★[COUNT_ONLY_1130 2026-11-30 COO 승인 J-1129-188 · 157 · 181] 숫자만 돌려주는 점검 함수 — GAS 편집기에서 한 번 실행(▶) · 로그에 숫자만.
+   실데이터 시트를 사람이 열지 않고 · 어느 세션에도 개인정보를 가져오지 않으려고 만들었다. 읽기만(쓰기 · 발송 0) · 이름 · 연락처 · 코드는 돌려주지도 로그에 쓰지도 않는다
+   (시험 줄을 거르려고 이름 칸을 «읽기»만 한다 · 거른 수만 숫자로).
+   ① 자료 정리 실제 삭제 스위치 PURGE_LIVE 와 «자료정리기록» 마지막 줄 날짜 · 모드
+   ② 돈 낸 사전 예약 = Customers «입금상태» 확인(계약금) — 시험 · 취소 · 노쇼 · 미계약 · 환불 완료 빼고 / 상담 예약금만 낸 수는 따로
+   ③ 예식일이 cut(기본 2027-06-30) 이전인 «임시고정 승인» · «계약 서명완료» · 둘 중 하나 수 */
+function adminCountsOnly(cut) {
+  _requireAdmin();   // [COUNT_ONLY_1130]
+  cut = /^\d{4}-\d{2}-\d{2}$/.test(String(cut || '')) ? String(cut) : '2027-06-30';
+  var out = { ok: true, asOf: _kstYmd(new Date()), cut: cut, purge: { live: false, lastLog: '', lastMode: '' }, paid: { contractDeposit: 0, consultDepositOnly: 0, excludedTest: 0, excludedStopped: 0, excludedRefunded: 0 }, before: { hold: 0, signed: 0, either: 0 } };
+  try { out.purge.live = String(PropertiesService.getScriptProperties().getProperty(PG.LIVE) || '') === 'Y'; } catch (e) {}
+  try { var lg = SpreadsheetApp.getActive().getSheetByName(PG.LOG); if (lg && lg.getLastRow() > 1) { var lv = lg.getRange(lg.getLastRow(), 1, 1, 2).getValues()[0]; out.purge.lastLog = lv[0] instanceof Date ? _kstYmd(lv[0]) : String(lv[0] || ''); out.purge.lastMode = String(lv[1] || ''); } } catch (e) {}
+  var cs = getCustomersSheet(), cc = buildHeaderIndex(cs), last = cs.getLastRow();
+  var rows = last >= P.DATA_START_ROW ? cs.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, cs.getLastColumn()).getValues() : [];
+  var g = function (rv, h) { var c = cc[h]; return c ? rv[c - 1] : ''; };
+  var STOP = ['취소', '노쇼', '미계약'], paidCodes = {}, testCodes = {};
+  var isTest = function (rv) { return /시험|테스트|test/i.test(String(g(rv, '신랑이름') || '') + ' ' + String(g(rv, '신부이름') || '')); };
+  rows.forEach(function (rv) {
+    var code = String(g(rv, '개인코드') || '').trim().toUpperCase(); if (!code) return;
+    var stage = String(g(rv, '현재단계') || '').trim(), rec = {}; try { rec = JSON.parse(String(g(rv, '동의기록') || '') || '{}') || {}; } catch (e) { rec = {}; }
+    var test = isTest(rv); if (test) testCodes[code] = 1;
+    var stopped = STOP.indexOf(stage) !== -1;
+    if (String(g(rv, '입금상태') || '').trim() === '확인') {
+      if (test) out.paid.excludedTest++; else if (stopped) out.paid.excludedStopped++; else if (rec.환불완료) out.paid.excludedRefunded++; else { out.paid.contractDeposit++; paidCodes[code] = 1; }
+    }
+    if (test || stopped) return;
+    var wed = _ymdOf(g(rv, '예식일')), h = rec.가예약 || null, hy = h ? _ymdOf(h.date) : '';
+    var held = !!(h && h.status === '승인' && hy && hy < cut);
+    var signed = String(g(rv, '계약상태') || '').trim() === '서명완료' && wed && wed < cut;
+    if (held) out.before.hold++; if (signed) out.before.signed++; if (held || signed) out.before.either++;
+  });
+  try {
+    var bs = getSheet(), bc = buildHeaderIndex(bs), bl = bs.getLastRow();
+    var brows = bl >= 2 ? bs.getRange(2, 1, bl - 1, bs.getLastColumn()).getValues() : [];
+    var bg = function (rv, h) { var c = bc[h]; return c ? rv[c - 1] : ''; }, seen = {};
+    brows.forEach(function (rv) {
+      var code = String(bg(rv, '개인코드') || '').trim().toUpperCase(); if (!code || seen[code] || testCodes[code] || paidCodes[code]) return;
+      if (String(bg(rv, '입금확인') || '').trim() !== '확인') return;
+      if (String(bg(rv, '상태') || '').trim() === '취소') return;
+      seen[code] = 1; out.paid.consultDepositOnly++;
+    });
+  } catch (e) { out.paid.consultDepositOnly = -1; }
+  Logger.log('[COUNT_ONLY_1130] ' + JSON.stringify(out));
+  return out;
+}
 function adminHome() {
   _requireAdmin();
   var name = _CURRENT_ADMIN || '관리자';
@@ -1433,6 +1479,8 @@ function adminDetail(code) {
 
   // 상담 27필드 + 상태·일정
   d.consult = cr ? _consultDetail(cr) : null;
+  d.rebookOn = (typeof REBOOK_ON !== 'undefined' && REBOOK_ON === true);
+  d.rebookOk = d.rebookOn ? String(PropertiesService.getScriptProperties().getProperty('REBOOK_OK_' + String(code || '').trim().toUpperCase()) || '') : '';   // [REBOOK_OK_BTN_1130] 지금 허용 중이면 그 시각(상세 단추 «허용 끄기»)   // [REBOOK_MARK_1130] 켜졌을 때만 취소 창에 «다시 예약 허용» 체크
   return d;
 }
 
@@ -1800,7 +1848,7 @@ function adminAcceptProposal(code) {
   return { ok: true };
 }
 
-function adminCancel(code, reason) {
+function adminCancel(code, reason, rebook) {
   _requireAdmin();
   code = String(code || '').trim().toUpperCase();
   var sheet = getSheet(), colOf = buildHeaderIndex(sheet);
@@ -1810,10 +1858,42 @@ function adminCancel(code, reason) {
   if (String(r.get('상태') || '').trim() === ST.CANCELLED) { _recordHandler(code, '취소(중복)'); return { ok: true }; }  // 멱등
   _LAST_INFO = null;
   doAdminCancel(sheet, colOf, r);                     // 캘린더 삭제 + 상태=취소 + setCustomerStage(cancel) + 가예약 해제(actCancel 공통)
-  _recordHandler(code, '취소' + (reason ? (' · ' + reason) : ''));  // C·D 사유·처리자
+  var _rbOk = _rebookMark_(code, rebook);   // [REBOOK_MARK_1130] 취소 창 체크 = 다시 예약 허용 표시(스위치 꺼짐이면 아무것도 안 함)
+  _recordHandler(code, '취소' + (reason ? (' · ' + reason) : '') + (_rbOk ? ' · 다시 예약 허용' : ''));  // C·D 사유·처리자
   if (_LAST_INFO && !_LAST_INFO.partial && _LAST_INFO.ok && _LAST_INFO.noMail) return { ok: true, noMail: true };   // [CANCEL_RESULT 라운드 8] 이메일이 없어 안내 메일은 안 갔다 — 관리 화면 토스트가 말한다
   if (_LAST_INFO && _LAST_INFO.partial) return { ok: false, partial: true, error: '취소는 됐어요 · 안 된 것: ' + _admMiss_(_LAST_INFO.partial) + (_LAST_INFO.noMail ? ' · 이메일이 없어 안내 메일은 보내지 않았어요' : '') + ' · 이것만 직접 해 주세요 (코드 B4)' };   // [ERR_CODES] 코드는 늘 끝   // [CANCEL_RESULT 2026-10-09 라운드 6] 승인 · 수락과 같은 창
   return { ok: true };
+}
+
+/* ★[REBOOK_MARK_1130 2026-11-30 J-1129-174 · 3-0 부탁 · 7부 몫(docs 취소뒤_다시예약_1130 5-1 ④)] 관리자 취소 창의
+   «마이페이지에서 다시 예약 허용» 체크 → 스크립트 속성 REBOOK_OK_<개인코드> = 허용한 시각(fmtKST) · 체크 안 함 = 지움.
+   고객 길(_rebookOk_ · consultation-booking.gs)이 이 표시를 읽고, 다시 예약이 잡히면 _rebookApply_ 가 지운다(허용은 한 번).
+   REBOOK_ON 이 꺼져 있으면 세우지도 지우지도 않는다(지금 그대로) · 창에도 체크가 안 보인다(adminDetail rebookOn). */
+function _rebookMark_(code, on) { _gsr_();
+  if (typeof REBOOK_ON === 'undefined' || REBOOK_ON !== true) return false;   // [REBOOK_MARK_1130] 꺼짐 = 손대지 않음
+  code = String(code || '').trim().toUpperCase();
+  if (!code) return false;
+  var key = 'REBOOK_OK_' + code;
+  try {
+    var p = PropertiesService.getScriptProperties();
+    if (on === true || on === 1 || on === '1') { p.setProperty(key, fmtKST(new Date())); return true; }
+    p.deleteProperty(key);
+  } catch (e) { Logger.log('REBOOK_MARK 실패: ' + (e && e.message)); }
+  return false;
+}
+/* ★[REBOOK_OK_BTN_1130 2026-11-30 7부 J-1129-174 B · 7-8] 이미 취소된 고객(다시 예약하기를 켜기 전에 취소된 분)의 «다시 예약 허용»을 상세에서 켜고 끈다.
+   표시는 _rebookMark_ 한 곳(REBOOK_OK_<코드>) · 스위치(REBOOK_ON)가 꺼져 있으면 손대지 않고 거절 · 취소 단계 고객만 · 고객 발송 없음 · 처리 이력 한 줄 */
+function adminRebookOk(code, on) {
+  _requireAdmin();   // [REBOOK_OK_BTN_1130]
+  code = String(code || '').trim().toUpperCase(); if (!code) return { ok: false, error: '개인코드가 없어요.' };
+  if (typeof REBOOK_ON === 'undefined' || REBOOK_ON !== true) return { ok: false, error: '지금은 다시 예약하기가 꺼져 있어요.' };
+  var cust = findCustomerByCode(code); if (!cust) return { ok: false, error: '고객을 찾을 수 없어요.' };
+  if (String(cust.get('현재단계') || '').trim() !== '취소') return { ok: false, error: '취소된 고객만 바꿀 수 있어요.' };
+  var want = (on === true || on === 1 || on === '1');
+  _rebookMark_(code, want);
+  var now = !!PropertiesService.getScriptProperties().getProperty('REBOOK_OK_' + code);
+  try { _recordHandler(code, want ? '다시 예약 허용' : '다시 예약 허용 끔'); } catch (e) {}
+  return { ok: true, on: now };
 }
 
 // 변경 제안 (개선 A·F) — 날짜·시간 입력 + 슬롯 충돌 검사

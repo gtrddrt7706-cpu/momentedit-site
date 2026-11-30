@@ -106,7 +106,7 @@ try {
   }
   // 5 · 6 — 목소리 없음 · 받는 중(06_entry-B 를 10초 늦게)
   { const { ctx, pg, errs } = await openPage(390, 10000);
-    await pg.evaluate(() => { RitualOpen.FEATURE = RitualOpen.FEATURE || {}; RitualOpen.FEATURE.voiceClone = true; render(); }); await pg.waitForTimeout(400);
+    await pg.evaluate(() => { RitualOpen.FEATURE = RitualOpen.FEATURE || {}; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ render(); }); await pg.waitForTimeout(400);
     await voice(pg, 'ai'); for (let i = 0; i < 3; i++) { if (await pg.evaluate(() => !!document.getElementById('mkRecDlg'))) { await pg.evaluate(() => mkDlgClose()); await pg.waitForTimeout(400); } }
     const nv = await pg.evaluate(() => EntryMusic._t.upNeed());
     await upload(pg, true); await pg.waitForTimeout(300); const N5 = await look(pg);
