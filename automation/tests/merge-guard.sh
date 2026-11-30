@@ -18148,7 +18148,7 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/err-builder.mjs >/de
 chk 'PAY_UNKNOWN' automation/platform/98_pay_card.gs 5
 chk 'function _tossConfirmSafe(cfg, paymentKey, orderId, amount)' automation/platform/98_pay_card.gs 1
 nochk "error: '결제 승인에 실패했습니다. ' + (t.error || '')" automation/platform/98_pay_card.gs
-chk "if (!viaSession && isExpired(row.get('신청일시')))" automation/consultation/consultation-booking.gs 1
+chk "if (!viaSession && !_rbPlan && isExpired(row.get('신청일시')))" automation/consultation/consultation-booking.gs 1   # [REBOOK_1130] 세션 길은 기한 없음 그대로 + 허용된 다시 예약(_rbPlan · REBOOK_ON 꺼지면 늘 null)만 덧붙음 — 옛 기대를 새 줄로
 chk 'SCHED_SESSION_NO_EXPIRE' automation/consultation/consultation-booking.gs 2
 chk 'ADMIN_EXC_WHY' automation/consultation/consultation-booking.gs 1
 chk 'GETCOUPLE_JSON_ERR' automation/consultation/consultation-booking.gs 1
@@ -25037,3 +25037,12 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mj
 chk "'cust.consultCanceled': { to: 'customer', need: false, off: true," automation/platform/95_notify.gs 1   # [CANCEL_T26_1130] 템플릿 T26 승인 전엔 꺼 둔다 · 켜는 PR 에서 이 줄과 관리 화면 취소 창 줄을 함께 바꾼다
 chk 'if (!cr || !cr.fresh || cr.refundReq) return false;' automation/consultation/consultation-booking.gs 1   # [CANCEL_T26_1130] 한 번 취소 = 한 통(T22 나갔으면 T26 생략 · 이미 취소면 0)
 chk '_notifyAdminCancel_(' automation/consultation/consultation-booking.gs 3   # [CANCEL_T26_1130] 정의 + doAdminCancel + cancelByRow(고객 셀프 취소 길에는 없음)
+# ★[REBOOK_1130 2026-11-30 J-1129-174 2단계 · 부장 확인 docs #191] 관리자 취소 뒤 «다시 예약하기»(고객 길만) — 서버 · 화면 스위치 둘 다 꺼진 채로 들어간다
+#   켜는 날: 대표님 승인(예약금 두 갈래) + 관리 화면 허용 체크 · REBOOK_OK 저장 · T26(7부 몫) · 끈 판은 지금 화면 · 거절 글 그대로
+chk '^var REBOOK_ON = false;' automation/consultation/consultation-booking.gs 1
+chk '^var REBOOK_UI_ON = false;' mypage.html 1
+chk "case 'rebookPick':" automation/consultation/consultation-booking.gs 1
+chk "'acceptProposal', 'rebookPick'" automation/platform/95_notify.gs 1
+chk 'REBOOK_1130' scripts/audit/rebook.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/rebook.mjs >/dev/null 2>&1; _rb=$?; if [ "$_rb" != 0 ]; then echo "FAIL rebook: 다시 예약하기(스위치 · 허용 표시 · 예약금 갈래 · 단계 · 끈 판 그대로)가 어긋났습니다 — node scripts/audit/rebook.mjs [REBOOK_1130]"; fail=1; else echo "ok rebook [REBOOK_1130]"; fi; fi
+chk "if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) renderConsult" mypage.html 1

@@ -3826,7 +3826,7 @@ function hideErr(id){ var el=$(id); if(el) el.classList.remove('show'); }
 var ERR_W={1:'요청이 몰렸어요',5:'응답이 늦어요',6:'연결이 끊겼어요',7:'응답을 확인하지 못했어요',8:'로그인이 풀렸어요'};   /* [B2_GEUL_28] 7 = 답을 읽지 못함 · 서버가 멈췄다고 단정하지 않는다 */   // [ERR_CODE_MYPAGE] 앞 반 = 무슨 일(정직하게)
 var ERR_DO={1:'잠시 뒤 다시 눌러 주세요',5:'잠시 뒤 다시 눌러 주세요',6:'다시 눌러 주세요',7:'다시 눌러 주세요',8:'다시 로그인해 주세요'};   // 뒤 반 = 할 일(자리마다 바꿔 쓸 수 있다 · 8 은 늘 로그인)
 var ERR_ACT={login:'L',autologin:'L',verify:'L',getMyState:'L',findCode:'L',resetPw:'L',doResetPw:'L',getSignature:'L',getResultGallery:'L',snapThumbs:'L',ritualFileGet:'L',pvThumbs:'L',
-  getAvailability:'B',submitSchedule:'B',cancelReservation:'B',acceptProposal:'B',
+  getAvailability:'B',submitSchedule:'B',rebookPick:'B',cancelReservation:'B',acceptProposal:'B',
   weddingAvailability:'C',changeWeddingHold:'C',cancelWeddingHold:'C',quoteWeddingChange:'C',requestWeddingChange:'C',cancelWeddingChange:'C',requestContract:'C',requestContractResend:'C',signFittingConsent:'C',signContract:'C',
   paymentSignal:'P',midSignal:'P',balanceSignal:'P',extraRetouchSignal:'P',cardConfirm:'P',cardPayConfig:'P',saveCashReceipt:'P',saveRefundAccount:'P',
   submitResultSelection:'R',requestExtraRetouch:'R',confirmRetouch:'R',requestRevision:'R',submitSurvey:'R',
@@ -4846,6 +4846,7 @@ function renderMyPage(d){
   // 종료 상태(취소·노쇼·미계약)면 상세 카드 전부 숨김 — 취소 안내(NOW)+상태 배지+잠긴 단계(자물쇠)만 노출
   if (d.isException){
     ['mp_hold','mp_consult','mp_dress','mp_fitting','mp_contract','mp_payment','mp_midpayment','mp_balance','mp_snap','mp_production','mp_result','mp_ledger'].forEach(function(id){ var el=$(id); if(el){ el.innerHTML=''; el.style.display='none'; } });
+    if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) renderConsult(d.consult, d.product, d);   // ★[REBOOK_1130] 관리자 취소 뒤 다시 예약 허용 — 종료 화면에서도 상담 카드(«다시 예약하기»)만 그린다 · 스위치 꺼짐이면 이 줄은 아무것도 안 한다
     if (d.stage==='취소' || d.stage==='노쇼'){ var _upx=$('mp_upcoming'); if(_upx){ _upx.innerHTML=''; _upx.style.display='none'; } }   // MPD_G2 취소·노쇼 종료 고객에게 잠긴 미래 로드맵 미노출 — 종료 안내와 모순(stageIndex=-1이라 지난 단계 필터도 꺼짐). 미계약은 재시작 여지로 유지(결정 대기함)
     else renderUpcoming(d.product, d.stageIndex, d.stageList, d.contract, d.midpayment, d.balance, d);   // 자물쇠(잠긴 단계)만 유지(미계약)
     renderRefundBank(d.refundBank);                                   // [환불 안전망] 수령분 있으면 환불 계좌 셀프 제출 카드
@@ -5729,6 +5730,26 @@ function renderRefundBank(rb){
   });
 }
 
+// ★[REBOOK_1130 J-1129-174] 관리자 취소 뒤 «다시 예약하기» — 스위치(화면 · 서버 둘 다) · 꺼져 있으면 단추 자체가 없다.
+//   환불 송금 전 예약금이 있으면 먼저 두 갈래를 고른다(기본 선택 없음 · 부장 11/30) → 서버에 고른 것을 남기고 → 시간 고르기 화면으로.
+var REBOOK_UI_ON = false;
+function _rebookGo(c, url){
+  if(!c.rebookPick){ location.href = url; return; }
+  var pick = '';
+  var html = '<div style="font-size:13px;color:var(--sub);line-height:1.65;margin-bottom:12px;text-align:left;word-break:keep-all">받은 예약금을 어떻게 할까요?</div>'
+    + '<div role="group" aria-label="받은 예약금" style="display:flex;flex-direction:column;gap:8px">'
+    + '<button type="button" class="rev-chip" data-rbpick="use" aria-pressed="false" style="width:100%">받은 예약금을 새 예약에 쓸게요</button>'
+    + '<button type="button" class="rev-chip" data-rbpick="refund" aria-pressed="false" style="width:100%">환불은 그대로 받고 새로 낼게요</button>'
+    + '</div><div id="mp_rbErr" class="mp-dotln" style="display:none"></div>';
+  mpModalOpen({ title:'다시 예약하기', bodyHtml: html, confirmText:'시간 고르러 가기', cancelText:'닫기',
+    check: function(){ if(!pick){ var e=$('mp_rbErr'); if(e){ e.textContent='하나를 골라 주세요'; e.style.display=''; } return false; } return true; } }).then(function(ok){
+    if(!ok) return;
+    _act({ p:{action:'rebookPick', token:getToken(), pick:pick}, L:'B', base:'잠시 뒤 다시 눌러 주세요',
+      done:function(d){ return !!(d && d.consult && d.consult.rebookPicked === pick); },
+      ok:function(){ location.href = url; }, fail:function(line){ _errAlert('예약금 선택을 저장하지 못했어요', line); } });
+  });
+  setTimeout(function(){ var m=$('mpModal'); if(!m) return; [].forEach.call(m.querySelectorAll('[data-rbpick]'), function(b){ b.addEventListener('click', function(){ pick=b.getAttribute('data-rbpick'); [].forEach.call(m.querySelectorAll('[data-rbpick]'), function(x){ var on=(x===b); x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); var e=$('mp_rbErr'); if(e) e.style.display='none'; }); }); }, 0);
+}
 function renderConsult(c, product, d, boxArg, demo){
   var box = boxArg || $('mp_consult');   // [DRESS_STICKER] boxArg · demo = ?preview_card=dress(로그인 없이 상담 카드 스티커 보기)
   if (!c || !c.status){ box.style.display='none'; return; }
@@ -5848,6 +5869,10 @@ function renderConsult(c, product, d, boxArg, demo){
          + (c.proposedNote ? '<div class="cc-note" style="text-align:center;margin-top:10px;font-style:italic;color:var(--accent)">"'+escapeHtml(c.proposedNote)+'"</div>' : '');
     cta  = '<button type="button" class="cc-btn" id="mp_acceptProp">이 시간으로 수락</button>' + (url ? '<a class="cc-btn-ghost" href="'+escapeHtml(url)+'">다른 시간 보기</a>' : '');
   } else if (s === '취소'){
+    if (REBOOK_UI_ON && c.rebook && url){   /* ★[REBOOK_1130 J-1129-174] 관리자가 다시 예약을 허용한 취소만 · 스위치가 꺼져 있거나 허용이 없으면 아래 지금 문구 그대로 */
+      body = '<div class="cc-title">취소된 예약이에요</div><div class="cc-sub">원하시면 새 시간으로 다시 예약하실 수 있어요.</div>';
+      cta = '<button type="button" class="cc-btn" id="mp_rebookBtn">다시 예약하기</button>';
+    } else
     body = '<div class="cc-title">취소된 예약이에요</div><div class="cc-sub">다시 진행을 원하시면 카카오톡으로 문의해 주세요.</div>';
   } else {
     box.style.display='none'; return;
@@ -5861,6 +5886,7 @@ function renderConsult(c, product, d, boxArg, demo){
   var cancelConfirm=$('mp_cancelConfirm'); if(cancelConfirm) cancelConfirm.addEventListener('click', doCancelRes);
   _softHint($('mp_refundAcct'), _fmtAcctOk, '은행·계좌번호·예금주가 다 들어갔는지 확인해 주세요.');   // MPD4_H3
   var acceptBtn = $('mp_acceptProp'); if (acceptBtn) acceptBtn.addEventListener('click', doAcceptProp);
+  var rebookBtn = $('mp_rebookBtn'); if (rebookBtn) rebookBtn.addEventListener('click', function(){ _rebookGo(c, url); });   // [REBOOK_1130]
   _dstWire(box, d, demo);   // [DRESS_STICKER]
 }
 
