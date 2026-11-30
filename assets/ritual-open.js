@@ -314,6 +314,10 @@
        저장된 옛 고객 식순은 그대로(예시는 누를 때만 입힌다) · 본식 상한(capEx)은 이 표에서 잰다(BODY_CAP_1030) */
   function exampleOf(k) { for (var i = 0; i < EXAMPLES.length; i++) if (EXAMPLES[i].k === k) return EXAMPLES[i]; return null; }
   // 예시를 S 에 입힌다 — 순간은 통째로 바꾸고, 판은 기본 위에 예시 값을 얹는다
+  /* ★[R1_POLISH_1130 #3 OPEN_DEF 2026-11-30 대표님 «추천대로»] 하객 맞이 «예식 시작 안내» 처음 말투 = «담백하게»(NAR_EX.open 예시 3 · 칩 번호 2) — 다른 순간은 다 «담백하게»가 처음인데 여기만 «힘차게»였다(디자인 점검 1라운드 #3).
+       엔진의 «값 없음 = 예시 1(힘차게)» 뜻은 그대로 두고(녹음 · 옛 초안 · 미리 듣기 주소 · 콘솔이 같은 뜻으로 읽는다) — 새 식순의 처음 값(order-preview S)과 칩을 정하지 않는 예시(정석 · 기록)가 이 값을 넣는다 ·
+       «힘차게»를 누르면 값을 지워 예시 1 · 가족(격식 있게) · 간결(담백하게)처럼 예시가 정한 값은 그대로 */
+  var OPEN_DEF_EX = 2;
   function applyExample(S, k) {
     var ex = exampleOf(k); if (!ex) return S;
     S.exv = 2;   // [BASE_SWAP_1023] 예시가 넣는 칩 번호는 새 차례
@@ -326,7 +330,7 @@
     /* ★[EX_CHIP_DEF_1019 검토 137-3] 예시가 정하는 «○○ 멘트» 칩(개식 · 화촉 · 맞절) — 예시를 누를 때만 그 예시의 기본으로(저장된 주문은 보던 글 그대로 · MOOD_ROW_OFF_1019 때처럼) ·
          정하지 않은 예시(정석 · 기록)는 세 칩을 예시 1 로 되돌린다(앞서 누른 예시의 칩이 남지 않게) · 화촉은 서는 분마다(어머님일 때만 잔잔하게 · 다른 분은 그분 기본) */
     (function () { var ne = ex.set.narEx || {}, cur = S.narEx || {};
-      ['open', 'candle', 'matjeol', 'speech', 'bless', 'close'].forEach(function (k) { var v = ne[k];   /* [REVIEW26_1023 검토 150-2] 축사 · 덕담 · 닫는 멘트도 예시가 정한다(정하지 않은 예시는 예시 1 로) */ if (v && typeof v === 'object') v = v[candleWhoOf(S)] || 0; if (v) cur[k] = v; else delete cur[k]; });
+      ['open', 'candle', 'matjeol', 'speech', 'bless', 'close'].forEach(function (k) { var v = ne[k];   /* [REVIEW26_1023 검토 150-2] 축사 · 덕담 · 닫는 멘트도 예시가 정한다(정하지 않은 예시는 예시 1 로) */ if (v && typeof v === 'object') v = v[candleWhoOf(S)] || 0; if (k === 'open' && v == null) v = OPEN_DEF_EX;   /* [R1_POLISH_1130 #3 OPEN_DEF] 정하지 않은 예시 = 담백하게 */ if (v) cur[k] = v; else delete cur[k]; });
       if (Object.keys(cur).length) S.narEx = cur; else delete S.narEx; })();
     S.ctSplit = 1; S.toast = toastMode(S); S.wine = 'none';   // [CAKE_TOAST_SPLIT] 케이크 · 축배는 담은 칸이 정한다 · [WINE_POUR_OFF]
     setChip(S, 'free', ex.set.free || DEF.freeWhat);
@@ -1817,6 +1821,6 @@
     TILE: TILE, tileOf: tileOf, SAMPLE: SAMPLE, sampleOf: sampleOf, firstSentences: firstSentences, sampleS: sampleS, CHOOSE_AT_LISTEN: CHOOSE_AT_LISTEN, NB: NB, josaOf: josaOf,
     declBy: declBy, DECL_HINT: DECL_HINT, DECL_MAX: DECL_MAX, DECL_TITLES: DECL_TITLES, DECL_ASKED: DECL_ASKED, DECL_OTHER_HINT: DECL_OTHER_HINT, DECL_OTHER_NOTE: DECL_OTHER_NOTE, DECL_TONE_HEAD: DECL_TONE_HEAD, declLabel: declLabel, declTitleOf: declTitleOf, declParent: declParent, declHon: declHon, declInText: declInText, declSeatText: declSeatText, declInSlug: declInSlug, declSeatSlug: declSeatSlug, declBlessAsk: declBlessAsk, declBlessKey: declBlessKey, declBlessOf: declBlessOf,   // [DECL_TITLE_1031]   // [DECLARE_ANYONE]
     MOOD: MOOD, MOOD_KEYS: MOOD_KEYS, MOOD_NAME: MOOD_NAME, MOOD_REF: MOOD_REF, moodOf: moodOf, moodNarEx: moodNarEx, moodPart: moodPart, moodDiff: moodDiff, moodApply: moodApply, moodClear: moodClear,
-    NAR_EX: NAR_EX, narExOf: narExOf, narExOk: narExOk, narExList: narExList, narExSlug: narExSlug, narExCue: narExCue, narExKey: narExKey, narExNames: narExNames, narExClips: narExClips, narExKeys: narExKeys   // [EX_MANY_1017]
+    OPEN_DEF_EX: OPEN_DEF_EX, NAR_EX: NAR_EX, narExOf: narExOf, narExOk: narExOk, narExList: narExList, narExSlug: narExSlug, narExCue: narExCue, narExKey: narExKey, narExNames: narExNames, narExClips: narExClips, narExKeys: narExKeys   // [EX_MANY_1017]
   };
 });

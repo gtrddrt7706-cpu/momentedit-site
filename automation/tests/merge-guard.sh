@@ -22159,7 +22159,8 @@ nochk '→ 모여서 단체 사진' order-preview.html
 nochk '앞으로 돌아와 축배와 닫는 인사로' assets/ritual-open.js
 nochk '앞으로 돌아와 축배와 닫는 인사로' assets/ritual-story.js
 chk 'PROG_COUNT_1031' order-preview.html 2
-chk '빠뜨린 <b class="mk-num">' order-preview.html 1   # [MK_HEAD_D 1101] 화면은 «빠뜨린 4»로 줄였다(이름은 대표님 결정 대기 · 숫자는 R1_POLISH_1130 부터 «남은 할 일»과 같은 셈)
+chk '남은 <b class="mk-num">' order-preview.html 2   # [MK_HEAD_D 1101] 화면은 짧게(«남은 5») · [R1_POLISH_1130 #5 LEFT_WORD 11/30 대표님] 옛 «빠뜨린» → «남은» · 숫자는 «남은 할 일»과 같은 셈
+nochk '빠뜨린 <b class="mk-num">' order-preview.html
 chk '이미 살펴본 순간에서 남은 할 일 ' order-preview.html 1   # [R1_POLISH_1130 #6 ONE_COUNT] 알약 수 = 할 일 수(순간 수 아님) · 옛 읽는 글 «확인할 항목이 남은 순간 n곳»
 nochk '확인할 항목이 남은 순간' order-preview.html
 chk 'BLESS_UNPICK_1031' order-preview.html 1
@@ -23039,8 +23040,8 @@ chk '신부 글만 바꿨어요 · 신랑은 그대로' order-preview.html 1   #
 chk 'function _refOne(sets,i)' order-preview.html 1
 chk "c===3?\['마이크를 열지 못했어요','연결과 앱을 확인해요','연결과 앱을 확인해요'\]" order-preview.html 1   # B2_GEUL_12 M3(까닭 단정 없음 · 360 한 줄)
 nochk ":c===3?\['다른 앱이 마이크를 써요'" order-preview.html 0
-chk "반주 파일과 곡 이름은 카톡이나 메일로 보내 주세요." order-preview.html 1   # B2_GEUL_13   # [MR_TO_PREP_1123] 마이페이지 밖 미리보기에만 남는다
-chk "data-fk=\\\"mksongkakao\\\"" order-preview.html 1
+nochk "반주 파일과 곡 이름은 카톡이나 메일로 보내 주세요." order-preview.html   # B2_GEUL_13 → [R1_POLISH_1130 #10 MR_PREP_ONE 11/22 대표님 결정] 카톡 · 메일 대신 마이페이지 «준비할 것»에서 올리기(안 · 밖 같은 줄)
+nochk "mksongkakao\|mksongmail" order-preview.html
 chk '흐름을 불러오는 데 오래 걸려요' order-preview.html 2   # B2_GEUL_14
 chk 'var ENG_TO_MS=40000;' order-preview.html 1
 chk 'var g={}, gen=++ENG_GEN, ac=null, tm=0;' order-preview.html 1   # [ENG_DECL_KEEP] 병합에서 이 줄이 빠지면 식순 화면이 «ac is not defined»로 멈춘다(2차 묶음 합치기 때 실제로 빠졌다)
@@ -25077,4 +25078,16 @@ chk 'bgm-bed\.js?v=1130r1' order-preview.html 1
 chk 'bgm-form\.js?v=1130r1' order-preview.html 1
 chk 'R1_POLISH_1130' scripts/audit/r1-polish-1130.mjs 1
 chk "{ name: h, tests: 'entry-mr-console r1-polish-1130' }" .github/workflows/merge-guard.yml 1
+chk "var S={course:'open',exv:2,narEx:{open:2}" order-preview.html 1   # [R1_POLISH_1130 #3 OPEN_DEF 대표님 «추천대로»] 하객 맞이 «예식 시작 안내» 처음 말투 = 담백하게
+chk '^  var OPEN_DEF_EX = 2;$' assets/ritual-open.js 1
+chk "if (k === 'open' && v == null) v = OPEN_DEF_EX;" assets/ritual-open.js 1   # 칩을 정하지 않는 예시(정석 · 기록)도 담백하게
+chk 'R1_POLISH_1130 #5 LEFT_WORD' order-preview.html 1
+chk 'R1_POLISH_1130 #10 MR_PREP_ONE' order-preview.html 3
+chk "function _prepWord(){ try{ if(EMBED&&window.parent&&typeof window.parent._pcOn==='function'&&window.parent._pcOn()) return '준비 체크'; }catch(e){} return '준비할 것'; }" order-preview.html 1   # #1862 준비 체크 스위치를 따라간다
+chk "반주 파일과 곡 이름 · 부르는 분은 마이페이지 «'+w+'»에서 올려 주세요 · 예식 3일 전까지" order-preview.html 1
+chk "if(cat==='send'&&q.k==='song'&&!done) h+=_mrPrepLi();" order-preview.html 1
+chk "if(q.k==='song'&&!_mkItemDone(q)){ sRows.push(row(q.what,R.dueWord(q,wed),false,q.k,1)+_mrPrepLi()); return; }" order-preview.html 1
+chk 'function _pcOn(){' mypage.html 1
+chk '당일 이동 순서는 예식 전에 디렉터가 알려 드려요' order-preview.html 1   # [R1_POLISH_1130 #13 NO_REH_WORD] NO_REHEARSAL_1013 — 따로 예행연습 없음
+nochk '당일 이동 순서는 리허설 때 정해요' order-preview.html   # 빌더가 읽는 스위치 함수 이름(바꾸면 _prepWord 도)
 if command -v node >/dev/null 2>&1; then node scripts/audit/r1-polish-1130.mjs >/dev/null 2>&1; _r1=$?; if [ "$_r1" = 1 ]; then echo 'FAIL r1-polish-1130: 식순 짓기 작은 고침(칩 차례 · 안내 줄 한 번 · 남은 일 같은 셈 · 채우기 · 그라데이션)이 깨졌습니다 — node scripts/audit/r1-polish-1130.mjs'; fail=1; elif [ "$_r1" = 0 ]; then echo 'ok r1-polish-1130: 식순 짓기 작은 고침'; else echo 'skip r1-polish-1130: 브라우저가 없어 재지 못함(CI 칸 h 가 잰다)'; fi; fi
