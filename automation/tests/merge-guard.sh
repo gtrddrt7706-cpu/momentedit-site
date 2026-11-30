@@ -24932,7 +24932,7 @@ nochk "  'songs.json': 'b61c1f59a9d6a1ae963525b9c8d2ffe99e5b9f5592f427893e2f3b6c
 chk 'MR_TEST_TIMER_1129' assets/entry-music.js 1
 chk "return ' · 받기 '+dl+'초 · 만들기 '+mk+'초';" assets/entry-music.js 1
 # ★[PUBCONSENT_1129 2026-11-29 J-1129-43 · 계약서 제13조 ③] 사진 공개 동의 — 스위치 끈 채 · 두 장 · 저장하기 전엔 저장 0 [PUB_SAVE_ONLY] · 두 분 동의 · 거둠 메일
-chk 'var PUBCONSENT_ON = false;' assets/pub-consent.js 1
+chk 'var PUBCONSENT_ON = true;' assets/pub-consent.js 1   # [PUBCONSENT_ON_1130 J-1129-189 대표님 11/30 «추천대로 진행»] 켬 · 되돌리기는 false 한 줄
 chk 'PUB_SAVED_CLOSED' assets/pub-consent.js 1   # [J-1129-154 상1] 저장 중 닫아도 줄을 새로 그림
 chk 'PUB_BUSY' assets/pub-consent.js 2
 chk 'PUB_FOCUS_TRAP' assets/pub-consent.js 1
