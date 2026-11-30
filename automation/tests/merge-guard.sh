@@ -8134,6 +8134,10 @@ chk 'CAKE_OFF_1013' order-preview.html 3
 chk 'function _pkShow(k)' order-preview.html 1
 chk 'a.ks.filter(_pkShow).map(_pkTile)' order-preview.html 1   # [FIX_FLOW_204 A] 늘 있는 진행 카드는 ① 칸에서 뺐다(진행 줄)
 chk '(R.OFFER||R.PICKABLE).filter' order-preview.html 1
+# ★[VALLEY_ROW_OFF_1129 J-1129-122 · CAKE_OLD_OFF_1017 · WINE_RETIRED] 당일 콘솔 «곁들임» 칩 줄(rValley)을 걷었다 — 케이크는 10/17 옛 초안까지 걷음(엔진 norm cake → none) · 와인은 사이 순서 폐지(valley 값과 상관없이 큐가 같다)
+chk 'VALLEY_ROW_OFF_1129' console.html 2
+nochk "rValley: \['valley'" console.html 0
+nochk 'id="rValley"' console.html 0
 chk 'CAKE_OFF_1013' api/_ritual-kb.js 5
 chk '(O.OFFER || O.PICKABLE).forEach' api/_ritual-kb.js 1
 nochk "out.push('\[축배 · 케이크\]');" api/_ritual-kb.js
