@@ -79,6 +79,8 @@ var NOTIFY_EVENTS = {
   'cust.resultRetouch':   { to: 'customer', need: true,  desc: '보정본 도착 — 확인(컨펌) 요청 · RESULT_NOTIFY_STEPS' },
   'cust.consultDone':     { to: 'customer', need: true,  desc: '상담 완료 · 마이페이지에서 계약 진행 요청(예식일·정보 입력) · 카톡(못 가면 메일 · KAKAO_FIRST)' },
   'cust.depositToProduction':{ to: 'customer', need: true, desc: '계약금 입금 확인 + 다음 단계 안내(시그=제작 정보 입력 / 스냅=촬영 준비) · 2026-06-23 신규' },
+  /* ★[CANCEL_T26_1130] 관리자 상담 · 촬영 취소 안내(T26 «상담 취소» · 3-0 검수 신청 yB21CVvJ7F) — 승인 전엔 off · 승인 뒤 off 를 떼는 PR 에서 관리 화면 취소 창 줄도 «카톡이 자동으로 가요»로 */
+  'cust.consultCanceled': { to: 'customer', need: false, off: true, desc: '상담 · 촬영 예약 취소(관리자) — T26 · 승인 전 꺼 둠' },
   'cust.refundAcctReq':   { to: 'customer', need: true,  desc: '취소됨 · 환불 계좌 입력 요청(강제취소 등 계좌 미입력·수령분 있음 시 1회) · REFUND_ACCT_REQ' },
   // ── 고객: 안내성 — off:true는 발송 안 함(2026-06-12 사용자 결정: '없으면 진행 막히는 알림'만 유지 · 줄 지우면 즉시 복구) ──
   'cust.paymentConfirmed':{ to: 'customer', need: false, off: true, desc: '입금 확인됨' },
@@ -595,6 +597,10 @@ function _nfCustomerMsg(event, name, x) { _gsr_();
     case 'cust.archiveExpiring':
       return { vars: { '#{이름}': name, '#{만료일}': _nfDate(x.expires) },
         text: '[모먼트에디트] ' + name + '님, 결과물 보관 기간이 ' + _nfDate(x.expires) + '에 끝나요. 만료 후에는 파일이 삭제될 수 있어요. 마이페이지에서 미리 다운로드해 주세요. ' + _nfMy('result') };
+    case 'cust.consultCanceled':   // [CANCEL_T26_1130] T26 #{이름}#{유형}#{일시} — 문안은 3-0 검수판(마이페이지 취소 카드와 같은 말 · 버튼 «마이페이지 보기»)
+      d = _nfDate(x.date) + (x.time ? (' ' + x.time) : '');
+      return { vars: { '#{이름}': name, '#{유형}': (x.snap ? '촬영' : '상담'), '#{일시}': d },
+        text: '[모먼트에디트] ' + name + '님, ' + d + ' ' + (x.snap ? '촬영' : '상담') + ' 예약이 취소되었어요. 다시 진행을 원하시면 카카오톡으로 문의해 주세요. 이미 결제하신 금액이 있다면 환불은 따로 안내해 드립니다. ' + _nfMy('consult') };
     case 'cust.refundAcctReq':   // REFUND_ACCT_REQ · 취소 후 환불 계좌 미입력 고객에게 계좌 요청(계좌 남기면 그 계좌로 환불)
       return { vars: { '#{이름}': name },
         text: '[모먼트에디트] ' + name + '님, 예약이 취소되었어요. 환불 계좌를 남겨주시면 입력하신 계좌로 환불해 드릴게요. 마이페이지에서 남겨주세요. ' + _nfMy('refund') };
@@ -766,6 +772,7 @@ function setKakaoTemplates() { _requireAdmin();
     'cust.resultDelivered':     '',   // T10 결과물
     'cust.resultOriginal':      '',   // T20 원본 도착(승인 후 채우기 · 그 전엔 이메일 폴백) RESULT_NOTIFY_STEPS
     'cust.resultRetouch':       '',   // T21 보정본 도착(동일) RESULT_NOTIFY_STEPS
+    'cust.consultCanceled':     '',   // T26 상담 취소(관리자 · CANCEL_T26_1130 · 승인 전 off)
     'cust.refundAcctReq':       '',   // T22 취소 후 환불 계좌 요청(동일) REFUND_ACCT_REQ
     'cust.holdExpiring':        '',   // T13 임시고정만료
     'cust.changeConfirmed':     '',   // T14 예식일변경적용
@@ -831,6 +838,7 @@ function importKakaoTemplates() { _requireAdmin();
     '14': ['cust.changeConfirmed'], '15': ['cust.changeDeclined'], '17': ['cust.consultDone'], '18': ['cust.depositToProduction'],
     '19': ['cust.couponIssued'],   // CPN_NOTIFY
     '20': ['cust.resultOriginal'], '21': ['cust.resultRetouch'], '22': ['cust.refundAcctReq'],   // TPL_KEEP 2026-09-25 신청분
+    '26': ['cust.consultCanceled'],   // [CANCEL_T26_1130] 상담 취소(관리자) · 3-0 신청 yB21CVvJ7F
     '23': ['cust.videoDue']   // [MID_VIDEO_1106] 영상 확정 기한(신청 전 · 그 전엔 이메일)
   };
   var date = new Date().toISOString();
@@ -1124,6 +1132,7 @@ var NF_EMAIL_TITLE = {
   'cust.resultDelivered':     { subj: '결과물이 준비되었습니다', head: '결과물이 준비되었어요', btn: '결과물 확인' },
   'cust.resultOriginal':      { subj: '원본 사진이 도착했습니다', head: '원본이 도착했어요', btn: '보정 컷 고르기' },
   'cust.resultRetouch':       { subj: '보정본이 도착했습니다', head: '보정본이 도착했어요', btn: '보정본 확인' },
+  'cust.consultCanceled':     { subj: '예약이 취소되었어요', head: '예약 취소 안내', btn: '마이페이지 보기' },   // [CANCEL_T26_1130]
   'cust.refundAcctReq':       { subj: '예약 취소 · 환불 계좌 안내', head: '환불 계좌 안내', btn: '환불 계좌 남기기' },   /* [MAIL_FOCUS_URL] 종전엔 제목이 «안내드립니다»뿐이었다 */
   'cust.couponIssued':        { subj: '후기 감사 선물이 도착했습니다', head: '작은 선물을 올려 두었어요', btn: '바코드 확인' }   /* [CPN_NOTIFY] */
 };

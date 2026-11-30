@@ -18835,7 +18835,7 @@ chk "font-size:16px;color:#3A2D22;background:#fff;outline:none}" automation/cons
 chk "line-height:1.85;color:#5A554C;text-wrap:pretty}" automation/consultation/consultation-booking.gs 1
 chk "margin-bottom:14px;text-wrap:pretty}" admin.html 1
 chk "title:'링크 확인이 필요해요'" admin.html 1
-chk "return { cal: _cal, mail: _mail };" automation/consultation/consultation-booking.gs 1
+chk "return { cal: _cal, mail: _mail, fresh: _fresh, refundReq: _rq };" automation/consultation/consultation-booking.gs 1   # [CANCEL_RESULT] 된 것만 말하게 · [CANCEL_T26_1130] fresh · refundReq 를 더했다(관리자 취소 알림이 T22 와 겹치지 않게)
 chk "if (!existingId) return null;" automation/consultation/consultation-booking.gs 1
 chk "'예약 정보가 바뀌었어요 · 새로고침해 주세요'" automation/admin/admin.gs 6
 chk "_trigMark_(_tl ? 'TRIG_PROBE' : 'TRIG_PROBE_X'" automation/platform/70_journey.gs 1
@@ -24963,6 +24963,7 @@ chk "getProperty('OPEN_NOTICE_ON')" automation/consultation/consultation-booking
 chk "action: 'openNotice'" api/open-notice.js 1
 chk 'OPEN_NOTICE_1129' scripts/audit/open-notice.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/open-notice.mjs >/dev/null 2>&1; _on=$?; if [ "$_on" != 0 ]; then echo "FAIL open-notice: 오픈 소식 받기(스위치 · 동의 · 한 줄 · 상한)가 어긋났습니다 — node scripts/audit/open-notice.mjs [OPEN_NOTICE_1129]"; fail=1; else echo "ok open-notice [OPEN_NOTICE_1129]"; fi; fi
+if command -v node >/dev/null 2>&1; then node scripts/audit/cancel-t26.mjs >/dev/null 2>&1; _t26=$?; if [ "$_t26" != 0 ]; then echo "FAIL cancel-t26: 관리자 취소 알림톡 T26 — 한 번 취소 = 한 통 · 셀프 취소엔 없음 · 꺼짐이면 0 · node scripts/audit/cancel-t26.mjs"; fail=1; fi; fi   # [CANCEL_T26_1130]
 # ★[OPEN_NOTICE_MAIL_1129 · ON_FORM_1129 · PRIV_OPEN_NOTICE_1129 2026-11-29 부장 지시 J-1129-54 · 3-0 검토 docs #174] 오픈 소식 받기 — 켜기 전 네 곳
 #   ① 동의 칸 미리 체크 없음 · 체크해야 «받기» · 작은 글씨 네 줄  ② 처리방침 01 · 02 · 03 · 위탁  ③ 꼬리표 90일 · 지난 값 지움  ④ 확인 메일(광고 아님) · 오픈 메일 «(광고)» · 수신 거부
 #   동의 문장 · 안내 글은 대표님 승인 11/29 23:03(J-1129-83 «추천대로») — 글자를 바꾸면 아래 문장 핀이 빨강
@@ -25021,3 +25022,6 @@ chk "if (q.fire === 'clock' && q.atMin != null && startAt && !clockGone(q)) t = 
 chk 'CONSOLE_NEXT_TEXT_1130' scripts/audit/console-next-1130.mjs 1
 chk "{ name: i, tests: 'console-next-1130' }" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
+chk "'cust.consultCanceled': { to: 'customer', need: false, off: true," automation/platform/95_notify.gs 1   # [CANCEL_T26_1130] 템플릿 T26 승인 전엔 꺼 둔다 · 켜는 PR 에서 이 줄과 관리 화면 취소 창 줄을 함께 바꾼다
+chk 'if (!cr || !cr.fresh || cr.refundReq) return false;' automation/consultation/consultation-booking.gs 1   # [CANCEL_T26_1130] 한 번 취소 = 한 통(T22 나갔으면 T26 생략 · 이미 취소면 0)
+chk '_notifyAdminCancel_(' automation/consultation/consultation-booking.gs 3   # [CANCEL_T26_1130] 정의 + doAdminCancel + cancelByRow(고객 셀프 취소 길에는 없음)
