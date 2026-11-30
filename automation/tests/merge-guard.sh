@@ -25068,3 +25068,17 @@ chk "if (q.fire === 'clock' && q.atMin != null && startAt && !clockGone(q)) t = 
 chk 'CONSOLE_NEXT_TEXT_1130' scripts/audit/console-next-1130.mjs 1
 chk "{ name: i, tests: 'console-next-1130' }" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
+# ★[HOME_DETAIL_R1_1130 2026-11-30 J-1129-198 R1 · 2-8 목록 · 대표님 14:47 «작은 것은 2-8 추천대로»] 홈 디테일 라운드 1
+chk 'HOME_DETAIL_R1_1130' index.html 5
+chk '저희가 준비한 안내 목소리 ·</span>' index.html 1                       # R1-01 «·»는 앞 항목 끝(줄 첫머리에 오지 않게)
+nochk '<span class="fl-lg">· ' index.html
+chk 'grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 64px; margin-top: 80px;' index.html 1   # R1-02 PC 네 기능 2×2
+nochk '여기서는 화면 예시를 보여 드립니다.<br' index.html                   # R1-03 준비 끝 되풀이 한 줄 없음(진행 끝 한 줄만)
+chk '<p class="fl-end">여기서는 화면 예시입니다.' index.html 1
+nochk 'AI 성우의 정중한 나레이션과 함께' index.html                          # R1-05 홈 설명은 «안내 목소리»(포함 표 · FAQ 는 그대로)
+nochk '<p>AI 성우 나레이션과 대본 가이드로' index.html
+chk '.terms-value a\[href\*="pf.kakao.com"\]::before' index.html 1          # R1-07 누름 44(보이지 않는 영역 · 줄 높이 그대로)
+chk '착용&nbsp;1벌&nbsp;포함' index.html 1                                      # R1-10 외톨이 낱말 · 줄 앞 «·» 셋
+chk '평일 150,000원)&nbsp;· <strong>중도금 40%' index.html 1
+chk '식당&#8288;·&#8288;인원에 따라' index.html 1
+chk '원&#8288;·주말&nbsp;330만' index.html 1
