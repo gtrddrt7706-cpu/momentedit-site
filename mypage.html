@@ -92,6 +92,11 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:
 .brand-link{display:inline-block;text-decoration:none;line-height:0;position:relative}
 /* [TAP44-3] 로고 224×39 · 로그인 화면 '상담 신청 →' 224×38 — 세로 실효 44 로 (레이아웃 무변경 ::after) */
 .brand-link::after,.linkrow a::after,.linkrow .linkbtn::after{content:'';position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:28px}   /* [TAP44_ROWFIT] 46→28 · 위 패딩과 같은 이유 — 46 이 이웃 줄을 파고들었다 */
+/* ★[TAP44_R1 2026-11-30 J-1129-198 디자인 R1 #12] 보이는 크기는 그대로 · 누르는 자리만 44 — 로고(39) · «계좌번호 복사»(40) · «받은 결과물 보기/접기»(42).
+   로고는 위에 이웃 줄이 없어 46 을 줘도 안전(TAP44_ROWFIT 이 28 로 줄인 것은 로그인 화면 줄 링크 때문 · 로고만 따로) · 줄 단추(.cc-btn-ghost)와 새로고침은 이미 ::after 로 44 이상 */
+.brand-link::after{height:46px}
+.acct-copy-btn{position:relative}.acct-copy-btn::after{content:'';position:absolute;left:0;right:0;top:-3px;bottom:-3px}
+.past-toggle{position:relative}.past-toggle::after{content:'';position:absolute;left:0;right:0;top:-2px;bottom:-2px}
 .linkrow a[href="/inquiry.html"]{margin-bottom:-13px}   /* [TAP44_ROWFIT] 이 링크만 인라인 padding-bottom:1px(밑줄 디자인)가 규칙을 이겨 대칭이 깨진다 — 종전 흐름 몫(c-12)으로 되돌리는 보정. 없으면 문서가 7px 자란다(실측) */   /* 44 정확값은 ±21.5 검사에서 서브픽셀로 갈린다 — 2px 여유 */
 .linkrow a,.linkrow .linkbtn{position:relative;z-index:1}   /* [TAP44-3] 아래 .centered 요소가 확장 띠를 가로채고 있었다 — 히트테스트가 잡음 */
 .brand-img{width:224px;max-width:71%;height:auto;display:inline-block}
@@ -1098,7 +1103,7 @@ body.snp-open #mpToast{bottom:calc(var(--snp-toast-b,34px) + env(safe-area-inset
 .res-panel .cc-btn,.res-panel .cc-btn-ghost{border-radius:9px}   /* 패널 곡률(12)·입력(10)과 결 맞춤 */
 /* 마지막 설문 — 별점 */
 /* 전달완료 — 결과물 토글(본계약서 보기와 동일 형식 = .past-toggle) */
-.deliv-body{padding:6px 4px 2px}
+.deliv-body{padding:6px 21px 2px}   /* ★[DELIV_INSET 2026-11-30 J-1129-198 디자인 R1 #9] 카드 안 글과 같은 왼쪽 선(카드 안쪽 20 + 테 1) · 종전 4px 라 원본 사진 · 보정본 줄이 x26, 위아래 카드 글이 x43 */
 .dl-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--hairline);font-family:var(--serif-ko);font-size:13px;color:var(--sub)}
 .dl-row:last-child{border-bottom:none}
 /* [DELIV_MINI_11 2026-09-26] 받은 결과물 목록은 카드 밖이라 .consult-card .cc-mini(11px)가 안 걸려, 각주(보관 줄)가 본문 15px 로
@@ -2529,7 +2534,7 @@ button.pvc-poster{cursor:pointer;-webkit-tap-highlight-color:transparent}
 <script src="/assets/dining-data.js?v=1105a"></script><!-- [DINE_DATA_NI16] 식당 · 카페 목록 단일 원천(관리자 «당일 콘솔»도 읽는다) -->
 <script src="/assets/ritual-preview-link.js?v=1122t1"></script>
 <script src="/assets/send-list.js?v=1123a"></script>
-<script src="/assets/prep-check.js?v=1129a"></script><!-- ★[PREPCHK_1129] 준비 체크 — 시기 묶음 · 질문 넷 · 셈(순수 함수 · 기능 스위치 PREPCHK_ON 이 꺼져 있으면 아무도 안 부른다) --><!-- ★[PREP_HUB_1123] «준비할 것» 목록의 원천(순수 함수 · 관리 화면도 같은 파일) -->
+<script src="/assets/prep-check.js?v=1130a"></script><!-- ★[PREPCHK_1129] 준비 체크 — 시기 묶음 · 질문 넷 · 셈(순수 함수 · 기능 스위치 PREPCHK_ON 이 꺼져 있으면 아무도 안 부른다) --><!-- ★[PREP_HUB_1123] «준비할 것» 목록의 원천(순수 함수 · 관리 화면도 같은 파일) -->
 <script src="/assets/snap-refs.js"></script><!-- [SNAP_REFS] 스냅 기획 레퍼런스 목록(단 하나의 원천) — 인라인 스크립트보다 앞 -->
 <script src="/assets/dress-refs.js"></script><!-- [DRESS_REFS] 시착 드레스 목록(단 하나의 원천) · 스위치 live 가 꺼져 있으면 카드가 그려지지 않는다 -->
 <script src="/assets/photo-refs.js"></script>
@@ -5065,8 +5070,8 @@ function renderUpcoming(product, curIdx, stageList, contract, mid, bal, d){
   function _nxWhen(back, rel){ var dt=_nxDay(back, 1); return dt ? (dt+' · '+rel) : rel; }   // 결제 줄 전용 — 예식(촬영) 줄은 _nxDay(0)
   function _nxBalWhen(rel){ var dt=(bal && bal.dueDate) ? fmtWedKo(String(bal.dueDate).slice(0,10)) : ''; return dt ? (dt+' · '+rel) : _nxWhen(_pd.bal, rel); }   // 서버 잔금 카드는 서명 뒤에만 온다(날짜 확정)
   var items = (product === '웨딩스냅')
-    ? [['본 계약 · 계약금','서명하고 계약금까지 한 번에','계약완료'],['촬영',(_nxDay(0)||'예정일에 진행'),'촬영완료'],['결과물 전달','촬영 후 · 마이페이지에서 확인','결과물전달'],['후기','결과물 받은 뒤 · 대부분 탭 한 번씩이에요','후기']]   // STAGE_REVIEW · 기준값 결과물전달→후기(로드맵에서 후기 행이 안 사라지던 문제)
-    : [['상담 · 드레스 시착','상담 당일 함께 진행','시착'],['본 계약 · 계약금','서명하고 계약금까지 한 번에','입금완료'],['예식 준비','청첩장·식순','제작중'],['예식 완료',(_nxDay(0)||'예정일에 진행'),'예식완료'],['결과물 전달','예식 후 · 마이페이지에서 확인','결과물전달'],['후기','결과물 받은 뒤 · 대부분 탭 한 번씩이에요','후기']]   // STAGE_REVIEW · 기준값 결과물전달→후기(로드맵에서 후기 행이 안 사라지던 문제);
+    ? [['본 계약 · 계약금','서명하고 계약금까지 한 번에','계약완료'],['촬영',(_nxDay(0)||'예정일에 진행'),'촬영완료'],['결과물 전달','촬영 후 · 마이페이지에서 확인','결과물전달'],['후기','결과물 받은 뒤 · 짧은 설문이에요','후기']]   // STAGE_REVIEW · 기준값 결과물전달→후기(로드맵에서 후기 행이 안 사라지던 문제)
+    : [['상담 · 드레스 시착','상담 당일 함께 진행','시착'],['본 계약 · 계약금','서명하고 계약금까지 한 번에','입금완료'],['예식 준비','청첩장 · 식순','제작중'],['예식 완료',(_nxDay(0)||'예정일에 진행'),'예식완료'],['결과물 전달','예식 후 · 마이페이지에서 확인','결과물전달'],['후기','결과물 받은 뒤 · 짧은 설문이에요','후기']]   // STAGE_REVIEW · 기준값 결과물전달→후기(로드맵에서 후기 행이 안 사라지던 문제);
   // 결제 마일스톤(중도금·잔금) 동적 배치 — 최신 예식일 기준. 잔금은 항상 제작(예식 준비) 다음(청첩장이 먼저 완성되는 흐름),
   //   149일 이내 계약이면 중도금은 '계약 시 함께', 9일 이내면 중도금·잔금이 묶여 제작 위로. 카드가 이미 열렸으면 해당 항목 생략.
   if (d && d.payment) items = items.filter(function(r){ return r[0].indexOf('계약금')===-1; });   // 계약금 카드가 열렸으면(진행 중·완료) NEXT 잠금과 중복 제거(본 계약·계약금 병합 라벨 포함)
@@ -7542,9 +7547,9 @@ function _myWorksHtml(p, inv){
   if((t.ritual||'')==='완료') rows.push(line('식순'));
   if(p.guideToken) rows.push(line('하객 안내', view(guideUrl(p.guideToken),'보기')));
   if(!rows.length) return '';
-  return '<div class="consult-card" style="text-align:left"><div class="cc-eyebrow en-22">Production</div>'
-    +'<div class="cc-title" style="text-align:left">내 완성물</div>'
-    +'<div class="trk-list">'+rows.join('')+'</div>'
+  return '<div class="consult-card"><div class="cc-eyebrow en-22">Production</div>'   // ★[MYWORKS_HEAD_CENTER 2026-11-30 J-1129-198 디자인 R1 #4] 머리는 다른 카드처럼 가운데 · 목록과 끝 안내는 왼쪽 그대로
+    +'<div class="cc-title">내 완성물</div>'
+    +'<div class="trk-list" style="text-align:left">'+rows.join('')+'</div>'
     +'<div class="cc-note" style="text-align:left;margin-top:12px">예식이 끝나 편집은 닫아 두었어요. 필요한 변경은 카카오톡으로 알려 주세요.</div></div>';
 }
 function renderProduction(p, inv){
@@ -7716,7 +7721,7 @@ function _surveySchema(isSnap){
 function _extraPanelHtml(res){
   var ex=res.extra||{}, inc=res.포함컷||10, unit=res.추가단가||20000;
   if(ex.status==='완료') return '';
-  var _exT='<span class="res-n">③</span> 추가 보정·결제';   // [EXTRA_FOLD] 펼친 패널·접힌 줄이 같은 이름
+  var _exT='추가 보정·결제';   // ★[RES_BOX_NONUM 2026-11-30 J-1129-198 디자인 R1 #5] 아래 상자 제목엔 번호를 달지 않는다(확인 상자가 먼저라 ④ → ③ 으로 거꾸로 읽혔다) · 위 목록 번호는 그대로   // [EXTRA_FOLD] 펼친 패널·접힌 줄이 같은 이름
   var h='<div class="res-panel"><div class="res-panel-t">'+_exT+'</div>';
   if(ex.status==='결제대기'){
     h+='<div class="cc-sub" style="text-align:left">추가 보정 '+(ex.수량||0)+'컷 · <b>'+fmtWon(ex.금액||0)+'</b>'+(ex.payerName?(' · 입금자 '+escapeHtml(ex.payerName)):'')+'</div><div class="cc-note">입금 확인 중이에요. 확인되면 보정에 들어가요.</div>';
@@ -7729,7 +7734,7 @@ function _extraPanelHtml(res){
   } else {
     var over=(res.선택수>inc)?(res.선택수-inc):0;
     var body='<div class="cc-note" style="margin-top:0">포함 보정 <b>'+inc+'컷</b> 외에 더 받고 싶은 컷이 있으면 추가하실 수 있어요. <b>컷당 '+fmtWon(unit)+'</b></div>'
-      +(over>0?'<div class="cc-mini" style="color:var(--gold-deep);margin:0 0 6px">고르신 '+res.선택수+'컷이 포함 '+inc+'컷보다 <b>'+over+'컷</b> 많아, 추가 '+over+'컷을 기본으로 넣어뒀어요. 바꾸셔도 돼요.</div>':'')
+      +(over>0?'<div class="cc-mini" style="color:var(--gold-deep);margin:0 0 6px">고르신 '+res.선택수+'컷이 포함 '+inc+'컷보다 <b>'+over+'컷</b> 많아, 추가 '+over+'컷을 기본으로 넣어 뒀어요. 바꾸셔도 돼요.</div>':'')
       +'<div class="res-exrow"><div class="res-qty"><input id="mp_exQty" type="number" min="1" inputmode="numeric" placeholder="0" value="'+(over||'')+'"><span class="res-qty-u">컷</span></div><span class="res-exeq"><span class="res-exeq-k">합계</span><b id="mp_exAmt">'+fmtWon(over*unit)+'</b></span></div>'
       +'<button type="button" class="cc-btn" id="mp_exReq">추가 보정 신청</button>';
     /* ★[EXTRA_FOLD 2026-09-26 사장님 결정 ⑪] 포함 컷 안에서 고르셨으면(초과 0) 평소엔 접어 둔다 — 할 일이 없는 보정 중·확인 단계에서
@@ -7887,7 +7892,7 @@ function renderResult(res, nm, code){
     var dl='';
     /* [DELIV_LIST_PLAIN 2026-09-26] 받은 목록에는 과정 번호(①④⑤)를 달지 않는다 — «②③은 어디 갔지?»로 읽혔다(post-6). */
     if(res.원본) dl+='<div class="dl-row"><span>원본 사진</span>'+link(res.원본,'원본 보기')+'</div>';
-    if(hasReto) dl+='<div class="dl-row"><span>보정본'+(res.선택수?(' · '+res.선택수+'컷'):'')+'</span>'+link(res.보정본,'보정본 받기')+'</div>';
+    if(hasReto) dl+='<div class="dl-row"><span>보정본'+(res.선택수?(' · '+res.선택수+'컷'):'')+'</span>'+link(res.보정본,'보정본 보기')+'</div>';
     if(!res.isSnap && res.영상) dl+='<div class="dl-row"><span>예식 영상</span>'+link(res.영상,'영상 보기')+'</div>';
     /* [VIDEO_PENDING_ROW 2026-09-26] 전달 처리는 원본 링크만 있으면 되어(admin.gs adminMarkDelivered) 영상 없이 전달완료가 될 수 있다.
        그때 영상 줄을 말없이 지우면 «빠진 건지 원래 없는 건지» 알 수 없다(post-6) — 시그니처는 계약 §12①에 영상이 들어 있다.
@@ -7901,7 +7906,7 @@ function renderResult(res, nm, code){
     /* ★[KEEP_NEAR_END 2026-09-26] 만료 30일 안(위 배너가 «지금 기기에 저장해 주세요»라 하는 때)에는 «천천히 받으셔도 괜찮아요»를 빼고,
        보관 기간이 지났으면 보관 줄을 아예 그리지 않는다 — 한 화면에서 «지금 저장»과 «천천히»가 함께 나왔다(post-2 · 계약 §12③ 6개월).
        [KEEP_DATE_DOT] 날짜는 머리 날짜 줄과 같은 YYYY.MM.DD(종전 ISO 2027-03-23 · post-12). */
-    var _keepLine='', _nearEnd=(_expDN!=null && _expDN<=30), _calm=_nearEnd?'':' 천천히 받으셔도 괜찮아요.';
+    var _keepLine='', _nearEnd=(_expDN!=null && _expDN<=30), _calm=_nearEnd?'':' 천천히 받으셔도 돼요.';   // ★[KEEP_SAME_WORD 2026-11-30 J-1129-198 디자인 R1 #20] 결과물 카드의 보관 안내와 같은 말(«돼요»)
     // [KEEP_SAY_ONCE 2026-09-26 · 통합 점검 L3 · L5] 후기까지 끝났으면 NOW 가 «…까지 받으실 수 있어요 · 기기에도 옮겨 두세요»라고 한다 — 바로 아래에서 «천천히»로 반대 방향을 권하지 않는다
     if(res.survey && (res.survey.status==='완료' || res.survey.status==='건너뜀')) _calm='';
     try{ if(_dm && !(_expDN!=null && _expDN<0)){ var _ku=new Date(+_dm[1],+_dm[2]-1+6,+_dm[3]);
@@ -7938,7 +7943,7 @@ function renderResult(res, nm, code){
      «추가 보정을 정해 주세요»가 됐는데 ④ 칩만 «보정 중»이라 한 화면에서 어긋났다(점검 L1·L2·L3·L5 · 320·390 · 스냅도 같은 줄).
      «보정 전»은 NOW 부제와 같은 말이고, 초과 선택이라 보정을 시작하지 않은 판(결정 ⑩)·추가 보정 입금 확인 중에도 사실이다.
      보정중부터는 종전대로 «보정 중». ③ 칩은 그대로 둔다(MPD_B5 · 선택 항목은 중립 칩). picked 개폐도 그대로([PICK_TRUTH]). */
-  var r4 = hasReto ? link(res.보정본,'보정본 받기') : (st==='선택완료' ? chip('보정 전') : (picked? chip('보정 중') : chip('곧 열려요')));
+  var r4 = hasReto ? link(res.보정본,'보정본 보기') : (st==='선택완료' ? chip('보정 전') : (picked? chip('보정 중') : chip('곧 열려요')));
   // MPD_B12 가장 긴 침묵(컷 선택→보정본)에 예상표 유지 — 선택완료·보정중 구간 상단에 소요·알림 예고 1줄(DELIVERY_ETA.retouch 재사용 · '?'면 숨김)
   // ★[RETOUCH_DUE_CONTRACT 2026-09-26 사장님 결정 ①] «보정은 보통 약 4주 걸려요»는 «고른 뒤 4주»로 읽혔다 — 계약서 §12①은 «예식 후 4주 이내»
   //   (스냅은 «촬영 후 4주 이내»), §12②는 갑 귀책(고르기 늦어짐) 지연을 뺀다. 그래서 기한과 «고르시는 게 늦어지면 그만큼 늦어져요»를 함께 적는다(post-1).
@@ -7981,17 +7986,17 @@ function renderResult(res, nm, code){
   //   요청 대기 중엔 접수 확인 상태만(침묵 큐 방지 · 재요청 숨김 1건만) · 반영되면 서버가 자동으로 이 패널을 원상 복귀+재안내.
   if(st==='컨펌대기' && res.보정본){
     var _rvp=res.revision||null;
-    h+='<div class="res-panel"><div class="res-panel-t"><span class="res-n">④</span> 보정본 확인</div>';
+    h+='<div class="res-panel"><div class="res-panel-t">보정본 확인</div>';   // [RES_BOX_NONUM]
     if(_rvp&&_rvp.pending){
       /* [REV_AT_KO 2026-09-26] 접수 시각을 문장 안에 «9월 25일 오전 10:12에»로 — 종전 «전해졌어요 · 2026-09-25 10:12.»는 390 에서
          날짜와 시각이 두 줄로 갈리고 마침표가 시각 뒤에 붙었다(post-3). 12시간제는 사장님 결정 ②(«오후 1:30»)와 같은 표기. 못 읽으면 시각 없이. */
       var _rvAt=''; try{ var _rm=String(_rvp.at||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})/);
         if(_rm){ var _rh=+_rm[4]; _rvAt=(+_rm[2])+'월 '+(+_rm[3])+'일 '+(_rh<12?'오전 ':'오후 ')+((_rh%12)||12)+':'+_rm[5]; } }catch(e){}
       h+='<div class="cc-note" style="margin-top:0">수정 요청이 '+(_rvAt?('<span style="white-space:nowrap">'+_rvAt+'</span>에 '):'')+'디렉터에게 전해졌어요.<br>반영해 보정본 링크로 다시 안내드릴게요.</div>'
-        +'<a class="cc-btn-ghost res-relink" style="margin:2px 0 2px" href="'+escapeHtml(safeUrl(res.보정본))+'" target="_blank" rel="noopener">보정본 다시 보기</a>';
+        +'<a class="cc-btn-ghost res-relink" style="margin:2px 0 2px" href="'+escapeHtml(safeUrl(res.보정본))+'" target="_blank" rel="noopener">보정본 보기</a>';   // ★[RES_VIEW_WORD 2026-11-30 J-1129-198 디자인 R1 #6] 같은 동작은 같은 말 «보정본 보기»(처음 · 다시 구분 없이)
     } else {
-      h+='<div class="cc-note" style="margin-top:0">보정본을 받아보셨나요? 마음에 드시면 아래 <b>확인</b>을 눌러 마무리해요. 받으신 컷을 다듬고 싶으시면 <b>수정 요청하기</b>로 알려 주세요(무료 1회). 새 컷 추가는 <b>③ 추가 보정</b>(컷당 20,000원)이에요.</div>'
-        +'<a class="cc-btn-ghost res-relink" style="margin:2px 0 8px" href="'+escapeHtml(safeUrl(res.보정본))+'" target="_blank" rel="noopener">보정본 다시 보기</a>'
+      h+=/* ★[RES_NOTE_ONCE 2026-11-30 J-1129-198 디자인 R1 #7] «마음에 드시면 확인을 눌러 마무리» 는 바로 위 NOW 가 이미 말한다 · 상자는 수정 · 추가 안내부터 */'<div class="cc-note" style="margin-top:0">받으신 컷을 다듬고 싶으시면 <b>수정 요청하기</b>로 알려 주세요(무료 1회). 새 컷 추가는 <b>③ 추가 보정</b>(컷당 20,000원)이에요.</div>'
+        +'<a class="cc-btn-ghost res-relink" style="margin:2px 0 8px" href="'+escapeHtml(safeUrl(res.보정본))+'" target="_blank" rel="noopener">보정본 보기</a>'   // [RES_VIEW_WORD]
         +'<button type="button" class="cc-btn" id="mp_confirmReto">확인했어요 · 만족해요</button>'
         +'<button type="button" class="cc-btn-ghost" id="mp_revOpen" style="width:100%;margin-top:8px">수정 요청하기</button>'
         +'<div id="mp_revForm" style="display:none;margin-top:10px">'
@@ -8004,7 +8009,8 @@ function renderResult(res, nm, code){
     }
     h+='</div>';
   } else if(st==='컨펌완료'){
-    h+='<div class="res-panel done"><div class="res-panel-t"><span class="res-n">④</span> 보정본 확인</div>'
+    h+='<div class="res-panel done"><div class="res-panel-t">보정본 확인</div>'   // [RES_BOX_NONUM]
+      
       +'<div class="cc-sub" style="text-align:left"><span class="trk-ok">✓</span> 확인 완료 · 최종본을 정리해 전달하고 카카오톡으로 알려드려요</div></div>';   // [KAKAO_WORD 2026-10-09] 고객 글은 «카카오톡» 한 말로
   }
   // ③ 추가 보정·결제 패널 — 선택 이후(완료는 개요 ✓로 충분)
@@ -8150,7 +8156,7 @@ function _donePick(sent){ var r0=((window._mpStateD||{}).result)||{}, t0=String(
   window.__pickOther=true; return false; }; }
 var PICK_OTHER='다른 기기에서 사진 선택이 바뀌었어요. 고른 컷을 다시 확인해 주세요.';
 function doConfirmRetouch(){
-  mpConfirm({ title:'보정본을 확정할까요?', body:'보정본에 만족하시면 이대로 확정할게요.\n확정하면 최종본으로 전달돼요.\n받으신 컷을 다듬고 싶으시면 ④의 수정 요청하기(무료 1회)로, 새 컷 추가는 ③ 추가 보정으로 알려 주세요.', yes:'네, 확정할게요', no:'다시 볼게요' }).then(function(ok){   // REVISION_LOOP — 카카오톡 안내를 공식 경로(수정 요청하기)로 대체
+  mpConfirm({ title:'보정본을 확정할까요?', body:'보정본에 만족하시면 이대로 확정할게요.\n확정하면 최종본으로 전달돼요.\n받으신 컷을 다듬고 싶으시면 수정 요청하기(무료 1회)로, 새 컷 추가는 ③ 추가 보정으로 알려 주세요.', yes:'네, 확정할게요', no:'다시 볼게요' }).then(function(ok){   // REVISION_LOOP — 카카오톡 안내를 공식 경로(수정 요청하기)로 대체
     if(!ok) return;
     var btn=$('mp_confirmReto'); if(btn){ btn.disabled=true; btn.textContent='처리 중…'; }
     function reset(){ if(btn){ btn.disabled=false; btn.textContent='확인했어요 · 만족해요'; } }
@@ -8252,7 +8258,7 @@ function renderResultLegacy(res, box){
       +step('①','원본 사진',res.원본,'원본 보기',false)
       +step('②','보정할 사진 고르기','','',true)
       +step('③','추가 보정·결제','','',true)
-      +step('④','보정본',res.보정본,'보정본 받기',false)
+      +step('④','보정본',res.보정본,'보정본 보기',false)
       +(res.isSnap?'':step('⑤','예식 영상',res.영상,'영상 보기',false))
       +'</div><div class="cc-note">②③(번호 선택·추가 결제)은 곧 열려요. 사진은 드라이브 링크로 보고 골라 주세요.</div>';
   }
@@ -8755,7 +8761,7 @@ function _prhPanel(r){
 function _prhTwoRow(r){
   return '<label class="prh-row prh-chk'+(r.got?' is-got':'')+'" for="prh_c_'+r.id.replace(/[^a-z0-9]/gi,'_')+'"><input type="checkbox" id="prh_c_'+r.id.replace(/[^a-z0-9]/gi,'_')+'" data-mk="'+escapeHtml(r.mk)+'"'+(r.got?' checked':'')+(PRHFLOW.busy==='mk'?' disabled':'')+'>'
     +'<span class="prh-main"><span class="prh-nm">'+escapeHtml(r.name)+(r.who==='parents'?' <span class="prh-w">부모님께</span>':'')+'</span>'
-    +(r.hint?'<span class="prh-due">'+escapeHtml(r.hint)+'</span>':'')+(r.dueWord?'<span class="prh-due">'+escapeHtml(r.dueWord)+'</span>':'')+'</span></label>';
+    +((r.hint||r.dueWord)?'<span class="prh-due">'+escapeHtml([r.hint,r.dueWord].filter(Boolean).join(' · '))+'</span>':'')+'</span></label>';   // ★[PRH_ONE_LINE 2026-11-30 J-1129-198 디자인 R1 #14] 설명과 마감을 한 줄로(«평소 끼던 반지여도 괜찮아요 · 당일 가져오기») · 다른 줄처럼
 }
 function _prhRender(){
   var F=PRHFLOW, inner=$('mp_prepInner'); if(!inner) return;
@@ -8865,7 +8871,8 @@ function _pcRender(inner, L){
   var h='<div class="prh-head"><h2 class="prh-h" id="prh_h" tabindex="-1">준비 체크</h2><button type="button" class="cc-btn-ghost prh-x" data-prh="close">닫기</button></div>';
   if(!L.any) h+='<p class="prh-empty">지금 고르신 순서로는 보내실 자료가 없어요</p>';
   else h+='<p class="pc-top" id="pc_top">'+escapeHtml(P.sub)+'</p>';
-  if(P.Q.length) h+='<div class="pc-band"><span class="pc-bt">지금 확인할 것 '+P.Q.length+'개<small>이번엔 '+(PC_N[P.Q.length]||P.Q.length)+' 가지만 여쭤볼게요</small></span><button type="button" class="cc-btn-ghost trk-act pc-band-go" data-prh="pcband">하나씩 보기</button></div>';
+  /* ★[PC_BAND_DUE 2026-11-30 J-1129-198 디자인 R1 #21] 띠에 그 묶음의 마감 한 마디(«12월 16일까지» · 오늘이면 «오늘까지») — 스위치 켠 판만 · 꺼진 판은 이 함수를 안 부른다 */
+  if(P.Q.length) h+='<div class="pc-band"><span class="pc-bt">지금 확인할 것 '+P.Q.length+'개'+(P.qDue?' · <span style="white-space:nowrap">'+(P.qDue===today?'오늘까지':escapeHtml(PrepCheck.md(P.qDue))+'까지')+'</span>':'')+'<small>이번엔 '+(PC_N[P.Q.length]||P.Q.length)+' 가지만 여쭤볼게요</small></span><button type="button" class="cc-btn-ghost trk-act pc-band-go" data-prh="pcband">하나씩 보기</button></div>';
   if(P.rows.length) h+='<section class="prh-sec" aria-labelledby="prh_s0"><h3 class="prh-st" id="prh_s0">지금 남은 것</h3><p class="prh-ss">마감이 가까운 것부터예요</p>'+P.rows.map(function(x){ return _pcRow(x, today); }).join('')+'</section>';
   else if(L.any&&!L.left) h+='<section class="prh-sec"><h3 class="prh-st">지금 남은 것</h3><p class="prh-empty pc-empty">'+(P.nextAsk?'지금은 확인하실 것이 없어요<br><span class="pc-empty-s">'+escapeHtml(PrepCheck.md(P.nextAsk))+'에 이어서 여쭤볼게요</span>':'모두 챙기셨어요')+'</p></section>';
   if(L.send.length) h+='<section class="prh-sec" aria-labelledby="prh_s1"><h3 class="prh-st" id="prh_s1">스튜디오에 보낼 것</h3><p class="prh-ss">올리면 스튜디오에 바로 전달돼요</p>'+L.send.map(_prhSendRow).join('')+'</section>';
@@ -9025,7 +9032,10 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
   var _dLeft=null;
   try{ _dLeft=_kstDdayOf(base&&base.weddingDate); }catch(e){}   // [KST_TODAY] 못 읽으면 null(꼬리 없음) 그대로
   // 청첩장 행과 동일한 형태로 통일 — 상태 텍스트를 따로 두지 않고 버튼 라벨에 녹임('완료 · 수정' 등)
-  function actLabel(st){ return st==='완료' ? '완료 · 수정' : (st==='진행중' ? '이어하기' : '시작하기'); }
+  /* ★[DONE_LBL_ONE 2026-11-30 J-1129-198 디자인 R1 #3] 끝난(✓) 줄 단추는 한 말 «고치기» — 종전 «완료 · 수정»은 상태(완료)가 ✓ 와 겹쳐 두 번 말했고, 청첩장은 «다시 정하기»라 같은 ✓ 줄끼리 말이 달랐다.
+     «안 함» 줄(청첩장 없이 · 식사 안 함)은 «다시 정하기» 그대로 · 발행한 청첩장은 «발행됨 · 수정» 그대로(발행 여부를 알리는 말 · INV_LINK_LIVE) */
+  var TRK_DONE_LBL='고치기';
+  function actLabel(st){ return st==='완료' ? TRK_DONE_LBL : (st==='진행중' ? '이어하기' : '시작하기'); }
   function row(name, st, btnId, label, sub, opt){
     opt=opt||{};
     var done = (st==='완료');
@@ -9055,13 +9065,14 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
      → 청첩장 없이 = ✓ 대신 「안 함」 배지 · 「다시 정하기」. 발행 없이 마친 나머지(개인 제작 · QR 아니요)도 버튼은 「다시 정하기」(✓ 는 그대로).
      ★트랙 완료(_prepRows 의 done)는 그대로 둔다 — 준비 목록의 셈은 바뀌지 않는다. 옛 발행 흔적(eventId)이 남아도 청첩장 없이면 「안 함」이다. */
   var _iSkip = (ist==='완료' && _invMethodEff(inv.draft)==='none' && !_invLiveUrls(inv.draft));   // [INV_SKIP_ROW] 검토 — 초안에 살아 있는 링크가 있으면(발행 뒤 「수정하기」로 청첩장 없이를 고르고 저장만 함) 아직 「안 함」이 아니다
-  var ilabel = ist==='완료' ? ((inv.published && !_iSkip && _invLinkAlive(inv)) ? '발행됨 · 수정' : '다시 정하기') : (ist==='진행중' ? '이어하기' : '시작하기');   // [INV_LINK_LIVE] 은퇴한 링크(발행 뒤 개인 제작 · QR 아니요로 마침)는 「다시 정하기」 — 버튼이 여는 곳(1 / 2)과 같은 말
+  var ilabel = ist==='완료' ? ((inv.published && !_iSkip && _invLinkAlive(inv)) ? '발행됨 · 수정' : '다시 정하기') : (ist==='진행중' ? '이어하기' : '시작하기');
+  if(ist==='완료' && !_iSkip && ilabel==='다시 정하기') ilabel=TRK_DONE_LBL;   // [DONE_LBL_ONE] 청첩장 없이(안 함)만 «다시 정하기» · 끝난 ✓ 줄은 «고치기»   // [INV_LINK_LIVE] 은퇴한 링크(발행 뒤 개인 제작 · QR 아니요로 마침)는 「다시 정하기」 — 버튼이 여는 곳(1 / 2)과 같은 말
   var _dDone=(t.dining||'')==='완료' && _dnHas(dd);   // [DN_ROW_TRUTH] 딱지만 «완료»이고 정한 것이 없으면 「정하기」
   // [예식 후 식사 3-상태 · 2026-07-21 사용자 지시] '선택(안해도 그만)' 태그 폐지 → 미정 / 만들기 완료 / 안 함.
   //   안 함(안내 없이 진행)은 초록 완료✓ 대신 회색 '안 함' 배지로(안 했는데 완료로 보이던 오해 제거). ★'선택' 태그 복원 금지.
   var _dd=dd||{};
   var _dSkip=(_dDone && _dd.dining_on==='N');   // 안 하기로 함(안내 없이 진행)
-  var dLabel=_dSkip?'다시 정하기':(_dDone?'완료 · 수정':'정하기');
+  var dLabel=_dSkip?'다시 정하기':(_dDone?TRK_DONE_LBL:'정하기');   // [DONE_LBL_ONE]
   var _dSt=(_dDone && !_dSkip)?'완료':'시작전';   // 초록 ✓는 '만들기 완료'만
   var _dTag=_dSkip?'안 함':null;   // 안 할 때만 회색 배지
 
@@ -9094,7 +9105,7 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
     :(p.confirmStale?'확정한 뒤에 내용이 바뀌었어요'
       :'지금까지 준비한 내용을 한 장으로 최종 확인해요');
   var _gTok=p.guideToken||'', _gClosed=!!_gTok&&_guideLinkClosed(p.base);
-  var gLabel=_gTok?(_gClosed?'기간 종료':'링크·QR'):'만드는 법';   // [GUIDE_BTN_HOWTO 2026-09-26 사장님 결정 ⑬] 링크가 없을 때 「준비 전」(상태) → 「만드는 법」(누르면 여는 것 · [TRK_ACT_ALIGN] 버튼은 누를 것의 이름) · 「기간 종료」는 그대로
+  var gLabel=_gTok?(_gClosed?'기간 종료':'링크 · QR'):'만드는 법';   // [GUIDE_BTN_HOWTO 2026-09-26 사장님 결정 ⑬] 링크가 없을 때 「준비 전」(상태) → 「만드는 법」(누르면 여는 것 · [TRK_ACT_ALIGN] 버튼은 누를 것의 이름) · 「기간 종료」는 그대로
   var _gpB2=(p.guideinfoDraft||{}), _phB2=(_gpB2.photo||[]).length, _fxB2=((_gpB2.photoWish||[]).length||(_gpB2.photoFx||[]).length), _frB2=!!String(_gpB2.photoFriend||'').trim(), _ocB2=!!(String((_gpB2.photoCaller||{}).groom||'').trim()||String((_gpB2.photoCaller||{}).bride||'').trim()||String(_gpB2.photoShareUrl||'').trim());   // [PHOTO_EMPTY_SAVE] 불러 모아 주실 분 · 하객 사진 링크만 넣어도 끝낸 것이다   // [PHOTO_WISH] 요청 우선 · 옛 저장분(photoFx)도 완료로 센다
   /* [PHOTO_FRIEND_ROW] 2026-09-26 통합 점검 L2 · 친구 부탁(photoFriend)만 적은 부부도 이 행은 끝낸 것이다 — 확인서 줄(_phF)은 부탁만 있어도 서는데
      행은 구도·요청만 세어 «구도 고르기»(✓ 없음)로 남았다. 저장이 안 된 줄 알거나, 친구 부탁도 구도를 골라야 받는 줄로 읽혔다([SEAT_ROW_TRUTH] 행은 버튼이 바꾸는 값을 읽는다).
@@ -9160,7 +9171,7 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
        ★행의 진실은 **그 행의 버튼이 실제로 바꾸는 값**이어야 한다. 여기서는 `t.seat` 이다.
          `t.final` 로 되돌리지 말 것 — 되돌리면 이름 없이 끝낸 고객이 다시 갇힌다. */
     { done: _seatDone, html: row('좌석 · 음료', _seatDone?'완료':'', 'mp_finalStart',
-          (_seatDone?'완료 · 수정':(((t.seat||'')==='진행중')?'이어하기':'시작하기')),
+          (_seatDone?TRK_DONE_LBL:(((t.seat||'')==='진행중')?'이어하기':'시작하기')),
           null, {tag:(!_seatDone?(_fUrgTag||_fdStepTag):null)}) },   // TRK_NO_SUB: 기한·좌석 안내 문구는 renderSeat 상단으로 이관 · 임박(D-30 이내)만 제목 옆 D-n 태그로 남김
     { done: _dDone, html: row('예식 후 식사', _dSt, 'mp_diningStart', dLabel, null, {tag:_dTag}) },
     { done: (t.ritual||'')==='완료', html: row('식순',   t.ritual||'시작전', 'mp_ritualStart', null, _migOfferSub(), {pre:_ritPre, pre2:_ritPre2}) },   /* [OLD_DRAFT_OFFER] 되찾을 예전 고침이 있을 때만 줄 아래 한 줄(설명이 아니라 알림 · TRK_NO_SUB 의 예외) */
@@ -9168,7 +9179,7 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
     { done: true, html: _bouquetFold(base) },
     _pvRow,   _mvRow,   /* ★[MID_VIDEO_1106] 식중 영상(선택)은 식전 영상 바로 뒤 · ★[PV_CAT_1031] 식전 영상 — 식순에 딸린 순서(개식 선언 뒤 · 입장 전 상영)라 식순 · 부케 바로 뒤 · 서버가 상태를 안 보내면(옛 GAS · 웨딩스냅) 빈 줄 */   // [BOUQUET_FLORIST] 목록이 비면 빈 문자열(숨김)   // [PREP_LIST] 식순 아래 접힌 준비 목록(없으면 빈 문자열)   // PREVIEW_LINK_V1 — 초안이 있을 때만 「미리듣기」가 함께 선다
     // 단체 사진 — 좌석 편집기처럼 전용 화면(PHOTOFLOW)으로 들어가 구도·연출(photoFx)을 정함(식순과 분리 · 2026-07-19). '선택' 태그 없음(사용자 지시)
-    { done: !!(_phB2||_fxB2||_frB2||_ocB2), html: (function(){ var _ph=(_gpB2.photo||[]), _any=!!(_fxB2||_frB2||_ocB2); var _lbl=_ph.length?('전체 하객 + '+_ph.length+'컷'):(_any?'완료 · 수정':'구도 고르기'); return row('가족 · 친구 스냅', (_ph.length||_any)?'완료':'', 'mp_photoStart', _lbl, null); })() }   /* ★[PHOTO_EMPTY_SAVE 2026-09-27 3부 2] 구도가 있으면 «전체 하객 + N컷», 구도는 없고 다른 내용(요청 · 친구 부탁 · 불러 모아 주실 분 · 하객 사진 링크)이 있으면 «완료 · 수정» + ✓ — 종전엔 요청만 «요청 N개», 불러 모을 분 · 링크만이면 «구도 고르기»(✓ 없음)로 남아 저장 알림과 다른 말을 했다 */   /* [PHOTO_FRIEND_ROW] 친구 부탁만 = ✓ · 「완료 · 수정」 */   /* TRK_NO_SUB: 설명은 renderPhoto 상단 안내가 담당(본식 뒤 단체 기록·번호 순서) · [GROUP_SNAP_NAME 2026-09-26 사장님 선택] «단체 사진» → «가족 · 친구 스냅» — 친구들과 편하게 찍는 시간이 더해져 «단체»의 딱딱함을 뺐다. 홈페이지·하객 안내·진행표의 «단체 사진»은 본식 뒤 정식 촬영 시간을 가리켜 그대로 둔다 */
+    { done: !!(_phB2||_fxB2||_frB2||_ocB2), html: (function(){ var _ph=(_gpB2.photo||[]), _any=!!(_fxB2||_frB2||_ocB2); var _lbl=_ph.length?('전체 하객 + '+_ph.length+'컷'):(_any?TRK_DONE_LBL:'구도 고르기'); return row('가족 · 친구 스냅', (_ph.length||_any)?'완료':'', 'mp_photoStart', _lbl, null); })() }   /* ★[PHOTO_EMPTY_SAVE 2026-09-27 3부 2] 구도가 있으면 «전체 하객 + N컷», 구도는 없고 다른 내용(요청 · 친구 부탁 · 불러 모아 주실 분 · 하객 사진 링크)이 있으면 «완료 · 수정» + ✓ — 종전엔 요청만 «요청 N개», 불러 모을 분 · 링크만이면 «구도 고르기»(✓ 없음)로 남아 저장 알림과 다른 말을 했다 */   /* [PHOTO_FRIEND_ROW] 친구 부탁만 = ✓ · 「완료 · 수정」 */   /* TRK_NO_SUB: 설명은 renderPhoto 상단 안내가 담당(본식 뒤 단체 기록·번호 순서) · [GROUP_SNAP_NAME 2026-09-26 사장님 선택] «단체 사진» → «가족 · 친구 스냅» — 친구들과 편하게 찍는 시간이 더해져 «단체»의 딱딱함을 뺐다. 홈페이지·하객 안내·진행표의 «단체 사진»은 본식 뒤 정식 촬영 시간을 가리켜 그대로 둔다 */
     ,_prhRow   /* ★★[PREP_HUB_1123 2026-11-23 사장님 결정] «준비할 것» — 가족 · 친구 스냅 바로 뒤 · 같은 줄 모양 · 단추 «열기» · 해당하는 것이 없으면 줄 없음.
                  [TRK_NO_SUB] 의 예외: 줄 아래 회색 한 줄 «n개 남음 · 다음 마감 M월 D일»(사장님이 정한 꼴 · 하객 안내 · 예식 확인서처럼 설명이 아니라 상태) · 검사 scripts/audit/prep-hub.mjs */
   ];
@@ -12468,7 +12479,7 @@ function _pvcRow(v){
   try{ left=v.due?_kstDdayOf(v.due):null; }catch(e){}
   var urgent=function(){ if(left==null || left>14) return null; return left<0?'기한 지남':(left===0?'오늘까지':(_pvcMd(v.due)+'까지')); };
   var clash=_pvcClash(st, v.conf, 'pre');   // [PV_STATE_1106 M06] 식순과 확실히 부딪히면 꼬리표로 · [VIDEO_NAME_1114 · GPT 1-08] 식전 줄은 늘 식전으로 판정(마지막에 연 식중 화면 상태를 읽지 않게)
-  if(st==='done') return {done:true, st:'완료', label:'완료 · 수정', tag:clash?'식순 확인':null};
+  if(st==='done') return {done:true, st:'완료', label:'고치기', tag:clash?'식순 확인':null};   // [DONE_LBL_ONE]
   if(st==='editing') return {done:true, st:'완료', label:(d.mode==='make'?'다시 정하기':'이어하기'), tag:clash?'식순 확인':(d.mode==='make'?null:'수정 중')};   // [PN07_MAKE_RESUME] 옛 «사진으로 만들기» 확정본을 고치던 중 — 확정본은 그대로 · 방법부터 다시
   if(st==='off') return {done:true, st:'', label:'다시 정하기', tag:clash?'식순 확인':'안 함'};
   if(st==='making') return {done:false, st:'', label:'보기', tag:'만드는 중'};
@@ -12483,7 +12494,7 @@ function _pvcRow(v){
 function _mvcRow(v, on){
   v=v||{}; var st=String(v.st||''), left=null; try{ left=v.due?_kstDdayOf(v.due):null; }catch(e){}
   if(on!==true) return (['done','editing','checking','review'].indexOf(st)>-1)?{done:true, st:'', label:'보기', tag:'식순 확인'}:null;   /* ★[VIDEO_NAME_1114 2026-11-14 대본 · 사장님 «식중영상도 있는데»] 식순에 식중 영상이 없으면 줄을 그리지 않는다(고르지 않은 분께는 안 보임 · 넣는 곳은 식순 «식중 영상» 칸 하나) — 11/07 «넣기 · 선택» 줄 · «기한 지남 · 보기»(받은 것 없음)는 걷었다 · 이미 보낸 영상을 식순에서 뺀 경우만 «식순 확인»으로 남긴다 */
-  if(st==='done') return {done:true, st:'완료', label:'완료 · 수정', tag:null};
+  if(st==='done') return {done:true, st:'완료', label:'고치기', tag:null};   // [DONE_LBL_ONE]
   if(st==='editing') return {done:true, st:'완료', label:'이어하기', tag:'수정 중'};
   if(st==='checking') return {done:false, st:'', label:'보기', tag:'스튜디오 확인 중'};
   if(st==='review') return {done:false, st:'', label:'영상 확인', tag:'확인 필요'};

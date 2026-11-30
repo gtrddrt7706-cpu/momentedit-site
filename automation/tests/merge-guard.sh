@@ -14019,8 +14019,8 @@ nochk '^\.trk-act{[^}]*padding:8px 14px' mypage.html 0
 chk 'class="cc-btn-ghost" id="mp_snapStart" style="margin-top:12px">스냅 기획하기' mypage.html 1
 nochk 'class="cc-btn" id="mp_snapStart"' mypage.html 0
 # [GUIDE_BTN_HOWTO] 사장님 결정 ⑬ — 링크 없을 때 「만드는 법」 · 「기간 종료」는 그대로
-chk "(_gClosed?'기간 종료':'링크·QR'):'만드는 법'" mypage.html 1
-nochk "'링크·QR'):'준비 전'" mypage.html 0
+chk "(_gClosed?'기간 종료':'링크 · QR'):'만드는 법'" mypage.html 1   # [J-1129-198 R1 #2] 짧은 이름 나열은 « · »
+nochk "'링크 · QR'):'준비 전'" mypage.html 0
 # [CF_EMPTY_WORD] 사장님 결정 ⑭ — 확인서 빈 줄: 확정 게이트(_need)의 둘(식순 · 좌석 · 음료)만 「미완료」 · 나머지 「아직 정하지 않음」 · 하객 안내 «식사·좌석을 채우면 자동으로 생겨요»
 chk "need===true?'미완료':(need||'아직 정하지 않음')" mypage.html 1
 chk "line('식순', rv, true)" mypage.html 1
@@ -14125,7 +14125,7 @@ chk "'촬영완료 · 결과물 대기'" scripts/audit/snap-word.mjs 1
 chk 'KEEP_NEAR_END' mypage.html 1
 chk 'KEEP_DATE_DOT' mypage.html 1
 chk 'DELIV_MINI_11' mypage.html 1
-chk "_calm=_nearEnd?'':' 천천히 받으셔도 괜찮아요.'" mypage.html 1
+chk "_calm=_nearEnd?'':' 천천히 받으셔도 돼요.'" mypage.html 1   # [KEEP_SAME_WORD J-1129-198 R1 #20] 결과물 카드 보관 안내와 같은 말
 chk '_dm && !(_expDN!=null && _expDN<0)' mypage.html 1
 chk '\.deliv-body \.cc-mini{font-size:11px' mypage.html 1
 nochk '</b>까지 보관해요(만료 7일 전 안내)\. 천천히' mypage.html 0
@@ -14626,7 +14626,7 @@ chk '       + _fxNote   // \[FIT_EXTRA_APART\]' mypage.html 1
 chk 'PHOTO_FRIEND_ROW' mypage.html 2
 chk "_frB2=!!String(_gpB2.photoFriend||'').trim()" mypage.html 1
 chk "done: !!(_phB2||_fxB2||_frB2||_ocB2)" mypage.html 1        # [PHOTO_EMPTY_SAVE 2026-09-27] 불러 모아 주실 분 · 링크도 끝낸 것
-chk "(_any?'완료 · 수정':'구도 고르기')" mypage.html 1
+chk "(_any?TRK_DONE_LBL:'구도 고르기')" mypage.html 1   # [DONE_LBL_ONE J-1129-198 R1 #3]
 chk 'PHOTO_FRIEND_ROW' scripts/audit/photo-friend.mjs 1
 # [DN_ROW_TRUTH] 예식 후 식사 «완료»는 정한 것이 있을 때만(안 함 N · 담은 곳 · 고른 곳 · 옛 자리표시) — 「역시 만들래요」 뒤 빈손으로 나가도 서버 딱지가 «완료»로 남는다 · 행 · 확인서 · 내 완성물이 한 판정
 chk 'function _dnHas(dd)' mypage.html 1
@@ -25052,3 +25052,24 @@ chk "if (q.fire === 'clock' && q.atMin != null && startAt && !clockGone(q)) t = 
 chk 'CONSOLE_NEXT_TEXT_1130' scripts/audit/console-next-1130.mjs 1
 chk "{ name: i, tests: 'console-next-1130' }" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
+# ★[J-1129-198 디자인 라운드 R1 2026-11-30 · 3-1 목록 docs #194 · 작음 A 묶음] 마이페이지 작은 것 — 되돌리면 R1 이 다시 잡는다
+chk "\['후기','결과물 받은 뒤 · 짧은 설문이에요','후기'\]" mypage.html 2
+nochk "결과물 받은 뒤 · 대부분 탭 한 번씩이에요" mypage.html 0
+chk "\['예식 준비','청첩장 · 식순'" mypage.html 1
+chk "var TRK_DONE_LBL='고치기';" mypage.html 1
+nochk "label:'완료 · 수정'" mypage.html 0
+nochk "st==='완료' ? '완료 · 수정'" mypage.html 0
+chk "if(ist==='완료' && !_iSkip && ilabel==='다시 정하기') ilabel=TRK_DONE_LBL;" mypage.html 1
+chk 'MYWORKS_HEAD_CENTER' mypage.html 1
+chk "var _exT='추가 보정·결제';" mypage.html 1
+nochk '<span class="res-n">④</span> 보정본 확인' mypage.html 0
+nochk '④의 수정 요청하기' mypage.html 0
+chk "'보정본 보기'" mypage.html 3
+nochk '보정본 다시 보기</a>' mypage.html 0
+nochk '보정본을 받아보셨나요? 마음에 드시면 아래' mypage.html 0
+nochk '넣어뒀어요' mypage.html 0
+chk '.deliv-body{padding:6px 21px 2px}' mypage.html 1
+chk 'TAP44_R1' mypage.html 1
+chk "\[r.hint,r.dueWord\].filter(Boolean).join(' · ')" mypage.html 1
+chk 'PC_BAND_DUE' assets/prep-check.js 1
+chk 'PC_BAND_DUE' mypage.html 1
