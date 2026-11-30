@@ -1310,6 +1310,13 @@ input[type=checkbox]{accent-color:var(--seal,#6B2A24)}   /* 체크 표시 = 진�
 .prh-src{appearance:none;background:none;border:0;padding:2px 0;margin:0;font-family:var(--sans);font-size:12.5px;color:var(--gold-deeper,#7A5F37);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(122,95,55,.35);text-underline-offset:3px;line-height:1.5;word-break:keep-all}
 .prh-src:hover{color:var(--accent)}
 .prh-due{font-size:12.5px;color:var(--label-soft);line-height:1.5;word-break:keep-all;max-width:100%}
+/* [SCRIPT_PURGE_1130] 원고 자동 삭제 안내 — 회색 줄(진사 · 경고 모양 없이) · 지운 줄 13px sub · 점 줄은 .mp-dotln(금빛 점 · 알아 두시면 되는 것) */
+.prh-due.sp-gone{font-size:13px;color:var(--sub)}
+.prh-sec .sp-keep{margin:10px 0 0}
+.prh-row+.mp-dotln.sp-note{margin:2px 0 10px}
+.consult-card .sp-top{font-family:var(--serif-ko);font-size:12.5px;color:var(--sub);line-height:1.6;margin:4px 0 10px;word-break:keep-all;text-align:left}
+.consult-card .sp-top.sp-keep{margin:12px 0 0}
+.consult-card .sp-top.sp-top-mw{text-align:center}   /* [MYWORKS_HEAD_CENTER] «내 완성물» 머리 아래 원고 줄은 머리와 같은 가운데 */
 .prh-due.prh-file{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 받은 파일 이름은 한 줄 · 넘치면 말줄임(이름 가운데서 줄이 갈리지 않게) */
 .prh-act{min-width:104px}
 .prh-act[disabled]{opacity:.6;cursor:default}
@@ -3835,7 +3842,7 @@ function hideErr(id){ var el=$(id); if(el) el.classList.remove('show'); }
 var ERR_W={1:'요청이 몰렸어요',5:'응답이 늦어요',6:'연결이 끊겼어요',7:'응답을 확인하지 못했어요',8:'로그인이 풀렸어요'};   /* [B2_GEUL_28] 7 = 답을 읽지 못함 · 서버가 멈췄다고 단정하지 않는다 */   // [ERR_CODE_MYPAGE] 앞 반 = 무슨 일(정직하게)
 var ERR_DO={1:'잠시 뒤 다시 눌러 주세요',5:'잠시 뒤 다시 눌러 주세요',6:'다시 눌러 주세요',7:'다시 눌러 주세요',8:'다시 로그인해 주세요'};   // 뒤 반 = 할 일(자리마다 바꿔 쓸 수 있다 · 8 은 늘 로그인)
 var ERR_ACT={login:'L',autologin:'L',verify:'L',getMyState:'L',findCode:'L',resetPw:'L',doResetPw:'L',getSignature:'L',getResultGallery:'L',snapThumbs:'L',ritualFileGet:'L',pvThumbs:'L',
-  getAvailability:'B',submitSchedule:'B',cancelReservation:'B',acceptProposal:'B',
+  getAvailability:'B',submitSchedule:'B',rebookPick:'B',cancelReservation:'B',acceptProposal:'B',
   weddingAvailability:'C',changeWeddingHold:'C',cancelWeddingHold:'C',quoteWeddingChange:'C',requestWeddingChange:'C',cancelWeddingChange:'C',requestContract:'C',requestContractResend:'C',signFittingConsent:'C',signContract:'C',
   paymentSignal:'P',midSignal:'P',balanceSignal:'P',extraRetouchSignal:'P',cardConfirm:'P',cardPayConfig:'P',saveCashReceipt:'P',saveRefundAccount:'P',
   submitResultSelection:'R',requestExtraRetouch:'R',confirmRetouch:'R',requestRevision:'R',submitSurvey:'R',
@@ -4859,6 +4866,7 @@ function renderMyPage(d){
   // 종료 상태(취소·노쇼·미계약)면 상세 카드 전부 숨김 — 취소 안내(NOW)+상태 배지+잠긴 단계(자물쇠)만 노출
   if (d.isException){
     ['mp_hold','mp_consult','mp_dress','mp_fitting','mp_contract','mp_payment','mp_midpayment','mp_balance','mp_snap','mp_production','mp_result','mp_ledger'].forEach(function(id){ var el=$(id); if(el){ el.innerHTML=''; el.style.display='none'; } });
+    if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) renderConsult(d.consult, d.product, d);   // ★[REBOOK_1130] 관리자 취소 뒤 다시 예약 허용 — 종료 화면에서도 상담 카드(«다시 예약하기»)만 그린다 · 스위치 꺼짐이면 이 줄은 아무것도 안 한다
     if (d.stage==='취소' || d.stage==='노쇼'){ var _upx=$('mp_upcoming'); if(_upx){ _upx.innerHTML=''; _upx.style.display='none'; } }   // MPD_G2 취소·노쇼 종료 고객에게 잠긴 미래 로드맵 미노출 — 종료 안내와 모순(stageIndex=-1이라 지난 단계 필터도 꺼짐). 미계약은 재시작 여지로 유지(결정 대기함)
     else renderUpcoming(d.product, d.stageIndex, d.stageList, d.contract, d.midpayment, d.balance, d);   // 자물쇠(잠긴 단계)만 유지(미계약)
     renderRefundBank(d.refundBank);                                   // [환불 안전망] 수령분 있으면 환불 계좌 셀프 제출 카드
@@ -5742,6 +5750,26 @@ function renderRefundBank(rb){
   });
 }
 
+// ★[REBOOK_1130 J-1129-174] 관리자 취소 뒤 «다시 예약하기» — 스위치(화면 · 서버 둘 다) · 꺼져 있으면 단추 자체가 없다.
+//   환불 송금 전 예약금이 있으면 먼저 두 갈래를 고른다(기본 선택 없음 · 부장 11/30) → 서버에 고른 것을 남기고 → 시간 고르기 화면으로.
+var REBOOK_UI_ON = false;
+function _rebookGo(c, url){
+  if(!c.rebookPick){ location.href = url; return; }
+  var pick = '';
+  var html = '<div style="font-size:13px;color:var(--sub);line-height:1.65;margin-bottom:12px;text-align:left;word-break:keep-all">받은 예약금을 어떻게 할까요?</div>'
+    + '<div role="group" aria-label="받은 예약금" style="display:flex;flex-direction:column;gap:8px">'
+    + '<button type="button" class="rev-chip" data-rbpick="use" aria-pressed="false" style="width:100%">받은 예약금을 새 예약에 쓸게요</button>'
+    + '<button type="button" class="rev-chip" data-rbpick="refund" aria-pressed="false" style="width:100%">환불은 그대로 받고 새로 낼게요</button>'
+    + '</div><div id="mp_rbErr" class="mp-dotln" style="display:none"></div>';
+  mpModalOpen({ title:'다시 예약하기', bodyHtml: html, confirmText:'시간 고르러 가기', cancelText:'닫기',
+    check: function(){ if(!pick){ var e=$('mp_rbErr'); if(e){ e.textContent='하나를 골라 주세요'; e.style.display=''; } return false; } return true; } }).then(function(ok){
+    if(!ok) return;
+    _act({ p:{action:'rebookPick', token:getToken(), pick:pick}, L:'B', base:'잠시 뒤 다시 눌러 주세요',
+      done:function(d){ return !!(d && d.consult && d.consult.rebookPicked === pick); },
+      ok:function(){ location.href = url; }, fail:function(line){ _errAlert('예약금 선택을 저장하지 못했어요', line); } });
+  });
+  setTimeout(function(){ var m=$('mpModal'); if(!m) return; [].forEach.call(m.querySelectorAll('[data-rbpick]'), function(b){ b.addEventListener('click', function(){ pick=b.getAttribute('data-rbpick'); [].forEach.call(m.querySelectorAll('[data-rbpick]'), function(x){ var on=(x===b); x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); var e=$('mp_rbErr'); if(e) e.style.display='none'; }); }); }, 0);
+}
 function renderConsult(c, product, d, boxArg, demo){
   var box = boxArg || $('mp_consult');   // [DRESS_STICKER] boxArg · demo = ?preview_card=dress(로그인 없이 상담 카드 스티커 보기)
   if (!c || !c.status){ box.style.display='none'; return; }
@@ -5861,6 +5889,10 @@ function renderConsult(c, product, d, boxArg, demo){
          + (c.proposedNote ? '<div class="cc-note" style="text-align:center;margin-top:10px;font-style:italic;color:var(--accent)">"'+escapeHtml(c.proposedNote)+'"</div>' : '');
     cta  = '<button type="button" class="cc-btn" id="mp_acceptProp">이 시간으로 수락</button>' + (url ? '<a class="cc-btn-ghost" href="'+escapeHtml(url)+'">다른 시간 보기</a>' : '');
   } else if (s === '취소'){
+    if (REBOOK_UI_ON && c.rebook && url){   /* ★[REBOOK_1130 J-1129-174] 관리자가 다시 예약을 허용한 취소만 · 스위치가 꺼져 있거나 허용이 없으면 아래 지금 문구 그대로 */
+      body = '<div class="cc-title">취소된 예약이에요</div><div class="cc-sub">원하시면 새 시간으로 다시 예약하실 수 있어요.</div>';
+      cta = '<button type="button" class="cc-btn" id="mp_rebookBtn">다시 예약하기</button>';
+    } else
     body = '<div class="cc-title">취소된 예약이에요</div><div class="cc-sub">다시 진행을 원하시면 카카오톡으로 문의해 주세요.</div>';
   } else {
     box.style.display='none'; return;
@@ -5874,6 +5906,7 @@ function renderConsult(c, product, d, boxArg, demo){
   var cancelConfirm=$('mp_cancelConfirm'); if(cancelConfirm) cancelConfirm.addEventListener('click', doCancelRes);
   _softHint($('mp_refundAcct'), _fmtAcctOk, '은행·계좌번호·예금주가 다 들어갔는지 확인해 주세요.');   // MPD4_H3
   var acceptBtn = $('mp_acceptProp'); if (acceptBtn) acceptBtn.addEventListener('click', doAcceptProp);
+  var rebookBtn = $('mp_rebookBtn'); if (rebookBtn) rebookBtn.addEventListener('click', function(){ _rebookGo(c, url); });   // [REBOOK_1130]
   _dstWire(box, d, demo);   // [DRESS_STICKER]
 }
 
@@ -7559,10 +7592,13 @@ function _myWorksHtml(p, inv){
   if(p.guideToken) rows.push(line('하객 안내', view(guideUrl(p.guideToken),'보기')));
   var _kn=_rfKeepNote(p.ritualDraft, p.base, p.voice);   // [POST_WED_READONLY] 두 분 목소리 내려받기도 예식 뒤 카드에
   if(!rows.length && !_kn) return '';
+  var _sp=_spOf(p);   // [SCRIPT_PURGE_1130] 결과물 전달 뒤 — 맨 위 회색 한 줄(7일 전 · 지운 뒤) · 지운 뒤에는 아래 한 번 «그대로 있어요»
   return '<div class="consult-card"><div class="cc-eyebrow en-22">Production</div>'   // ★[MYWORKS_HEAD_CENTER 2026-11-30 J-1129-198 디자인 R1 #4] 머리는 다른 카드처럼 가운데 · 목록과 끝 안내는 왼쪽 그대로
     +'<div class="cc-title">내 완성물</div>'
+    +(_sp?'<p class="sp-top sp-top-mw">'+escapeHtml(_sp.gone?SP_TXT.gone:SP_TXT.soon(_sp.due))+'</p>':'')   // [MYWORKS_HEAD_CENTER] 머리 바로 아래 회색 한 줄도 머리와 같은 가운데(부장 11/30 · #1897 과 맞춤)
     +_kn
     +(rows.length?'<div class="trk-list" style="text-align:left">'+rows.join('')+'</div>':'')
+    +(_sp&&_sp.gone?'<p class="sp-top sp-keep">'+SP_TXT.keep+'</p>':'')
     +'<div class="cc-note" style="text-align:left;margin-top:12px">예식이 끝나 편집은 닫아 두었어요. 필요한 변경은 카카오톡으로 알려 주세요.</div></div>';
 }
 function renderProduction(p, inv){
@@ -8699,7 +8735,52 @@ var PRH_EXT_MIME={ mp3:'audio/mpeg', m4a:'audio/mp4', wav:'audio/wav', aac:'audi
 function _prhToday(){ try{ return new Date(_snapKstToday()).toISOString().slice(0,10); }catch(e){ return ''; } }   // [KST_TODAY] 머리 D-day 와 같은 한국 날짜
 function _prhSeenKey(p){ return 'me_prephub_seen_'+String((p&&p.code)||((window._mpStateD||{}).code)||''); }
 /* 줄이 서는가 · 무엇이 해당하나 — 상영 영상 두 줄은 «예식 준비»에 그 줄이 서는 조건 그대로(PVC_ON · MVC_ON · 웨딩스냅 아님 · 식중은 식순에 담았을 때) */
+/* ★★[SCRIPT_PURGE_1130 2026-11-30 부장 J-1129-188 · CEO 14:06 구현 승인 · 기획 docs operations/plans/원고_자동삭제_1130.md 3부 칸 ②]
+   붙여 넣은 덕담 · 축사 원고는 예식 뒤 30일에 지운다(서버 7부 몫) — 이 화면은 서버가 주는 p.scriptPurge 하나로만 그린다(날짜를 화면에서 셈하지 않는다).
+     · 7-0 확정 꼴(11/30): scriptPurge = null | { due:'YYYY-MM-DD', gone:'', files } | { due:'', gone:'YYYY-MM-DD', files } (live 는 관리 쪽에만)
+       due = 스위치 · PG.LIVE 켜짐 · 남은 원고 · 오늘 ≥ due − 7 일 때만(due = max(예식 + 30, 켜는 날 + 7)) · gone = 실제로 지운 분만
+       files = { gone:'YYYY-MM-DD', keys:[받았던 열쇠] } — 30일 파일 정리가 PG.LIVE 로 실제로 지운 때만(고객이 일찍 «모두 지우기»한 것은 없음) · 아니면 null
+     · 7일 전: «준비할 것»(켜면 «준비 체크») 줄 회색 한 줄 «원고는 M월 D일에 지워져요» + 그 화면 원고 줄 아래 금빛 점 한 줄(한 번)
+       결과물 전달 뒤(«내 완성물» 읽기 전용)에는 그 화면 맨 위 회색 한 줄(같은 글)
+     · 지운 뒤: 원고 줄의 입력 칸 대신 «예식 뒤 30일이 지나 원고를 지웠어요» · 화면 아래 한 번 «식순과 다른 자료는 그대로 있어요.» · 지운 줄은 «남은 것»으로 세지 않는다
+     · «복사하기» 단추는 두지 않는다(원고 원본은 두 분께 있다 · 기획 3부 칸) · 글은 기획서 3부 칸 글자 그대로
+   ★기능 스위치 — SCRIPT_PURGE_UI 가 false 면 화면이 한 글자도 안 바뀐다(서버 스위치와 같은 날 켠다) · 검사 scripts/audit/script-purge-ui.mjs */
+var SCRIPT_PURGE_UI=false;   // [SCRIPT_PURGE_1130]
+var SP_IDS={ bl:1, sp:1 };   // 지우는 원고 줄 = 덕담 원고 · 축사 원고(send-list PREP_KEYS)
+function _spOf(p){
+  if(!(SCRIPT_PURGE_UI || window.__SCRIPT_PURGE_FORCE===true)) return null;
+  var s=p&&p.scriptPurge; if(!s||typeof s!=='object') return null;
+  var md=function(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'')); if(!m) return ''; var mo=+m[2], d=+m[3]; return (mo>=1&&mo<=12&&d>=1&&d<=31)?mo+'월 '+d+'일':''; };   // 글자만 바꾼다(셈 없음 · 시간대 없음)
+  var g=md(s.gone); if(g) return { gone:g };
+  /* 7일 전 안내는 실제로 지워질 때만 · 오늘 ≥ due − 7 일 때만 — 서버가 «스위치 · PG.LIVE 켜짐 · 남은 원고 · 7일 안»에서만 due 를 준다(7-0 확정 11/30).
+     화면은 한 번 더 본다: live:false 가 실려 오면 그리지 않고 · 7일보다 이르면 그리지 않는다(
+     셈은 이 쪽의 한국 날짜(_prhToday)와 send-list 의 날짜 더하기(_addDays) 그대로 · 문자열 비교) */
+  var d=md(s.due); if(!d||s.live===false) return null;
+  try{ var from=window.SendList&&SendList._addDays?SendList._addDays(String(s.due), -7):'', today=_prhToday(); if(!from||!today||today<from) return null; }catch(e){ return null; }
+  return { due:d };
+}
+var SP_TXT={ soon:function(d){ return '원고는 '+d+'에 지워져요'; }, note:function(d){ return d+'에 원고를 지워요. 필요하시면 그 전에 복사해 두세요.'; }, gone:'예식 뒤 30일이 지나 원고를 지웠어요', fgone:'예식 뒤 30일이 지나 파일을 지웠어요', keep:'식순과 다른 자료는 그대로 있어요.' };
+/* 받은 파일도 같은 날 지운다(30일 파일 정리 · 70_journey _pgVoiceFiles_) — 서버가 scriptPurge.files { gone, keys } 로 «지운 때 받은 기록에 있던 열쇠»를 주면 그 줄만 «파일을 지웠어요»(부장 #1897 확인 · 7-0 꼴) */
+function _spFilesOf(p){
+  if(!(SCRIPT_PURGE_UI || window.__SCRIPT_PURGE_FORCE===true)) return null;
+  var f=p&&p.scriptPurge&&p.scriptPurge.files; if(!f||typeof f!=='object'||!/^\d{4}-\d{2}-\d{2}$/.test(String(f.gone||''))||!Array.isArray(f.keys)) return null;
+  var k={}; f.keys.forEach(function(x){ if(typeof x==='string'&&/^[a-z0-9]{1,8}$/.test(x)) k[x]=1; }); return { keys:k };
+}
+function _spSub(p, sub){ var sp=_spOf(p); return (sp&&sp.due)?SP_TXT.soon(sp.due):sub; }   // «준비할 것» 줄 회색 한 줄(7일 전에만 바뀐다)
 function _prhList(p, snap){
+  var L=_prhList0(p, snap), sp=_spOf(p), fg=_spFilesOf(p); if(!L) return L;
+  if(fg){ var fr=(L.send||[]).filter(function(r){ return fg.keys[r.key||r.id] && !(sp&&sp.gone&&SP_IDS[r.id]); });
+    fr.forEach(function(r){ if(r.req&&!r.got&&!r.closed&&r.status!=='part') L.left=Math.max(0,L.left-1); r.purged=SP_TXT.fgone; r.got=true; r.closed=true; r.file=null; r.text=''; r.dueWord=''; r.word=''; r.status=''; });
+    if(fr.length){ L.spKeep=true; L.send=L.send.filter(function(r){ return fr.indexOf(r)<0; }).concat(fr); } }
+  if(!sp) return L;
+  var rows=(L.send||[]).filter(function(r){ return SP_IDS[r.id]; });
+  if(sp.gone){ rows.forEach(function(r){ if(r.req&&!r.got&&!r.closed&&r.status!=='part') L.left=Math.max(0,L.left-1); r.purged=SP_TXT.gone; r.got=true; r.closed=true; r.text=''; r.dueWord=''; r.word=''; });
+    if(rows.length){ L.spKeep=true; L.send=L.send.filter(function(r){ return rows.indexOf(r)<0; }).concat(rows); }   // 끝난 줄은 아래로(send-list 규칙과 같다)
+    if(L.nextDue&&!(L.send||[]).some(function(r){ return !r.got&&!r.closed&&r.dueYmd===L.nextDue; })){ L.nextDue=''; L.nextWord=''; } }
+  else { var t=rows.filter(function(r){ return r.got&&r.text; }); if(t.length) t[t.length-1].spNote=SP_TXT.note(sp.due); }
+  return L;
+}
+function _prhList0(p, snap){
   p=p||{}; var rd=p.ritualDraft, S=(rd&&rd._v===3&&rd.S)||{}, prod=(window._mpStateD||{}).product;
   var pvUse=!!(typeof PVC_ON!=='undefined'&&PVC_ON&&p.prevideo&&p.prevideo.up&&prod!=='웨딩스냅');
   var mvUse=!!(typeof MVC_ON!=='undefined'&&MVC_ON&&p.midvideo&&p.midvideo.up&&prod!=='웨딩스냅'&&_mvcOn(p)===true);
@@ -8750,6 +8831,7 @@ function _prhAct(r){
   return '열기';
 }
 function _prhMeta(r){
+  if(r.purged) return r.purged;   // [SCRIPT_PURGE_1130] 지운 뒤 — 입력 칸 · 단추 대신 이 한 줄(원고 · 파일)
   if(r.got&&r.file) return '받은 파일 · '+String(r.file.name||'');
   if(r.got&&r.text) return '받은 글 · '+r.text.length+'자';
   return r.dueWord||'';
@@ -8759,10 +8841,11 @@ function _prhSendRow(r){
   var h='<div class="prh-row'+(r.got?' is-got':'')+'" id="prh_r_'+r.id+'">'
     +'<div class="prh-main"><div class="prh-nm">'+escapeHtml(r.name)+(r.word?' <span class="prh-w prh-w-'+escapeHtml(r.status||'')+'">'+escapeHtml(r.word)+'</span>':'')+'</div>'
     +'<button type="button" class="prh-src" data-prh="go" data-go="'+escapeHtml(r.go||'')+'">'+escapeHtml(r.src||'')+'</button>'
-    +(meta?'<div class="prh-due'+(r.got&&r.file?' prh-file':'')+'"'+(r.got&&r.file?' title="'+escapeHtml(meta)+'"':'')+'>'+escapeHtml(meta)+'</div>':'')+'</div>'
+    +(meta?'<div class="prh-due'+(r.purged?' sp-gone':'')+(r.got&&r.file?' prh-file':'')+'"'+(r.got&&r.file?' title="'+escapeHtml(meta)+'"':'')+'>'+escapeHtml(meta)+'</div>':'')+'</div>'
     +(act?'<button type="button" class="cc-btn-ghost trk-act prh-act" data-prh="'+(r.act==='open'?'go':'panel')+'" data-id="'+r.id+'" data-go="'+escapeHtml(r.go||'')+'"'+(r.act==='open'?'':' aria-expanded="'+open+'" aria-controls="prh_p_'+r.id+'"')+(busy?' disabled':'')+'>'+(busy?'보내는 중':act)+'</button>':'')
     +'</div>';
-  if(open&&(r.act==='upload'||r.act==='paste')) h+=_prhPanel(r);
+  if(open&&(r.act==='upload'||r.act==='paste')&&!r.purged) h+=_prhPanel(r);
+  if(r.spNote) h+='<p class="mp-dotln sp-note">'+escapeHtml(r.spNote)+'</p>';   // [SCRIPT_PURGE_1130] 7일 전 · 원고 줄 아래 한 번
   return h;
 }
 function _prhPanel(r){
@@ -8790,11 +8873,11 @@ function _prhRender(){
   if(_pcOn()){ _pcRender(inner, L); return; }   // ★[PREPCHK_1129] 켜졌으면 «준비 체크» 정리 화면 · 꺼져 있으면 아래 그대로
   var h='<div class="prh-head"><h2 class="prh-h" id="prh_h" tabindex="-1">준비할 것</h2><button type="button" class="cc-btn-ghost prh-x" data-prh="close">닫기</button></div>';
   if(!L.any) h+='<p class="prh-empty">지금 고르신 순서로는 보내실 자료가 없어요</p>';
-  if(L.send.length) h+='<section class="prh-sec" aria-labelledby="prh_s1"><h3 class="prh-st" id="prh_s1">스튜디오에 보낼 것</h3><p class="prh-ss">올리면 스튜디오에 바로 전달돼요</p>'+L.send.map(_prhSendRow).join('')+'</section>';
+  if(L.send.length) h+='<section class="prh-sec" aria-labelledby="prh_s1"><h3 class="prh-st" id="prh_s1">스튜디오에 보낼 것</h3><p class="prh-ss">올리면 스튜디오에 바로 전달돼요</p>'+L.send.map(_prhSendRow).join('')+(L.spKeep?'<p class="prh-due sp-keep">'+SP_TXT.keep+'</p>':'')+'</section>';   // [SCRIPT_PURGE_1130] 지운 뒤 · 한 번
   if(L.two.length) h+='<section class="prh-sec" aria-labelledby="prh_s2"><h3 class="prh-st" id="prh_s2">두 분이 준비할 것</h3><p class="prh-ss">체크는 두 분만 봐요</p>'+L.two.map(_prhTwoRow).join('')+'</section>';
   if(L.opt.length) h+='<section class="prh-sec" aria-labelledby="prh_s3"><h3 class="prh-st" id="prh_s3">보내 주시면 좋은 것</h3><p class="prh-ss">선택이에요</p>'+L.opt.map(_prhSendRow).join('')+'</section>';
   inner.innerHTML=h;
-  var sub=$('mp_prepSub'); if(sub) sub.textContent=SendList.subOf(L);   // 카드 줄 회색 한 줄도 같은 셈
+  var sub=$('mp_prepSub'); if(sub) sub.textContent=_spSub(F.p, SendList.subOf(L));   // [SCRIPT_PURGE_1130] 7일 전이면 «원고는 M월 D일에 지워져요»   // 카드 줄 회색 한 줄도 같은 셈
 }
 function _prhRowOf(id){ var L=PRHFLOW.L||{}; return [].concat(L.send||[], L.opt||[]).filter(function(r){ return r.id===id; })[0]||null; }
 function _prhClick(e){
@@ -8896,11 +8979,11 @@ function _pcRender(inner, L){
   if(P.Q.length) h+='<div class="pc-band"><span class="pc-bt">지금 확인할 것 '+P.Q.length+'개'+(P.qDue?' · <span style="white-space:nowrap">'+(P.qDue===today?'오늘까지':escapeHtml(PrepCheck.md(P.qDue))+'까지')+'</span>':'')+'<small>이번엔 '+(PC_N[P.Q.length]||P.Q.length)+' 가지만 여쭤볼게요</small></span><button type="button" class="cc-btn-ghost trk-act pc-band-go" data-prh="pcband">하나씩 보기</button></div>';
   if(P.rows.length) h+='<section class="prh-sec" aria-labelledby="prh_s0"><h3 class="prh-st" id="prh_s0">지금 남은 것</h3><p class="prh-ss">마감이 가까운 것부터예요</p>'+P.rows.map(function(x){ return _pcRow(x, today); }).join('')+'</section>';
   else if(L.any&&!L.left) h+='<section class="prh-sec"><h3 class="prh-st">지금 남은 것</h3><p class="prh-empty pc-empty">'+(P.nextAsk?'지금은 확인하실 것이 없어요<br><span class="pc-empty-s">'+escapeHtml(PrepCheck.md(P.nextAsk))+'에 이어서 여쭤볼게요</span>':'모두 챙기셨어요')+'</p></section>';
-  if(L.send.length) h+='<section class="prh-sec" aria-labelledby="prh_s1"><h3 class="prh-st" id="prh_s1">스튜디오에 보낼 것</h3><p class="prh-ss">올리면 스튜디오에 바로 전달돼요</p>'+L.send.map(_prhSendRow).join('')+'</section>';
+  if(L.send.length) h+='<section class="prh-sec" aria-labelledby="prh_s1"><h3 class="prh-st" id="prh_s1">스튜디오에 보낼 것</h3><p class="prh-ss">올리면 스튜디오에 바로 전달돼요</p>'+L.send.map(_prhSendRow).join('')+(L.spKeep?'<p class="prh-due sp-keep">'+SP_TXT.keep+'</p>':'')+'</section>';   // [SCRIPT_PURGE_1130] 지운 뒤 · 한 번
   if(P.done.length) h+='<section class="prh-sec" aria-labelledby="prh_s2"><h3 class="prh-st" id="prh_s2">챙긴 것</h3><p class="prh-ss">체크는 두 분만 봐요</p>'+P.done.map(function(x){ return (x.q&&x.q.q)?_pcDoneRow(x.q):_prhTwoRow(x.r); }).join('')+'</section>';
   if(L.opt.length) h+='<section class="prh-sec" aria-labelledby="prh_s3"><h3 class="prh-st" id="prh_s3">보내 주시면 좋은 것</h3><p class="prh-ss">선택이에요</p>'+L.opt.map(_prhSendRow).join('')+'</section>';
   inner.innerHTML=h;
-  var sub=$('mp_prepSub'); if(sub) sub.textContent=P.sub;   // 카드 줄 회색 한 줄도 같은 셈(한 숫자 규칙)
+  var sub=$('mp_prepSub'); if(sub) sub.textContent=_spSub(F.p, P.sub);   // [SCRIPT_PURGE_1130]   // 카드 줄 회색 한 줄도 같은 셈(한 숫자 규칙)
 }
 /* 지금 남은 것 한 줄 — 정하기(읽는 분 · 부르는 분이 없음) · 질문(답하기) · 그 밖은 지금 체크 칸 그대로 */
 function _pcRow(x, today){
@@ -9166,8 +9249,8 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
     _mvRow={ done:_vuM.done, html:'' };
   } }catch(e){}
   var _prhRow={ done:true, html:'' };   // [PREP_HUB_1123] «준비할 것» 줄 — 목록은 assets/send-list.js 한 곳(SendList.build)
-  try{ if(window.SendList){ var _prhL=_prhList(p, false); if(_prhL&&_prhL.any){ if(_pcOn()){ var _pcP=_pcPlan(p, _prhL); _prhRow={ done:!_prhL.left, html:row('준비 체크', '', 'mp_prepHub', '열기', '<span id="mp_prepSub">'+escapeHtml(_pcP.sub)+'</span>', {dot:_prhNew(_prhL, p)||(_pcP.isNew&&_pcP.Q.length>0)}) }; }   /* ★[PREPCHK_1129] 켜졌으면 이름 «준비 체크» · 회색 줄 = PrepCheck · 점 = 새 항목 또는 새 묶음 */
-    else _prhRow={ done:!_prhL.left, html:row('준비할 것', '', 'mp_prepHub', '열기', '<span id="mp_prepSub">'+escapeHtml(SendList.subOf(_prhL))+'</span>', {dot:_prhNew(_prhL, p)}) }; } } }catch(e){}
+  try{ if(window.SendList){ var _prhL=_prhList(p, false); if(_prhL&&_prhL.any){ if(_pcOn()){ var _pcP=_pcPlan(p, _prhL); _prhRow={ done:!_prhL.left, html:row('준비 체크', '', 'mp_prepHub', '열기', '<span id="mp_prepSub">'+escapeHtml(_spSub(p, _pcP.sub))+'</span>', {dot:_prhNew(_prhL, p)||(_pcP.isNew&&_pcP.Q.length>0)}) }; }   /* ★[PREPCHK_1129] 켜졌으면 이름 «준비 체크» · 회색 줄 = PrepCheck · 점 = 새 항목 또는 새 묶음 */
+    else _prhRow={ done:!_prhL.left, html:row('준비할 것', '', 'mp_prepHub', '열기', '<span id="mp_prepSub">'+escapeHtml(_spSub(p, SendList.subOf(_prhL)))+'</span>', {dot:_prhNew(_prhL, p)}) }; } } }catch(e){}
   var _prepRows=[
     /* ★★[PREP_ORDER_0926 2026-09-26 사장님 지시 «위에서부터 청첩장, 좌석·음료, 예식 후 식사, 식순, 단체사진 순으로 하자»]
        종전 순서는 청첩장 · 식순 · 예식 후 식사 · 좌석·음료 · 단체 사진이었다. 식순 아래 접힘 두 줄(준비 목록 · 부케)은 식순에 딸린 것이라 식순과 함께 옮긴다.

@@ -63,7 +63,7 @@ for(const W of [390,1280]){
   ok(`${W} C 모델을 못 받으면 «이 기기에서는 만들지 못했어요 · 스튜디오가 대신 만들어 드려요 (코드 M6)» · mrf.st studio`, c1.note.startsWith('이 기기에서는 만들지 못했어요 · 스튜디오가 대신 만들어 드려요 (코드 M6)')&&c1.mrf&&c1.mrf.st==='studio'&&c1.chips[1]==='가사 빼고:true', c1);
   await pg.evaluate(()=>{ const r=document.querySelector('.ls-mu .ls-mr'); if(r) r.scrollIntoView({block:'center'}); }); SHOTS[W].push(await pg.screenshot()); await pg.ctx.close();
 
-  MODE='real'; pg=await open(W,''); const e0=await row(pg); ok(`${W} E 스위치 끔 → 칩 줄 없음`, e0===null, e0); await pg.ctx.close();
+  MODE='real'; pg=await open(W,'?mr=0'); const e0=await row(pg); ok(`${W} E 스위치 끔(?mr=0 · [MR_ALL_ON_1130] 기본은 켬) → 칩 줄 없음`, e0===null, e0); await pg.ctx.close();
 }
 if(process.env.MR_SHOTS){ for(const W of Object.keys(SHOTS)) SHOTS[W].forEach((b,i)=>fs.writeFileSync(path.join(process.env.MR_SHOTS,`mr_${W}_${i}.png`),b)); }
 }catch(e){ console.log('못 쟀다 — '+String(e&&e.message||e).slice(0,300)); await br.close(); srv.close(); process.exit(2); }

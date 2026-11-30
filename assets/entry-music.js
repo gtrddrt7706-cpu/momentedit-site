@@ -237,8 +237,8 @@
   var MU_UP_HINT='두 분이 고른 곡을 누르면 곡을 올릴 수 있어요';   /* ★[MU_UP_HINT_1129 J-1129-117 부장 · COO 승인] 입장 음악 아래 한 줄 — 대표님이 «스튜디오가 고른 곡»(공개 미리보기 · 목록 없음)에서 올리는 곳을 못 찾으셨다 · 안 골랐으면 «고르지 않으시면 스튜디오가 준비해요»와 한 줄로 · «두 분이 고른 곡»을 누른 뒤엔 걷는다 · 칩 줄은 그대로 */
   var MR_ON=(function(){ try{ if(window.ME_MR_ON===true) return true; var q=location.search||'';
     if(/[?&]mr=1(&|$)/.test(q)){ try{ localStorage.setItem('me_mr_on','1'); }catch(x){} return true; }
-    if(/[?&]mr=0(&|$)/.test(q)){ try{ localStorage.removeItem('me_mr_on'); }catch(x){} return false; }
-    return localStorage.getItem('me_mr_on')==='1'; }catch(x){ return false; } })();   /* ★[MR_STICKY_1129 J-1129-30 부장 · COO 승인] 시험 스위치를 그 기기에 붙여 둔다 — ?mr=1 로 한 번 열면 이 기기 me_mr_on=1(새로고침 · 주소 잃음 · 마이페이지 안에서도 칩) · ?mr=0 이면 지움 · 손님 기기는 그대로 꺼짐(MR_SWITCH_1129 순서 그대로) */
+    if(/[?&]mr=0(&|$)/.test(q)){ try{ localStorage.setItem('me_mr_on','0'); }catch(x){} return false; }
+    return localStorage.getItem('me_mr_on')!=='0'; }catch(x){ return true; } })();   /* ★★[MR_ALL_ON_1130 J-1129-195 대표님 11/30 14:20 «반영해 봐 · 확인해 보게»(아직 실제 고객 없음)] 기본 켬 — ?mr=1 없이 · 마이페이지 안(?embed=1)에서도 «멘트 아래» 칩 · ?mr=0 이면 끄고 그 기기에 «꺼짐»(me_mr_on=0)도 기억 · 받기 · 만들기 초(MR_TEST)는 지금처럼 ?mr=1 에서만 · 되돌림 = 이 두 줄의 기본값만 다시 끔(되돌림 PR) */   /* ★[MR_STICKY_1129 J-1129-30 부장 · COO 승인] 시험 스위치를 그 기기에 붙여 둔다 — ?mr=1 로 한 번 열면 이 기기 me_mr_on=1(새로고침 · 주소 잃음 · 마이페이지 안에서도 칩) · ?mr=0 이면 지움 · 손님 기기는 그대로 꺼짐(MR_SWITCH_1129 순서 그대로) */
   var MR_K=['orig','ai','soft'], MR_T={orig:'원곡 그대로',ai:'가사 빼고',soft:'잔잔하게'}, MR_XF=0.3, MR_SR=44100, MR_CACHE='me-mr-v1';
   var MRW=null, MRQ={}, MRN=0, MJ={st:'',sig:'',p:0,a:0,b:0,buf:null,L:null,R:null,tk:0,up:'',uperr:'',utk:0,wl:null}, MSOFT={}, MREC={}, MGET={}, MCHK={};
   function mrOn(){ return MR_ON; }
