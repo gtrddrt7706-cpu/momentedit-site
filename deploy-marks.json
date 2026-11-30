@@ -4203,6 +4203,18 @@
    "fn": "handleSignContract",
    "mark": "CONTRACT_V119",
    "why": "계약서 v1.19(4조⑨ 별도 금품의 금지 · 13조④ 예우 두 단계) — 이 파일이 옛것이면 새 문서 서명자가 v1.18 로 찍혀 옛 보존본을 본다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "handleGetAvailability",
+   "mark": "REBOOK_SESSION_1130",
+   "why": "허용된 취소는 시간 고르기 열림 · 예약금 판정(REBOOK_SESSION_1130) — 옛것이면 다시 예약이 «취소된 상태»로 마이페이지로 되돌아간다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "handleSubmitSchedule",
+   "mark": "REBOOK_SESSION_1130",
+   "why": "허용된 취소는 submitSchedule 로 넘김(REBOOK_SESSION_1130) — 옛것이면 시간 확정이 «취소된 예약»으로 거절된다"
   }
  ],
  "fns": {
@@ -5477,7 +5489,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-11-30 17:29 · 112ea23",
+ "_생성": "2026-11-30 20:13 · 27c42e013",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6111,5 +6123,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "95ed54604a1b"
+ "_표식서명": "a9ae1b7908b6"
 }
