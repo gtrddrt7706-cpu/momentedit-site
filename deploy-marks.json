@@ -4023,6 +4023,114 @@
    "fn": "adminCall",
    "mark": "RF_HUB_1130",
    "why": "adminCall 화이트리스트에 adminRitualPrepSt(RF_HUB_1130) — 옛것이면 «다듬는 중» 단추가 «알 수 없는 요청»으로 죽는다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "_notifyAdminCancel_",
+   "mark": "CANCEL_T26_1130",
+   "why": "관리자 취소 → 고객 알림톡 T26 새 함수(CANCEL_T26_1130) — 옛것이면 관리자 취소에 알림이 안 붙는다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "actCancel",
+   "mark": "CANCEL_T26_1130",
+   "why": "취소 결과에 fresh · refundReq(CANCEL_T26_1130) — 옛것이면 T22 와 T26 이 겹쳐 두 통"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "_maybeRefundAcctReq",
+   "mark": "CANCEL_T26_1130",
+   "why": "T22 를 불렀는지 돌려준다(CANCEL_T26_1130)"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "doAdminCancel",
+   "mark": "CANCEL_T26_1130",
+   "why": "관리자 취소 길에 T26(CANCEL_T26_1130)"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "cancelByRow",
+   "mark": "CANCEL_T26_1130",
+   "why": "편집기 수동 취소에도 T26(CANCEL_T26_1130)"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_nfCustomerMsg",
+   "mark": "CANCEL_T26_1130",
+   "why": "관리자 상담 취소 알림톡 T26 글(cust.consultCanceled · CANCEL_T26_1130) — 옛것이면 알림 표엔 있는데 글이 없어 null"
+  },
+  {
+   "file": "95_notify",
+   "fn": "importKakaoTemplates",
+   "mark": "CANCEL_T26_1130",
+   "why": "T26 → cust.consultCanceled 잇기(CANCEL_T26_1130) — 옛것이면 승인돼도 템플릿 코드가 안 들어간다"
+  },
+  {
+   "file": "admin",
+   "fn": "_prepMissOf_",
+   "mark": "PREP_MISS_1130",
+   "why": "새 함수 — 준비 파일 넷(축가 반주 · 준비한 순서 · 덕담 · 축사 원고) 중 안 온 것을 센다(send-list.js 규칙 · PREP_MISS_1130) · 옛것이면 홈 칩 · 아침 보고 줄이 없다"
+  },
+  {
+   "file": "admin",
+   "fn": "adminHome",
+   "mark": "PREP_MISS_1130",
+   "why": "홈 응답에 prepMiss(코드 → 자료 빠짐 n · 마감 지남) · prepDue(마감 3일 안)를 싣는다(PREP_MISS_1130) · 옛것이면 «자료 빠짐» 칩이 안 보인다"
+  },
+  {
+   "file": "admin",
+   "fn": "morningBriefData_",
+   "mark": "PREP_MISS_1130",
+   "why": "아침 보고용 «준비 파일 마감 3일 안» 줄(코드 · 예식 D-n · 무엇)을 짓는다(PREP_MISS_1130)"
+  },
+  {
+   "file": "96_ai_cost",
+   "fn": "aiMorningReport",
+   "mark": "PREP_MISS_1130",
+   "why": "아침 보고에 «준비 파일 마감 3일 안» 줄 — 있을 때만(PREP_MISS_1130) · 옛것이면 줄이 없다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "setCustomerStage",
+   "mark": "REBOOK_1130",
+   "why": "다시 예약 전이(rebook: 취소 → 신청접수) · 옛것이면 다시 예약한 고객 단계가 «취소»에 남는다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "submitSchedule",
+   "mark": "REBOOK_1130",
+   "why": "허용된 취소만 다시 시간 고르기 · 예약금 갈래 반영(REBOOK_1130 · 스위치 꺼짐)"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "serveScheduleB",
+   "mark": "REBOOK_1130",
+   "why": "허용된 취소는 기한 지남으로 막지 않는다(REBOOK_1130)"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "doPost",
+   "mark": "REBOOK_1130",
+   "why": "rebookPick 동작 길(REBOOK_1130) · 옛것이면 예약금 고르기가 «알 수 없는 요청»"
+  },
+  {
+   "file": "60_mypage",
+   "fn": "buildConsultState",
+   "mark": "REBOOK_1130",
+   "why": "마이페이지에 다시 예약 허용 · 예약금 고르기 상태(REBOOK_1130)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleRebookPick",
+   "mark": "REBOOK_1130",
+   "why": "다시 예약 전 예약금 고르기 새 함수(REBOOK_1130)"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_errArea",
+   "mark": "REBOOK_1130",
+   "why": "rebookPick 실패도 B 자리(REBOOK_1130)"
   }
  ],
  "fns": {
@@ -4172,6 +4280,7 @@
    "_crOk",
    "_crReject",
    "_cashReceiptOf",
+   "handleRebookPick",
    "handleSaveCashReceipt",
    "_pubClean_",
    "_pubSig_",
@@ -4762,6 +4871,7 @@
    "sendMorningBrief",
    "_crDueBadge",
    "weeklyReceiptAudit",
+   "_prepMissOf_",
    "adminHome",
    "_names",
    "adminDetail",
@@ -4837,6 +4947,9 @@
    "serveScheduleB",
    "serveChangeC",
    "handleAction",
+   "_rebookOk_",
+   "_rebookPlan_",
+   "_rebookApply_",
    "setCustomerStage",
    "markConsultDone",
    "actApprove",
@@ -4856,6 +4969,7 @@
    "handleEmailCancelInfo",
    "handleEmailCancel",
    "serveAdminCancelD",
+   "_notifyAdminCancel_",
    "doAdminCancel",
    "submitApplication",
    "_slotTaken",
@@ -5156,6 +5270,7 @@
   "consultation-booking": [
    "DETAIL_MAP",
    "APPLY_MOVED",
+   "REBOOK_ON",
    "AVAIL_CACHE_KEY",
    "_CAL_ERR",
    "_IN_POST",
@@ -5282,7 +5397,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-11-30 12:47 · 6a5533e",
+ "_생성": "2026-11-30 14:37 · 58f630e",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -5540,6 +5655,12 @@
    "key": "PRACTICE_TTS_ENABLED",
    "kind": "switch",
    "a": "연습 공간 AI 읽기 — Y 일 때만 · 처음엔 비움(꺼짐) [VOICE_CLONE 4-2]",
+   "b": ""
+  },
+  {
+   "key": "REBOOK_OK_",
+   "kind": "state",
+   "a": "",
    "b": ""
   },
   {
@@ -5886,5 +6007,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "c4690286336e"
+ "_표식서명": "d78352c2ada0"
 }

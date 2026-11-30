@@ -18148,7 +18148,7 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/err-builder.mjs >/de
 chk 'PAY_UNKNOWN' automation/platform/98_pay_card.gs 5
 chk 'function _tossConfirmSafe(cfg, paymentKey, orderId, amount)' automation/platform/98_pay_card.gs 1
 nochk "error: '결제 승인에 실패했습니다. ' + (t.error || '')" automation/platform/98_pay_card.gs
-chk "if (!viaSession && isExpired(row.get('신청일시')))" automation/consultation/consultation-booking.gs 1
+chk "if (!viaSession && !_rbPlan && isExpired(row.get('신청일시')))" automation/consultation/consultation-booking.gs 1   # [REBOOK_1130] 세션 길은 기한 없음 그대로 + 허용된 다시 예약(_rbPlan · REBOOK_ON 꺼지면 늘 null)만 덧붙음 — 옛 기대를 새 줄로
 chk 'SCHED_SESSION_NO_EXPIRE' automation/consultation/consultation-booking.gs 2
 chk 'ADMIN_EXC_WHY' automation/consultation/consultation-booking.gs 1
 chk 'GETCOUPLE_JSON_ERR' automation/consultation/consultation-booking.gs 1
@@ -18835,7 +18835,7 @@ chk "font-size:16px;color:#3A2D22;background:#fff;outline:none}" automation/cons
 chk "line-height:1.85;color:#5A554C;text-wrap:pretty}" automation/consultation/consultation-booking.gs 1
 chk "margin-bottom:14px;text-wrap:pretty}" admin.html 1
 chk "title:'링크 확인이 필요해요'" admin.html 1
-chk "return { cal: _cal, mail: _mail };" automation/consultation/consultation-booking.gs 1
+chk "return { cal: _cal, mail: _mail, fresh: _fresh, refundReq: _rq };" automation/consultation/consultation-booking.gs 1   # [CANCEL_RESULT] 된 것만 말하게 · [CANCEL_T26_1130] fresh · refundReq 를 더했다(관리자 취소 알림이 T22 와 겹치지 않게)
 chk "if (!existingId) return null;" automation/consultation/consultation-booking.gs 1
 chk "'예약 정보가 바뀌었어요 · 새로고침해 주세요'" automation/admin/admin.gs 6
 chk "_trigMark_(_tl ? 'TRIG_PROBE' : 'TRIG_PROBE_X'" automation/platform/70_journey.gs 1
@@ -24595,6 +24595,18 @@ chk 'SEND_LIST_SYNC' assets/send-list.js 2
 if command -v node >/dev/null 2>&1; then node scripts/audit/send-list-sync.mjs >/dev/null 2>&1; _sl=$?; node scripts/audit/send-list-sync.mjs --selftest >/dev/null 2>&1; _sls=$?
   if [ "$_sl" = 0 ] && [ "$_sls" = 0 ]; then echo 'ok send-list-sync: «준비할 것» 규칙 = 원천 ritual-open prepOf · 깨 보기 빨강'; else echo 'FAIL send-list-sync: «준비할 것» 규칙이 원천과 갈라졌다 — node scripts/audit/send-list-sync.mjs'; fail=1; fi
 fi
+# ★[PREP_MISS_1130 2026-11-30 7부 J-1129-146 ③] 관리자 홈 «자료 빠짐 n» 칩 · 아침 보고 «준비 파일 마감 3일 안» — 서버(admin.gs _prepMissOf_)가 send-list.js 규칙으로 센다
+chk 'function _prepMissOf_(S, prep, wed, today)' automation/admin/admin.gs 1   # [PREP_MISS_1130] 원천 규칙을 옮긴 한 함수
+chk 'PREP_MISS_SYNC' automation/admin/admin.gs 1   # [PREP_MISS_SYNC] 홈 «자료 빠짐» 규칙 = send-list.js(scripts/audit/prep-miss-sync.mjs)
+chk 'if (_pm.n) prepMiss\[code\] = { n: _pm.n, late: _pm.late };' automation/admin/admin.gs 1   # [PREP_MISS_1130] 홈 응답에 코드 → 자료 빠짐 n · 마감 지남
+chk 'kindLine: kindLine, prepDue: prepDue,' automation/admin/admin.gs 1   # [PREP_MISS_1130] 아침 보고 줄(코드만 · 이름 · 연락처 없음)
+chk "if (brief.prepDue && brief.prepDue.length) rows.push(\['준비 파일 마감 3일 안" automation/platform/96_ai_cost.gs 1   # [PREP_MISS_1130] 아침 보고에 있을 때만 한 줄
+chk "+pmChip(it.code)+'</div>'+" admin.html 1   # [PREP_MISS_1130] 처리할 일 이름 옆 칩
+chk "+pmChip(c.code)+" admin.html 1   # [PREP_MISS_1130] 진행 중 현황 이름 옆 칩
+if command -v node >/dev/null 2>&1; then node scripts/audit/prep-miss-sync.mjs >/dev/null 2>&1; _pm=$?; node scripts/audit/prep-miss-sync.mjs --selftest >/dev/null 2>&1; _pms=$?
+  if [ "$_pm" = 0 ] && [ "$_pms" = 0 ]; then echo 'ok prep-miss-sync: 홈 «자료 빠짐» 규칙 = send-list.js · 깨 보기 빨강'; else echo 'FAIL prep-miss-sync: 홈 «자료 빠짐» 규칙이 send-list.js 와 갈라졌다 — node scripts/audit/prep-miss-sync.mjs'; fail=1; fi
+  node scripts/audit/prep-miss-home.mjs >/dev/null 2>&1 && echo 'ok prep-miss-home: 진짜 adminHome 여러 고객 · 칩 · 아침 보고 줄 · 보낸 것 0' || { echo 'FAIL prep-miss-home: node scripts/audit/prep-miss-home.mjs'; fail=1; }
+fi
 if command -v node >/dev/null 2>&1; then _ph=$(node scripts/audit/prep-hub.mjs 2>&1); _phr=$?
   case "$_phr" in
     0) echo 'ok prep-hub: «준비할 것» 줄 · 전체 화면 · 올리기 · 체크 · 원고 · 서버 열쇠' ;;
@@ -24971,6 +24983,7 @@ chk "getProperty('OPEN_NOTICE_ON')" automation/consultation/consultation-booking
 chk "action: 'openNotice'" api/open-notice.js 1
 chk 'OPEN_NOTICE_1129' scripts/audit/open-notice.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/open-notice.mjs >/dev/null 2>&1; _on=$?; if [ "$_on" != 0 ]; then echo "FAIL open-notice: 오픈 소식 받기(스위치 · 동의 · 한 줄 · 상한)가 어긋났습니다 — node scripts/audit/open-notice.mjs [OPEN_NOTICE_1129]"; fail=1; else echo "ok open-notice [OPEN_NOTICE_1129]"; fi; fi
+if command -v node >/dev/null 2>&1; then node scripts/audit/cancel-t26.mjs >/dev/null 2>&1; _t26=$?; if [ "$_t26" != 0 ]; then echo "FAIL cancel-t26: 관리자 취소 알림톡 T26 — 한 번 취소 = 한 통 · 셀프 취소엔 없음 · 꺼짐이면 0 · node scripts/audit/cancel-t26.mjs"; fail=1; fi; fi   # [CANCEL_T26_1130]
 # ★[OPEN_NOTICE_MAIL_1129 · ON_FORM_1129 · PRIV_OPEN_NOTICE_1129 2026-11-29 부장 지시 J-1129-54 · 3-0 검토 docs #174] 오픈 소식 받기 — 켜기 전 네 곳
 #   ① 동의 칸 미리 체크 없음 · 체크해야 «받기» · 작은 글씨 네 줄  ② 처리방침 01 · 02 · 03 · 위탁  ③ 꼬리표 90일 · 지난 값 지움  ④ 확인 메일(광고 아님) · 오픈 메일 «(광고)» · 수신 거부
 #   동의 문장 · 안내 글은 대표님 승인 11/29 23:03(J-1129-83 «추천대로») — 글자를 바꾸면 아래 문장 핀이 빨강
@@ -25060,3 +25073,15 @@ chk "if (q.fire === 'clock' && q.atMin != null && startAt && !clockGone(q)) t = 
 chk 'CONSOLE_NEXT_TEXT_1130' scripts/audit/console-next-1130.mjs 1
 chk "{ name: i, tests: 'console-next-1130' }" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
+chk "'cust.consultCanceled': { to: 'customer', need: false, off: true," automation/platform/95_notify.gs 1   # [CANCEL_T26_1130] 템플릿 T26 승인 전엔 꺼 둔다 · 켜는 PR 에서 이 줄과 관리 화면 취소 창 줄을 함께 바꾼다
+chk 'if (!cr || !cr.fresh || cr.refundReq) return false;' automation/consultation/consultation-booking.gs 1   # [CANCEL_T26_1130] 한 번 취소 = 한 통(T22 나갔으면 T26 생략 · 이미 취소면 0)
+chk '_notifyAdminCancel_(' automation/consultation/consultation-booking.gs 3   # [CANCEL_T26_1130] 정의 + doAdminCancel + cancelByRow(고객 셀프 취소 길에는 없음)
+# ★[REBOOK_1130 2026-11-30 J-1129-174 2단계 · 부장 확인 docs #191] 관리자 취소 뒤 «다시 예약하기»(고객 길만) — 서버 · 화면 스위치 둘 다 꺼진 채로 들어간다
+#   켜는 날: 대표님 승인(예약금 두 갈래) + 관리 화면 허용 체크 · REBOOK_OK 저장 · T26(7부 몫) · 끈 판은 지금 화면 · 거절 글 그대로
+chk '^var REBOOK_ON = false;' automation/consultation/consultation-booking.gs 1
+chk '^var REBOOK_UI_ON = false;' mypage.html 1
+chk "case 'rebookPick':" automation/consultation/consultation-booking.gs 1
+chk "'acceptProposal', 'rebookPick'" automation/platform/95_notify.gs 1
+chk 'REBOOK_1130' scripts/audit/rebook.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/rebook.mjs >/dev/null 2>&1; _rb=$?; if [ "$_rb" != 0 ]; then echo "FAIL rebook: 다시 예약하기(스위치 · 허용 표시 · 예약금 갈래 · 단계 · 끈 판 그대로)가 어긋났습니다 — node scripts/audit/rebook.mjs [REBOOK_1130]"; fail=1; else echo "ok rebook [REBOOK_1130]"; fi; fi
+chk "if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) renderConsult" mypage.html 1
