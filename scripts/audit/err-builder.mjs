@@ -77,7 +77,7 @@ async function open(w) {
     window.__N = (s) => String(s == null ? '' : s).replace(/ /g, ' ');   // 화면은 몇 낱말 사이를 붙임 빈칸(_nbWrap)으로 묶는다
     window.__trapToast = () => { window.__toasts = []; let v = MK.toast || ''; Object.defineProperty(MK, 'toast', { configurable: true, get() { return v; }, set(x) { v = x; if (x) window.__toasts.push(x); } }); };
     window.__untrapToast = () => { const v = MK.toast; delete MK.toast; MK.toast = v; };
-    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; RitualOpen.FEATURE.practiceTts = true; S.on.prevideo = 1; S.vsChip = 1; opSync(); }, ST_OK);
+    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ RitualOpen.FEATURE.practiceTts = true; S.on.prevideo = 1; S.vsChip = 1; opSync(); }, ST_OK);
   await nx(); await pg.waitForTimeout(900);
   return { ctx, pg, errs };
 }

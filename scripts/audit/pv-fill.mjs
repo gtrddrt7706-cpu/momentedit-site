@@ -19,7 +19,7 @@ try {
     const pg = await br.newPage({ viewport: { width: w, height: 900 } }); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
     await pg.route('**/*', (rt) => rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, body: '' }));
     await pg.goto(`http://127.0.0.1:${port}/order-preview.html`, { waitUntil: 'load' }); await wait(700);
-    await pg.evaluate(() => { courseStarted = true; S.on.prevideo = 1; S.pvText = ''; RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; VC.st = { ok: true, groom: { ready: true }, bride: {} }; buildSteps(); for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'listen') { idx = i; render(); break; } mkGo('prevideo'); });
+    await pg.evaluate(() => { courseStarted = true; S.on.prevideo = 1; S.pvText = ''; RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ VC.st = { ok: true, groom: { ready: true }, bride: {} }; buildSteps(); for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'listen') { idx = i; render(); break; } mkGo('prevideo'); });
     await wait(400);
     await pg.evaluate(() => { _lSet('pvVoice', 'ai'); buildSteps(); render(); }); await wait(400);
     const a = await pg.evaluate(() => ({ t: S.pvText, flow: !!document.querySelector('.mk-pg .mk-flowsec'), narRow: ((t) => t.indexOf(RitualOpen.NAR.prevideoIn) > -1)((document.querySelector('.mk-pg .mk-flowsec') || {}).textContent || '') }));

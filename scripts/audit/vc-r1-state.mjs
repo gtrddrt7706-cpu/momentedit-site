@@ -26,7 +26,7 @@ async function open(cfg) {
   await pg.goto(`http://127.0.0.1:${port}/order-preview.html`, { waitUntil: 'load' }); await wait(500);
   await pg.evaluate(({ cfg, MP3 }) => {
     courseStarted = true; S.on = S.on || {}; ['entry', 'prevideo'].forEach((k) => { S.on[k] = 1; });
-    Object.assign(S, cfg.S || {}); RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true;
+    Object.assign(S, cfg.S || {}); RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */
     const _st = window.setTimeout; window.setTimeout = (f, ms, ...a) => _st(f, ms === 3000 ? 60 : ms === 8000 ? 120 : ms === 5000 ? 60 : ms, ...a);   // _vc 안의 다시 묻기만 빠르게
     const SV = window.__SV = { st: cfg.st || { groom: { consent: true, ready: true, tries: 1, left: 19, made: '2026-10-07 10:00' }, bride: { consent: true, ready: true, tries: 1, left: 19, made: '2026-10-07 10:00' } }, stDown: !!cfg.stDown, del: cfg.del || 'ok', n: {}, makes: [] };
     window._vc0 = (op, a) => { SV.n[op] = (SV.n[op] || 0) + 1;
