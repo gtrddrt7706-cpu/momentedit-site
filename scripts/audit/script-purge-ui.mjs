@@ -30,7 +30,11 @@ BASE_ST.production.base = Object.assign({}, BASE_ST.production.base, { weddingDa
 const S_TX = { on: { song: 1, bless: 1, free: 1, ring: 1 }, songWho: 'gfr', guestVoice: 'narr', tx: { 'bless.p': '사랑하는 두 사람에게.\n늘 서로를 아껴 주렴.', 'free.p': '두 사람의 앞날을 축하하며 짧게 한마디 하겠습니다.' } };
 const S_GONE = Object.assign({}, S_TX, { tx: {} });   // 지운 뒤 — 서버가 두 칸을 비웠다
 const PF = { mr: { id: 'F1xxxxxxxxx', name: '너의의미_MR.mp3', at: '2026-11-20 21:10', kb: 4210, t: '너의 의미', w: '신랑 친구', st: '' } };
-const stOf = (S, sp, extra) => { const st = JSON.parse(JSON.stringify(BASE_ST)); const P = st.production; P.ritualDraft = { _v: 3, S, summary: { prep: O.prepList(S) } }; P.prepFiles = (sp && sp.gone) ? {} : PF; /* 지운 뒤 = 같은 날 30일 파일 정리가 받은 파일 기록(RFPREP)도 지운 상태(70_journey _pgVoiceFiles_) */ if (sp !== undefined) P.scriptPurge = sp; Object.assign(st, extra || {}); return st; };
+const stOf = (S, sp, extra) => { const st = JSON.parse(JSON.stringify(BASE_ST)); const P = st.production; P.ritualDraft = { _v: 3, S, summary: { prep: O.prepList(S) } }; P.prepFiles = (sp && sp.gone) ? {} : PF; /* 지운 뒤 = 같은 날 30일 파일 정리가 받은 파일 기록(RFPREP)도 지운 상태(70_journey _pgVoiceFiles_) */ if (sp !== undefined) P.scriptPurge = sp; Object.assign(st, extra || {});
+  /* ★[POST_WED_READONLY 2026-11-30 J-1129-198 R2-2 · 부장 판정] 예식 다음 날부터 마이페이지는 «준비할 것» 대신 «내 완성물»(#1902) — «준비할 것» 길(0 · 1 · 2 · 4)은 예식 당일(D-0)에서 잰다.
+     당일은 아직 준비 카드이고 올리기 칸은 예식 날부터 닫혀 있다(종전 D+25 와 같은 «닫힘»). 예식 뒤 날짜는 «내 완성물» 길(3 · 3-1)이 잰다 */
+  if (!(extra && extra.post)) P.base = Object.assign({}, P.base, { weddingDate: kstAhead(0) });
+  delete st.post; return st; };
 const works = (S, sp) => { const st = stOf(S, sp, { stage: '결과물전달' }); st.production.tracks = Object.assign({}, st.production.tracks || {}, { ritual: '완료', seat: '완료' }); return st; };
 
 let pw = null; for (const p of ['playwright', '/opt/node22/lib/node_modules/playwright', '/opt/npm-tools/node_modules/playwright']) { try { pw = require(p); break; } catch {} }
@@ -118,6 +122,12 @@ for (const pc of [false, true]) { // 1 7일 전 — 준비할 것 / 준비 체�
   ok(`3 결과물 전달 뒤 «내 완성물» 맨 위 회색 한 줄 = «${TXT.soon(DUE_MD)}»`, A.works && A.top.length === 1 && A.top[0] === TXT.soon(DUE_MD), A);
   const b = await page(works(S_GONE, D({ gone: DUE })), 1280); const B = await look(b.pg); await b.ctx.close();
   ok(`3 «내 완성물» 지운 뒤 = 맨 위 «${TXT.gone}» · 아래 «${TXT.keep}»`, B.works && JSON.stringify(B.top) === JSON.stringify([TXT.gone, TXT.keep]), B.top);
+  /* 3-1 [POST_WED_READONLY] 결과물 전달 전이어도 예식 뒤 날짜(D+25 · 단계 제작중)면 «준비할 것» 대신 «내 완성물» — 원고 회색 줄이 그쪽 맨 위에 */
+  const pw = (S, sp) => { const st = stOf(S, sp, { post: true }); st.production.base = Object.assign({}, st.production.base, { weddingDate: kstAhead(-25) }); st.production.tracks = Object.assign({}, st.production.tracks || {}, { ritual: '완료', seat: '완료' }); return st; };
+  const c = await page(pw(S_TX, D({ due: DUE })), 1280); const C = await look(c.pg); const hub = await c.pg.evaluate(() => !!document.getElementById('mp_prepHub')); await c.ctx.close();
+  ok(`3-1 예식 뒤(D+25 · 제작중) = «내 완성물» · «준비할 것» 줄 없음 · 맨 위 «${TXT.soon(DUE_MD)}»`, C.works && !hub && C.top.length === 1 && C.top[0] === TXT.soon(DUE_MD), { C, hub });
+  const d = await page(pw(S_GONE, D({ gone: DUE })), 1280); const Dd = await look(d.pg); await d.ctx.close();
+  ok(`3-1 예식 뒤 지운 뒤 = 맨 위 «${TXT.gone}» · 아래 «${TXT.keep}»`, Dd.works && JSON.stringify(Dd.top) === JSON.stringify([TXT.gone, TXT.keep]), Dd.top);
 }
 { // 4 최악
   const bad = [['키 없음', undefined], ['null', null], ['빈 날짜', { due: '', gone: '' }], ['꼴이 틀린 날짜 2027-13-40', { due: '2027-13-40' }], ['«내일»', { due: '내일' }], ['숫자', { due: 20261229 }], ['배열', ['2026-12-29']]];
