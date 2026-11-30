@@ -24927,6 +24927,9 @@ chk 'OPEN_NOTICE_MAIL_1129' scripts/audit/open-notice.mjs 1
 # ★[REC_SOFT_C_1129 2026-11-29 부장 «잔잔하게 크기 = C»] 추천 곡 잔잔하게 9개 = 낮추지 않고 리미터(docs make_mr.py --soft-only) — GAS 표 지문도 새 판
 chk 'REC_SOFT_C_1129' automation/platform/80_production.gs 2
 chk "'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cbe26c'" automation/platform/80_production.gs 1
+chk "li('고객에게 알림이 자동으로 가지 않아요 · 직접 연락해 주세요')" admin.html 1   # [ADM_CANCEL_NOTE_1130] 관리자 취소는 고객에게 자동 안내가 없다 · 창이 그 사실을 말한다(취소 카톡이 생기면 함께 바꿈)
+chk "li('제안한 시간으로 확정돼요')+li('고객에게 확정 메일이 가요')" admin.html 1   # [ADM_CANCEL_NOTE_1130] 수락도 승인처럼 고객에게 확정 메일이 간다 · 창이 말한다
+chk '.modal-ov>.modal{margin:auto}' admin.html 1   # [ADM_MODAL_TOP_1130] 긴 확인 창의 위쪽이 폰에서 잘려 못 보던 것(가운데 정렬 넘침)
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
 # ★[ON_CHECK_SEAL_1129 2026-11-29 부장 검토 J-1129-54] 오픈 소식 동의 체크 칸 = 진사(브라우저 기본 파랑 금지)
 chk 'id="onConsent"[^>]*accent-color:var(--seal' index.html 1
