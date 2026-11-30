@@ -2200,6 +2200,11 @@ section:not(#rsvp) > *:last-child {
   border-color: var(--gold);
   box-shadow: 0 16px 40px rgba(184, 154, 117, 0.14);
 }
+.honor-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 16px; text-align: center; word-break: keep-all; }  /* [HONOR_A_1130] 사전 예약 · 오픈 후 두 줄 */
+.honor-when { font-size: 11px; letter-spacing: 0.04em; color: var(--gold-text); }
+.honor-what { font-size: 14px; color: var(--accent); font-weight: 400; line-height: 1.7; }
+.honor-nb { white-space: nowrap; }
+.honor-worth { display: block; font-size: 12px; color: var(--light); margin-top: 2px; }
 .price-block.highlight::before {
   content: "OPENING";
   position: absolute;
@@ -6664,10 +6669,14 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
 <div class="reveal">
   <div class="price-block highlight">
     <div class="price-title">Archive Opening Honor</div>
-    <div style="display:inline-block;font-size:11px;letter-spacing:0.04em;color:var(--gold-text);border:1px solid var(--gold);border-radius: 4px;padding:4px 14px;margin-bottom:16px;font-weight:500">2027 상반기 계약 한정</div>
+    <!-- ★[HONOR_A_1130 · J-1129-187 대표님 11/30 13:52 «추천대로 진행»] 사전 예약 혜택 카드 3판 A(docs PR #190 · operations/plans/사전예약_혜택_3판_1130.md 4장 · 보정은 +8장으로 약 30만 원 상당 · 부장 지시)
+         · 기간 = 카드 «정식 오픈일부터 6개월 · 오픈 전 사전 예약 포함»(옛 «2027 상반기 계약 한정» [HONOR_BASIS] 은 이 결정으로 바뀜) · 가격 330 / 250 그대로 · 현금 할인 없음
+         · 3-0 계약서 v1.19(제13조 ④)와 같은 날 병합 -->
+    <div style="display:inline-block;font-size:11px;letter-spacing:0.04em;color:var(--gold-text);border:1px solid var(--gold);border-radius: 4px;padding:4px 14px;margin-bottom:16px;font-weight:500">정식 오픈일부터 6개월 · 오픈 전 사전 예약 포함</div>
     <p style="font-size:13px;color:var(--sub);margin-bottom:8px">브랜드의 시작을 함께해 주시는 부부를 위한 예우입니다</p>
     <p style="font-size:12px;color:var(--light);margin-bottom:20px">두 분의 기록이 모먼트에디트의 첫 아카이브에 정중히 담깁니다.</p>
-    <div style="font-size:14px;color:var(--accent);font-weight:400;margin-bottom:16px">보정 셀렉트 컷 +10장 추가 제공</div>
+    <div class="honor-row"><span class="honor-when">오픈 전 사전 예약</span><span class="honor-what"><span class="honor-nb">추가 시착 +1벌</span> <span class="honor-nb">· 추가 보정 +8장</span> <span class="honor-nb">· 신부 2부 드레스 1벌</span><span class="honor-worth">약 30만 원 상당</span></span></div>
+    <div class="honor-row"><span class="honor-when">오픈 후 6개월</span><span class="honor-what">보정 셀렉트 +10장<span class="honor-worth">20만 원 상당</span></span></div>
     <div class="price-note">가격은 Standard Investment와 동일하게 적용됩니다</div>
   </div>
 </div>
