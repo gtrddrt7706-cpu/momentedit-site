@@ -169,6 +169,7 @@ function doGet(e) { _SRV = true;
     //  ★반드시 아래 handleAction 보다 위 — action 이 붙은 GET 은 전부 메일 버튼으로 떨어진다.
     if (p.action === 'getCouple') { __ERR_ON = true; __ERR_ACT = 'getCouple'; __ERR_TOK = ''; }   // [ERR_CODE_GAS] 하객 청첩장 · 라이브의 예식 정보 조회도 실패 코드 · 오류기록(아래 줄은 LETTER_ROUTE 가 글자 그대로 지킨다 — 합치지 말 것)
     if (p.action === 'getCouple') return jsonOut(ltGetCouple(p));
+    if (p.action === 'onoff') return _openNoticeOffPage_(p);   // [OPEN_NOTICE_MAIL_1129] 오픈 소식 수신 거부(확인 화면만)
     if (p.action) return handleAction(p);            // 메일 버튼(승인/변경/수락/재선택)
     if (p.page === 'schedule' && p.token) return serveScheduleB(p.token, p.me === '1'); // 화면 B (me=1: 마이페이지 진입)
     return serveApplyA();                             // 기본: 화면 A (신청 폼, 공개)
@@ -2086,6 +2087,7 @@ function mailButtonGo(p) { _SRV = true;
   var a = _btnStr_(p.action);   // [BTN_SAFE_ARGS] 밖에서 온 값은 글자 · 숫자만 — 이상한 값은 빈 글이 되어 아래에서 거절된다(오류기록 · 경보 메일 없이)
   try {
     if (a === 'payconfirm') return _payConfirmRun_(p);
+    if (a === 'onoff') return _openNoticeOffRun_(p);   // [OPEN_NOTICE_MAIL_1129] 수신 거부(서명 확인 뒤 지움)
     if (a === 'approve' || a === 'accept') {
       var token = _btnStr_(p.token), sig = _btnStr_(p.sig);
       if (!token || !verifySig_(token, a, sig)) return { ok: false, title: '링크가 올바르지 않습니다', body: '메일의 버튼으로 다시 시도해 주세요.' };
@@ -2871,16 +2873,92 @@ function handleOpenNotice(body) { _gsr_();
     var nAll = +(cache.get(kAll) || 0), nMe = +(cache.get(kMe) || 0);
     if (nAll >= 200 || nMe >= 3) return { ok: false, error: '요청이 몰렸어요 · 잠시 뒤 다시 해 주세요', ecode: 'B1' };
     cache.put(kAll, String(nAll + 1), 3700); cache.put(kMe, String(nMe + 1), 3700);
-    var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('오픈알림');
-    if (!sh) { sh = ss.insertSheet('오픈알림'); sh.appendRow(['신청일시', '이메일', '유입꼬리표', '동의', '상태']); }
+    var sh = _onSheet_();
     if (sh.getLastRow() > 5000) return { ok: true };
     if (sh.getLastRow() >= 2) {
       var em = sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues();
-      for (var i = 0; i < em.length; i++) if (String(em[i][0]).trim().toLowerCase() === email) return { ok: true, already: true };   // 같은 이메일은 한 줄만(답은 같게)
+      for (var i = 0; i < em.length; i++) if (String(em[i][0]).trim().toLowerCase() === email) return { ok: true, already: true };   // 같은 이메일은 한 줄만
     }
-    _lockedAppend(sh, [fmtKST(new Date()), _deFormula(email), _deFormula(utm), '동의', '대기']);
+    var id = makeToken().slice(0, 16), when = fmtKST(new Date());   // [J-1129-54] 번호 = 수신 거부 링크의 열쇠(서명과 함께)
+    _lockedAppend(sh, [when, _deFormula(email), _deFormula(utm), '동의', '대기', id]);
+    try { _onConfirmMail_(email, id, when); } catch (eM) { Logger.log('openNotice 확인 메일 실패 · ' + String((eM && eM.message) || eM).slice(0, 120)); }   // 실패해도 신청은 남는다
     return { ok: true };
   } catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
+}
+/* ★★[OPEN_NOTICE_MAIL_1129 · J-1129-54 2026-11-29 3-0 검토 docs #174] 오픈 소식 — 확인 메일 · 오픈 소식 메일 · 수신 거부 · 1년 파기.
+   - 확인 메일(신청 즉시): 광고 아님 → 제목에 «(광고)» 없음 · 보낸 곳 · 수신 동의 일시 · 거두기 링크 · 보관 한 줄(정보통신망법 «동의 처리 결과 통지» 겸함)
+   - 오픈 소식 메일(한 번): 제목 맨 앞 «(광고)» · 끝에 보낸 곳 이름 · 주소 · 연락처 · 수신 거부 링크 · 보낸 뒤 이메일 · 꼬리표 지움
+   - 수신 거부 링크: 열면 확인 화면만([MAIL_BTN_CONFIRM]) · «그만 받기»를 눌러야 지운다 · 처리 결과 메일 한 통
+   - 1년 파기: 주간 정리(purgeAdvisorLog)가 부른다 · PURGE_LIVE='Y' 전에는 건수만(시험 모드) */
+var ON_HEAD = ['신청일시', '이메일', '유입꼬리표', '동의', '상태', '번호'];
+var ON_FROM = '모먼트에디트 · 경기도 고양시 덕양구 향동동 · contact@momentedit.kr';
+function _onSheet_() { _gsr_();
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('오픈알림');
+  if (!sh) { sh = ss.insertSheet('오픈알림'); sh.appendRow(ON_HEAD); }
+  return sh;
+}
+function _onOffUrl_(id) { _gsr_(); return CONFIG.EXEC_URL + '?action=onoff&id=' + encodeURIComponent(id) + '&sig=' + encodeURIComponent(sign_(id, 'onoff')); }
+function _onRowById_(sh, id) { _gsr_();
+  if (!id || sh.getLastRow() < 2) return 0;
+  var v = sh.getRange(2, 6, sh.getLastRow() - 1, 1).getValues();
+  for (var i = 0; i < v.length; i++) if (String(v[i][0]) === id) return i + 2;
+  return 0;
+}
+function _onConfirmMail_(email, id, when) { _gsr_();   // [OPEN_NOTICE_MAIL_1129] 확인 메일 — 광고 문구 없음
+  var off = _onOffUrl_(id);
+  var inner = '<p style="font-family:\'Noto Serif KR\',serif;font-size:15px;line-height:1.9;color:#3A2D22;text-align:center;margin:0 0 14px">오픈일이 정해지면 한 번 알려 드려요.</p>' +   /* docs #174 4장 가 문장 그대로 */
+    smallP('보낸 곳 · ' + esc(ON_FROM)) + smallP('신청(수신 동의) 일시 · ' + esc(when) + ' (한국 시간)') +
+    smallP('보관 · 보내고 바로 지워요 · 늦어도 신청일부터 1년 · 거두시면 바로 지워요') +
+    smallP('원하지 않으시면 <a href="' + safeAttr(off) + '" style="color:#7A5F37">여기를 눌러 거두실 수 있어요</a>.');
+  GmailApp.sendEmail(email, '모먼트에디트 오픈 소식 신청을 받았어요', '', { htmlBody: emailShell('오픈 소식 신청을 받았어요', inner), name: SYS.FROM_NAME });
+}
+function _openNoticeOffPage_(p) { _gsr_();   // [OPEN_NOTICE_MAIL_1129] 수신 거부 링크(GET) — 확인 화면만
+  var id = _btnStr_(p.id), sig = _btnStr_(p.sig);
+  if (!id || !verifySig_(id, 'onoff', sig)) return infoPage('링크가 올바르지 않습니다', '메일의 링크로 다시 열어 주세요.', false);
+  var sh = _onSheet_(), r = _onRowById_(sh, id);
+  if (!r || !String(sh.getRange(r, 2).getValue() || '').trim()) return infoPage('이미 처리됐어요', '오픈 소식 이메일을 보내지 않아요.', true);
+  return _mailConfirmPage_('오픈 소식을 그만 받을까요?', '그만 받으시면 남아 있는 이메일 주소를 바로 지워요.', '그만 받기', { action: 'onoff', id: id, sig: sig });
+}
+function _openNoticeOffRun_(p) { _gsr_();   // [OPEN_NOTICE_MAIL_1129] «그만 받기»를 누른 뒤 — 지우고 처리 결과 메일 한 통
+  var id = _btnStr_(p.id), sig = _btnStr_(p.sig);
+  if (!id || !verifySig_(id, 'onoff', sig)) return { ok: false, title: '링크가 올바르지 않습니다', body: '메일의 링크로 다시 열어 주세요.' };
+  var sh = _onSheet_(), r = _onRowById_(sh, id);
+  var email = r ? String(sh.getRange(r, 2).getValue() || '').trim() : '';
+  if (!email) return { ok: true, title: '이미 처리됐어요', body: '오픈 소식 이메일을 보내지 않아요.' };
+  try { GmailApp.sendEmail(email, '모먼트에디트 오픈 소식 수신 거부를 처리했어요', '', { htmlBody: emailShell('수신 거부를 처리했어요', smallP('오픈 소식 이메일을 보내지 않아요. 남아 있던 이메일 주소도 지웠어요.') + smallP('처리 일시 · ' + esc(fmtKST(new Date())) + ' (한국 시간)') + smallP('보낸 곳 · ' + esc(ON_FROM))), name: SYS.FROM_NAME }); } catch (eM) {}
+  sh.getRange(r, 2, 1, 4).setValues([['', '', '거둠', '거부 · 파기']]);
+  return { ok: true, title: '오픈 소식을 그만 받게 했어요', body: '남아 있던 이메일 주소도 지웠어요.' };
+}
+// [OPEN_NOTICE_MAIL_1129] 편집기 도구 — 오픈 소식 메일을 한 번 보낸다. OPEN_NOTICE_SEND_LIVE='true' 전에는 받는 사람 수만 로그(시험 모드 · 아무것도 안 보내고 안 지움)
+function openNoticeSendAll() { _requireAdmin();
+  var P0 = PropertiesService.getScriptProperties(), live = String(P0.getProperty('OPEN_NOTICE_SEND_LIVE') || '') === 'true';
+  var subject = '(광고) ' + String(P0.getProperty('OPEN_NOTICE_SUBJECT') || '모먼트에디트가 문을 엽니다');   // [OPEN_NOTICE_MAIL_1129] 제목 맨 앞 «(광고)»(정보통신망법)
+  var bodyHtml = String(P0.getProperty('OPEN_NOTICE_BODY_HTML') || '');
+  var sh = _onSheet_(); if (sh.getLastRow() < 2) { Logger.log('openNoticeSendAll: 받는 사람 0'); return { ok: true, sent: 0 }; }
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues(), n = 0, sent = 0;
+  for (var i = 0; i < v.length; i++) {
+    var email = String(v[i][1] || '').trim(); if (!email || String(v[i][4]) !== '대기') continue; n++;
+    if (!live) continue;
+    var foot = smallP('보낸 곳 · ' + esc(ON_FROM)) + smallP('이 메일은 오픈 소식 받기에 동의하신 분께 한 번만 보내요. <a href="' + safeAttr(_onOffUrl_(String(v[i][5]))) + '" style="color:#7A5F37">수신 거부</a>(무료).');
+    try { GmailApp.sendEmail(email, subject, '', { htmlBody: emailShell('모먼트에디트 오픈 소식', bodyHtml + foot), name: SYS.FROM_NAME }); sent++;
+      sh.getRange(i + 2, 2, 1, 4).setValues([['', '', v[i][3], '보냄 · 파기']]);   // 보낸 뒤 이메일 · 꼬리표를 지운다(행 · 일시는 집계용으로 남김)
+    } catch (eS) { Logger.log('openNoticeSendAll 실패 · ' + String((eS && eS.message) || eS).slice(0, 120)); }
+  }
+  Logger.log('openNoticeSendAll: ' + (live ? '보냄 ' + sent + ' / ' : '시험 모드 · 보낼 사람 ') + n);
+  return { ok: true, live: live, targets: n, sent: sent };
+}
+function purgeOpenNotice() { _gsr_();   // [OPEN_NOTICE_MAIL_1129] 신청일부터 1년 지난 줄의 이메일 · 꼬리표 지움 · PURGE_LIVE='Y' 전에는 건수만
+  var sh = SpreadsheetApp.getActive().getSheetByName('오픈알림'); if (!sh || sh.getLastRow() < 2) return 0;
+  var live = String(PropertiesService.getScriptProperties().getProperty(PG.LIVE) || '') === 'Y';   // 70_journey 의 PG.LIVE(PURGE_LIVE) — 자료 정리와 한 스위치
+  var cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 365);
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues(), n = 0;
+  for (var i = 0; i < v.length; i++) {
+    var d = new Date(String(v[i][0]).replace(' ', 'T') + '+09:00'); if (isNaN(d.getTime())) d = new Date(v[i][0]);
+    if (!String(v[i][1] || '').trim() || isNaN(d.getTime()) || d >= cutoff) continue;
+    n++; if (live) sh.getRange(i + 2, 2, 1, 4).setValues([['', '', v[i][3], '1년 지남 · 파기']]);
+  }
+  Logger.log('purgeOpenNotice: ' + (live ? '파기 ' : '시험 모드 · 대상 ') + n);
+  return n;
 }
 // 관리자 — 리드 목록(adminCall · 최신순 최대 50 · pending=미처리 수)
 function adminListLeads() { _requireAdmin();
@@ -2967,6 +3045,7 @@ function purgeAdvisorLog() { _trigIn_(arguments[0]);
   try { purgeAwDemandLog(); } catch (e) {}   // 같은 주간 트리거에 얹어 함께 정리(새 트리거 불필요)
   try { purgeAiCostLog(); } catch (e) {}     // 96 · AI 비용 로그도 함께 정리(35일)
   try { purgeLeads(); } catch (e) {}         // 문의 리드 1년 경과 정리(개인정보 최소화)
+  try { purgeOpenNotice(); } catch (e) {}    // [OPEN_NOTICE_MAIL_1129] 오픈 소식 신청 1년 지남 파기(PURGE_LIVE 전에는 건수만)
   try { if (typeof purgeStaleCustomers === 'function') purgeStaleCustomers(false); } catch (e) {}  // 20 · 미계약 6개월 경과 고객 개인정보 자동 익명화(처리방침 파기 약속 이행 · 계약/입금 이력은 보호)
   try { purgeKakaoClicks(); } catch (e) {}   // 카톡연결 로그 90일 정리
   try { if (typeof purgeAiHandoff === 'function') purgeAiHandoff(); } catch (e) {}   // 97 · 30일 넘긴 '대기' 인계 자동 만료(미처리 알림 누적 방지)

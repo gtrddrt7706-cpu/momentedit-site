@@ -3915,6 +3915,30 @@
    "why": "오픈 소식 받기 실패 코드 자리 B — 옛것이면 X 로 떨어진다"
   },
   {
+   "file": "consultation-booking",
+   "fn": "_onConfirmMail_",
+   "mark": "OPEN_NOTICE_MAIL_1129",
+   "why": "신청 확인 메일(J-1129-54) — 옛것이면 신청해도 확인 메일 · 거두기 링크가 안 간다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "openNoticeSendAll",
+   "mark": "OPEN_NOTICE_MAIL_1129",
+   "why": "오픈 소식 메일 — 제목 맨 앞 «(광고)» · 수신 거부 링크 · 보낸 뒤 이메일 지움 · 옛것이면 함수가 없다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "_openNoticeOffRun_",
+   "mark": "OPEN_NOTICE_MAIL_1129",
+   "why": "수신 거부 «그만 받기» — 옛것이면 거부 링크가 «모르는 동작»으로 떨어진다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "purgeOpenNotice",
+   "mark": "OPEN_NOTICE_MAIL_1129",
+   "why": "신청일부터 1년 지난 오픈 소식 신청 파기 — 옛것이면 1년이 지나도 안 지운다"
+  },
+  {
    "file": "80_production",
    "fn": "_recPut_",
    "mark": "REC_SOFT_C_1129",
@@ -4897,6 +4921,14 @@
    "handleAdvisorLog",
    "handleLeadCapture",
    "handleOpenNotice",
+   "_onSheet_",
+   "_onOffUrl_",
+   "_onRowById_",
+   "_onConfirmMail_",
+   "_openNoticeOffPage_",
+   "_openNoticeOffRun_",
+   "openNoticeSendAll",
+   "purgeOpenNotice",
    "adminListLeads",
    "adminResolveLead",
    "handleLeadClick",
@@ -5070,7 +5102,9 @@
    "_LAST_INFO",
    "DRESS_PICK",
    "DRESS_ANS",
-   "__ERR_ON"
+   "__ERR_ON",
+   "ON_HEAD",
+   "ON_FROM"
   ]
  },
  "triggers": [
@@ -5187,7 +5221,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-11-30 09:25 · 5c83c06",
+ "_생성": "2026-11-30 10:50 · 9904b98",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -5406,9 +5440,27 @@
    "b": ""
   },
   {
+   "key": "OPEN_NOTICE_BODY_HTML",
+   "kind": "option",
+   "a": "오픈 소식 메일 본문 HTML · 끝의 보낸 곳 · 수신 거부 줄은 코드가 붙인다 [OPEN_NOTICE_MAIL_1129]",
+   "b": ""
+  },
+  {
    "key": "OPEN_NOTICE_ON",
    "kind": "switch",
    "a": "오픈 소식 받기(관심 등록) · true 면 받는다 · 켜기 전에 처리방침 · 문구 확인 [OPEN_NOTICE_1129]",
+   "b": ""
+  },
+  {
+   "key": "OPEN_NOTICE_SEND_LIVE",
+   "kind": "switch",
+   "a": "오픈 소식 메일(openNoticeSendAll) 실제 발송 · true 전에는 대상 수만 로그 [OPEN_NOTICE_MAIL_1129]",
+   "b": ""
+  },
+  {
+   "key": "OPEN_NOTICE_SUBJECT",
+   "kind": "option",
+   "a": "오픈 소식 메일 제목(앞의 «(광고) »는 코드가 붙인다) · 비면 «모먼트에디트가 문을 엽니다» [OPEN_NOTICE_MAIL_1129]",
    "b": ""
   },
   {
@@ -5773,5 +5825,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "b3d2a201ede8"
+ "_표식서명": "030746cbd74a"
 }
