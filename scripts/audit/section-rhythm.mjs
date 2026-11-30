@@ -45,10 +45,12 @@ import { freePort } from './_freeport.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /* 문서 순서. 히어로는 divider 로 나뉘지 않아 대상이 아니다. */
-const ORDER = ['reality', 'about', 'archive', 'service', 'live', 'invest', 'journey', 'director', 'faq', 'rsvp'];
+/* ★[HOME_C_PREVIEW_1130] 안 C 순서(SERVICE → 진행 → 준비 → 에세이 → 하객 화면 → 가격 → FAQ → RSVP) — 같은 PR 에서 바꿈 */
+const ORDER = ['reality', 'about', 'archive', 'service', 'flow', 'journey', 'director', 'live', 'invest', 'faq', 'rsvp'];
 
 /* 장 전환 4곳 — [SECTION_RHYTHM_TIER2] 가 정한 그 넷. 갤러리·가격·여정·사람 진입. */
-const CHAPTER = new Set(['about→archive', 'live→invest', 'invest→journey', 'journey→director']);
+/* ★[HOME_C_PREVIEW_1130] 장 전환 = 옛 선택자 넷(#about · #live · #invest · #journey 뒤) + 새 셋(#service · #flow · #director 뒤 · 시안 «후 3판» 폰 144 · PC 184) */
+const CHAPTER = new Set(['about→archive', 'service→flow', 'flow→journey', 'journey→director', 'director→live', 'live→invest', 'invest→faq']);
 
 /* ★정본 수치. --gap(104/80) × 2 + 스탬프 40 = 기본 · 장 전환은 (--gap+32) × 2 + 40 */
 /* ★★[RHYTHM_G2 2026-09-25 사장님 「섹션 간의 간격을 좀 더 벌리고 싶어」 · 선택 «g2»]
