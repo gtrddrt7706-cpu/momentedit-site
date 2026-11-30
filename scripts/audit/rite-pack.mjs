@@ -168,7 +168,7 @@ if (process.argv.includes('--console')) {
       ok(`⑦ ${k} ${W} 다음 날 다시 열어도 팩 한 줄 그대로(받은 때 · 식순 판 · 바뀜 없음) — ${d2.line}`, d2.line === d1.line.replace(/ · 받는 중.*$/, '') && !/바뀌었어요/.test(d2.line), JSON.stringify({ d1: d1.line, d2: d2.line }));
       if (k === 'family') ok('⑦ family 축가 반주 — 전날 받아 이 기기에 둠 · 다음 날 GAS 가 끊겨도 받아 둠(ok)', d1.saved.indexOf('MR1') > -1 && d2.smr === 'ok', JSON.stringify({ d1: d1.saved, smr2: d2.smr }));
       ok(`⑦ ${k} ${W} 시작 전 빠진 목록을 한 번 보이고(막지 않음) 다시 누르면 시작`, g1.cur < 0 && g1.shown > 0 && (end || d3.st.cur >= 0), JSON.stringify(g1));
-      ok(`⑦ ${k} ${W} 인터넷 끊긴 채 끝까지 — 소리 멈춤 0 · 나레이션은 모두 blob · 서버 나레이션 요청 0`, !!end && d3.stalls.length === 0 && d3.srcs.every((x) => x === 'blob:') && narrHits === n0, JSON.stringify({ end: !!end, d3, hits: narrHits - n0 }));
+      ok(`⑦ ${k} ${W} 인터넷 끊긴 채 끝까지 — 소리 멈춤 0 · 나레이션은 모두 blob · 서버 나레이션 받기(GET) 0(판 맞추기 HEAD 는 ⑧⑤ 가 시작 지연 0 으로 잰다)`, !!end && d3.stalls.length === 0 && d3.srcs.every((x) => x === 'blob:') && narrHits === n0, JSON.stringify({ end: !!end, d3, hits: narrHits - n0 }));
       ok(`⑦ ${k} ${W} 페이지 오류 0`, errs.length === 0, errs.slice(0, 3).join(' | '));
       await ctx.setOffline(false); await ctx.close(); }
     }
@@ -178,9 +178,10 @@ if (process.argv.includes('--console')) {
 if (process.argv.includes('--guard')) {
   const pw = require('playwright'); const { execSync } = require('node:child_process');
   const wav = (sec, f, sr = 16000) => { const n = Math.round(sr * sec), b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(f ? 6000 * Math.sin(2 * Math.PI * f * i / sr) : 0), 44 + i * 2); return b; };
-  const CLIP = wav(0.6, 330), VW = wav(1.2, 440), CLIP2 = wav(0.7, 523), VER = {};
+  const CLIP = wav(0.6, 330), VW = wav(1.2, 440), CLIP2 = wav(0.7, 523), VER = {}, HEADM = { hang: false };
   let MAIN = ''; try { MAIN = execSync('git show origin/main:console.html', { cwd: ROOT, maxBuffer: 1 << 26 }).toString(); } catch (e) {}
   const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
+    if (q.method === 'HEAD' && HEADM.hang && /^\/assets\/audio\/narration\//.test(u)) return;   /* 느린 망 흉내 — 판 맞추기 HEAD 가 답을 못 받는다 */
     if (/^\/assets\/audio\/narration\/.+\.mp3$/.test(u)) { const f = path.basename(u, '.mp3'), v = VER[f] || 'v1', b = v === 'v2' ? CLIP2 : CLIP; r.writeHead(200, { 'Content-Type': 'audio/wav', ETag: '"' + v + '"', 'Content-Length': b.length }); r.end(q.method === 'HEAD' ? undefined : b); return; }
     if (u === '/console-main.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(MAIN); return; }
     const p = path.join(ROOT, u); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : 'text/html' }); r.end(b); }); });
@@ -230,6 +231,16 @@ if (process.argv.includes('--guard')) {
       const p3 = await d1.ctx.newPage(); await p3.goto(`${base}/console.html?rf=TG&rpk=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(S0)).toString('base64'))}`); await p3.waitForTimeout(3000);
       const v3 = await p3.evaluate(() => window.__rpk().fresh); delete VER[f0];
       ok(`⑧④ 같은 슬러그 파일이 바뀌면 그 파일만 새 판(${f0}) · 나레이션 판 바뀜 · 한 줄에 «새 판으로 받음» · 다시 열면 0`, v.fresh === 1 && v.tag === '"v2"' && v.bytes === CLIP2.length && v.nVer !== before && /나레이션 1개 새 판으로 받음/.test(v.line) && v3 === 0, JSON.stringify({ v, v3, before }));
+      await d1.ctx.close(); }
+    /* ⑤ 6-0 기준 — 망이 느리거나 없어 판 맞추기(HEAD)가 답을 못 받아도 «시작»이 늦지 않는다 · 조용히(알림 · 빠짐 없음) · 3초 한도 */
+    { const d1 = await open('console.html', S0, 'rpk=1&'); await d1.pg.click('#rpkGet'); for (let z = 0; z < 60; z++) { await d1.pg.waitForTimeout(250); const s = await d1.pg.evaluate(() => window.__rpk()); if (s.m && !s.busy) break; } await d1.pg.close();
+      const startMs = async (hang) => { HEADM.hang = hang; const p = await d1.ctx.newPage(); await p.goto(`${base}/console.html?rf=TG&rpk=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(S0)).toString('base64'))}`); await p.waitForTimeout(1200);
+        const t0 = Date.now(); await p.click('#go'); let again = false, ms = -1; for (let z = 0; z < 300; z++) { await p.waitForTimeout(50); const g = await p.evaluate(() => ({ cur: window.__bgmSt().cur, phase: window.__bgmSt().phase, shown: window.__rpk().miss.length, vis: !!document.getElementById('go').offsetParent, rs: (document.getElementById('conResume') || {}).textContent || '' })); if (process.env.RP_DBG && z % 20 === 0) console.log('dbg', hang, z, JSON.stringify(g)); if (g.cur >= 0 || (!g.vis && (again || !g.shown))) { ms = Date.now() - t0; break; } if (!again && g.shown && g.vis) { again = true; await p.click('#go'); } }   /* 시작 = 준비 화면이 닫히고 진행 화면이 선 순간(첫 큐는 GO 로 나간다) */
+        const v = await p.evaluate(() => ({ line: document.getElementById('rpkLine').textContent, fresh: window.__rpk().fresh, miss: window.__rpk().miss, toast: (document.getElementById('toast') || {}).textContent || '' }));
+        const t1 = Date.now(), ch = await p.evaluate(() => RitePack.checkNarr().then((L) => L.length)), cms = Date.now() - t1; await p.close(); return { ms, v, cms, ch }; };
+      const base0 = await startMs(false), hung = await startMs(true); HEADM.hang = false;
+      ok(`⑧⑤ 판 맞추기 HEAD 가 답을 못 받아도 시작 지연 0(보통 ${base0.ms}ms · HEAD 멈춤 ${hung.ms}ms · 차이 1초 안) · 판 맞추기 자체는 3초 한도(${hung.cms}ms)`, base0.ms >= 0 && hung.ms >= 0 && hung.ms - base0.ms < 1000 && hung.cms < 4500 && hung.ch === 0, JSON.stringify({ base0, hung }));
+      ok('⑧⑤ HEAD 실패는 조용히 — 새 판 0 · 한 줄 · 알림에 «받지 못했어요» 없음 · 빠진 목록은 보통 때와 같다', hung.v.fresh === 0 && !/못/.test(hung.v.line) && !/못했어요/.test(hung.v.toast) && JSON.stringify(hung.v.miss) === JSON.stringify(base0.v.miss), JSON.stringify({ b: base0.v, h: hung.v }));
       await d1.ctx.close(); }
     /* ③ 저장소 실패(사파리 · 용량 · 사생활 창) — 조용히 지금 길로 */
     { const c = await open('console.html', S0, 'rpk=1&', () => { try { const o = IDBFactory.prototype.open; IDBFactory.prototype.open = function () { throw new DOMException('test', 'QuotaExceededError'); }; } catch (e) {} });

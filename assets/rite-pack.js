@@ -110,12 +110,16 @@
       var L = ks.filter(function (k) { return /^n\|/.test(k); });
       return Promise.all(L.map(function (k) { return get(k).then(function (r) {
         if (!r || !r.url) return null;
-        return f(r.url, { method: 'HEAD', cache: 'no-store' }).then(function (h) {
+        /* 6-0 기준(11/30): 망이 없거나 느려도 «시작»을 늦추지 않는다 — 콘솔은 뒤에서 부르고(시작을 기다리게 하지 않음) · 한 파일 3초 한도 · 끊기면 팩 그대로 · 실패는 조용히 */
+        var ac = (typeof AbortController !== 'undefined') ? new AbortController() : null, ms = opt.ms || 3000;
+        var hd = f(r.url, { method: 'HEAD', cache: 'no-store', signal: ac ? ac.signal : undefined }), tm = null;
+        var lim = new Promise(function (ok) { tm = setTimeout(function () { try { if (ac) ac.abort(); } catch (x) {} ok(null); }, ms); });
+        return Promise.race([hd, lim]).then(function (h) { clearTimeout(tm);
           if (!h || !h.ok) return null;
           var tag = (h.headers.get('etag') || h.headers.get('last-modified') || ''), len = +(h.headers.get('content-length') || 0);
           var changed = (tag && r.tag && tag !== r.tag) || (len && r.bytes && len !== r.bytes);
           return changed ? { kind: 'n', key: k, file: r.file || k.slice(2), url: r.url, slugs: r.slugs || [], slug: (r.slugs || [])[0] || '' } : null;
-        }, function () { return null; });
+        }, function () { clearTimeout(tm); return null; });
       }); })).then(function (A) { return A.filter(Boolean); });
     });
   }
