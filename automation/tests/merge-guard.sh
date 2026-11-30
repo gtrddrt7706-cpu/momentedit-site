@@ -25214,3 +25214,5 @@ chk 'REBOOK_SESSION_1130' scripts/audit/rebook.mjs 1
 chk 'REBOOK_NOW_1130' mypage.html 2   # [J-1129-174 켜기 전 점검 ㄱ] 허용된 취소면 NOW «새 시간으로 다시 예약하실 수 있어요.» · 카드는 제목 · 단추
 chk 'REBOOK_ERR_SLOT' mypage.html 1   # [ㄴ] 경고 줄 자리 미리 비움
 nochk "<div class=\"cc-sub\">원하시면 새 시간으로 다시 예약하실 수 있어요.</div>" mypage.html 0
+# ★[STAMP_PING_QUIET_1130 2026-11-30 4-1 · COO 17:51] 배포 확인 핑이 «알 수 없는 동작 X3» 관리자 오류 메일로 가던 것 — 핑은 조용히 ok(바꾸는 것 없음)
+chk "case '__stamp_ping':" automation/consultation/consultation-booking.gs 1

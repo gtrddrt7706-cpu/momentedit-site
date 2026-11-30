@@ -4215,6 +4215,12 @@
    "fn": "handleSubmitSchedule",
    "mark": "REBOOK_SESSION_1130",
    "why": "허용된 취소는 submitSchedule 로 넘김(REBOOK_SESSION_1130) — 옛것이면 시간 확정이 «취소된 예약»으로 거절된다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "doPost",
+   "mark": "STAMP_PING_QUIET_1130",
+   "why": "배포 확인 핑(__stamp_ping)을 조용히 ok — 옛것이면 핑마다 «알 수 없는 동작 X3» 관리자 오류 메일"
   }
  ],
  "fns": {

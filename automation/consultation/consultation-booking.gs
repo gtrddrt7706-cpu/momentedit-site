@@ -2834,6 +2834,8 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       // ── 옛 상담 신청 (action 없음) — [APPLY_A_RETIRE 2026-10-09] 받지 않는다 · 신청은 inquiry.html(signup) ──
       case '':
         return jsonOut({ ok: false, ecode: 'B0', moved: APPLY_URL, error: APPLY_MOVED + ' · ' + APPLY_URL });
+      case '__stamp_ping':   // [STAMP_PING_QUIET_1130] 배포 확인(4-1)이 /exec 에 보내는 빈 요청 — 지문은 위 deployStamp() 가 이미 남겼다 · 오류 메일(X3)로 가지 않게 조용히 ok · 아무것도 바꾸지 않는다
+        return jsonOut({ ok: true });
       default:   // [ERR_CODE_GAS] 화면에 새 동작이 있는데 GAS 를 새로 배포하지 않았을 때 — 설정 · 배포(3) · 관리자 메일
         return jsonOut({ ok: false, ecode: (typeof _errArea === 'function' ? _errArea(action) : 'X') + '3', _why: '알 수 없는 동작 ' + action.slice(0, 40) + ' · GAS 새 배포 확인', error: '지금은 처리할 수 없어요 · 잠시 뒤 다시 눌러 주세요' });   // [UNKNOWN_ACT_DOT 2026-10-08] 한 줄 말투(가운데 마침표가 카드에서 두 줄을 만들었다)
     }
