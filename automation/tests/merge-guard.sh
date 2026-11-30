@@ -24993,6 +24993,37 @@ chk 'if(_rfV||_rfP) h+=' admin.html 1   # [RF_HUB_1130] 준비 파일만 있어�
 chk 'function admPrepHtml(rf)' admin.html 1   # [RF_HUB_1130] 준비 파일 넷 줄(SendList.build 한 원천)
 chk 'src="/assets/send-list.js' admin.html 1   # [RF_HUB_1130] 관리 화면도 마이페이지와 같은 «준비할 것» 원천
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
+# ── 2026-11-29 하객 화면 방 · 부장 J-1129-99 고칠 것 넷(점검 docs #179 · 틀림 1 · 확인 3)
+chk 'CUE_BAND_1129' assets/seat-plan.js 2                                   # ① 확대 그림 맨 위 알약 띠 40px — «전체 보기»가 1번 테이블 맨 위 이름표를 덮지 않게(좌석표 · 하객 안내 · 마이페이지 편집기)
+chk "sc.classList.toggle('smap-band', over);" assets/seat-plan.js 1
+chk ".smap-scroll.smap-band{padding-top:40px!important}" assets/seat-plan.js 1
+chk 'SEAT_NAME_FULL_1129' seat.html 1                                       # ② 좌석 이름표 말줄임 없음 — 네 글자 9.5px 한 줄 · 다섯 글자 이상 두 줄
+chk 'SEAT_NAME_FULL_1129' guide.html 1
+chk 'NAME_FIT_1129' assets/seat-plan.js 2                                   # ② 돌려보내기 1회 — 11px 한 줄 · 겹칠 때만 두 줄(띄어쓰기 · 성 뒤에서만 · 낱말을 끊지 않는다)
+chk 'P.fitNames = function(sc, sel)' assets/seat-plan.js 1
+chk 'if(typeof sc._nmFit === "function") sc._nmFit();' assets/seat-plan.js 1
+chk 'function nmHtml(nm)' seat.html 1
+chk 'function nmHtml(nm)' guide.html 1
+chk "ME_SEAT_PLAN.fitNames(g, '.smap-s .seat')" seat.html 1
+chk "ME_SEAT_PLAN.fitNames(g, '.smap-s .gr-nm, .smap-s .gr-me')" guide.html 1
+chk '.gmap .smap-s .seat{position:static;transform:none;max-width:none;font-size:11px;' seat.html 1
+nochk 'font-size:9.5px;padding:3px 5px;text-overflow:clip' seat.html      # 이름표는 11px 아래로 줄이지 않는다(부장 검토)
+nochk 'word-break:break-all;line-height:1.25' seat.html                   # 낱말 · 글자 가운데서 끊지 않는다(부장 검토)
+nochk 'word-break:break-all;line-height:1.25' guide.html
+chk 'LETTER_NOVALIDATE_1129' live.html 1                                    # ③ 빈 편지도 브라우저 말풍선 대신 칸 아래 오류 줄
+chk 'id="letterForm" autocomplete="off" novalidate' live.html 1
+chk 'LETTER_LIVE_1129' live.html 5                                          # ④ 보내기 결과 줄(aria-live) · 성공 = 결과 제목 · 실패 = «다시 시도»로 초점
+chk 'id="lfLive" role="status" aria-live="polite"' live.html 1
+chk 'try { retryBtn.focus(); } catch (_) {}' live.html 1
+chk 'SIDE_VIEW_1130' assets/seat-plan.js 5                                  # ② 돌려보내기 2회 — 확대 그림은 한쪽 묶음(테이블 + 이름표) 통째로 · 흐림은 빈 자리에만 · 넓은 화면도 넘치면 한눈 그림부터
+chk 'P.sideView = function(sc, side, smooth)' assets/seat-plan.js 1
+chk 'var sv = over && svMask(sc, x, sc.clientWidth);' assets/seat-plan.js 1
+chk "if(sc._grp){ P.sideView(sc, dir === 'r' ? 'R' : 'L', true); return; }" assets/seat-plan.js 1
+chk 'var over = sc.scrollWidth > sc.clientWidth + 2 || !!sc._ovNeed;' assets/seat-plan.js 1
+chk "if(g&&g._grp) return;" seat.html 1
+chk "if(g._grp){ ME_SEAT_PLAN.edgeCue(g); return; }" guide.html 1
+chk 'SIDE_VIEW_1130' scripts/audit/seat-label-cut.mjs 2                       # 실렌더 검사 «잘리거나 흐림에 걸린 이름표 0»(처음 · 확대 × 360 · 390 · 1280) · 반증: 지난 판(081dafc)으로 돌리면 빨강 8
+if command -v node >/dev/null 2>&1; then node scripts/audit/seat-label-cut.mjs >/dev/null 2>&1; _slc=$?; if [ "$_slc" = 1 ]; then echo 'FAIL seat-label-cut: 좌석 · 안내 그림 처음 화면 · 확대 화면에 잘리거나 흐림에 걸린 이름표가 있습니다 — node scripts/audit/seat-label-cut.mjs'; fail=1; elif [ "$_slc" = 2 ]; then echo 'skip seat-label-cut: 브라우저 없음'; else echo 'ok seat-label-cut: 처음 · 확대 화면 이름표 잘림 · 흐림 0 (360 · 390 · 1280)'; fi; fi
 # ★[ON_CHECK_SEAL_1129 2026-11-29 부장 검토 J-1129-54] 오픈 소식 동의 체크 칸 = 진사(브라우저 기본 파랑 금지)
 chk 'id="onConsent"[^>]*accent-color:var(--seal' index.html 1
 # ★[PRIV_DATE_FILL_1129 2026-11-29 3-1 교차 · 부장 J-1129-54 ①] 처리방침 맨 위 · 개정 공고일자 · 시행일자의 «○»는 병합하는 날로 채운다 — 채우기 전에는 빨강(빈 날짜가 라이브에 나가지 않게)
