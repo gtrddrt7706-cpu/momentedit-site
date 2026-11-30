@@ -25109,6 +25109,10 @@ chk 'bgm-form\.js?v=1130r1' order-preview.html 1
 chk 'R1_POLISH_1130' scripts/audit/r1-polish-1130.mjs 1
 chk "{ name: h, tests: 'entry-mr-console scene-one-layer-1130 r1-polish-1130' }" .github/workflows/merge-guard.yml 1
 chk 'R1_POLISH_1130 #5 LEFT_WORD' order-preview.html 1
+# [OPEN_DEF_KEEP_1130 11/30 18:22 대표님 ②] 하객 맞이 처음 말투 = 힘차게 그대로(박수 8초 · 온라인 개식 385) — 담백하게로 바꾸는 처음 값 되살리기 금지
+chk 'OPEN_DEF_KEEP_1130' order-preview.html 1
+nochk "var S={course:'open',exv:2,narEx:{open:" order-preview.html
+nochk 'OPEN_DEF_EX' assets/ritual-open.js
 chk 'R1_POLISH_1130 #10 MR_PREP_ONE' order-preview.html 3
 chk "function _prepWord(){ try{ if(EMBED&&window.parent&&typeof window.parent._pcOn==='function'&&window.parent._pcOn()) return '준비 체크'; }catch(e){} return '준비할 것'; }" order-preview.html 1   # #1862 준비 체크 스위치를 따라간다
 chk "반주 파일과 곡 이름 · 부르는 분은 마이페이지 «'+w+'»에서 올려 주세요 · 예식 3일 전까지" order-preview.html 1
