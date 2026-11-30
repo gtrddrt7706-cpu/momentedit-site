@@ -666,6 +666,14 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     <h2>축가 반주</h2>
     <div id="smrChk"></div>
   </div>
+  <!-- ★[RITE_PACK_1130 2026-11-30 6-0 설계 검토 통과 · J-1129-173] 예식 팩 — 스위치 ?rpk=1 일 때만 · 전날 «예식 팩 받기» 한 번이면 끊긴 날도 이 기기에 둔 소리로 끝까지 · 빠진 것은 시작 전에 한 줄씩(막지 않음) -->
+  <div class="sec" id="rpkSec" hidden>
+    <h2>예식 팩</h2>
+    <p class="note">전날 한 번 받아 두면 식장 인터넷이 끊겨도 이 기기에 둔 소리로 끝까지 진행해요.</p>
+    <p class="note" id="rpkLine"></p>
+    <div id="rpkMiss"></div>
+    <button class="chip" type="button" id="rpkGet">예식 팩 받기</button>
+  </div>
 
   <p class="note" id="conResume" hidden style="text-align:center;margin:0 0 10px"></p><!-- [CON_RELOAD_GUARD] -->
   <button class="go" id="go">시작</button>
@@ -813,6 +821,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 <script src="/assets/ritual-story.js"></script>
 <script src="/assets/bgm-picks.js"></script><!-- [BGM_PICKS_1023] 구간 음악 추천 곡(콘솔만 싣는다 · 고객 화면은 싣지 않는다) -->
 <script src="/assets/rec-process.js?v=1007u"></script><script src="/assets/entry-scene.js?v=1115e5"></script><script src="/assets/mr-center.js?v=1129a"></script><!-- [MR_CONSOLE_1129] 입장 곡 «잔잔하게»(① 가운데 소리 지우기) 식 한 곳 --><!-- [ENTRY_SCENE_DAY] 입장 음악 — 식순 화면과 같은 계산(entry-scene.js) · 소리 크기(rec-process.js) -->
+<script src="/assets/rite-pack.js?v=1130a"></script><!-- ★[RITE_PACK_1130] 예식 팩(③-3 오프라인) · 스위치 ?rpk=1 · 설계 docs/handoff/rite-pack-design.md -->
 <script>
 (function(){
 'use strict';
@@ -3091,6 +3100,72 @@ document.addEventListener('keydown', function(e){
   if (e.code === 'Escape') { e.preventDefault(); panic(); }
 });
 
+/* ★★[RITE_PACK_1130 2026-11-30 6-0 설계 검토 통과 · J-1129-173] 예식 팩(③-3 오프라인) — 스위치 ?rpk=1(꺼진 채 들어간다) · 설계 docs/handoff/rite-pack-design.md · 검사 scripts/audit/rite-pack.mjs
+     ① 나레이션: 전날 «예식 팩 받기»가 이 식순의 나레이션(엔진 큐 file · alt · rescue)을 IndexedDB(me_rite_pack)에 둔다 · 열 때 CLIPS[슬러그]에 물린다(#fClips 와 같은 규칙 [CON_OWN_FIRST] · 손으로 고른 클립 폴더가 이긴다)
+        — 종전엔 큐마다 서버 mp3 를 그때 받아 인터넷이 끊기면 «소리를 재생하지 못했어요»(6-0 11/29 점검 · 정석 25번째 뒤 3곳)
+     ② 두 분 목록 파일(입장 곡 · 입장 곡 반주 · 축가 반주 · 두 분 목소리): GAS 답을 받는 길(adminRitualFiles · adminRitualFileGet) 한 곳에서 받은 답을 이 기기에 두고, 연결이 끊겨 실패하면 둔 답으로 돌려준다
+        — 받는 쪽 코드(rfPrefetch · esdMrPrep · SMR)는 그대로 · 지울 날 = 예식 다음 날 · 예식일을 모르면 두지 않는다([VC_DEC_1030_8] 같은 규칙)
+     ③ 빠진 것: 시작 전에 줄마다 · «시작»을 처음 누를 때 한 번 띄우고(막지 않음 · 6-0 결정 2) 다시 누르면 시작
+     ④ 영상은 담지 않는다(③-2b 맥북 로컬 파일 · 6-0 결정 1) · 서비스 워커 없음(1단계 · 탭을 다시 열려면 인터넷 · 6-0 결정 3) */
+var RPK_ON = !GUEST && MODE !== 'preview' && QS.get('rpk') === '1' && !!window.RitePack && !!window.indexedDB;
+var RPK = { m: null, busy: false, step: '', saved: {}, asked: {}, shown: false, why: '' };
+function rpkCk(){ return segCk(); }
+function rpkNeedN(){ try { return RitePack.need({ cues: RitualCue.build(S, { mode: MODE }).cues, clipDir: PARAM.clipDir }); } catch (e) { return []; } }
+function rpkU8(b64){ var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+function rpkB64(b){ return new Promise(function(ok, no){ var r = new FileReader(); r.onload = function(){ var x = String(r.result || ''); ok(x.slice(x.indexOf(',') + 1)); }; r.onerror = function(){ no(r.error); }; r.readAsDataURL(b); }); }
+function rpkJson(o){ return new Response(JSON.stringify({ result: o }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+/* ② GAS 답 받는 길 한 곳 — 성공한 답은 두고 · 연결 실패(오프라인 · 끊김 · 60초 한도)는 둔 답으로. 서버가 «안 됨»이라 답한 것(ok 거짓)은 그대로 넘긴다(까닭 코드가 그대로 보이게) */
+function rpkWrap(){ var f0 = window.fetch.bind(window);
+  window.fetch = function(u, o){ var q = null;
+    try { if (String(u) === RF_EXEC && o && typeof o.body === 'string') { q = JSON.parse(o.body); if (!q || q.action !== 'adminCall' || (q.fn !== 'adminRitualFileGet' && q.fn !== 'adminRitualFiles')) q = null; } } catch (e) { q = null; }
+    if (!q) return f0(u, o);
+    var rf = String((q.args || [])[0] || ''), id = String((q.args || [])[1] || ''), isL = q.fn === 'adminRitualFiles';
+    if (!isL && id) RPK.asked[id] = 1;
+    var back = function(e){ return (isL ? RitePack.getList(rf) : RitePack.getOwn(rf, '', id)).then(function(r){ if (!r) throw e;
+      if (isL) return rpkJson(Object.assign({}, r.list, { fromPack: 1 }));
+      RPK.saved[id] = 1; return rpkB64(r.blob).then(function(b){ return rpkJson({ ok: true, data: b, mime: r.mime, fromPack: 1 }); }); }, function(){ throw e; }); };
+    return f0(u, o).then(function(r){ try { r.clone().json().then(function(d){ d = (d && d.result) || d; if (!d || !d.ok) return;
+        if (isL) { RitePack.putList(rf, d, String(d.wedding || '')); return; }
+        if (d.data) RitePack.putOwn(rf, '', id, d.mime, rpkU8(d.data), RF_WED).then(function(w){ if (w) { RPK.saved[id] = 1; rpkPaint(); } }); }, function(){}); } catch (x) {} return r; }, back); }; }
+/* ① 팩의 나레이션을 CLIPS 에 — 팩에 있는 것 전부(식순 칩을 바꿔도 이어서) · 슬러그는 받을 때 적은 큐 슬러그([RITE_PACK_SLUG] · 예시 문구 파일은 파일 이름과 다르다) */
+function rpkAttach(){ return RitePack.keys().then(function(ks){ var L = ks.filter(function(k){ return /^n\|/.test(k); }).map(function(k){ return { kind: 'n', key: k, file: k.slice(2) }; });
+  return RitePack.attach(L, CLIPS, RF_OWN, RF_ORIG); }).then(function(n){ return n; }, function(){ return 0; }); }
+function rpkHave(){ return RitePack.keys().then(function(ks){ var h = {}; ks.forEach(function(k){ h[k] = 1; }); return h; }, function(){ return {}; }); }
+/* ③ 빠진 것 — 지금 식순 기준 · 받는 중인 줄은 세지 않는다(그 기다림은 종전 시작 잠금이 맡는다) */
+function rpkMissing(h){ var out = [], N = rpkNeedN(), nm = N.filter(function(it){ return !h[it.key]; });
+  if (!RPK.m) out.push(RitePack.line(null));
+  else if (nm.length) out.push('나레이션 ' + nm.length + '개 · 팩에 없음');
+  rfKeys().forEach(function(k){ if (RF_ST[k] && RF_ST[k] !== 'ok' && RF_ST[k] !== 'busy' && RF_ST[k] !== 'look') out.push('두 분 목소리 · ' + (RF_LAB[k] || k) + ' · 나레이션으로 나가요'); });
+  if (esdWant() && ESD.st && ESD.st !== 'ok' && ESD.st !== 'busy') out.push('입장 곡 · 본식 피아노로 나가요');
+  if (esdWant() && ESD.mr && ESD.mr.st === 'fail') out.push('입장 곡 반주 · 그 자리에서 잔잔하게 만들어요');
+  if (typeof SMR_ON !== 'undefined' && SMR_ON && SMR.st && SMR.st !== 'ok' && SMR.st !== 'busy') out.push('축가 반주 · 디렉터가 따로 틀어요');
+  try { if (BP) { var bg = BP.SEGS.filter(function(d){ return !d.entry && segOnC(d.id) && !segPlan(d.id); }).map(function(d){ return d.nm; }); if (bg.length) out.push('배경 음악 곡 파일 없는 칸 ' + bg.length + '곳 · ' + bg.join(' · ')); } } catch (e) {}   // 칸마다 한 줄이면 길다 — 한 줄로
+  return out; }
+function rpkPaint(){ var sec = $('#rpkSec'); if (!sec) return; sec.hidden = !RPK_ON; if (!RPK_ON) return;
+  rpkHave().then(function(h){ var N = rpkNeedN(), have = N.filter(function(it){ return h[it.key]; }).length, ln = $('#rpkLine'), mb = $('#rpkMiss'), bt = $('#rpkGet');
+    if (ln) ln.textContent = RPK.busy ? '받는 중 · ' + RPK.step : RitePack.line(RPK.m, RitePack.sHash(S), have, N.length) + (RPK.why ? ' · ' + RPK.why : '');
+    var miss = RPK.busy ? [] : rpkMissing(h); RPK.miss = miss;
+    if (mb) mb.innerHTML = miss.filter(function(t){ return !(!RPK.m && t === RitePack.line(null)); }).map(function(t){ return '<p class="note">빠짐 · ' + esc(t) + '</p>'; }).join('');   // 위 한 줄과 같은 말은 두 번 쓰지 않는다
+    if (bt) { bt.disabled = RPK.busy; bt.textContent = RPK.m ? '예식 팩 다시 받기' : '예식 팩 받기'; } }); }
+/* 전날 받기 — 나레이션은 늘 새로 · 두 분 목록 파일은 지금 받는 길(rfPrefetch)을 한 번 더 돌려 ②가 둔다 · 저장을 오래 두도록 부탁 */
+function rpkGet(){ if (!RPK_ON || RPK.busy) return; RPK.busy = true; RPK.why = ''; RPK.step = '나레이션'; rpkPaint();
+  var N = rpkNeedN(), ck = rpkCk();
+  RitePack.persist().then(function(p){ RPK.persist = p; return RitePack.fetchNarr(N, { onStep: function(i, n){ RPK.step = '나레이션 ' + i + '/' + n; var ln = $('#rpkLine'); if (ln) ln.textContent = '받는 중 · ' + RPK.step; } }); })
+    .then(function(r){ return Promise.all(r.ok.map(function(o){ return RitePack.get(o.key).then(function(x){ return { key: o.key, tag: x && x.tag, bytes: x && x.bytes }; }); })).then(function(recs){
+      var m = { at: Date.now(), sHash: RitePack.sHash(S), nVer: RitePack.narrVer(recs), n: N.length };
+      if (r.fail.length) RPK.why = '나레이션 ' + r.fail.length + '개를 받지 못했어요 (코드 ' + r.fail[0].code + ')';
+      return RitePack.putManifest(ck, m).then(function(){ RPK.m = m; }); }); })
+    .then(function(){ try { if (QS.get('rf') && rfKeys().length + (esdWant() ? 1 : 0) > 0 || (typeof SMR_ON !== 'undefined' && SMR_ON)) rfAgainRun(); } catch (e) {} return rpkAttach(); })
+    .then(function(){ RPK.busy = false; rpkPaint(); toast('예식 팩을 받았어요'); }, function(){ RPK.busy = false; RPK.why = '받지 못했어요 (코드 L9)'; rpkPaint(); }); }
+/* ③ «시작»을 처음 누를 때 빠진 것이 있으면 한 번 보여 준다(막지 않음) — 다시 누르면 시작 */
+function rpkGoGuard(e){ if (!RPK_ON || RPK.shown || !e.target || !e.target.closest || !e.target.closest('#go')) return; var miss = RPK.miss || []; if (!miss.length) return;
+  RPK.shown = true; e.preventDefault(); e.stopImmediatePropagation(); var sec = $('#rpkSec'); if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'center' }); toast('빠진 소리 · 한 번 더 누르면 시작'); }
+if (RPK_ON) { try { rpkWrap(); } catch (e) {}
+  document.addEventListener('click', rpkGoGuard, true);
+  $('#rpkGet').onclick = rpkGet;
+  RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach(); }).then(function(){ rpkPaint(); });
+  setInterval(function(){ if (cur < 0 && !RPK.busy) rpkPaint(); }, 1500); }   // 시작 전에만 다시 센다(받는 줄의 상태가 바뀌면 따라가게)
+window.__rpk = function(){ return { on: RPK_ON, m: RPK.m, miss: RPK.miss || [], busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
 paint();
 try { rehPaint(); } catch (e) {}   // [REHEARSAL]
 try { rfPrefetch(); } catch (e) {}   // [REC_ADMIN] 두 분 목소리 — 시작 전에 받아 둔다

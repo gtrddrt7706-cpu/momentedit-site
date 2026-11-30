@@ -29,6 +29,8 @@ ok('① 같은 파일은 한 번만(받기 · 저장 겹침 없음)', EX.every((
 /* 넘침 대신(alt)도 담는다 — 가족 코스 덕담 3분 넘김(narr-bless-end-long) · 이 줄이 빠지면 끊긴 날 넘침 자리가 소리 없음 */
 ok('① 넘침 대신(alt.file)도 담는다 — 가족: narr-bless-end-long', per.family.some((x) => x.why === 'alt' && x.slug === 'narr-bless-end-long'), per.family.filter((x) => x.why !== 'cue').map((x) => x.slug).join(','));
 ok('① 살림 줄(rescue.file)이 있으면 담는다(빈 slug 는 뺀다)', P.narrNeed([{ slug: 'a', file: '01_a', rescue: { slug: 'r', file: '09_r' } }, { slug: 'b', file: '', rescue: { slug: '', file: '' } }]).map((x) => x.file).join() === '01_a,09_r');
+/* [RITE_PACK_SLUG] 예시 문구 파일은 슬러그와 이름이 다르다 — 목록이 큐 슬러그를 들고 있어야 콘솔(CLIPS[c.slug])이 찾는다(6-4 11/30 실측: 이름에서 슬러그를 떼면 정석 13 · 14 · 17 · 22 큐가 서버로 가 멈췄다) */
+ok('① 목록은 큐 슬러그를 든다(파일 이름과 다른 예시 문구 파일 포함)', EX.every((k) => { const cs = cuesOf(sOf(k)).filter((c) => c.file); return cs.every((c) => per[k].some((it) => it.file === c.file && it.slugs.indexOf(c.slug) > -1)); }) && per.standard.some((it) => it.file === '252_narr-entry-bow-ex5' && it.slugs.indexOf('narr-entry-bow') > -1));
 /* 깨 보기: 큐만 세면(alt · rescue 빼면) 위 줄이 빨강이 되는가 — 같은 목록을 큐만으로 다시 세어 본다 */
 ok('① 깨 보기 — 큐만 세면 가족 목록이 줄어든다(alt 검사가 살아 있다)', cuesOf(sOf('family')).filter((c) => c.file).length < per.family.length);
 
@@ -39,7 +41,7 @@ ok('② 빠진 목록 = 있다고 답하지 않은 것', P.missing(L2, (k) => k 
 
 /* ②-1 [RITE_PACK_OWN] 두 분 목록 파일 — 입장 곡 · 입장 반주 · 축가 반주(key mr · ③-2a SMR 과 같은 파일) · 모르는 종류 · 빈 id 는 뺀다 */
 const OW = P.ownNeed('X12', [{ kind: 'mu', id: 'rec:k1' }, { kind: 'mumr', id: 'rec:k1-ai' }, { kind: 'mr', id: 'F9' }, { kind: 'zz', id: '1' }, { kind: 'mr', id: '' }]);
-ok('②-1 두 분 목록 파일 — 입장 곡 · 입장 곡 반주 · 축가 반주 셋 · 열쇠 c|rf|종류|id', OW.map((x) => x.label).join() === '입장 곡,입장 곡 반주,축가 반주' && OW[2].key === 'c|X12|mr|F9' && OW[2].key === P.ownKey('X12', 'mr', 'F9'), JSON.stringify(OW));
+ok('②-1 두 분 목록 파일 — 입장 곡 · 입장 곡 반주 · 축가 반주 셋 · 열쇠 c|rf|id(종류는 이름표)', OW.map((x) => x.label).join() === '입장 곡,입장 곡 반주,축가 반주' && OW[2].key === 'c|X12|F9' && OW[2].key === P.ownKey('X12', 'mr', 'F9'), JSON.stringify(OW));
 ok('②-1 need() 에 그대로 들어가 받을 것으로 센다(count 아님)', P.need({ own: OW }).every((x) => !x.count && x.id));
 /* 콘솔(③-2a 뒤)이 축가 반주를 받는 key 가 'mr' 인가 — 이름이 달라지면 팩이 다른 파일을 찾는다 */
 { const co = fs.readFileSync(path.join(ROOT, 'console.html'), 'utf8'); const has = /SMR_ON/.test(co);
@@ -96,7 +98,7 @@ if (process.argv.includes('--live')) {
     const off = await pg.evaluate(async () => {
       let net = 'ok'; try { await fetch(window.__L[0].url, { cache: 'reload' }); } catch (e) { net = 'down'; }
       const CLIPS = {}, RF_OWN = { [window.__L[0].slug]: 1 }, RF_ORIG = {};
-      const n = await RitePack.attach(window.__L, CLIPS, RF_OWN, RF_ORIG);
+      const n = await RitePack.attach(window.__L, CLIPS, RF_OWN, RF_ORIG); window.__C = CLIPS;
       const play = (u) => new Promise((ok) => { const a = new Audio(); const t = setTimeout(() => ok(0), 8000); a.onloadedmetadata = () => { clearTimeout(t); ok(a.duration || 0); }; a.onerror = () => { clearTimeout(t); ok(0); }; a.src = u; });
       const durs = await Promise.all(Object.values(CLIPS).map(play));
       const m = await RitePack.getManifest('t:standard');
@@ -109,6 +111,67 @@ if (process.argv.includes('--live')) {
     ok('⑥ 깨 보기 — 빈 팩이면 하나도 물리지 않는다(위 검사가 팩에 기대고 있다)', empty === 0);
     ok('⑥ 페이지 오류 0', errs.length === 0, errs.join(' | '));
     await ctx.close();
+  } finally { await br.close(); srv.close(); }
+}
+/* ⑦ --console: 콘솔(스위치 ?rpk=1)에서 네 코스 — 전날 받기 → 다음 날 열자마자 GAS 끊김 → 인터넷 끊김 → «다음»으로 끝까지
+     시험 판 소리만(나레이션 = 0.6초 wav · 두 분 목록 파일 = 같은 wav) · 실제 고객 파일 · 로그인 없음 · GAS 는 흉내 낸 답 */
+if (process.argv.includes('--console')) {
+  const pw = require('playwright');
+  const wav = (sec, f, sr = 16000) => { const n = Math.round(sr * sec), b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(f ? 6000 * Math.sin(2 * Math.PI * f * i / sr) : 0), 44 + i * 2); return b; };
+  const CLIP = wav(0.6, 330), MRW = wav(2, 220);
+  const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
+  let narrHits = 0;
+  const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
+    if (/^\/assets\/audio\/narration\/.+\.mp3$/.test(u)) { narrHits++; r.writeHead(200, { 'Content-Type': 'audio/wav', ETag: '"t1"' }); r.end(CLIP); return; }
+    const p = path.join(ROOT, u); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const port = srv.address().port, base = `http://127.0.0.1:${port}`;
+  const wed = P.addDays(P.today(), 1);
+  const gas = { down: false };
+  const gasAns = (body) => { const q = JSON.parse(body || '{}');
+    if (q.fn === 'adminRitualFiles') return { ok: true, wedding: wed, okMap: {}, sup: {}, files: [{ id: 'MR1', key: 'mr', name: '축가 반주 · 시험 판.wav' }] };
+    if (q.fn === 'adminRitualFileGet') return { ok: true, mime: 'audio/wav', data: MRW.toString('base64') };
+    return { ok: false, error: '시험' }; };
+  const br = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const SHOT = path.join(ROOT, 'docs/handoff/shots-rite-pack'); fs.mkdirSync(SHOT, { recursive: true });
+  try {
+    for (const k of EX.filter((x) => !process.env.RP_EX || process.env.RP_EX.split(',').includes(x))) {
+      for (const W of (k === 'standard' ? [1280, 1440] : [1280])) {
+      const ctx = await br.newContext({ viewport: { width: W, height: 900 } }); const errs = [];
+      await ctx.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; try { localStorage.setItem('me_admin_token', 'test'); } catch (e) {} });
+      await ctx.route('https://script.google.com/**', (rt) => gas.down ? rt.abort('internetdisconnected') : rt.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ result: gasAns(rt.request().postData()) }) }));
+      const url = `${base}/console.html?rf=T${k}&rpk=1&smr=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(sOf(k))).toString('base64'))}`;
+      /* 전날: 받기 */
+      gas.down = false; let pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
+      await pg.goto(url); await pg.waitForTimeout(1500);
+      await pg.click('#rpkGet'); for (let z = 0; z < 60; z++) { await pg.waitForTimeout(250); const s = await pg.evaluate(() => window.__rpk()); if (s.m && !s.busy) break; }
+      const d1 = await pg.evaluate(() => Object.assign(window.__rpk(), { line: document.getElementById('rpkLine').textContent }));
+      if (W === 1280 && k === 'standard') await pg.locator('#rpkSec').screenshot({ path: path.join(SHOT, 'pack-got-1280.png') });
+      await pg.close();
+      /* 다음 날: 열자마자 GAS 끊김(목록 · 파일은 팩에서) → 인터넷 끊김 → 끝까지 */
+      gas.down = true; const n0 = narrHits; pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
+      await pg.goto(url); await pg.waitForTimeout(2500);
+      await ctx.setOffline(true);
+      await pg.evaluate(() => { window.__stalls = []; window.__srcs = new Set(); });
+      const d2 = await pg.evaluate(() => Object.assign(window.__rpk(), { line: document.getElementById('rpkLine').textContent }));
+      if (k === 'standard') { await pg.evaluate(() => { const e = document.getElementById('rpkSec'); e.scrollIntoView({ block: 'center' }); }); await pg.waitForTimeout(1700); await pg.screenshot({ path: path.join(SHOT, `pack-offline-before-start-${W}.png`) }); }
+      await pg.click('#go'); await pg.waitForTimeout(400); const g1 = await pg.evaluate(() => ({ cur: window.__bgmSt().cur, shown: window.__rpk().miss.length }));
+      if (g1.cur < 0) { await pg.click('#go'); }
+      let last = '', same = 0, end = null; const t0 = Date.now();
+      while (Date.now() - t0 < 240000) { await pg.waitForTimeout(200);
+        const st = await pg.evaluate(() => { const r = window.__rpk(); if (r.src) window.__srcs.add(r.src); if (r.stall >= 0 && window.__stalls.indexOf(r.stall + ':' + r.stallWhy) < 0) window.__stalls.push(r.stall + ':' + r.stallWhy); const b = window.__bgmSt(); return { cur: b.cur, phase: b.phase, n: window.__bgmR().length }; });
+        if (st.phase === 'end') { end = st; break; }
+        const sig = st.cur + st.phase; same = sig === last ? same + 1 : 0; last = sig;
+        if (st.phase !== 'clip' && same >= 3) { await pg.evaluate(() => window.__bgmGo.tap()); same = 0; } }
+      const d3 = await pg.evaluate(() => ({ stalls: window.__stalls, srcs: [...window.__srcs], st: window.__bgmSt(), n: window.__bgmR().length }));
+      if (k === 'standard') await pg.screenshot({ path: path.join(SHOT, `pack-offline-end-${W}.png`) });
+      ok(`⑦ ${k} ${W} 전날 받기 — ${d1.line}`, !!d1.m && /^예식 팩 (\d+)\/\1 · /.test(d1.line) && !d1.why, JSON.stringify(d1));
+      ok(`⑦ ${k} ${W} 다음 날 다시 열어도 팩 한 줄 그대로(받은 때 · 식순 판 · 바뀜 없음) — ${d2.line}`, d2.line === d1.line.replace(/ · 받는 중.*$/, '') && !/바뀌었어요/.test(d2.line), JSON.stringify({ d1: d1.line, d2: d2.line }));
+      if (k === 'family') ok('⑦ family 축가 반주 — 전날 받아 이 기기에 둠 · 다음 날 GAS 가 끊겨도 받아 둠(ok)', d1.saved.indexOf('MR1') > -1 && d2.smr === 'ok', JSON.stringify({ d1: d1.saved, smr2: d2.smr }));
+      ok(`⑦ ${k} ${W} 시작 전 빠진 목록을 한 번 보이고(막지 않음) 다시 누르면 시작`, g1.cur < 0 && g1.shown > 0 && (end || d3.st.cur >= 0), JSON.stringify(g1));
+      ok(`⑦ ${k} ${W} 인터넷 끊긴 채 끝까지 — 소리 멈춤 0 · 나레이션은 모두 blob · 서버 나레이션 요청 0`, !!end && d3.stalls.length === 0 && d3.srcs.every((x) => x === 'blob:') && narrHits === n0, JSON.stringify({ end: !!end, d3, hits: narrHits - n0 }));
+      ok(`⑦ ${k} ${W} 페이지 오류 0`, errs.length === 0, errs.slice(0, 3).join(' | '));
+      await ctx.setOffline(false); await ctx.close(); }
+    }
   } finally { await br.close(); srv.close(); }
 }
 console.log(bad ? `\n${bad}건 실패` : '\n모두 통과');

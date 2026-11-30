@@ -34,7 +34,9 @@
   /* ── 필요한 나레이션 목록 [RITE_PACK_NEED] ── */
   function narrNeed(cues, clipDir) {
     var dir = clipDir || '/assets/audio/narration/', out = [], seen = {};
-    var add = function (slug, file, why) { if (!file || seen[file]) return; seen[file] = 1; out.push({ kind: 'n', key: 'n|' + file, slug: slug || '', file: file, url: dir + file + '.mp3', why: why }); };
+    /* ★[RITE_PACK_SLUG] 콘솔은 큐 슬러그로 찾는다(CLIPS[c.slug]) — 예시 문구 파일은 파일 이름과 슬러그가 다르다(narr-entry-bow ← 252_narr-entry-bow-ex5) · 한 파일을 여러 슬러그가 쓰면 모두 적는다 */
+    var add = function (slug, file, why) { if (!file) return; var it = seen[file]; if (it) { if (slug && it.slugs.indexOf(slug) < 0) it.slugs.push(slug); return; }
+      it = seen[file] = { kind: 'n', key: 'n|' + file, slug: slug || '', slugs: slug ? [slug] : [], file: file, url: dir + file + '.mp3', why: why }; out.push(it); };
     (cues || []).forEach(function (c) {
       if (!c) return;
       if (c.file) add(c.slug, c.file, 'cue');
@@ -90,7 +92,7 @@
       return f(it.url, { cache: 'reload' }).then(function (r) {
         if (!r || !r.ok) { var e = new Error('http'); e.code = 'L0'; throw e; }
         var tag = (r.headers && r.headers.get && (r.headers.get('etag') || r.headers.get('last-modified'))) || '';
-        return r.blob().then(function (b) { if (!b || !b.size) { var e2 = new Error('empty'); e2.code = 'L7'; throw e2; } return put(it.key, { blob: b, mime: b.type || 'audio/mpeg', bytes: b.size, tag: tag, exp: exp, at: now != null ? now : Date.now() }).then(function (w) { if (!w) { var e3 = new Error('put'); e3.code = 'L4'; throw e3; } return b.size; }); });
+        return r.blob().then(function (b) { if (!b || !b.size) { var e2 = new Error('empty'); e2.code = 'L7'; throw e2; } return put(it.key, { blob: b, mime: b.type || 'audio/mpeg', bytes: b.size, tag: tag, slugs: (it.slugs || [it.slug]).filter(Boolean), exp: exp, at: now != null ? now : Date.now() }).then(function (w) { if (!w) { var e3 = new Error('put'); e3.code = 'L4'; throw e3; } return b.size; }); });
       }, function () { var e = new Error('net'); e.code = 'L6'; throw e; })
         .then(function (sz) { res.ok.push({ key: it.key, bytes: sz }); if (opt.onStep) opt.onStep(res.ok.length + res.fail.length, L.length); },
           function (e) { res.fail.push({ key: it.key, file: it.file, code: (e && e.code) || 'L9' }); if (opt.onStep) opt.onStep(res.ok.length + res.fail.length, L.length); });
@@ -101,7 +103,11 @@
   }
 
   /* ── 두 분 목록 파일 바이트(입장 곡 · 반주 · 축가 반주) — 예식일을 모르면 두지 않는다 ── */
-  function ownKey(rf, kind, id) { return 'c|' + String(rf || '') + '|' + String(kind || '') + '|' + String(id || ''); }
+  /* 열쇠는 파일 id 로만(종류는 이름표) — 콘솔은 GAS 응답을 받는 한 곳(adminRitualFileGet)에서 종류를 모른 채 둔다 */
+  function ownKey(rf, kind, id) { return 'c|' + String(rf || '') + '|' + String(id || ''); }
+  /* 관리 목록(adminRitualFiles) 답 — 끊긴 채 다시 열어도 같은 파일 id 를 고르게(축가 반주 · 스튜디오 파일) · 지울 날 = 예식 다음 날 · 예식일 모르면 안 둠 */
+  function putList(rf, list, wed, now) { if (!isYmd(wed) || today(now) > wed || !rf || !list) return Promise.resolve(false); return put('l|' + rf, { list: list, exp: wed, at: now != null ? now : Date.now() }); }
+  function getList(rf, now) { return get('l|' + String(rf || '')).then(function (r) { return (r && !dead(r, now) && r.list) ? r : null; }); }
   function putOwn(rf, kind, id, mime, bytes, wed, now) {
     if (!isYmd(wed) || today(now) > wed || !id) return Promise.resolve(false);
     var b = bytes instanceof Blob ? bytes : new Blob([bytes], { type: mime || 'application/octet-stream' });
@@ -111,7 +117,7 @@
 
   /* ── 팩 표(manifest) · 한 줄 표시 [RITE_PACK_LINE] ── */
   function narrVer(recs) { return hash4((recs || []).map(function (r) { return r.key + ':' + (r.tag || '') + ':' + (r.bytes || 0); }).sort().join('|')); }   // 나레이션 판
-  function putManifest(ck, m) { return put('m|' + ck, m); }
+  function putManifest(ck, m, now) { m = Object.assign({}, m); if (!isYmd(m.exp)) m.exp = addDays(today(now), NARR_DAYS); return put('m|' + ck, m); }   // ★[RITE_PACK_MEXP] 지울 날 없는 팩 표는 열 때 지움(sweep)이 지웠다(6-4 11/30 캡처) · 나레이션과 같은 +7일
   function getManifest(ck) { return get('m|' + ck); }
   function pad2(n) { return ('0' + n).slice(-2); }
   function whenOf(t) { var d = new Date(+t + 9 * 3600e3); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()); }
@@ -128,14 +134,16 @@
      · 이미 물린 것(디렉터가 고른 클립 폴더 · 앞서 물린 팩)은 덮지 않는다(손으로 고른 것이 이긴다) */
   function attach(items, CLIPS, RF_OWN, RF_ORIG, mkUrl) {
     mkUrl = mkUrl || function (b) { return URL.createObjectURL(b); };
-    var L = (items || []).filter(function (it) { return it.kind === 'n' && it.slug; }), n = 0;
+    var L = (items || []).filter(function (it) { return it.kind === 'n'; }), n = 0;
     return Promise.all(L.map(function (it) {
       return get(it.key).then(function (r) {
         if (!r || !r.blob || dead(r)) return;
-        var sl = it.slug;
-        if (RF_OWN && RF_OWN[sl]) { if (RF_ORIG && !RF_ORIG[sl]) { RF_ORIG[sl] = mkUrl(r.blob); n++; } return; }
-        if (CLIPS[sl]) return;
-        CLIPS[sl] = mkUrl(r.blob); n++;
+        var sls = (r.slugs && r.slugs.length) ? r.slugs : (it.slugs || [it.slug]), u = null;   // [RITE_PACK_SLUG] 받을 때 적은 큐 슬러그
+        sls.filter(Boolean).forEach(function (sl) {
+          if (RF_OWN && RF_OWN[sl]) { if (RF_ORIG && !RF_ORIG[sl]) { RF_ORIG[sl] = u = u || mkUrl(r.blob); n++; } return; }
+          if (CLIPS[sl]) return;
+          CLIPS[sl] = u = u || mkUrl(r.blob); n++;
+        });
       });
     })).then(function () { return n; });
   }
@@ -148,7 +156,7 @@
     today: today, addDays: addDays, dead: dead, sHash: sHash, hash4: hash4, canon: canon,
     narrNeed: narrNeed, need: need, ownNeed: ownNeed, OWN_LAB: OWN_LAB, missing: missing,
     open: open, put: put, get: get, keys: keys, del: del, sweep: sweep,
-    fetchNarr: fetchNarr, ownKey: ownKey, putOwn: putOwn, getOwn: getOwn,
+    fetchNarr: fetchNarr, ownKey: ownKey, putList: putList, getList: getList, putOwn: putOwn, getOwn: getOwn,
     narrVer: narrVer, putManifest: putManifest, getManifest: getManifest, line: line, whenOf: whenOf,
     attach: attach, persist: persist
   };
