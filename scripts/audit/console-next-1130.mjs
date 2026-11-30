@@ -7,7 +7,7 @@
    ③ 끝 예상 — 시작 전(개식 시각 없음) «끝 예상 HH:MM» = 지금 + 모든 큐 est(+ 사람 구간 est) (±1분) · 개식 시각을 넣으면 시각 큐 앞으로 당기지 않는다
    ④ 390 · 전체 순서는 숨고(시트 그대로) · 머리 줄 한 줄(같은 줄 · 꺾인 칸 없음)
    ⑤ 고객 화면(embed=1) — 새 칸(#u1x · #ord · #bEta)이 하나도 안 보이고 · «다음» 칸 글은 종전 그대로(멘트 글 · 누를 때 없음)
-   ⑥ 스위치 꺼짐(?nx 없음 · COO 조건) = 지금 화면과 같음 — body.nx 없음 · 새 칸 셋 숨김 · «다음» 칸 작은 글에 누를 때가 종전처럼 붙음 · 시계 HH:MM:SS 글자만 ·
+   ⑥ [NX_DEFAULT_ON_1130] 기본은 켜짐 · 되돌릴 길 ?nx=0 = 옛 화면과 같음(옛 기대 «?nx 없음 = 꺼짐»은 은퇴) — body.nx 없음 · 새 칸 셋 숨김 · «다음» 칸 작은 글에 누를 때가 종전처럼 붙음 · 시계 HH:MM:SS 글자만 ·
       CN_BASE=<옛 console.html> 을 주면 옛 판과 1280 · 390 실렌더 화소까지 같은지(로컬 깨 보기용 · CI 는 위 넷)
    ①~⑤ 는 스위치를 켠 주소(?nx=1)로 잰다 · CN_CON=<console.html>(깨 보기) · 종료 코드 0 통과 · 1 실패 · 2 재지 못함 */
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
@@ -138,7 +138,7 @@ try {
 
   /* ── ⑥ 스위치 꺼짐 = 지금 화면 ── */
   for (const [w, h] of [[1280, 800], [390, 844]]) {
-    const { p, errs } = await open(w, h, 'mode=console');
+    const { p, errs } = await open(w, h, 'mode=console&nx=0');
     await p.click('#go'); await p.waitForTimeout(400);
     for (let i = 0; i < 4; i++) { await p.click('#mBtn'); await p.waitForTimeout(700); }
     const E = await ENG(p), s = await st(p), ci = +s.pos.split(' / ')[0] - 1, n1 = E[ci + 1];
@@ -153,13 +153,22 @@ try {
     BASEFILE = path.resolve(process.env.CN_BASE);
     for (const [w, h] of [[1280, 800], [390, 844]]) {
       const shot = async (file) => { const p = await b.newPage({ viewport: { width: w, height: h } });
-        await p.goto(`${BASE}/${file}?mode=console&S=${encodeURIComponent(SQ)}`, { waitUntil: 'load' }); await p.waitForTimeout(500);
+        await p.goto(`${BASE}/${file}?mode=console${file === 'console.html' ? '&nx=0' : ''}&S=${encodeURIComponent(SQ)}`, { waitUntil: 'load' }); await p.waitForTimeout(500);
         await p.click('#go'); await p.waitForTimeout(400); for (let i = 0; i < 4; i++) { await p.click('#mBtn'); await p.waitForTimeout(700); }
         const img = await p.screenshot({ mask: [p.locator('#bClock'), p.locator('#nProg'), p.locator('.tm'), p.locator('#mePreviewBar')], animations: 'disabled' }); await p.close(); return img; };
       const a = await shot('console.html'), c = await shot('__base.html');
       ok(`⑥ ${w} 스위치 꺼짐 — 옛 판(CN_BASE)과 실렌더 화소가 같다(시계 · 진행 막대 가림)`, a.equals(c), { a: a.length, c: c.length });
     }
   }
+
+  /* ── ⑧ [NX_DEFAULT_ON_1130] 주소에 nx 가 없어도 진행자 화면은 켜짐 · 고객 화면은 그대로 ── */
+  { const { p, errs } = await open(1280, 800, 'mode=console'); await p.click('#go'); await p.waitForTimeout(400);
+    const v = await p.evaluate(() => ({ nx: document.body.classList.contains('nx'), u1x: getComputedStyle(document.querySelector('#u1x')).display, ord: getComputedStyle(document.querySelector('#ord')).display, eta: !document.querySelector('#bEta').hidden }));
+    ok('⑧ [NX_DEFAULT_ON_1130] 주소에 nx 가 없어도 진행자 화면은 새 칸(다음 멘트 · 전체 순서 · 끝 예상) 켜짐', v.nx && v.u1x !== 'none' && v.ord === 'flex' && v.eta, v);
+    ok('⑧ 페이지 오류 없음', errs.length === 0, errs.slice(0, 3)); await p.close(); }
+  { const { p } = await open(390, 844, 'mode=preview&embed=1'); await p.click('#giGo').catch(() => {}); await p.waitForTimeout(1500);
+    const v = await p.evaluate(() => ({ nx: document.body.classList.contains('nx'), u1x: getComputedStyle(document.querySelector('#u1x')).display, ord: getComputedStyle(document.querySelector('#ord')).display, eta: getComputedStyle(document.querySelector('#bEta')).display }));
+    ok('⑧ 고객 화면(embed=1 · nx 없음)은 그대로 꺼짐', !v.nx && v.u1x === 'none' && v.ord === 'none' && v.eta === 'none', v); await p.close(); }
 } catch (e) { ok('재다가 멈췄다', false, String(e && e.stack || e).split('\n').slice(0, 3).join(' ')); }
 await b.close(); srv.close();
 console.log(fail ? `FAIL ${fail}` : 'ok 전부 통과');

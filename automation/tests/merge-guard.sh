@@ -25003,7 +25003,9 @@ chk '이미 받던 입장 곡 파일' privacy.html 1   # 예전 수집을 감추
 # ★★[CONSOLE_NEXT_TEXT_1130 2026-11-30 6-0 명세 J-1129-126 · 기획서 ③-1] 당일 콘솔 진행 화면(진행자만) — «다음» 칸에 다음 멘트 글(그 큐의 c.text 글자 그대로) · 누를 때 한 줄(hintOf) · PC 1200 이상 전체 순서(블록 단위 · 두 번 눌러 이동) · 머리 줄 «끝 예상 HH:MM»
 #   스위치를 끈 채 들어간다(?nx=1 로만 · 꺼짐 = 지금 화면 · 검사 ⑥) · 고객 화면(embed=1)에는 한 줄도 안 낸다 · 소리 · GO · 큐 순서 · ritual-cue.js 는 그대로 · 다음 칸 높이 고정 — 동작은 console-next-1130 이 잰다(브라우저 · CI 칸 i)
 chk 'CONSOLE_NEXT_TEXT_1130' console.html 8
-chk "var NX_ON = !GUEST && QS.get('nx') === '1';" console.html 1   # 스위치 — 꺼져 있으면 지금 화면 그대로 · 주소 ?nx=1 로만 켠다(COO 조건 · 켜는 것은 6-0)
+chk "var NX_ON = !GUEST && QS.get('nx') !== '0';" console.html 1   # [NX_DEFAULT_ON_1130] 대표님 11/30 «켬» — 진행자 화면 기본 켜짐 · 되돌릴 길 ?nx=0 · 고객 화면은 꺼짐(옛 «?nx=1 로만»은 은퇴)
+nochk "var NX_ON = !GUEST && QS.get('nx') === '1';" console.html
+chk 'NX_DEFAULT_ON_1130' scripts/audit/console-next-1130.mjs 2
 chk "function nxText(c){ return c ? (ownTxtFor(c) || c.text || '') : ''; }" console.html 1   # 다음 멘트 = 지금 카드(#nTxt)와 같은 식 · 엔진 글 그대로
 chk "nxPaint(n1); ordPaint(); etaPaint();" console.html 1
 chk "body.guest .u1x, body.guest .ord, body.guest .bar .eta{display:none !important}" console.html 1   # 고객 화면엔 새 칸 없음
