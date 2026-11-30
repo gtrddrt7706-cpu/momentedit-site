@@ -6,7 +6,7 @@
    ③ 시험 고객 8명 — 이름은 누가 봐도 가짜(«시험신랑일 · 시험신부일» …) · 번호 010-0000-000n · 메일 example.com.
    ④ 밖으로 나가는 것은 없다: 메일(GmailApp · MailApp) · 카톡(UrlFetchApp) · 캘린더는 기록만(실발송 0 · 실사이트 로그인 0).
    칸마다 «서버 함수 실패 0 · 화면 오류 0»을 잰다.
-   종료 코드 0 통과 · 1 실패 · 2 브라우저 없음(건너뜀). ADMIN_FULL_SHOT=<폴더> 면 칸마다 390 화면을 남긴다. */
+   ADMIN_FULL_MUT=cancel | noshow 로 깨 보면 빨강이어야 한다. 종료 코드 0 통과 · 1 실패 · 2 브라우저 없음(건너뜀). ADMIN_FULL_SHOT=<폴더> 면 칸마다 390 화면을 남긴다. */
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { loadGas } from './gas-lint.mjs';
@@ -20,6 +20,10 @@ const ok = (m, c, d) => { results.push([c, m]); console.log(`${c ? 'ok  ' : 'FAI
 /* ── 1. 진짜 GAS ─────────────────────────────────────────── */
 const { sandbox: G, errors: loadErr } = loadGas();
 if (loadErr.length) { console.log('FAIL GAS 로드 — ' + loadErr[0].file + ': ' + loadErr[0].message); process.exit(1); }
+/* 깨 보기 — ADMIN_FULL_MUT=cancel(취소가 «됐다»고만 하고 아무것도 안 씀) · noshow(노쇼가 실패) · 둘 다 빨강이어야 산 검사 */
+const MUT = process.env.ADMIN_FULL_MUT || '';
+if (MUT === 'cancel') G.adminCancel = () => ({ ok: true });
+if (MUT === 'noshow') G.adminMarkNoshow = () => ({ ok: false, error: '일부러 실패' });
 
 /* 메모리 시트 — 1행 머리 · 2행부터 데이터 · 진짜 getRange/setValue 꼴 */
 class Sheet {
