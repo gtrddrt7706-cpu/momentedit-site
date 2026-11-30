@@ -187,7 +187,9 @@ body.guest #smrSec, body.guest #bMr, body.guest #bMrStop{display:none !important
 #pjvChk .kv{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#DDD8D1);font-size:14px;flex-wrap:wrap}   /* [SCREEN_VIDEO_1130] 소리 파일 확인 칸과 같은 줄 */
 #pjvChk .kv .k{flex:0 0 7.5em;color:var(--dim,#6E6959)}
 #pjvChk .kv .v{flex:1;min-width:0;word-break:keep-all}
-#pjvChk input[type=file]{font-size:13px;max-width:100%}
+#pjvChk input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}   /* 기본 파일 단추(브라우저 말 · 줄 폭을 다 차지해 이름이 글자마다 꺾였다 · 390 실렌더) 대신 아래 라벨 단추 */
+#pjvChk .pjv-pick{flex:0 0 auto;margin-left:auto;padding:6px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--text);background:var(--bg2);cursor:pointer;white-space:nowrap}
+#pjvChk .pjv-pick:focus-within{outline:2px solid var(--gold)}
 .pjv-open{margin-top:10px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--text);background:var(--bg2)}
 body.guest #pjvSec, body.guest #bPjStop, body.guest #bPjRe{display:none !important}
 /* [CONSOLE_NEXT_TEXT_1130 ④] 폰 머리 줄 — 끝 예상이 들어오며 한 줄에 안 들어갔다(옛 판도 «≡ 큐 목록» · «3 / 24»가 두 줄로 꺾였다 · 390 실렌더) · 코스 이름만 말줄임 · 나머지는 한 줄 · «끝 예상» → «끝» · 시계 초는 숨김 */
@@ -2771,9 +2773,9 @@ function pjvPaint(){ var sec = $('#pjvSec'), box = $('#pjvChk'), ks = pjvKinds()
   if (!PJV_ON || GUEST || !ks.length) { sec.hidden = true; return; } sec.hidden = false;
   ks.forEach(function(k){ var row = document.getElementById('pjvRow-' + k);
     if (!row) { row = document.createElement('div'); row.className = 'kv'; row.id = 'pjvRow-' + k;
-      row.innerHTML = '<span class="k">' + PJV_LAB[k] + '</span><span class="v" id="pjvV-' + k + '"></span><input type="file" accept="video/*" id="pjvF-' + k + '" aria-label="' + PJV_LAB[k] + ' 파일 고르기">';
+      row.innerHTML = '<span class="k">' + PJV_LAB[k] + '</span><span class="v" id="pjvV-' + k + '"></span><label class="pjv-pick"><span id="pjvL-' + k + '">파일 고르기</span><input type="file" accept="video/*" id="pjvF-' + k + '" aria-label="' + PJV_LAB[k] + ' 파일 고르기"></label>';
       box.appendChild(row); row.querySelector('input').addEventListener('change', function(){ pjvPick(k, this.files && this.files[0]); }); }
-    var f = PJV.f[k], v = document.getElementById('pjvV-' + k);
+    var f = PJV.f[k], v = document.getElementById('pjvV-' + k), lb = document.getElementById('pjvL-' + k); if (lb) lb.textContent = f ? '다시 고르기' : '파일 고르기';
     v.textContent = !f ? '아직 안 고름 · 안 고르면 디렉터가 따로 틀어요' : f.st === 'busy' ? f.name + ' · 크기 재는 중…' : '✓ ' + f.name + ' · ' + fmt(f.dur) + (f.lu == null ? ' · 크기는 원본 그대로' : ''); });
   var ob = $('#pjvOpen'); if (ob) ob.textContent = PJV.alive ? '영상 창 열림 · 다시 열기' : '영상 창 열기'; }
 /* 파일 고르기 — 길이 · 소리 크기를 재고 blob 주소를 둔다(창에는 틀 때 보낸다) */
