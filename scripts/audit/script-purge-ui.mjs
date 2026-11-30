@@ -19,7 +19,7 @@ const SELF = process.argv.includes('--selftest'); const SHOTS = (() => { const i
 let fail = 0; const ok = (m, c, d) => { if (!SELF || !c) console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${c || d === undefined ? '' : ' → ' + JSON.stringify(d).slice(0, 400)}`); if (!c) fail++; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const O = require(path.join(ROOT, 'assets/ritual-open.js'));
-const TXT = { soon: (d) => `원고는 ${d}에 지워져요`, note: (d) => `${d}에 원고를 지워요. 필요하시면 그 전에 복사해 두세요.`, gone: '예식 뒤 30일이 지나 원고를 지웠어요', keep: '식순과 다른 자료는 그대로 있어요.' };   // 기획서 3부 칸 ② 글자 그대로
+const TXT = { soon: (d) => `원고는 ${d}에 지워져요`, note: (d) => `${d}에 원고를 지워요. 필요하시면 그 전에 복사해 두세요.`, gone: '예식 뒤 30일이 지나 원고를 지웠어요', fgone: '예식 뒤 30일이 지나 파일을 지웠어요', keep: '식순과 다른 자료는 그대로 있어요.' };   // 기획서 3부 칸 ② 글자 그대로
 
 const { G, world } = openWorld();
 world({ 신랑이름: '김희준', 신부이름: '이미쿠', 상품타입: '시그니처', 개인코드: 'ME-TEST', 이메일: 't@example.com', 연락처: '01012345678', 현재단계: '제작중', 계약상태: '서명완료', 계약서버전: 'v1',
@@ -71,9 +71,9 @@ const look = (pg) => pg.evaluate(() => {
 });
 const open = async (pg) => { await pg.click('#mp_prepHub'); await wait(500); };
 const wide = (pg) => pg.evaluate(() => ({ doc: document.documentElement.scrollWidth, vw: innerWidth, b: (() => { const b = document.getElementById('mp_prepBody'); return b ? b.scrollWidth - b.clientWidth : 0; })() }));
-const D = (o) => Object.assign({ due: '', gone: '', live: true }, o);   // 7-0 확정 꼴(11/30) — scriptPurge = null | { due, gone:'', live } | { due:'', gone, live }
+const D = (o) => Object.assign({ due: '', gone: '', files: null }, o);   // 7-0 확정 꼴(11/30) — scriptPurge = null | { due, gone:'', files } | { due:'', gone, files } · files = { gone, keys } | null(live 는 관리 쪽에만)
 const MD = (y) => `${+y.slice(5, 7)}월 ${+y.slice(8, 10)}일`;
-const DUE = kstAhead(5), DUE_MD = MD(DUE), DUE2 = kstAhead(6), DUE_FAR = kstAhead(20);   // 7-0 확정 꼴 { due, gone, live } · 7일 안 · 밖
+const DUE = kstAhead(5), DUE_MD = MD(DUE), DUE2 = kstAhead(6), DUE_FAR = kstAhead(20);   // 7일 안 · 밖
 
 { // 0 스위치 꺼짐 — 한 글자도 안 바뀜
   const a = await page(stOf(S_TX), 1280, { on: false }); const A0 = await look(a.pg); await open(a.pg); const A1 = await look(a.pg); await a.ctx.close();
@@ -102,6 +102,17 @@ for (const pc of [false, true]) { // 1 7일 전 — 준비할 것 / 준비 체�
   ok('2 대조 · 같은 원고 없는 판에 gone 이 없으면 «지웠어요» 줄이 없다(= gone 이 그린 것)', N.gone.length === 0 && N.keep.length === 0 && N.rows.includes('prh_r_bl'), N);
   await ctx.close();
 }
+{ // 2-1 받은 파일도 지운 뒤(scriptPurge.files { gone, keys } · 부장 #1897 확인 — 축가 반주가 «받음»으로 남지 않게)
+  const look2 = (pg) => pg.evaluate(() => { const t = (id) => { const r = document.getElementById(id); return r ? (r.querySelector('.prh-due') || {}).textContent || '' : null; }; return { mr: t('prh_r_mr'), bl: t('prh_r_bl'), sp: t('prh_r_sp'), mrAct: !!document.querySelector('#prh_r_mr .prh-act'), keep: [...document.querySelectorAll('#mp_prepInner .sp-keep')].length, sub: (document.getElementById('mp_prepSub') || {}).textContent }; });
+  const { ctx, pg } = await page(stOf(S_GONE, D({ gone: DUE, files: { gone: DUE, keys: ['mr', 'bl'] } })), 1280); await open(pg); const L = await look2(pg); await ctx.close();
+  ok(`2-1 파일도 지운 뒤 · 축가 반주 줄 = «${TXT.fgone}» · 단추 없음 · 원고 줄은 «원고를 지웠어요» 그대로 · «그대로 있어요» 한 번`, L.mr === TXT.fgone && !L.mrAct && L.bl === TXT.gone && L.sp === TXT.gone && L.keep === 1, L);
+  { const b = await page(stOf(S_TX, D({ files: { gone: DUE, keys: ['mr'] } })), 1280); await open(b.pg); const X = await look2(b.pg); await b.ctx.close();
+    ok('2-1 원고는 남고 파일만 지운 분({ due:"", gone:"", files }) · 축가 반주 줄만 «파일을 지웠어요» · 원고 줄은 그대로', X.mr === TXT.fgone && X.bl !== TXT.gone && X.keep === 1, X); }
+  const r = [];
+  for (const [nm, f] of [['keys 빈 배열', { gone: DUE, keys: [] }], ['날짜 꼴 틀림', { gone: '내일', keys: ['mr'] }], ['keys 없음', { gone: DUE }], ['문자열', 'mr']]) {
+    const b = await page(stOf(S_GONE, D({ gone: DUE, files: f })), 1280); await open(b.pg); const X = await look2(b.pg); r.push([nm, X.mr]); await b.ctx.close(); }
+  ok('2-1 최악 · files 가 비었거나 꼴이 틀리면 축가 반주 줄은 평소 그대로(«파일을 지웠어요» 0)', r.every((x) => x[1] !== TXT.fgone), r);
+}
 { // 3 내 완성물
   const a = await page(works(S_TX, D({ due: DUE })), 1280); const A = await look(a.pg); await a.ctx.close();
   ok(`3 결과물 전달 뒤 «내 완성물» 맨 위 회색 한 줄 = «${TXT.soon(DUE_MD)}»`, A.works && A.top.length === 1 && A.top[0] === TXT.soon(DUE_MD), A);
@@ -116,20 +127,20 @@ for (const pc of [false, true]) { // 1 7일 전 — 준비할 것 / 준비 체�
   { const { ctx, pg } = await page(stOf(S_GONE, D({ due: DUE, gone: kstAhead(0) })), 1280); await open(pg); const L = await look(pg); await ctx.close();
     ok('4 최악 · due 와 gone 이 함께 오면 gone(지운 뒤)', L.gone.length === 2 && L.note.length === 0, L); }
   { const { ctx, pg } = await page(stOf(S_TX, D({ due: DUE })), 1280); const L0 = await look(pg);
-    await pg.evaluate((d) => { const st = window._mpStateD; st.production.scriptPurge = { due: d, gone: '', live: true }; renderProduction(st.production, st.invitation || {}); }, DUE2); await wait(300); const L1 = await look(pg); await ctx.close();
+    await pg.evaluate((d) => { const st = window._mpStateD; st.production.scriptPurge = { due: d, gone: '', files: null }; renderProduction(st.production, st.invitation || {}); }, DUE2); await wait(300); const L1 = await look(pg); await ctx.close();
     ok('4 최악 · 예식일이 바뀌어 서버가 새 due 를 주면 새 날짜로(서버 날짜 그대로)', L0.sub === TXT.soon(DUE_MD) && L1.sub === TXT.soon(MD(DUE2)), [L0.sub, L1.sub]); }
   { const d = kstAhead(2); const { ctx, pg } = await page(stOf(S_TX, D({ due: d })), 1280); const L = await look(pg); await ctx.close();
     ok(`4 최악 · 켜는 날 이미 지난 분(due = 켜는 날 + 7일 · 예식 + 30일과 다름)도 서버 날짜 그대로 «${MD(d)}»`, L.sub === TXT.soon(MD(d)), L.sub); }
   { const r = [];
-    for (const [nm, sp] of [['live 꺼짐(PG.LIVE · 실제로 안 지워짐)', { due: DUE, gone: '', live: false }], ['live 없음', { due: DUE, gone: '' }], ['7일보다 이름(due − 7 > 오늘)', D({ due: DUE_FAR })]]) {
+    for (const [nm, sp] of [['live:false 가 실려 옴(PG.LIVE 꺼짐 · 실제로 안 지워짐)', { due: DUE, gone: '', live: false }], ['7일보다 이름(due − 7 > 오늘)', D({ due: DUE_FAR })]]) {
       const { ctx, pg } = await page(stOf(S_TX, sp), 1280); const L0 = await look(pg); await open(pg); const L1 = await look(pg); r.push([nm, L0.sub, L1.spAny.length]); await ctx.close(); }
-    ok('4 최악 · live 꺼짐 · live 없음 · 7일보다 이름 → «지워져요» 안내 0(거짓 약속 없음 · 7-0 확정 꼴)', r.every((x) => x[2] === 0 && !/지워/.test(x[1] || '')), r); }
+    ok('4 최악 · live:false 가 실려 옴 · 7일보다 이름 → «지워져요» 안내 0(서버가 거르는 것을 화면도 한 번 더)', r.every((x) => x[2] === 0 && !/지워/.test(x[1] || '')), r); }
   { const { ctx, pg } = await page(stOf(S_GONE, { due: '', gone: DUE, live: false }), 1280); await open(pg); const L = await look(pg); await ctx.close();
-    ok('4 최악 · 지운 날(gone)이 오면 live 값과 상관없이 «지웠어요»(이미 지운 사실)', L.gone.length === 2, L); }
+    ok('4 최악 · 지운 날(gone)이 오면 live:false 여도 «지웠어요»(이미 지운 사실)', L.gone.length === 2, L); }
 }
 { // 5 폭 · 캡처
   const scenes = [['1_준비할것_줄_7일전', stOf(S_TX, D({ due: DUE })), false, 'card'], ['2_준비할것_화면_7일전', stOf(S_TX, D({ due: DUE })), false, 'hub'], ['3_준비체크_화면_7일전', stOf(S_TX, D({ due: DUE })), true, 'hub'],
-    ['4_준비할것_화면_지운뒤', stOf(S_GONE, D({ gone: DUE })), false, 'hub'], ['5_내완성물_7일전', works(S_TX, D({ due: DUE })), false, 'card'], ['6_내완성물_지운뒤', works(S_GONE, D({ gone: DUE })), false, 'card']];
+    ['4_준비할것_화면_지운뒤', stOf(S_GONE, D({ gone: DUE, files: { gone: DUE, keys: ['mr'] } })), false, 'hub'], ['5_내완성물_7일전', works(S_TX, D({ due: DUE })), false, 'card'], ['6_내완성물_지운뒤', works(S_GONE, D({ gone: DUE })), false, 'card']];
   const over = [];
   for (const vw of [360, 390, 1280]) for (const [nm, st, pc, kind] of scenes) {
     const { ctx, pg } = await page(st, vw, { pc, dsf: SHOTS ? 2 : 1 });

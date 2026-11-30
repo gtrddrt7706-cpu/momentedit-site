@@ -8663,8 +8663,9 @@ function _prhSeenKey(p){ return 'me_prephub_seen_'+String((p&&p.code)||((window.
 /* 줄이 서는가 · 무엇이 해당하나 — 상영 영상 두 줄은 «예식 준비»에 그 줄이 서는 조건 그대로(PVC_ON · MVC_ON · 웨딩스냅 아님 · 식중은 식순에 담았을 때) */
 /* ★★[SCRIPT_PURGE_1130 2026-11-30 부장 J-1129-188 · CEO 14:06 구현 승인 · 기획 docs operations/plans/원고_자동삭제_1130.md 3부 칸 ②]
    붙여 넣은 덕담 · 축사 원고는 예식 뒤 30일에 지운다(서버 7부 몫) — 이 화면은 서버가 주는 p.scriptPurge 하나로만 그린다(날짜를 화면에서 셈하지 않는다).
-     · 7-0 확정 꼴(11/30): scriptPurge = null(스위치 꺼짐 · 원고 없음) | { due:'YYYY-MM-DD', gone:'', live } | { due:'', gone:'YYYY-MM-DD', live }
-       7일 전 = due 가 있고 오늘 ≥ due − 7 · live(PG.LIVE) 켜짐 · 켜는 날 이미 지난 분은 서버가 «켜는 날 + 7일»을 due 로 준다 · 지운 뒤 = gone
+     · 7-0 확정 꼴(11/30): scriptPurge = null | { due:'YYYY-MM-DD', gone:'', files } | { due:'', gone:'YYYY-MM-DD', files } (live 는 관리 쪽에만)
+       due = 스위치 · PG.LIVE 켜짐 · 남은 원고 · 오늘 ≥ due − 7 일 때만(due = max(예식 + 30, 켜는 날 + 7)) · gone = 실제로 지운 분만
+       files = { gone:'YYYY-MM-DD', keys:[받았던 열쇠] } — 30일 파일 정리가 PG.LIVE 로 실제로 지운 때만(고객이 일찍 «모두 지우기»한 것은 없음) · 아니면 null
      · 7일 전: «준비할 것»(켜면 «준비 체크») 줄 회색 한 줄 «원고는 M월 D일에 지워져요» + 그 화면 원고 줄 아래 금빛 점 한 줄(한 번)
        결과물 전달 뒤(«내 완성물» 읽기 전용)에는 그 화면 맨 위 회색 한 줄(같은 글)
      · 지운 뒤: 원고 줄의 입력 칸 대신 «예식 뒤 30일이 지나 원고를 지웠어요» · 화면 아래 한 번 «식순과 다른 자료는 그대로 있어요.» · 지운 줄은 «남은 것»으로 세지 않는다
@@ -8677,19 +8678,30 @@ function _spOf(p){
   var s=p&&p.scriptPurge; if(!s||typeof s!=='object') return null;
   var md=function(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'')); if(!m) return ''; var mo=+m[2], d=+m[3]; return (mo>=1&&mo<=12&&d>=1&&d<=31)?mo+'월 '+d+'일':''; };   // 글자만 바꾼다(셈 없음 · 시간대 없음)
   var g=md(s.gone); if(g) return { gone:g };
-  /* 7일 전 안내는 실제로 지워질 때만(live · PG.LIVE 켜짐) · 오늘 ≥ due − 7 일 때만(7-0 확정 꼴 11/30 · 서버가 거른 값을 한 번 더 본다 —
+  /* 7일 전 안내는 실제로 지워질 때만 · 오늘 ≥ due − 7 일 때만 — 서버가 «스위치 · PG.LIVE 켜짐 · 남은 원고 · 7일 안»에서만 due 를 준다(7-0 확정 11/30).
+     화면은 한 번 더 본다: live:false 가 실려 오면 그리지 않고 · 7일보다 이르면 그리지 않는다(
      셈은 이 쪽의 한국 날짜(_prhToday)와 send-list 의 날짜 더하기(_addDays) 그대로 · 문자열 비교) */
-  var d=md(s.due); if(!d||s.live!==true) return null;
+  var d=md(s.due); if(!d||s.live===false) return null;
   try{ var from=window.SendList&&SendList._addDays?SendList._addDays(String(s.due), -7):'', today=_prhToday(); if(!from||!today||today<from) return null; }catch(e){ return null; }
   return { due:d };
 }
-var SP_TXT={ soon:function(d){ return '원고는 '+d+'에 지워져요'; }, note:function(d){ return d+'에 원고를 지워요. 필요하시면 그 전에 복사해 두세요.'; }, gone:'예식 뒤 30일이 지나 원고를 지웠어요', keep:'식순과 다른 자료는 그대로 있어요.' };
+var SP_TXT={ soon:function(d){ return '원고는 '+d+'에 지워져요'; }, note:function(d){ return d+'에 원고를 지워요. 필요하시면 그 전에 복사해 두세요.'; }, gone:'예식 뒤 30일이 지나 원고를 지웠어요', fgone:'예식 뒤 30일이 지나 파일을 지웠어요', keep:'식순과 다른 자료는 그대로 있어요.' };
+/* 받은 파일도 같은 날 지운다(30일 파일 정리 · 70_journey _pgVoiceFiles_) — 서버가 scriptPurge.files { gone, keys } 로 «지운 때 받은 기록에 있던 열쇠»를 주면 그 줄만 «파일을 지웠어요»(부장 #1897 확인 · 7-0 꼴) */
+function _spFilesOf(p){
+  if(!(SCRIPT_PURGE_UI || window.__SCRIPT_PURGE_FORCE===true)) return null;
+  var f=p&&p.scriptPurge&&p.scriptPurge.files; if(!f||typeof f!=='object'||!/^\d{4}-\d{2}-\d{2}$/.test(String(f.gone||''))||!Array.isArray(f.keys)) return null;
+  var k={}; f.keys.forEach(function(x){ if(typeof x==='string'&&/^[a-z0-9]{1,8}$/.test(x)) k[x]=1; }); return { keys:k };
+}
 function _spSub(p, sub){ var sp=_spOf(p); return (sp&&sp.due)?SP_TXT.soon(sp.due):sub; }   // «준비할 것» 줄 회색 한 줄(7일 전에만 바뀐다)
 function _prhList(p, snap){
-  var L=_prhList0(p, snap), sp=_spOf(p); if(!L||!sp) return L;
+  var L=_prhList0(p, snap), sp=_spOf(p), fg=_spFilesOf(p); if(!L) return L;
+  if(fg){ var fr=(L.send||[]).filter(function(r){ return fg.keys[r.key||r.id] && !(sp&&sp.gone&&SP_IDS[r.id]); });
+    fr.forEach(function(r){ if(r.req&&!r.got&&!r.closed&&r.status!=='part') L.left=Math.max(0,L.left-1); r.purged=SP_TXT.fgone; r.got=true; r.closed=true; r.file=null; r.text=''; r.dueWord=''; r.word=''; r.status=''; });
+    if(fr.length){ L.spKeep=true; L.send=L.send.filter(function(r){ return fr.indexOf(r)<0; }).concat(fr); } }
+  if(!sp) return L;
   var rows=(L.send||[]).filter(function(r){ return SP_IDS[r.id]; });
-  if(sp.gone){ rows.forEach(function(r){ if(r.req&&!r.got&&!r.closed&&r.status!=='part') L.left=Math.max(0,L.left-1); r.purged=true; r.got=true; r.closed=true; r.text=''; r.dueWord=''; r.word=''; });
-    if(rows.length){ L.spKeep=true; L.send=L.send.filter(function(r){ return !r.purged; }).concat(rows); }   // 끝난 줄은 아래로(send-list 규칙과 같다)
+  if(sp.gone){ rows.forEach(function(r){ if(r.req&&!r.got&&!r.closed&&r.status!=='part') L.left=Math.max(0,L.left-1); r.purged=SP_TXT.gone; r.got=true; r.closed=true; r.text=''; r.dueWord=''; r.word=''; });
+    if(rows.length){ L.spKeep=true; L.send=L.send.filter(function(r){ return rows.indexOf(r)<0; }).concat(rows); }   // 끝난 줄은 아래로(send-list 규칙과 같다)
     if(L.nextDue&&!(L.send||[]).some(function(r){ return !r.got&&!r.closed&&r.dueYmd===L.nextDue; })){ L.nextDue=''; L.nextWord=''; } }
   else { var t=rows.filter(function(r){ return r.got&&r.text; }); if(t.length) t[t.length-1].spNote=SP_TXT.note(sp.due); }
   return L;
@@ -8745,7 +8757,7 @@ function _prhAct(r){
   return '열기';
 }
 function _prhMeta(r){
-  if(r.purged) return SP_TXT.gone;   // [SCRIPT_PURGE_1130] 지운 뒤 — 입력 칸 · 단추 대신 이 한 줄
+  if(r.purged) return r.purged;   // [SCRIPT_PURGE_1130] 지운 뒤 — 입력 칸 · 단추 대신 이 한 줄(원고 · 파일)
   if(r.got&&r.file) return '받은 파일 · '+String(r.file.name||'');
   if(r.got&&r.text) return '받은 글 · '+r.text.length+'자';
   return r.dueWord||'';
