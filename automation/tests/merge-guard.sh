@@ -24344,7 +24344,7 @@ chk 'var LPF44 = \[\[5.222889454946038e-09, 1.0445778909892076e-08, 5.2228894549
 chk 'MR_CONSOLE_1129' admin.html 2
 chk "gas('adminRitualFileUp', code, 'mumr'," admin.html 1   # 입장 반주는 다듬지 않고 그대로 올린다(목소리 다듬기 금지)
 chk 'MR_CONSOLE_1129' scripts/audit/entry-mr-console.mjs 1
-chk "{ name: h, tests: 'entry-mr-console' }" .github/workflows/merge-guard.yml 1
+chk "{ name: h, tests: 'entry-mr-console[ ']" .github/workflows/merge-guard.yml 1   # [R1_POLISH_1130] 칸 h 에 검사가 더 붙어도 entry-mr-console 은 남는다
 if command -v node >/dev/null 2>&1; then node scripts/audit/entry-mr-console.mjs >/dev/null 2>&1; _emr=$?; if [ "$_emr" = 1 ]; then echo 'FAIL entry-mr-console: 당일 콘솔 입장 곡 멘트 아래(원곡 그대로 · 가사 빼고 · 잔잔하게 · 대체 · H − 0.3 크로스페이드)가 깨졌습니다 — node scripts/audit/entry-mr-console.mjs'; fail=1; elif [ "$_emr" = 0 ]; then echo 'ok entry-mr-console: 당일 콘솔 입장 곡 멘트 아래'; else echo 'skip entry-mr-console: 브라우저가 없어 재지 못함(CI 칸 h 가 잰다)'; fi; fi
 # ★[TRIBUTE_DUCK_OWNER_1115 2026-11-15 대표님 «추천대로» · BGM 결정 카드 ③ A] 부모님께 인사 구호 · 포옹 청하는 줄 아래 음악 −12 그대로(일반 말 −15 로 맞추지 않는다)
 chk 'TRIBUTE_DUCK_OWNER_1115' assets/ritual-cue.js 1
