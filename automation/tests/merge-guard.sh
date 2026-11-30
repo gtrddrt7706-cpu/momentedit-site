@@ -1521,7 +1521,9 @@ nochk '예약금 100,000원 송금' assets/advisor-kb.js 0
 chk 'PRIV_REP_EMAIL_1119' privacy.html 2          # [2026-11-19 대표님 «추천대로» · DEC4] 필수 항목 «대표 이메일» · 맨 위 개정일
 nochk '대표 연락처(휴대전화), 신랑·신부 이메일' privacy.html 0
 chk '2026년 11월 14일 (식중 영상 항목 추가' privacy.html 1   # [PRIV_REV_ONE_LINE_1130] 이름표(그 전 개정) 걷음 · 개정 한 건 = 한 줄   # ★[PRIV_PREP_1123] 11/23 개정이 맨 위로 오며 이름표가 한 칸씩 내려갔다(직전 11/19 · 그 전 11/14 · 그보다 전 10/31 · 이전 10/8)
-chk 'CAL_OPEN_FLOOR' inquiry.html 2             # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 달력은 오픈일(2027-04-29) 전 날짜를 못 고른다
+chk 'CAL_OPEN_FLOOR' inquiry.html 2             # [2026-11-19 NIGHT20 #13 R3 · 대표님 11/30 09:34 결정 J-1129-179] 달력은 2027-07-01 전 날짜를 못 고른다(오픈 미정 · 오픈일이 정해지면 다시 맞춤)
+chk 'var OPEN = new Date(2027, 6, 1);' inquiry.html 1   # [CAL_FLOOR_0701_1130]
+nochk 'var OPEN = new Date(2027, 3, 29);' inquiry.html
 chk 'SLOT_SUB_ARRIVE' assets/sequence-modal.js 1 # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 시간표 탭 아랫줄은 «도착» 시각
 chk 'KAKAO_LINK_INQ' inquiry.html 4             # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] «카카오톡으로 문의» 자리에 채널 링크 · 없는 전화 안내 걷음
 chk 'MID_META_PAY' index.html 1               # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 가격표 식중 영상 덧말 «추가는 두 분 부담»
@@ -25029,6 +25031,10 @@ nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automat
 chk '<span>웨딩홀처럼 보증인원과 식대를 미리 정해야 하나요?</span>' index.html 1
 chk '"name": "웨딩홀처럼 보증인원과 식대를 미리 정해야 하나요?"' index.html 1
 chk 'FAQ_EG_GRID_680_1130' index.html 1                 # HALLMARK H-5 — 칩 2×2 를 폰 전체로(이 커밋만 되돌리면 389 이하로 돌아감)
+# ★[CANON_FIX_1130 2026-11-30 J-1129-148 정본 ③⑥ · docs PR #153 기획 3-16] 상담 신청서 희망 시기 예시 = 오픈 표현(2027 하반기 예상)과 맞게 · 메타 검색어 35명
+chk '<label for="dateRange">예: 2027년 하반기 중 · 2027년 가을</label>' inquiry.html 1
+nochk '예: 2027년 5월 중' inquiry.html
+nochk ',30명결혼식' inquiry.html
 # ── 2026-11-29 하객 화면 방 · 부장 J-1129-99 고칠 것 넷(점검 docs #179 · 틀림 1 · 확인 3)
 chk 'CUE_BAND_1129' assets/seat-plan.js 2                                   # ① 확대 그림 맨 위 알약 띠 40px — «전체 보기»가 1번 테이블 맨 위 이름표를 덮지 않게(좌석표 · 하객 안내 · 마이페이지 편집기)
 chk "sc.classList.toggle('smap-band', over);" assets/seat-plan.js 1
