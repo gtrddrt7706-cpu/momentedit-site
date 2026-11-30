@@ -1515,7 +1515,7 @@ function _bedGet_(code, id) {
    · data 없이 이름만 오면 «있다(same) · 없다(need)»만 답한다 · 같은 파일이 이미 있으면 받은 내용을 풀지 않는다(설명 칸에 지문을 적어 둔다)
    · songs.json 은 맨 끝에 온다 — 목록이 생기는 순간 곡은 이미 다 있다 · 그때 목록 캐시(REC_MF)를 지우고 폴더 기록(REC_FID)을 새로 한다
    · 한 시간 REC_PUT_HOUR(120)번까지(넘으면 U1) · 곡을 바꾸면 이 표와 문서 저장소의 파일 · songs.json 을 같은 날 함께 바꾼다 */
-var REC_PUT_HASH = {
+var REC_PUT_HASH = {   // ★[REC_SOFT_C_1129 부장 11/29] 잔잔하게(rNsoft) 9개 지문 = 낮추지 않고 리미터로 다시 만든 판(docs make_mr.py --soft-only · mr.json)
   'r1.mp3': '9b62e9abce22c8d966b0d38a9eeaaaa50f861b94697c081c4ece0bcd1c7b4d19',
   'r2.mp3': '1e38755ae14102aaca4f1bb4bcb2438712aaac39b4bdf09fdb0dda671517db22',
   'r3.mp3': 'd08651e21a257704ab0d5292f1728e1ebce7cf1656e3bded6695cc31dd67e750',
@@ -1545,15 +1545,15 @@ var REC_PUT_HASH = {
   'r8ai.mp3': 'f0365ffa78125e967077932ccc77f6c96daea2a23f988d97cdd5b3e48817e239',
   'r9ai.mp3': '13d48be4eb71d38c342c00236e68950db37c82de5963b016eaa51cad71fabc9a',
   'r10ai.mp3': '1e34dc09839d1be512ec1922418f45def25a41a4e2e6a9c616efed184c3aa94d',
-  'r1soft.mp3': 'e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89',
-  'r2soft.mp3': '611447957563ac4176d11ef46fc8449b324d3a75c82e99e415c75274c5e631e4',
-  'r3soft.mp3': '7b0c4604c3da03798a972bcfd1634d509eeeceacaeb3c04e16edcf948593870e',
-  'r4soft.mp3': '02022d462f0333169f2f4eff2c03246777dd4b2dae7c66737c2c41cbcfd83ccc',
-  'r5soft.mp3': 'e459450426a7ce1404fc4e19c7fa2dc5bc5a929213ee1a1ed52b7b306a178641',
-  'r6soft.mp3': 'e6a1bec4dff758c2eb49bb862f1917e7f6e347137d8ddccec8e666b04f987d3f',
-  'r8soft.mp3': 'a84c8e262f2bbf12bb6a21d8e24fe6d398471c02d8b3af810a85afea995820d1',
-  'r9soft.mp3': '0b5755afebdd7c4227efde9f5ed438a31e47c9bffdd5273c6ba7a8b65da5c169',
-  'r10soft.mp3': '3612b596259de0f11d5fdefd40fba8486f71ff7ce66a077a743188a1c7563625',
+  'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cbe26c',
+  'r2soft.mp3': '86210d3dcd57fa856825aad5f25d118c2946906c486a7b2bb2c6d50cb88faeed',
+  'r3soft.mp3': '6c69acd022f8c00502b1cdd5fc254a57d795d8904efeacac9e13bd0e2dcd32a5',
+  'r4soft.mp3': '1ff7c9b6de834f62045bdd914fb0c836e771e123c3532aae9b775b8a574d0d85',
+  'r5soft.mp3': '5e8240baeefe3df484b9c9d05366d1d7b1d73c94740c54070e4bd0d8b7c28e94',
+  'r6soft.mp3': 'ecb2bc48c48528ffc2a0ec32496068646a793ce7a2813e41510407e8ea782e01',
+  'r8soft.mp3': 'dffae0ad91ead61e4db84788d3f516eab8aeb17ffee1bc421423b321fb05f234',
+  'r9soft.mp3': 'd0fae92120a739c62bb0d61caec9499217acd48beec0c16f4f9c17e12ac237ed',
+  'r10soft.mp3': 'b294798044de5a17b067f67d6a6383dc566583f36c3be5cd27828167eca7f5c3',
   'songs.json': '3a7f8be08a7753664391ab0ce4a7f60b9313887ddd841bbaa5b0dd423b1915ee'   /* [REC_MR_1129] 곡마다 af · sf(반주 이름) 칸을 pf 뒤에 더한 목록 · 나머지 그대로 · 종전 [NEWSONG_LNOE_1107] r10 판 b61c1f59… · [NEWSONG_LNOE_1107] r10 한 줄을 끝에 더한 목록(앞 8곡은 g(크기 맞춤)만 다시 잰 값 · 소수 다섯째 자리 · 나머지 그대로) · 종전 [ENTRY_BGM_1019] 짧은 판 자리 판 c71efbae… · 그 앞 [LY_REALIGN_1014] 줄 시각 판 98eb13b9… · [REC_LY_BI_1013] 두 언어 판 5cb9bee1… · [REC_CLIP_1013] 판 d355371a… */
 }, REC_PUT_HOUR = 120;
 function _recPutFolder_() {
@@ -1573,6 +1573,7 @@ function _recPutHas_(fo, name, h) {
 function _recPut_(body) {
   /* [REC_MR_1129 2026-11-29 대표님 «추천 곡 반주 통째로 미리»] 표에 반주 18개(rNai · rNsoft)와 반주 칸(af · sf)을 더한 목록 지문 — 이 판이 배포돼야 반주가 드라이브에 올라간다(곡 9 · 짧은 판 9 · 반주 18 · 목록 = 37개) */
   /* [NEWSONG_LNOE_1107 2026-11-07 BGM 섹션 «새 곡 r10»] 표에 r10 · r10p 와 새 목록 지문 — 이 판이 배포돼야 r10 이 드라이브에 올라가 «스튜디오가 고른 곡»에 나온다(곡 9 · 짧은 판 9 · 목록 = 19개) */
+  /* [REC_SOFT_C_1129 2026-11-29 부장 «잔잔하게 크기 = C · 낮추지 않고 리미터»] 표의 rNsoft 9개 지문을 다시 만든 판으로 — 이 판이 배포돼야 새 잔잔하게가 드라이브에 올라간다(옛것이면 push.py 가 rNsoft 에서 «아직») */
   var mk = '[REC_PUT_1013]', name = String((body && body.name) || '').trim(), h = Object.prototype.hasOwnProperty.call(REC_PUT_HASH, name) ? REC_PUT_HASH[name] : '';
   if (!h) return { ok: false, error: '받을 수 없는 파일이에요.' };
   /* ★[ENTRY_BGM_1019 2026-10-19 사장님 «처음도입부분을 좀더 길게 늘리고 서서히 0에서 볼륨을 높였다가 멘트 직전에 낮출것이고 모든 bgm전부(입장)» · «도착 까지 시간을 좀더 늘릴거야 행진이후 1분이상»]
@@ -1666,7 +1667,10 @@ function adminRitualFiles(code) {
     /* ★[VC_ON_CODE 2026-10-08 목소리 1라운드 86] 칸 정보는 모든 예식이 같이 쓰는 10분 캐시라 on 도 «예식 없이» 잰 값이었다 — 스위치 studio(시험 예식만)면 시험 예식에서도 «스위치 꺼짐».
        on 은 이 예식 기준으로 다시 단다 */
     vc.on = !!_vcCfg_(code).clone; } } catch (e) { vc = null; }   // [VC_SLOTS] 쓰는 칸 / 전체 칸 · 이 예식의 AI 목소리(키가 없으면 null · 화면에 안 보인다)
-  return { ok: true, code: code, wedding: wy, lateAfter: late, files: out, okMap: okMap, gone: props.getProperty('RFGONE_' + code) || '', vc: vc, sup: _rfStudioUps(code) };   // [RF_CON_NOOLD] 스튜디오가 대신 올린 기록 — 콘솔 · 관리 화면이 빈 줄에 쓰는 유일한 대체 파일
+  /* ★[RF_HUB_1130 2026-11-30 7부 받은 자료 한 판 J-1129-146] 준비 파일 넷(RF_PREP) 받은 기록을 덧붙인다 — 관리 화면이 줄 · 상태 · 곡 이름 · 부르는 분을 그린다.
+     덧붙임만(files · okMap · sup · vc 그대로) · 콘솔(6부)은 읽기만 · 꼴을 바꿀 땐 6-0 에 먼저 한 줄(11/30 창구) */
+  var prep = {}; try { prep = _rfPrepGet(code); } catch (e) { prep = {}; }   // [RF_HUB_1130]
+  return { ok: true, code: code, wedding: wy, lateAfter: late, files: out, okMap: okMap, gone: props.getProperty('RFGONE_' + code) || '', vc: vc, sup: _rfStudioUps(code), prep: prep };   // [RF_CON_NOOLD] 스튜디오가 대신 올린 기록 — 콘솔 · 관리 화면이 빈 줄에 쓰는 유일한 대체 파일
 }
 /* ★[RF_STUDIO_UP 2026-09-28 코워크 0928 6-7] 스튜디오 대신 올리기 — 카톡 · 메일로 파일을 보낸 고객을 위해 관리 화면이 줄마다 올린다.
    다듬기(6-3)는 관리 화면이 올리기 전에 같은 모듈(assets/rec-process.js)로 거친다. 기록 RFSTUDIO_<코드> = {자리: {id,name,at}} —
@@ -1697,13 +1701,30 @@ function _rfCurId_(code, key) { try { var cust = findCustomerByCode(code), S = c
 function _rfOkIs_(ok, id) { return !!(ok && ok.id && id && String(ok.id) === String(id)); }
 function adminRitualFileOk(code, key, on, fid) {
   _requireAdmin('');   // [REC_ADMIN]
-  code = String(code || '').trim(); key = String(key || '').trim(); if (!code || !RF_KEYS[key]) return { ok: false, error: '자리를 알 수 없어요.' };
+  code = String(code || '').trim(); key = String(key || '').trim(); if (!code || !(RF_KEYS[key] || RF_PREP[key])) return { ok: false, error: '자리를 알 수 없어요.' };   // [RF_HUB_1130] 준비 파일 넷(mr · fx · bl · sp)도 확인 ✓
   var props = PropertiesService.getScriptProperties(), m = {}; try { m = JSON.parse(props.getProperty('RFOK_' + code) || '{}') || {}; } catch (e) { m = {}; }
   /* ★[RFOK_FILE 2026-10-30 GPT 14차 점검(고객) 14-08] 확인 ✓ 는 «들은 파일»에 묶는다(id) — 종전엔 자리 이름에만 묶여, A 를 확인한 뒤 B 로 다시 만들어도 B 를 «확인함»으로 셌다(아침 보고 · 콘솔 둘 다).
      관리 화면이 지금 줄의 파일 id 를 넘긴다(옛 관리 화면이면 두 분 초안 → 스튜디오가 올린 파일 차례로 찾는다) · 확인 여부는 _rfOkIs_ 한 곳 */
-  fid = String(fid || '').trim(); if (on && !fid) fid = _rfCurId_(code, key);
+  var isPrep = !!RF_PREP[key], pm = isPrep ? _rfPrepGet(code) : null;   // [RF_HUB_1130]
+  fid = String(fid || '').trim(); if (on && !fid) fid = isPrep ? String(((pm || {})[key] || {}).id || '') : _rfCurId_(code, key);
+  if (on && isPrep && !fid) return { ok: false, error: '받은 파일이 없어요.' };   // [RF_HUB_1130] 없는 파일에 ✓ 를 달지 않는다
   if (on) m[key] = { by: _CURRENT_ADMIN || '관리자', at: fmtKST(new Date()), id: fid }; else delete m[key];
-  props.setProperty('RFOK_' + code, JSON.stringify(m)); return { ok: true, okMap: m };
+  props.setProperty('RFOK_' + code, JSON.stringify(m));
+  /* [RF_HUB_1130] 준비 파일의 ✓ = 두 분 화면 «당일 준비 완료»(st ready) · ✓ 를 풀면 상태도 비운다 — 두 분 화면과 콘솔이 같은 말을 하게 */
+  if (isPrep && pm && pm[key]) { pm[key].st = on ? 'ready' : ''; props.setProperty('RFPREP_' + code, JSON.stringify(pm)); }
+  return { ok: true, okMap: m, prep: isPrep ? (pm || {}) : undefined };
+}
+function adminRitualPrepSt(code, key, st) {
+  _requireAdmin('');   // [RF_HUB_1130]
+  /* ★[RF_HUB_1130 2026-11-30 7부 받은 자료 한 판] 준비 파일 «다듬는 중» 표시 — st 는 trim(다듬는 중) · ''(받음)만 받는다.
+     «당일 준비 완료»(ready)는 확인 ✓(adminRitualFileOk)가 함께 매긴다 · 두 분 화면(_rfPrepPub)이 읽는다 · 고객 발송 없음 */
+  code = String(code || '').trim(); key = String(key || '').trim(); st = String(st || '').trim();
+  if (!code || !RF_PREP[key]) return { ok: false, error: '자리를 알 수 없어요.' };
+  if (st !== 'trim' && st !== '') return { ok: false, error: '바꿀 수 없는 상태예요.' };
+  var props = PropertiesService.getScriptProperties(), pm = _rfPrepGet(code); if (!pm[key] || !pm[key].id) return { ok: false, error: '받은 파일이 없어요.' };
+  pm[key].st = st; props.setProperty('RFPREP_' + code, JSON.stringify(pm));
+  if (st === 'trim') { var m = {}; try { m = JSON.parse(props.getProperty('RFOK_' + code) || '{}') || {}; } catch (e) { m = {}; } if (m[key]) { delete m[key]; props.setProperty('RFOK_' + code, JSON.stringify(m)); } }   // 다시 다듬으면 ✓ 는 풀린다
+  return { ok: true, prep: pm };
 }
 /* ★[REC_PURGE 2026-09-27 코워크 3-7] 예식 뒤 30일 — 두 분 목소리 파일을 지운다(휴지통 · 드라이브가 30일 뒤 완전 삭제) · 기록 RFGONE_<코드>=지운 날.
    purgeAdvisorLog(주간 트리거)가 함께 부른다 · dry=true 면 지울 대상만 로그(previewRitualFiles). ScriptProperty RITUAL_FILE_PURGE_DAYS 로 일수 조정 */

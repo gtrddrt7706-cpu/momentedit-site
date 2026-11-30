@@ -1373,6 +1373,61 @@ function handleSaveCashReceipt(body) { _gsr_();
     return { ok: true };
   } finally { try { lock.releaseLock(); } catch (e) {} }
 }
+/* ★★[PUBCONSENT_1129 2026-11-29 J-1129-43 · 계약서 제13조 ③ · 처리방침] 사진 공개 동의 — 결과물 단계에 마이페이지에서 고르는 옵트인.
+   동의기록.pubConsent = { level: 'none'|'noface'|'face', where: ['insta','home'], groom, bride, at, ver }
+   · 공개(noface · face)는 어디에 하나 이상 + 두 분 모두 동의가 있어야 저장한다(초상권은 두 분 각자에게 있다). 아니면 거절.
+   · 바꿀 때마다 동의기록.pubConsentLog 에 한 줄(언제 · 무엇에서 무엇으로) · 최근 50줄.
+   · 공개 → 쓰지 않음으로 바뀌면 관리자 메일 한 줄(올린 것 내리기).
+   · 답하지 않은 상태 = 쓰지 않음. 화면 스위치는 assets/pub-consent.js PUBCONSENT_ON(꺼져 있으면 이 길을 부르는 화면이 없다). */
+var PUB_LEVELS = { none: 1, noface: 1, face: 1 }, PUB_WHERE = { insta: 1, home: 1 };
+function _pubClean_(o) {   // 화면이 보낸 값 → 저장할 꼴(모르는 값은 버린다) · null = 받을 수 없는 값
+  o = o || {};
+  var level = String(o.level || '');
+  if (!PUB_LEVELS[level]) return null;
+  if (level === 'none') return { level: 'none', where: [], groom: false, bride: false };
+  var w = [], seen = {};
+  (Array.isArray(o.where) ? o.where : []).forEach(function (x) { x = String(x || ''); if (PUB_WHERE[x] && !seen[x]) { seen[x] = 1; w.push(x); } });
+  if (!w.length || o.groom !== true || o.bride !== true) return null;
+  return { level: level, where: w.sort(), groom: true, bride: true };
+}
+function _pubSig_(p) { return p ? (p.level + ':' + (p.where || []).join(',')) : 'none:'; }
+function buildPubConsentState(r) { _gsr_();   // [PUBCONSENT_1129] 마이페이지에 보이는 몫만(기록 줄은 안 보낸다)
+  var p = _parseJsonSafe(r.get('동의기록')).pubConsent;
+  if (!p || !PUB_LEVELS[p.level]) return null;
+  return { level: p.level, where: (p.where || []).slice(0, 2), at: String(p.at || '') };
+}
+function handleSavePubConsent(body) { _gsr_();   // [PUBCONSENT_1129]
+  var s = resolveSession(String((body && body.token) || '').trim());
+  if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
+  var code = String(s.row.get('개인코드') || '').trim();
+  if (!code) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+  var want = _pubClean_(body && body.pub);
+  if (!want) return { ok: false, error: '두 분 모두 동의하시고 쓸 곳을 하나 이상 골라 주세요.' };
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (e) { try { lockBusySignal(); } catch (_e) {} return { ok: false, error: '잠시 후 다시 시도해 주세요.' }; }
+  var revoked = false, names = '';
+  try {
+    var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet);
+    var cust = findCustomerByCode(code);
+    if (!cust) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+    var rec = _parseJsonSafe(cust.get('동의기록'));
+    var prev = rec.pubConsent || null, from = _pubSig_(prev), to = _pubSig_(want);
+    if (prev && from === to) return { ok: true, already: true, pubConsent: buildPubConsentState(cust) };
+    var now = fmtKST(new Date());
+    want.at = now; want.ver = String((rec.계약 || {}).docVersion || '');
+    rec.pubConsent = want;
+    var log = Array.isArray(rec.pubConsentLog) ? rec.pubConsentLog : [];
+    log.push({ at: now, from: from, to: to });
+    rec.pubConsentLog = log.slice(-50);
+    touchCustomer(sheet, colOf, cust.num, { '동의기록': JSON.stringify(rec) });
+    revoked = !!(prev && prev.level !== 'none' && want.level === 'none');
+    names = (typeof customerNames === 'function') ? customerNames(cust) : code;
+    try { _recordHandler(code, '사진 공개 동의 ' + from + ' → ' + to); } catch (_e) {}
+    var state = buildPubConsentState(cust);
+  } finally { try { lock.releaseLock(); } catch (e) {} }
+  if (revoked) { try { _nfAdminLineEmail(names + ' 님 공개 동의 거둠 · ' + code + ' · 올린 사진 · 영상 내리기'); } catch (_e) {} }   // 잠금 밖에서 보낸다
+  return { ok: true, pubConsent: state, revoked: revoked };
+}
 // 현금영수증 발행 원장 — 결제 마일스톤(예약금/계약금·중도금·잔금)별 {입금확인 여부·금액·발행기록}. 관리자 발행 큐·카드 + 마이페이지 '내 내역'이 공통으로 쓰는 단일 소스.
 //   의무발행업종 — 입금이 '확인'된 마일스톤은 현금영수증 발급 대상(미발급 20% 가산세). issued=발행완료 기록 / due=확인됐는데 미발행.
 function _cashReceiptLedger(r, opts) { _gsr_();
