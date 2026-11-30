@@ -17,7 +17,8 @@
 
 html{font-synthesis:weight}/* ★★[KO_NO_FAUX_ITALIC 2026-09-25 코워크 3편 ③ · 사장님 선택 «바로 세우기»] 한글 글꼴(Noto Serif·Sans KR)엔 기울임꼴이 없어 italic 이 걸린 한글을 브라우저가 억지로 비틀었다(합성 기울임). 굵기 합성만 허용하고 기울임 합성을 끈다 — 한글은 바로 서고, Cormorant 처럼 진짜 기울임꼴이 있는 영문은 그대로 기운다. 지우지 말 것 · 공통 CSS 파일이 없어 고객 화면마다 한 줄씩 있다. */
 
-:root{
+:root{--cg-head-gap:12px;   /* ★[CG_HEAD_GAP_1130] 소제목 + 단추 줄 — 제목이 칩 위에 설 때(폰 ≤460) 제목 아래 간격 한 값 · PC(≥461)는 제목이 칩 옆(120px 칸 + 8px)이라 세로 간격이 없다 */
+  
   --bg:#FAFAF8; --card:#FFFFFF; --accent:#3A2D22; --sub:#5A554C; --light:#6E6959;
   --gold:#B89A75; --gold-deep:#9A7B4F; --gold-deeper:#7A5F37;--ink2:#4A3E30; --gold-btn:#C2A988; --seal:#6B2A24; --border:#DDD8D1; --bg2:#F5F3EF;
   --serif:'Cormorant Garamond','Noto Serif KR','Nanum Myeongjo',serif; --green:#5E7052;
@@ -783,6 +784,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--seal,#6B2A24)}
 .op-slot{font-size:11px;color:var(--ink2);margin-top:4px}
 .op-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px} .op-chips .cl{width:100%;font-size:11px;color:var(--light)}
 .op-chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--border);background:var(--bg);color:var(--ink2);font:inherit;font-size:12.5px;cursor:pointer}
+.mk-vsi-go{display:block;width:100%;margin-top:12px;font-size:14px;font-weight:600;color:var(--accent)} .mk-vsi-go.on{border-color:var(--gold-deep);background:#F3ECDF}   /* ★[GUEST_VS_FIRST_1130] 설명 창 «고르기» — 칩(.op-chip)과 같은 알약 · 누를 자리 44 · 고른 쪽은 칩과 같은 금빛 테(SEL_THIN) */
 .op-chip .cg-t{display:inline-flex;flex-direction:column;align-items:center}   /* [CHIP_W_FIX] */
 .op-chip .cg-t::after{content:attr(data-t);height:0;overflow:hidden;visibility:hidden;font-weight:600;pointer-events:none;user-select:none}
 .op-chip[aria-pressed="true"],.op-chip[aria-checked="true"]{border-color:var(--gold-deep);background:#F3ECDF;color:var(--accent);font-weight:600}
@@ -1008,7 +1010,7 @@ h3.sec-l.wr-top{margin:26px 0 0;font-size:16px;line-height:1.3;letter-spacing:0;
 .pk-play svg{width:13px;height:13px}   /* [PLAY_PAIR] 원 26 · ▶ 약 6 × 8(원의 0.29 · 다른 ▶ 원과 같은 비율) */
 .pk-txt{display:block;padding:8px 10px 11px}
 .pk-n{display:block;font-weight:600;font-size:14px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pk-s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;color:var(--sub);line-height:1.45;margin-top:2px}
+.pk-s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;color:var(--sub);line-height:1.45;margin-top:2px;max-width:12em;min-height:2.9em;word-break:keep-all;text-wrap:balance}   /* ★[PK_TWO_LINE_1130 2026-11-30 대표님 «기본 2줄로 맞추고»] 칸 글은 늘 두 줄 — 폭을 폰 칸 폭(12em)으로 묶어 폰 · PC 가 같은 자리에서 줄을 바꾸고 · 낱말 중간에서 안 끊고(keep-all) · 두 줄을 고르게(balance) · 높이는 두 줄 몫(2.9em) · 되살리기 금지 — 11/30 대표님 */
 @media (max-width:339px){ .pk-s{-webkit-line-clamp:3} }   /* [TILE_3LINE 코워크 추가 점검] 340 아래에서 칸 설명이 두 줄에서 잘렸다 */
 /* ★[SPEECH_SONG_1115] 축사 · 축가 한 카드 — 이름 자리 = 고르기 둘(골랐다 = 금빛 테 한 겹 + 옅은 금빛 바탕 SEL_ONE · 담기 전엔 둘 다 안 눌린 모양) */
 .pk-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:-6px 0 0}   /* ★[NO_SHOW_1116] 셋 → 두 칸으로 되돌림(공연 칸 걷음 · 되살리지 말 것) */   /* ★[PAIR_CELLS_1115 GPT 검토 1라운드 «처음엔 이름표 두 개처럼 · 가운데점으로 한 제목처럼»] 같은 폭 두 칸 · 누르는 칸 44px */
@@ -1018,7 +1020,7 @@ h3.sec-l.wr-top{margin:26px 0 0;font-size:16px;line-height:1.3;letter-spacing:0;
 .pk-pairw .pk-pc span{padding:0 4px;white-space:nowrap}   /* ★[THANKS_SWAP_1122] «감사 인사»가 390 칸에서 두 줄로 갈리지 않게(축사 · 축가보다 긴 이름) */
 .pk-pc:focus-visible{outline:none}.pk-pc:focus-visible span{outline:2px solid var(--gold-deeper);outline-offset:1px}
 .pk-pairt .pk-open{height:auto}
-.pk-pairtx .pk-s{cursor:pointer}
+.pk-pairtx .pk-s{cursor:pointer;-webkit-line-clamp:1;min-height:1.45em;white-space:nowrap;text-overflow:ellipsis}   /* ★[PK_PAIR_ONE_1130 대표님 «축사 · 축가 이 부분만 1줄»] 칩 줄이 이름 자리라 설명은 한 줄 — 옆 칸(이름 한 줄 + 설명 두 줄)과 높이가 같다 */
 .pk-sel{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .pk-sel i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.96);border:1.5px solid var(--gold);color:var(--gold-deeper);display:grid;place-items:center;font-style:normal;font-size:16px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .pk-sel.on i{background:var(--ink2);border-color:var(--ink2);color:#fff;font-size:12.5px}
@@ -1262,7 +1264,7 @@ body.pvopen{overflow:hidden}   /* [PV_ACT_STICKY] 창이 열린 동안 뒤 쪽�
 .tp-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tp-b:disabled{color:var(--border);cursor:default}
 .tp-v{display:inline-block;min-width:56px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums;color:var(--accent)}
-@media (max-width:460px){.ls-cg{grid-template-columns:minmax(0,1fr);row-gap:6px}.ls-cg .gl{padding-top:0}}   /* ★★[CG_TOP_ALL 2026-10-07 사장님 «화촉 서는 분이 다른 곳들 형태랑 다르다 · 버튼이 지저분하게 2줄»] 폰은 «모든» 고르기 줄이 이름표 위 · 칩 아래(종전엔 목소리 · 예시 줄만 · 서는 분 · 입장 멘트 · 읽는 방식 · 먼저 읽는 분 · 누가 · 말투 · 인사 말 · 무엇을 · 받는 분은 왼쪽 64px 이름표 칸이 칩 자리를 먹어 들쭉날쭉 접혔다) · 이름표 왼쪽 칸으로 되돌리지 말 것 */
+@media (max-width:460px){.ls-cg{grid-template-columns:minmax(0,1fr);row-gap:6px}.ls-cg .gl{padding-top:0}} @media (max-width:460px){.ls-cg .gl{margin-bottom:calc(var(--cg-head-gap) - 6px)}}   /* ★[CG_HEAD_GAP_1130 대표님 11/30 «어떻게 준비할까요 제목과 아래 두 단추 사이 간격이 좁음 → 넓혀서 숨 쉬게 · 같은 꼴은 기준 하나로»] 제목(위) ↔ 칩(아래) = :root --cg-head-gap(폰 12px) — 칩 줄 아래 다른 줄 간격(row-gap 6)은 그대로 · 되살리기 금지(6px 로 되돌리기 금지) — 11/30 대표님 */   /* ★★[CG_TOP_ALL 2026-10-07 사장님 «화촉 서는 분이 다른 곳들 형태랑 다르다 · 버튼이 지저분하게 2줄»] 폰은 «모든» 고르기 줄이 이름표 위 · 칩 아래(종전엔 목소리 · 예시 줄만 · 서는 분 · 입장 멘트 · 읽는 방식 · 먼저 읽는 분 · 누가 · 말투 · 인사 말 · 무엇을 · 받는 분은 왼쪽 64px 이름표 칸이 칩 자리를 먹어 들쭉날쭉 접혔다) · 이름표 왼쪽 칸으로 되돌리지 말 것 */
 .mk-vu-exs.cg-even{display:grid;grid-template-columns:repeat(var(--cgn,2),minmax(0,1fr));gap:6px}.mk-vu-exs.cg-even>.op-chip{width:100%;padding:0 8px;white-space:nowrap}   /* [VU_CHIP_EVEN] 창 칩 줄 — 넷 = 2 × 2 · 여섯 = 3 × 2(_cgEven 이 칸 수를 정한다 · 폭은 JS 가 재고 넣으니 미디어 조건 없음) */
 @media (max-width:460px){.ls-cg .cg-c.cg-even{display:grid;grid-template-columns:repeat(var(--cgn,2),minmax(0,1fr));gap:6px}.ls-cg .cg-c.cg-even>.op-chip{width:100%;padding:0 8px;white-space:nowrap}.ls-cg .cg-c.cg-even>:not(button){grid-column:1/-1}}   /* ★[CG_EVEN 2026-10-07] 한 줄에 안 들어가는 칩 줄은 3+1 처럼 들쭉날쭉 접지 않고 같은 폭 칸으로(넷 = 2 × 2 · 여섯 = 3 × 2 · 글이 안 들어가면 칸 수를 줄인다) · 한 줄에 들어가는 줄은 그대로 · _cgEven 이 잰다 */   /* [EX_ROW] 예시 줄도 같은 꼴(폰에서 이름표 위) — 한 묶음 안 칩 시작선이 한 줄 */   /* [R3-06] 좁은 폭에서만 라벨 위 · 칩 아래(VP_CHIP_ROW 원뜻) — 폭과 상관없이 두니 1280 에서 칩 시작선이 370 → 298 → 370 으로 들쭉날쭉했다 */
 /* ★[RAIL_IGNORE_1019] ② 칩 줄 — 레일(상담 말풍선) 자리를 비우지 않는다 — 2026-10-19 사장님 «우측버튼레일은 신경쓰지마 무시하고 폭넓게» 지시로 삭제 · 되살리지 말 것(종전 CHIP_FULL_1019 의 오른쪽 36px · 칩은 줄 끝까지 · 같은 폭 칸 · 혼자 남는 칩 없음은 그대로) */
@@ -1270,6 +1272,7 @@ body.pvopen{overflow:hidden}   /* [PV_ACT_STICKY] 창이 열린 동안 뒤 쪽�
 @media (min-width:461px){ .ls-cg .cg-c.cg-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:center} .ls-cg .cg-c.cg-grid>.op-chip{grid-column:span var(--cgs,1);width:100%;padding:0 8px;white-space:nowrap} .ls-cg .cg-c.cg-grid>:not(button){grid-column:1/-1} .ls-cg .cg-c.cg-grid>.cg-links{justify-self:end} .ls-cg .cg-c.cg-grid.cg-lkin>.cg-links{grid-column:var(--cglk,5)/-1} }   /* ★[CHIP_GRID_PC_1019 2026-10-19 사장님 «pc버전도 버튼 형태 좀 정렬 깔끔하게»] PC 칩 줄 = 6칸 격자 · 같은 크기 · 칸 선이 줄끼리 맞는다(칸 수는 _cgGrid 가 정한다) */
 @media (min-width:461px){ .ls-cg .cg-c.cg-even{display:grid;grid-template-columns:repeat(var(--cgn,2),minmax(0,1fr));gap:6px} .ls-cg .cg-c.cg-even>.op-chip{width:100%;padding:0 8px;white-space:nowrap} .ls-cg .cg-c.cg-even>:not(button){grid-column:1/-1} .ls-cg .cg-c.cg-even>.cg-links{justify-self:end} }   /* [CHIP_GRID_PC_1019] 6칸 격자에 못 서는 좁은 태블릿 쪽은 폰처럼 같은 폭 칸(둘 = 반반 · 넷 = 2 × 2 · 여섯 = 3 × 2) */
 @media (max-width:460px){.ls-vars>.ls-cg+.ls-cg,.lf-vars>.ls-cg+.ls-cg{margin-top:11px}}   /* [CG_TITLE] 폰은 제목이 칩 위에 선다 — 줄 사이 7 → 18px(제목 아래 6px 의 세 배) · 제목이 위 칩 줄이 아니라 제 칩과 한 묶음으로 읽힌다(TYPO_RHYTHM «라벨 위 여백은 아래의 2배 이상») */
+@media (max-width:460px){.ls-vars>.ls-cg+.ls-cg,.lf-vars>.ls-cg+.ls-cg{margin-top:calc(var(--cg-head-gap) * 2 - 7px)}}   /* ★[CG_HEAD_GAP_1130] 제목 아래가 --cg-head-gap(12)이 됐으니 제목 위는 그 두 배(24 = 줄 사이 7 + 17) — TYPO_RHYTHM «라벨 위 여백은 아래의 2배 이상» 그대로 · 위 11px 줄은 고정 줄이라 두고 여기서 덮는다 */
 /* ★[VS_LINK_TOP 2026-10-07 사장님 «3번으로 하는데 우측으로 붙이고 글씨도 같은 사이즈로 하고 위아래 정렬잡고»] 폰(≤460 · 이름표가 칩 위에 서는 폭)에선
    «확정 안내 보기 · 나레이션 자세히»를 칩 아래 제 줄이 아니라 질문 줄(«어떻게 준비할까요») 오른쪽 끝에 — 이름표와 같은 11px · 같은 줄 높이(1.4) · 글자 아래 선을 맞춘다.
    질문 줄은 제 높이 그대로(영상 아래 15px · 칩까지 6px = «참고 예시»와 같다) — 링크를 누르는 칸 44 는 글자 아래 선에서 «위로» 늘린다(칩 쪽으로 겹치지 않게).
@@ -2404,6 +2407,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 .bed-box .bed-info{margin:0 0 4px;font-size:12.5px;line-height:1.5;color:var(--sub);word-break:keep-all;text-wrap:pretty}
 .ls-bed.bed-one .bed-box .bed-info{display:none}   /* ★[BED_TITLE_ONE_1102] 같은 안내가 이름표 옆(.gl-sub)에 있다 — 두 번 말하지 않는다 */
 .ls-bed.bed-one .gl{grid-column:1/-1} .ls-bed.bed-one .gl{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px} .ls-bed.bed-one .gl .gl-sub{margin-left:0}   /* ★[BED_SUB_WRAP_1125] 이름표 옆 안내가 길면(테이블 인사 «… · 준비된 음악 약 30분») 넘친 꼬리만 이름표 밑으로 내려가 글이 찢겨 보였다 — 안내는 한 덩이로 옆에 서거나 통째로 다음 줄 */   /* [BED_TITLE_ONE_1102] PC 는 이름표 칸이 좁다(120) — 안내가 붙은 이름표는 줄 전체를 쓴다 */
+@media (max-width:460px){ .ls-bed .gl{margin-bottom:calc(var(--cg-head-gap) - 6px)} } @media (min-width:461px){ .ls-bed .gl{margin-bottom:calc(var(--cg-head-gap) - 8px)} }   /* ★[CG_HEAD_GAP_1130] 음악 줄(제목 위 · 곡 상자 아래)도 제목 아래 = --cg-head-gap(줄 간격 폰 6 · PC 8 을 빼고) */
 .ls-bed .gl .gl-sub{margin-left:10px;font-size:12.5px;font-weight:400;line-height:1.5;color:var(--sub);word-break:keep-all}   /* 안내 글 크기 · 색은 종전 안내 줄(.bed-info 12.5 · --sub) 그대로 */   /* ★[LIST_NO_PICK_1101] 목록 칸 안내 한 줄(이름표 아래) */
 .bed-box .mu-row{position:relative} .bed-box .mu-ld{flex:none;margin-left:auto;padding:0 6px 0 8px;font-size:12.5px;line-height:1.4;color:var(--sub);white-space:nowrap;pointer-events:none} .bed-box .mu-row .mu-ld{position:absolute;right:2px;top:50%;transform:translateY(-50%);background:var(--card,#fff)} .bed-box .mu-row .mu-ld.low{top:auto;bottom:8px;transform:none} .bed-box .mu-ld.fail{color:var(--seal)}   /* [ROW_FILL_PLAY_1101 보탬] 누른 곡 줄 오른쪽 «불러오는 중» · 자리가 모자라면 가수 줄 오른쪽 끝(low) */
 .bed-box .mu-row.mu-rowf .mu-ld{position:static;transform:none;align-self:center} .bed-box .mu-more{font-weight:400;font-size:12.5px;color:var(--sub);white-space:nowrap} .bed-box .mu-lfold{flex:none;align-self:center;margin-left:auto;padding:0 4px 0 10px;min-height:44px;-webkit-tap-highlight-color:transparent}   /* ★[LIST_FOLD_1102] 접힌 첫 줄 «외 n곡» · «펼치기/접기» 첫 줄 오른쪽 고정 */
@@ -4488,13 +4492,16 @@ function _prepKeep(k,fn){ var R=RitualOpen, li=function(){ return (R.prepOf(k,S)
 function _capNo(mut,add,k){ var R=RitualOpen; if(!R||!R.capOver||!isOpen()) return false; var t; try{ t=JSON.parse(JSON.stringify(S)); t.on=t.on||{}; mut(t); }catch(e){ return false; }
   /* ★★[EVENT_COUNT_CAP 검토 183] 담기 — 먼저 개수 규칙(본식 순간 6 · 긴 순간 3 · 테이블 인사 = 2) · 그 안에서는 자유(넘는 드문 조합은 엔진이 테이블 인사를 줄인다 · 한 줄 알림) ·
      길이 칩 — 줄이기 전 값(raw)으로 재서 넘으면 «다른 순간을 하나 빼거나 ○○을 짧게» 창 */
-  if(add&&R.countNo){ var cn=R.countNo(S,t); if(cn){ try{ ordTell({title:R.COUNT_MSG[cn].title, body:R.COUNT_MSG[cn].body}); }catch(e){} return true; } }
+  if(add&&R.countNo){ var cn=R.countNo(S,t); if(cn){ try{ ordTell(PK_CNT_SAY[cn]); }catch(e){} return true; } }   /* ★[PK_CNT_OFF_1130] 넘으려 할 때만 한 줄(PK_CNT_SAY · 엔진 COUNT_MSG 옛 창 글은 화면이 더 안 쓴다) */
   if(R.capOver(S,t,!add)){ try{ var cm=R.capMsg?R.capMsg(t,add,k):R.CAP_MSG; ordTell({title:cm.title, body:cm.body}); }catch(e){} return true; }
   if(R.tableCut&&R.tableCut(t)>R.tableCut(S)){ var mn=Math.round(R.tableSecOf(t)/60), _say=true; try{ if(!R.tableCut(S)) _TBL.said=null; _say=_tblSay(mn,t); if(_say) _TBL.said=mn; }catch(e){} if(_say) setTimeout(function(){ _noteToast(_tblMsg(mn)); },120); }   /* [RA5_TABLE_NOTE] 글로 줄인 알림과 같은 문구 · 같은 값이면 글 쪽이 다시 띄우지 않게 기억 */
   return false; }   /* [CAP_NEED_1031] add = 순간 담기 · 아니면 칩 · 길이(k = 그 순간) */
 /* [EVENT_COUNT_CAP] 카운터 한 줄 — 남은 개수만(분 숫자 없음) · ① 순간 더하고 빼기 · ② 모든 순간 보기 · ③ 한눈에 보기 */
-function _cntLine(cls){ var R=RitualOpen; if(!R||!R.countOf||!isOpen()) return ''; var c=R.countOf(S);
-  return '<p class="pk-cnt '+cls+'" data-fk="pkcnt:'+cls+'">고른 본식 순간 <b>'+c.n+'</b>/'+c.max+' · 긴 순간 <b>'+c.long+'</b>/'+c.longMax+'</p>'; }
+/* ★[PK_CNT_OFF_1130 2026-11-30 대표님 «고른 본식 순간 1/6 · 긴 순간 0/3 이거 제거»] 카운터 줄을 걷었다(① 순간 더하고 빼기 · ② 진행 줄 · ③ 한눈에 보기 — 같은 줄이라 함께 · COURSE_WIDE) ·
+   규칙(본식 6 · 긴 순간 3)은 그대로 · 넘으려 할 때만 한 줄 안내(COUNT_MSG) · 되살리기 금지 — 11/30 대표님 */
+function _cntLine(cls){ return ''; }
+/* [PK_CNT_OFF_1130] 넘칠 때 한 줄 — 본식 6 · 긴 순간 3(테이블 인사 = 2) · 긴 순간은 칸 표시가 없어졌으니 그 판에만 무엇이 긴 순간인지 한 줄 */
+var PK_CNT_SAY={ n:{title:'본식 순간은 6개까지 담을 수 있어요'}, long:{title:'긴 순간은 3개까지 담을 수 있어요', body:'덕담 · 축사 · 축가 · 식중 영상 · 편지 · 부모님께 인사 · 테이블 인사(2개로 세요)'} };
 /* ★★[MID17_TILE 2026-11-07 재검증 재수정 · 사장님 «마음의 순간에 식중 영상 칸을 따로 하나»] ① 식중 영상 칸 — 화면만의 열쇠(MIDV · 엔진 · 저장에는 없다).
    저장 값은 그대로 free 한 칸(S.on.free + S.freeWhat 'video' · 길이 S.freeLen) · 축사(freeWhat 'speech')와 같은 한 칸이라 둘 중 하나만.
    축사 칸 = free 담김 + 갈래가 영상이 아닐 때(옛 초안의 선물 · 기타는 «준비한 순서») · 식중 영상 칸 = free 담김 + 갈래 영상.
@@ -6297,17 +6304,23 @@ window.mkVsInfo=function(mom){ if(!_vsOk()) return; VS.open=true; VS.ph='info'; 
 function _vsInfoBody(){
   /* ★[VS_INFO_MIN 2026-10-07 사장님 «플레이 버튼까지는 없어도 될 거 같고 · 간략하게 미니멀하게 안내 개선»] 카드 둘 · 네 줄 표 · 들어 보기 단추 → 갈래마다 이름 · 한 문장 · «할 일» 한 줄.
      들어 보기는 순간 쪽 줄 머리 ▶ 에 있다(UP_BTN_OFF) — 설명 창에서 또 틀지 않는다. 이 창에서 «들어 보기» 단추를 되살리지 말 것 */
-  var col=function(id,ttl,say,todo){ return '<section class="mk-vsi-c" aria-labelledby="mkVsi_'+id+'"><h4 id="mkVsi_'+id+'">'+ttl+'</h4><p class="mk-vsi-s">'+say+'</p><p class="mk-vsi-t"><span>할 일</span> '+todo+'</p></section>'; };
+  /* ★[GUEST_VS_FIRST_1130 대표님 «저기서 선택 바로 할 수 있게»] 갈래마다 «고르기»(그 순간 칩과 같은 길 · 고르고 닫힌다) — VS_INFO(10/07 «고르기는 칩 한 곳에서만»)를 이 결정이 바꿨다 · 들어 보기 단추는 그대로 없다(VS_INFO_MIN) */
+  var _vm=VS.mom||'guest', _vk=_vm==='prevideo'?'pvVoice':_vm==='entry'?'entryVoice':'guestVoice', _vg=null; try{ _lGroups(_vm).forEach(function(g){ if(g.key===_vk) _vg=g; }); }catch(e){}
+  var _vOn=function(id){ return !!(_vg&&_vg.picked!==false&&_vpCur(_vm)===id); }, _vHas=function(id){ return _vpChoice(_vm).some(function(c){ return c[0]===id; }); };
+  var col=function(id,ttl,say,todo){ return '<section class="mk-vsi-c" aria-labelledby="mkVsi_'+id+'"><h4 id="mkVsi_'+id+'">'+ttl+'</h4><p class="mk-vsi-s">'+say+'</p><p class="mk-vsi-t"><span>할 일</span> '+todo+'</p>'
+    +(_vHas(id)?'<button type="button" class="op-chip mk-vsi-go'+(_vOn(id)?' on':'')+'" data-fk="mkvsigo:'+id+'" aria-pressed="'+_vOn(id)+'" onclick="mkVsInfoPick(\''+id+'\')">'+(_vOn(id)?'고른 목소리':'고르기')+'</button>':'')+'</section>'; };
   return '<div class="mk-vsi">'
     +col('ai','AI 두 분 목소리','<span>두 분 목소리로 AI가 읽어요.</span><span>실제 목소리와 조금 다를 수 있어요.</span>','각자 1분 한 번 읽기')
     +col('nar','스튜디오 나레이션','스튜디오 나레이터가 고른 멘트 그대로 읽어요.','없어요')
     +'</div><p class="mk-note mk-vsi-w"><span>'+esc(_vsWhere())+'에 쓰여요.</span><span>순간마다 따로 고를 수 있어요.</span></p>'   /* [VS_INFO_MIN] 두 문장 두 줄(외톨이 «있어요» 막기 · RD_SUM_2LINE 과 같은 꼴) */
-    +'<button type="button" class="mk-dlg-go" data-fk="mkvsdone" onclick="mkVsClose()">확인</button>'; }
+    +'<button type="button" class="mk-dlg-go" data-fk="mkvsdone" onclick="mkVsClose()">'+(_vg&&_vg.picked!==false?'확인':'나중에 고를게요')+'</button>'; }   /* [GUEST_VS_FIRST_1130] 아직 안 골랐으면 «나중에 고를게요» */
 window.mkVsPh=function(p){ VS.ph=p==='ai'?'ai':p==='info'?'info':'pick'; render(); };
 window.mkVsPick=function(v){ VS.inPick=true; VS.hint=''; try{ VS_KEYS.forEach(function(k){ _lSet(k,v==='ai'?'ai':'nar'); }); } finally{ VS.inPick=false; } _persist();
   if(v==='ai'){ VS.ph='ai'; var fill=function(){ ['groom','bride'].forEach(function(w){ if(VC.st&&(VC.st[w]||{}).ready) _vcAutoFill(w,false); }); }; if(VC.st) fill(); else _vcStatus(fill); render(); return; }   // 이미 만든 목소리가 있으면 빈 줄을 바로 채운다
   VS.open=false; MK.toast=_vsWhere()+_josa(_vsWhere(),'을','를')+' 스튜디오 나레이션으로 정했어요';   /* [R6-06] 창 문장(_vsWhere · R5-03)과 같은 함수 — 식전 영상을 뺀 식순에도 그 자리를 말했다 */ render(); };
-window.mkVsClose=function(){ VS.open=false; VS.hint=''; render(); };
+window.mkVsClose=function(){ if(VS.ph==='info'&&!S.vsAsked){ S.vsAsked=1; _persist(); }   /* [GUEST_VS_FIRST_1130] 닫으면(× · 확인 · 나중에) 다시 저절로 안 뜬다 */ VS.open=false; VS.hint=''; VS.auto=false; render(); };
+window.mkVsInfoPick=function(v){ var m=VS.mom||'guest', key=m==='prevideo'?'pvVoice':m==='entry'?'entryVoice':'guestVoice'; S.vsAsked=1; VS.open=false; VS.hint=''; VS.auto=false; _persist();   /* [GUEST_VS_FIRST_1130] 창 안 «고르기» = 칩 누름과 같은 길 */
+  lsChip(key, v==='ai'?'ai':'nar'); };
 window.mkVsVoicePg=function(){ VS.open=false; VS.hint=''; render(); mkGo('_voice'); };   /* 이미 그 쪽이면 mkGo 는 아무것도 안 한다 — 창은 먼저 닫는다 */   // [VS_READY_SHORT] 빠르기 · 다시 녹음은 그 쪽에서
 /* [VOICE_SETUP] 비교해 듣기 — 같은 자리를 스튜디오 나레이션으로(엔진에서 세 자리를 나레이션으로 돌린 판의 그 큐 파일) */
 function _narSrc(key){ if(!ENG||!ENG.RitualCue) return null; var s2=JSON.parse(JSON.stringify(S)); s2.guestVoice='nar'; s2.entryVoice='nar'; s2.pvVoice='nar'; var r; try{ r=ENG.RitualCue.build(s2,{mode:'preview'}); }catch(e){ return null; }
@@ -7934,7 +7947,11 @@ function renderMake(){
   var ps=_mkPages(), k=ps[_mkIdx()], _atWait=EMBED&&!_fillSeen&&m.at==='_voice'&&k!=='_voice';   /* ★[RELOAD_KEEP_AT 2026-10-05 사장님 «두 분 목소리에서 새로고침하면 이전 화면으로 간다»] 막 열린 창은 마이페이지가 AI 스위치를 알려 주기 전이라(orderFill) «두 분 목소리» 쪽이 아직 목록에 없다 — 그때 첫 쪽으로 m.at 을 덮어써 저장했다. 스위치를 받기 전에는 자리를 지우지 않는다 */
   if(!_atWait){ m.at=k; m.seen[k]=1; } LS.open=((k==='_sum'||k==='_voice')?null:k);
   if(MK.playOff&&MK.playOff.pg!==k) MK.playOff=null;   // [AI_PLAY_READY] 다른 쪽에서 띄운 한 줄은 걷는다
-  /* ★② 에 처음 들어올 때 저절로 뜨던 «안내 목소리 정하기» 창(S.vsAsked) 금지 — 2026-10-03 [VOICE_ONCE] 로 대신 · 예식 흐름 다음 쪽이 그 일을 한다(창은 «나레이션 자세히»로 연다) */   /* [R2-15] 스위치(AI)를 확인한 뒤에만 «봤다» — 임베드 첫 render 는 orderFill 전이라 창 없이 표시만 남겼다 */   // [VOICE_SETUP] ② 에 처음 들어온 때 한 번 — 창이 먼저(사장님 «② 들어갈 때 창으로 먼저»)
+  /* ★② 에 처음 들어올 때 저절로 뜨던 «안내 목소리 정하기» 창(VS.ph='pick') 금지 — 2026-10-03 [VOICE_ONCE] 로 대신 · 그 금지는 그대로(nochk) */
+  /* ★★[GUEST_VS_FIRST_1130 2026-11-30 대표님 14:25 «처음 하객 맞이 부분에서는 이 팝업이 떠 있는 걸 기본으로 · 저기서 선택 바로 할 수 있게»] 하객 맞이 쪽에 처음 들어오면
+     «안내 목소리, 무엇이 다른가요» 설명 창(VS.ph='info')이 열린 채로 — 창 안 «고르기»(칩과 같은 길 lsChip) · «나중에 고를게요» · 한 번 고르거나 닫으면 S.vsAsked(이 기기 초안 · SAVED_LOCAL)로 다시 안 뜬다 ·
+     «나레이션 자세히»로 언제든 다시 연다 · 스위치(AI · upLive)가 켜진 뒤에만(R2-15) · 되살리기 금지(자동으로 안 뜨게 되돌리기 금지) — 11/30 대표님 */
+  if(k==='guest'&&!S.vsAsked&&_vsOk()&&!VS.open&&!LP.big&&!VC.read&&!VC.panel&&!MK_REC){ VS.open=true; VS.ph='info'; VS.mom='guest'; VS.hint=''; VS.auto=true; }   /* [R2-15] 스위치(AI)를 확인한 뒤에만 «봤다» — 임베드 첫 render 는 orderFill 전이라 창 없이 표시만 남겼다 */   // [VOICE_SETUP] ② 에 처음 들어온 때 한 번 — 창이 먼저(사장님 «② 들어갈 때 창으로 먼저»)
   var h='<div class="op mk">'+(k==='_intro'?'':_mkStrip(k));   /* ★[VS_LINK_IN_ROW 2026-10-03 사장님] 순간 쪽의 «안내 목소리 · … · 나레이션 자세히» 한 줄(_vsBar) 금지 — 2026-10-03 사용자 지시로 삭제 · «나레이션 자세히»는 하객 맞이 · 식전 영상 · 입장의 «어떻게 준비할까요» 칩 줄 오른쪽 끝으로 옮겼다(_lChipRow) */   /* ★[FLOW_NO_VSBAR 2026-10-03 사장님] 예식 흐름 쪽의 «안내 목소리 · 나레이션 자세히» 한 줄 금지 — 2026-10-03 사용자 지시로 삭제 · 순간 쪽에는 그대로(목소리 창은 거기서 연다 · 처음 한 번 저절로 뜨는 것도 종전대로) */   // [VOICE_SETUP] 안내 목소리 한 줄 · 나레이션 자세히   // [MK_MIN] 고른 순서 쪽은 목록이 곧 길잡이 — 같은 이름을 진행 줄로 또 늘어놓지 않는다
   if(MK.toast&&!_dlgOn()){ h+='<p class="mk-toast" role="status">'+esc(MK.toast)+(MK.toastGo?' <button type="button" class="pk-link" data-fk="mktoastgo" onclick="mkToastGo()">인사 칸으로</button>':'')+'</p>'; MK.toast=''; }   /* [COMBO_171_1030 C01] 인사 칸 링크 */   // [REC_DLG] 창이 떠 있으면 알림은 창 안에
   if(k==='_sum') return h+_mkSum()+'</div>';
@@ -9858,7 +9875,8 @@ function _pkPanel(){
 }
 /* [FIX_MARK_O] 늘 있는 순간 표 — 누르는 단추가 아니다(그림 · 이름은 화면 읽기에) · 담김 ✓(먹빛 꽉 찬 동그라미)과 같은 26px 동그라미 · 속은 비고 가운데 점 */
 /* ★[PK_LONG_TAG_1125 2026-11-25 식순 다듬기 «고객이 처음 봤을 때»] ① 위 카운터 «긴 순간 n/3»이 무엇을 세는지 칸에 없었다 — 세는 칸 이름 옆에 작게 «긴 순간»(테이블 인사는 둘로 세니 «긴 순간 2») · 셈은 엔진 CNT_LONG 그대로 */
-function _pkLong(k,ek){ var R=RitualOpen; if(!isOpen()||!R||!R.CNT_LONG) return ''; var w=R.CNT_LONG[k]||R.CNT_LONG[ek]||0; return w?'<span class="pk-long">긴 순간'+(w>1?' '+w:'')+'</span>':''; }
+/* ★[PK_LONG_OFF_1130 2026-11-30 대표님 «긴 순간 이런 거 삭제하고»] 칸 이름 옆 «긴 순간» 표시를 걷었다 — 셈(엔진 CNT_LONG · 긴 순간 3)은 그대로 · 넘으려 할 때만 한 줄 안내(COUNT_MSG) · 되살리기 금지 — 11/30 대표님 */
+function _pkLong(k,ek){ return ''; }
 function _fixMk(cls){ return '<span class="'+cls+'" role="img" aria-label="늘 있는 순간 · 빼지 않아요"><i class="fixmk" aria-hidden="true"></i></span>'; }
 /* ★[CAKE_OFF_1013 2026-10-13 사장님 «케익은 빼자»] 새로 담지 않는 순간(RitualOpen.RETIRED · 케이크 커팅)은 담겨 있을 때만 칸을 보인다 —
    옛 초안이 담아 둔 케이크는 보이고 뺄 수 있다. 이 쪽을 연 동안 한 번 보인 칸은 빼도 자리에 남는다(누르자마자 칸이 사라져 줄이 흔들리지 않게 · 잘못 뺐으면 다시 담는다).
@@ -9868,8 +9886,8 @@ function _pkShow(k){ var R=RitualOpen; if(!(R.RETIRED&&R.RETIRED[k])) return tru
 /* ★★[SPEECH_SONG_1115 2026-11-15 대표님 23:05] 축사 · 축가 한 카드 — 칸 이름 자리가 곧 고르기(축사 | 축가 · 담기 전엔 둘 다 안 눌린 모양 · 누르면 그쪽을 담는다 · 담겨 있으면 그쪽으로 바꾼다).
    그림 = 담긴 쪽(안 담겼으면 축사) · 그림을 누르면 미리 보기 창 · ＋ = 축사 담기 · ✓ = 빼기 · 칸 한 줄은 PICK_COPY.pair */
 var PICK_COPY={   /* [SPEECH_SONG_1115] 카드 한 줄 · «누가 하나요?» 한 줄 — 3안 중 A(대본이 고른다 · 시안 표) */
-  tileOn:{ free:'가까운 분이 축하의 말을 전해요', song:'가까운 분이나 두 분이 직접 불러요' },   /* [NO_SHOW_1116] 공연 칸 글 걷음 */
-  tile:{ free:'가까운 분의 축하 · 하나를 골라 담아요', welcome:'두 분이 하객께 고마움을 전해요' },   /* [SPEECH_SONG_1115] 3안 + GPT 1라운드 → 추천(대본이 고른다) */
+  tileOn:{ free:'축하의 말을 전해요', song:'축하의 노래를 불러요', greet:'하객께 짧게 인사드려요', thanks:'하객께 감사문을 읽어요' },   /* ★[PK_PAIR_ONE_1130 대표님 11/30 «축사 · 축가 이 부분만 1줄»] 칩 줄이 이름 자리라 설명은 1줄(누가 하는지는 칩 · 창 «누가 하나요?»가 말한다) · 감사 인사 · 감사문 카드도 같은 꼴(COURSE_WIDE) · 옛 «가까운 분이 축하의 말을 전해요» · «가까운 분이나 두 분이 직접 불러요» · 되살리기 금지 — 11/30 대표님 */   /* [NO_SHOW_1116] 공연 칸 글 걷음 */
+  tile:{ free:'둘 중 하나를 골라 담아요', welcome:'하객께 고마움을 전해요', matjeol:'서로 마주 보고 고개 숙여 맞절해요', toast:'다 함께 잔을 들고 «위하여»를 외쳐요' },   /* ★[PK_TWO_LINE_1130] 1줄이던 칸 글 → 2줄(옛 엔진 TILE «서로 마주 보고 맞절해요» · «다 함께 잔을 들어 «위하여»» · 엔진은 그대로 — 판 번호 줄을 J-195 와 같이 쓰지 않게) */   /* ★[PK_PAIR_ONE_1130] 담기 전 1줄(옛 «가까운 분의 축하 · 하나를 골라 담아요» · «두 분이 하객께 고마움을 전해요») */   /* [SPEECH_SONG_1115] 3안 + GPT 1라운드 → 추천(대본이 고른다) */
   who:{ bless:'«아버지 축사»도 여기에 담아요. 아버님 · 어머님 누구든 하셔도 돼요.',   /* 창 설명이 이미 «누가»를 말해 겹치지 않는 쪽만(BOSS_STYLE 3) */
     free:'부모님 말씀은 «부모님 덕담»에서 해요. 축가는 두 분이 직접 불러도 돼요.',
     song:'부모님 말씀은 «부모님 덕담»에서 해요. 악기 연주는 어려워요 · 반주 음원(MR)으로 불러 주세요.',   /* ★[NO_INSTRUMENT_1116 2026-11-16 대표님 17:05 «악기 연주는 불가야»] 창에서 축가를 볼 때 · ② 만들기 쪽은 CARDS.song.one 이 이미 말한다(겹치지 않게) */   /* [PAIR_VIEW_1115] 축가 쪽을 볼 때 — 창 설명이 이미 «두 분 중 한 분 또는 함께»를 말한다(BOSS_STYLE 3) */
@@ -9890,7 +9908,7 @@ function _wPairTile(k,vw){ var R=RitualOpen, w=vw.wpair, v=R.firstVideo('welcome
   return '<div class="pk-tile pk-pairt'+(on?' on':'')+'">'
     +'<button type="button" class="pk-open" data-fk="pto:'+k+'" onclick="opPv(\''+k+'\')" aria-label="'+esc(WP_NAME)+' · 장면과 대표 나레이션 미리 보기"><span class="pk-media">'+media+'<span class="pk-play" aria-hidden="true">'+ICO_PLAY+'</span></span></button>'
     +'<div class="pk-txt pk-pairtx"><span class="pk-pair pk-pairw" role="radiogroup" aria-label="감사 인사 또는 감사문 · 둘 중 하나">'+chip('greet')+chip('thanks')+'</span>'
-    +'<span class="pk-s" aria-hidden="true" onclick="opPv(\''+k+'\')">'+esc(_n2(_nd(w?R.tileOf('welcome',S):PICK_COPY.tile.welcome)))+'</span></div>'
+    +'<span class="pk-s" aria-hidden="true" onclick="opPv(\''+k+'\')">'+esc(_n2(_nd(w?PICK_COPY.tileOn[w]:PICK_COPY.tile.welcome)))+'</span></div>'
     +'<button type="button" class="pk-sel'+(on?' on':'')+'" data-fk="opt:'+k+'" aria-pressed="'+(on?'true':'false')+'" aria-label="'+esc(on?WPN[w]+' 담기':'감사 인사 또는 감사문 담기')+'" onclick="opPkTgl(\''+k+'\')"><i aria-hidden="true">'+(on?'✓':'+')+'</i></button>'
     +'</div>'; }
 function _pkTile(k){

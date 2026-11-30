@@ -433,8 +433,13 @@ await sec('③-tone', async () => {
 await sec('③-order-audit', async () => {
   const { ctx, pg } = await open(390, null);
   await pg.route('**/assets/ritual-cue.js', async (rt) => { const body = fs.readFileSync(path.join(ROOT, 'assets/ritual-cue.js'), 'utf8') + "\n;(function(){ var C=self.RitualCue; if(!C) return; var b=C.build, n=0; C.build=function(){ n++; if(n%40===7) throw new Error('엔진 시험 오류 '+n); return b.apply(this, arguments); }; })();"; await rt.fulfill({ status: 200, contentType: 'text/javascript', body }); });
-  await pg.goto(`${BASE}/order-audit.html`); await pg.waitForTimeout(2500);
+  await pg.goto(`${BASE}/order-audit.html`);
+  /* [AUDIT_WAIT_LEDE_1130 J-1129-186] 고정 2.5초 대신 머리 글이 엔진 결과로 바뀔 때까지(«개예요» 또는 «못 불러왔어요») 최대 60초 기다린다(실측 약 0.5초).
+     이 칸이 빨강이던 진짜 까닭은 시간이 아니라 화면 고장이었다 — order-audit 이 사라진 DECLWHO 를 읽어 «엔진을 못 불러왔어요»에 멈춰 있었다([AUDIT_DECLWHO_1130]).
+     못 바뀌면 그대로 읽어 빨강(못 잰 것을 통과로 세지 않는다) */
+  const _t0 = Date.now(); try { await pg.waitForFunction(() => /개예요|못 불러왔어요/.test(((document.querySelector('.lede') || {}).textContent || '') + ((document.getElementById('list') || {}).textContent || '')), null, { timeout: 60000 }); } catch (e) {}
   const t = await pg.evaluate(() => (document.querySelector('.lede') || {}).textContent || '');
+  console.log('   (order-audit 머리 글까지 ' + (Date.now() - _t0) + 'ms)');
   ok('③ order-audit — 엔진이 던진 조합 수와 첫 글을 머리에 적는다(#34)', /★엔진 오류 \d+건 · 그 조합의 자리는 이 목록에서 빠졌어요 · 첫 글: .*엔진 시험 오류/.test(t), t.slice(0, 200));
   await ctx.close();
 });

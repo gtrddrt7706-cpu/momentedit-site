@@ -33,7 +33,7 @@ for (const [W, touch] of [[390, true], [1280, false]]) {
       return Promise.resolve({ ok: false }); };
     const o = window.postMessage.bind(window);
     window.postMessage = function (m, t) { if (m && m.type === 'momentedit:ritualFile') { const k = m.data.key; setTimeout(() => _mkUpDone({ key: k, ok: true, id: 'F' + k + Date.now(), name: m.data.name, at: '2026-10-04 10:00' }), 30); return; } return o(m, t); };
-    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.on.prevideo = 1; opSync();
+    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ S.on.prevideo = 1; opSync();
   });
   await nx(); await pg.waitForTimeout(1200);
   await pg.evaluate(() => mkVsOpen()); await pg.waitForTimeout(400);
