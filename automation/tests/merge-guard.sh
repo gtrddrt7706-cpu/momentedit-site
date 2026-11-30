@@ -25217,3 +25217,11 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/rite-pack.mjs >/dev/
 # ★[CT_NUM_LINING 2026-11-30 J-1129-198 R2-4 · 부장 판정] 계약서 조 번호 · 목차 · 바닥글 숫자 lining-nums · 목차 «중요» 10px — CSS 만(계약 글 그대로)
 chk '.toc-list a .tn,.art-num,footer{font-variant-numeric:lining-nums}' contract/v1-1.html 1
 chk '.toc-key{font-size:10px;' contract/v1-1.html 1
+# ★[REBOOK_SESSION_1130 2026-11-30 J-1129-174 켠 판에서 찾음] /schedule?me=1(세션 길)도 허용된 취소는 통과 — 막으면 다시 예약이 «취소된 상태»로 되돌아간다
+chk 'REBOOK_SESSION_1130' automation/consultation/consultation-booking.gs 4
+chk "if (!_rbA && (_bst === ST.CANCELLED || STAGE_EXCEPTIONS.indexOf(_cst) !== -1))" automation/consultation/consultation-booking.gs 1
+chk "if (!_rbS && (_bst2 === ST.CANCELLED || STAGE_EXCEPTIONS.indexOf(_cst2) !== -1))" automation/consultation/consultation-booking.gs 1
+chk 'REBOOK_SESSION_1130' scripts/audit/rebook.mjs 1
+chk 'REBOOK_NOW_1130' mypage.html 2   # [J-1129-174 켜기 전 점검 ㄱ] 허용된 취소면 NOW «새 시간으로 다시 예약하실 수 있어요.» · 카드는 제목 · 단추
+chk 'REBOOK_ERR_SLOT' mypage.html 1   # [ㄴ] 경고 줄 자리 미리 비움
+nochk "<div class=\"cc-sub\">원하시면 새 시간으로 다시 예약하실 수 있어요.</div>" mypage.html 0
