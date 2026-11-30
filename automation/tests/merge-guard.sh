@@ -25077,7 +25077,7 @@ nochk "(emb()?'':'<p class=\"bgm-note bed-note\">'+PUB_NOTE+'</p>')" assets/bgm-
 chk 'bgm-bed\.js?v=1130r1' order-preview.html 1
 chk 'bgm-form\.js?v=1130r1' order-preview.html 1
 chk 'R1_POLISH_1130' scripts/audit/r1-polish-1130.mjs 1
-chk "{ name: h, tests: 'entry-mr-console r1-polish-1130' }" .github/workflows/merge-guard.yml 1
+chk "{ name: h, tests: 'entry-mr-console scene-one-layer-1130 r1-polish-1130' }" .github/workflows/merge-guard.yml 1
 chk "var S={course:'open',exv:2,narEx:{open:2}" order-preview.html 1   # [R1_POLISH_1130 #3 OPEN_DEF 대표님 «추천대로»] 하객 맞이 «예식 시작 안내» 처음 말투 = 담백하게
 chk '^  var OPEN_DEF_EX = 2;$' assets/ritual-open.js 1
 chk "if (k === 'open' && v == null) v = OPEN_DEF_EX;" assets/ritual-open.js 1   # 칩을 정하지 않는 예시(정석 · 기록)도 담백하게
@@ -25091,3 +25091,13 @@ chk 'function _pcOn(){' mypage.html 1
 chk '당일 이동 순서는 예식 전에 디렉터가 알려 드려요' order-preview.html 1   # [R1_POLISH_1130 #13 NO_REH_WORD] NO_REHEARSAL_1013 — 따로 예행연습 없음
 nochk '당일 이동 순서는 리허설 때 정해요' order-preview.html   # 빌더가 읽는 스위치 함수 이름(바꾸면 _prepWord 도)
 if command -v node >/dev/null 2>&1; then node scripts/audit/r1-polish-1130.mjs >/dev/null 2>&1; _r1=$?; if [ "$_r1" = 1 ]; then echo 'FAIL r1-polish-1130: 식순 짓기 작은 고침(칩 차례 · 안내 줄 한 번 · 남은 일 같은 셈 · 채우기 · 그라데이션)이 깨졌습니다 — node scripts/audit/r1-polish-1130.mjs'; fail=1; elif [ "$_r1" = 0 ]; then echo 'ok r1-polish-1130: 식순 짓기 작은 고침'; else echo 'skip r1-polish-1130: 브라우저가 없어 재지 못함(CI 칸 h 가 잰다)'; fi; fi
+# ★★[SCENE_ONE_LAYER_1130 2026-11-30 J-1129-204 · 대표님 15:05 «모바일에서 끌어내리면 문자가 겹치는데 개선해 봐»] 장면 칸 — 밑 그림과 영상(둘 다 자막이 구워짐)이 한 번에 한 벌만 보인다
+#   영상이 보이는 동안 밑 그림 숨김 · 멈춤 · 끝이면 곧바로 보임 · 영상 없는 칸은 그대로 · 칸 = 한 덩어리(isolation) · R1_POLISH_1130 #1 그라데이션 함께 · 실렌더 검사 scene-one-layer-1130.mjs(main 판이면 빨강 · WebKit 없음 = 튕김 자체는 실기기)
+chk 'SCENE_ONE_LAYER_1130' order-preview.html 1
+chk '^\.lv,\.mk-vu-img,\.pv-media{isolation:isolate}$' order-preview.html 1
+chk '\.lv:has(>video:not(\.rest))>\.lv-still,\.mk-vu-img:has(>video:not(\.rest))>\.lv-still,\.pv-media:has(>video\.pv-v\.on)>\.pv-still{visibility:hidden;transition:visibility 0s linear \.3s}' order-preview.html 1
+chk 'R1_POLISH_1130 #1 SCENE_SHADE' order-preview.html 1
+chk "\.lv:not(\.none):not(\.art):not(\.mini)::after,\.pv-media:has(\.pv-still,video)::after,\.mk-vu-img:has(img)::after,\.pr-hm:has(img)::after,\.pk-media:has(img)::after{content:'';position:absolute" order-preview.html 1
+chk 'SCENE_ONE_LAYER_1130' scripts/audit/scene-one-layer-1130.mjs 1
+chk "{ name: h, tests: 'entry-mr-console scene-one-layer-1130 r1-polish-1130' }" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/scene-one-layer-1130.mjs >/dev/null 2>&1; _sl=$?; if [ "$_sl" = 1 ]; then echo 'FAIL scene-one-layer-1130: 장면 칸 밑 그림 · 영상 한 벌 · 그라데이션이 깨졌습니다 — node scripts/audit/scene-one-layer-1130.mjs'; fail=1; elif [ "$_sl" = 0 ]; then echo 'ok scene-one-layer-1130: 장면 칸 한 벌'; else echo 'skip scene-one-layer-1130: 브라우저가 없어 재지 못함(CI 칸 h 가 잰다)'; fi; fi
