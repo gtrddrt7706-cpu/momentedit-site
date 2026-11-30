@@ -2702,7 +2702,7 @@ function etaPaint(){ var e = $('#bEta'); if (!e) return; var t = (typeof R !== '
    검사 scripts/audit/console-smr-1130.mjs */
 var SMR = { st: '', id: '', name: '', dur: 0, url: '', g: 1, lu: null, pk: 0, el: null, node: null, gn: null, i: -1, ph: '', gen: 0, why: '' };
 /* ★[DAY_LUFS_T_1201 2026-12-01 대표님 01:25 J-177 ㋰ · 6-0] 당일 소리 목표 T 한 곳 — 축가 반주(SMR) · 영상 창(PJV)이 같이 읽는다 · 나레이션을 «내리기만»으로 맞추는 값(4-1 이 정함)이 오면 이 숫자만 바꾼다(검사도 이 줄을 읽는다) · 정점 −1 dBFS 아래 이득은 그대로 */
-var DAY_LUFS = -16;
+var DAY_LUFS = -19;   // [DAY_LUFS_T_1201] 4-1 확정 11/30(J-177) — 나레이션 목표와 같은 −19 LUFS · 내리기만 · 정점 −1
 var SMR_LUFS = DAY_LUFS, SMR_PEAK_DB = -1;
 function smrCue(c){ return !!(c && c.k === 'song' && c.live && c.live.doing === 'sing'); }
 function smrNeed(){ if (!SMR_ON || MODE === 'preview') return false; try { return (RitualCue.build(S, { mode: MODE }).cues || []).some(smrCue); } catch (e) { return false; } }
