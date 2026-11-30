@@ -155,7 +155,8 @@ try {
       const heart = () => { const s = [...document.querySelectorAll('.pk-act')].find((a) => /마음의 순간/.test(a.textContent)); return s ? [...s.querySelectorAll('.pk-tile')].map((t) => { const n = t.querySelector('.pk-n'); if (n) return n.textContent; const p = t.querySelector('.pk-pair'); return p ? [...p.querySelectorAll('.pk-pc')].map((b) => b.textContent).join(' · ') : '?'; }) : []; };
       const undo = () => { const u = document.getElementById('pkUndo'); return u && !u.hidden ? u.textContent : ''; };
       const ask = () => { const d = document.querySelector('.ord-ask'); const t = d ? d.textContent : ''; const y = document.querySelector('.ord-ask button'); if (y) y.click(); return t; };
-      const cnt = () => (document.querySelector('[data-fk="pkcnt:pk"]') || {}).textContent || '';
+      /* ★[PK_CNT_OFF_1130 대표님 11/30 «고른 본식 순간 n/6 · 긴 순간 n/3 이거 제거»] 화면 카운터 줄은 없다 — 셈은 엔진(countOf)으로 같은 꼴로 읽고 · 화면에 카운터가 다시 생기면 «화면 카운터!»로 빨강 */
+      const cnt = () => { if (document.querySelector('[data-fk^="pkcnt:"], .pk-cnt')) return '화면 카운터!'; const c = RitualOpen.countOf(S); return '고른 본식 순간 ' + c.n + '/' + c.max + ' · 긴 순간 ' + c.long + '/' + c.longMax; };
       const tap = async (k) => { document.querySelectorAll('.ord-ask').forEach((e) => e.remove()); const b = document.querySelector('[data-fk="opt:' + k + '"]'); if (!b) return false; b.click(); await w(250); return true; };
       const chip = async (x) => { document.querySelectorAll('.ord-ask').forEach((e) => e.remove()); const b = document.querySelector('[data-fk="pair:' + x + '"]'); if (!b) return false; b.click(); await w(250); return true; };
       const call = async (fn) => { try { fn(); } catch (e) { out.err = (out.err || '') + e.message + ' | '; } await w(200); };
@@ -228,7 +229,7 @@ try {
       !r.err && r.p1[0] === 'bless,free,midvid' && r.p1[1] === 'speech' && r.p2 === 'bless,midvid,song' && r.p3 === 'bless,free,midvid' && r.p4 === 'bless,midvid,song' && r.p5 === 'bless,free,midvid' && r.p6 === 'bless,midvid,song' && r.p7 === 'bless,song',
       { p: [r.p1, r.p2, r.p3, r.p4, r.p5, r.p6, r.p7], e: r.err });
     ok(W + ' [SPEECH_SONG_1115] 정석(축가 · 5개) + 식중 영상 = 담김(6/6 · 3/3 · 창 없음)', r.std0 === '고른 본식 순간 5/6 · 긴 순간 2/3' && /midvid/.test(r.std.s) && /song/.test(r.std.s) && r.std.c === '고른 본식 순간 6/6 · 긴 순간 3/3' && !r.std.a, { c0: r.std0, std: r.std });
-    ok(W + ' [MID17_TILE] 가족(6개) + 식중 영상 = 막힘 «본식 순간은 6개까지예요»', r.fam0 === '고른 본식 순간 6/6 · 긴 순간 3/3' && !/midvid/.test(r.fam.s) && /본식 순간은 6개까지예요/.test(r.fam.a), r.fam);
+    ok(W + ' [MID17_TILE · PK_CNT_OFF_1130] 가족(6개) + 식중 영상 = 막힘 한 줄 «본식 순간은 6개까지 담을 수 있어요»', r.fam0 === '고른 본식 순간 6/6 · 긴 순간 3/3' && !/midvid/.test(r.fam.s) && /본식 순간은 6개까지 담을 수 있어요/.test(r.fam.a), r.fam);
     ok(W + ' [SPEECH_SONG_1115] 가족(축가 · 6개) 카드 칩 «축사» = 바꾸기(개수 6/6 그대로 · 창 없음 · 축가 빠짐)', /free/.test(r.famSw.s) && !/song/.test(r.famSw.s) && r.famSw.c === r.fam0 && r.famSw.u === '축가 대신 축사를 담았어요' && !r.famSw.a, r.famSw);
     ok(W + ' [MID17_TILE · NARR_ROLE_1115] 미리 보기 창 = 식중 영상 판(이름 · 설명 · 대표 나레이션 = 엔진의 식중 영상 첫 줄 «' + r.mvIn + '» · 장면 영상 free.mp4 · «누가 하나요?»가 축사 · 축가와 따로라고 말한다)', !!r.pv && r.pv.t === '식중 영상' && /영상/.test(r.pv.q) && !/축하의 말/.test(r.pv.q) && !!r.mvIn && !!r.pv.line && r.pv.line.text === r.mvIn && r.pv.line.text !== MID_OLD58 && /\/free\.mp4/.test(r.pv.vid) && /축사/.test(r.pv.who || '') && /축가/.test(r.pv.who || ''), r.pv);
     ok(W + ' [MID17_TILE] 창 «이 순간 담기» → 식중 영상 담김 · 창이 «✓ 담겨 있어요»', r.pvAdd.s === 'midvid' && /담겨 있어요/.test(r.pvAdd.act || ''), r.pvAdd);

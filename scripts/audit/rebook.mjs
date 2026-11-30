@@ -70,8 +70,8 @@ ok('⑥ 고를 예약금이 없으면 거절', G.handleRebookPick({ token: 't', 
 
 // ⑦ 정적
 const cb = fs.readFileSync(path.join(SITE, 'automation/consultation/consultation-booking.gs'), 'utf8'), mp = fs.readFileSync(path.join(SITE, 'mypage.html'), 'utf8');
-ok('⑦ 서버 스위치 REBOOK_ON = false 로 들어감', /\nvar REBOOK_ON = false;/.test(cb));
-ok('⑦ 화면 스위치 REBOOK_UI_ON = false 로 들어감', /\nvar REBOOK_UI_ON = false;/.test(mp));
+ok('⑦ 서버 스위치 REBOOK_ON = true (켬 · REBOOK_ON_1130)', /\nvar REBOOK_ON = true;/.test(cb));
+ok('⑦ 화면 스위치 REBOOK_UI_ON = true (켬 · REBOOK_ON_1130)', /\nvar REBOOK_UI_ON = true;/.test(mp));
 ok('⑦ submitSchedule 입구: 허용된 취소만 판정 · 아니면 지금 거절 글 그대로', /_rebookOk_\(row\.get\('개인코드'\)\)\) \{ _rbPlan = _rebookPlan_\(row\);/.test(cb) && /if \(!_rbPlan && String\(row\.get\('상태'\) \|\| ''\)\.trim\(\) === ST\.CANCELLED\) throw new Error\('취소된 예약입니다\. 다시 진행을 원하시면 카카오톡으로 문의해/.test(cb));
 ok('⑦ 끈 판 카드 문구 그대로(«다시 진행을 원하시면 카카오톡으로 문의해 주세요.»)', mp.indexOf("<div class=\"cc-sub\">다시 진행을 원하시면 카카오톡으로 문의해 주세요.</div>") > -1 && /if \(REBOOK_UI_ON && c\.rebook && url\)/.test(mp));
 ok('⑦ 종료 화면(고객 단계 취소)에서도 허용된 취소면 상담 카드를 그린다(스위치 뒤)', /if \(REBOOK_UI_ON && d\.stage==='취소' && d\.consult && d\.consult\.rebook\) renderConsult\(d\.consult, d\.product, d\);/.test(mp));

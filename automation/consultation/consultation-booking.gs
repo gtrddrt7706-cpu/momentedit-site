@@ -325,7 +325,7 @@ function handleAction(p) { _gsr_();
        use = 받은 예약금을 새 예약에 씀 → 환불 계좌 칸을 비움(거둠) · 입금확인 그대로
        refund = 환불은 그대로 받고 새로 냄 → 입금확인을 비우고 새 예약금 안내 · 환불 대상은 동의기록.rebookDeposit 로 남김(관리자 홈 환불 줄은 7부가 이것을 봄)
      이미 환불 끝(동의기록.환불완료) → 입금확인 · 환불완료를 비우고 새 예약금(되취소 때 환불 큐가 막히지 않게) */
-var REBOOK_ON = false;   // [REBOOK_1130] 켜는 날 대표님 승인(예약금 두 갈래) + T26 재검수(3-0) 뒤 한 줄 PR
+var REBOOK_ON = true;   // [REBOOK_ON_1130 · CEO 15:52 켜기 조건 충족] [REBOOK_1130] 켜는 날 대표님 승인(예약금 두 갈래) + T26 재검수(3-0) 뒤 한 줄 PR
 function _rebookOk_(code) {   // [REBOOK_1130] 스위치 + 관리자 허용 표시
   if (!REBOOK_ON) return false;
   code = String(code || '').trim().toUpperCase(); if (!code) return false;
