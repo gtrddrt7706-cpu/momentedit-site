@@ -573,7 +573,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 <!-- ★DECL_ADMIN_MIRROR — 식순 문안·선택지 원천. 선언 주체 라벨을 하드코딩하지 않고 여기서 읽는다.
      async/defer 금지(파일 헤더 4행) · 인라인 스크립트보다 먼저 로드돼야 DECLBY(선언문 원천)를 참조할 수 있다. -->
 <script src="/assets/ritual-data.js"></script><script src="/assets/dining-data.js?v=1105a"></script><script src="/assets/ritual-preview-link.js?v=1122t1"></script><!-- [CONSOLE_INJECT_1019] 당일 콘솔 주소의 식사 · 사진 · 하객 안내 유무 -->
-<script src="/assets/seat-plan.js?v=1122d"></script><!-- [SEAT_PLAN_9] 좌석표 프린트 번호 · 의자 방향 --><script src="/assets/rec-process.js"></script><!-- [RF_STUDIO_UP] 스튜디오 대신 올리기 — 두 분 화면과 같은 다듬기(한 원천) -->
+<script src="/assets/send-list.js?v=1123a"></script><!-- ★[RF_HUB_1130] 준비 파일 넷 «무엇이 해당하나» · 마감 · 상태 낱말 — 마이페이지와 같은 원천(SendList.build) --><script src="/assets/seat-plan.js?v=1122d"></script><!-- [SEAT_PLAN_9] 좌석표 프린트 번호 · 의자 방향 --><script src="/assets/rec-process.js"></script><!-- [RF_STUDIO_UP] 스튜디오 대신 올리기 — 두 분 화면과 같은 다듬기(한 원천) -->
 <script src="/assets/pub-consent.js?v=1129a"></script><!-- ★[PUBCONSENT_1129] 사진 공개 꼬리표(adminTag) · 스위치가 꺼져 있으면 안 그린다 -->
 <script src="/assets/snap-refs.js"></script><script src="/assets/dress-refs.js"></script><!-- [DRESS_ADMIN_ROWS] 시착 드레스 이름 · 사진 원천(고객 화면과 같은 파일) --><script src="/assets/err-codes.js"></script><!-- [ERR_CODES] 고객 화면 «(코드 S6)»의 뜻 — 검색창 «코드 찾기» · 고객 상세 «최근 실패» --><!-- [SNAP_REFS] 스냅 기획 장면 이름·준비물 원천(부부 화면·브리프와 같은 파일) -->
 <script>
@@ -1174,10 +1174,11 @@ function admRfLoad(){ var el=document.getElementById('admRf'), code=curDetail&&c
       return '<div class="kv"><span class="k">'+esc(LAB[k]||f.label||k)+'</span><span class="v"><b>'+kind+'</b> · '+esc(f.name)+' · '+f.kb+'KB · '+esc(f.at)+(f.late?' · <b style="color:var(--red)">D-7 뒤 바뀜</b>':'')
         +' <button type="button" '+BT+' onclick="admRfPlay(\''+esc(f.id)+'\',this)">들어 보기</button>'
         +' <button type="button" '+BT+' onclick="admRfOk(\''+esc(k)+'\','+(ok?'false':'true')+',\''+esc(f.id)+'\')">'+(ok?'확인 ✓ · '+esc(ok.at||''):ok0?'파일이 바뀌었어요 · 다시 확인':'확인')+'</button>'+upB+'</span></div>'; }).join('');
-    if(!ks.length) h='<div class="kv"><span class="k">파일</span><span class="v">두 분 목소리를 고른 자리가 없어요</span></div>';
-    h='<p class="note" style="margin:4px 0 6px;color:var(--sub);font-size:12px">확인할 것 · 목소리가 그 사람인지 · 하객 맞이 4번 줄에 안내 음성 알림 말이 남아 있는지 · D-5 쯤 한 번'+(nEmpty?' · 빈 줄 '+nEmpty+'개':'')+'</p>'+h;
+    var ph=admPrepHtml(d);   // [RF_HUB_1130] 준비 파일 넷
+    if(!ks.length&&ph) h=''; else if(!ks.length) h='<div class="kv"><span class="k">파일</span><span class="v">두 분 목소리를 고른 자리가 없어요</span></div>';
+    if(ks.length) h='<p class="note" style="margin:4px 0 6px;color:var(--sub);font-size:12px">확인할 것 · 목소리가 그 사람인지 · 하객 맞이 4번 줄에 안내 음성 알림 말이 남아 있는지 · D-5 쯤 한 번'+(nEmpty?' · 빈 줄 '+nEmpty+'개':'')+'</p>'+h;
     if(old.length) h+='<details style="margin-top:6px"><summary style="font-size:12px;color:var(--sub)">옛 파일 '+old.length+'개</summary>'+old.map(function(f){ return '<div class="kv"><span class="k">'+esc(f.label||'자리 모름')+'</span><span class="v">'+esc(f.name)+' · '+f.kb+'KB · '+esc(f.at)+' <button type="button" '+BT+' onclick="admRfPlay(\''+esc(f.id)+'\',this)">들어 보기</button></span></div>'; }).join('')+'</details>';
-    el.innerHTML=vh+h; }).catch(function(e){ el.textContent='파일 목록을 불러오지 못했어요 · '+_why(e); }); }
+    el.innerHTML=vh+h+ph; }).catch(function(e){ el.textContent='파일 목록을 불러오지 못했어요 · '+_why(e); }); }
 /* ★[VC_SLOTS 2026-09-28 · VC_FOLD_0928] AI 목소리 칸 — 요금제 칸은 예식마다 두 칸 쓰고 지우면 돌아온다 · 서버가 10분 캐시 */
 function admVcLine(v){ if(!v) return ''; var W={groom:'신랑',bride:'신부'}, me=v.me||{}, st=['groom','bride'].map(function(w){ var p=me[w]||{}; return W[w]+' '+(p.ready?'만듦':p.deleted?'지움 '+p.deleted:p.consent?'동의만':'없음'); }).join(' · ');
   return '<div class="kv"><span class="k">AI 목소리 칸</span><span class="v">'+(v.used==null?'?':v.used)+' / '+(v.total==null?50:v.total)+(v.plan?' · 요금제 '+esc(v.plan):'')+(v.on?'':' · 스위치 꺼짐')+(v.err?' · <b style="color:var(--red)">조회 실패 '+esc(v.err)+'</b>':'')+'<span id="admVcChars"></span></span></div>'
@@ -1239,6 +1240,36 @@ function admMuMrUp(btn){ var code=curDetail&&curDetail.code; if(!code) return; v
       .catch(function(e){ back(); toastErr('올리지 못했어요 · '+_why(e,{write:true})); }); };
     rd.onerror=function(){ back(); toastErr('이 기기가 파일을 읽지 못했어요 · 다시 눌러 주세요 (코드 M6)'); }; rd.readAsDataURL(f); };
   inp.click(); }
+/* ★★[RF_HUB_1130 2026-11-30 7부 받은 자료 한 판 J-1129-146] 준비 파일 넷 — 무엇을 받아야 하나 · 마감 · 상태 낱말은 assets/send-list.js(SendList.build) 한 곳(마이페이지와 같은 말).
+   한 줄 = 이름 · 상태(받음 · 다듬는 중 · 당일 준비 완료 / 안 받음 · 연락 필요) · 파일 이름 · 크기 · 받은 때 · 곡 이름 · 부르는 분 · [열기] · [다듬는 중] · [확인 ✓].
+   ✓ = «당일 쓸 수 있음»(그 파일 id 에 묶임 · 두 분 화면도 «당일 준비 완료») · 콘솔(6부)은 읽기만 · 자동 발송 없음(연락하기는 문자 앱을 여는 것까지) */
+function _admTodayKst(){ return new Date(Date.now()+9*3600e3).toISOString().slice(0,10); }
+function admPrepRows(d, files){ try{ if(!window.SendList) return []; var rd=(d&&d.mirror&&d.mirror.production&&d.mirror.production.ritualDraft)||{}; if(rd._v!==3) return [];
+    var wed=(d&&d.pin&&d.pin['예식일'])||'', L=SendList.build({ S:rd.S||{}, summary:rd.summary||{}, files:files||{}, wed:String(wed).slice(0,10), today:_admTodayKst() });
+    return (L.send||[]).filter(function(r){ return SendList.PREP_KEYS[r.key]; }); }catch(e){ return []; } }
+function admPrepHtml(rf){ var d=curDetail||{}, rows=admPrepRows(d, rf&&rf.prep||{}); if(!rows.length) return '';
+  var BT='class="btn-line" style="padding:2px 8px;font-size:12px"', okM=(rf&&rf.okMap)||{};
+  return '<div class="grp-l" style="margin-top:10px">준비 파일</div>'+rows.map(function(r){ var k=r.key, f=r.file, ok0=okM[k], ok=ok0&&f&&ok0.id&&f.id&&ok0.id===f.id;
+    if(f&&f.id){ var tw=[f.t,f.w].filter(Boolean).map(esc).join(' · '), st=ok?'당일 준비 완료':(f.st==='trim'?'다듬는 중':'받음');
+      return '<div class="kv"><span class="k">'+esc(r.name)+'</span><span class="v"><b>'+st+'</b> · '+esc(f.name||'')+' · '+(+f.kb||0)+'KB · '+esc(f.at||'')+(tw?' · '+tw:'')
+        +' <button type="button" '+BT+' onclick="admPrepOpen(\''+esc(f.id)+'\',this)">열기</button>'
+        +(ok?'':' <button type="button" '+BT+' onclick="admPrepSt(\''+k+'\',\''+(f.st==='trim'?'':'trim')+'\')">'+(f.st==='trim'?'다듬기 끝':'다듬는 중')+'</button>')
+        +' <button type="button" '+BT+' onclick="admRfOk(\''+k+'\','+(ok?'false':'true')+',\''+esc(f.id)+'\')">'+(ok?'확인 ✓ · '+esc(ok0.at||''):ok0?'파일이 바뀌었어요 · 다시 확인':'확인')+'</button></span></div>'; }
+    if(r.got&&r.text) return '<div class="kv"><span class="k">'+esc(r.name)+'</span><span class="v"><b>받음</b> · 붙여 넣은 글 '+r.text.length+'자 <button type="button" '+BT+' data-pk="'+k+'" onclick="admPrepText(this)">글 보기</button></span></div>';
+    return '<div class="kv"><span class="k">'+esc(r.name)+'</span><span class="v" style="color:var(--sub)">안 받음'+(r.status==='late'?' · <b style="color:var(--red)">연락 필요</b>':(r.dueWord?' · '+esc(r.dueWord):''))+' '+admPrepAsk(r.name)+'</span></div>'; }).join(''); }
+function admPrepText(btn){ var k=btn.getAttribute('data-pk'), r=admPrepRows(curDetail,{}).filter(function(x){ return x.key===k; })[0]; if(!r) return; admAlert({ title:r.name, body:r.text||'(글이 비어 있어요)' }); }
+function admPrepOpen(id,btn){ var code=curDetail&&curDetail.code; if(!code) return; var lab=btn.textContent; btn.disabled=true; btn.textContent='받는 중…';
+  gas('adminRitualFileGet', code, id).then(function(d){ btn.disabled=false; btn.textContent=lab; if(!d||!d.ok){ toastErr('파일을 받지 못했어요 · '+_why(d,{base:'다시 눌러 주세요'})); return; }
+    var mime=d.mime||'application/octet-stream', bin=atob(d.data), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); var b=new Blob([u],{type:mime});
+    if(/^audio\//.test(mime)) { _admPlay(b); return; }   // [ADM_PLAY_FAIL] 소리는 바로 재생 · 그 밖(원고 · 영상 · 그림)은 새 탭 또는 내려받기
+    var a=document.createElement('a'); a.href=URL.createObjectURL(b); if(/^(application\/pdf|image\/|video\/|text\/plain)/.test(mime)) a.target='_blank'; else a.download='받은 자료'; a.rel='noopener'; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },0); })
+    .catch(function(e){ btn.disabled=false; btn.textContent=lab; toastErr('파일을 받지 못했어요 · '+_why(e)); }); }
+function admPrepSt(key,st){ var code=curDetail&&curDetail.code; if(!code) return;
+  gas('adminRitualPrepSt', code, key, st).then(function(r){ if(!(r&&r.ok)) toastErr('상태를 바꾸지 못했어요 · '+_why(r,{base:'다시 눌러 주세요'})); admRfLoad(); })
+    .catch(function(e){ toastErr('상태를 바꾸지 못했어요 · '+_why(e,{write:true})); }); }
+function admPrepAsk(name){ var d=curDetail||{}, ph=d.phone?(window.meTelDigits?meTelDigits(d.phone):String(d.phone).replace(/[^0-9+]/g,'')):''; if(!ph) return '';
+  var body='[모먼트에디트] 예식 준비 · '+name+' · 아직 받지 못했어요. 마이페이지 «예식 준비»에서 올려 주세요.';
+  return '<a class="btn-line" style="padding:2px 8px;font-size:12px" href="sms:'+esc(ph)+'?body='+encodeURIComponent(body)+'">연락하기</a>'; }
 /* [RF_ROWS_0928] 빈 줄 [연락하기] — 문자 앱을 그 줄 이름을 담아 연다(보내기는 사람이) */
 function admRfAsk(k){ var d=curDetail||{}, ph=d.phone?(window.meTelDigits?meTelDigits(d.phone):String(d.phone).replace(/[^0-9+]/g,'')):''; if(!ph) return '';
   var L={g0:'하객 맞이 안내 1번(하객 입장 때)',g1:'하객 맞이 안내 2번(시작 10분 전)',g2:'하객 맞이 안내(시작 5분 전 · 옛 줄)',g3:'하객 맞이 안내 3번(시작 1분 전)',pv:'식전 영상 소개',entry:'입장 인사'}[k]||'두 분 목소리';   // [PV_INTRO]
@@ -3202,7 +3233,9 @@ function prodTrackDetail(dd,rd,fd,sd,seatToken,gi,sn,d){
        pv 파일 · AI 목소리 칸 · «마지막 실패»(V4 안내가 가리키는 줄)를 볼 길이 없었다. admRfLoad 는 이미 pv 를 그린다 */
     /* ★[REC_ADMIN 2026-09-27 코워크 «두 분 목소리» 3-8] 하객 맞이 · 입장 인사를 «두 분 목소리»로 고른 예식 — 파일 목록 · 들어 보기 · 확인 ✓ (D-5 쯤 스튜디오가 들어 봄) */
     (function(){ var pr=admAiPrinted(d.code); if(pr!=null&&pr!==admAiSig(d)) h+='<div class="kv"><span class="k">식순지</span><span class="v"><b style="color:var(--red)">식순지를 뽑은 뒤 AI 줄이 바뀌었어요 · 다시 뽑기</b></span></div>'; })();   /* [AI_NOTICE_0928 9-1] */
-    if(s3d.guestVoice==='couple'||s3d.entryVoice==='couple'||s3d.pvVoice==='couple') h+='<div class="grp-l">두 분 목소리 <button type="button" class="btn-line" style="margin-left:8px;padding:3px 10px;font-size:12px" data-fk="admrf" onclick="admRfLoad()">파일 보기</button></div><div id="admRf"></div>';
+    /* ★[RF_HUB_1130] 준비 파일 넷(축가 반주 · 준비한 순서 파일 · 덕담 원고 · 축사 원고)을 받을 식순이면 목소리를 안 골라도 이 칸을 연다 · 이름은 «받은 자료» */
+    var _rfV=(s3d.guestVoice==='couple'||s3d.entryVoice==='couple'||s3d.pvVoice==='couple'), _rfP=admPrepRows(d, null).length;
+    if(_rfV||_rfP) h+='<div class="grp-l">'+(_rfV?'두 분 목소리 · ':'')+'받은 자료 <button type="button" class="btn-line" style="margin-left:8px;padding:3px 10px;font-size:12px" data-fk="admrf" onclick="admRfLoad()">파일 보기</button></div><div id="admRf"></div>';
     h+=admMuBlock(s3d);   /* ★[MR_CONSOLE_1129] 입장 음악 · 멘트 아래(원곡 그대로 · 가사 빼고 · 잔잔하게) · 가사 빼기 반주를 스튜디오가 만들 예식은 할 일 한 줄 + 올리기 */
     /* ★★[PHOTO_SCENE_1031 검토 173] 작가 칸 — 순간별 담을 수 있는 장면(대표 1 + 참고 2 + 조건) · 원천 = 빌더 RitualOpen.sceneList 한 벌(summary.shots).
        재확인 = 첫 저장 뒤 순간 · 대상 · 인사 동작이 바뀌었을 때(음악 · 멘트만 바꾸면 안 뜬다 · sceneSig) · 고객 기기가 만든 값이라 글은 모두 esc([ADM_SUM_ESC]) */

@@ -1667,7 +1667,10 @@ function adminRitualFiles(code) {
     /* ★[VC_ON_CODE 2026-10-08 목소리 1라운드 86] 칸 정보는 모든 예식이 같이 쓰는 10분 캐시라 on 도 «예식 없이» 잰 값이었다 — 스위치 studio(시험 예식만)면 시험 예식에서도 «스위치 꺼짐».
        on 은 이 예식 기준으로 다시 단다 */
     vc.on = !!_vcCfg_(code).clone; } } catch (e) { vc = null; }   // [VC_SLOTS] 쓰는 칸 / 전체 칸 · 이 예식의 AI 목소리(키가 없으면 null · 화면에 안 보인다)
-  return { ok: true, code: code, wedding: wy, lateAfter: late, files: out, okMap: okMap, gone: props.getProperty('RFGONE_' + code) || '', vc: vc, sup: _rfStudioUps(code) };   // [RF_CON_NOOLD] 스튜디오가 대신 올린 기록 — 콘솔 · 관리 화면이 빈 줄에 쓰는 유일한 대체 파일
+  /* ★[RF_HUB_1130 2026-11-30 7부 받은 자료 한 판 J-1129-146] 준비 파일 넷(RF_PREP) 받은 기록을 덧붙인다 — 관리 화면이 줄 · 상태 · 곡 이름 · 부르는 분을 그린다.
+     덧붙임만(files · okMap · sup · vc 그대로) · 콘솔(6부)은 읽기만 · 꼴을 바꿀 땐 6-0 에 먼저 한 줄(11/30 창구) */
+  var prep = {}; try { prep = _rfPrepGet(code); } catch (e) { prep = {}; }   // [RF_HUB_1130]
+  return { ok: true, code: code, wedding: wy, lateAfter: late, files: out, okMap: okMap, gone: props.getProperty('RFGONE_' + code) || '', vc: vc, sup: _rfStudioUps(code), prep: prep };   // [RF_CON_NOOLD] 스튜디오가 대신 올린 기록 — 콘솔 · 관리 화면이 빈 줄에 쓰는 유일한 대체 파일
 }
 /* ★[RF_STUDIO_UP 2026-09-28 코워크 0928 6-7] 스튜디오 대신 올리기 — 카톡 · 메일로 파일을 보낸 고객을 위해 관리 화면이 줄마다 올린다.
    다듬기(6-3)는 관리 화면이 올리기 전에 같은 모듈(assets/rec-process.js)로 거친다. 기록 RFSTUDIO_<코드> = {자리: {id,name,at}} —
@@ -1698,13 +1701,30 @@ function _rfCurId_(code, key) { try { var cust = findCustomerByCode(code), S = c
 function _rfOkIs_(ok, id) { return !!(ok && ok.id && id && String(ok.id) === String(id)); }
 function adminRitualFileOk(code, key, on, fid) {
   _requireAdmin('');   // [REC_ADMIN]
-  code = String(code || '').trim(); key = String(key || '').trim(); if (!code || !RF_KEYS[key]) return { ok: false, error: '자리를 알 수 없어요.' };
+  code = String(code || '').trim(); key = String(key || '').trim(); if (!code || !(RF_KEYS[key] || RF_PREP[key])) return { ok: false, error: '자리를 알 수 없어요.' };   // [RF_HUB_1130] 준비 파일 넷(mr · fx · bl · sp)도 확인 ✓
   var props = PropertiesService.getScriptProperties(), m = {}; try { m = JSON.parse(props.getProperty('RFOK_' + code) || '{}') || {}; } catch (e) { m = {}; }
   /* ★[RFOK_FILE 2026-10-30 GPT 14차 점검(고객) 14-08] 확인 ✓ 는 «들은 파일»에 묶는다(id) — 종전엔 자리 이름에만 묶여, A 를 확인한 뒤 B 로 다시 만들어도 B 를 «확인함»으로 셌다(아침 보고 · 콘솔 둘 다).
      관리 화면이 지금 줄의 파일 id 를 넘긴다(옛 관리 화면이면 두 분 초안 → 스튜디오가 올린 파일 차례로 찾는다) · 확인 여부는 _rfOkIs_ 한 곳 */
-  fid = String(fid || '').trim(); if (on && !fid) fid = _rfCurId_(code, key);
+  var isPrep = !!RF_PREP[key], pm = isPrep ? _rfPrepGet(code) : null;   // [RF_HUB_1130]
+  fid = String(fid || '').trim(); if (on && !fid) fid = isPrep ? String(((pm || {})[key] || {}).id || '') : _rfCurId_(code, key);
+  if (on && isPrep && !fid) return { ok: false, error: '받은 파일이 없어요.' };   // [RF_HUB_1130] 없는 파일에 ✓ 를 달지 않는다
   if (on) m[key] = { by: _CURRENT_ADMIN || '관리자', at: fmtKST(new Date()), id: fid }; else delete m[key];
-  props.setProperty('RFOK_' + code, JSON.stringify(m)); return { ok: true, okMap: m };
+  props.setProperty('RFOK_' + code, JSON.stringify(m));
+  /* [RF_HUB_1130] 준비 파일의 ✓ = 두 분 화면 «당일 준비 완료»(st ready) · ✓ 를 풀면 상태도 비운다 — 두 분 화면과 콘솔이 같은 말을 하게 */
+  if (isPrep && pm && pm[key]) { pm[key].st = on ? 'ready' : ''; props.setProperty('RFPREP_' + code, JSON.stringify(pm)); }
+  return { ok: true, okMap: m, prep: isPrep ? (pm || {}) : undefined };
+}
+function adminRitualPrepSt(code, key, st) {
+  _requireAdmin('');   // [RF_HUB_1130]
+  /* ★[RF_HUB_1130 2026-11-30 7부 받은 자료 한 판] 준비 파일 «다듬는 중» 표시 — st 는 trim(다듬는 중) · ''(받음)만 받는다.
+     «당일 준비 완료»(ready)는 확인 ✓(adminRitualFileOk)가 함께 매긴다 · 두 분 화면(_rfPrepPub)이 읽는다 · 고객 발송 없음 */
+  code = String(code || '').trim(); key = String(key || '').trim(); st = String(st || '').trim();
+  if (!code || !RF_PREP[key]) return { ok: false, error: '자리를 알 수 없어요.' };
+  if (st !== 'trim' && st !== '') return { ok: false, error: '바꿀 수 없는 상태예요.' };
+  var props = PropertiesService.getScriptProperties(), pm = _rfPrepGet(code); if (!pm[key] || !pm[key].id) return { ok: false, error: '받은 파일이 없어요.' };
+  pm[key].st = st; props.setProperty('RFPREP_' + code, JSON.stringify(pm));
+  if (st === 'trim') { var m = {}; try { m = JSON.parse(props.getProperty('RFOK_' + code) || '{}') || {}; } catch (e) { m = {}; } if (m[key]) { delete m[key]; props.setProperty('RFOK_' + code, JSON.stringify(m)); } }   // 다시 다듬으면 ✓ 는 풀린다
+  return { ok: true, prep: pm };
 }
 /* ★[REC_PURGE 2026-09-27 코워크 3-7] 예식 뒤 30일 — 두 분 목소리 파일을 지운다(휴지통 · 드라이브가 30일 뒤 완전 삭제) · 기록 RFGONE_<코드>=지운 날.
    purgeAdvisorLog(주간 트리거)가 함께 부른다 · dry=true 면 지울 대상만 로그(previewRitualFiles). ScriptProperty RITUAL_FILE_PURGE_DAYS 로 일수 조정 */
