@@ -25206,3 +25206,5 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/console-smr-1130.mjs
 # ★[CT_NUM_LINING 2026-11-30 J-1129-198 R2-4 · 부장 판정] 계약서 조 번호 · 목차 · 바닥글 숫자 lining-nums · 목차 «중요» 10px — CSS 만(계약 글 그대로)
 chk '.toc-list a .tn,.art-num,footer{font-variant-numeric:lining-nums}' contract/v1-1.html 1
 chk '.toc-key{font-size:10px;' contract/v1-1.html 1
+# ★[STAMP_PING_QUIET_1130 2026-11-30 4-1 · COO 17:51] 배포 확인 핑이 «알 수 없는 동작 X3» 관리자 오류 메일로 가던 것 — 핑은 조용히 ok(바꾸는 것 없음)
+chk "case '__stamp_ping':" automation/consultation/consultation-booking.gs 1
