@@ -624,6 +624,51 @@ function _prepMissOf_(S, prep, wed, today) { _gsr_();
 // ============================ 홈 — 처리할 일 큐 + 진행 중 현황 (⑧ 재구성) ============================
 // v1(상담 4그룹) → Customers 주도 순회 + 상담예약 조인(개인코드). read 2번(풀폭)·인메모리 계산.
 // 끝난 고객(예외 미계약·취소·노쇼 + 결과물전달) = 아카이브 → 큐·현황 제외.
+/* ★★[COUNT_ONLY_1130 2026-11-30 COO 승인 J-1129-188 · 157 · 181] 숫자만 돌려주는 점검 함수 — GAS 편집기에서 한 번 실행(▶) · 로그에 숫자만.
+   실데이터 시트를 사람이 열지 않고 · 어느 세션에도 개인정보를 가져오지 않으려고 만들었다. 읽기만(쓰기 · 발송 0) · 이름 · 연락처 · 코드는 돌려주지도 로그에 쓰지도 않는다
+   (시험 줄을 거르려고 이름 칸을 «읽기»만 한다 · 거른 수만 숫자로).
+   ① 자료 정리 실제 삭제 스위치 PURGE_LIVE 와 «자료정리기록» 마지막 줄 날짜 · 모드
+   ② 돈 낸 사전 예약 = Customers «입금상태» 확인(계약금) — 시험 · 취소 · 노쇼 · 미계약 · 환불 완료 빼고 / 상담 예약금만 낸 수는 따로
+   ③ 예식일이 cut(기본 2027-06-30) 이전인 «임시고정 승인» · «계약 서명완료» · 둘 중 하나 수 */
+function adminCountsOnly(cut) {
+  _requireAdmin();   // [COUNT_ONLY_1130]
+  cut = /^\d{4}-\d{2}-\d{2}$/.test(String(cut || '')) ? String(cut) : '2027-06-30';
+  var out = { ok: true, asOf: _kstYmd(new Date()), cut: cut, purge: { live: false, lastLog: '', lastMode: '' }, paid: { contractDeposit: 0, consultDepositOnly: 0, excludedTest: 0, excludedStopped: 0, excludedRefunded: 0 }, before: { hold: 0, signed: 0, either: 0 } };
+  try { out.purge.live = String(PropertiesService.getScriptProperties().getProperty(PG.LIVE) || '') === 'Y'; } catch (e) {}
+  try { var lg = SpreadsheetApp.getActive().getSheetByName(PG.LOG); if (lg && lg.getLastRow() > 1) { var lv = lg.getRange(lg.getLastRow(), 1, 1, 2).getValues()[0]; out.purge.lastLog = lv[0] instanceof Date ? _kstYmd(lv[0]) : String(lv[0] || ''); out.purge.lastMode = String(lv[1] || ''); } } catch (e) {}
+  var cs = getCustomersSheet(), cc = buildHeaderIndex(cs), last = cs.getLastRow();
+  var rows = last >= P.DATA_START_ROW ? cs.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, cs.getLastColumn()).getValues() : [];
+  var g = function (rv, h) { var c = cc[h]; return c ? rv[c - 1] : ''; };
+  var STOP = ['취소', '노쇼', '미계약'], paidCodes = {}, testCodes = {};
+  var isTest = function (rv) { return /시험|테스트|test/i.test(String(g(rv, '신랑이름') || '') + ' ' + String(g(rv, '신부이름') || '')); };
+  rows.forEach(function (rv) {
+    var code = String(g(rv, '개인코드') || '').trim().toUpperCase(); if (!code) return;
+    var stage = String(g(rv, '현재단계') || '').trim(), rec = {}; try { rec = JSON.parse(String(g(rv, '동의기록') || '') || '{}') || {}; } catch (e) { rec = {}; }
+    var test = isTest(rv); if (test) testCodes[code] = 1;
+    var stopped = STOP.indexOf(stage) !== -1;
+    if (String(g(rv, '입금상태') || '').trim() === '확인') {
+      if (test) out.paid.excludedTest++; else if (stopped) out.paid.excludedStopped++; else if (rec.환불완료) out.paid.excludedRefunded++; else { out.paid.contractDeposit++; paidCodes[code] = 1; }
+    }
+    if (test || stopped) return;
+    var wed = _ymdOf(g(rv, '예식일')), h = rec.가예약 || null, hy = h ? _ymdOf(h.date) : '';
+    var held = !!(h && h.status === '승인' && hy && hy < cut);
+    var signed = String(g(rv, '계약상태') || '').trim() === '서명완료' && wed && wed < cut;
+    if (held) out.before.hold++; if (signed) out.before.signed++; if (held || signed) out.before.either++;
+  });
+  try {
+    var bs = getSheet(), bc = buildHeaderIndex(bs), bl = bs.getLastRow();
+    var brows = bl >= 2 ? bs.getRange(2, 1, bl - 1, bs.getLastColumn()).getValues() : [];
+    var bg = function (rv, h) { var c = bc[h]; return c ? rv[c - 1] : ''; }, seen = {};
+    brows.forEach(function (rv) {
+      var code = String(bg(rv, '개인코드') || '').trim().toUpperCase(); if (!code || seen[code] || testCodes[code] || paidCodes[code]) return;
+      if (String(bg(rv, '입금확인') || '').trim() !== '확인') return;
+      if (String(bg(rv, '상태') || '').trim() === '취소') return;
+      seen[code] = 1; out.paid.consultDepositOnly++;
+    });
+  } catch (e) { out.paid.consultDepositOnly = -1; }
+  Logger.log('[COUNT_ONLY_1130] ' + JSON.stringify(out));
+  return out;
+}
 function adminHome() {
   _requireAdmin();
   var name = _CURRENT_ADMIN || '관리자';
