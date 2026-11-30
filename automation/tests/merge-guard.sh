@@ -18517,7 +18517,7 @@ chk 'ADM_AI_LINE_D' admin.html 2
 chk 'function prodTrackDetail(dd,rd,fd,sd,seatToken,gi,sn,d)' admin.html 1
 chk "_lastQuery=q; _lastQueryKind='err';" admin.html 1
 chk 'ADM_CODE_NB' admin.html 2
-chk "||s3d.pvVoice==='couple') h+=" admin.html 1
+chk "||s3d.pvVoice==='couple'), _rfP=" admin.html 1   # [ADM_PV_VOICE_BTN] 식전 영상 소개만 두 분 목소리여도 칸이 열린다 · [RF_HUB_1130] 조건이 _rfV 로 옮겨 감(준비 파일만 있어도 열림)
 nochk "mErr('오류: '" admin.html
 nochk "toast('서버 연결이 안 돼요" admin.html
 nochk "toast('검색 실패')" admin.html
