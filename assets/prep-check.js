@@ -125,6 +125,9 @@
     /* 다음 확인 — 지금 묶음 뒤 아직 안 한 질문을 다시 묻는 날 */
     var na = ''; qs.forEach(function (q) { if (q.setup || q.got || !wed) return; var d = nextAskOf(q.k, cur ? cur.k : '', wed); if (d && (!today || d > today) && (!na || d < na)) na = d; });
     var left = L.left || 0;
+    /* ★[PC_BAND_DUE 2026-11-30 J-1129-198 디자인 R1 #21] «지금 확인할 것» 띠의 마감 — 띠에 든 질문 중 마지막으로 묻는 날이 가장 가까운 것(오늘 이후 · 지난 것은 뺀다).
+         맨 위 «다음 마감 M월 D일»이 질문에서 왔으면 창 안 어느 항목에도 그 날짜가 안 보였다 · 띠가 그 날을 말한다 */
+    var qDue = ''; Q.forEach(function (q) { if (q.setup || !wed) return; var d = addDays(wed, -LAST[q.k]); if (!d || (today && d < today)) return; if (!qDue || d < qDue) qDue = d; });
     /* [PC_LATE_ORDER_1129 ④] 가장 가까운 마감이 오늘이면 «다음 마감 M월 D일» 대신 «오늘 마감 n개»(보낼 것 + 질문 중 오늘이 마감인 것) */
     var nToday = 0;
     if (nd && today && nd === today) {
@@ -132,7 +135,7 @@
       qs.forEach(function (q) { if (!q.setup && !q.got && wed && addDays(wed, -LAST[q.k]) === today) nToday++; });
     }
     var sub = left ? ('남은 것 ' + left + '개' + (nToday ? ' · 오늘 마감 ' + nToday + '개' : nd ? ' · 다음 마감 ' + md(nd) : '')) : (na ? '다음 확인은 ' + md(na) : '모두 챙기셨어요');
-    return { win: cur, rec: rec, store: store, Q: Q, qs: qs, rows: rows, done: done, left: left, rowsLeft: rowsLeft, nextDue: nd, nextAsk: na, sub: sub,
+    return { win: cur, rec: rec, store: store, Q: Q, qs: qs, rows: rows, done: done, left: left, rowsLeft: rowsLeft, nextDue: nd, nextAsk: na, qDue: qDue, sub: sub,
       isNew: !!(store && rec.isNew), autoOpen: !!(store && !rec.auto && Q.length > 0) };   // 자동 열기는 저장소를 쓰는 기기에서 그 묶음 첫 «열기» 한 번
   }
   /* 카드 줄 · 정리 화면 맨 위 회색 한 줄 — 늘 plan().sub 한 곳 */

@@ -244,6 +244,7 @@ function adminCall(token, fn, args) { _gsr_();
       adminRitualFiles: adminRitualFiles, adminRitualFileGet: adminRitualFileGet, adminRitualFileOk: adminRitualFileOk, adminRitualPrepSt: adminRitualPrepSt, adminVoiceUsage: adminVoiceUsage, adminVoiceRead: adminVoiceRead, adminRitualFileUp: adminRitualFileUp,   // [VOICE_CLONE_0928] AI 목소리 칸 · 글자 · 읽은 녹음 · [RF_STUDIO_UP] 스튜디오 대신 올리기(80_production)   // [RF_HUB_1130] adminRitualPrepSt — 준비 파일 «다듬는 중»(없으면 단추가 «알 수 없는 요청»)
         // [REC_ADMIN] 두 분 목소리 — 관리 화면 목록 · 들어 보기 · 확인 ✓ / 당일 콘솔 미리 받기(80_production)
       adminNotifyText: adminNotifyText,   // [ADM_AC5]
+      adminRebookOk: adminRebookOk,   // [REBOOK_OK_BTN_1130] 취소된 고객 «다시 예약 허용» 켜기 · 끄기
       adminErrLog: adminErrLog,   // [ERR_CODE_GAS] 오류기록 — 고객 상세 «최근 실패» · 검색창의 사고번호(95_notify)
       /* ★★[CONTACT_FIX] 여기 등록을 빠뜨리면 화면·서버를 다 만들어도 기능이 통째로 죽는다 —
          adminCall 이 `{ok:false, error:'알 수 없는 요청: …'}` 를 돌려주고, 화면은 멀쩡히 그려지며
@@ -1478,7 +1479,8 @@ function adminDetail(code) {
 
   // 상담 27필드 + 상태·일정
   d.consult = cr ? _consultDetail(cr) : null;
-  d.rebookOn = (typeof REBOOK_ON !== 'undefined' && REBOOK_ON === true);   // [REBOOK_MARK_1130] 켜졌을 때만 취소 창에 «다시 예약 허용» 체크
+  d.rebookOn = (typeof REBOOK_ON !== 'undefined' && REBOOK_ON === true);
+  d.rebookOk = d.rebookOn ? String(PropertiesService.getScriptProperties().getProperty('REBOOK_OK_' + String(code || '').trim().toUpperCase()) || '') : '';   // [REBOOK_OK_BTN_1130] 지금 허용 중이면 그 시각(상세 단추 «허용 끄기»)   // [REBOOK_MARK_1130] 켜졌을 때만 취소 창에 «다시 예약 허용» 체크
   return d;
 }
 
@@ -1878,6 +1880,20 @@ function _rebookMark_(code, on) { _gsr_();
     p.deleteProperty(key);
   } catch (e) { Logger.log('REBOOK_MARK 실패: ' + (e && e.message)); }
   return false;
+}
+/* ★[REBOOK_OK_BTN_1130 2026-11-30 7부 J-1129-174 B · 7-8] 이미 취소된 고객(다시 예약하기를 켜기 전에 취소된 분)의 «다시 예약 허용»을 상세에서 켜고 끈다.
+   표시는 _rebookMark_ 한 곳(REBOOK_OK_<코드>) · 스위치(REBOOK_ON)가 꺼져 있으면 손대지 않고 거절 · 취소 단계 고객만 · 고객 발송 없음 · 처리 이력 한 줄 */
+function adminRebookOk(code, on) {
+  _requireAdmin();   // [REBOOK_OK_BTN_1130]
+  code = String(code || '').trim().toUpperCase(); if (!code) return { ok: false, error: '개인코드가 없어요.' };
+  if (typeof REBOOK_ON === 'undefined' || REBOOK_ON !== true) return { ok: false, error: '지금은 다시 예약하기가 꺼져 있어요.' };
+  var cust = findCustomerByCode(code); if (!cust) return { ok: false, error: '고객을 찾을 수 없어요.' };
+  if (String(cust.get('현재단계') || '').trim() !== '취소') return { ok: false, error: '취소된 고객만 바꿀 수 있어요.' };
+  var want = (on === true || on === 1 || on === '1');
+  _rebookMark_(code, want);
+  var now = !!PropertiesService.getScriptProperties().getProperty('REBOOK_OK_' + code);
+  try { _recordHandler(code, want ? '다시 예약 허용' : '다시 예약 허용 끔'); } catch (e) {}
+  return { ok: true, on: now };
 }
 
 // 변경 제안 (개선 A·F) — 날짜·시간 입력 + 슬롯 충돌 검사
