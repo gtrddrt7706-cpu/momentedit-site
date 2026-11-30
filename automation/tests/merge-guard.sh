@@ -24578,6 +24578,7 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/send-list-sync.mjs >
 fi
 # ★[PREP_MISS_1130 2026-11-30 7부 J-1129-146 ③] 관리자 홈 «자료 빠짐 n» 칩 · 아침 보고 «준비 파일 마감 3일 안» — 서버(admin.gs _prepMissOf_)가 send-list.js 규칙으로 센다
 chk 'function _prepMissOf_(S, prep, wed, today)' automation/admin/admin.gs 1   # [PREP_MISS_1130] 원천 규칙을 옮긴 한 함수
+chk 'PREP_MISS_SYNC' automation/admin/admin.gs 1   # [PREP_MISS_SYNC] 홈 «자료 빠짐» 규칙 = send-list.js(scripts/audit/prep-miss-sync.mjs)
 chk 'if (_pm.n) prepMiss\[code\] = { n: _pm.n, late: _pm.late };' automation/admin/admin.gs 1   # [PREP_MISS_1130] 홈 응답에 코드 → 자료 빠짐 n · 마감 지남
 chk 'kindLine: kindLine, prepDue: prepDue,' automation/admin/admin.gs 1   # [PREP_MISS_1130] 아침 보고 줄(코드만 · 이름 · 연락처 없음)
 chk "if (brief.prepDue && brief.prepDue.length) rows.push(\['준비 파일 마감 3일 안" automation/platform/96_ai_cost.gs 1   # [PREP_MISS_1130] 아침 보고에 있을 때만 한 줄
