@@ -70,8 +70,8 @@ try {
 
   /* ── ⓪ 영상 창 단독 ── */
   { const cx = await b.newContext({ viewport: { width: 1280, height: 720 } }); const p = await cx.newPage(); await p.goto(`${BASE}/console-screen.html`); await p.waitForTimeout(300);
-    const v = await p.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, txt: document.body.innerText.trim(), fit: getComputedStyle(document.querySelector('video')).objectFit, on: window.__screen().on }));
-    ok('⓪ 영상 창 — 검은 바탕 · 영상 없음 = 꺼짐 · 글은 «한 번 누르면 전체 화면» 한 줄 · 화면에 맞춰 담기', v.bg === 'rgb(0, 0, 0)' && v.on === false && v.txt === '한 번 누르면 전체 화면' && v.fit === 'contain', v);
+    const v = await p.evaluate(() => ({ guard: !!document.querySelector('script[src="/shared/preview-guard.js"]'), bg: getComputedStyle(document.body).backgroundColor, txt: [...document.body.children].filter((e) => e.id !== 'mePreviewBar' && e.tagName !== 'SCRIPT').map((e) => e.innerText).join('').trim(),   /* 미리보기 띠(운영 주소가 아닐 때만 · preview-guard)는 빼고 */ fit: getComputedStyle(document.querySelector('video')).objectFit, on: window.__screen().on }));
+    ok('⓪ 영상 창 — preview-guard 줄 · 검은 바탕 · 영상 없음 = 꺼짐 · 글은 «한 번 누르면 전체 화면» 한 줄 · 화면에 맞춰 담기', v.guard && v.bg === 'rgb(0, 0, 0)' && v.on === false && v.txt === '한 번 누르면 전체 화면' && v.fit === 'contain', v);
     await cx.close(); }
 
   /* ── ① ② ③ 식전 영상 ── */

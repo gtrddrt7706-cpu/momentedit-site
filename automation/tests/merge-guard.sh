@@ -25211,6 +25211,8 @@ chk '.toc-key{font-size:10px;' contract/v1-1.html 1
 #   손님에게 보이는 화면이라 켜기 전 4단계 검토(6-0 → COO → CEO) · 처음 한 번 «창 관리» 권한 허용은 대표님(실기기 리허설) — 동작은 console-screen-1130 이 잰다(브라우저 · CI 칸 i)
 chk 'SCREEN_VIDEO_1130' console.html 6
 chk 'SCREEN_VIDEO_1130' console-screen.html 1
+chk '<script src="/shared/preview-guard.js"></script>' console-screen.html 1   # 콘솔과 같은 미리보기 보호 줄(6-0 PR 점검 ①)
+chk '<meta name="robots" content="noindex,nofollow">' console-screen.html 1
 chk "var PJV_ON = !GUEST && QS.get('pjv') === '1';" console.html 1   # 스위치 — 꺼져 있으면 지금 화면 그대로
 chk "if (typeof pjvTap === 'function' && pjvTap()) return;" console.html 1   # 영상 큐 사람 구간 첫 GO = 영상 창 열기 · 영상 시작
 chk "  if (PJV.ph === 'play') return true;" console.html 1   # 나오는 동안 GO 쉼(프리젠터 실수로 영상이 끊기지 않게)
