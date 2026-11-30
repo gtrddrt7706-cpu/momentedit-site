@@ -48,5 +48,32 @@ if (src) {
 }
 const gs = fs.readFileSync(path.join(ROOT, 'automation/admin/admin.gs'), 'utf8');
 ok(/d\.rebookOn = \(typeof REBOOK_ON !== 'undefined' && REBOOK_ON === true\);/.test(gs), '⑫ adminDetail 이 rebookOn 을 준다(스위치 그대로)');
+// ⑬~⑳ [REBOOK_OK_BTN_1130 J-1129-174 B] 이미 취소된 고객 «다시 예약 허용» 켜기 · 끄기(상세 단추 · adminRebookOk)
+//   MUT=anystage 로 깨 보기(취소가 아닌 고객에게도 세우게) → ⑯ 이 빨강이어야 한다
+if (process.env.MUT === 'anystage') G.adminRebookOk = (c, on) => { G._rebookMark_(c, on === true); return { ok: true, on: !!P.getProperty('REBOOK_OK_' + String(c).toUpperCase()) }; };
+console.log('[REBOOK_OK_BTN_1130]');
+const K2 = 'REBOOK_OK_ME-RB2'; let stg = '취소';
+G.findCustomerByCode = () => ({ get: (h) => (h === '현재단계' ? stg : '') });
+G.REBOOK_ON = false; P.deleteProperty(K2);
+let r = G.adminRebookOk('me-rb2', true);
+ok(r.ok === false && !P.getProperty(K2), '⑬ 스위치 꺼짐 · 허용 켜기 거절 · 표시 안 세움', JSON.stringify(r));
+G.REBOOK_ON = true; hist.length = 0;
+r = G.adminRebookOk('me-rb2', true);
+ok(r.ok && r.on === true && !!P.getProperty(K2) && G._rebookOk_('ME-RB2') === true && /다시 예약 허용/.test(hist[0] || ''), '⑭ 켜짐 · 취소 고객 · 허용 켜기 → 표시 세움 · 고객 길이 읽음 · 이력', JSON.stringify([r, hist]));
+r = G.adminRebookOk('ME-RB2', false);
+ok(r.ok && r.on === false && !P.getProperty(K2) && /허용 끔/.test(hist[1] || ''), '⑮ 허용 끄기 → 표시 지움 · 이력', JSON.stringify([r, hist]));
+stg = '상담확정';
+r = G.adminRebookOk('ME-RB2', true);
+ok(r.ok === false && !P.getProperty(K2), '⑯ 취소가 아닌 고객은 거절(표시 안 세움)', JSON.stringify(r));
+ok(/adminRebookOk: adminRebookOk,/.test(gs), '⑰ adminCall 화이트리스트(FNS)에 있다');
+ok(/d\.rebookOk = d\.rebookOn \?/.test(gs), '⑱ adminDetail 이 지금 허용 시각(rebookOk)을 준다 · 꺼짐이면 빈칸');
+const blk = (html.match(/if\(d\.stage==='취소'\)\{\n[^\n]*\n/) || [''])[0];
+ok(/if\(d\.rebookOn\)\{[^\n]*ab\('rebookOk', d\.rebookOk\?'다시 예약 허용 끄기':'다시 예약 허용 켜기'/.test(blk), '⑲ 단추는 취소 단계 블록 안 · d.rebookOn 일 때만 · 허용 중이면 «끄기»');
+const fx = html.match(/function doRebookOk\(d\)\{[\s\S]*?\} \}\); \}/);
+if (fx) { const box = {}; const ctx = { b: (x) => x, li: (x) => '·' + x, openModal: (o) => { box.m = o; }, runAct: (a) => { box.a = a; } }; vm.createContext(ctx);
+  vm.runInContext(fx[0] + '; doRebookOk({code:"ME-RB2",names:"가 · 나",rebookOk:""}); var A1 = box; ', Object.assign(ctx, { box })); box.m.onYes(); const a1 = box.a;
+  vm.runInContext('doRebookOk({code:"ME-RB2",names:"가 · 나",rebookOk:"2026-11-30 10:00"});', ctx); box.m.onYes();
+  ok(a1[0] === 'adminRebookOk' && a1[2] === true && box.a[2] === false && /자동으로 가지 않아요/.test(box.m.text), '⑳ 창 «확인» → adminRebookOk(켜기/끄기) · 알림 안 감 줄', JSON.stringify([a1, box.a])); }
+else ok(false, '⑳ admin.html doRebookOk 를 찾음');
 console.log(fail ? `REBOOK_MARK 실패 ${fail}건` : 'REBOOK_MARK OK');
 process.exit(fail ? 1 : 0);

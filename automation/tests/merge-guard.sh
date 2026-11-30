@@ -3711,6 +3711,13 @@ case "$_acw" in
   *) echo "FAIL admincall-wired: 화면이 부르는데 화이트리스트에 없는 서버 함수가 있다 — 그 버튼은 죽어 있다 · node scripts/audit/admincall-wired.mjs"; fail=1 ;;
 esac
 chk 'ADMINCALL_WIRED' scripts/audit/admincall-wired.mjs 1
+# ★[ADMIN_FULL_1130 2026-11-30 7부 J-1129-174 A] 관리자 전 기능 점검 — 진짜 GAS(doPost) + 진짜 admin.html · 시험 고객 8 · 로그인부터 받은 자료까지 단추를 누르고 시트 결과를 잰다 · 실발송 0 · 브라우저 없으면 건너뜀(exit 2)
+node scripts/audit/admin-full.mjs >/tmp/_admin_full.out 2>&1; _afl=$?
+case "$_afl" in
+  0) echo "ok admin-full: 관리자 전 기능(로그인 · 홈 · 검색 · 상세 · 승인 · 제안 · 수락 · 취소 · 노쇼 · 입금 · 영수증 · 환불 · 결과물 · 보관 · 휴무 · 받은 자료) 서버 실패 0 · 화면 오류 0 [ADMIN_FULL_1130]" ;;
+  2) echo "skip admin-full: 브라우저가 없어 건너뜀 — node scripts/audit/admin-full.mjs" ;;
+  *) echo "FAIL admin-full: 관리자 기능 중 깨진 칸이 있다 — node scripts/audit/admin-full.mjs"; grep '^FAIL' /tmp/_admin_full.out | head -5; fail=1 ;;
+esac
 chk 'CONTACT_FIX' automation/admin/admin.gs 3
 # [CONTACT_SHADOW] 연락처를 고치면 «계약서가 읽는 사본»(동의기록.계약정보.groomPhone)까지 따라간다.
 #   70_journey 의 buildContractState 는 그 사본이 «이긴다» — 연락처만 고치면 서명된 계약서엔
@@ -25177,6 +25184,9 @@ chk '^var SCRIPT_PURGE_ON = false;' automation/platform/70_journey.gs 1   # [SCR
 # ★[REBOOK_MARK_1130 2026-11-30 J-1129-174 · 3-0 부탁 · 7부 몫] 관리자 취소 창 «마이페이지에서 다시 예약 허용» 체크(켜졌을 때만 · 기본 꺼짐) → REBOOK_OK_<코드> 세움 · 안 하면 지움 · 꺼짐은 손대지 않음
 chk "if (typeof REBOOK_ON === 'undefined' || REBOOK_ON !== true) return false;" automation/admin/admin.gs 1   # [REBOOK_MARK_1130] 꺼짐 = 손대지 않음
 chk 'var _rbOk = _rebookMark_(code, rebook);' automation/admin/admin.gs 1
+chk 'function adminRebookOk(code, on)' automation/admin/admin.gs 1   # [REBOOK_OK_BTN_1130] 취소된 고객 «다시 예약 허용» 켜기 · 끄기(스위치 꺼짐 · 취소 아님은 거절)
+chk 'adminRebookOk: adminRebookOk,' automation/admin/admin.gs 1   # [REBOOK_OK_BTN_1130] FNS 화이트리스트
+chk "if(d.rebookOn){ if(d.rebookOk)" admin.html 1   # [REBOOK_OK_BTN_1130] 단추는 취소 단계 · 스위치 켜졌을 때만
 chk "if(rbOn) a.push(!!(\$('cxRb')&&\$('cxRb').checked));" admin.html 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/rebook-mark.mjs >/dev/null 2>&1; _rm=$?; if [ "$_rm" != 0 ]; then echo "FAIL rebook-mark: 취소 창 다시 예약 허용 체크(꺼짐 그대로 · 세움 · 지움 · 기본 꺼짐)가 어긋났습니다 — node scripts/audit/rebook-mark.mjs [REBOOK_MARK_1130]"; fail=1; else echo "ok rebook-mark [REBOOK_MARK_1130]"; fi; fi
 # ★[HOME_DETAIL_R1_1130 2026-11-30 J-1129-198 R1 · 2-8 목록 · 대표님 14:47 «작은 것은 2-8 추천대로»] 홈 디테일 라운드 1
