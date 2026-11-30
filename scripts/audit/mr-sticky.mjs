@@ -31,7 +31,7 @@ const errs=[];
   await pg.goto(`http://127.0.0.1:${port}/order-preview.html?mr=1`,{waitUntil:'load'}); await pg.waitForTimeout(500); if(SHOT) await pg.screenshot({path:`${SHOT}/1-mr1-390.png`});
   const ls1=await pg.evaluate(()=>localStorage.getItem('me_mr_on'));
   await toEntry(pg,'?embed=1'); await upload(pg); const c1=await chips(pg); await shot(pg,'2-embed-on-390','.ls-mr');
-  ok('1 ?mr=1 한 번 → 이 기기 me_mr_on=1 · ?embed=1(마이페이지 안 꼴 · ?mr=1 없이)에서 올림 → 칩 셋', ls1==='1'&&c1&&c1.join('|')==='원곡 그대로|가사 빼고|잔잔하게', {ls1,c1});
+  ok('1 ?mr=1 한 번 → 이 기기 me_mr_on=1 · ?embed=1(마이페이지 안 꼴 · ?mr=1 없이)에서 올림 → 칩 셋', ls1==='1'&&c1&&c1.join('|')==='그대로|반주만|모노', {ls1,c1});
   await pg.goto(`http://127.0.0.1:${port}/order-preview.html?mr=0`,{waitUntil:'load'}); await pg.waitForTimeout(500); const ls2=await pg.evaluate(()=>localStorage.getItem('me_mr_on'));
   await pg.evaluate(()=>{ try{ localStorage.removeItem('me_ritual_draft'); }catch(e){} }); await ctx.clearCookies();
   await toEntry(pg,'?embed=1'); const pre=await pg.evaluate(()=>!!(window.S&&S.mu)); if(!pre) await upload(pg); else { await pg.waitForTimeout(800); }
@@ -41,7 +41,7 @@ const errs=[];
 /* 3 새 기기 */
 { const ctx=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:SHOT?2:1,hasTouch:true}); const pg=await ctx.newPage(); pg.on('pageerror',e=>errs.push(e.message));
   await toEntry(pg,'?embed=1'); await upload(pg); const c3=await chips(pg); const ls3=await pg.evaluate(()=>localStorage.getItem('me_mr_on')); await shot(pg,'4-new-device-embed-on-390','.ls-mr');
-  ok('3 새 기기(기억 없음 · ?embed=1 · ?mr=1 없이) — 올리면 칩 셋(기본 켬 [MR_ALL_ON_1130]) · 기기에 아무것도 안 적음', c3&&c3.join('|')==='원곡 그대로|가사 빼고|잔잔하게'&&ls3===null, {c3,ls3}); await ctx.close(); }
+  ok('3 새 기기(기억 없음 · ?embed=1 · ?mr=1 없이) — 올리면 칩 셋(기본 켬 [MR_ALL_ON_1130]) · 기기에 아무것도 안 적음', c3&&c3.join('|')==='그대로|반주만|모노'&&ls3===null, {c3,ls3}); await ctx.close(); }
 /* 4 안내 한 줄 */
 for(const W of [390,1280]){ const ctx=await br.newContext({viewport:{width:W,height:W<1000?844:900},deviceScaleFactor:SHOT?2:1,hasTouch:W<1000}); const pg=await ctx.newPage(); pg.on('pageerror',e=>errs.push(e.message));
   await toEntry(pg,''); const h0=await hint(pg); await shot(pg,`hint-none-${W}`,'.ls-mu');

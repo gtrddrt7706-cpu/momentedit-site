@@ -238,8 +238,18 @@
   var MR_ON=(function(){ try{ if(window.ME_MR_ON===true) return true; var q=location.search||'';
     if(/[?&]mr=1(&|$)/.test(q)){ try{ localStorage.setItem('me_mr_on','1'); }catch(x){} return true; }
     if(/[?&]mr=0(&|$)/.test(q)){ try{ localStorage.setItem('me_mr_on','0'); }catch(x){} return false; }
-    return localStorage.getItem('me_mr_on')!=='0'; }catch(x){ return true; } })();   /* ★★[MR_ALL_ON_1130 J-1129-195 대표님 11/30 14:20 «반영해 봐 · 확인해 보게»(아직 실제 고객 없음)] 기본 켬 — ?mr=1 없이 · 마이페이지 안(?embed=1)에서도 «멘트 아래» 칩 · ?mr=0 이면 끄고 그 기기에 «꺼짐»(me_mr_on=0)도 기억 · 받기 · 만들기 초(MR_TEST)는 지금처럼 ?mr=1 에서만 · 되돌림 = 이 두 줄의 기본값만 다시 끔(되돌림 PR) */   /* ★[MR_STICKY_1129 J-1129-30 부장 · COO 승인] 시험 스위치를 그 기기에 붙여 둔다 — ?mr=1 로 한 번 열면 이 기기 me_mr_on=1(새로고침 · 주소 잃음 · 마이페이지 안에서도 칩) · ?mr=0 이면 지움 · 손님 기기는 그대로 꺼짐(MR_SWITCH_1129 순서 그대로) */
-  var MR_K=['orig','ai','soft'], MR_T={orig:'원곡 그대로',ai:'가사 빼고',soft:'잔잔하게'}, MR_XF=0.3, MR_SR=44100, MR_CACHE='me-mr-v1';
+    return localStorage.getItem('me_mr_on')!=='0'; }catch(x){ return true; } })();   /* ★★[MR_ALL_ON_1130 J-1129-195 대표님 11/30 14:20 «반영해 봐 · 확인해 보게»(아직 실제 고객 없음)] 기본 켬 — ?mr=1 없이 · 마이페이지 안(?embed=1)에서도 «멘트 아래» 칩 · ?mr=0 이면 끄고 그 기기에 «꺼짐»(me_mr_on=0)도 기억 · 받기 · 만들기 초(MR_TEST)는 지금처럼 ?mr=1 에서만 · 되돌림 = 이 두 줄의 기본값만 다시 끔(되돌림 PR) */   /* ★[MR_STICKY_1129 J-1129-30 부장 · COO 승인] 시험 스위치를 그 기기에 붙여 둔다 — ?mr=1 로 한 번 열면 이 기기 me_mr_on=1(새로고침 · 주소 잃음 · 마이페이지 안에서도 칩) · ?mr=0 이면 지움(종전 · 그때는 손님 기기는 그대로 꺼짐 · 지금 기본은 위 MR_ALL_ON_1130)(MR_SWITCH_1129 순서 그대로) */
+  /* ★★[MR_ROW_NAME_1130 J-1129-206 대표님 18:33 «버튼 한 줄로 · 버튼 이름도 애매해 · 가사 없는 노래 선택하면 안 나와도 되잖아» · CEO «진행»] 칩 셋 한 줄 · 이름은 MR_N 한 곳(제목 · 칩 · 안내 글이 다 여기서) · 대표님 18:52 «모노로 하자» → 제목 «멘트 나올 때 음악» · 칩 «그대로 · 반주만 · 모노» · 칩 아래 풀이 «모노 · 목소리를 줄여 한 줄로»(종전 «멘트 아래 · 원곡 그대로 · 가사 빼고 · 잔잔하게» — 위 말투 칩 «잔잔하게»와 겹쳤다).
+       참고: soft 는 소리를 줄이는 게 아니라 가운데(목소리) 지우기(모노 · 크기는 낮추지 않고 리미터 · REC_SOFT_C_1129).
+       ★[MR_NOVOC_1130] 스튜디오 곡 중 연주곡(가사 없음)은 «반주만»을 숨긴다(칩 둘) — 드라이브 곡 목록에 값이 없어 여기 표(곡 키 → 1 = 가사 없음 · 없으면 «있음 또는 모름» = 칩 셋) · 올린 곡은 늘 셋 */
+  var MU_NOVOC={r3:1};   /* r3 결혼 행진곡(멘델스존 · 연주곡) · 나머지 r1 r2 r4 r5 r6 r8 r9 r10 은 노래가 있는 곡(r10 은 화면 가사만 없음) */
+  function mrNoVoc(mu){ return !!(mu&&mu.src==='rec'&&MU_NOVOC[mu.k]); }
+  function mrKeys(mu){ return mrNoVoc(mu)?['orig','soft']:MR_K; }
+  function mrV(mu){ var v=(mu&&mu.mr)||''; return (v==='ai'&&mrNoVoc(mu))?'orig':v; }   /* 연주곡에 «반주만»이 남아 있으면(옛 저장) «그대로» */
+  var MR_N={title:'멘트 나올 때 음악', aria:'멘트 나올 때 음악', orig:'그대로', ai:'반주만', soft:'모노', def:'모노 · 목소리를 줄여 한 줄로'};   /* ★[MR_NAME_ONE_1130] 이름은 이 한 줄 — 제목 · 칩 · 안내 글 · 알림이 다 여기서 나온다(조사 은/는 · 으로/로는 받침으로 고른다) */
+  function jB(w){ var c=String(w||'').charCodeAt(String(w||'').length-1)-0xAC00; return c>=0&&c<11172?c%28:0; }   /* 끝 글자 받침 번호(0 = 없음 · 8 = ㄹ) */
+  function jEun(w){ return w+(jB(w)?'은':'는'); } function jRo(w){ var b=jB(w); return w+((b&&b!==8)?'으로':'로'); }
+  var MR_K=['orig','ai','soft'], MR_T={orig:MR_N.orig,ai:MR_N.ai,soft:MR_N.soft}, MR_XF=0.3, MR_SR=44100, MR_CACHE='me-mr-v1';
   var MRW=null, MRQ={}, MRN=0, MJ={st:'',sig:'',p:0,a:0,b:0,buf:null,L:null,R:null,tk:0,up:'',uperr:'',utk:0,wl:null}, MSOFT={}, MREC={}, MGET={}, MCHK={};
   function mrOn(){ return MR_ON; }
   /* ★[MR_TEST_TIMER_1129 부장 11/29 «실기기 확인 · 67MB 받는 시간 · 만드는 시간»] 시험 주소(?mr=1)에서만 칩 아래에 받기 · 만들기 초를 보인다 — 고객 화면(스위치를 켠 뒤)에는 나오지 않는다 */
@@ -267,10 +277,10 @@
   function mrProg(){ var el=D.querySelector('.ls-mr [data-fk="mumr:ai"]'); if(el) el.style.setProperty('--wp',Math.round(clamp(MJ.p,0,1)*100)+'%'); }
   function mrStop(){ MJ.tk++; if(MJ.st==='run'){ mrStopW(); MJ.st=''; } mrWake(false); }
   function mrStart(again){ var u=upCur(), mu=St().mu; if(!u||!u.Sg||!mu||mu.src!=='up'||!upOn()) return; mrStop(); var tk=++MJ.tk, sig=mrSig(mu), w=mrWin(u);
-    MJ.st='run'; MJ.t0=Date.now(); MJ.td=0; MJ.t9=0; MJ.dl=false; MJ.p=0; MJ.sig=sig; MJ.a=w.a; MJ.b=w.b; MJ.buf=null; MJ.L=MJ.R=null; MJ.up=''; MCHK[sig]=1; mrWake(true); if(again) toast(again); mrRedraw();
+    MJ.st='run'; MJ.t0=Date.now(); MJ.td=0; MJ.t9=0; MJ.dl=false; MJ.p=0; MJ.dp=0; MJ.mp=0; MJ.sig=sig; MJ.a=w.a; MJ.b=w.b; MJ.buf=null; MJ.L=MJ.R=null; MJ.up=''; MCHK[sig]=1; mrWake(true); if(again) toast(again); mrRedraw();
     seg44(u.Sg.buf,u.Sg.o||0,w.a,w.b).then(function(x){ if(tk!==MJ.tk) throw new Error('STOP');
-      return mrRun('hq3',x.L,x.R,function(p){ if(tk!==MJ.tk) return; if(p.phase==='dl') MJ.dl=true; else if(!MJ.td&&(p.phase==='prep'||p.phase==='run')) MJ.td=MJ.dl?Date.now():MJ.t0; if(MR_TEST) mrTick(); MJ.p=p.phase==='dl'?0.25*(p.got/(p.total||1)):p.phase==='prep'?0.3:p.phase==='run'?0.3+0.7*(p.done/(p.total||1)):MJ.p; mrProg(); }); })
-    .then(function(r){ if(tk!==MJ.tk) return; MJ.t9=Date.now(); MJ.st='done'; MJ.p=1; MJ.L=r.L; MJ.R=r.R; MJ.buf=mrBuf(r.L,r.R); mrWake(false); var m2=St().mu; if(m2&&mrSig(m2)===sig&&m2.mrf&&m2.mrf.st==='studio') delete m2.mrf; scReset(); toast('가사를 뺐어요 · 들어 보세요'); mrSend(); mrRedraw(); })
+      return mrRun('hq3',x.L,x.R,function(p){ if(tk!==MJ.tk) return; if(p.phase==='dl'){ MJ.dl=true; MJ.dp=Math.min(1,(p.got||0)/(p.total||1)); } else if(!MJ.td&&(p.phase==='prep'||p.phase==='run')) MJ.td=MJ.dl?Date.now():MJ.t0; if(p.phase==='prep'||p.phase==='run') MJ.dp=1; if(p.phase==='run') MJ.mp=Math.min(1,(p.done||0)/(p.total||1)); mrTick();   /* [MR_ROW_NAME_1130] 받기 % · 만들기 % 를 손님 화면에도(종전: 시험 주소만 초) */ MJ.p=p.phase==='dl'?0.25*(p.got/(p.total||1)):p.phase==='prep'?0.3:p.phase==='run'?0.3+0.7*(p.done/(p.total||1)):MJ.p; mrProg(); }); })
+    .then(function(r){ if(tk!==MJ.tk) return; MJ.t9=Date.now(); MJ.st='done'; MJ.p=1; MJ.L=r.L; MJ.R=r.R; MJ.buf=mrBuf(r.L,r.R); mrWake(false); var m2=St().mu; if(m2&&mrSig(m2)===sig&&m2.mrf&&m2.mrf.st==='studio') delete m2.mrf; scReset(); toast(MR_N.ai.replace(/만$/,'')+'를 만들었어요 · 들어 보세요'); mrSend(); mrRedraw(); })
     .catch(function(err){ if(tk!==MJ.tk) return; mrWake(false); var m=String(err&&err.message||err); if(m==='STOP') return; MJ.t9=Date.now(); MJ.st='fail';
       var c=/받지 못|HTTP|sha256|fetch|network|Failed to fetch|load/i.test(m)?'M6':'M4', m3=St().mu; if(m3&&mrSig(m3)===sig){ m3.mrf={st:'studio',a:w.a,b:w.b,c:c}; save(); } mrRedraw(); }); }
   /* 스튜디오로 — 곡과 같은 길(마이페이지 → ritualFile) · 키 mumr */
@@ -292,7 +302,7 @@
     MSOFT={}; c=MSOFT[k]=seg44(u.Sg.buf,u.Sg.o||0,w.a,w.b).then(function(x){ return mrRun('center',x.L,x.R); }).then(function(r){ return {buf:mrBuf(r.L,r.R),o:w.a}; }); c.catch(function(){ delete MSOFT[k]; }); return c; }
   function mrRec(u,kind){ var id=u.k+'-'+kind, c=MREC[id]; if(c) return c; c=MREC[id]=recFetch(id).then(function(b){ return b.arrayBuffer?b.arrayBuffer():b; }).then(decode).then(function(buf){ return {buf:buf,o:0}; }); c.catch(function(){ setTimeout(function(){ if(MREC[id]===c) delete MREC[id]; },60000); }); return c; }
   /* 장면(이 순간 전체 듣기)이 쓸 반주 — 없으면 null(원곡 그대로) */
-  function mrFor(u){ var mu=St().mu, v=mu&&mu.mr; if(!MR_ON||!u||!u.Sg||!v||v==='orig') return Promise.resolve(null);
+  function mrFor(u){ var mu=St().mu, v=mrV(mu); if(!MR_ON||!u||!u.Sg||!v||v==='orig') return Promise.resolve(null);
     var soft=function(){ return mrSoft(u); };
     if(u.rec) return mrRec(u,v).catch(soft);
     if(v==='soft') return soft();
@@ -309,27 +319,28 @@
     try{ src.start(tp,pos-m.o,(H+0.05)-pos); }catch(x){}
     R.nodes.push(src); R.gains.push(gs,gm); R.mr={o:m.o,xs:xs,H:H,tp:tp,pos:pos}; return true; }
   /* 칩 줄 — 입장 음악 칸 안 · 같은 틀(이름표 · 칩 · 칩 아래 한 줄 bgm-note · 축사 · 편지 음악 줄 BGM_R1_1023 그대로) */
-  function mrRow(){ if(!MR_ON) return ''; var mu=St().mu, u=upCur(); if(!mu||!((mu.src==='up'&&upOn()&&u&&u.Sg)||recOn())) return ''; var v=mu.mr||'', rec=mu.src==='rec', run=!rec&&MJ.st==='run'&&MJ.sig===mrSig(mu);
-    return '<div class="ls-cg ls-mr" role="radiogroup" aria-label="멘트 아래 음악"><span class="gl" aria-hidden="true">멘트 아래</span><span class="cg-c">'
-      +MR_K.map(function(k,i){ var on=v===k, f=run&&k==='ai'; return '<button type="button" class="op-chip'+(f?' wfill wfp':'')+'" role="radio" aria-checked="'+on+'" tabindex="'+((on||(!v&&i===0))?0:-1)+'" data-fk="mumr:'+k+'"'+(f?' style="--wp:'+Math.round(MJ.p*100)+'%"':'')+' onclick="emAct(\'mr\',\''+k+'\')"><span class="cg-t" data-t="'+MR_T[k]+'">'+MR_T[k]+'</span></button>'; }).join('')
-      +mrNote(v,rec,run)+'</span></div>'; }
+  function mrRow(){ if(!MR_ON) return ''; var mu=St().mu, u=upCur(); if(!mu||!((mu.src==='up'&&upOn()&&u&&u.Sg)||recOn())) return ''; var v=mrV(mu), rec=mu.src==='rec', run=!rec&&MJ.st==='run'&&MJ.sig===mrSig(mu);
+    return '<div class="ls-cg ls-mr" role="radiogroup" aria-label="'+e(MR_N.aria)+'"><span class="gl" aria-hidden="true">'+e(MR_N.title)+'</span><span class="cg-c" style="--mrn:'+mrKeys(mu).length+'">'
+      +mrKeys(mu).map(function(k,i){ var on=v===k,   /* [MR_NOVOC_1130] 연주곡이면 «반주만» 없이 둘 */ f=run&&k==='ai'; return '<button type="button" class="op-chip'+(f?' wfill wfp':'')+'" role="radio" aria-checked="'+on+'" tabindex="'+((on||(!v&&i===0))?0:-1)+'" data-fk="mumr:'+k+'"'+(f?' style="--wp:'+Math.round(MJ.p*100)+'%"':'')+' onclick="emAct(\'mr\',\''+k+'\')"><span class="cg-t" data-t="'+MR_T[k]+'">'+MR_T[k]+'</span></button>'; }).join('')
+      +mrDef(mrKeys(mu))+mrNote(v,rec,run)+'</span></div>'; }
   function mrNote(v,rec,run){ var t='', mu=St().mu, f=(mu&&mu.mrf)||{};
-    if(!v) t=rec?'고르지 않으시면 원곡 그대로 흘러요':'가사 빼고는 처음 한 번 67MB 정도 받아요 · 고르지 않으시면 원곡 그대로예요';   /* 대표님 결정 4 · 11/29 «67MB 기준» — 누르기 전 · 칩 아래 한 줄 */
+    if(!v) t=rec?'고르지 않으시면 '+MR_N.orig+' 흘러요':jEun(MR_N.ai)+' 처음 한 번 67MB 정도 받아요 · 고르지 않으시면 '+MR_N.orig+'예요';   /* 대표님 결정 4 · 11/29 «67MB 기준» — 누르기 전 · 칩 아래 한 줄 */
     else if(v==='ai'&&rec) t='목소리가 조금 남을 수 있어요';
-    else if(v==='ai'&&run) t='만드는 동안은 잔잔하게로 들려 드려요 · <button type="button" class="pk-link" data-fk="mrstop" onclick="emAct(\'mrstop\')">그만두기</button>';
+    else if(v==='ai'&&run) t='몇 분 걸려요 · 다른 순간 먼저 하셔도 돼요 · '+(MJ.dl?'받기 '+Math.round((MJ.dp||0)*100)+'% · ':'')+'만들기 '+Math.round((MJ.mp||0)*100)+'%<br>만드는 동안은 '+jRo(MR_N.soft)+' 들려 드려요 · <button type="button" class="pk-link" data-fk="mrstop" onclick="emAct(\'mrstop\')">그만두기</button>';
     else if(v==='ai'&&f.st==='studio') t='이 기기에서는 만들지 못했어요 · 스튜디오가 대신 만들어 드려요 (코드 '+e(f.c||'M4')+')';   /* 대표님 결정 2 */
     else if(v==='ai'&&MJ.up==='fail') t='스튜디오로 보내지 못했어요 · <button type="button" class="pk-link" data-fk="mrsend" onclick="emAct(\'mrsend\')">다시 보내기</button> (코드 '+e(MJ.uperr||'U9')+')';
     else if(v==='ai'&&MJ.up==='up') t='스튜디오로 보내는 중이에요';
     else if(v==='ai') t='목소리가 조금 남을 수 있어요';   /* 정직한 한 줄(섹션 방 확정) */
     if(MR_TEST&&v==='ai'&&!rec&&MJ.t0&&MJ.sig===mrSig(mu)) t+=mrSec();
     return t?'<span class="bgm-note mr-note" data-fk="mrnote">'+t+'</span>':''; }
-  var MR_TT=0; function mrTick(){ if(MR_TT) return; MR_TT=setTimeout(function(){ MR_TT=0; var n=D.querySelector('.ls-mr [data-fk="mrnote"]'); if(n&&MJ.st==='run'){ var mu=St().mu; n.innerHTML=mrNote(mu&&mu.mr,mu&&mu.src==='rec',true).replace(/^<span[^>]*>|<\/span>$/g,''); } if(MJ.st==='run') mrTick(); },1000); }
+  function mrDef(ks){ return ks.indexOf('soft')>-1?'<span class="bgm-note mr-def" data-fk="mrdef">'+e(MR_N.def)+'</span>':''; }   /* [MR_ROW_NAME_1130] 칩 아래 풀이 한 줄(«모노»가 무엇인지) */
+  var MR_TT=0; function mrTick(){ if(MR_TT) return; MR_TT=setTimeout(function(){ MR_TT=0; var n=D.querySelector('.ls-mr [data-fk="mrnote"]'); if(n&&MJ.st==='run'){ var mu=St().mu; n.innerHTML=mrNote(mrV(mu),mu&&mu.src==='rec',true).replace(/^<span[^>]*>|<\/span>$/g,''); } if(MJ.st==='run') mrTick(); },1000); }
   function mrSync(box){ if(!MR_ON||!box) return; var r=box.parentNode.querySelector('.ls-mr'), h=mrRow(); if(!h){ if(r) r.parentNode.removeChild(r); return; } var t=D.createElement('div'); t.innerHTML=h; var nw=t.firstChild; if(r) r.parentNode.replaceChild(nw,r); else box.parentNode.insertBefore(nw,box.nextSibling); try{ if(typeof _cgEven==='function') _cgEven(); }catch(x){} if(!r) setTimeout(mrCheck,0); }
   function mrRedraw(){ var r=D.querySelector('.ls-mr'); if(!r){ var mb=D.querySelector('.ls-mu'); if(mb&&mrRow()) rowRedraw(); return; } var t=D.createElement('div'); t.innerHTML=mrRow(); var nw=t.firstChild; if(!nw){ r.parentNode.removeChild(r); return; } r.parentNode.replaceChild(nw,r); try{ if(typeof _cgEven==='function') _cgEven(); }catch(x){} }
-  function mrPick(k){ var mu=St().mu; if(!mu||MR_K.indexOf(k)<0) return; if(mu.mr===k){ mrRedraw(); return; } hush(); mu.mr=k; save(); scReset();
+  function mrPick(k){ var mu=St().mu; if(!mu||mrKeys(mu).indexOf(k)<0) return; if(mu.mr===k){ mrRedraw(); return; } hush(); mu.mr=k; save(); scReset();
     if(k==='ai'&&mu.src==='up'){ var u=upCur(), f=mu.mrf, n=u&&u.Sg?mrNeed(u):null; var have=(MJ.buf&&MJ.sig===mrSig(mu)&&n&&mrCovers(MJ,n))||(f&&f.st==='ok'&&n&&mrCovers(f,n))||(f&&f.st==='studio');
-      if(!have&&MJ.st!=='run'){ mrStart(); toast('다른 순서를 보셔도 돼요'); } else { if(MJ.buf&&!(f&&f.fid)&&MJ.up!=='up') mrSend(); toast('가사를 뺀 반주로 흘러요'); } }
-    else toast(k==='orig'?'원곡 그대로 흘러요':k==='soft'?'잔잔하게 흘러요':'가사를 뺀 반주로 흘러요');
+      if(!have&&MJ.st!=='run'){ mrStart(); toast('다른 순서를 보셔도 돼요'); } else { if(MJ.buf&&!(f&&f.fid)&&MJ.up!=='up') mrSend(); toast(MR_N.ai+' 흘러요'); } }
+    else toast(k==='orig'?MR_N.orig+' 흘러요':k==='soft'?jRo(MR_N.soft)+' 흘러요':MR_N.ai+' 흘러요');
     mrRedraw(); var b=D.querySelector('.ls-mr [data-fk="mumr:'+k+'"]'); if(b) try{ b.focus({preventScroll:true}); }catch(x){} }
   /* 다시 열었을 때 · 멘트 · 하이라이트를 바꿨을 때 — 구간이 모자라면 다시 만든다(이 기기에서 · 한 곡에 한 번 자동) */
   function mrCheck(){ if(!MR_ON) return; var mu=St().mu, u=upCur(); if(!mu||mu.src!=='up'||mu.mr!=='ai'||!u||!u.Sg||MJ.st==='run') return; var f=mu.mrf, n=mrNeed(u), sig=mrSig(mu);
@@ -904,7 +915,7 @@
     if(a==='updel'){ upDel(); return; }
     /* ★[MR_CHIPS_1129] 멘트 아래 칩 · 그만두기 · 다시 보내기 */
     if(a==='mr'){ mrPick(arg); return; }
-    if(a==='mrstop'){ mrStop(); var ms0=St().mu; if(ms0&&ms0.mr==='ai'){ delete ms0.mr; save(); } scReset(); toast('가사 빼기를 그만뒀어요'); mrRedraw(); return; }
+    if(a==='mrstop'){ mrStop(); var ms0=St().mu; if(ms0&&ms0.mr==='ai'){ delete ms0.mr; save(); } scReset(); toast(MR_N.ai.replace(/만$/,'')+' 만들기를 그만뒀어요'); mrRedraw(); return; }
     if(a==='mrsend'){ mrSend(); return; }
     /* [ENTRY_SONG_UP] 못 보낸 곡 다시 보내기 · 못 받은 곡 다시 불러오기 */
     if(a==='svagain'){ if(SV.file){ srvUp(SV.file); return; } fGet().then(function(b){ var mu=St().mu; if(!b||!mu) return; var f=b; try{ if(!(b instanceof File)) f=new File([b],(mu.name||'내 곡')+'.mp3',{type:b.type||'audio/mpeg'}); }catch(x){} srvUp(f); }); return; }
@@ -960,7 +971,7 @@
 
   EM.carry=carry; EM.carryHas=carryHas; EM.carrySig=carrySig;   /* [ENTRY_CARRY_1101] */
   EM.rowHtml=rowHtml; EM.sceneHtml=sceneHtml; EM.guideBody=guideBody; EM.after=after; EM.whole=whole; EM.paint=paintPill;   /* [ONE_PLAY_1013] 빌더 «이 순간 전체 듣기» 입구 · 빌더 재생 상태가 바뀔 때(_lPaint) 알약만 다시 */ EM.hush=function(o){ if(hush()) redraw(); if(RUN&&RUN===HAND){ if(o&&o.inner) return; scStop(); HAND=null; scPaint(); return; } scHalt(); };   /* ★[DETAIL_R4_1101 ②] 넘긴 장면을 끝까지 잦아들게 두는 것은 안에서 넘겨줄 때(lsRest)뿐 — 고객이 옮기기 · ■ · 다른 ▶ 를 누르면 장면까지 멈춘다(ENTRY_UNDER 회귀 · [DETAIL_R5_1101 규칙 7 ①②]) */   /* [ENTRY_UNDER_1101] 넘긴 장면은 잦아듦을 끝까지(빌더 곡이 겹쳐 받는다) */   /* 빌더가 제 소리를 틀 때(_stopMk) — 이 칸 ▶ 만 되돌리고 장면은 그 자리에 멈춘다(쪽 전체를 다시 그리지 않는다) */
-  EM._mr={ on:function(){ return MR_ON; }, set:function(v){ MR_ON=!!v; }, mj:function(){ return MJ; }, need:function(){ var u=upCur(); return u&&u.Sg?mrNeed(u):null; }, run:function(){ return RUN&&RUN.mr?RUN.mr:null; }, soft:function(){ var u=scSong(); return u?mrSoft(u):null; } };   /* [MR_CHIPS_1129] 시험용 */
+  EM._mr={ names:function(){ return MR_N; }, keys:function(){ return mrKeys(St().mu); }, on:function(){ return MR_ON; }, set:function(v){ MR_ON=!!v; }, mj:function(){ return MJ; }, need:function(){ var u=upCur(); return u&&u.Sg?mrNeed(u):null; }, run:function(){ return RUN&&RUN.mr?RUN.mr:null; }, soft:function(){ var u=scSong(); return u?mrSoft(u):null; } };   /* [MR_CHIPS_1129] 시험용 */
   EM.pickBody=pickBody; EM.pickClose=function(){ if(PREV&&PREV.key==='pick') PK.pos=pkNow(); hush(); };   /* [PICK_LISTEN_1129] 빌더 창이 그린다 · 닫으면 소리만 끈다 */
   EM._t={svName:svName /* [MU_FILE_NAME_1128] 시험용 */,pk:function(){ return PK; },openAt:openAt,openMark:openMark,recClean:recClean,REC_FIX:REC_FIX,lyHtml:lyHtml,lyOrig:lyOrig,ups:function(){ return UPS; },upParse:upParse,upSnap:upSnap,upCands:upCands,prev:function(){ return PREV&&PREV.key; },restore:function(){ return RESTORE; },
     pv:function(){ return PREV?{key:PREV.key,x0:PREV.x0,d:PREV.d,H:PREV.H}:null; },car:function(){ return {pre:CAR_PRE,len:CAR_LEN}; },   /* [PREV_12_60_1013] 점검용 — 지금 미리 듣기가 원곡 몇 초부터 몇 초 동안인가 */
