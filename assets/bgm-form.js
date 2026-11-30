@@ -99,11 +99,12 @@
   var SEG_BEFORE_ENTRY={ M1:1, M2:1 }, SEG_AFTER_PICK={ M5:1, M6:1, M7:1, M8:1 };
   function segRows(){ try{ return window.BgmBed?BgmBed.sumRows():[]; }catch(x){ return []; } }
   function segLi(r){ return '<li class="mk-vr bgm-seg" data-seg="'+r.id+'"><span class="mk-vt"><span class="mk-vn">'+e(r.t)+'</span></span></li>'; }
+  /* ★[R1_POLISH_1130 #7 GO_VERB] 한눈에 보기 입장 곡 줄 단추 «이동하기» → 안 골랐으면 «채우기» · 올렸는데 스튜디오로 못 보냈으면 «고치기»(order-preview 할 일 줄 · 완성 화면과 같은 말) */
   function sumHtml(){ var pk=pickRows(), sr=segRows();
     var un=entryUnsent(), en=un?'':entryNow(), one=un?'입장 곡 · 스튜디오로 보내지 못했어요':en?'입장 곡 · '+en:entryWant();   /* [BGM_FIX_1030 R1-7] */
     return '<section class="mk-sec mk-bgm"><h4>음악</h4><ul class="mk-vlist">'
       +sr.filter(function(r){ return SEG_BEFORE_ENTRY[r.id]; }).map(segLi).join('')
-      +'<li class="mk-vr bgm-sl"><span class="mk-vt"><span class="mk-vn">'+e(one)+'</span></span>'+(en?'':'<button type="button" class="rowbtn mk-vb" data-fk="bgmgo:entry" onclick="mkGo(\'entry\')">이동하기</button>')+'</li>'
+      +'<li class="mk-vr bgm-sl"><span class="mk-vt"><span class="mk-vn">'+e(one)+'</span></span>'+(en?'':'<button type="button" class="rowbtn mk-vb" data-fk="bgmgo:entry" aria-label="입장 곡 '+(un?'고치기':'채우기')+'" onclick="mkGo(\'entry\')">'+(un?'고치기':'채우기')+'</button>')+'</li>'
       +sr.filter(function(r){ return !SEG_BEFORE_ENTRY[r.id]&&!SEG_AFTER_PICK[r.id]; }).map(segLi).join('')
       +pk.map(function(r){ return '<li class="mk-vr bgm-pk" data-slot="'+r.id+'"><span class="mk-vt"><span class="mk-vn">'+e(r.t)+'</span></span></li>'; }).join('')
       +sr.filter(function(r){ return SEG_AFTER_PICK[r.id]; }).map(segLi).join('')
