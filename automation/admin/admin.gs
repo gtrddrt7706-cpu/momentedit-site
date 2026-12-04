@@ -3335,6 +3335,7 @@ function _adminMarkRefundedCore(code) { _requireAdmin();
    · 만들기는 스튜디오(관리 화면)에서만 · 스위치 DN_NAME(off|studio|on · 스크립트 속성 · 기본 off) · 실제 만들기는 4-1 의 _dnMake_ 를 부르기만 한다(없으면 «준비 중»).
    · 고침(같은 안 · 같은 이름/날짜로 다시)은 최대 3판 · 안 · 이름 · 날짜가 바뀌어 다시 만드는 것은 새 첫 판(셈에 안 넣음) · 고객 발송 없음 */
 var DN_KEYS = ['dn', 'dn2'], DN_PICKS = ['A', 'B', 'C', 'D', 'E', 'F'], DN_DEF = 'C', DN_FIX_MAX = 3;
+var DN_BUSY_MS = 6 * 60 * 1000;   // [DN_ADMIN_1204 · 7-0 검토 ②] «만드는 중» 6분 — 그 안이면 다시 누름 거절 · 넘으면 멈춘 판(GAS 실행 시간 상한)으로 읽는다
 function _dnGet_(code) { _gsr_();
   // [DN_ADMIN_1204] 지운 예식(RFGONE)은 빈 기록
   var p = PropertiesService.getScriptProperties(); code = String(code || '').trim(); if (!code || p.getProperty('RFGONE_' + code)) return {};
@@ -3347,7 +3348,7 @@ function _dnNow_(code) { _gsr_();
   var cust = null; try { cust = findCustomerByCode(String(code || '').trim()); } catch (e) { cust = null; } if (!cust) return null;
   var S = {}; try { S = ((_prodLoad(cust) || {}).ritualDraft || {}).S || {}; } catch (e) { S = {}; }
   return { how: S.declHow === 'narr' ? 'narr' : 'person', pick: DN_PICKS.indexOf(S.declPick) > -1 ? S.declPick : DN_DEF,
-    g: String(cust.get('신랑이름') || '').replace(/\s/g, ''), b: String(cust.get('신부이름') || '').replace(/\s/g, ''), date: _ymdOf(cust.get('예식일')) };
+    g: String(cust.get('신랑이름') || '').trim().replace(/ {2,}/g, ' '), b: String(cust.get('신부이름') || '').trim().replace(/ {2,}/g, ' '), date: _ymdOf(cust.get('예식일')) };   // [7-0 검토 ①] 띄어 쓴 이름 · 외국 이름은 그대로(스튜디오가 귀로 확인)
 }
 /* 한 판의 상태 — { okNow, why } · why = notMade · making · failed · nameChanged · dateChanged · optChanged · notChecked · person(가족 · 지인이 읽음) · '' */
 function _dnState_(rec, okMap, key, now) { _gsr_();
@@ -3356,7 +3357,7 @@ function _dnState_(rec, okMap, key, now) { _gsr_();
   if (now.how !== 'narr') return { okNow: false, why: 'person' };
   var r = (rec || {})[key];
   if (!r || (!r.id && r.st !== 'making' && r.st !== 'fail')) return { okNow: false, why: 'notMade' };
-  if (r.st === 'making') return { okNow: false, why: 'making' };
+  if (r.st === 'making') { if (r.t && Date.now() - (+r.t) > DN_BUSY_MS) return { okNow: false, why: 'failed', stalled: true }; return { okNow: false, why: 'making' }; }   // [7-0 검토 ②] 6분 지난 «만드는 중» = 멈춘 판(실패로 읽음 · 저장은 다음 만들기 때)
   if (r.st === 'fail' || !r.id) return { okNow: false, why: 'failed' };
   var m = r.made || {};
   if (key === 'dn' && !(m.g === now.g && m.b === now.b)) return { okNow: false, why: 'nameChanged' };
@@ -3375,7 +3376,7 @@ function _dnPub_(code, okMap) { _gsr_();
   if (!okMap) { try { okMap = JSON.parse(PropertiesService.getScriptProperties().getProperty('RFOK_' + String(code || '').trim()) || '{}') || {}; } catch (e) { okMap = {}; } }
   var now = _dnNow_(code), rec = _dnGet_(code), out = { decl: { how: now ? now.how : '', pick: now ? now.pick : DN_DEF, sw: _vcMode(PropertiesService.getScriptProperties(), 'DN_NAME') } };
   DN_KEYS.forEach(function (k) { var r = rec[k] || {}, s = _dnState_(rec, okMap, k, now);
-    out[k] = { id: s.why === 'notMade' || s.why === 'person' ? '' : String(r.id || ''), okNow: s.okNow, why: s.why, st: String(r.st || ''), at: String(r.at || ''), n: +r.n || 0, opt: String(r.opt || ''), err: String(r.err || '').slice(0, 120) }; });
+    out[k] = { id: s.why === 'notMade' || s.why === 'person' ? '' : String(r.id || ''), okNow: s.okNow, why: s.why, stalled: !!s.stalled, st: String(r.st || ''), at: String(r.at || ''), n: +r.n || 0, opt: String(r.opt || ''), err: String(r.err || '').slice(0, 120) }; });
   return out;
 }
 /* 확인 ✓ — adminRitualFileOk 가 dn · dn2 를 여기로 넘긴다 · 지금 쓸 수 있는 판(이름 · 날짜 · 안 같음)에만 단다 */
@@ -3407,13 +3408,16 @@ function adminDnMake(code, key) {
   if (typeof _dnMake_ !== 'function') return { ok: false, error: '이름판 만들기가 아직 준비 중이에요.' };
   var now = _dnNow_(code); if (!now) return { ok: false, error: '고객을 찾을 수 없어요.' };
   if (now.how !== 'narr') return { ok: false, error: '가족 · 지인이 직접 읽는 예식이에요.' };
-  if (key === 'dn' && !(/^[가-힣]{2,4}$/.test(now.g) && /^[가-힣]{2,4}$/.test(now.b))) return { ok: false, error: '고객 이름(한글 2~4자)이 비어 있어요.' };
+  /* [7-0 검토 ①] 빈 이름만 막는다(각 1 ~ 20자 · 줄바꿈 · 제어 문자 0) — 외국 이름 · 띄어 쓴 이름 · 4자 넘는 이름은 만든 뒤 스튜디오가 귀로 확인(고침 3판이 그 몫) */
+  var nmBad = function (x) { return !x || x.length > 20 || /[\u0000-\u001f\u007f]/.test(x); };
+  if (key === 'dn' && (nmBad(now.g) || nmBad(now.b))) return { ok: false, error: '고객 이름이 비었거나 너무 길어요(신랑 · 신부 각 20자까지).' };
   if (key === 'dn2' && !now.date) return { ok: false, error: '예식일이 아직 없어요.' };
   var rec = _dnGet_(code), r = rec[key] || {}, m = r.made || {};
+  if (r.st === 'making' && (!r.t || Date.now() - (+r.t) <= DN_BUSY_MS)) return { ok: false, error: '만드는 중이에요 · 잠시 뒤 다시 눌러 주세요.' };   // [7-0 검토 ②] 두 번 누름 · 겹친 만들기 거절(잠금 없이 · 6분 넘은 «만드는 중»은 멈춘 판이라 다시 만든다)
   var same = !!r.id && r.opt === now.pick && (key === 'dn' ? (m.g === now.g && m.b === now.b) : (m.date === now.date));
   var n = same ? (+r.n || 1) + 1 : 1;   // 같은 안 · 같은 이름(날짜)으로 다시 = 스튜디오 고침 · 바뀌어서 다시 = 새 첫 판
   if (n > DN_FIX_MAX) return { ok: false, error: '고침은 ' + DN_FIX_MAX + '판까지예요.' };
-  rec[key] = { id: r.id || '', name: r.name || '', at: fmtKST(new Date()), st: 'making', opt: now.pick, made: key === 'dn' ? { g: now.g, b: now.b } : { date: now.date }, n: n, err: '' };
+  rec[key] = { id: r.id || '', name: r.name || '', at: fmtKST(new Date()), t: Date.now(), st: 'making', opt: now.pick, made: key === 'dn' ? { g: now.g, b: now.b } : { date: now.date }, n: n, err: '' };
   _dnPut_(code, rec);
   var res; try { res = _dnMake_(code, { key: key, pick: now.pick, groom: now.g, bride: now.b, date: now.date, n: n }) || {}; } catch (e) { res = { ok: false, error: String(e && e.message || e) }; }
   rec = _dnGet_(code); var cur = rec[key] || {};

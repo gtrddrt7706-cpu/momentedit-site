@@ -1277,7 +1277,7 @@ function admDnHtml(rf){ var dc=rf&&rf.decl; if(!dc||!rf.dn) return '';
   if(dc.how!=='narr') return '<div class="grp-l" style="margin-top:10px">성혼 선언</div><div class="kv"><span class="k">읽는 길</span><span class="v">가족 · 지인이 직접 읽음 · 이름판 없음</span></div>';
   var D=window.ME_DECL_NAR, pick=dc.pick||'C', P=D&&D.PICKS?D.PICKS[pick]:null, cues=admDnCues(pick), BT='class="btn-line" style="padding:2px 8px;font-size:12px"';
   var head='안 '+esc(pick)+(P?' '+esc(P.nm)+' · 약 '+(+P.sec)+'초':'')+(cues.length>1?' · 콘솔 큐 '+(DN_NUM[cues.length]||cues.length)+'('+cues.map(esc).join(' · ')+')':'');
-  var row=function(k,lab){ var r=rf[k]||{}, w=r.why, st={notMade:'아직 없어요',making:'만드는 중',failed:'만들지 못했어요'+(r.err?' · '+esc(r.err):''),nameChanged:'이름이 바뀌었어요 · 다시 만들기',dateChanged:'예식일이 바뀌었어요 · 다시 만들기',optChanged:'문구가 바뀌었어요('+esc(r.opt||'?')+' → '+esc(pick)+') · 다시 만들기',notChecked:'됨 · 확인 전'}[w]||(r.okNow?'당일 쓸 수 있음':'');
+  var row=function(k,lab){ var r=rf[k]||{}, w=r.why, st={notMade:'아직 없어요',making:'만드는 중',failed:r.stalled?'멈춤 · 다시 만들기':'만들지 못했어요'+(r.err?' · '+esc(r.err):''),nameChanged:'이름이 바뀌었어요 · 다시 만들기',dateChanged:'예식일이 바뀌었어요 · 다시 만들기',optChanged:'문구가 바뀌었어요('+esc(r.opt||'?')+' → '+esc(pick)+') · 다시 만들기',notChecked:'됨 · 확인 전'}[w]||(r.okNow?'당일 쓸 수 있음':'');
     var b='';
     if(r.id&&w!=='making') b+=' <button type="button" '+BT+' onclick="admRfPlay(\''+k+':'+esc(r.id)+'\',this)">들어 보기</button>';
     if(w==='notChecked') b+=' <button type="button" '+BT+' onclick="admRfOk(\''+k+'\',true)">확인</button>';

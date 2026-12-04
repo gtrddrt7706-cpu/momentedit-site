@@ -5658,7 +5658,8 @@
    "ADM_CANCELLED_MSG",
    "UNDO_WINDOW_HOURS",
    "_LOCK_BUSY",
-   "DN_KEYS"
+   "DN_KEYS",
+   "DN_BUSY_MS"
   ],
   "consultation-booking": [
    "DETAIL_MAP",
@@ -5792,7 +5793,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-04 20:18 · 260efce",
+ "_생성": "2026-12-04 20:20 · 11a50a8",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",

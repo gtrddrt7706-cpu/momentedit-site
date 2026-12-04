@@ -29,6 +29,7 @@ const mkFile = (name) => { const id = 'DN' + (++seq); files[id] = { getId: () =>
 const made = [];
 G._dnMake_ = (code, o) => { made.push(o); if (o.groom === '실패') return { ok: false, error: '시험 실패' }; const id = mkFile('이름판 · ' + o.key + ' · ' + o.pick + '.mp3'); return { ok: true, id, name: '이름판 ' + o.key }; };
 if (process.env.MUT === 'nocheck') G._rfOkIs_ = () => true;
+if (process.env.MUT === 'busy0') G.DN_BUSY_MS = 0;   // 깨 보기 — «만드는 중» 창이 없으면 두 번 누름이 지나간다(⑪ 빨강)
 const setS = (S) => { w.C[G.PROD_TRACK_COL.ritual] = draft(S); };
 const files0 = () => G.adminRitualFiles(CODE);
 const st = (k) => { const r = files0()[k]; return r ? r.why + (r.okNow ? '+ok' : '') : 'none'; };
@@ -92,6 +93,26 @@ r = G.adminDnMake(CODE, 'dn');
 ok(r.ok === false && r.ecode === 'V4' && st('dn') === 'failed', '① 만들기 실패 → failed · V4', [r, st('dn')]);
 w.C.신랑이름 = '시험신랑';
 
+// ⑩ [7-0 검토 ①] 이름 — 빈 이름만 막고 외국 · 띄어 쓴 · 4자 넘는 이름은 만든다(스튜디오가 귀로 확인)
+w.C.신랑이름 = 'Daniel  Choi'; w.C.신부이름 = '응우옌 반 안';
+r = G.adminDnMake(CODE, 'dn');
+ok(r.ok && made[made.length - 1].groom === 'Daniel Choi' && made[made.length - 1].bride === '응우옌 반 안', '⑩ 한글 아닌 이름 · 띄어 쓴 다섯 자 → 만들기 지남(띄어쓰기 그대로 · 두 칸은 한 칸)', [r.error, made[made.length - 1]]);
+w.C.신랑이름 = ''; r = G.adminDnMake(CODE, 'dn');
+ok(r.ok === false && /비었거나/.test(r.error), '⑩ 빈 이름 → 거절', r);
+w.C.신랑이름 = '가나\n다라'; r = G.adminDnMake(CODE, 'dn');
+ok(r.ok === false, '⑩ 줄바꿈 든 이름 → 거절', r);
+w.C.신랑이름 = '가'.repeat(21); r = G.adminDnMake(CODE, 'dn');
+ok(r.ok === false, '⑩ 21자 → 거절', r);
+w.C.신랑이름 = '시험신랑'; w.C.신부이름 = '시험신부';
+// ⑪ [7-0 검토 ②] 두 번 누름 · 멈춘 «만드는 중» — 잠금 없이 6분 창
+{ const rec = JSON.parse(P.getProperty('RFDN_' + CODE) || '{}'); rec.dn = Object.assign({}, rec.dn, { st: 'making', t: Date.now() - 60 * 1000 }); P.setProperty('RFDN_' + CODE, JSON.stringify(rec));
+  const n0 = made.length; r = G.adminDnMake(CODE, 'dn');
+  ok(r.ok === false && /만드는 중이에요/.test(r.error) && made.length === n0, '⑪ 만드는 중(1분 전 시작) → 다시 누름 거절 · 만들기 안 부름', r);
+  ok(st('dn') === 'making', '⑪ 6분 안 = making', st('dn'));
+  rec.dn.t = Date.now() - 7 * 60 * 1000; P.setProperty('RFDN_' + CODE, JSON.stringify(rec));
+  ok(st('dn') === 'failed' && files0().dn.stalled === true, '⑪ 6분 지난 making → failed(stalled) · 읽기만', files0().dn);
+  r = G.adminDnMake(CODE, 'dn');
+  ok(r.ok && made.length === n0 + 1 && st('dn') === 'notChecked', '⑪ 멈춘 판은 다시 만들 수 있다', r); }
 // ⑥ 들어 보기
 const idNow = files0().dn2.id;
 r = G.adminRitualFileGet(CODE, 'dn2:' + idNow);
