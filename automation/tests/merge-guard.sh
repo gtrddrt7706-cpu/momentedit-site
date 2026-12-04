@@ -1406,9 +1406,11 @@ chk '도로명 주소는 확정되면 안내드립니다' index.html 1
 # ★[HONOR_BASIS 2026-09-06 사용자 답변 "계약기준"] 「2027 상반기 한정」이 「2027년 하반기 오픈」과
 #   어긋나 보였다(하반기에 여는데 상반기 한정이면 예식을 못 한다). 기준이 «계약»임을 한 단어로 밝힌다.
 #   ★「계약」을 빼면 예식일 기준으로 읽혀 다시 모순이 된다.
-chk '오픈 전 사전 예약 · 오픈 후 6개월 계약 한정' index.html 1   # [HONOR_A_1130 J-1129-187 대표님 11/30 13:52] 옛 «2027 상반기 계약 한정» → 카드 3판 기간(같은 PR 에서 핀 바꿈)
+chk '오픈 전 사전 예약 · 오픈 뒤 6개월 안 계약 한정' index.html 1   # [HONOR_A_1130 J-1129-187 대표님 11/30 13:52] 옛 «2027 상반기 계약 한정» → 카드 3판 기간(같은 PR 에서 핀 바꿈) · [HOME_DETAIL_R2_1130 #4 · 3-0 확인 · COO 전달 11/30 20:55] «오픈 후 6개월 계약 한정» → «오픈 뒤 6개월 안 계약 한정»(두 번째 줄과 한 말 · 계약서 본문은 그대로)
+nochk '오픈 후 6개월 계약 한정' index.html
+nochk '오픈 후 6개월 계약 한정' api/_kb.js
 nochk '>2027 상반기 계약 한정<' index.html
-chk '의상 시착 +1벌</span> <span class="honor-nb">· 신부 2부 드레스 1벌</span> <span class="honor-nb">· 보정 셀렉트 +8장' index.html 1
+chk '의상 시착 +1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>신부 2부 드레스 1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>보정 셀렉트 +8장' index.html 1   # [HOME_DETAIL_R2_1130 #3] 글자 그대로 · «·»만 감싸 폰에서 숨김
 chk '오픈 뒤 6개월 안 계약' index.html 1
 chk '의상 시착 +1벌 · 신부 2부 드레스 1벌 · 보정 셀렉트 +8장 (약 30만 원 상당)' api/_kb.js 1
 chk '의상 시착 +1벌 · 신부 2부 드레스 1벌 · 보정 셀렉트 +8장(약 30만 원 상당)' assets/advisor-kb.js 1
@@ -25107,7 +25109,7 @@ chk 'function _spFilesOf(p){' mypage.html 1
 chk 'SCRIPT_PURGE_1130' scripts/audit/script-purge-ui.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/script-purge-ui.mjs >/dev/null 2>&1; _spu=$?; if [ "$_spu" = 1 ]; then echo 'FAIL script-purge-ui: 원고 자동 삭제 안내(7일 전 · 지운 뒤 · 내 완성물 · 스위치 꺼짐)가 어긋났습니다 — node scripts/audit/script-purge-ui.mjs'; fail=1; elif [ "$_spu" = 2 ]; then echo 'skip script-purge-ui: 브라우저 없음'; else echo 'ok script-purge-ui: 원고 자동 삭제 안내 · 스위치 꺼짐 그대로'; fi; fi
 # ★[STAFF_TIP_NONE_1130 2026-11-30 J-1129-187 대표님 «간식비를 왜 받아»] 모든 고객 약속 — 홈 가격 칸 · AI 상담에 3-0 고객 화면용 문장 그대로(계약서 v1.19 제4조와 같은 날)
-chk '계약 금액 밖으로 스태프 간식비 · 선물비 · 사례비는 따로 받지 않습니다' index.html 1
+chk '계약 금액 밖으로 스태프 <span class="pn-nb">간식비 · 선물비 · 사례비</span>는 따로 받지 않습니다' index.html 1   # [HOME_DETAIL_R2_1130 #2] 글자 그대로 · 세 낱말 한 덩어리
 chk '계약 금액 밖으로 스태프 간식비 · 선물비 · 사례비는 따로 받지 않습니다.' api/_kb.js 1
 chk '<p class="honor-one">계약하신 때에 따라 둘 중 하나가 적용됩니다.</p>' index.html 1   # [HONOR_A_1130] 두 단계는 더하지 않음(3-0 · 계약서 13조 ④)
 chk '계약하신 때에 따라 둘 중 하나가 적용됩니다' api/_kb.js 1
@@ -25329,3 +25331,11 @@ chk "html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
 nochk "setSinkId" console-screen.html   # 소리는 맥북 → 스피커 한 길(1-0)
 chk 'SCREEN_VIDEO_1130' scripts/audit/console-screen-1130.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-screen-1130.mjs >/dev/null 2>&1; _cv=$?; if [ "$_cv" = 1 ]; then echo 'FAIL console-screen-1130: 당일 콘솔 영상 창(설정 칸 · 파일 · 창 열기 · 시작 · GO 쉼 · 멈춤 · 처음부터 · 끝 · 전체 정지 · 파일 없음 · 스위치)이 깨졌습니다 — node scripts/audit/console-screen-1130.mjs'; fail=1; elif [ "$_cv" = 0 ]; then echo 'ok console-screen-1130: 당일 콘솔 영상 창'; else echo 'skip console-screen-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
+# ★[HOME_DETAIL_R2_1130 2026-11-30 J-1129-198 R2 · 2-8 R2-live(docs 880c49c5) · 부장 추천대로] 홈 디테일 라운드 2 — 작은 것 셋
+chk 'HOME_DETAIL_R2_1130' index.html 3
+chk '기준은 20분, 담은 순간에 따라 7~25분으로 달라집니다.</div>' index.html 1      # #1 R1-04 큰 숫자 «20 min» 그대로(WAVE_SOFT) · 본문이 기준과 범위를 함께
+chk '기준은 20분, 본식 길이에 따라 15~33분이에요.</div>' index.html 1
+nochk '<div class="seq-time[^"]*">[0-9]*[~–-]' index.html                     # 큰 칸은 값 하나
+chk '<span class="pn-nb">최소 인원 조건 없음</span> · <span class="pn-nb">하객 35명까지 추가금 없음</span>' index.html 1   # #2 «조건 / 없음» 끊김 없음
+chk '.price-note span.pn-nb { display: inline; white-space: nowrap; margin-top: 0; }' index.html 1
+chk '.honor-what .honor-nb { display: block; } .honor-dot { display: none; }' index.html 1   # #3 폰 세 항목 한 줄씩
