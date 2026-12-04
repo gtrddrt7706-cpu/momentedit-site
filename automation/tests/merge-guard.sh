@@ -25231,6 +25231,17 @@ chk "'acceptProposal', 'rebookPick'" automation/platform/95_notify.gs 1
 chk 'REBOOK_1130' scripts/audit/rebook.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/rebook.mjs >/dev/null 2>&1; _rb=$?; if [ "$_rb" != 0 ]; then echo "FAIL rebook: 다시 예약하기(스위치 · 허용 표시 · 예약금 갈래 · 단계 · 끈 판 그대로)가 어긋났습니다 — node scripts/audit/rebook.mjs [REBOOK_1130]"; fail=1; else echo "ok rebook [REBOOK_1130]"; fi; fi
 chk "if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) renderConsult" mypage.html 1
+# ── 2026-11-30 3-9 · 3-1 지적 · 부장 판정 · 원고 자동 삭제 7일 전 «원고 보기»(예식 뒤라 원고 줄 단추가 닫혀 «복사해 두세요»를 할 자리가 없었다 · 같은 SCRIPT_PURGE_UI 스위치 뒤)
+chk 'SCRIPT_VIEW_1130' mypage.html 4
+chk 'function _spView(id){' mypage.html 1
+chk "mpAlert({ title:r.name, bodyHtml:'<div class=\"sp-view\">'+escapeHtml(r.text)+'</div>'+" mypage.html 1   # 읽기 전용 · 닫기 하나 · 고치기 · 복사 단추 없음
+chk "에 지워져요 · 글을 골라 복사하실 수 있어요</p>':''), confirmText:'닫기' });" mypage.html 1
+chk 'SCRIPT_VIEW_1130' scripts/audit/script-purge-ui.mjs 2
+chk 'function _spBtns(p){' mypage.html 1                                    # «내 완성물»(예식 다음 날부터 · #1902 POST_WED_READONLY) 회색 줄 바로 아래 «덕담 원고 보기» · «축사 원고 보기»
+chk "if(!rows.length && !_kn && !_sp) return '';" mypage.html 1             # 원고 안내만 있어도 «내 완성물» 카드(부장 판정)
+chk '에 지워져요 · 글을 골라 복사하실 수 있어요' mypage.html 1               # 창 글 아래 회색 한 줄(3-1 검토 ②)
+chk 'MYWORKS_HEAD_CENTER' mypage.html 1                                      # #1902 가운데 머리 살림
+chk 'var _kn=_rfKeepNote(p.ritualDraft, p.base, p.voice);' mypage.html 1     # #1902 목소리 파일 줄 살림
 # ── 2026-11-30 3-9 · 부장 J-1129-151 · 솔라피 T25 «내일 예식» 15:04 승인 — 보내는 코드(꺼진 채 · 준비 체크 켜는 날 off 를 뗀다)
 chk 'EVE_T25_1130' automation/platform/70_journey.gs 4
 chk 'EVE_T25_1130' automation/platform/95_notify.gs 6
