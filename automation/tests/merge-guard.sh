@@ -25295,6 +25295,19 @@ chk "if (one.length > room) one = one.slice(0, room - 1) + '…';" automation/pl
 nochk "if (one.length > 25) one = one.slice(0, 24) + '…';" automation/platform/70_journey.gs   # 꼬리를 안 센 옛 자르기(30자 · 27자 구멍)
 chk 'PCK_LIST_CUT_1204' scripts/audit/prep-t24.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/prep-t24.mjs >/dev/null 2>&1; _pck=$?; if [ "$_pck" = 0 ]; then echo 'ok prep-t24: T24 준비 체크 — 꺼짐 0건 · 남은 것 0 안 감 · 두 번 안 감 · 밤 미룸 · 목록 25자'; else echo 'FAIL prep-t24: T24 준비 체크 보내는 셈이 어긋났습니다 — node scripts/audit/prep-t24.mjs'; fail=1; fi; fi
+# ── 2026-12-04 3-10 · 부장 · 0-D 확인 B — 오른쪽 아이콘 옆 1회 말풍선이 본문 줄 단추를 덮지 않는다 [FAB_TIP_NO_COVER]
+chk 'FAB_TIP_NO_COVER' mypage.html 4
+chk 'function _fabTipCovers(tip){' mypage.html 1
+chk "if(_fabTipCovers(tip)){ stack.removeChild(tip); return again(); }" mypage.html 2   # 드레스 · 내 내역 두 말풍선 다
+chk 'FAB_TIP_SEEN_15' mypage.html 4   # [FAB_TIP_SEEN_15] «봤음»은 1.5초 넘게 떠 있었을 때만 · 일찍 걷히면 다시 기다림(부장 판정 12-04)
+chk 'function _fabTipShow(tip, key, again){' mypage.html 1
+if command -v node >/dev/null 2>&1; then _ftc=$(node scripts/audit/fab-tip-cover.mjs 2>&1); _ftcr=$?
+  case "$_ftcr" in
+    0) echo 'ok fab-tip-cover: 1회 말풍선 — 390 줄 단추 안 덮음 · 1280 뜸 · 스크롤로 덮이면 걷힘 · 글 그대로 · 봤음은 1.5초 뒤 · 내 내역도 다시 봄' ;;
+    1) echo 'FAIL fab-tip-cover: 1회 말풍선이 줄 단추를 덮는다 — node scripts/audit/fab-tip-cover.mjs'; printf '%s\n' "$_ftc" | grep -E '^FAIL' | sed 's/^/    /'; fail=1 ;;
+    *) echo 'ok fab-tip-cover: 화면은 재지 못했습니다(브라우저 없음)' ;;
+  esac
+fi
 nochk 'Object.keys(D.DECLWHO),' order-audit.html   # [AUDIT_DECLWHO_1130] 사라진 DECLWHO 를 맨몸으로 읽으면 order-audit 이 통째로 멈춘다(J-1129-186)
 chk '^var SCRIPT_PURGE_ON = false;' automation/platform/70_journey.gs 1   # [SCRIPT_PURGE_1130] 원고 자동 삭제 기능 스위치 — 처리방침 문장과 같은 날 켠다(대표님 확인 · 실제 삭제는 PURGE_LIVE 따로)
 # ★[REBOOK_MARK_1130 2026-11-30 J-1129-174 · 3-0 부탁 · 7부 몫] 관리자 취소 창 «마이페이지에서 다시 예약 허용» 체크(켜졌을 때만 · 기본 꺼짐) → REBOOK_OK_<코드> 세움 · 안 하면 지움 · 꺼짐은 손대지 않음
