@@ -25514,3 +25514,15 @@ chk "if (!p.n) throw new Error('시험 고객 후보 0개'" automation/platform/
 chk "if (String(g(r, '연락처') || '').replace(/\[^0-9\]/g, '') !== adm) return;" automation/platform/70_journey.gs 1   # 후보는 연락처 = 대표님 번호인 줄뿐 — 이 줄이 빠지면 남의 번호로 간다
 chk "var c = _testSendCode_('t2" automation/platform/70_journey.gs 2
 nochk "if (!c) throw new Error('TEST_SEND_CODE 비어 있음');" automation/platform/70_journey.gs 0
+# ★★[RF_DN_1204 2026-12-04 6-0 명세 J-1129-201 · docs/handoff/dn-console-1130/DESIGN.md §2 · §3-1 · 7-8 #1960 반환 꼴] 당일 콘솔 성혼 선언 이름판(dn) · 날짜판(dn2)
+#   목록의 dn · dn2 {id, okNow, why} 만 읽는다 · okNow 참일 때만 'dn:<id>' 로 받아 그 큐에서 이름판 · 거짓이면 받지 않고 «까닭 · 이름 없는 판으로»(서버 까닭엔 코드 없음 · 받기 실패만 코드)
+#   가족 · 지인이 읽음 · dn 칸 없음 · 엔진에 큐 없음 → 줄 없음(지금 그대로) · 콘솔 쪽 스위치 없음 — 동작은 rf-dn 이 잰다(브라우저 · CI 칸 i)
+chk 'RF_DN_1204' console.html 11
+chk "dn: 'narr-declare-c1', dn2: 'narr-declare-c2' }, RF_LAB = " console.html 1   # 슬러그는 자리만 — 1-0 엔진 C안 ①② 큐가 오면 이 두 값만 고친다(rf-dn 도 이 줄에서 읽는다)
+chk "dn: '성혼 선언 이름판', dn2: '성혼 선언 날짜판' }, RF_ST = {};" console.html 1
+chk "function rfDnPlay(k){ var v = RF_DN && RF_DN\[k\]; return !!(v && v.okNow && v.id); }" console.html 1   # okNow 만 본다(okMap 아님 · 7-8 제안)
+chk "return RF_DN\[k\] && RF_DN\[k\].why !== 'person'; });" console.html 1   # 가족 · 지인이 읽는 날은 줄 없음
+chk "if (!rfDnPlay(k)) { rfDnOff(k); return ''; }" console.html 1   # 쓸 수 없게 된 판은 받아 둔 것도 걷는다(옛 이름 판을 틀지 않게)
+chk 'RF_DN_1204' scripts/audit/rf-dn.mjs 1
+chk "{ name: i, tests: '[^']*rf-dn" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/rf-dn.mjs >/dev/null 2>&1; _cv=$?; if [ "$_cv" = 1 ]; then echo 'FAIL rf-dn: 당일 콘솔 성혼 선언 이름판 줄(받아 둠 · 받는 중 · 받기 실패 · 까닭 일곱 · 가족 · 지인 · 칸 없음 · 큐 없음)이 깨졌습니다 — node scripts/audit/rf-dn.mjs'; fail=1; fi; fi
