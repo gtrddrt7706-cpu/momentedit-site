@@ -1406,9 +1406,11 @@ chk '도로명 주소는 확정되면 안내드립니다' index.html 1
 # ★[HONOR_BASIS 2026-09-06 사용자 답변 "계약기준"] 「2027 상반기 한정」이 「2027년 하반기 오픈」과
 #   어긋나 보였다(하반기에 여는데 상반기 한정이면 예식을 못 한다). 기준이 «계약»임을 한 단어로 밝힌다.
 #   ★「계약」을 빼면 예식일 기준으로 읽혀 다시 모순이 된다.
-chk '오픈 전 사전 예약 · 오픈 후 6개월 계약 한정' index.html 1   # [HONOR_A_1130 J-1129-187 대표님 11/30 13:52] 옛 «2027 상반기 계약 한정» → 카드 3판 기간(같은 PR 에서 핀 바꿈)
+chk '오픈 전 사전 예약 · 오픈 뒤 6개월 안 계약 한정' index.html 1   # [HONOR_A_1130 J-1129-187 대표님 11/30 13:52] 옛 «2027 상반기 계약 한정» → 카드 3판 기간(같은 PR 에서 핀 바꿈) · [HOME_DETAIL_R2_1130 #4 · 3-0 확인 · COO 전달 11/30 20:55] «오픈 후 6개월 계약 한정» → «오픈 뒤 6개월 안 계약 한정»(두 번째 줄과 한 말 · 계약서 본문은 그대로)
+nochk '오픈 후 6개월 계약 한정' index.html
+nochk '오픈 후 6개월 계약 한정' api/_kb.js
 nochk '>2027 상반기 계약 한정<' index.html
-chk '의상 시착 +1벌</span> <span class="honor-nb">· 신부 2부 드레스 1벌</span> <span class="honor-nb">· 보정 셀렉트 +8장' index.html 1
+chk '의상 시착 +1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>신부 2부 드레스 1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>보정 셀렉트 +8장' index.html 1   # [HOME_DETAIL_R2_1130 #3] 글자 그대로 · «·»만 감싸 폰에서 숨김
 chk '오픈 뒤 6개월 안 계약' index.html 1
 chk '의상 시착 +1벌 · 신부 2부 드레스 1벌 · 보정 셀렉트 +8장 (약 30만 원 상당)' api/_kb.js 1
 chk '의상 시착 +1벌 · 신부 2부 드레스 1벌 · 보정 셀렉트 +8장(약 30만 원 상당)' assets/advisor-kb.js 1
@@ -1527,7 +1529,8 @@ chk 'PRIV_REP_EMAIL_1119' privacy.html 2          # [2026-11-19 대표님 «추�
 nochk '대표 연락처(휴대전화), 신랑·신부 이메일' privacy.html 0
 chk '2026년 11월 14일 (식중 영상 항목 추가' privacy.html 1   # [PRIV_REV_ONE_LINE_1130] 이름표(그 전 개정) 걷음 · 개정 한 건 = 한 줄   # ★[PRIV_PREP_1123] 11/23 개정이 맨 위로 오며 이름표가 한 칸씩 내려갔다(직전 11/19 · 그 전 11/14 · 그보다 전 10/31 · 이전 10/8)
 chk 'CAL_OPEN_FLOOR' inquiry.html 2             # [2026-11-19 NIGHT20 #13 R3 · 대표님 11/30 09:34 결정 J-1129-179] 달력은 2027-07-01 전 날짜를 못 고른다(오픈 미정 · 오픈일이 정해지면 다시 맞춤)
-chk 'var OPEN = new Date(2027, 6, 1);' inquiry.html 1   # [CAL_FLOOR_0701_1130]
+chk 'var OPEN = window.ME_CAL_FLOOR ? ME_CAL_FLOOR.date() : new Date(today);' inquiry.html 1   # [CAL_FLOOR_0701_1130] → [CAL_FLOOR_ONE_1204] 값은 assets/cal-floor.js 한 곳(옛 줄 «new Date(2027, 6, 1)»은 이 PR 에서 은퇴)
+nochk 'var OPEN = new Date(2027, 6, 1);' inquiry.html                      # 숫자를 화면에 따로 두지 않는다
 nochk 'var OPEN = new Date(2027, 3, 29);' inquiry.html
 chk 'SLOT_SUB_ARRIVE' assets/sequence-modal.js 1 # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 시간표 탭 아랫줄은 «도착» 시각
 chk 'KAKAO_LINK_INQ' inquiry.html 4             # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] «카카오톡으로 문의» 자리에 채널 링크 · 없는 전화 안내 걷음
@@ -8238,6 +8241,22 @@ chk 'EX_MANY_1017' scripts/audit/ghi-polish.mjs 2   # 맞절 쪽 — 맞절을 �
 chk 'function narExCue(S, slug)' assets/ritual-open.js 1
 chk 'if (O.narExCue) cues.forEach(function (c)' assets/ritual-cue.js 1
 chk "'narr-open-ex2', 'narr-open-ex3', 'narr-open-ex4', 'narr-candle-in-mothers'," assets/ritual-cue.js 1   # ★[BASE_SWAP_1023 검토 156] 기본 ↔ 예시 2 · FILES 148 ~ 151 (번호는 한 번 붙으면 바꾸지 않는다)
+# ★[CANDLE_MOM_1130 J-1129-177 · CEO 23:56] 151 화촉 어머님 글 = 새 녹음(우성)과 같은 글 · 옛 «이제 양가 어머님께서 … 축복의 불을 밝혀 주시겠습니다. 단상 위로 …» 되살리기 금지
+chk 'CANDLE_MOM_1130' assets/ritual-open.js 1
+chk 'CANDLE_MOM_1130' scripts/audit/narr-words.mjs 2   # 263 → 151 «오늘의» 한 겹침만 예외(CEO 글)
+# ★[GW309_NEW_1201 J-1129-177 · 대표님 01:11 T309_1] 309 새 글 · 347 은 옛 조각 그대로 · 옛 309 글 되살리기 금지
+chk 'GW309_NEW_1201' assets/ritual-cue.js 1
+chk "guest-w-10m-n20'\] = \[gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.')" assets/ritual-cue.js 1
+chk 'GW309_NEW_1201' scripts/audit/narr-words.mjs 1
+chk 'J177_309_SEAT_1201' scripts/audit/narr-words.mjs 1   # 309 W2 허용 한 줄(지정석 안내 · 대표님 확정 12/1 00:45)
+# ★[J177_268_NEW_1201] 268 신부 아버님 기본 말투만 새 글(3안) · 다른 갈래 틀 그대로
+chk 'J177_268_NEW_1201' assets/ritual-cue.js 1
+chk "narr-declare-in-friend-bdad'\] = '다음은 성혼선언입니다. 두 사람이 부부가 되었음을, 오늘은 신부 아버님의 목소리로 선언해 주시겠습니다.';" assets/ritual-cue.js 1
+# [J177_151_NEW_1201] 영상 없는 날 151 앞 263 없음(종전 흐름 · 대표님이 들으신 흐름)
+chk 'J177_151_NEW_1201' assets/ritual-cue.js 1
+chk 'J177_151_NEW_1201' scripts/audit/open-course.mjs 1
+chk "mothers: '오늘의 두 사람이 있기까지, 모든 순간 최선을 다해 주신, 어머님의 사랑과 헌신이 있었습니다." assets/ritual-open.js 1
+nochk "mothers: '이제 양가 어머님께서 두 사람의 행복한 앞날을 기원하며" assets/ritual-open.js
 chk "'toast-toast-ex2', 'toast-toast-ex3', 'narr-table-in-ex2'" assets/ritual-cue.js 1   # FILES 188 ~ 190
 chk 'window.mkNarEx=function(ek,n)' order-preview.html 1
 nochk "L('narEx:'" order-preview.html   # 칩 줄은 «안내 멘트»와 같은 _exRows 줄 하나(옛 _lGroups 길 없음)
@@ -15913,7 +15932,7 @@ chk "if (bc.k === 'song' && bn.k === 'tribute' && !BRIDGE_OPEN.test(_nxT) && !(O
 chk "&& (bn.k === 'song' || !CLAP_ASK.test(_nxT))) _more.push('bridge-b10-speech-clap');" assets/ritual-cue.js 1   # [B2_FIX_NA_35 2026-11-06] 축사 → 축가는 여는 말이 박수를 청해도 246 · 그 밖은 종전 ⑤
 chk 'TOAST_PUTDOWN_1018' assets/ritual-cue.js 1
 chk "→ 음악 → 하객이 잔을 내려놓음 · 두 분도 잔을 건넴'" assets/ritual-story.js 1   # ★[REVIEW26_1023 검토 150] 옛 핀 «chk "'하객이 잔을 내려놓음 · 두 분도 잔을 건넴'"»
-chk '기원하며 축복의 불을 밝혀 주시겠습니다' assets/ritual-open.js 2   # ★[SRC_ALL_1023 검토 144 · 사장님 10/23 «자료집 글로만»] 151 · 154 = 자료 G 원문 되돌림(옛 핀 «밝혀 주시겠습니다» 3 · 남은 하나는 쉬는 parents 판)
+chk '기원하며 축복의 불을 밝혀 주시겠습니다' assets/ritual-open.js 1   # [J177_151_NEW_1201] 2 → 1 — 151 어머님 판은 CEO 23:56 새 글(대표님 00:15 «좋아요») · 아버님 판 한 곳만 남는다 · ★[SRC_ALL_1023 검토 144 · 사장님 10/23 «자료집 글로만»] 151 · 154 = 자료 G 원문 되돌림(옛 핀 «밝혀 주시겠습니다» 3 · 남은 하나는 쉬는 parents 판)
 # ★[SRC_ALL_1023 검토 144 · 사장님 10/23 «자료집 글로만»] 옛 nochk «밝히겠습니다» 걷음(위 줄이 지킨다)
 chk 'MOOD_FIT_1018' assets/ritual-cue.js 2
 chk 'var MOOD_SHIFT = { matjeol: \[0, 1, 3, 2\]' assets/ritual-cue.js 1   # ★[BASE_SWAP_1023 검토 156] 기본 ↔ 예시 2
@@ -22309,7 +22328,10 @@ chk 'LISTEN_LOOK_LEVEL_1101' console.html 3
 chk 'LISTEN_LOOK_LEVEL_1101' scripts/audit/listen-pace.mjs 2
 chk 'LISTEN_LOOK_LEVEL_1101' scripts/audit/bgm-preview.mjs 1
 chk 'LISTEN_LOOK_LEVEL_1101' scripts/audit/bgm-seg8.mjs 1
-chk '    songGain: 10,' assets/ritual-cue.js 1   # [DUCK20_1122] 7 → 10
+chk '    songGain: 7,' assets/ritual-cue.js 1   # [DUCK20_1122] 7 → 10 · [BGM_DOWN3_1201] 10 → 7
+chk 'BGM_DOWN3_1201' assets/ritual-cue.js 1
+chk 'SONG_LUFS=-15,' assets/entry-scene.js 1   # [BGM_DOWN3_1201] 입장 곡 −3 dB
+chk 'BGM_DOWN3_1201' assets/entry-scene.js 1
 chk 'return db<=-80?0.00003:Math.pow(10,(db+p.trim+p.song)/20);' assets/bgm-bed.js 1
 chk 'v.g.connect(bus(a));' assets/bgm-bed.js 1
 chk 'function lpFin()' assets/bgm-bed.js 1
@@ -25107,7 +25129,7 @@ chk 'function _spFilesOf(p){' mypage.html 1
 chk 'SCRIPT_PURGE_1130' scripts/audit/script-purge-ui.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/script-purge-ui.mjs >/dev/null 2>&1; _spu=$?; if [ "$_spu" = 1 ]; then echo 'FAIL script-purge-ui: 원고 자동 삭제 안내(7일 전 · 지운 뒤 · 내 완성물 · 스위치 꺼짐)가 어긋났습니다 — node scripts/audit/script-purge-ui.mjs'; fail=1; elif [ "$_spu" = 2 ]; then echo 'skip script-purge-ui: 브라우저 없음'; else echo 'ok script-purge-ui: 원고 자동 삭제 안내 · 스위치 꺼짐 그대로'; fi; fi
 # ★[STAFF_TIP_NONE_1130 2026-11-30 J-1129-187 대표님 «간식비를 왜 받아»] 모든 고객 약속 — 홈 가격 칸 · AI 상담에 3-0 고객 화면용 문장 그대로(계약서 v1.19 제4조와 같은 날)
-chk '계약 금액 밖으로 스태프 간식비 · 선물비 · 사례비는 따로 받지 않습니다' index.html 1
+chk '계약 금액 밖으로 스태프 <span class="pn-nb">간식비 · 선물비 · 사례비</span>는 따로 받지 않습니다' index.html 1   # [HOME_DETAIL_R2_1130 #2] 글자 그대로 · 세 낱말 한 덩어리
 chk '계약 금액 밖으로 스태프 간식비 · 선물비 · 사례비는 따로 받지 않습니다.' api/_kb.js 1
 chk '<p class="honor-one">계약하신 때에 따라 둘 중 하나가 적용됩니다.</p>' index.html 1   # [HONOR_A_1130] 두 단계는 더하지 않음(3-0 · 계약서 13조 ④)
 chk '계약하신 때에 따라 둘 중 하나가 적용됩니다' api/_kb.js 1
@@ -25167,6 +25189,7 @@ chk 'body.nx .u1x .hn:empty + .nxw .nx{height:calc(7.8em + 6px);-webkit-line-cla
 chk 'NX_HN_FOLD_1130' scripts/audit/console-next-1130.mjs 1
 chk "{ name: i, tests: 'console-next-1130 console-smr-1130[ ']" .github/workflows/merge-guard.yml 1   # [ADMIN_FULL_CI_1130] 칸 i 에 검사가 더 붙어도 둘은 남는다
 chk "{ name: i, tests: '[^']*admin-full'" .github/workflows/merge-guard.yml 1   # [ADMIN_FULL_CI_1130 · J-1129-223] 관리자 전 기능 점검은 브라우저 칸에서 돈다
+chk "{ name: i, tests: '[^']*console-screen-1130" .github/workflows/merge-guard.yml 1   # [SCREEN_VIDEO_1130] 칸 i 에 영상 창 검사(다른 검사가 더 붙어도)
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
 # ★[J-1129-198 디자인 라운드 R1 2026-11-30 · 3-1 목록 docs #194 · 작음 A 묶음] 마이페이지 작은 것 — 되돌리면 R1 이 다시 잡는다
 chk "\['후기','결과물 받은 뒤 · 짧은 설문이에요','후기'\]" mypage.html 2
@@ -25228,6 +25251,17 @@ chk "'acceptProposal', 'rebookPick'" automation/platform/95_notify.gs 1
 chk 'REBOOK_1130' scripts/audit/rebook.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/rebook.mjs >/dev/null 2>&1; _rb=$?; if [ "$_rb" != 0 ]; then echo "FAIL rebook: 다시 예약하기(스위치 · 허용 표시 · 예약금 갈래 · 단계 · 끈 판 그대로)가 어긋났습니다 — node scripts/audit/rebook.mjs [REBOOK_1130]"; fail=1; else echo "ok rebook [REBOOK_1130]"; fi; fi
 chk "if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) renderConsult" mypage.html 1
+# ── 2026-11-30 3-9 · 3-1 지적 · 부장 판정 · 원고 자동 삭제 7일 전 «원고 보기»(예식 뒤라 원고 줄 단추가 닫혀 «복사해 두세요»를 할 자리가 없었다 · 같은 SCRIPT_PURGE_UI 스위치 뒤)
+chk 'SCRIPT_VIEW_1130' mypage.html 4
+chk 'function _spView(id){' mypage.html 1
+chk "mpAlert({ title:r.name, bodyHtml:'<div class=\"sp-view\">'+escapeHtml(r.text)+'</div>'+" mypage.html 1   # 읽기 전용 · 닫기 하나 · 고치기 · 복사 단추 없음
+chk "에 지워져요 · 글을 골라 복사하실 수 있어요</p>':''), confirmText:'닫기' });" mypage.html 1
+chk 'SCRIPT_VIEW_1130' scripts/audit/script-purge-ui.mjs 2
+chk 'function _spBtns(p){' mypage.html 1                                    # «내 완성물»(예식 다음 날부터 · #1902 POST_WED_READONLY) 회색 줄 바로 아래 «덕담 원고 보기» · «축사 원고 보기»
+chk "if(!rows.length && !_kn && !_sp) return '';" mypage.html 1             # 원고 안내만 있어도 «내 완성물» 카드(부장 판정)
+chk '에 지워져요 · 글을 골라 복사하실 수 있어요' mypage.html 1               # 창 글 아래 회색 한 줄(3-1 검토 ②)
+chk 'MYWORKS_HEAD_CENTER' mypage.html 1                                      # #1902 가운데 머리 살림
+chk 'var _kn=_rfKeepNote(p.ritualDraft, p.base, p.voice);' mypage.html 1     # #1902 목소리 파일 줄 살림
 # ── 2026-11-30 3-9 · 부장 J-1129-151 · 솔라피 T25 «내일 예식» 15:04 승인 — 보내는 코드(꺼진 채 · 준비 체크 켜는 날 off 를 뗀다)
 chk 'EVE_T25_1130' automation/platform/70_journey.gs 4
 chk 'EVE_T25_1130' automation/platform/95_notify.gs 6
@@ -25279,6 +25313,17 @@ chk "var SMR_LUFS = -16, SMR_PEAK_DB = -1;" console.html 1   # 1-0 값(−16 LUF
 chk "function smrSync(){ if (!SMR) return; if (SMR.i >= 0 && (SMR.i !== cur || phase !== 'live')) smrStop();" console.html 1   # 순서가 바뀌거나 사람 구간을 벗어나면 거둔다(전체 정지 · 뒤로 · 점프)
 chk 'SONG_MR_1130' scripts/audit/console-smr-1130.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-smr-1130.mjs >/dev/null 2>&1; _smr=$?; if [ "$_smr" = 1 ]; then echo 'FAIL console-smr-1130: 당일 콘솔 축가 반주(받기 · 크기 · 시작 · 멈춤 · 처음부터 · 끝 · 거두기 · 파일 없음 · 스위치)가 깨졌습니다 — node scripts/audit/console-smr-1130.mjs'; fail=1; elif [ "$_smr" = 0 ]; then echo 'ok console-smr-1130: 당일 콘솔 축가 반주'; else echo 'skip console-smr-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
+# ★★[RITE_PACK_1130 2026-11-30 6-0 설계 검토 통과 J-1129-173 ③-3] 예식 팩(오프라인) — 스위치 ?rpk=1 로만(꺼짐 = 지금 화면 · 소리 그대로) · 나레이션은 엔진 목록(file · alt · rescue)을 이 기기 IndexedDB 에 두고 큐 슬러그로 CLIPS 에 물린다
+#   두 분 목록 파일(입장 곡 · 입장 반주 · 축가 반주)은 GAS 답 받는 길 한 곳에서 두고 끊기면 둔 답으로 · 빠진 것은 시작 전 한 번(막지 않음) · 영상 · 서비스 워커는 없다(6-0 결정 1 · 3) · 설계 docs/handoff/rite-pack-design.md
+chk 'RITE_PACK_1130' console.html 3
+chk "var RPK_ON = !GUEST && MODE !== 'preview' && QS.get('rpk') === '1'" console.html 1   # 스위치 — 꺼져 있으면 지금 그대로
+chk "return RitePack.attach(L, CLIPS, RF_OWN, RF_ORIG, null, RPK.url);" console.html 1   # 팩 → CLIPS(빼면 끊긴 날 나레이션이 서버로 가 멈춤)
+chk 'RITE_PACK_SLUG' assets/rite-pack.js 2   # 큐 슬러그로 짝(파일 이름에서 떼면 예시 문구 파일 4곳 멈춤 · 11/30 실측)
+chk 'RITE_PACK_MEXP' assets/rite-pack.js 1   # 팩 표 지울 날(없으면 다음 날 열 때 지워져 «안 받음»)
+chk 'RITE_PACK_1130' scripts/audit/rite-pack.mjs 1
+chk 'RITE_PACK_FRESH' assets/rite-pack.js 1   # 같은 슬러그로 바뀐 나레이션은 인터넷 될 때 열면 그 파일만 새 판(1-0 부탁 J-177)
+chk 'return rpkFresh();' console.html 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/rite-pack.mjs >/dev/null 2>&1; _rpk=$?; if [ "$_rpk" != 0 ]; then echo 'FAIL rite-pack: 예식 팩(목록 · 슬러그 · 판 · 지울 날 · 축가 반주 key)이 깨졌습니다 — node scripts/audit/rite-pack.mjs (브라우저 검사는 --live · --console)'; fail=1; else echo 'ok rite-pack: 예식 팩'; fi; fi
 # ★[CT_NUM_LINING 2026-11-30 J-1129-198 R2-4 · 부장 판정] 계약서 조 번호 · 목차 · 바닥글 숫자 lining-nums · 목차 «중요» 10px — CSS 만(계약 글 그대로)
 chk '.toc-list a .tn,.art-num,footer{font-variant-numeric:lining-nums}' contract/v1-1.html 1
 chk '.toc-key{font-size:10px;' contract/v1-1.html 1
@@ -25303,6 +25348,58 @@ chk 'if (normalizeDateKey(vals\[i\]\[dCol - 1\]) === dk && _slotOverlap_(' autom
 chk "SLOTS_WEEKDAY: \['11:30', '14:50', '18:10', '19:30'\]" automation/consultation/consultation-booking.gs 1   # 고객 시간표는 4칸 그대로(Q2)
 if command -v node >/dev/null 2>&1; then node scripts/audit/etc-time.mjs >/dev/null 2>&1; _et=$?; if [ "$_et" != 0 ]; then echo "FAIL etc-time: 관리자 기타 시간 · 겹침 충돌 · 변경 수락 이름이 어긋났습니다 — node scripts/audit/etc-time.mjs [ETC_TIME_1130]"; fail=1; else echo "ok etc-time [ETC_TIME_1130]"; fi; fi
 chk "li('밤 9시 ~ 아침 8시는 카톡이 아침 8시에 가요')" admin.html 1   # [PROPOSE_NIGHT_NOTE_1130] 야간 보류 시각(95_notify _nfIsNight)을 바꾸면 이 줄도 · etc-time ⑮
+# ★★[SCREEN_VIDEO_1130 2026-11-30 6-0 명세 J-1129-126 ③-2b · 1-0 값] 당일 콘솔 영상 창(프로젝터) — 스위치 ?pjv=1 로만(꺼짐 = 지금 화면) · 새 창 console-screen.html(검은 화면 · 16:9 담기 · 시작/끝 페이드 · BroadcastChannel 'me-screen') ·
+#   창 관리(getScreenDetails) 권한이면 외부 화면 좌표로 · 아니면 두 번째 창 · 파일은 설정 화면에서 이 기기 것(서버로 보내지 않음) · −16 LUFS 이득 · 영상 큐 사람 구간 첫 GO = 영상 시작 · 나오는 동안 GO 쉼 · «영상 멈춤» · «영상 처음부터» · 끝 = 검은 화면 · 거두기 = stop
+#   손님에게 보이는 화면이라 켜기 전 4단계 검토(6-0 → COO → CEO) · 처음 한 번 «창 관리» 권한 허용은 대표님(실기기 리허설) — 동작은 console-screen-1130 이 잰다(브라우저 · CI 칸 i)
+chk 'SCREEN_VIDEO_1130' console.html 6
+chk 'SCREEN_VIDEO_1130' console-screen.html 1
+chk '<script src="/shared/preview-guard.js"></script>' console-screen.html 1   # 콘솔과 같은 미리보기 보호 줄(6-0 PR 점검 ①)
+chk '<meta name="robots" content="noindex,nofollow">' console-screen.html 1
+chk "var PJV_ON = !GUEST && QS.get('pjv') === '1';" console.html 1   # 스위치 — 꺼져 있으면 지금 화면 그대로
+chk "if (typeof pjvTap === 'function' && pjvTap()) return;" console.html 1   # 영상 큐 사람 구간 첫 GO = 영상 창 열기 · 영상 시작
+chk "  if (PJV.ph === 'play') return true;" console.html 1   # 나오는 동안 GO 쉼(프리젠터 실수로 영상이 끊기지 않게)
+chk "html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}" console-screen.html 1   # 영상이 없는 동안 검은 화면 · 커서 없음
+nochk "setSinkId" console-screen.html   # 소리는 맥북 → 스피커 한 길(1-0)
+chk 'SCREEN_VIDEO_1130' scripts/audit/console-screen-1130.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/console-screen-1130.mjs >/dev/null 2>&1; _cv=$?; if [ "$_cv" = 1 ]; then echo 'FAIL console-screen-1130: 당일 콘솔 영상 창(설정 칸 · 파일 · 창 열기 · 시작 · GO 쉼 · 멈춤 · 처음부터 · 끝 · 전체 정지 · 파일 없음 · 스위치)이 깨졌습니다 — node scripts/audit/console-screen-1130.mjs'; fail=1; elif [ "$_cv" = 0 ]; then echo 'ok console-screen-1130: 당일 콘솔 영상 창'; else echo 'skip console-screen-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
+# ★[HOME_DETAIL_R2_1130 2026-11-30 J-1129-198 R2 · 2-8 R2-live(docs 880c49c5) · 부장 추천대로] 홈 디테일 라운드 2 — 작은 것 셋
+chk 'HOME_DETAIL_R2_1130' index.html 3
+chk '기준은 20분, 담은 순간에 따라 7~25분으로 달라집니다.</div>' index.html 1      # #1 R1-04 큰 숫자 «20 min» 그대로(WAVE_SOFT) · 본문이 기준과 범위를 함께
+chk '기준은 20분, 본식 길이에 따라 15~33분이에요.</div>' index.html 1
+nochk '<div class="seq-time[^"]*">[0-9]*[~–-]' index.html                     # 큰 칸은 값 하나
+chk '<span class="pn-nb">최소 인원 조건 없음</span> · <span class="pn-nb">하객 35명까지 추가금 없음</span>' index.html 1   # #2 «조건 / 없음» 끊김 없음
+chk '.price-note span.pn-nb { display: inline; white-space: nowrap; margin-top: 0; }' index.html 1
+chk '.honor-what .honor-nb { display: block; } .honor-dot { display: none; }' index.html 1   # #3 폰 세 항목 한 줄씩
+# ★[J-1129-174 2026-12-04 · 부장 12/1 약속] 다시 예약 마무리 — 끝까지 검사 · 완료 창 «다시 예약» 말 · 환불 카드 순서 · 고른 뒤 숨김
+chk 'REBOOK_E2E_1204' scripts/audit/rebook.mjs 1
+chk 'REBOOK_DONE_WORDS' automation/consultation/consultation-booking.gs 1
+chk "    rebook: !!_rbA," automation/consultation/consultation-booking.gs 1
+chk "다시 예약이 접수되었습니다" schedule.html 1
+chk "새로 고르신 시간으로 다시 예약이 접수되었습니다.<br>받은 예약금을 그대로 써서 다시 보내지 않으셔도 됩니다.<br>확인 후 <b>24시간 이내</b> 확정 메일을 보내 드립니다." schedule.html 1   # [12/4 부장 고침] «습니다» 말투 · 24시간 줄
+chk "REBOOK_REFUND_WIDTH" mypage.html 1
+chk 'REBOOK_REFUND_ORDER' mypage.html 3
+chk "renderRefundBank((_rbCard && d.consult.rebookPicked==='use') ? null : d.refundBank, _rbCard ? \$('mp_consult') : null);" mypage.html 1
+# ★★[CAL_FLOOR_SRV_1130 2026-11-30 J-1129-181 · 대표님 09:34 · COO «7부가 맡음»] 고객이 새로 고르는 예식일 바닥(2027-07-01)을 서버도 지킨다 — 계약 요청 · 임시고정 변경 · 예식일 변경(toDate) · 상담 신청 임시고정 · 저장된 날짜는 그대로 · 관리자 계약서 발송 창은 손대지 않음
+chk "^var CAL_FLOOR_YMD = '2027-07-01';" automation/platform/70_journey.gs 1   # 화면 값(assets/cal-floor.js)과 같아야 한다 — cal-floor-srv ④ 가 대조
+chk '_calFloorBad_(' automation/platform/70_journey.gs 5
+chk '_calFloorBad_(_hd,' automation/consultation/consultation-booking.gs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor-srv.mjs >/dev/null 2>&1; _cf=$?; if [ "$_cf" != 0 ]; then echo "FAIL cal-floor-srv: 예식일 바닥(서버) · 화면 값 대조 · 저장된 날짜 그대로가 어긋났습니다 — node scripts/audit/cal-floor-srv.mjs [CAL_FLOOR_SRV_1130]"; fail=1; else echo "ok cal-floor-srv [CAL_FLOOR_SRV_1130]"; fi; fi
+# ★[MC_TWO_1201 2026-11-30 CEO 23:21 대표님 «1번»] 사회 = 없음(나레이션) / 지인 사회자 — 스튜디오 사회자 주선(«섭외 요청»)은 없는 선택 · «사회자 없이» 말(홈 · FAQ · 도우미 · 하객 안내)은 그대로
+chk "row('사회',admMcLabel(rd.mc))" admin.html 1
+chk "if(t==='섭외 요청') return '섭외 요청(옛 선택 · 지금은 없음)';" admin.html 1
+# ── 2026-12-04 3-9 · 부장 J-1129-181 판정 셋 — 고객 예식일 달력 바닥 한 곳(assets/cal-floor.js) · 마이페이지 · 일정 화면(서버 짝은 7부 #1929)
+chk 'CAL_FLOOR_ONE_1204' assets/cal-floor.js 1
+chk "var FLOOR = '2027-07-01';" assets/cal-floor.js 1                        # 값은 여기 한 곳(오픈일이 정해지면 이 줄만)
+chk "일부터 고를 수 있어요'; }" assets/cal-floor.js 1                         # 막힌 날 누르면 뜨는 한 줄(부장 확정)
+chk '<script src="/assets/cal-floor.js' inquiry.html 1
+chk '<script src="/assets/cal-floor.js' mypage.html 1
+chk '<script src="/assets/cal-floor.js' schedule.html 1
+chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mpcw_wrap'" mypage.html 1
+chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mphe_wrap'" mypage.html 1
+chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mpchg_wrap'" mypage.html 1
+chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mphd_wrap'" schedule.html 1
+chk 'CAL_FLOOR_ONE_1204' scripts/audit/cal-floor.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor.mjs >/dev/null 2>&1; _cfl=$?; if [ "$_cfl" = 1 ]; then echo 'FAIL cal-floor: 예식일 달력 바닥(값 한 곳 · 네 달력 · 저장까지)이 어긋났습니다 — node scripts/audit/cal-floor.mjs'; fail=1; elif [ "$_cfl" = 2 ]; then echo 'skip cal-floor: 브라우저 없음'; else echo 'ok cal-floor: 예식일 달력 바닥 2027-07-01 한 곳 · 네 달력 · 저장까지'; fi; fi
 # ★★[DECL_NAR_PICK_1204 2026-12-04 J-1129-200/201 · 대표님 11/30 23:13(사회자 없음 · 읽는 길 둘) · 12/4 12:39 «추천대로»(문구 6안 · 기본 C) · 12:41(맺음 · 날짜 자동) · 부장 12:35 판정 다섯]
 #   DECLARE_BY_PERSON(10/12 «나레이션은 선언하지 않는다»)을 바꾼 결정 — 성혼 선언 «나레이션으로» 아래 «문구 고르기» 6(A~F) · 고른 글에 고객 시트 이름 · 예식일 자동(입력 · 확인 칸 없음).
 #   글 · 짧은 이름 · 길이(이름 판 초) · 소리 자리(assets/audio/declare/narr-A~F.mp3 · 이름 없는 기본 판) = assets/decl-nar.js 한 곳 · 읽는 길 칩 둘(«빼기» 없음) ·
@@ -25328,3 +25425,4 @@ chk "C: { nm: '하객 함께', sec: 36, live: 14," assets/decl-nar.js 1
 chk "case 'declare': { if (S && S.declHow === 'narr' && declNarOn()) return \[\];" assets/ritual-open.js 1
 chk 'DECL_NAR_TEXT3_1204' order-preview.html 5
 chk '.dn-v .q-say,.dn-v .q-nm{font-weight:600}' order-preview.html 1
+chk 'try{ _dnStop(); }catch(e){}   /\* \[DECL_NAR_PICK_1204\] 문구 고르기 ▶ 도 소리 하나' order-preview.html 1   # 소리 하나 — DETAIL_R4_1101 ② 머리 꼴(EntryMusic.hush 먼저)은 그대로 두고 _stopMk 뒤에 붙였다(4-1 12/4 14:45)

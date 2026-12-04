@@ -1195,6 +1195,7 @@ function submitSchedule(token, dateKey, time, flexArr, etc, hold, cashReceipt, p
           var _cs = getCustomersSheet(), _cco = buildHeaderIndex(_cs), _cust = findCustomerByCode(_hc);
           if (_cust && !_weddingSlotTaken(_cs, _cco, _hd, _hs, _hc)) {
             var _rec = _parseJsonSafe(_cust.get('동의기록')), _ex = _rec.가예약;
+            if (typeof _calFloorBad_ === 'function' && _calFloorBad_(_hd, [_ex && _ex.date, _ymdOf(_cust.get('예식일'))])) throw new Error('hold-floor');   // [CAL_FLOOR_SRV_1130] 바닥 앞 새 임시고정은 저장하지 않는다(본 예약은 그대로 · best-effort 와 같은 길)
             if (!(_ex && _ex.status === '승인' && _ex.date === _hd && _ex.slot === _hs)) {   // 이미 승인된 동일 홀드면 보존(재제출이 승인→요청으로 되돌리지 않게)
               _rec.가예약 = { date: _hd, slot: _hs, status: '요청', at: fmtKST(new Date()) };
               touchCustomer(_cs, _cco, _cust.num, { '동의기록': JSON.stringify(_rec) });
@@ -2670,6 +2671,7 @@ function handleGetAvailability(body) { _gsr_();
        화면은 이 값으로 «지금 잡힌 시간» 한 줄을 보이고, 낸 예약금이면 예약금 · 계좌 · 입금자명 · 카드 칸을 걷는다(옛 서버는 값이 없어 종전 그대로) */
     currentTime: (a.consult && !_rbA) ? _hhmmOf_(a.consult.get('선택시간')) : '',
     currentStatus: (a.consult && !_rbA) ? _consultStatusOf_(a.consult) : '',   // [REBOOK_SESSION_1130] 다시 예약은 «처음 고르기» 화면
+    rebook: !!_rbA,   // ★[REBOOK_DONE_WORDS 2026-12-04 J-1129-174] 다시 예약이면 완료 창이 «시간 변경» 대신 «다시 예약» 말로(schedule.html)
     depositPaid: _dep.paid, depositCard: _dep.card,
     holdActive: !!(_hRec && (_hRec.status === '요청' || _hRec.status === '승인')),
     slotsWeekday: CONFIG.SLOTS_WEEKDAY, slotsWeekend: CONFIG.SLOTS_WEEKEND, duration: CONFIG.SLOT_DURATION_MIN,

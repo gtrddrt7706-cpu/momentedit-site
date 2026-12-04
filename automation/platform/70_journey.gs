@@ -441,6 +441,22 @@ function handleWeddingAvailability(body) { _gsr_();
   }
 }
 // [임시고정 셀프 관리] 변경 — 새 날짜·슬롯으로 '요청' 재등록(승인됐던 것도 디렉터 재확인). 점유 검증은 요청 생성과 동일.
+/* ★★[CAL_FLOOR_SRV_1130 2026-11-30 J-1129-181 · 대표님 09:34(J-179 «추천대로») · COO 22:4x «7부가 맡음»] 고객이 새로 고르는 예식일의 바닥(서버).
+   화면(inquiry.html · 마이페이지 · 일정 화면)만 막으면 옛 화면 · 직접 호출로 바닥 앞 새 날짜가 들어온다 → 서버도 거절한다.
+   · 값 한 곳 = CAL_FLOOR_YMD · 화면 값(assets/cal-floor.js · 지금은 inquiry.html OPEN)과 같은지는 scripts/audit/cal-floor-srv.mjs 가 대조한다.
+   · 새로 고를 때만 — 이미 저장된 날짜(예식일 · 임시고정 · 계약정보.weddingDate)와 같은 날짜는 그대로 받는다(keep).
+   · 거절 글은 화면 알림과 같은 말(입력 확인 문구 · 코드 없음 · [ERR_ONE_MEANING]) · 관리자 계약서 발송 창(adminSendContract)은 손대지 않는다.
+   · 오픈일이 정해지면 이 값과 화면 값을 함께 바꾼다(검사가 어긋나면 빨강). */
+var CAL_FLOOR_YMD = '2027-07-01';
+function _calFloorBad_(ymd, keep) { _gsr_();   // [CAL_FLOOR_SRV_1130] 바닥 앞 «새» 날짜면 거절 글 · 아니면 ''
+  var d = String(ymd || '').trim(); if (!d) return '';
+  var ks = Array.isArray(keep) ? keep : [keep];
+  for (var i = 0; i < ks.length; i++) { if (ks[i] && String(ks[i]).trim() === d) return ''; }
+  var n = _ymdNum(d), f = _ymdNum(CAL_FLOOR_YMD);
+  if (n == null || f == null || n >= f) return '';
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(CAL_FLOOR_YMD);
+  return Number(m[1]) + '년 ' + Number(m[2]) + '월 ' + Number(m[3]) + '일부터 고를 수 있어요.';
+}
 function handleChangeWeddingHold(body) { _gsr_();
   var s = resolveSession(String((body && body.token) || '').trim());
   if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
@@ -459,6 +475,7 @@ function handleChangeWeddingHold(body) { _gsr_();
     var rec = _parseJsonSafe(cust.get('동의기록'));
     if (!rec.가예약 || (rec.가예약.status !== '요청' && rec.가예약.status !== '승인')) return { ok: false, error: '변경할 임시 고정이 없습니다.' };
     if (rec.가예약.date === d && rec.가예약.slot === t) return { ok: true, same: true };
+    var _flH = _calFloorBad_(d, [rec.가예약.date, _ymdOf(cust.get('예식일'))]); if (_flH) return { ok: false, error: _flH };   // [CAL_FLOOR_SRV_1130] 새 날짜만 · 지금 임시고정 날짜는 그대로
     if (_weddingSlotTaken(sheet, colOf, d, t, code)) return { ok: false, error: '그 시간은 지금 선택이 어려워요. 다른 시간을 선택해 주세요.' };
     _holdCalDelete(rec.가예약);   // 기존 승인분 캘린더 이벤트 정리(새 일정은 재승인 시 생성)
     rec.가예약 = { date: d, slot: t, status: '요청', at: fmtKST(new Date()) };
@@ -535,8 +552,9 @@ function handleRequestContract(body) { _gsr_();
     if (String(cust.get('현재단계') || '').trim() !== '상담완료') return { ok: false, error: '아직 계약서 요청 단계가 아닙니다.' };
     var _cs = String(cust.get('계약상태') || '').trim();
     if (_cs === '발송' || _cs === '서명완료') return { ok: false, error: '이미 계약이 진행 중입니다.' };   // '미발송'(가입 기본값·만료 후)은 재요청 허용
-    if (_weddingSlotTaken(sheet, colOf, wed, wT, code)) return { ok: false, error: '선택하신 예식 시간이 이미 마감됐어요. 다른 날짜·시간을 선택해 주세요.' };
     var rec = _parseJsonSafe(cust.get('동의기록'));
+    var _flC = _calFloorBad_(wed, [_ymdOf(cust.get('예식일')), rec.가예약 && rec.가예약.date, rec.계약정보 && rec.계약정보.weddingDate]); if (_flC) return { ok: false, error: _flC };   // [CAL_FLOOR_SRV_1130] 저장된 예식일 · 임시고정 · 앞 계약 요청 날짜는 그대로
+    if (_weddingSlotTaken(sheet, colOf, wed, wT, code)) return { ok: false, error: '선택하신 예식 시간이 이미 마감됐어요. 다른 날짜·시간을 선택해 주세요.' };
     // [임시고정 연동] 요청한 예식 일정이 잡아둔 가예약과 다르면 — 이제 요청이 기준이므로 가예약 자동 해제(다른 슬롯이 몰래 점유로 남지 않게). 같으면 서명 전까지 슬롯 보호용으로 유지.
     if (rec.가예약 && (rec.가예약.date !== wed || rec.가예약.slot !== wT)) {
       var _ohd = rec.가예약.date, _ohs = rec.가예약.slot;
@@ -1096,6 +1114,7 @@ function handleQuoteWeddingChange(body) { _gsr_();
   var rec = _parseJsonSafe(cust.get('동의기록'));
   var fromDate = _ymdOf(cust.get('예식일')), fromSlot = (rec.계약정보 && rec.계약정보.weddingTime) || '';
   if (inp.toDate === fromDate && inp.toSlot === fromSlot) return { ok: false, error: '지금 예식 일정과 같아요. 다른 날짜·시간을 선택해 주세요.' };
+  var _flQ = _calFloorBad_(inp.toDate, fromDate); if (_flQ) return { ok: false, error: _flQ };   // [CAL_FLOOR_SRV_1130] 바꿀 날짜(toDate)만 · 같은 날 시간만 바꾸기는 그대로
   var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet);
   var code = String(cust.get('개인코드') || '').trim();
   if (_weddingSlotTaken(sheet, colOf, inp.toDate, inp.toSlot, code)) {
@@ -1128,6 +1147,7 @@ function handleRequestWeddingChange(body) { _gsr_();
     if (rec.변경요청 && rec.변경요청.to && rec.변경요청.to.date === inp.toDate && rec.변경요청.to.slot === inp.toSlot) {
       return { ok: true, already: true };
     }
+    var _flR = _calFloorBad_(inp.toDate, fromDate); if (_flR) return { ok: false, error: _flR };   // [CAL_FLOOR_SRV_1130] 바꿀 날짜(toDate)만
     if (_weddingSlotTaken(sheet, colOf, inp.toDate, inp.toSlot, code)) {
       return { ok: false, error: '그 시간이 방금 마감됐어요. 다른 날짜·시간을 선택해 주세요.' };
     }
