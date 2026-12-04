@@ -24671,7 +24671,7 @@ if command -v node >/dev/null 2>&1; then _pc=$(node scripts/audit/prep-check.mjs
   esac
 fi
 chk 'PREPCHK_1129' mypage.html 10
-chk 'var PREPCHK_ON=false;   // \[PREPCHK_1129\] 준비 체크 단계 1' mypage.html 1
+chk 'var PREPCHK_ON=true;   // \[PREPCHK_1129\] 준비 체크 단계 1' mypage.html 1   # [PREPCHK_T24_1204 2026-12-04] 켬
 chk "window.__PREPCHK_FORCE===true" mypage.html 1
 chk "if(_pcOn()){ _pcRender(inner, L); return; }" mypage.html 1
 chk "html:row('준비할 것', '', 'mp_prepHub', '열기'" mypage.html 1   # 끈 판 줄 이름 그대로(옛 이름은 스위치를 끈 판에만)
@@ -25267,7 +25267,7 @@ chk 'var _kn=_rfKeepNote(p.ritualDraft, p.base, p.voice);' mypage.html 1     # #
 # ── 2026-11-30 3-9 · 부장 J-1129-151 · 솔라피 T25 «내일 예식» 15:04 승인 — 보내는 코드(꺼진 채 · 준비 체크 켜는 날 off 를 뗀다)
 chk 'EVE_T25_1130' automation/platform/70_journey.gs 4
 chk 'EVE_T25_1130' automation/platform/95_notify.gs 6
-chk "'cust.eveReminder':     { to: 'customer', need: false, off: true," automation/platform/95_notify.gs 1   # 켜기 전까지 off — 아무것도 안 나간다
+chk "'cust.eveReminder':     { to: 'customer', need: false, off: false," automation/platform/95_notify.gs 1   # [PREPCHK_T24_1204 2026-12-04] 준비 체크 켜는 날 off 뗌
 chk "'25': \['cust.eveReminder'\]" automation/platform/95_notify.gs 1
 chk "var EVE_NONE = '· 준비 체크는 모두 마치셨어요';" automation/platform/95_notify.gs 1   # #{남은} 빈 날 값(부장 판정)
 chk "var EVE_REST = '· 남은 준비는 마이페이지에서 확인해 주세요';" automation/platform/95_notify.gs 1   # 물건은 다 챙겼는데 다른 남은 것(부장 판정 (가) · 3-1 검토)
@@ -25280,6 +25280,18 @@ chk '### T25 · 내일 예식 — `cust.eveReminder`' automation/알림톡_템�
 chk '본 메시지는 모먼트에디트와 예식 계약을 하신 고객님께, 예식 하루 전에 발송되는 정보성 메시지입니다.' automation/알림톡_템플릿_신청문안.md 1
 chk 'EVE_T25_1130' scripts/audit/eve-t25.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/eve-t25.mjs >/dev/null 2>&1; _eve=$?; if [ "$_eve" = 0 ]; then echo 'ok eve-t25: T25 내일 예식 — 꺼짐 0건 · 하루 전 한 번 · 변수 · 승인 본문'; else echo 'FAIL eve-t25: T25 내일 예식 보내는 코드가 어긋났습니다 — node scripts/audit/eve-t25.mjs'; fail=1; fi; fi
+# ── 2026-12-04 3-10 · 부장 J-1129-151 · 솔라피 T24 «준비 체크» 12/1 승인 — 보내는 코드 · 준비 체크 켬 · T25 off 뗌 [PREPCHK_T24_1204]
+chk 'PREPCHK_T24_1204' automation/platform/70_journey.gs 10
+chk 'PREPCHK_T24_1204' automation/platform/95_notify.gs 7
+chk "function sendPrepChecks() { _trigIn_(arguments\[0\]);" automation/platform/70_journey.gs 1
+chk "{ fn: 'sendPrepChecks',          hour: 11," automation/platform/70_journey.gs 1   # T23(10시) 뒤 · 같은 날 한 통
+chk "function testPrepCheckSend(code) { _requireAdmin();" automation/platform/70_journey.gs 1
+chk "function testEveReminderSend(code) { _requireAdmin();" automation/platform/70_journey.gs 1
+chk "'24': \['cust.prepCheck'\]" automation/platform/95_notify.gs 1
+chk "(_el === EVE_REST ? '' : ' 준비는 마이페이지에서 확인하실 수 있어요.')" automation/platform/95_notify.gs 1   # [EVE_REST_ONCE] 같은 말 두 번 안 함
+chk '### T24 · 준비 체크 마감 안내' automation/알림톡_템플릿_신청문안.md 1
+chk 'PREPCHK_T24_1204' scripts/audit/prep-t24.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/prep-t24.mjs >/dev/null 2>&1; _pck=$?; if [ "$_pck" = 0 ]; then echo 'ok prep-t24: T24 준비 체크 — 꺼짐 0건 · 남은 것 0 안 감 · 두 번 안 감 · 밤 미룸 · 목록 25자'; else echo 'FAIL prep-t24: T24 준비 체크 보내는 셈이 어긋났습니다 — node scripts/audit/prep-t24.mjs'; fail=1; fi; fi
 nochk 'Object.keys(D.DECLWHO),' order-audit.html   # [AUDIT_DECLWHO_1130] 사라진 DECLWHO 를 맨몸으로 읽으면 order-audit 이 통째로 멈춘다(J-1129-186)
 chk '^var SCRIPT_PURGE_ON = false;' automation/platform/70_journey.gs 1   # [SCRIPT_PURGE_1130] 원고 자동 삭제 기능 스위치 — 처리방침 문장과 같은 날 켠다(대표님 확인 · 실제 삭제는 PURGE_LIVE 따로)
 # ★[REBOOK_MARK_1130 2026-11-30 J-1129-174 · 3-0 부탁 · 7부 몫] 관리자 취소 창 «마이페이지에서 다시 예약 허용» 체크(켜졌을 때만 · 기본 꺼짐) → REBOOK_OK_<코드> 세움 · 안 하면 지움 · 꺼짐은 손대지 않음

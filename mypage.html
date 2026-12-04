@@ -8990,8 +8990,9 @@ function _prhCheck(mk, on, el){
    ★기능 스위치 — PREPCHK_ON 이 false 면 지금 «준비할 것» 줄 · 화면이 한 글자도 안 바뀐다(scripts/audit/prep-hub.mjs).
      실화면 확인은 검사가 addInitScript 로 넣는 window.__PREPCHK_FORCE===true 일 때만 · URL 값으로 켜지 않는다(고객이 켤 수 없게).
      켜는 것은 부장 확인 뒤 한 줄 PR. */
-var PREPCHK_ON=false;   // [PREPCHK_1129] 준비 체크 단계 1
-function _pcOn(){ return !!((PREPCHK_ON || window.__PREPCHK_FORCE===true) && window.PrepCheck && window.SendList); }
+var PREPCHK_ON=true;   // [PREPCHK_1129] 준비 체크 단계 1 · ★[PREPCHK_T24_1204 2026-12-04 부장 J-1129-151 · T24 12/1 승인 · CEO «승인 날 바로 켬»] 켬
+function _pcOn(){ if (window.__PREPCHK_FORCE===false) return false;   /* [PREPCHK_T24_1204] 검사가 끈 판(옛 «준비할 것»)을 재는 길 · addInitScript 만 */
+  return !!((PREPCHK_ON || window.__PREPCHK_FORCE===true) && window.PrepCheck && window.SendList); }
 function _pcKeyOf(p){ return 'me_prepchk_'+String((p&&p.code)||((window._mpStateD||{}).code)||''); }
 function _pcRaw(p){ try{ var v=localStorage.getItem(_pcKeyOf(p)); return { raw:v?JSON.parse(v):null, store:true }; }catch(e){ return { raw:null, store:false }; } }   // 저장소를 못 쓰면 띠가 늘 질문을 보이고 자동으로 열지 않는다
 function _pcPut(p, rec){ try{ localStorage.setItem(_pcKeyOf(p), JSON.stringify({ b:rec.b||'', asked:rec.asked||[], auto:rec.auto?1:0 })); return true; }catch(e){ return false; } }

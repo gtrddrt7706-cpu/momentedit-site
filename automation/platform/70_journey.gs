@@ -2032,6 +2032,98 @@ function _eveVars_(cust) { _gsr_();   // [EVE_T25_1130] #{도착} · #{남은}(�
     : (other || unsure) ? EVE_REST : EVE_NONE;
   return { arrive: arrive, left: left };
 }
+/* ★★[PREPCHK_T24_1204 2026-12-04 부장 J-1129-151 · 솔라피 T24 «준비 체크» 12/1 승인 · CEO 11/30 «승인 날 바로 켬»] 예식 14일 · 3일 전 오전(11시 · setupAllTriggers) — 준비 체크에 남은 것이 있을 때만.
+   대상: T25(sendEveReminders)와 같다 — 계약상태 서명완료 · 현재단계 PRODUCTION_STAGES · 웨딩스냅 아님 · 예식일(_payWeddingYmd)
+   회차: D-14 · D-3 한 번씩(스크립트 속성 PCK_<코드>_<예식일>_<14|3>) · 하루 한 통 — D-14 에 같은 고객에게 영상 기한 안내(T23 · 10시 · 89_prevideo m.rem.d14)가 나갔으면 D-13 으로 민다 · D-3 를 놓치면 D-2 에 한 번
+   남은 것: _prepCheckItems_(아래) — 두 분이 준비할 것(부탁 · 챙길 것) 중 체크 안 한 것 + 보낼 것(축가 반주 · 준비한 순서 · 덕담 · 축사 원고) 중 못 받은 것 · 영상은 빼기(T23 이 맡음) · 0 이면 안 보낸다
+   ★스위치: NOTIFY_EVENTS['cust.prepCheck'].off 가 true 면 바로 끝난다(보냄 0 · 기록 0) */
+function sendPrepChecks() { _trigIn_(arguments[0]);   // [PREPCHK_T24_1204] 준비 체크 안내 · 예식 14일 · 3일 전
+  var meta = (typeof NOTIFY_EVENTS !== 'undefined') ? NOTIFY_EVENTS['cust.prepCheck'] : null;
+  if (!meta || meta.off) return { ok: true, skipped: 'off', sent: 0 };
+  var sh = getCustomersSheet(), colOf = buildHeaderIndex(sh), last = sh.getLastRow();
+  if (!colOf['개인코드'] || last < P.DATA_START_ROW) return { ok: true, sent: 0 };
+  var vals = sh.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sh.getLastColumn()).getValues();
+  var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), props = PropertiesService.getScriptProperties(), sent = 0;
+  for (var i = 0; i < vals.length; i++) {
+    var row = vals[i], r = { get: function (h) { var k = colOf[h]; return k ? row[k - 1] : ''; } };
+    var code = String(r.get('개인코드') || '').trim(); if (!code) continue;
+    if (String(r.get('계약상태') || '').trim() !== '서명완료') continue;
+    if (PRODUCTION_STAGES.indexOf(String(r.get('현재단계') || '').trim()) === -1) continue;
+    if (String(r.get('상품타입') || '').trim() === '웨딩스냅') continue;
+    var wed = _payWeddingYmd(r); if (!wed) continue;
+    var dd = _dayDiff(wed, today); if (dd == null) continue;
+    var round = (dd === 14 || dd === 13) ? 14 : (dd === 3 || dd === 2) ? 3 : 0; if (!round) continue;
+    var key = 'PCK_' + code + '_' + wed + '_' + round; if (props.getProperty(key)) continue;   // [PREPCHK_T24_1204] 같은 예식 같은 회차 한 번
+    if (round === 14 && dd === 14 && _pckVideoToday_(code, today)) continue;   // 하루 한 통 — 영상 기한 안내가 오늘 나갔으면 내일(D-13)
+    var cust = null; try { cust = findCustomerByCode(code); } catch (e) { cust = null; } if (!cust) continue;
+    var it = _prepCheckItems_(cust); if (!it.items.length) continue;   // 남은 것이 없으면 안 보낸다
+    var ret = false; try { ret = notifyKakao('cust.prepCheck', code, { dday: dd, list: _pckList_(it.items) }); } catch (e) { ret = false; }
+    if (ret === true || ret === 'held' || ret === 'mail') { props.setProperty(key, fmtKST(new Date())); sent++; }   // 'off' · false 는 보낸 것이 아니다 — 적지 않는다(다음 날 다시)
+  }
+  return { ok: true, sent: sent };
+}
+/* [PREPCHK_T24_1204] 오늘 이 고객에게 영상 기한 안내(T23)가 나갔나 — 89_prevideo 의 회차 기록(m.rem.d14 = 'yyyy-MM-dd HH:mm')을 읽는다 · 못 읽으면 «안 나감» */
+function _pckVideoToday_(code, today) { _gsr_();
+  try {
+    if (typeof _pvSheet_ !== 'function' || typeof _pvKey_ !== 'function' || typeof _pvRow_ !== 'function') return false;
+    var sh = _pvSheet_(); if (!sh) return false;
+    return ['pre', 'mid'].some(function (kind) { var r = _pvRow_(sh, _pvKey_(code, kind)), m = (r && r.m) || {}, t = String(((m.rem || {}).d14) || ''); return t.slice(0, 10) === today; });
+  } catch (e) { return false; }
+}
+/* [PREPCHK_T24_1204] #{목록} — 한 줄 · 항목 이름 두 개까지 + « 외 n개» · 25자 안(넘으면 하나 + « 외 n개») · 역할 이름만
+     승인 요청본(12/4 부장 · 강조표기형) «· 마감이 다가온 항목: #{목록}» 꼴 · 11/29 신청 판이 «넓은 내용»으로 반려돼 짧게 */
+function _pckList_(items) { _gsr_();
+  items = items || []; if (!items.length) return '';
+  var tail = function (n) { return n > 0 ? ' 외 ' + n + '개' : ''; };
+  var two = items.slice(0, 2).join(' · ') + tail(items.length - 2);
+  return two.length <= 25 ? two : (items[0] + tail(items.length - 1));
+}
+/* [PREPCHK_T24_1204] 준비 체크의 «남은 것» 이름 — T25 _eveVars_ 와 같은 셈(send-list.js «② 두 분이 준비할 것» · 체크 열쇠 p:<순간>:<j> · 'site' 는 체크 아님) + 보낼 것(_prepMissOf_ · 관리 화면과 같은 셈)
+   이름은 역할 · 일 이름만: 부탁 «성혼 선언 부탁» · 챙길 것 «반지 두 개 챙기기» · 보낼 것 «축가 반주 보내기» · 영상(식전 · 식중)과 두 분 목소리는 넣지 않는다 */
+var PCK_NAME = { declare: '성혼 선언 부탁', song: '축가 부탁', candle: '화촉 부탁', ring: '반지 두 개 챙기기', tribute: '부모님께 드릴 말 준비', bless: '덕담 부탁', free: '준비한 순서 부탁' };
+function _prepCheckItems_(cust) { _gsr_();
+  var items = [];
+  try {
+    var code = String(cust.get('개인코드') || '').trim(), wed = _payWeddingYmd(cust);
+    var rd = (_prodLoad(cust) || {}).ritualDraft || {}, S = rd.S || {}, prep = (rd.summary && Array.isArray(rd.summary.prep)) ? rd.summary.prep : [], mkc = S.mkc || {}, jOf = {};
+    var ALWAYS = { guest: 1, entry: 1, matjeol: 1 }, RETIRED = { cake: 1 };
+    var onOf = function (k) { return !!(ALWAYS[k] || (!RETIRED[k] && S.on && S.on[k])); };
+    prep.forEach(function (q) {
+      if (!q || !q.k) return;
+      var j = jOf[q.k] = (jOf[q.k] == null ? 0 : jOf[q.k] + 1), cat = q.cat || 'send';
+      if (cat !== 'ask' && cat !== 'bring') return;
+      if ((q.k === 'bless' || q.k === 'free') && cat === 'ask') return;   // 덕담 · 축사 원고는 «보낼 것»에서
+      if (q.k === 'prevideo' || q.k === 'midvideo') return;   // 영상은 T23
+      if (!onOf(q.k)) return;
+      var v = mkc['p:' + q.k + ':' + j]; if (v && v !== 'site') return;   // 체크한 것
+      var nm = PCK_NAME[q.k] || (function () { var w = String(q.what || ''), cut = w.indexOf(' · '); return (cut > 0 ? w.slice(0, cut) : w).trim(); })();
+      if (nm && items.indexOf(nm) < 0) items.push(nm);
+    });
+    var files = (typeof _rfPrepPub === 'function') ? _rfPrepPub(code) : {};
+    if (typeof _prepMissOf_ === 'function') (_prepMissOf_(S, files, wed, '').rows || []).forEach(function (x) { var nm = x.name + ' 보내기'; if (items.indexOf(nm) < 0) items.push(nm); });
+    if (S.mu && S.mu.src === 'up' && !S.mu.fid) items.push('입장 곡 보내기');
+  } catch (e) { items = []; }   // 못 셌으면 보내지 않는다(틀린 목록을 보내지 않게)
+  return { items: items };
+}
+/* ★[PREPCHK_T24_1204 · 부장 12/4 «시험 발송 입구»] 관리자 시험 — 개인코드 하나에만 바로 보낸다(시각 · 회차 · 하루 한 통 조건 건너뜀 · 회차 기록은 안 남기고 처리이력에 한 줄)
+   실행: 70_journey 파일 → testPrepCheckSend('개인코드') · testEveReminderSend('개인코드') · 스위치(off)가 꺼져 있어도 보낸다(시험) · 남은 것 0 이면 T24 는 «남은 것 없음»으로 끝난다 */
+function testPrepCheckSend(code) { _requireAdmin();   // [PREPCHK_T24_1204] 시험 · 코드 하나
+  code = String(code || '').trim().toUpperCase(); if (!code) return { ok: false, error: '개인코드를 넣어 주세요' };
+  var cust = findCustomerByCode(code); if (!cust) return { ok: false, error: '그 개인코드의 고객이 없어요' };
+  var wed = _payWeddingYmd(cust), today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), dd = wed ? _dayDiff(wed, today) : null;
+  var it = _prepCheckItems_(cust); if (!it.items.length) return { ok: false, error: '남은 것이 없어 T24 를 보내지 않아요(실제 발송과 같은 규칙)' };
+  var ret = notifyKakao('cust.prepCheck', code, { dday: dd == null ? 14 : dd, list: _pckList_(it.items) });
+  try { _recordHandler(code, '시험 발송 T24 준비 체크 · ' + ret); } catch (e) {}
+  return { ok: ret === true || ret === 'held' || ret === 'mail', ret: ret, items: it.items };
+}
+function testEveReminderSend(code) { _requireAdmin();   // [PREPCHK_T24_1204] T25 시험 · 코드 하나
+  code = String(code || '').trim().toUpperCase(); if (!code) return { ok: false, error: '개인코드를 넣어 주세요' };
+  var cust = findCustomerByCode(code); if (!cust) return { ok: false, error: '그 개인코드의 고객이 없어요' };
+  var x = _eveVars_(cust); if (!x.arrive) return { ok: false, error: '도착 시각이 비어 있어 T25 를 보내지 않아요(실제 발송과 같은 규칙)' };
+  var ret = notifyKakao('cust.eveReminder', code, x);
+  try { _recordHandler(code, '시험 발송 T25 내일 예식 · ' + ret); } catch (e) {}
+  return { ok: ret === true || ret === 'held' || ret === 'mail', ret: ret, vars: x };
+}
 function sendHoldExpiryNotices() { _trigIn_(arguments[0]);
   var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet);
   var last = sheet.getLastRow(); if (last < P.DATA_START_ROW) return;
@@ -2545,6 +2637,7 @@ function setupAllTriggers() { _requireAdmin();
     { fn: 'sendMidReminders',        hour: 10, label: '중도금 D-149 리마인드' },
     { fn: 'sendArchiveExpiryNotices', hour: 11, label: '결과물 보관 만료 7일 전 통지' },
     { fn: 'sendVideoDueNotices',     hour: 10, label: '식전 · 식중 영상 기한 안내(예식 14일 · 7일 전 · 89_prevideo) [MID_VIDEO_1106]' },
+    { fn: 'sendPrepChecks',          hour: 11, label: '준비 체크 안내(T24 · 예식 14일 · 3일 전 · 남은 것 있을 때만 · 영상 안내 10시 뒤) [PREPCHK_T24_1204]' },
     { fn: 'sendEveReminders',        hour: 18, label: '내일 예식 안내(T25 · 예식 하루 전 · 스위치 꺼져 있으면 아무것도 안 함) [EVE_T25_1130]' },
     { fn: 'aiDaily',                 hour: 9,  label: 'AI 직원실 일일 안전점검·요약·인계 24h 리마인드' },
     { fn: 'weeklyBackup',            hour: 5,  weekly: true, label: '주간 데이터 백업(스프레드시트 사본·최근 8주 보관)' },

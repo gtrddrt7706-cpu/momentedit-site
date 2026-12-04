@@ -4341,6 +4341,24 @@
    "fn": "submitSchedule",
    "mark": "CAL_FLOOR_SRV_1130",
    "why": "상담 신청 임시고정 바닥 앞 새 날짜 저장 안 함(CAL_FLOOR_SRV_1130)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "sendPrepChecks",
+   "mark": "PREPCHK_T24_1204",
+   "why": "T24 준비 체크 안내(PREPCHK_T24_1204) — 옛것이면 예약 실행이 «없는 함수»"
+  },
+  {
+   "file": "70_journey",
+   "fn": "setupAllTriggers",
+   "mark": "PREPCHK_T24_1204",
+   "why": "sendPrepChecks 11시 줄(PREPCHK_T24_1204)"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_nfCustomerMsg",
+   "mark": "PREPCHK_T24_1204",
+   "why": "cust.prepCheck 문구 · T25 «남은 준비» 날 뒷 문장 빼기(PREPCHK_T24_1204)"
   }
  ],
  "fns": {
