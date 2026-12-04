@@ -68,6 +68,8 @@ const code = [
   extractFunction(SRC_JOURNEY, '_changeFeeQuote'),
   extractFunction(SRC_JOURNEY, '_changeGuard'),
   extractFunction(SRC_JOURNEY, '_changeInput'),
+  "var CAL_FLOOR_YMD = '2000-01-01';   // [CAL_FLOOR_SRV_1130] 바닥은 scripts/audit/cal-floor-srv.mjs 가 잰다 · 이 스위트는 수수료 · 가드만(TODAY+200일 날짜가 바닥 앞이어도 막히지 않게)",
+  extractFunction(SRC_JOURNEY, '_calFloorBad_'),
   extractFunction(SRC_JOURNEY, 'handleQuoteWeddingChange'),
   extractFunction(SRC_JOURNEY, 'handleRequestWeddingChange'),
   extractFunction(SRC_JOURNEY, 'handleCancelWeddingChange'),
