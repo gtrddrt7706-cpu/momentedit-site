@@ -4419,6 +4419,30 @@
    "fn": "_testSendCode_",
    "mark": "TEST_PICK2_1204",
    "why": "시험 고객 후보가 여럿(모두 ADMIN_PHONE)이면 그 시험을 보낼 수 있는 첫 후보 · 옛것이면 «후보 2개»에서 멈춘다"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_kakaoSend_",
+   "mark": "T24_DDAY_GUARD_1204",
+   "why": "T24 디데이 1 이상 정수만 보냄 · 지난 예식 «D--8» 막는 마지막 문(T24_DDAY_GUARD_1204) — 이 파일이 옛것이면 예식이 지난 고객에게 «(예식 D--8)» 글이 나갈 수 있다"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_nfCustomerMsg",
+   "mark": "T24_DDAY_GUARD_1204",
+   "why": "T24 글 빌더도 디데이가 1 이상 정수가 아니면 글을 안 만든다(T24_DDAY_GUARD_1204)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testPrepCheckSend",
+   "mark": "T24_DDAY_GUARD_1204",
+   "why": "T24 시험 — 예식이 지났거나 없으면 안 보냄(T24_DDAY_GUARD_1204) — 이 파일이 옛것이면 시험 발송이 «D--8»로 간다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testEveReminderSend",
+   "mark": "T24_DDAY_GUARD_1204",
+   "why": "T25 시험 — 예식이 지났거나 없으면 안 보냄(T24_DDAY_GUARD_1204)"
   }
  ],
  "fns": {
@@ -5717,7 +5741,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-04 20:25 · 3a256a5",
+ "_생성": "2026-12-04 20:58 · 1796f5a74",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6363,5 +6387,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "2b632c0d438d"
+ "_표식서명": "a90e5a0d473e"
 }

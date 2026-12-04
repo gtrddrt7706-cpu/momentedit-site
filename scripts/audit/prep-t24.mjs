@@ -3,6 +3,7 @@
 //   ② 회차 — D-14 · D-3 한 번씩 · 같은 회차 두 번 안 감 · 다른 날(D-10 · D-1)은 0 · D-14 에 영상 안내(T23)가 나갔으면 D-14 는 0 · D-13 에 한 번
 //   ③ 남은 것 0 이면 안 감 · 서명 안 함 · 웨딩스냅 · 입금 전은 0
 //   ④ 변수 #{이름} · #{디데이} · #{목록}(세 줄 + «외 n개» · 역할 이름만 · 영상 빼기) · 신청문안 T24 칸 변수와 같다 · 대체 글 전각 줄표 없음
+//   ⑥ [T24_DDAY_GUARD_1204] 디데이가 1 이상 정수가 아니면(예식 지남 · 오늘 · 없음) 마지막 문 · 글 빌더 · 시험 입구(T24 · T25) 어디서도 안 보냄 · 14 → D-14
 //   ⑤ 11시 예약 실행 줄 · T2E 24 → cust.prepCheck · 시험 입구 testPrepCheckSend · testEveReminderSend(관리자 · 코드 하나)
 //   21 ~ 8시 보류는 notifyKakao 가 지킨다(T25 와 같은 길 · 여기서는 notifyKakao 를 가로채 부른 것만 센다)
 //   종료 코드 0 통과 · 1 실패
@@ -59,4 +60,26 @@ ok('⑤ 시험 입구 둘 — 첫 줄 _requireAdmin · 개인코드 하나', /fu
     const r1 = L([n26, '반지 두 개 챙기기', '축가 부탁']), r2 = L([n22, '축가 부탁']), r3 = L([n26]);
     ok('④-2 첫 항목이 길면 꼬리(« 외 n개»)부터 세어 자른다 · 결과는 늘 25자 안 · 꼬리 붙음 [PCK_LIST_CUT_1204]', r1.length <= 25 && / 외 2개$/.test(r1) && /…/.test(r1) && r3.length <= 25 && r3 === n26.slice(0, 24) + '…' && L(['축가 부탁']) === '축가 부탁', [r1, r1.length, r3, r3.length]);
     ok('④-2 22자 + 하나 → 27자 아니고 25자 안 · « 외 1개» 붙음(옛 판 구멍) [PCK_LIST_CUT_1204]', r2.length <= 25 && / 외 1개$/.test(r2) && r2 === n22.slice(0, 19) + '… 외 1개', [r2, r2.length]); }
+// ⑥ [T24_DDAY_GUARD_1204] 예식이 지났거나(0 · 음수) 없으면 어느 길로도 안 보낸다 — 대표님 폰 시험 «(예식 D--8)»
+{ const realNK = G.notifyKakao, realSend = G._kakaoSend_, admin = [], ks = [];
+  const realAL = G._nfAdminLineEmail; G._nfAdminLineEmail = (t) => { admin.push(String(t)); };
+  G.notifyKakao = realNK; G._nfIsNight = () => false; G._nfProps_ = () => ({ key: '', secret: '', sender: '', pfId: '', templates: {} });
+  for (const d of [-8, 0, null, '', 'x', 1.5]) { admin.length = 0; const r = G._kakaoSend_('customer', 'cust.prepCheck', 'ME-PCK', { dday: d, list: '축가 부탁' });
+    ok(`⑥ 마지막 문 — 디데이 ${JSON.stringify(d)} → 안 보냄(false) · 관리자 한 줄`, r === false && admin.length === 1 && /T24 준비 체크 안내를 보내지 않았어요/.test(admin[0]), { r, admin }); }
+  G._nfIsNight = () => true; admin.length = 0; { const r = G._kakaoSend_('customer', 'cust.prepCheck', 'ME-PCK', { dday: -8, list: '축가 부탁' }); ok('⑥ 밤에도 보류 큐에 넣지 않는다(held 아님)', r === false, r); }
+  G._nfIsNight = () => false;
+  ok('⑥ 글 빌더 — 디데이 -8 · 0 · 빈값이면 글을 안 만든다 · 14 → «D-14»', [-8, 0, ''].every((d) => G._nfCustomerMsg('cust.prepCheck', '하늘·바다', { dday: d, list: 'a' }) === null) && /\(예식 D-14\)/.test(G._nfCustomerMsg('cust.prepCheck', '하늘·바다', { dday: 14, list: 'a' }).text));
+  G._nfAdminLineEmail = realAL;
+  // 시험 입구 — 관리자 길(편집기 소유자 흉내 대신 _requireAdmin 을 지난 것으로)
+  const realReq = G._requireAdmin; G._requireAdmin = () => {}; const sentT = []; G.notifyKakao = (ev, code, x) => { sentT.push({ ev, x }); return true; };
+  for (const [dd, want] of [[-8, null], [0, null], [14, 14], [1, 1]]) { cust(dd); spy(); G.notifyKakao = (ev, code, x) => { sentT.push({ ev, x }); return true; }; sentT.length = 0;
+    const r = G.testPrepCheckSend('ME-PCK');
+    if (want == null) ok(`⑥ 시험 T24 — 예식 ${dd}일(지났거나 오늘) → 안 보냄 · 까닭 글`, r.ok === false && sentT.length === 0 && /예식일이 지났거나 없어 T24 를 보내지 않아요/.test(r.error), { r, sentT });
+    else ok(`⑥ 시험 T24 — 예식 ${dd}일 남음 → D-${dd} 그대로`, r.ok === true && sentT.length === 1 && sentT[0].x.dday === want, { r, sentT }); }
+  { cust(14, { 예식일: '', 동의기록: '{}' }); spy(); G.notifyKakao = (ev, code, x) => { sentT.push({ ev, x }); return true; }; sentT.length = 0; const r = G.testPrepCheckSend('ME-PCK');
+    ok('⑥ 시험 T24 — 예식일 없음 → 안 보냄(옛 판은 14 로 채웠다)', r.ok === false && sentT.length === 0, { r, sentT }); }
+  for (const dd of [-8, 0]) { cust(dd); spy(); G.notifyKakao = (ev, code, x) => { sentT.push({ ev, x }); return true; }; sentT.length = 0; const r = G.testEveReminderSend('ME-PCK');
+    ok(`⑥ 시험 T25 — 예식 ${dd}일 → 안 보냄(«내일 예식»이 거짓) · 까닭 글`, r.ok === false && sentT.length === 0 && /예식일이 지났거나 없어 T25 를 보내지 않아요/.test(r.error), { r, sentT }); }
+  { cust(1); spy(); G.notifyKakao = (ev, code, x) => { sentT.push({ ev, x }); return true; }; sentT.length = 0; const r = G.testEveReminderSend('ME-PCK'); ok('⑥ 시험 T25 — 예식 내일 → 보냄', r.ok === true && sentT.length === 1, { r, sentT }); }
+  G._requireAdmin = realReq; G.notifyKakao = realNK; }
 console.log(fail ? `\nPREP T24 FAIL ${fail}` : '\nPREP T24 OK'); process.exit(fail ? 1 : 0);

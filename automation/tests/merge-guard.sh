@@ -25527,3 +25527,11 @@ chk "if (!p.n) throw new Error('시험 고객 후보 0개'" automation/platform/
 chk "if (String(g(r, '연락처') || '').replace(/\[^0-9\]/g, '') !== adm) return;" automation/platform/70_journey.gs 1   # 후보는 연락처 = 대표님 번호인 줄뿐 — 이 줄이 빠지면 남의 번호로 간다
 chk "var c = _testSendCode_('t2" automation/platform/70_journey.gs 2
 nochk "if (!c) throw new Error('TEST_SEND_CODE 비어 있음');" automation/platform/70_journey.gs 0
+# ── 2026-12-04 3-10 · 부장 J-1129-151 · 대표님 폰 시험 T24 «(예식 D--8)» — 디데이가 1 이상 정수가 아니면 어느 길로도 안 보냄 [T24_DDAY_GUARD_1204]
+chk 'T24_DDAY_GUARD_1204' automation/platform/95_notify.gs 2
+chk 'T24_DDAY_GUARD_1204' automation/platform/70_journey.gs 2
+chk "if (!/^\[0-9\]+\$/.test(_t24s) || +_t24s < 1) {" automation/platform/95_notify.gs 1   # 마지막 문(_kakaoSend_ · 밤 보류 앞)
+chk "if (dd == null || !(dd >= 1)) return { ok: false, error: '예식일이 지났거나 없어 T24 를 보내지 않아요" automation/platform/70_journey.gs 1
+chk "if (dd == null || !(dd >= 1)) return { ok: false, error: '예식일이 지났거나 없어 T25 를 보내지 않아요" automation/platform/70_journey.gs 1
+nochk "{ dday: dd == null ? 14 : dd," automation/platform/70_journey.gs   # 옛 판 — 지난 예식이면 -8 을, 없으면 14 를 그대로 넣었다
+chk 'T24_DDAY_GUARD_1204' scripts/audit/prep-t24.mjs 2
