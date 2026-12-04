@@ -181,6 +181,7 @@ const PROPS = {
   /* option */
   ADMIN_ALERT_EMAIL: ['option', '관리자 경고 메일 수신처'],
   ADMIN_PHONE: ['option', '관리자 테스트 문자 수신처 (관리자 알림은 메일 전용)'],
+  ADMIN_OWNER_EMAILS: ['option', '편집기 소유자 메일(쉼표) — 비어도 소유자 본인 실행은 통과 · 값은 공개 글에 적지 않음 [OWNER_MAIL_PROP_1204]'],
   AI_HANDOFF_SECRET: ['guard', '문의 리드 · AI 인계 · 가능일 · AI 비용 기록이 키 없이 열린다(베르셀 HANDOFF_SECRET 과 같은 값)'],   // [SECRET_GUARD_KIND 2026-10-09 라운드 6]
   AI_SAFETY_SECRET: ['option', 'AI 안전점검 API 인증'],
   AI_WIDGET_SECRET: ['guard', 'AI 위젯이 고객 정보를 서명 없이 받는다(베르셀 같은 이름과 같은 값)'],   // [SECRET_GUARD_KIND]

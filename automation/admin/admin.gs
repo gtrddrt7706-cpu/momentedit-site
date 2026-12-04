@@ -21,7 +21,9 @@
 
 var ADMIN_SHEET = 'Admins';
 var ADMIN_HEADERS = ['아이디', '비번해시', '이름', '역할', '로그인토큰', '토큰만료', '등록일'];
-var _ADMIN_OWNER_EMAILS = ['side.minds.1616@gmail.com', 'gtrddrt7706@gmail.com']; // 편집기(소유자) 실행 폴백 · 목록에 없어도 편집기에서 «자기 권한으로» 돌리면 소유자(_isOwnerRun_ · OWNER_SELF)
+/* ★[OWNER_MAIL_PROP_1204 2026-12-04 CEO 15:24 · 공개 저장소에서 개인 메일 빼기] 소유자 메일 목록은 코드가 아니라 스크립트 속성 ADMIN_OWNER_EMAILS(쉼표로 나열)에서 읽는다.
+   비어 있어도 «소유자가 자기 권한으로 편집기 실행»(활성 = 실행 계정)은 아래 _effectiveEmail_ 비교로 그대로 통과한다 — 목록은 그 밖의 폴백일 뿐이다. 값은 공개 글(주석 · 커밋 · PR)에 적지 않는다 */
+var _ADMIN_OWNER_EMAILS = [];   // [OWNER_MAIL_PROP_1204] 코드에는 비워 둔다 · 실제 목록은 _isOwnerRun_ 이 스크립트 속성 ADMIN_OWNER_EMAILS 에서 읽는다(옛 이름은 검사 · 호환용)
 var _AUTHED = false;          // adminCall 디스패처가 토큰 검증 후 true (1회 실행 한정)
 var _CURRENT_ADMIN = '';      // _requireAdmin이 이름 저장 → _recordHandler가 처리이력에 사용
 var _SRV = false;             // ★[GSR_FLAGS 2026-10-09 · B19] doGet · doPost · 공개 화면 함수(submit*) 첫 줄이 켠다 — «정해진 서버 길 안»일 뿐 관리자 권한이 아니다(기획 16-4)
@@ -207,7 +209,8 @@ var _OWNER_RUN = null;   // [OWNER_FIRST_ASK] 한 실행에서 처음 물을 때
 function _isOwnerRun_() {   // [OWNER_SELF]
   if (typeof _OWNER_RUN === 'boolean') return _OWNER_RUN;   // [OWNER_FIRST_ASK] 처음 물을 때 정한 답
   var r = false;
-  if (!_SRV) { var e = _activeEmail_(); r = !!e && (_ADMIN_OWNER_EMAILS.indexOf(e) !== -1 || e === _effectiveEmail_()); }
+  if (!_SRV) { var e = _activeEmail_(); var _ow = []; try { _ow = String(PropertiesService.getScriptProperties().getProperty('ADMIN_OWNER_EMAILS') || '').split(/[\s,]+/).filter(function (x) { return x; }); } catch (eO) { _ow = []; }   // [OWNER_MAIL_PROP_1204] 소유자 메일 = 스크립트 속성(_gsr_ 를 다시 부르지 않게 여기서 바로 읽는다)
+    r = !!e && (_ow.indexOf(e) !== -1 || _ADMIN_OWNER_EMAILS.indexOf(e) !== -1 || e === _effectiveEmail_()); }
   _OWNER_RUN = r;
   return r;
 }
@@ -1631,7 +1634,7 @@ function _recordHandler(code, action) { _gsr_();
        `if (!/^01[016789][0-9]{7,8}$/.test(phone)) { Logger.log(...); return false; }`
        — **조용히 생략**한다. 잘못된 번호면 그 고객의 모든 알림이 안 간다.
      ③관리자는 그 사실을 모른다. 로그만 남고 로그를 보는 사람이 없다.
-   실제 사례: 연락처가 `821-0734-9770` 로 들어간 고객 — 자동완성 +82 10-7349-7706 을 문의서 칸이 11자리로 자르며 끝자리를 잃은 값이다(2026-09-25 정정).
+   실제 사례: 연락처가 `821-0000-0000` 로 들어간 고객 — 자동완성 +82 10-0000-0000 을 문의서 칸이 11자리로 자르며 끝자리를 잃은 값이다(2026-09-25 정정).
    `01` 로 시작하지 않아 알림톡이 전부 생략되고 있었다.
 
    ★화면은 「정보가 다르면 카카오톡으로 알려 주세요」라고 안내한다(mypage 계약 요청 폼).
