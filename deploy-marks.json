@@ -4353,6 +4353,12 @@
    "fn": "_pckList_",
    "mark": "PCK_LIST_CUT_1204",
    "why": "T24 #{목록} 첫 항목이 25자를 넘으면 24자 + «…»"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "handleGetAvailability",
+   "mark": "REBOOK_DONE_WORDS",
+   "why": "다시 예약이면 rebook:true(REBOOK_DONE_WORDS) — 옛것이면 다시 예약 완료 창이 «시간 변경이 접수되었습니다»"
   }
  ],
  "fns": {
@@ -5643,7 +5649,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-04 14:09 · 28e6ff17e",
+ "_생성": "2026-12-04 14:24 · 4fd2240df",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6277,5 +6283,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "50a3c297f7e2"
+ "_표식서명": "fb01f2c52b1a"
 }

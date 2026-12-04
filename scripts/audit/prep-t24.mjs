@@ -55,6 +55,8 @@ ok("⑤ T2E '24' → cust.prepCheck", /'24': \['cust\.prepCheck'\]/.test(N));
 ok('⑤ 시험 입구 둘 — 첫 줄 _requireAdmin · 개인코드 하나', /function testPrepCheckSend\(code\) \{ _requireAdmin\(\);/.test(J) && /function testEveReminderSend\(code\) \{ _requireAdmin\(\);/.test(J));
 { const L = (a) => G._pckList_(a); const long = ['부모님께 드릴 말 준비', '성혼 선언 부탁', '반지 두 개 챙기기'];
   ok('④ #{목록} 25자를 넘으면 하나 + «외 n개»', L(long).length <= 25 && L(long) === '부모님께 드릴 말 준비 외 2개' && L(['축가 부탁']) === '축가 부탁' && L(['축가 부탁', '화촉 부탁']) === '축가 부탁 · 화촉 부탁', [L(long), L(['축가 부탁'])]); }
-  { const L = (a) => G._pckList_(a); const big = '가나다라마바사아자차카타파하가나다라마바사아자차카타'; // 26자
-    ok('④-2 첫 항목 하나가 25자를 넘으면 24자 + «…» [PCK_LIST_CUT_1204]', L([big]) === big.slice(0, 24) + '…' && L([big, '축가 부탁']) === big.slice(0, 24) + '… 외 1개' && L(['축가 부탁']) === '축가 부탁', [L([big]), L([big, '축가 부탁'])]); }
+  { const L = (a) => G._pckList_(a); const n26 = '가나다라마바사아자차카타파하가나다라마바사아자차카타', n22 = n26.slice(0, 22);
+    const r1 = L([n26, '반지 두 개 챙기기', '축가 부탁']), r2 = L([n22, '축가 부탁']), r3 = L([n26]);
+    ok('④-2 첫 항목이 길면 꼬리(« 외 n개»)부터 세어 자른다 · 결과는 늘 25자 안 · 꼬리 붙음 [PCK_LIST_CUT_1204]', r1.length <= 25 && / 외 2개$/.test(r1) && /…/.test(r1) && r3.length <= 25 && r3 === n26.slice(0, 24) + '…' && L(['축가 부탁']) === '축가 부탁', [r1, r1.length, r3, r3.length]);
+    ok('④-2 22자 + 하나 → 27자 아니고 25자 안 · « 외 1개» 붙음(옛 판 구멍) [PCK_LIST_CUT_1204]', r2.length <= 25 && / 외 1개$/.test(r2) && r2 === n22.slice(0, 19) + '… 외 1개', [r2, r2.length]); }
 console.log(fail ? `\nPREP T24 FAIL ${fail}` : '\nPREP T24 OK'); process.exit(fail ? 1 : 0);
