@@ -253,6 +253,16 @@
    "file": "70_journey",
    "fn": "_pubSig_",
    "why": "사진 공개 동의 기록 글"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testPrepCheckSendMe",
+   "why": "T24 시험 발송 입구(인자 없음 · TEST_SEND_CODE)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testEveReminderSendMe",
+   "why": "T25 시험 발송 입구(인자 없음 · TEST_SEND_CODE)"
   }
  ],
  "marks": [
@@ -4341,6 +4351,18 @@
    "fn": "submitSchedule",
    "mark": "CAL_FLOOR_SRV_1130",
    "why": "상담 신청 임시고정 바닥 앞 새 날짜 저장 안 함(CAL_FLOOR_SRV_1130)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testPrepCheckSendMe",
+   "mark": "TEST_SEND_ME_1204",
+   "why": "편집기에서 인자 없이 시험 발송(TEST_SEND_ME_1204) — 이 파일이 옛것이면 드롭다운에 «testPrepCheckSendMe»가 없다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testEveReminderSendMe",
+   "mark": "TEST_SEND_ME_1204",
+   "why": "편집기에서 인자 없이 시험 발송(TEST_SEND_ME_1204) — 이 파일이 옛것이면 드롭다운에 «testEveReminderSendMe»가 없다"
   }
  ],
  "fns": {
@@ -4553,7 +4575,9 @@
    "_trigKnownAdd_",
    "_trigMark_",
    "setupAllTriggers",
-   "addBalanceColumns"
+   "addBalanceColumns",
+   "testPrepCheckSendMe",
+   "testEveReminderSendMe"
   ],
   "80_production": [
    "handleSaveProductionBase",
@@ -5625,7 +5649,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-04 13:54 · 351e2e3",
+ "_생성": "2026-12-04 15:21 · 704dfa357",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6048,6 +6072,12 @@
    "b": ""
   },
   {
+   "key": "TEST_SEND_CODE",
+   "kind": "option",
+   "a": "시험 발송 입구(testPrepCheckSendMe · testEveReminderSendMe · 70_journey)가 쓸 시험 고객 개인코드 하나 · 비면 그 입구가 멈춘다 [TEST_SEND_ME_1204]",
+   "b": ""
+  },
+  {
    "key": "TOSS_CLIENT_KEY",
    "kind": "needs",
    "a": "PAY_CARD_ENABLED",
@@ -6259,5 +6289,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "2dbdf04d9f9a"
+ "_표식서명": "7fd8b704bccc"
 }

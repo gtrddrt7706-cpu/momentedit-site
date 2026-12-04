@@ -25415,3 +25415,10 @@ chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mpchg_wrap
 chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mphd_wrap'" schedule.html 1
 chk 'CAL_FLOOR_ONE_1204' scripts/audit/cal-floor.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor.mjs >/dev/null 2>&1; _cfl=$?; if [ "$_cfl" = 1 ]; then echo 'FAIL cal-floor: 예식일 달력 바닥(값 한 곳 · 네 달력 · 저장까지)이 어긋났습니다 — node scripts/audit/cal-floor.mjs'; fail=1; elif [ "$_cfl" = 2 ]; then echo 'skip cal-floor: 브라우저 없음'; else echo 'ok cal-floor: 예식일 달력 바닥 2027-07-01 한 곳 · 네 달력 · 저장까지'; fi; fi
+# ── 2026-12-04 3-10 · 부장 · 4-1 — 편집기용 인자 없는 시험 발송 입구 둘(시험 고객 코드 = 스크립트 속성 TEST_SEND_CODE) [TEST_SEND_ME_1204]
+chk 'function testPrepCheckSendMe() { _requireAdmin();' automation/platform/70_journey.gs 1
+chk 'function testEveReminderSendMe() { _requireAdmin();' automation/platform/70_journey.gs 1
+chk "if (!c) throw new Error('TEST_SEND_CODE 비어 있음');" automation/platform/70_journey.gs 2
+if command -v node >/dev/null 2>&1; then _tsm=$(node scripts/audit/test-send-me.mjs 2>&1); _tsmr=$?
+  if [ "$_tsmr" = 0 ]; then echo 'ok test-send-me: 관리자 아니면 멈춤 · TEST_SEND_CODE 비면 멈춤 · 채우면 그 코드로 본문 한 번'; else echo 'FAIL test-send-me: 시험 발송 입구 — node scripts/audit/test-send-me.mjs'; printf '%s\n' "$_tsm" | grep -E '^FAIL' | sed 's/^/    /'; fail=1; fi
+fi
