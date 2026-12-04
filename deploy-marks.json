@@ -4347,6 +4347,12 @@
    "fn": "_nfCustomerMsg",
    "mark": "PREPCHK_T24_1204",
    "why": "cust.prepCheck 문구 · T25 «남은 준비» 날 뒷 문장 빼기(PREPCHK_T24_1204)"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "handleGetAvailability",
+   "mark": "REBOOK_DONE_WORDS",
+   "why": "다시 예약이면 rebook:true(REBOOK_DONE_WORDS) — 옛것이면 다시 예약 완료 창이 «시간 변경이 접수되었습니다»"
   }
  ],
  "fns": {
@@ -5637,7 +5643,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-04 12:26 · 0b71d7b6b",
+ "_생성": "2026-12-04 14:23 · 28e6ff17e",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6271,5 +6277,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "4f31b8c64d30"
+ "_표식서명": "9b531fd56ce7"
 }
