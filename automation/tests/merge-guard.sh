@@ -8243,12 +8243,12 @@ chk 'CANDLE_MOM_1130' assets/ritual-open.js 1
 chk 'CANDLE_MOM_1130' scripts/audit/narr-words.mjs 2   # 263 → 151 «오늘의» 한 겹침만 예외(CEO 글)
 # ★[GW309_NEW_1201 J-1129-177 · 대표님 01:11 T309_1] 309 새 글 · 347 은 옛 조각 그대로 · 옛 309 글 되살리기 금지
 chk 'GW309_NEW_1201' assets/ritual-cue.js 1
-chk "GUEST_PARTS['guest-w-10m-n20'] = [gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.')" assets/ritual-cue.js 1
+chk "guest-w-10m-n20'\] = \[gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.')" assets/ritual-cue.js 1
 chk 'GW309_NEW_1201' scripts/audit/narr-words.mjs 1
 chk 'J177_309_SEAT_1201' scripts/audit/narr-words.mjs 1   # 309 W2 허용 한 줄(지정석 안내 · 대표님 확정 12/1 00:45)
 # ★[J177_268_NEW_1201] 268 신부 아버님 기본 말투만 새 글(3안) · 다른 갈래 틀 그대로
 chk 'J177_268_NEW_1201' assets/ritual-cue.js 1
-chk "EXTRA['narr-declare-in-friend-bdad'] = '다음은 성혼선언입니다. 두 사람이 부부가 되었음을, 오늘은 신부 아버님의 목소리로 선언해 주시겠습니다.';" assets/ritual-cue.js 1
+chk "narr-declare-in-friend-bdad'\] = '다음은 성혼선언입니다. 두 사람이 부부가 되었음을, 오늘은 신부 아버님의 목소리로 선언해 주시겠습니다.';" assets/ritual-cue.js 1
 # [J177_151_NEW_1201] 영상 없는 날 151 앞 263 없음(종전 흐름 · 대표님이 들으신 흐름)
 chk 'J177_151_NEW_1201' assets/ritual-cue.js 1
 chk 'J177_151_NEW_1201' scripts/audit/open-course.mjs 1
