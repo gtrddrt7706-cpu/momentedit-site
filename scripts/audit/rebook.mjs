@@ -95,6 +95,22 @@ ok('⑥ 고를 예약금이 없으면 거절', G.handleRebookPick({ token: 't', 
   const s2 = G.handleSubmitSchedule({ token: 't', dateKey: kstAhead(20), time: '14:50' });
   ok('⑥-2 handleSubmitSchedule — 허용 없으면 종전대로 cancelled · submitSchedule 안 부름', s2.ok === false && s2.cancelled === true && seen === null, s2);
   G.submitSchedule = realSub; props.setProperty('REBOOK_OK_ME-TEST', 'x');
+  /* ★[REBOOK_E2E_1204 2026-12-04 J-1129-174 · 7-0 질문 · 부장] 끝까지 — 진짜 세션 길(handleSubmitSchedule → 진짜 submitSchedule)로 시간 잡기 → 예약 «시간선택완료» · 고객 «신청접수» · 허용 표시 지워짐 ·
+       다시 취소되면(허용 표시 없음) 두 번째는 cancelled 거절 · getAvailability 가 rebook:true 를 싣는다(완료 창 «다시 예약» 말 · REBOOK_DONE_WORDS) */
+  { const ymd = (() => { const d = new Date(Date.now() + 21 * 864e5); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); })();
+    const days = []; for (let i = 7; i <= 45; i++) { const d = new Date(Date.now() + i * 864e5); days.push(d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()); }
+    G._cachedAvailability = () => ({ avail: days, full: {} });
+    w = fresh({ 동의기록: JSON.stringify({ rebookDeposit: { pick: 'use' } }) }, { 개인코드: 'ME-TEST', 입금확인: '확인', 토큰: 'BKTOK', 신청일시: '2026-11-10 10:00', 선택날짜: '2026-12-10', 선택시간: '14:50' });
+    sess(); G.setCustomerStage = realStage; props.setProperty('REBOOK_OK_ME-TEST', 'x');
+    const av = G.handleGetAvailability({ token: 't' });
+    ok('⑥-3 getAvailability 가 다시 예약 표시(rebook:true)를 싣는다 · 낸 예약금', av.ok === true && av.rebook === true && av.depositPaid === true, av);
+    let e1; try { e1 = G.handleSubmitSchedule({ token: 't', dateKey: ymd, time: '14:50' }); } catch (e) { e1 = { err: String(e && e.message || e) }; }
+    const bk = G.findRowByPersonalCode('ME-TEST');
+    ok('⑥-3 진짜 세션 길로 시간 잡기 → 예약 «시간선택완료» · 고객 «신청접수» · 허용 표시 지워짐 · 예약금 «확인» 그대로(새 예약에 씀)', e1 && e1.ok === true && String(bk.get('상태')) === '시간선택완료' && w.C['현재단계'] === '신청접수' && !props.getProperty('REBOOK_OK_ME-TEST') && String(bk.get('입금확인')) === '확인', { e1, 상태: String(bk.get('상태')), 단계: w.C['현재단계'], mark: props.getProperty('REBOOK_OK_ME-TEST') });
+    w.B['상태'] = '취소'; w.C['현재단계'] = '취소';   // 다시 취소됐다(이번엔 허용 표시 없음 — 허용은 한 번)
+    const e2 = G.handleSubmitSchedule({ token: 't', dateKey: ymd, time: '14:50' });
+    ok('⑥-3 두 번째(허용 표시 없음)는 cancelled 거절', e2 && e2.ok === false && e2.cancelled === true, e2);
+    G.setCustomerStage = realStage; props.setProperty('REBOOK_OK_ME-TEST', 'x'); }
 }
 
 // ⑦ 정적

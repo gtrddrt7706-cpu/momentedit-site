@@ -25303,3 +25303,11 @@ chk 'if (normalizeDateKey(vals\[i\]\[dCol - 1\]) === dk && _slotOverlap_(' autom
 chk "SLOTS_WEEKDAY: \['11:30', '14:50', '18:10', '19:30'\]" automation/consultation/consultation-booking.gs 1   # 고객 시간표는 4칸 그대로(Q2)
 if command -v node >/dev/null 2>&1; then node scripts/audit/etc-time.mjs >/dev/null 2>&1; _et=$?; if [ "$_et" != 0 ]; then echo "FAIL etc-time: 관리자 기타 시간 · 겹침 충돌 · 변경 수락 이름이 어긋났습니다 — node scripts/audit/etc-time.mjs [ETC_TIME_1130]"; fail=1; else echo "ok etc-time [ETC_TIME_1130]"; fi; fi
 chk "li('밤 9시 ~ 아침 8시는 카톡이 아침 8시에 가요')" admin.html 1   # [PROPOSE_NIGHT_NOTE_1130] 야간 보류 시각(95_notify _nfIsNight)을 바꾸면 이 줄도 · etc-time ⑮
+# ★[J-1129-174 2026-12-04 · 부장 12/1 약속] 다시 예약 마무리 — 끝까지 검사 · 완료 창 «다시 예약» 말 · 환불 카드 순서 · 고른 뒤 숨김
+chk 'REBOOK_E2E_1204' scripts/audit/rebook.mjs 1
+chk 'REBOOK_DONE_WORDS' automation/consultation/consultation-booking.gs 1
+chk "    rebook: !!_rbA," automation/consultation/consultation-booking.gs 1
+chk "다시 예약이 접수되었습니다" schedule.html 1
+chk "새로 고르신 시간으로 다시 예약이 접수되었어요.<br>받은 예약금은 그대로 쓰여서 다시 보내지 않으셔도 돼요." schedule.html 1
+chk 'REBOOK_REFUND_ORDER' mypage.html 3
+chk "renderRefundBank((_rbCard && d.consult.rebookPicked==='use') ? null : d.refundBank, _rbCard ? \$('mp_consult') : null);" mypage.html 1

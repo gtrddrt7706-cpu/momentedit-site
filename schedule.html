@@ -1394,6 +1394,10 @@ function doSubmit(){
           var _mdP=document.querySelector('#modal .modal'), _bdP=_mdP&&_mdP.querySelector('.modal-body');
           document.getElementById('modalTitle').textContent='시간 변경이 접수되었습니다';
           if(_bdP) _bdP.innerHTML='새로 고르신 시간으로 변경이 접수되었습니다.<br>예약금은 이미 받아 다시 보내지 않으셔도 됩니다.<br>확인 후 <b>24시간 이내</b> 확정 메일을 보내 드립니다.';
+          if(SERVER.rebook===true){   // ★[REBOOK_DONE_WORDS 2026-12-04 J-1129-174 · 부장 글 그대로] 다시 예약은 새 예약이다 — «시간 변경» 말 대신(받은 예약금을 새 예약에 쓴 분 · «환불 그대로»는 예약금을 다시 받는 아래 갈래 그대로)
+            document.getElementById('modalTitle').textContent='다시 예약이 접수되었습니다';
+            if(_bdP) _bdP.innerHTML='새로 고르신 시간으로 다시 예약이 접수되었어요.<br>받은 예약금은 그대로 쓰여서 다시 보내지 않으셔도 돼요.';
+          }
         }
         document.getElementById('modal').classList.add('show');
         // [SCH_DONEFOCUS] 대화상자 안으로 포커스 — 낭독기가 '신청이 접수되었습니다'부터 읽게
