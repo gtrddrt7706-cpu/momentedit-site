@@ -25487,12 +25487,28 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/decl-nar-pick.mjs >/
 #   ② 부탁드릴 것 «읽어 주실 분 정하기» 없음(prepOf · 역할 카드) · C 만 안내 «하객 한마디는 당일 나레이션이 안내해요» ③ ④ 순간 아래 «나레이션(…) · 약 N초» · 가족 · 지인 길은 지금 글
 chk 'DECL_NAR_TEXT3_1204' assets/decl-nar.js 1
 chk "var HEAD = '나레이션이 두 분의 이름과 예식일을 넣어 성혼을 선언해요';" assets/decl-nar.js 1
-chk "head: '나레이션이 선언하고, 하객이 박수와 한마디로 함께해요', prepNote: '하객 한마디는 당일 나레이션이 안내해요'" assets/decl-nar.js 1
-chk "C: { nm: '하객 함께', sec: 36, live: 14," assets/decl-nar.js 1
+# [DECL_C_FORMAL_1204] 옛 C 줄 두 칸(head · prepNote · live 14) 은퇴 — 아래 새 칸이 옛 C 를 막는다
 chk "case 'declare': { if (S && S.declHow === 'narr' && declNarOn()) return \[\];" assets/ritual-open.js 1
-chk 'DECL_NAR_TEXT3_1204' order-preview.html 5
-chk '.dn-v .q-say,.dn-v .q-nm{font-weight:600}' order-preview.html 1
+chk 'DECL_NAR_TEXT3_1204' order-preview.html 4   # [DECL_C_FORMAL_1204] C 안내 줄(_mkPrep) 자리 하나 걷음 · 5 → 4
 chk 'try{ _dnStop(); }catch(e){}   /\* \[DECL_NAR_PICK_1204\] 문구 고르기 ▶ 도 소리 하나' order-preview.html 1   # 소리 하나 — DETAIL_R4_1101 ② 머리 꼴(EntryMusic.hush 먼저)은 그대로 두고 _stopMk 뒤에 붙였다(4-1 12/4 14:45)
+# ★★[DECL_C_FORMAL_1204 2026-12-04 1-0 22:52 · 부장 22:54] C 자리 바뀜 — 옛 C(하객 함께 · 박수 · 하객 한마디)는 빠지고 C = 새 안(격식) · 소리 narr-C.mp3 한 파일(C-1 · C-2 없음)
+#   C 도 다른 안처럼 길이 = sec 하나 · 큐 · C 안내 줄 · 외칠 말 굵게 · 흐름 꼬리 걷음 · 기본값 DEF = 'C' 는 그대로(COO → CEO 결정 기다림)
+chk 'DECL_C_FORMAL_1204' assets/decl-nar.js 3
+chk 'DECL_C_FORMAL_1204' order-preview.html 5
+chk "    C: { nm: '격식'," assets/decl-nar.js 1
+chk "  var DEF = 'C';" assets/decl-nar.js 1                                   # 기본값은 이 PR 이 바꾸지 않는다
+chk "  function spanOf(v) { return PICKS\[pickOf(v)\].sec; }" assets/decl-nar.js 1   # 사람 구간 덧셈 없음
+nochk 'live: [0-9]\|prepNote: \|flowTail: \|var CUE = \|prepNoteOf' assets/decl-nar.js 0              # 옛 C 의 사람 구간 · 안내 줄 · 흐름 꼬리 · 큐 표 되살리지 않기
+nochk "\[박수\] 고맙\|! \[하객 한마디\]'\|«하나, 둘, 셋» 하면" assets/decl-nar.js 0
+nochk 'narr-C-[12]' assets/decl-nar.js 0                                        # 소리 한 파일
+nochk "mk-dnnote\"\|ME_DECL_NAR.prepNoteOf\|class=\\\"dn-cue\\\"" order-preview.html 0
+nochk '^\.dn-v \.q-say' order-preview.html 0
+chk 'DECL_C_FORMAL_1204' scripts/audit/decl-nar-pick.mjs 4
+# ★[DECL_D_CLOSE_1204 1-0 22:57 · 부장 22:59] D 만 맺음이 다르다(«…, 이 선언을 모먼트 에디트가 하객 여러분과 함께 기록합니다.») · 안마다 close 덮어쓰기 · 다른 다섯은 공용 CLOSE 그대로
+chk "    D: { nm: '짧고 굵게', sec: 20, close: ', 이 선언을 모먼트 에디트가 하객 여러분과 함께 기록합니다.', body:" assets/decl-nar.js 1
+chk 'out.push({ t: p.close || CLOSE });' assets/decl-nar.js 1
+nochk "close: '" assets/decl-nar.js 1                                          # 다른 맺음은 D 하나뿐(다섯은 공용 CLOSE)
+chk 'DECL_D_CLOSE_1204' scripts/audit/decl-nar-pick.mjs 2
 # ★[OWNER_MAIL_PROP_1204 · PHONE_REDACT_1204 2026-12-04 CEO 15:24] 공개 저장소에 개인 연락처 0 — 소유자 메일은 스크립트 속성 ADMIN_OWNER_EMAILS · 실제 사례 번호는 주석에서 0 으로
 nochk '@gmail.com' automation/admin/admin.gs
 nochk '73[4]9' automation/platform/00_platform-config.gs

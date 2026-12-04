@@ -2,13 +2,15 @@
 //   ⓪ 스위치(ME_DECL_NAR.ON)가 꺼져 있으면 종전 판 그대로 — 읽는 길 칩 없음 · «읽어 주실 분» 호칭 칩 있음
 //   ① 켜면 읽는 길 칩 둘(«나레이션으로» · «가족 · 지인이 직접 읽음» · «빼기» 없음) · 처음엔 둘 다 안 눌림 + «고르지 않으시면 …» 한 줄
 //   ② «나레이션으로» → 문구 6줄(A~F · 짧은 이름 · 약 N초 = 설계서 표 값) · 처음 C(기본 표 · 작은 글) · 호칭 칩 · 사람 판 흐름 없음
-//   ③ «이렇게 읽어요» = decl-nar.js 글 그대로 · 이름(고객 시트) · 날짜(예식일 · 숫자) 자동 · C 는 맺음이 선언 뒤 «하나, 둘, 셋» 앞 · 큐 «(박수)» «(하객 한마디)»
+//   ③ «이렇게 읽어요» = decl-nar.js 글 그대로 · 이름(고객 시트) · 날짜(예식일 · 숫자) 자동 · 맺음은 여섯 안 모두 끝
 //   ④ D 를 누르면 글이 D 로 · S.declPick = 'D' · 이름 없으면 «신랑 신부 두 사람은,» … «오늘, …»
 //   ⑤ «▶ 들어 보기» — 소리가 없으면 흐림(aria-disabled) + 아래 알림 «아직 들어 볼 소리를 준비 중이에요» · 있으면 재생(■ 멈추기)
 //   ⑥ «가족 · 지인이 직접 읽음» → 호칭 칩 돌아옴 · 지금 선언문 첫머리만 «신랑 ○○○ 군, 신부 ○○○ 양은,» · 390 가로 넘침 없음
-//   ★[DECL_NAR_TEXT3_1204 부장 12:52 · 1-0 ae3a734] 나레이션 길 글 셋 — ⑦ 순간 머리 설명 · 길이(C 50초 = 36 + 박수 · 한마디 14) ⑧ 부탁드릴 것: «읽어 주실 분 정하기» 없음 · C 만 안내 한 줄 ·
-//      «이 역할 전달하기» 선언 카드 없음 ⑨ 흐름 보기(④ 순간 아래 줄) «나레이션(…) · 약 N초» ⑩ «하나, 둘, 셋» · «행복하게 잘 살아라!» 굵게(부장 12:55) · 가족 · 지인 길은 지금 글 그대로
-//   --selftest = C 길이를 34 로 · 맺음 날짜를 빼 놓고 이 검사가 빨개지는지 본다(죽은 검사 막기)
+//   ★[DECL_NAR_TEXT3_1204 부장 12:52 · 1-0 ae3a734] 나레이션 길 글 셋 — ⑦ 순간 머리 설명 · 길이 ⑧ 부탁드릴 것: «읽어 주실 분 정하기» 없음 ·
+//      «이 역할 전달하기» 선언 카드 없음 ⑨ 흐름 보기(④ 순간 아래 줄) «나레이션(…) · 약 N초» · 가족 · 지인 길은 지금 글 그대로
+//   ★[DECL_C_FORMAL_1204 1-0 22:52 · 부장 22:54] C = 새 안(격식) — 옛 C 의 큐 «(박수)» «(하객 한마디)» · C 안내 줄 · 외칠 말 굵게 · 50초(사람 구간)는 없다 ·
+//      C 도 길이 = sec · 흐름 «나레이션(격식) · 약 N초» · 소리 narr-C.mp3 한 파일 · 기본은 C 그대로. C 값은 decl-nar.js 에서 읽는다 · 글은 1-0 이 준 두 판(이름판 · 이름 없는 판)과 글자 대조
+//   --selftest = C 길이를 바꾸고 · 맺음 날짜를 빼고 · 옛 C 의 사람 구간 덧셈을 되살리고 · D 만 다른 맺음을 지워 놓고 이 검사가 빨개지는지 본다(죽은 검사 막기)
 //   SHOTS=<폴더> 면 스크린샷(전 = 스위치 꺼짐 판 · 뒤 = 켜짐 판)
 //   종료 코드 0 = 통과 · 1 = 실패 · 2 = 재지 못함
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
@@ -19,15 +21,25 @@ if (!pw) { console.log('못 쟀다 — playwright 없음'); process.exit(2); }
 const SELF = process.argv.includes('--selftest'); const SHOTS = process.env.SHOTS || '';
 const D = require(path.join(ROOT, 'assets/decl-nar.js'));
 // 설계서(docs #216 7752483 «문구 고르기 화면용 표») 길이 · 이름 — 여기 손으로 적은 값과 decl-nar.js 가 어긋나면 빨강
-const WANT = { A: ['담백', 27], B: ['따뜻', 32], C: ['하객 함께', 36], D: ['짧고 굵게', 17], E: ['시적인 한 줄', 27], F: ['웃음 살짝', 28] };
+const WANT = { A: ['담백', 27], B: ['따뜻', 32], C: ['격식', 23], D: ['짧고 굵게', 20], E: ['시적인 한 줄', 27], F: ['웃음 살짝', 28] };   // [DECL_C_FORMAL_1204] C = 격식 23초(1-0 · 부장 12/4 22:57)
+const PC = D.PICKS.C, CSMALL = '약 ' + PC.sec + '초' + (PC.note ? ' · ' + PC.note : '');
 let fail = 0; const ok = (m, c, d) => { if (!SELF || !c) console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${c || !d ? '' : ' → ' + d}`); if (!c) fail++; };
+// ★[DECL_D_CLOSE_1204 · DECL_C_FORMAL_1204] 1-0 글(부장 12/4 22:57 · 22:59) 글자 대조 — 이름판 · 이름 없는 판 · 맺음(D 만 다르고 다섯은 공용 그대로)
+{ const NM = { groom: '김하늘', bride: '이바다', date: '2027-01-06' }, CB = '서로를 평생의 반려로 맞기로 하고 이 자리에서 그 뜻을 밝혔습니다. 두 사람의 뜻이 하나임을 확인하였기에, 여기 함께하신 모든 분 앞에서, 두 사람이 부부가 되었음을 선언합니다. ', DB = '오늘 여러분 앞에서 서로의 평생이 되기로 약속했습니다. 이 약속으로, 두 사람이 부부가 되었음을 선언합니다. ', DC = '이 선언을 모먼트 에디트가 하객 여러분과 함께 기록합니다.';
+  const txt = (v, o) => D.textOf(v, o);
+  ok('글 C 이름판 = 1-0 글', txt('C', NM) === '신랑 김하늘 군, 신부 이바다 양은, ' + CB + '2027년 1월 6일, 모먼트 에디트가 하객 여러분과 함께.', txt('C', NM));
+  ok('글 C 이름 없는 판 = 1-0 글', txt('C', {}) === '신랑 신부 두 사람은, ' + CB + '오늘, 모먼트 에디트가 하객 여러분과 함께.', txt('C', {}));
+  ok('글 D 이름판 = 1-0 글(D 만 다른 맺음)', txt('D', NM) === '신랑 김하늘 군, 신부 이바다 양은, ' + DB + '2027년 1월 6일, ' + DC, txt('D', NM));
+  ok('글 D 이름 없는 판 = 1-0 글', txt('D', {}) === '신랑 신부 두 사람은, ' + DB + '오늘, ' + DC, txt('D', {}));
+  ok('다른 다섯 안 맺음은 공용 글자 그대로 «…, 모먼트 에디트가 하객 여러분과 함께.»', D.CLOSE === ', 모먼트 에디트가 하객 여러분과 함께.' && ['A', 'B', 'C', 'E', 'F'].every((v) => !D.PICKS[v].close && txt(v, NM).endsWith('2027년 1월 6일, 모먼트 에디트가 하객 여러분과 함께.')), ['A', 'B', 'C', 'E', 'F'].map((v) => txt(v, NM).slice(-30)).join(' | '));
+  ok('길이 범위 = 20~32초(C 23 · D 20)', Math.min(...D.ORDER.map(D.spanOf)) === 20 && Math.max(...D.ORDER.map(D.spanOf)) === 32, D.ORDER.map((v) => v + D.spanOf(v)).join(' ')); }
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); const p = path.join(ROOT, u); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const port = srv.address().port;
 const br = await pw.chromium.launch(); const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const SRC = fs.readFileSync(path.join(ROOT, 'assets/decl-nar.js'), 'utf8');
 const dnSrc = (on, ready) => { let s = SRC.replace('var ON = false;', on ? 'var ON = true;' : 'var ON = false;'); if (ready) s = s.replace('var READY = {};', 'var READY = ' + JSON.stringify(ready) + ';');
-  if (SELF) s = s.replace("sec: 36,", "sec: 34,").replace("live: 14,", "live: 10,").replace("if (dt) out.push({ dt: dt }); else out.push({ t: '오늘' });", "out.push({ t: '오늘' });"); return s; };
+  if (SELF) s = s.replace("C: { nm: '격식', sec: " + PC.sec + ",", "C: { nm: '격식', sec: " + (PC.sec - 2) + ",").replace("if (dt) out.push({ dt: dt }); else out.push({ t: '오늘' });", "out.push({ t: '오늘' });").replace("return PICKS[pickOf(v)].sec; }", "return PICKS[pickOf(v)].sec + (pickOf(v) === 'C' ? 14 : 0); }").replace("out.push({ t: p.close || CLOSE });", "out.push({ t: CLOSE });"); return s; };   // [DECL_D_CLOSE_1204] D 만 다른 맺음을 지워 본다
 const CU = { groom: '김하늘', bride: '이바다', weddingDate: '2027-01-06' };
 const setup = (o) => { try { _lsToastOff(); } catch (e) {} courseStarted = true; S.course = 'open'; S.on = { welcome: 1, vow: 1, ring: 1, declare: 1, letter: 1, tribute: 1, toast: 1 };
   delete S.declTitle; S.declareWho = ''; S.declHow = o.how || ''; S.declPick = o.pick || ''; S.touched = {}; S.tx = {}; S.mkc = {}; S.cueSig = {}; LS.refOpen = {};
@@ -66,23 +78,21 @@ try {
       ok(`${w} ① 안 고른 한 줄`, a.howNote === '고르지 않으시면 가족 · 지인이 직접 읽어요', a.howNote);
       await pg.click('[data-fk="lsc:declHow:narr"]'); await wait(400); a = await pg.evaluate(look);
       ok(`${w} ② 문구 6줄 · 이름 · 길이 = 설계서 표`, a.opts.length === 6 && D.ORDER.every((v, i) => a.opts[i].nm.trim() === v + ' ' + WANT[v][0] && a.opts[i].small.startsWith('약 ' + WANT[v][1] + '초')), JSON.stringify(a.opts.map((x) => x.nm + '/' + x.small)));
-      ok(`${w} ② 처음 C 눌림 · 기본 표 C 하나 · C 작은 글`, a.opts.map((x) => x.on).join() === 'false,false,true,false,false,false' && a.opts.filter((x) => x.tag).length === 1 && a.opts[2].tag && a.opts[2].small === '약 36초 · 하객이 박수 · 한마디로 함께해요', JSON.stringify(a.opts.map((x) => [x.on, x.tag, x.small])));
+      ok(`${w} ② 처음 C 눌림 · 기본 표 C 하나 · C 작은 글 = decl-nar.js 값`, a.opts.map((x) => x.on).join() === 'false,false,true,false,false,false' && a.opts.filter((x) => x.tag).length === 1 && a.opts[2].tag && a.opts[2].small === CSMALL, JSON.stringify(a.opts.map((x) => [x.on, x.tag, x.small])));
       ok(`${w} ② 나레이션 길 = 호칭 칩 · 선언 멘트 · 사람 판 흐름 없음`, !a.title && !a.flow && !a.nex, JSON.stringify({ t: a.title, f: a.flow }));
       const wantC = D.textOf('C', { groom: CU.groom, bride: CU.bride, date: CU.weddingDate }).replace(/[«»]/g, '');   // [GUIL_OFF] 화면은 «»를 글꼴(명조 · 굵게)로 바꿔 그린다 — 따옴표만 빼고 같은 글
-      ok(`${w} ③ 이렇게 읽어요 = C 글(이름 · 날짜 자동)`, a.txt.replace(/\((박수|하객 한마디)\)/g, '').replace(/\s{2,}/g, ' ').trim() === wantC && a.txt.startsWith('신랑 김하늘 군, 신부 이바다 양은, 방금'), (() => { const x = a.txt.replace(/\((박수|하객 한마디)\)/g, '').replace(/\s{2,}/g, ' ').trim(); let i = 0; while (i < x.length && x[i] === wantC[i]) i++; return `${i}자째부터 다름 · 화면 «${x.slice(i - 10, i + 20)}» · 글 «${wantC.slice(i - 10, i + 20)}»`; })());
-      ok(`${w} ③ 맺음 = 선언 뒤 · «하나, 둘, 셋» 앞 · 날짜 숫자`, /선언합니다\. 2027년 1월 6일, 모먼트 에디트가 하객 여러분과 함께\. 이제 부부가/.test(a.txt), a.txt.slice(150, 260));
-      ok(`${w} ③ «하나, 둘, 셋» · «행복하게 잘 살아라!»는 [GUIL_OFF] 명조 글`, (await pg.evaluate(() => [...document.querySelectorAll('.mk-pg .dn-v .q-say, .mk-pg .dn-v .q-nm')].map((x) => x.textContent).join('|'))) === '하나, 둘, 셋|행복하게 잘 살아라!');
-      ok(`${w} ③ 굵게 = 이름 둘 · 날짜 · 큐 둘`, JSON.stringify(a.ems) === JSON.stringify(['김하늘', '이바다', '2027년 1월 6일']) && JSON.stringify(a.cues) === JSON.stringify(['(박수)', '(하객 한마디)']), JSON.stringify([a.ems, a.cues]));
-      ok(`${w} ⑦ 머리 설명 · 길이 = C 판(50초)`, a.head === '나레이션이 선언하고, 하객이 박수와 한마디로 함께해요. 약 50초' && D.spanOf('C') === 50, a.head);
-      ok(`${w} ⑧ 부탁 줄 없음 · C 안내 한 줄`, !a.askDecl && a.dnNote === '하객 한마디는 당일 나레이션이 안내해요', JSON.stringify([a.askDecl, a.dnNote]));
-      ok(`${w} ⑩ 외칠 말 둘 다 굵게(600 이상)`, a.shout.length === 2 && a.shout.every((x) => x >= 600), JSON.stringify(a.shout));
+      ok(`${w} ③ 이렇게 읽어요 = C 글(이름 · 날짜 자동)`, a.txt === wantC && a.txt.startsWith('신랑 김하늘 군, 신부 이바다 양은, '), (() => { const x = a.txt; let i = 0; while (i < x.length && x[i] === wantC[i]) i++; return `${i}자째부터 다름 · 화면 «${x.slice(i - 10, i + 20)}» · 글 «${wantC.slice(i - 10, i + 20)}»`; })());
+      ok(`${w} ③ 맺음 = 글 끝 · 날짜 숫자`, a.txt.endsWith('2027년 1월 6일, 모먼트 에디트가 하객 여러분과 함께.'), a.txt.slice(-60));
+      ok(`${w} ③ 굵게 = 이름 둘 · 날짜 · 큐 없음 · 외칠 말 굵게 없음 [DECL_C_FORMAL_1204]`, JSON.stringify(a.ems) === JSON.stringify(['김하늘', '이바다', '2027년 1월 6일']) && a.cues.length === 0 && a.shout.every((x) => x < 600), JSON.stringify([a.ems, a.cues, a.shout]));
+      ok(`${w} ⑦ 머리 설명 · 길이 = C 값(sec · 사람 구간 없음)`, a.head === D.headOf('C') + '. 약 ' + PC.sec + '초' && D.ORDER.every((v) => D.spanOf(v) === D.PICKS[v].sec), a.head);
+      ok(`${w} ⑧ 부탁 줄 없음 · C 안내 줄 없음`, !a.askDecl && !a.dnNote, JSON.stringify([a.askDecl, a.dnNote]));
       { const f = await pg.evaluate(async () => { const sl = (ms) => new Promise((r) => setTimeout(r, ms)); for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'done') { idx = i; render(); } await sl(300); const t = (document.getElementById('stage') || document.body).innerText.replace(/\u00a0/g, ' ');
           for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'listen') { idx = i; render(); } mkGo('declare'); await sl(200); return t; });
-        ok(`${w} ⑨ 흐름 보기 = 나레이션(하객 함께) · 박수 · 하객 한마디 · 약 50초 · 선언 역할 카드 없음`, f.includes('나레이션(하객 함께) · 박수 · 하객 한마디 · 약 50초') && !/성혼 선언문을 읽어요|성혼 선언을 읽어 주실 분/.test(f), (f.match(/성혼 선언[^\n]*\n[^\n]*/) || [''])[0]); }
-      await shot('뒤_성혼선언_나레이션C');
+        ok(`${w} ⑨ 흐름 보기 = 나레이션(격식) · 약 ${PC.sec}초 · 박수 · 한마디 없음 · 선언 역할 카드 없음`, f.includes('나레이션(격식) · 약 ' + PC.sec + '초') && !/하객 한마디/.test(f) && !/성혼 선언문을 읽어요|성혼 선언을 읽어 주실 분/.test(f), (f.match(/성혼 선언[^\n]*\n[^\n]*/) || [''])[0]); }
+      await shot('뒤_성혼선언_나레이션C격식');
       await pg.click('[data-fk="dnp:D"]'); await wait(400); a = await pg.evaluate(look);
       ok(`${w} ④ D 를 누르면 글 · 값이 D`, a.pick === 'D' && a.opts[3].on === 'true' && a.txt === D.textOf('D', { groom: CU.groom, bride: CU.bride, date: CU.weddingDate }), a.txt);
-      ok(`${w} ⑦ D 머리 설명 · 길이 17초 · 안내 줄 없음`, a.head === '나레이션이 두 분의 이름과 예식일을 넣어 성혼을 선언해요. 약 17초' && !a.dnNote && !a.askDecl, JSON.stringify([a.head, a.dnNote, a.askDecl]));
+      ok(`${w} ⑦ D 머리 설명 · 길이 ${D.PICKS.D.sec}초 · 안내 줄 없음`, a.head === '나레이션이 두 분의 이름과 예식일을 넣어 성혼을 선언해요. 약 ' + D.PICKS.D.sec + '초' && !a.dnNote && !a.askDecl, JSON.stringify([a.head, a.dnNote, a.askDecl]));
       ok(`${w} ⑤ 소리 없음 = 흐림`, a.opts.every((x) => x.dis === 'true' && x.pl === '▶ 들어 보기'), JSON.stringify(a.opts.map((x) => x.dis)));
       await pg.click('[data-fk="dnpl:D"]', { force: true }); await wait(300); const tt = await pg.evaluate(toastTxt);
       ok(`${w} ⑤ 흐린 ▶ = 아래 알림 한 줄`, tt.includes('아직 들어 볼 소리를 준비 중이에요'), tt);
