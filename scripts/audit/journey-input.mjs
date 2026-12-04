@@ -21,7 +21,7 @@ for (const fn of ['handleRequestContract', '_birthBad', '_crOk', '_crReject', 'h
   if (typeof G[fn] !== 'function') { console.log(`━━ journey-input — ${fn} 이 없습니다 · 재지 못했습니다`); process.exit(2); }
 }
 const props = G.PropertiesService.getScriptProperties();
-const WED = kstAheadWeekday(70);
+const WED = kstAheadWeekday(Math.max(70, Math.ceil((Date.parse('2027-07-20T00:00:00+09:00') - Date.now()) / 864e5)));   // [CAL_FLOOR_SRV_1130] 예식일 바닥(2027-07-01) 뒤로 · 바닥이 지나면 예전처럼 70일 뒤
 const kstYmd = (d) => { const k = new Date(d.getTime() + 9 * 3600e3); return k.getUTCFullYear() + '-' + String(k.getUTCMonth() + 1).padStart(2, '0') + '-' + String(k.getUTCDate()).padStart(2, '0'); };
 const T = kstYmd(new Date());
 const yrs = (n) => (+T.slice(0, 4) - n) + T.slice(4);   // 오늘 한국 날짜의 n년 전

@@ -25359,3 +25359,11 @@ chk "새로 고르신 시간으로 다시 예약이 접수되었습니다.<br>�
 chk "REBOOK_REFUND_WIDTH" mypage.html 1
 chk 'REBOOK_REFUND_ORDER' mypage.html 3
 chk "renderRefundBank((_rbCard && d.consult.rebookPicked==='use') ? null : d.refundBank, _rbCard ? \$('mp_consult') : null);" mypage.html 1
+# ★★[CAL_FLOOR_SRV_1130 2026-11-30 J-1129-181 · 대표님 09:34 · COO «7부가 맡음»] 고객이 새로 고르는 예식일 바닥(2027-07-01)을 서버도 지킨다 — 계약 요청 · 임시고정 변경 · 예식일 변경(toDate) · 상담 신청 임시고정 · 저장된 날짜는 그대로 · 관리자 계약서 발송 창은 손대지 않음
+chk "^var CAL_FLOOR_YMD = '2027-07-01';" automation/platform/70_journey.gs 1   # 화면 값(assets/cal-floor.js)과 같아야 한다 — cal-floor-srv ④ 가 대조
+chk '_calFloorBad_(' automation/platform/70_journey.gs 5
+chk '_calFloorBad_(_hd,' automation/consultation/consultation-booking.gs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor-srv.mjs >/dev/null 2>&1; _cf=$?; if [ "$_cf" != 0 ]; then echo "FAIL cal-floor-srv: 예식일 바닥(서버) · 화면 값 대조 · 저장된 날짜 그대로가 어긋났습니다 — node scripts/audit/cal-floor-srv.mjs [CAL_FLOOR_SRV_1130]"; fail=1; else echo "ok cal-floor-srv [CAL_FLOOR_SRV_1130]"; fi; fi
+# ★[MC_TWO_1201 2026-11-30 CEO 23:21 대표님 «1번»] 사회 = 없음(나레이션) / 지인 사회자 — 스튜디오 사회자 주선(«섭외 요청»)은 없는 선택 · «사회자 없이» 말(홈 · FAQ · 도우미 · 하객 안내)은 그대로
+chk "row('사회',admMcLabel(rd.mc))" admin.html 1
+chk "if(t==='섭외 요청') return '섭외 요청(옛 선택 · 지금은 없음)';" admin.html 1

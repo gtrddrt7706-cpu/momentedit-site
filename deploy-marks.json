@@ -4305,6 +4305,42 @@
    "fn": "handleGetAvailability",
    "mark": "REBOOK_DONE_WORDS",
    "why": "다시 예약이면 rebook:true(REBOOK_DONE_WORDS) — 옛것이면 다시 예약 완료 창이 «시간 변경이 접수되었습니다»"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_calFloorBad_",
+   "mark": "CAL_FLOOR_SRV_1130",
+   "why": "예식일 바닥 판정 새 함수 — 옛것이면 아래 넷이 «함수 없음»으로 멈춘다(CAL_FLOOR_SRV_1130)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleRequestContract",
+   "mark": "CAL_FLOOR_SRV_1130",
+   "why": "계약 요청 바닥 앞 새 예식일 거절 — 옛것이면 화면만 막혀 직접 호출로 들어온다(CAL_FLOOR_SRV_1130)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleChangeWeddingHold",
+   "mark": "CAL_FLOOR_SRV_1130",
+   "why": "임시고정 변경 바닥 앞 새 날짜 거절(CAL_FLOOR_SRV_1130)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleQuoteWeddingChange",
+   "mark": "CAL_FLOOR_SRV_1130",
+   "why": "예식일 변경 견적 바닥 앞 toDate 거절(CAL_FLOOR_SRV_1130)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleRequestWeddingChange",
+   "mark": "CAL_FLOOR_SRV_1130",
+   "why": "예식일 변경 요청 바닥 앞 toDate 거절(CAL_FLOOR_SRV_1130)"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "submitSchedule",
+   "mark": "CAL_FLOOR_SRV_1130",
+   "why": "상담 신청 임시고정 바닥 앞 새 날짜 저장 안 함(CAL_FLOOR_SRV_1130)"
   }
  ],
  "fns": {
