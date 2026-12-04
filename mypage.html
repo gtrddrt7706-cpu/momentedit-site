@@ -616,10 +616,11 @@ footer .f-footer-logo{width:min(180px,42vw);height:auto;display:block;margin:0 a
 .dt-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;border-radius:2px;font-family:var(--serif);font-size:13px;color:var(--accent);cursor:pointer;transition:all .2s var(--ease);position:relative;padding:0}
 .dt-day.empty{pointer-events:none;cursor:default}
 .dt-day.past{color:var(--light);opacity:.3;cursor:not-allowed;pointer-events:none}
+.dt-day.floor{color:var(--light);opacity:.3;cursor:not-allowed}   /* [CAL_FLOOR_ONE_1204] 바닥 앞 날 — 지난 날과 같은 모양 · 누르면 알림 한 줄 */
 .dt-day.today{font-weight:500;color:var(--gold-deep)}
 .dt-day.today::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--gold)}
 .dt-day.weekend{color:var(--sub)}
-.dt-day:hover:not(.past):not(.empty):not(.selected){background:var(--bg2);border-color:var(--gold)}
+.dt-day:hover:not(.past):not(.floor):not(.empty):not(.selected){background:var(--bg2);border-color:var(--gold)}
 .dt-day.selected{background:#4E3F31;color:#fff;border-color:#4E3F31;font-weight:500}
 .dt-day.selected.today::after{background:#fff}
 .trk-list{margin:12px 0 4px}
@@ -1314,6 +1315,10 @@ input[type=checkbox]{accent-color:var(--seal,#6B2A24)}   /* 체크 표시 = 진�
 .prh-due.sp-gone{font-size:13px;color:var(--sub)}
 .prh-sec .sp-keep{margin:10px 0 0}
 .prh-row+.mp-dotln.sp-note{margin:2px 0 10px}
+.sp-view{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;text-align:left;font-family:var(--serif-ko);font-size:14.5px;line-height:1.75;color:var(--accent);-webkit-user-select:text;user-select:text;max-height:55vh;overflow-y:auto}   /* [SCRIPT_VIEW_1130] 받은 글 그대로 · 길게 눌러 복사(기기대로) */
+.sp-vnote{margin:12px 0 0;font-family:var(--serif-ko);font-size:12.5px;line-height:1.6;color:var(--sub);text-align:left;word-break:keep-all}
+.consult-card .sp-views{margin:-4px 0 12px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}   /* [SCRIPT_VIEW_1130] 가운데 회색 줄(sp-top-mw) 바로 아래 · 같은 가운데 */
+.sp-vbtn{background:none;border:0;padding:6px 0;min-height:32px;font-family:var(--serif-ko);font-size:13px;color:var(--gold-deep);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .consult-card .sp-top{font-family:var(--serif-ko);font-size:12.5px;color:var(--sub);line-height:1.6;margin:4px 0 10px;word-break:keep-all;text-align:left}
 .consult-card .sp-top.sp-keep{margin:12px 0 0}
 .consult-card .sp-top.sp-top-mw{text-align:center}   /* [MYWORKS_HEAD_CENTER] «내 완성물» 머리 아래 원고 줄은 머리와 같은 가운데 */
@@ -1643,6 +1648,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 </style>
 <!-- MPD_E1 다음 postcode.v2.js head 동기 로드 제거 — 첫 화면 파싱 블로킹 주범. 주소검색 사용 시점에 ensurePostcode()가 동적 주입(QR lazy 패턴) · 동기 로드 복원 금지(2026-07-25) -->
 <!-- build: phase2n (완료카드 기본펼침·서명 즉시표시(prefetch)·중도금잔금 통합·시착비 환불단서·§4③ 명시) · redeploy 2026-06-09c -->
+<script src="/assets/cal-floor.js?v=1204a"></script><!-- [CAL_FLOOR_ONE_1204] 예식일 달력 바닥 한 곳 -->
 </head>
 <body>
 
@@ -4873,7 +4879,9 @@ function renderMyPage(d){
     if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) renderConsult(d.consult, d.product, d);   // ★[REBOOK_1130] 관리자 취소 뒤 다시 예약 허용 — 종료 화면에서도 상담 카드(«다시 예약하기»)만 그린다 · 스위치 꺼짐이면 이 줄은 아무것도 안 한다
     if (d.stage==='취소' || d.stage==='노쇼'){ var _upx=$('mp_upcoming'); if(_upx){ _upx.innerHTML=''; _upx.style.display='none'; } }   // MPD_G2 취소·노쇼 종료 고객에게 잠긴 미래 로드맵 미노출 — 종료 안내와 모순(stageIndex=-1이라 지난 단계 필터도 꺼짐). 미계약은 재시작 여지로 유지(결정 대기함)
     else renderUpcoming(d.product, d.stageIndex, d.stageList, d.contract, d.midpayment, d.balance, d);   // 자물쇠(잠긴 단계)만 유지(미계약)
-    renderRefundBank(d.refundBank);                                   // [환불 안전망] 수령분 있으면 환불 계좌 셀프 제출 카드
+    /* ★[REBOOK_REFUND_ORDER 2026-12-04 J-1129-174 · 3-1 발견] 허용된 취소면 «다시 예약하기» 카드가 먼저 · 환불 카드는 그 아래 · «새 예약에 쓸게요»(rebookPicked 'use')를 고른 뒤에는 환불 카드를 숨긴다(받은 예약금을 새 예약에 쓰므로 환불할 것이 없다) · 금액 · 조건은 그대로 */
+    var _rbCard = !!(REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook);
+    renderRefundBank((_rbCard && d.consult.rebookPicked==='use') ? null : d.refundBank, _rbCard ? $('mp_consult') : null);   // [환불 안전망] 수령분 있으면 환불 계좌 셀프 제출 카드
     _mpApplyFocus();   // MPD3_D2 종료 고객도 refund 딥링크는 유효
     try{ if(window.meCardPay) meCardPay.afterRender(); }catch(e){}    // 종료 고객이 토스에서 복귀(?me_pay)해도 confirm 시도가 사라지지 않게 — 서버가 '종료 예약' 안내로 응답, 잔여 URL·미확정 결제 방치 방지
   } else {
@@ -5681,7 +5689,7 @@ function doHoldEdit(h){
   var p=mpModalOpen({ title:'예식일 변경', bodyHtml:bodyHtml, confirmText:'변경 요청', cancelText:'닫기' });
   var taken={};
   function _sync(d){ var sel=$('mp_heSlot'); if(!sel) return; var list=(d&&taken[d])||[]; [].forEach.call(sel.options,function(op){ if(!op.value) return; if(!op.getAttribute('data-label')) op.setAttribute('data-label',op.textContent); var t=list.indexOf(op.value)!==-1; op.disabled=t; op.textContent=op.getAttribute('data-label')+(t?' · 선택 불가':''); }); if(sel.value&&list.indexOf(sel.value)!==-1) sel.value=''; }
-  initDatePicker({wrap:'mphe_wrap',trigger:'mphe_trigger',text:'mphe_text',panel:'mphe_panel',grid:'mphe_grid',title:'mphe_title',prev:'mphe_prev',next:'mphe_next',hidden:'mp_heDate',onPick:_sync});
+  initDatePicker({floor:true /* [CAL_FLOOR_ONE_1204] */, wrap:'mphe_wrap',trigger:'mphe_trigger',text:'mphe_text',panel:'mphe_panel',grid:'mphe_grid',title:'mphe_title',prev:'mphe_prev',next:'mphe_next',hidden:'mp_heDate',onPick:_sync});
   _wedAvailLoad(function(r){ taken=r.taken||{}; var d=($('mp_heDate')||{}).value||''; if(d) _sync(d); }, 'mp_heAvErr');   // [ERR_CODE_MYPAGE] 실패하면 «마감»이 비어 보이지 않게 그 사실을 한 줄로
   p.then(function(ok){
     if(!ok) return;
@@ -5714,7 +5722,10 @@ function _rbSavedHtml(v){
   var w=String(v||'').trim().split(/\s+/).filter(Boolean).map(function(t){ return '<span style="display:inline-block;max-width:100%;overflow-wrap:anywhere">'+escapeHtml(t)+'</span>'; }).join(' ');
   return '저장된 계좌<br><b>'+w+'</b>';
 }
-function renderRefundBank(rb){
+function renderRefundBank(rb, after){   // [REBOOK_REFUND_ORDER] after = 이 카드 바로 아래에 둔다(다시 예약 카드)
+  var _oldW=document.getElementById('mp_refundBankWrap'); if(_oldW) _oldW.remove();
+  /* [REBOOK_REFUND_WIDTH 2026-12-04 3-1] 다시 예약 카드 아래에 둘 때는 같은 칸(consult-sec)에 넣어 같은 폭 · 같은 카드 꼴(종전 max-width 420 · PC 에서 약 260 대 410) */
+  var _put=function(box){ if(after&&after.parentNode){ var wrap=document.createElement('div'); wrap.className='consult-sec'; wrap.id='mp_refundBankWrap'; box.style.cssText=''; wrap.appendChild(box); after.parentNode.insertBefore(wrap, after.nextSibling); } else host.appendChild(box); };
   var old=document.getElementById('mp_refundBank'); if(old) old.remove();
   if(!rb) return;
   var host=$('mp_exception'); if(!host) return;
@@ -5728,7 +5739,7 @@ function renderRefundBank(rb){
     box.innerHTML='<div class="cc-eyebrow en-22">Refund</div>'
       +'<div class="cc-title">환불 안내</div>'
       +'<div class="cc-sub">'+amt+'<br>결제하신 카드로 취소해 드려요. 카드사에 따라 반영까지 며칠 걸릴 수 있어요.</div>';
-    host.appendChild(box); return;
+    _put(box); return;
   }
   box.innerHTML='<div class="cc-eyebrow en-22">Refund</div>'
     +'<div class="cc-title">환불 계좌 안내</div>'
@@ -5740,7 +5751,7 @@ function renderRefundBank(rb){
     +'<div class="cc-actions"><input type="text" class="cc-input" id="mp_rbAcct" autocomplete="off" placeholder="은행 · 계좌번호 · 예금주" value="'+escapeHtml(rb.acct||'')+'">'
     +'<button type="button" class="cc-btn" id="mp_rbSave">'+(rb.acct?'계좌 변경':'계좌 저장')+'</button></div>'
     +'<div id="mp_rbMsg" class="cc-mini" style="min-height:14px;margin-top:9px"></div>';
-  host.appendChild(box);
+  _put(box);   // [REBOOK_REFUND_ORDER] · [REBOOK_REFUND_WIDTH]
   $('mp_rbSave').addEventListener('click',function(){
     var v=($('mp_rbAcct').value||'').trim(), btn=$('mp_rbSave'), msg=$('mp_rbMsg');
     if(v.length<5){ msg.style.color='var(--seal)'; msg.textContent='은행명·계좌번호·예금주를 함께 적어 주세요.'; return; }
@@ -6434,7 +6445,7 @@ function renderContractReqForm(ctx){
     if(note) note.textContent=(td.length>=_wedAvail.slots.length)?'이날은 예약이 모두 마감됐어요. 다른 날짜를 선택해 주세요.':'';
     row.querySelectorAll('.wed-slot:not(.taken)').forEach(function(b){ b.addEventListener('click',function(){ var h=$('mp_ciWedTime'); if(h) h.value=b.getAttribute('data-t'); row.querySelectorAll('.wed-slot').forEach(function(x){x.classList.remove('sel'); x.setAttribute('aria-pressed','false');}); b.classList.add('sel'); b.setAttribute('aria-pressed','true'); }); });   // [SEL_ONE] 고름은 눈과 귀에 같이
   }
-  initDatePicker({wrap:'mpcw_wrap',trigger:'mpcw_trigger',text:'mpcw_text',panel:'mpcw_panel',grid:'mpcw_grid',title:'mpcw_title',prev:'mpcw_prev',next:'mpcw_next',hidden:'mp_ciWed',onPick:_renderSlots});
+  initDatePicker({floor:true /* [CAL_FLOOR_ONE_1204] */, wrap:'mpcw_wrap',trigger:'mpcw_trigger',text:'mpcw_text',panel:'mpcw_panel',grid:'mpcw_grid',title:'mpcw_title',prev:'mpcw_prev',next:'mpcw_next',hidden:'mp_ciWed',onPick:_renderSlots});
   if(preWed) _renderSlots(preWed);
   _wedAvailLoad(function(r){ _wedAvail.taken=r.taken||{}; if(r.slots&&r.slots.length)_wedAvail.slots=r.slots; if(r.labels)_wedAvail.labels=r.labels; var dd=($('mp_ciWed')&&$('mp_ciWed').value)||preWed||''; if(dd)_renderSlots(dd); }, 'mp_ciAvErr');   // [ERR_CODE_MYPAGE] 실패를 «다 비어 있음»으로 삼키지 않는다
   function _wireAddr(base){ function op(){ openAddrSearch(base+'_road', base+'_jibun', base+'_detail'); } var f=$(base+'_find'); if(f) f.addEventListener('click',op); var rd=$(base+'_road'); if(rd) rd.addEventListener('click',op); }
@@ -6882,7 +6893,7 @@ function renderChangeWizard(ctx, host){
       _setSubmit(true);
     }).catch(function(e){ _resetQuote(); _err(_quoteErr(e)); _hintRetry(); });   // [CHG_HINT_RETRY] 통신 실패 · [ERR_CODE_MYPAGE] 늦음 C5 · 끊김 C6 · 깨진 답 C7
   }
-  initDatePicker({wrap:'mpchg_wrap',trigger:'mpchg_trigger',text:'mpchg_text',panel:'mpchg_panel',grid:'mpchg_grid',title:'mpchg_title',prev:'mpchg_prev',next:'mpchg_next',hidden:'mp_chgDate',onPick:_renderSlots});
+  initDatePicker({floor:true /* [CAL_FLOOR_ONE_1204] */, wrap:'mpchg_wrap',trigger:'mpchg_trigger',text:'mpchg_text',panel:'mpchg_panel',grid:'mpchg_grid',title:'mpchg_title',prev:'mpchg_prev',next:'mpchg_next',hidden:'mp_chgDate',onPick:_renderSlots});
   _wedAvailLoad(function(r){ _av.taken=r.taken||{}; if(r.slots&&r.slots.length)_av.slots=r.slots; if(r.labels)_av.labels=r.labels; var dd=($('mp_chgDate')&&$('mp_chgDate').value)||''; if(dd)_renderSlots(dd); }, 'mp_chgAvErr');   // [ERR_CODE_MYPAGE] 실패를 «다 비어 있음»으로 삼키지 않는다
   var bk=$('mp_chgBack'); if(bk) bk.addEventListener('click', function(){
     if(inline){ box.style.display='none'; box.innerHTML=''; var lo=$('mp_ledChgOpen'); if(lo) lo.textContent='예식일 변경'; }   // 패널만 닫고 내 내역 유지
@@ -7595,11 +7606,11 @@ function _myWorksHtml(p, inv){
   if((t.ritual||'')==='완료') rows.push(line('식순'));
   if(p.guideToken) rows.push(line('하객 안내', view(guideUrl(p.guideToken),'보기')));
   var _kn=_rfKeepNote(p.ritualDraft, p.base, p.voice);   // [POST_WED_READONLY] 두 분 목소리 내려받기도 예식 뒤 카드에
-  if(!rows.length && !_kn) return '';
-  var _sp=_spOf(p);   // [SCRIPT_PURGE_1130] 결과물 전달 뒤 — 맨 위 회색 한 줄(7일 전 · 지운 뒤) · 지운 뒤에는 아래 한 번 «그대로 있어요»
+  var _sp=_spOf(p);
+  if(!rows.length && !_kn && !_sp) return '';   // [SCRIPT_VIEW_1130] 끝난 것 · 내려받을 것이 없어도 원고 안내가 있으면 카드를 띄운다(7일 전 줄 · 원고 보기 길 · 부장 판정)   // [SCRIPT_PURGE_1130] 결과물 전달 뒤 — 맨 위 회색 한 줄(7일 전 · 지운 뒤) · 지운 뒤에는 아래 한 번 «그대로 있어요»
   return '<div class="consult-card"><div class="cc-eyebrow en-22">Production</div>'   // ★[MYWORKS_HEAD_CENTER 2026-11-30 J-1129-198 디자인 R1 #4] 머리는 다른 카드처럼 가운데 · 목록과 끝 안내는 왼쪽 그대로
     +'<div class="cc-title">내 완성물</div>'
-    +(_sp?'<p class="sp-top sp-top-mw">'+escapeHtml(_sp.gone?SP_TXT.gone:SP_TXT.soon(_sp.due))+'</p>':'')   // [MYWORKS_HEAD_CENTER] 머리 바로 아래 회색 한 줄도 머리와 같은 가운데(부장 11/30 · #1897 과 맞춤)
+    +(_sp?'<p class="sp-top sp-top-mw">'+escapeHtml(_sp.gone?SP_TXT.gone:SP_TXT.soon(_sp.due))+'</p>'+(_sp.due?_spBtns(p):''):'')   // [SCRIPT_VIEW_1130] 7일 전 · 회색 줄 바로 아래 받은 원고마다 글 단추   // [MYWORKS_HEAD_CENTER] 머리 바로 아래 회색 한 줄도 머리와 같은 가운데(부장 11/30 · #1897 과 맞춤)
     +_kn
     +(rows.length?'<div class="trk-list" style="text-align:left">'+rows.join('')+'</div>':'')
     +(_sp&&_sp.gone?'<p class="sp-top sp-keep">'+SP_TXT.keep+'</p>':'')
@@ -8337,7 +8348,10 @@ function initDatePicker(o){
   if(yearSel){ var ys=''; for(var yy=today.getFullYear(); yy>=1940; yy--){ ys+='<option value="'+yy+'">'+yy+'년</option>'; } yearSel.innerHTML=ys; }
   var selected=null, initV=(hidden&&hidden.value)?hidden.value:(o.value||'');
   if(/^\d{4}-\d{2}-\d{2}$/.test(initV)){ var pp=initV.split('-'); selected=new Date(+pp[0],+pp[1]-1,+pp[2]); selected.setHours(0,0,0,0); if(triggerText) triggerText.textContent=fmtKo(selected); trigger.classList.add('has-value'); }
-  var basis=selected||(allowPast?new Date(today.getFullYear()-28,0,1):today), viewY=basis.getFullYear(), viewM=basis.getMonth();
+  /* ★[CAL_FLOOR_ONE_1204] 예식일 칸(o.floor)만 바닥 — 바닥 앞 날은 회색이지만 누르면 «2027년 7월 1일부터 고를 수 있어요» 한 줄 · 저장된 날짜는 바닥 앞이어도 그대로 «고른 날» ·
+     달력은 고른 날(없으면 바닥 달)에서 열린다 · 앞 달로 넘겨 볼 수는 있다(바닥이 1일이라 바닥 달만 열면 알림이 뜰 날이 없다) · 생년월일은 그대로 */
+  var FL=(o.floor&&!allowPast&&window.ME_CAL_FLOOR)?ME_CAL_FLOOR.date():null;
+  var basis=selected||(allowPast?new Date(today.getFullYear()-28,0,1):(FL&&FL>today?FL:today)), viewY=basis.getFullYear(), viewM=basis.getMonth();
   function render(){
     if(title) title.textContent=yearSel?((viewM+1)+'월'):(viewY+'년 '+(viewM+1)+'월');
     if(yearSel) yearSel.value=String(viewY);
@@ -8351,6 +8365,7 @@ function initDatePicker(o){
       if(cur.getDay()===0||cur.getDay()===6) btn.classList.add('weekend');
       var blocked=allowPast?(cur>today):(cur<MIN);
       if(blocked){ btn.classList.add('past'); }
+      else if(FL&&cur<FL&&!(selected&&cur.getTime()===selected.getTime())){ btn.classList.add('floor'); btn.setAttribute('aria-disabled','true'); btn.addEventListener('click', function(e){ e.preventDefault(); _miniToast(ME_CAL_FLOOR.label()); }); }   // [CAL_FLOOR_ONE_1204]
       else { (function(c){ btn.addEventListener('click', function(){ selected=c; if(hidden) hidden.value=fmt(c); if(triggerText) triggerText.textContent=fmtKo(c); trigger.classList.add('has-value'); if(o.onPick) o.onPick(fmt(c)); close(); }); })(cur); }
       if(selected&&cur.getTime()===selected.getTime()) btn.classList.add('selected');
       grid.appendChild(btn);
@@ -8781,9 +8796,23 @@ function _prhList(p, snap){
   if(sp.gone){ rows.forEach(function(r){ if(r.req&&!r.got&&!r.closed&&r.status!=='part') L.left=Math.max(0,L.left-1); r.purged=SP_TXT.gone; r.got=true; r.closed=true; r.text=''; r.dueWord=''; r.word=''; });
     if(rows.length){ L.spKeep=true; L.send=L.send.filter(function(r){ return rows.indexOf(r)<0; }).concat(rows); }   // 끝난 줄은 아래로(send-list 규칙과 같다)
     if(L.nextDue&&!(L.send||[]).some(function(r){ return !r.got&&!r.closed&&r.dueYmd===L.nextDue; })){ L.nextDue=''; L.nextWord=''; } }
-  else { var t=rows.filter(function(r){ return r.got&&r.text; }); if(t.length) t[t.length-1].spNote=SP_TXT.note(sp.due); }
+  else { var t=rows.filter(function(r){ return r.got&&r.text; }); if(t.length) t[t.length-1].spNote=SP_TXT.note(sp.due); t.forEach(function(r){ r.spView=true; r.spDue=sp.due; }); }   // [SCRIPT_VIEW_1130] 예식 뒤라 원고 줄 단추가 닫혀 있다 — «원고 보기»(읽기 전용)로 복사해 둘 자리를 준다
   return L;
 }
+/* ★[SCRIPT_VIEW_1130 2026-11-30 3-1 지적 · 부장 판정] 7일 전 점 줄은 «그 전에 복사해 두세요»인데 예식 뒤라 원고 줄 단추(글 고치기)가 닫혀 글을 열어 볼 자리가 없었다.
+   7일 전 ~ 지우는 날 동안 받은 글이 있는 덕담 · 축사 원고 줄에 «원고 보기» 하나 — 받은 글을 그대로 보여 주는 알림 창(닫기 하나 · 고치기 · 복사 단추 없음 · 길게 눌러 복사는 기기대로).
+   같은 SCRIPT_PURGE_UI 스위치 뒤(꺼진 판은 그대로) · 검사 scripts/audit/script-purge-ui.mjs */
+function _spView(id){
+  var r=(PRHFLOW&&PRHFLOW.open&&_prhRowOf(id))||(window._spMW||{})[id]; if(!r||!r.spView||!r.text) return;
+  mpAlert({ title:r.name, bodyHtml:'<div class="sp-view">'+escapeHtml(r.text)+'</div>'+(r.spDue?'<p class="sp-vnote">'+escapeHtml(r.spDue)+'에 지워져요 · 글을 골라 복사하실 수 있어요</p>':''), confirmText:'닫기' });   // 부장 3-1 검토 ② 창 글 아래 회색 한 줄
+}
+/* «내 완성물»(예식 다음 날부터 · POST_WED_READONLY) — 7일 전 회색 줄 바로 아래 받은 원고마다 글 단추 «덕담 원고 보기» · «축사 원고 보기»(같은 _spView) */
+function _spBtns(p){
+  var L=null; try{ L=_prhList(p, false); }catch(e){} var rs=((L&&L.send)||[]).filter(function(r){ return r.spView&&r.text; });
+  window._spMW={}; rs.forEach(function(r){ window._spMW[r.id]={ id:r.id, name:r.name, text:r.text, spView:true, spDue:r.spDue }; });
+  return rs.length?'<p class="sp-views">'+rs.map(function(r){ return '<button type="button" class="sp-vbtn" data-spview="'+r.id+'">'+escapeHtml(r.name)+' 보기</button>'; }).join('')+'</p>':'';
+}
+try{ document.addEventListener('click', function(e){ var b=e.target&&e.target.closest?e.target.closest('#mp_production [data-spview]'):null; if(b){ e.preventDefault(); _spView(b.getAttribute('data-spview')); } }); }catch(e){}
 function _prhList0(p, snap){
   p=p||{}; var rd=p.ritualDraft, S=(rd&&rd._v===3&&rd.S)||{}, prod=(window._mpStateD||{}).product;
   var pvUse=!!(typeof PVC_ON!=='undefined'&&PVC_ON&&p.prevideo&&p.prevideo.up&&prod!=='웨딩스냅');
@@ -8846,6 +8875,7 @@ function _prhSendRow(r){
     +'<div class="prh-main"><div class="prh-nm">'+escapeHtml(r.name)+(r.word?' <span class="prh-w prh-w-'+escapeHtml(r.status||'')+'">'+escapeHtml(r.word)+'</span>':'')+'</div>'
     +'<button type="button" class="prh-src" data-prh="go" data-go="'+escapeHtml(r.go||'')+'">'+escapeHtml(r.src||'')+'</button>'
     +(meta?'<div class="prh-due'+(r.purged?' sp-gone':'')+(r.got&&r.file?' prh-file':'')+'"'+(r.got&&r.file?' title="'+escapeHtml(meta)+'"':'')+'>'+escapeHtml(meta)+'</div>':'')+'</div>'
+    +(!act&&r.spView?'<button type="button" class="cc-btn-ghost trk-act prh-act" data-prh="spview" data-id="'+r.id+'">원고 보기</button>':'')   /* [SCRIPT_VIEW_1130] */
     +(act?'<button type="button" class="cc-btn-ghost trk-act prh-act" data-prh="'+(r.act==='open'?'go':'panel')+'" data-id="'+r.id+'" data-go="'+escapeHtml(r.go||'')+'"'+(r.act==='open'?'':' aria-expanded="'+open+'" aria-controls="prh_p_'+r.id+'"')+(busy?' disabled':'')+'>'+(busy?'보내는 중':act)+'</button>':'')
     +'</div>';
   if(open&&(r.act==='upload'||r.act==='paste')&&!r.purged) h+=_prhPanel(r);
@@ -8888,6 +8918,7 @@ function _prhClick(e){
   var b=e.target&&e.target.closest?e.target.closest('[data-prh]'):null; if(!b||b.disabled) return;
   var k=b.getAttribute('data-prh'), id=b.getAttribute('data-id');
   if(k==='close'){ _prhClose(); return; }
+  if(k==='spview'){ _spView(id); return; }   // [SCRIPT_VIEW_1130] 읽기 전용 «원고 보기»
   if(k==='go'){ _prhGo(b.getAttribute('data-go')); return; }
   if(k==='pcband'){ _pcBand(b); return; }   // [PREPCHK_1129] 띠 «하나씩 보기»
   if(k==='pcone'){ _pcOne(id); return; }    // [PREPCHK_1129] 줄 «답하기» · 챙긴 것 줄 — 그 질문 하나
@@ -8979,8 +9010,9 @@ function _pcRender(inner, L){
   var h='<div class="prh-head"><h2 class="prh-h" id="prh_h" tabindex="-1">준비 체크</h2><button type="button" class="cc-btn-ghost prh-x" data-prh="close">닫기</button></div>';
   if(!L.any) h+='<p class="prh-empty">지금 고르신 순서로는 보내실 자료가 없어요</p>';
   else h+='<p class="pc-top" id="pc_top">'+escapeHtml(P.sub)+'</p>';
+  /* ★[PC_BAND_DUE_LINE 2026-12-04 0-D N2 · 3-1 바로잡기] 폰 390 에서 «· 12월 20일까지»가 «·» 뒤에서 꺾였다 → 마감은 아래 회색 줄 앞으로(«12월 20일까지 · 이번엔 세 가지만 여쭤볼게요») · 굵은 줄은 «지금 확인할 것 n개»만 */
   /* ★[PC_BAND_DUE 2026-11-30 J-1129-198 디자인 R1 #21] 띠에 그 묶음의 마감 한 마디(«12월 16일까지» · 오늘이면 «오늘까지») — 스위치 켠 판만 · 꺼진 판은 이 함수를 안 부른다 */
-  if(P.Q.length) h+='<div class="pc-band"><span class="pc-bt">지금 확인할 것 '+P.Q.length+'개'+(P.qDue?' · <span style="white-space:nowrap">'+(P.qDue===today?'오늘까지':escapeHtml(PrepCheck.md(P.qDue))+'까지')+'</span>':'')+'<small>이번엔 '+(PC_N[P.Q.length]||P.Q.length)+' 가지만 여쭤볼게요</small></span><button type="button" class="cc-btn-ghost trk-act pc-band-go" data-prh="pcband">하나씩 보기</button></div>';
+  if(P.Q.length) h+='<div class="pc-band"><span class="pc-bt">지금 확인할 것 '+P.Q.length+'개<small>'+(P.qDue?(P.qDue===today?'오늘까지':escapeHtml(PrepCheck.md(P.qDue))+'까지')+' · ':'')+'이번엔 '+(PC_N[P.Q.length]||P.Q.length)+' 가지만 여쭤볼게요</small></span><button type="button" class="cc-btn-ghost trk-act pc-band-go" data-prh="pcband">하나씩 보기</button></div>';
   if(P.rows.length) h+='<section class="prh-sec" aria-labelledby="prh_s0"><h3 class="prh-st" id="prh_s0">지금 남은 것</h3><p class="prh-ss">마감이 가까운 것부터예요</p>'+P.rows.map(function(x){ return _pcRow(x, today); }).join('')+'</section>';
   else if(L.any&&!L.left) h+='<section class="prh-sec"><h3 class="prh-st">지금 남은 것</h3><p class="prh-empty pc-empty">'+(P.nextAsk?'지금은 확인하실 것이 없어요<br><span class="pc-empty-s">'+escapeHtml(PrepCheck.md(P.nextAsk))+'에 이어서 여쭤볼게요</span>':'모두 챙기셨어요')+'</p></section>';
   if(L.send.length) h+='<section class="prh-sec" aria-labelledby="prh_s1"><h3 class="prh-st" id="prh_s1">스튜디오에 보낼 것</h3><p class="prh-ss">올리면 스튜디오에 바로 전달돼요</p>'+L.send.map(_prhSendRow).join('')+(L.spKeep?'<p class="prh-due sp-keep">'+SP_TXT.keep+'</p>':'')+'</section>';   // [SCRIPT_PURGE_1130] 지운 뒤 · 한 번

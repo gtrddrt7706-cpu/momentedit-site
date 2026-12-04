@@ -2671,6 +2671,7 @@ function handleGetAvailability(body) { _gsr_();
        화면은 이 값으로 «지금 잡힌 시간» 한 줄을 보이고, 낸 예약금이면 예약금 · 계좌 · 입금자명 · 카드 칸을 걷는다(옛 서버는 값이 없어 종전 그대로) */
     currentTime: (a.consult && !_rbA) ? _hhmmOf_(a.consult.get('선택시간')) : '',
     currentStatus: (a.consult && !_rbA) ? _consultStatusOf_(a.consult) : '',   // [REBOOK_SESSION_1130] 다시 예약은 «처음 고르기» 화면
+    rebook: !!_rbA,   // ★[REBOOK_DONE_WORDS 2026-12-04 J-1129-174] 다시 예약이면 완료 창이 «시간 변경» 대신 «다시 예약» 말로(schedule.html)
     depositPaid: _dep.paid, depositCard: _dep.card,
     holdActive: !!(_hRec && (_hRec.status === '요청' || _hRec.status === '승인')),
     slotsWeekday: CONFIG.SLOTS_WEEKDAY, slotsWeekend: CONFIG.SLOTS_WEEKEND, duration: CONFIG.SLOT_DURATION_MIN,

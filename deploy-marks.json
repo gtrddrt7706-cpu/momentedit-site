@@ -4301,6 +4301,12 @@
    "why": "관리자 제안 «기타 시간»(ETC_TIME_1130) — 옛것이면 기타 시간이 «예약 가능한 시간이 아닙니다»로 거절"
   },
   {
+   "file": "consultation-booking",
+   "fn": "handleGetAvailability",
+   "mark": "REBOOK_DONE_WORDS",
+   "why": "다시 예약이면 rebook:true(REBOOK_DONE_WORDS) — 옛것이면 다시 예약 완료 창이 «시간 변경이 접수되었습니다»"
+  },
+  {
    "file": "70_journey",
    "fn": "_calFloorBad_",
    "mark": "CAL_FLOOR_SRV_1130",
@@ -5619,7 +5625,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-11-30 23:49 · 87a0c03",
+ "_생성": "2026-12-04 13:54 · 351e2e3",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6253,5 +6259,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "9478790cdfdf"
+ "_표식서명": "2dbdf04d9f9a"
 }
