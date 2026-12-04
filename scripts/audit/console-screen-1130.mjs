@@ -29,16 +29,19 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
 await new Promise((res) => srv.listen(0, '127.0.0.1', res));
 const BASE = `http://127.0.0.1:${srv.address().port}`;
+/* [DAY_LUFS_T_1201] 목표 소리 크기 T — console.html 의 한 줄에서 읽는다(4-1 값이 오면 그 줄만 바꾸면 검사도 따라간다) */
+const DAY_LUFS = +(fs.readFileSync(CON || path.join(ROOT, 'console.html'), 'utf8').match(/var DAY_LUFS = (-?[0-9.]+);/) || [0, -16])[1];
+const WANT_DB = Math.min(0, DAY_LUFS - (-9.03));   /* [GAIN_DOWN_ONLY_1201] 1 kHz 사인 0.5 = −9.03 LUFS → 목표까지 내리는 이득(dB · 0 넘지 않음 · 내리기만) */
 const O = require(path.join(ROOT, 'assets/ritual-open.js'));
 const S0 = O.applyExample({ course: 'open', digital: false }, 'standard'); S0.on = Object.assign({}, S0.on, { midvid: 1 }); S0.midLen = 1;
 const SQ = encodeURIComponent(Buffer.from(unescape(encodeURIComponent(JSON.stringify(S0))), 'binary').toString('base64'));
 const b = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 
-/* 시험 영상 — 브라우저에서 3초 webm(캔버스 + 1 kHz 사인 0.1)을 만들어 파일로 */
+/* 시험 영상 — 브라우저에서 3초 webm(캔버스 + 1 kHz 사인 0.5 · −9 LUFS · 목표 T 로 내려간다)을 만들어 파일로 */
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'cv-'));
 async function makeVideo() { const cx = await b.newContext(); const p = await cx.newPage(); await p.goto(`${BASE}/__blank.html`);
   const b64 = await p.evaluate(async () => { const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; const g = cv.getContext('2d');
-    const ac = new AudioContext(); const os = ac.createOscillator(); os.frequency.value = 1000; const gn = ac.createGain(); gn.gain.value = 0.1; const dst = ac.createMediaStreamDestination(); os.connect(gn); gn.connect(dst); os.start();
+    const ac = new AudioContext(); const os = ac.createOscillator(); os.frequency.value = 1000; const gn = ac.createGain(); gn.gain.value = 0.5; const dst = ac.createMediaStreamDestination(); os.connect(gn); gn.connect(dst); os.start();
     const st = new MediaStream([cv.captureStream(15).getVideoTracks()[0], dst.stream.getAudioTracks()[0]]); const rec = new MediaRecorder(st, { mimeType: 'video/webm' }); const ch = [];
     rec.ondataavailable = (e) => ch.push(e.data); let f = 0; const iv = setInterval(() => { g.fillStyle = `hsl(${(f++ * 20) % 360},50%,40%)`; g.fillRect(0, 0, 320, 180); }, 66);
     rec.start(); await new Promise((r) => setTimeout(r, 3000)); rec.stop(); await new Promise((r) => { rec.onstop = r; }); clearInterval(iv); os.stop();
@@ -80,14 +83,14 @@ try {
     ok('① 설정 칸 — 코스에 있는 영상 큐만(식전 영상 · 식중 영상)', sec.shown && sec.rows.join() === '식전 영상,식중 영상', sec);
     await pick(c.p, VID); const s1 = await pj(c.p);
     const gdb = s1.f.pre && s1.f.pre.g ? 20 * Math.log10(s1.f.pre.g) : null;
-    ok('① 파일 고르기 — 길이 · 소리 크기(−23 LUFS ±1.5 → 이득 +7 dB ±1.5) · 서버로 보내지 않음', s1.f.pre && s1.f.pre.st === 'ok' && s1.f.pre.dur > 2 && s1.f.pre.lu != null && Math.abs(s1.f.pre.lu + 23) < 1.5 && Math.abs(gdb - 7) < 1.5 && gas === g0, { s1, gdb, gas: gas - g0 });
+    ok(`① 파일 고르기 — 길이 · 소리 크기(−9 LUFS ±1.5 → 이득 ≤ 1 · 내리기만 · ${WANT_DB.toFixed(1)} dB ±1.5 · 목표 T ${DAY_LUFS} · DAY_LUFS_T_1201) · 서버로 보내지 않음`, s1.f.pre && s1.f.pre.st === 'ok' && s1.f.pre.dur > 2 && s1.f.pre.lu != null && Math.abs(s1.f.pre.lu + 9.03) < 1.5 && Math.abs(gdb - WANT_DB) < 1.5 && s1.f.pre.g <= 1 && gas === g0, { s1, gdb, gas: gas - g0 });
     const scr = await openScreen(c); const a0 = await pj(c.p);
     ok('② 영상 창 열기 — 두 번째 창(창 관리 권한 없음) · 창이 붙는다', a0.alive && /console-screen\.html/.test(scr.url()), { a0, url: scr.url() });
     await c.p.click('#go'); await c.p.waitForTimeout(400);
     const i = await idx(c.p, 'pre'), live = await toLive(c.p, i), m0 = await mainTxt(c.p);
     ok('③ 식전 영상 사람 구간 — 큰 단추 «영상 시작 · 파일 이름 · 길이»(저절로 안 틂)', live && /^영상 시작/.test(m0) && /wedding-film\.webm/.test(m0) && (await sc(scr)).on === false, { live, m0 });
     await tap(c.p); await c.p.waitForTimeout(1000); const v1 = await sc(scr), p1 = await pj(c.p), m1 = await mainTxt(c.p);
-    ok('③ 첫 GO = 창에서 재생(blob · 이득 · 페이드 켜짐) · 큰 단추 «영상 나오는 중»', p1.ph === 'play' && !v1.paused && v1.t > 0.3 && v1.on && /^blob:/.test(v1.src) && Math.abs(v1.gain - s1.f.pre.g) < 1e-3 && /^영상 나오는 중/.test(m1), { v1, p1, m1 });
+    ok('③ 첫 GO = 창에서 재생(blob · 이득 · 페이드 켜짐) · 큰 단추 «영상 나오는 중»', p1.ph === 'play' && !v1.paused && v1.t > 0.3 && v1.on && /^blob:/.test(v1.src) && Math.abs(v1.gain - s1.f.pre.g) < 1e-3 && v1.vol <= 1 && Math.abs(v1.vol - Math.min(1, s1.f.pre.g)) < 1e-3 && /^영상 나오는 중/.test(m1), { v1, p1, m1 });
     await c.p.waitForTimeout(800); await c.p.keyboard.press('PageDown'); await c.p.waitForTimeout(200); const v2 = await sc(scr);   /* 첫 GO 뒤 1.8초 — 1.5초 안 두 번 누름 막기(GO_GUARD_MS)에 먼저 걸리지 않게 */
     ok('③ 나오는 동안 PageDown(GO) 은 쉰다 · 순서 그대로', !v2.paused && (await pos(c.p)).startsWith((i + 1) + ' /') && (await pj(c.p)).ph === 'play', { v2, pos: await pos(c.p) });
     await c.p.waitForFunction(() => window.__pjv().ph === 'end', null, { timeout: 15000 }).catch(() => {}); await c.p.waitForTimeout(900);
@@ -116,13 +119,23 @@ try {
     await c.cx.close(); }
   { const c = await open('&pjv=1'); await pick(c.p, VID); await c.p.click('#go'); await c.p.waitForTimeout(400);
     const i = await idx(c.p, 'pre'); await toLive(c.p, i); const m = await mainTxt(c.p);
-    ok('⑤ 창이 안 열렸으면 큰 단추 «영상 창 열기»', /^영상 창 열기/.test(m), m);
-    const [scr] = await Promise.all([c.cx.waitForEvent('page', { timeout: 8000 }).catch(() => null), tap(c.p)]);
-    ok('⑤ 그 GO 가 영상 창을 연다(순서는 그대로)', !!scr && (await pos(c.p)).startsWith((i + 1) + ' /'), { scr: !!scr, pos: await pos(c.p) });
+    ok('⑤ [PJV_NO_PROMPT_LIVE] 창이 안 열렸으면 큰 단추 «영상 창 없음 · 넘기기»', /^영상 창 없음 · 넘기기/.test(m), m);
+    const [scr] = await Promise.all([c.cx.waitForEvent('page', { timeout: 3000 }).catch(() => null), tap(c.p)]); await c.p.waitForTimeout(400);
+    ok('⑤ [PJV_NO_PROMPT_LIVE] 그 GO 는 창 · 권한 창을 띄우지 않고 다음 순서로(손님 앞에서 창이 튀어나오지 않게)', !scr && (await pos(c.p)).startsWith((i + 2) + ' /'), { scr: !!scr, pos: await pos(c.p) });
+    await c.cx.close(); }
+  /* ── ⑤ [PJV_BIG_FILE] 300MB 넘는 영상 — 통째로 읽어 재지 않는다 · 이득 1 · «크기는 원본 그대로» ── */
+  { const big = path.join(TMP, 'big-film.mp4'); const fd = fs.openSync(big, 'w'); fs.ftruncateSync(fd, 301 * 1048576); fs.closeSync(fd);
+    const c = await open('&pjv=1'); const t0 = Date.now(); await c.p.setInputFiles('#pjvF-pre', big);
+    await c.p.waitForFunction(() => { const s = window.__pjv(); return s.f.pre && s.f.pre.st === 'ok'; }, null, { timeout: 20000 }).catch(() => {});
+    const s = await pj(c.p), v = await c.p.textContent('#pjvV-pre');
+    ok('⑤ [PJV_BIG_FILE] 300MB 넘는 파일 — 통째로 읽지 않고(건너뜀 표시) · 이득 1 · «크기는 원본 그대로» · 오류 없음', s.f.pre && s.f.pre.st === 'ok' && s.f.pre.m === 'skip' && s.f.pre.lu === null && s.f.pre.g === 1 && /크기는 원본 그대로/.test(v) && c.er.length === 0, { f: s.f.pre, v, ms: Date.now() - t0, er: c.er });
+    fs.unlinkSync(big);
     await c.cx.close(); }
 
   /* ── ⑥ 스위치 꺼짐 · ⑦ 고객 화면 ── */
-  { const c = await open(''); const s = await pj(c.p); await c.p.click('#go'); await c.p.waitForTimeout(400);
+  { const c = await open(''); const s = await pj(c.p);
+    const an = await c.p.evaluate(() => { const e = document.querySelector('#ampNote'); return e ? { vis: !!(e.offsetWidth || e.offsetHeight), lines: e.innerText.split('\n').map((x) => x.trim()), before: !!(e.nextElementSibling && e.nextElementSibling.id === 'rfSec') } : null; });
+    ok('⑥ [SOUND_AMP_NOTE_1201] 설정 화면 «소리 파일 확인» 칸 위 안내 — 앰프로 맞추기 · 맥북 끝까지 · 줄마다 20자 안', an && an.vis && an.before && an.lines.join(' ') === '예식장 소리 크기는 스피커(앰프) 볼륨으로 맞춰요 맥북 소리는 끝까지 올려 두세요' && an.lines.every((x) => x.length <= 20), an); await c.p.click('#go'); await c.p.waitForTimeout(400);
     const i = await idx(c.p, 'pre'); const live = await toLive(c.p, i); const m = await mainTxt(c.p);
     ok('⑥ 스위치 꺼짐 — 설정 칸 없음 · 큰 단추 지금 그대로(«영상» 글 없음)', s.on === false && !(await c.p.isVisible('#pjvSec')) && live && !/영상 (시작|없음|창)/.test(m), { s, m });
     await tap(c.p); await c.p.waitForTimeout(400);
