@@ -23779,7 +23779,11 @@ chk '계약서의 시기별 기준을 따르고, 정확한 금액은 상담에�
 chk '계약서의 시기별 기준을 따르고, 정확한 금액은 상담에서 확인해 드려요' assets/advisor-kb.js 1
 chk '상세 주소와 주차는 상담 때 안내해 드려요' assets/advisor-kb.js 1              # [H4_ADDR]
 chk '아이도 자리를 쓰면 35명에 포함돼요' assets/advisor-kb.js 1                    # [H4_KIDS]
-chk '시착하시면 상담 예약금은 시착 비용으로 전환돼요' assets/advisor-kb.js 1      # [H4_FIT]
+chk '계약하시면 예약금은 전액 계약금으로 들어가고, 계약하지 않으시면 입어 보신 벌수만큼 벌당 5만 원을 빼고 돌려드려요.' assets/advisor-kb.js 1      # [H4_FIT · H4_FIT_WORD_1204 CEO 19:23] 규칙 그대로 · 말만 정확하게
+chk '계약하시면 예약금은 전액 계약금으로 들어가고, 계약하지 않으시면 입어 보신 벌수만큼 벌당 5만 원을 빼고 돌려드려요.' api/_kb.js 1
+nochk '예약금은 시착 비용으로 전환돼요' assets/advisor-kb.js
+nochk '예약금은 시착 비용으로 전환돼요' api/_kb.js
+chk '신랑 예복(재킷·바지 세트)은 스튜디오가 추가금 없이 준비해 드려요.' assets/advisor-kb.js 1
 chk '종교 의식도, 주례자를 모시는 것도 가능해요' assets/advisor-kb.js 1           # [H4_RELIGION]
 chk '조건은 상담 때 안내해 드려요' api/_kb.js 1                                    # [H4_HONOR] 오픈 혜택 조건
 chk '본식 동안이에요(고른 순서에 따라 약 7~25분)' api/_kb.js 1                     # [H4_LIVE] 디지털 참석
