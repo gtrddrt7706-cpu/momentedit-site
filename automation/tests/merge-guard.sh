@@ -10835,7 +10835,7 @@ chk 'HOLD_DROP_ON_ROLLBACK' automation/platform/95_notify.gs 1
 chk 'HOLD_DROP_ON_ROLLBACK' automation/admin/admin.gs 2
 chk 'SERVED_OURS' scripts/audit/hold-drop.mjs 1
 
-# ★★[PHONE_KR_NORM 2026-09-25 사장님 「오류발생」 · ⚠ 연락처 형식이 이상해요 · 821 0734 9770]
+# ★★[PHONE_KR_NORM 2026-09-25 사장님 「오류발생」 · ⚠ 연락처 형식이 이상해요 · 821 0000 0000]
 #   아이폰이 자동완성한 `+82 10-…` 이 시트에 그대로 앉았고, 95_notify 의 발송 자
 #   (/^01[016789][0-9]{7,8}$/)가 82… 를 떨어뜨려 **그 고객 알림이 전부 생략**됐다.
 #   야간 보류 큐의 것도 아침마다 같은 자에서 떨어져 실패로 남아 관리자 메일이 됐다.
@@ -10843,9 +10843,9 @@ chk 'SERVED_OURS' scripts/audit/hold-drop.mjs 1
 #   둘 다 사람 손이 필요하고 다음 고객에게 또 난다. 이번 판은 «막기»다.
 #   ★되살릴 수 없는 값은 되살리지 않는다 — 010 은 처음부터 11자리로 태어난 번호라
 #     82 를 떼서 「010 + 7자리」가 나오면 숫자 하나가 빠진 것이고, 그걸 그럴싸하게 만들면
-#     **남의 번호로 예식 알림이 나간다.** 실측: 시트의 `821 0734 9770` 은 11자,
+#     **남의 번호로 예식 알림이 나간다.** 실측: 시트의 `821 0000 0000` 은 11자,
 #     온전한 `+82 10-XXXX-XXXX` 는 12자다. 아무도 복원할 수 없는 값이었다.
-#   ★정정(같은 날 · PHONE_AUTOFILL_82): 원래 번호는 `+82 10-7349-7706` — 끝자리를 자른 것은 우리 문의서 칸이었다.
+#   ★정정(같은 날 · PHONE_AUTOFILL_82): 원래 번호는 `+82 10-0000-0001` — 끝자리를 자른 것은 우리 문의서 칸이었다.
 #   ★브라우저가 필요 없다 — PR 게이트에서 «실제로» 돈다.
 if command -v node >/dev/null 2>&1; then node scripts/audit/phone-kr-norm.mjs >/dev/null 2>&1; _pk=$?
   case "$_pk" in
@@ -10862,8 +10862,8 @@ chk 'PHONE_KR_NORM' automation/admin/admin.gs 3
 chk 'SERVED_OURS' scripts/audit/phone-kr-norm.mjs 1
 
 # ★★[PHONE_AUTOFILL_82 2026-09-25 사장님 「번호 적는 모든 곳에 +82 가 나와도 정상적으로 돌아가게 시스템 점검하자」]
-#   자동완성은 «+82 10-7349-7706» 을 넣는다. 숫자만 남기는 칸은 «821073497706»(현금영수증 칸 5곳이 그대로 저장),
-#   11자로 자르는 문의서 칸은 «821-0734-9770» — 끝자리를 잘랐다(#800 이 쫓던 값의 진짜 원인).
+#   자동완성은 «+82 10-0000-0001» 을 넣는다. 숫자만 남기는 칸은 «821000000001»(현금영수증 칸 5곳이 그대로 저장),
+#   11자로 자르는 문의서 칸은 «821-0000-0000» — 끝자리를 잘랐다(#800 이 쫓던 값의 진짜 원인).
 #   공용 함수 /shared/tel-kr.js(meTelDigits) · GAS 화면 사본 2곳 · 서버 _crKR 이 같은 규칙을 쓰는지 본다.
 #   ★번호가 틀린 고객에게 메일이 가는 것·메일이 간 알림을 재발송하지 않는 것은 같은 날 다른 세션의 KAKAO_FAIL_MAIL(#822)이 맡는다.
 #     contact-lifecycle-sim 장면 6 은 «문의서 칸 → 저장 → 발송»을 실제로 돌린다.
@@ -12121,7 +12121,7 @@ chk '글래스모피즘 금지의 \*\*유일한 예외\*\*' CLAUDE.md 1
 chk '글래스모피즘 금지의 \*\*유일한 예외\*\*' .claude/skills/momentedit-design/SKILL.md 1
 chk '글래스모피즘 금지의 \*\*유일한 예외\*\*' .claude/skills/MOMENTEDIT_EXCEPTIONS.md 1
 nochk 'backdrop-filter' index.html 9
-# [TEST_CUSTOMER_0734 2026-09-25 사장님] 821 0734 9770 은 테스트 고객 — 전화 확인을 할 일로 되살리지 않는다(CLAUDE.md 반복 금지).
+# [TEST_CUSTOMER_0734 2026-09-25 사장님] 821 0000 0000 은 테스트 고객 — 전화 확인을 할 일로 되살리지 않는다(CLAUDE.md 반복 금지).
 chk 'TEST_CUSTOMER_0734' CLAUDE.md 1
 
 # ★★[ATTIRE_SINGLE_LINE 2026-09-25 코워크 3편 ⑥] 「Nº 03 의상」 아래 겹선(28px 간격 두 줄) + 같은 글자 라벨 반복.
@@ -25476,3 +25476,30 @@ chk "case 'declare': { if (S && S.declHow === 'narr' && declNarOn()) return \[\]
 chk 'DECL_NAR_TEXT3_1204' order-preview.html 5
 chk '.dn-v .q-say,.dn-v .q-nm{font-weight:600}' order-preview.html 1
 chk 'try{ _dnStop(); }catch(e){}   /\* \[DECL_NAR_PICK_1204\] 문구 고르기 ▶ 도 소리 하나' order-preview.html 1   # 소리 하나 — DETAIL_R4_1101 ② 머리 꼴(EntryMusic.hush 먼저)은 그대로 두고 _stopMk 뒤에 붙였다(4-1 12/4 14:45)
+# ★[OWNER_MAIL_PROP_1204 · PHONE_REDACT_1204 2026-12-04 CEO 15:24] 공개 저장소에 개인 연락처 0 — 소유자 메일은 스크립트 속성 ADMIN_OWNER_EMAILS · 실제 사례 번호는 주석에서 0 으로
+nochk '@gmail.com' automation/admin/admin.gs
+nochk '73[4]9' automation/platform/00_platform-config.gs
+nochk '9770' automation/platform/00_platform-config.gs
+chk "getProperty('ADMIN_OWNER_EMAILS')" automation/admin/admin.gs 1
+nochk '73[4]9' automation/admin/admin.gs   # [PHONE_REDACT_1204]
+# ── [PHONE_REDACT_1204 · 4-1 · J-1204-02] 공개 저장소에서 실제 휴대폰 번호 둘을 뺐다 — 검사 · 예시 숫자는 같은 자릿수 0(끝자리 1 · 2로 둘을 가름) · 다시 들어오지 않게
+for _f in mypage.html inquiry.html automation/consultation/ScreenA_apply.html automation/consultation/consultation-booking.gs automation/platform/95_notify.gs shared/tel-kr.js CLAUDE.md automation/알림톡_템플릿_신청문안.md docs/rules/할일칸.md; do nochk '73[4]9' "$_f"; done
+nochk '@gmail\.com' automation/consultation/조회기능_설계서.md
+chk 'timeout-minutes: 60   # \[NIGHTLY_60_1204\]' .github/workflows/nightly-screen.yml 1
+# ★[HANDOFF_CUT_1204 2026-12-04 J-1204-03 · 4-1 안전점검 «인계 브리핑 동작» 502 why=parse] 인계 요약이 한도에서 끊기지 않게 · 끊기면 까닭을 따로
+chk 'HANDOFF_CUT_1204' api/handoff.js 3
+chk 'const MAX_MSG_LEN = 800, MAX_HISTORY = 16, MAX_TOKENS = 2500;' api/handoff.js 1   # 1300 → 2500(생각 토큰도 한도 안에서 쓴다)
+chk "output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } }" api/handoff.js 1
+chk "briefWhy = stop === 'max_tokens' ? 'cut' : stop === 'refusal' ? 'refusal' : 'parse';" api/handoff.js 1
+chk "if (body && body.test) {   // 관리자 시험 — 요약 고장을 숨기지 않는다" api/handoff.js 1   # 시험 호출 502 동작 그대로(안전점검이 진짜 고장을 잡게)
+chk 'HANDOFF_CUT_1204' scripts/audit/err-pages.mjs 7
+# ★[ADVISOR_CHIP_FIX_1204 2026-12-04 CEO 15:24 ③ · 부장 지시] AI 상담 칩 어긋남 — 정찰제 답은 «이 금액이 끝» 보증 없이(B3_Q17) · 추가 비용 답은 홈 Optional 칸과 같은 말
+chk 'ADVISOR_CHIP_FIX_1204' assets/advisor-kb.js 2
+nochk '최종 금액이고' assets/advisor-kb.js
+nochk '처음부터 끝까지 같은 금액' assets/advisor-kb.js
+chk "패키지는 주말·공휴일 330만원, 평일 250만원(VAT 포함)입니다. 식사 비용, 외부 헤어·메이크업, 고르신 추가 항목은 별도이니 구성과 별도 항목을 함께 비교해 주세요." assets/advisor-kb.js 1
+chk "추가 보정(컷당 20,000원), 추가 시착(3벌째부터 1벌 50,000원), 헤어·메이크업(외부 진행), 생화 부케(협력 플로리스트 소개 · 별도), 추가 의상(선택), 식중 영상(선택 · 쿠폰으로 기본 템플릿 무료 · 추가는 두 분 부담)" assets/advisor-kb.js 1
+chk '<li>추가 보정 <span class="li-price">₩20,000<span class="li-meta">/컷</span></span></li>' index.html 1   # 홈 Optional 칸(위 답의 근거) — 홈을 바꾸면 위 답도 같이
+nochk '230만원·140만원' api/_kb.js                                            # 평일 15만원의 단위 오류는 150만원
+chk '230만원·150만원이 아니다' api/_kb.js 1
+nochk '30명 초과' mypage.html                                                # 주석도 정원 35(MP_FINAL_POLICY max · CAP_35)

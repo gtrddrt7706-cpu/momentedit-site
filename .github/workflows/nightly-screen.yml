@@ -32,7 +32,7 @@ permissions:
 jobs:
   screen:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60   # [NIGHTLY_60_1204] 25분은 «화면 검사 4종»에서 25/25 잘림(12/4 4-1 확인) · 공개 저장소라 분 무료
     steps:
       - uses: actions/checkout@v4
 

@@ -1163,7 +1163,7 @@ form.addEventListener('submit', (e) => {
 });
 
 /* TEL 입력 자동 포맷 (한국 휴대폰 번호)
-   [PHONE_AUTOFILL_82] 국가번호를 «자르기 전에» 0 으로 — 자동완성 «+82 10-7349-7706» 이 «821-0734-9770»(끝자리 잘림)이 되던 것.
+   [PHONE_AUTOFILL_82] 국가번호를 «자르기 전에» 0 으로 — 자동완성 «+82 10-0000-0001» 이 «821-0000-0000»(끝자리 잘림)이 되던 것.
    GAS 가 내보내는 화면이라 /shared/tel-kr.js 를 못 읽어 같은 함수를 품는다 — 한 글자도 같아야 한다(scripts/audit/tel-autofill.mjs) */
 function meTelDigits(v) {
   var s = String(v == null ? '' : v);
