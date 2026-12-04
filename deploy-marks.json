@@ -4595,7 +4595,9 @@
    "_trigKnownAdd_",
    "_trigMark_",
    "setupAllTriggers",
-   "addBalanceColumns"
+   "addBalanceColumns",
+   "testPrepCheckSendMe",
+   "testEveReminderSendMe"
   ],
   "80_production": [
    "handleSaveProductionBase",
@@ -5669,7 +5671,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-04 15:04 · e2cd5b5",
+ "_생성": "2026-12-04 15:29 · 9c71a87",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6092,6 +6094,12 @@
    "b": ""
   },
   {
+   "key": "TEST_SEND_CODE",
+   "kind": "option",
+   "a": "시험 발송 입구(testPrepCheckSendMe · testEveReminderSendMe · 70_journey)가 쓸 시험 고객 개인코드 하나 · 비면 그 입구가 멈춘다 [TEST_SEND_ME_1204]",
+   "b": ""
+  },
+  {
    "key": "TOSS_CLIENT_KEY",
    "kind": "needs",
    "a": "PAY_CARD_ENABLED",
@@ -6303,5 +6311,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "e56cc188db31"
+ "_표식서명": "b9c006cfe95a"
 }
