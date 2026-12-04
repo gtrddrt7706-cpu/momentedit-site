@@ -38,7 +38,7 @@ const SV = { fail: false, saves: [], st: null };
 async function page(st, vw, on) {
   SV.st = JSON.parse(JSON.stringify(st)); SV.saves = []; SV.fail = false;
   const ctx = await br.newContext({ viewport: { width: vw, height: vw < 500 ? 844 : 820 }, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
-  await ctx.addInitScript("window.__ME_PREVIEW_GUARD_TEST_OFF = true; try{ localStorage.setItem('me_token','TOK'); localStorage.setItem('me_ledtip_v1','o'); }catch(e){}" + (on ? 'window.__PREPCHK_FORCE = true;' : ''));
+  await ctx.addInitScript("window.__ME_PREVIEW_GUARD_TEST_OFF = true; try{ localStorage.setItem('me_token','TOK'); localStorage.setItem('me_ledtip_v1','o'); }catch(e){}" + (on ? 'window.__PREPCHK_FORCE = true;' : 'window.__PREPCHK_FORCE = false;'));
   await ctx.route('**/*', async (rt) => { const u = rt.request().url();
     if (u.includes('script.google.com') || u.includes('script.googleusercontent.com')) { let p = {}; try { p = JSON.parse(rt.request().postData() || '{}'); } catch {}
       let j = { ok: true };
