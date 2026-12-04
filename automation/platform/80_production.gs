@@ -3561,17 +3561,28 @@ function backfillProduceStageApply() { _requireAdmin(); return backfillProduceSt
          저장해 둔 안의 고정 본문 wav 와 서버에서 바이트로 이어 붙여(이름 토막 뒤 무음 DN_GAP 0.16초) 부부 폴더 «AI»에 «이름판 · …» 한 파일로 둔다.
    본문 순서는 코드에 박지 않는다 — 스크립트 속성 DN_BODY = { "A": { "dn": ["@name", "<본문 파일 id>", "@date", "<맺음 파일 id>"] }, "C": { "dn": [...], "dn2": [...] } }
          ( '@name' = 이름 토막 · '@date' = 날짜 토막 · '~0.3' = 무음 초 · 그 밖 = 드라이브 파일 id ) · 안 · 열쇠마다 «이름/날짜 자리가 있어야 하는가»를 맞춰 본다.
-   설정(값은 코드에 없음): TYPECAST_API_KEY · DN_VOICE_ID(성우) · DN_MODEL(기본 VC_MODEL) · DN_TEMPO(0.90) · DN_GAP(0.16) · DN_LUFS(-19) · DN_PAUSE_MODE(mark 기본 | split) · DN_PAUSE_MARK · DN_SPLIT_GAP(0.3) · DN_EMOTION
+   설정(값은 코드에 없음): TYPECAST_API_KEY · DN_VOICE_ID(성우) · DN_MODEL(기본 VC_MODEL) · DN_TEMPO(0.90) · DN_GAP(0.16) · DN_LUFS(-19) · DN_PAUSE_MODE(mark 기본 | split) · DN_PAUSE_MARK · DN_SPLIT_GAP(0.3) · DN_EMOTION · 하루 상한 DN_DAY_MAX(40) · DN_CODE_DAY_MAX(8)
    ★4-1 확인 필요(추측으로 박지 않은 것): 쉼 표시 글꼴(DN_PAUSE_MARK · 비면 쉼표만) · 감정 칸(DN_EMOTION=preset 일 때만 싣는다 · 예전 prompt 422) · wav 응답 꼴 · 본문 파일 자리 · mp3 192k 변환(GAS 는 못 한다) · 이은 뒤 꼭대기 −1 dBTP 재기.
-   돌려주는 꼴: { ok: true, id, name } | { ok: false, error }(짧은 한국어 · 관리 화면이 V4 를 붙인다) · 실제 발송 0(관리 화면 단추만). */
+   돌려주는 꼴: { ok: true, id, name } | { ok: false, error, ecode? }(짧은 한국어 · 상한은 V1 · 그 밖은 관리 화면이 V4 를 붙인다) · 실제 발송 0(관리 화면 단추만). */
 function _dnCfg_() { _gsr_();   // [DN_NAME_1201] 열쇠가 든 설정 · 서버 코드 안에서만(이름 끝 _)
   var p = PropertiesService.getScriptProperties(), num = function (k, d, lo, hi) { var v = parseFloat(p.getProperty(k)); return isFinite(v) && v >= lo && v <= hi ? v : d; };
   var body = {}; try { body = JSON.parse(p.getProperty('DN_BODY') || '{}') || {}; } catch (e) { body = {}; }
   return { key: p.getProperty('TYPECAST_API_KEY') || '', voice: String(p.getProperty('DN_VOICE_ID') || '').trim(), model: String(p.getProperty('DN_MODEL') || '').trim() || VC_MODEL,
     tempo: num('DN_TEMPO', 0.9, 0.5, 1.5), gap: num('DN_GAP', 0.16, 0, 2), lufs: num('DN_LUFS', -19, -40, -6), splitGap: num('DN_SPLIT_GAP', 0.3, 0, 2),
     mode: String(p.getProperty('DN_PAUSE_MODE') || '').trim().toLowerCase() === 'split' ? 'split' : 'mark', mark: String(p.getProperty('DN_PAUSE_MARK') || ''),
-    emo: String(p.getProperty('DN_EMOTION') || '').trim().toLowerCase() === 'preset', body: body };
+    emo: String(p.getProperty('DN_EMOTION') || '').trim().toLowerCase() === 'preset', body: body,
+    dayMax: Math.floor(num('DN_DAY_MAX', 40, 0, 10000)), codeDayMax: Math.floor(num('DN_CODE_DAY_MAX', 8, 0, 1000)) };   // [DN_DAY_MAX_1205] 하루 전체 · 부부당 하루 만들기 상한(고침 3판 셈과 따로)
 }
+/* ★[DN_DAY_MAX_1205 7-0 · 4-1 지킬 것 ⑤] 크레딧을 쓰는 만들기는 하루 상한 둘 — 전체 DN_DAY_MAX(기본 40) · 부부당 DN_CODE_DAY_MAX(기본 8) · 한국 날짜로 셈 · 넘으면 V1.
+   셈은 타입캐스트를 실제로 부르기 직전에 한 번(다시 안 만드는 판은 안 셈 · 실패해도 셈 = 업체가 글자를 셌을 수 있다) · 기록은 스크립트 속성 DNDAY 한 칸(날이 바뀌면 새로) */
+function _dnDayTake_(code, c) { _gsr_();   // [DN_DAY_MAX_1205] 받을 수 있으면 셈을 하나 올리고 '' · 넘으면 까닭 글
+  var lock = LockService.getScriptLock(); try { lock.waitLock(10000); } catch (e) { return '지금 이름판 만들기가 몰려 있어요'; }
+  try { var p = PropertiesService.getScriptProperties(), d = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), r = {}; try { r = JSON.parse(p.getProperty('DNDAY') || '{}') || {}; } catch (e) { r = {}; }
+    if (r.d !== d) r = { d: d, all: 0, c: {} }; r.c = r.c || {}; var k = String(code);
+    if ((+r.all || 0) >= c.dayMax) return '오늘 이름판 만들기 상한(' + c.dayMax + '번)을 넘었어요';
+    if ((+r.c[k] || 0) >= c.codeDayMax) return '이 예식은 오늘 이름판 만들기 상한(' + c.codeDayMax + '번)을 넘었어요';
+    r.all = (+r.all || 0) + 1; r.c[k] = (+r.c[k] || 0) + 1; p.setProperty('DNDAY', JSON.stringify(r)); return '';
+  } finally { try { lock.releaseLock(); } catch (e) {} } }
 /* [DN_NAME_1201] 날짜 읽는 법(설계서 «날짜 읽는 법») — 해 = 한자어 수 + 년 · 달 = 유월 · 시월 · 그 밖 일월 ~ 십이월 · 날 = 한자어 수 + 일 · 끝 쉼표 */
 function _dnNumKo_(n) { _gsr_(); n = Math.floor(+n); if (!(n > 0) || n > 9999) return ''; var D = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], U = ['', '십', '백', '천'], s = '', i, d, str = String(n);
   for (i = 0; i < str.length; i++) { d = +str[i]; var u = str.length - 1 - i; if (!d) continue; s += (d === 1 && u > 0 ? '' : D[d]) + U[u]; } return s; }
@@ -3625,6 +3636,7 @@ function _dnMake_(code, o) { _gsr_();   // [DN_NAME_1201] 관리 화면 adminDnM
   var sig = [c.voice, c.model, c.tempo, c.gap, c.lufs, c.mode, c.mark, c.splitGap, c.emo ? 'e' : '', key, pick, plan.join(','), needName ? nameT.join('/') : '', dt].join('|');
   var nm = '이름판 · ' + key + ' · ' + pick + ' · ' + _vcHash(sig) + '.wav';   // 파일 이름 머리 «이름판»(«연습 소리»로 시작하면 다음 날 지워짐) · 이름 원문은 이름에 안 남긴다
   var dir = _vcAiFolder(code), it = dir.getFilesByName(nm); if (it.hasNext()) { var f0 = it.next(); return { ok: true, id: f0.getId(), name: nm, cached: true }; }   // 같은 글 · 성우 · 빠르기 → 다시 안 만든다(글자 0)
+  var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };   // [DN_DAY_MAX_1205] 다시 안 만드는 판(위)은 셈하지 않는다
   var parts = [], i, tok, w;
   try {
     for (i = 0; i < plan.length; i++) { tok = String(plan[i] || '');

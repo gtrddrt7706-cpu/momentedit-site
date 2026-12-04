@@ -9,7 +9,8 @@
    ⑥ split 모드(두 토막 + 무음 0.3) · mark 모드(쉼 표시 글 · 이름 속 표시 글자는 뺌) · 읽는 법 고침(readG)
    ⑦ 실패: 402 거절 · 시간 초과 · mp3 응답 · 표본율 다름 · 본문 파일 못 엶 → 파일 0 · ok:false
    ⑧ 감정 칸은 DN_EMOTION=preset 일 때만 · 실제 발송 0(타입캐스트 TTS 주소 말고 0 · 메일 0)
-   깨 보기: MUT=nogap(이름 뒤 무음 0) → ③ 빨강 · MUT=nofmt(꼴 검사 없음) → ⑦ 빨강 · MUT=nocache → ④ 빨강
+   ⑨ 하루 상한 [DN_DAY_MAX_1205] — 부부당 · 전체 · 넘으면 V1 · 다시 안 만드는 판은 안 셈 · 실패도 셈 · 날이 바뀌면 새로
+   깨 보기: MUT=nocap(상한 없음) → ⑨ 빨강 · MUT=nogap(이름 뒤 무음 0) → ③ 빨강 · MUT=nofmt(꼴 검사 없음) → ⑦ 빨강 · MUT=nocache → ④ 빨강
    종료 코드 0 통과 · 1 실패 */
 import crypto from 'node:crypto';
 import { loadGas } from './gas-lint.mjs';
@@ -54,6 +55,7 @@ G.UrlFetchApp = { fetch: (url, o) => {
   const code = MODE === '402' ? 402 : 200;
   return { getResponseCode: () => code, getContentText: () => (code === 200 ? '' : '{"detail":"credit"}'), getBlob: () => ({ getBytes: () => bytes }) };
 } };
+if (process.env.MUT === 'nocap') G._dnDayTake_ = () => '';
 if (process.env.MUT === 'nogap') { const j0 = G._dnJoin_; G._dnJoin_ = (parts) => j0(parts.filter((p) => p.wav)); }
 if (process.env.MUT === 'nofmt') { const w0 = G._dnWav_; G._dnWav_ = (b) => { const r = w0(b); if (r) r.fmt = { af: 1, ch: 1, sr: 48000, ba: 2, bits: 16 }; return r; }; }
 
@@ -126,6 +128,17 @@ try {
     reset(); MODE = 'ok'; const all = []; const f0 = G.UrlFetchApp.fetch; G.UrlFetchApp.fetch = (u, o) => { all.push(u); return f0(u, o); };
     G._dnMake_('ME0001', O({ groom: '발송' })); G.UrlFetchApp.fetch = f0;
     ok('⑧-2 실제 발송 0 — 타입캐스트 TTS 주소 말고 0 · 메일 0', all.length > 0 && all.every((u) => u === 'https://api.typecast.ai/v1/text-to-speech') && MAILS === 0, { all, MAILS }); }
+  // ⑨ [DN_DAY_MAX_1205]
+  { reset({ DN_CODE_DAY_MAX: '2', DN_DAY_MAX: '3' }); const r = [];
+    r.push(G._dnMake_('ME0001', O({ groom: '하나' }))); r.push(G._dnMake_('ME0001', O({ groom: '하나' })));   // 둘째는 다시 안 만드는 판 · 안 셈
+    r.push(G._dnMake_('ME0001', O({ groom: '둘' }))); const c0 = CALLS.length; r.push(G._dnMake_('ME0001', O({ groom: '셋' }))); const c1 = CALLS.length;
+    r.push(G._dnMake_('ME0002', O({ groom: '넷' }))); r.push(G._dnMake_('ME0003', O({ groom: '다섯' })));
+    ok('⑨-1 부부당 하루 상한(2) — 다시 안 만드는 판은 안 셈 · 셋째 새 판은 V1 · 타입캐스트 0번 · 다른 예식은 됨 · 전체 상한(3)을 넘으면 V1',
+      r[0].ok && r[1].ok && r[1].cached && r[2].ok && !r[3].ok && r[3].ecode === 'V1' && /상한\(2번\)/.test(r[3].error) && c1 === c0 && r[4].ok && !r[5].ok && r[5].ecode === 'V1' && /오늘 이름판 만들기 상한\(3번\)/.test(r[5].error), r.map((x) => [x.ok, x.ecode, x.error, x.cached]));
+    const d0 = JSON.parse(PROPS.DNDAY); PROPS.DNDAY = JSON.stringify({ d: '2000-01-01', all: 99, c: { ME0001: 99 } }); const n = G._dnMake_('ME0001', O({ groom: '여섯' }));
+    ok('⑨-2 날이 바뀌면 새로 센다 · 오늘 셈 = 전체 3 · ME0001 2', n.ok && d0.all === 3 && d0.c.ME0001 === 2 && JSON.parse(PROPS.DNDAY).all === 1, { d0, n });
+    reset({ DN_CODE_DAY_MAX: '1' }); MODE = '402'; G._dnMake_('ME0001', O({ groom: '실패셈' })); MODE = 'ok'; const f = G._dnMake_('ME0001', O({ groom: '실패셈2' }));
+    ok('⑨-3 실패도 셈한다(업체가 글자를 셌을 수 있다)', !f.ok && f.ecode === 'V1', f); }
 } catch (e) { ok('예외 없이 돈다', false, String(e && e.stack || e)); }
 
 console.log(fail ? `\n✗ dn-name-1201 ${fail}칸 실패` : '\n✓ dn-name-1201 전부 통과');

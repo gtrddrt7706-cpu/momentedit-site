@@ -4461,6 +4461,12 @@
    "fn": "_dnDateKo_",
    "mark": "DN_NAME_1201",
    "why": "새 함수 — 예식일 한글 읽기(유월 · 시월 · DN_NAME_1201) · 옛것이면 날짜 토막을 못 만든다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_dnDayTake_",
+   "mark": "DN_DAY_MAX_1205",
+   "why": "새 함수 — 이름판 만들기 하루 상한(전체 DN_DAY_MAX · 부부당 DN_CODE_DAY_MAX · 넘으면 V1 · DN_DAY_MAX_1205) · 옛것이면 상한 없이 크레딧을 쓴다"
   }
  ],
  "fns": {
@@ -4880,6 +4886,7 @@
    "backfillProduceStage",
    "backfillProduceStageApply",
    "_dnCfg_",
+   "_dnDayTake_",
    "_dnNumKo_",
    "_dnDateKo_",
    "_dnTts_",
@@ -5766,7 +5773,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-05 00:08 · c5a59f1",
+ "_생성": "2026-12-05 00:11 · 17994d3",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -5895,9 +5902,27 @@
    "b": ""
   },
   {
+   "key": "DNDAY",
+   "kind": "state",
+   "a": "",
+   "b": ""
+  },
+  {
    "key": "DN_BODY",
    "kind": "option",
    "a": "이름판 안 · 열쇠별 본문 순서 JSON(@name · @date · ~초 · 파일 id) · DN_NAME 켤 때 필요",
+   "b": ""
+  },
+  {
+   "key": "DN_CODE_DAY_MAX",
+   "kind": "tuning",
+   "a": "이름판 만들기 부부당 하루 상한(기본 8 · 고침 3판 셈과 따로)",
+   "b": ""
+  },
+  {
+   "key": "DN_DAY_MAX",
+   "kind": "tuning",
+   "a": "이름판 만들기 하루 전체 상한(기본 40 · 넘으면 V1) [DN_DAY_MAX_1205]",
    "b": ""
   },
   {
@@ -6472,5 +6497,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "95f4201f837c"
+ "_표식서명": "af5c430fca90"
 }
