@@ -3714,6 +3714,19 @@ case "$_acw" in
   *) echo "FAIL admincall-wired: 화면이 부르는데 화이트리스트에 없는 서버 함수가 있다 — 그 버튼은 죽어 있다 · node scripts/audit/admincall-wired.mjs"; fail=1 ;;
 esac
 chk 'ADMINCALL_WIRED' scripts/audit/admincall-wired.mjs 1
+# ★[DN_ADMIN_1204 2026-12-04 7부 J-1129-201] 성혼 선언 이름판 — 관리 줄 · okNow(✓ && 이름 · 예식일 · 안 같음) · 스튜디오 만들기(DN_NAME) · 들어 보기 잠금 · 30일 정리 · 비용 «이름판»
+chk 'function _dnState_(rec, okMap, key, now)' automation/admin/admin.gs 1   # [DN_ADMIN_1204] 쓸 수 있는 ✓ 한 곳(관리 · 콘솔 · 들어 보기)
+chk 'adminDnMake: adminDnMake,' automation/admin/admin.gs 1   # [DN_ADMIN_1204] FNS
+chk 'DN_HAS_DATE_SYNC' automation/admin/admin.gs 1   # [DN_HAS_DATE_SYNC] 날짜 자리가 있는 안만 예식일을 이름판에 묶는다 — GAS DN_HAS_DATE = decl-nar.js {close}(dn-admin ⑫)
+chk 'DN_SPLIT_SYNC' automation/admin/admin.gs 1   # [DN_SPLIT_SYNC] 날짜 토막 판(dn2)은 큐로 나뉜 안에만 — GAS DN_SPLIT = decl-nar.js(dn-admin ⑫)
+chk "if (sw === 'off' || (sw === 'studio' && !_voiceStudio(code))) return" automation/admin/admin.gs 1   # [DN_ADMIN_1204] 스위치 꺼짐 · studio 는 시험 예식만
+chk 'decl: dnp ? dnp.decl : null, dn: dnp ? dnp.dn : null, dn2: dnp ? dnp.dn2 : null' automation/platform/80_production.gs 1   # [DN_ADMIN_1204] adminRitualFiles 덧붙임(콘솔 계약 dn{id, okNow, why})
+chk "try { props.deleteProperty('RFDN_' + code); } catch (e) {}" automation/platform/70_journey.gs 1   # [DN_ADMIN_1204] 30일 정리 — 만들 때 이름 원문 지움
+chk "try { props.deleteProperty('RFDN_' + code); } catch (e) {}   // \[PREP_HUB_1123\]" automation/platform/80_production.gs 1   # [DN_ADMIN_1204] 고객 «모두 지우기»
+chk 'function admDnHtml(rf)' admin.html 1   # [DN_ADMIN_1204] 관리 줄(머리 · 이름 · 날짜 · 대체)
+if command -v node >/dev/null 2>&1; then node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dna=$?; MUT=nocheck node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dnm=$?; MUT=busy0 node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dnb=$?; MUT=splitall node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dns=$?; MUT=datealways node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dnd=$?
+  if [ "$_dna" = 0 ] && [ "$_dnm" != 0 ] && [ "$_dnb" != 0 ] && [ "$_dns" != 0 ] && [ "$_dnd" != 0 ]; then echo 'ok dn-admin: 이름판 okNow · 만들기 · 들어 보기 잠금 · 30일 정리 · 비용 [DN_ADMIN_1204] · 깨 보기 빨강'; else echo 'FAIL dn-admin: 이름판 관리 규칙이 깨졌다 — node scripts/audit/dn-admin.mjs'; fail=1; fi
+fi
 # ★[ADMIN_FULL_1130 2026-11-30 7부 J-1129-174 A] 관리자 전 기능 점검 — 진짜 GAS(doPost) + 진짜 admin.html · 시험 고객 8 · 로그인부터 받은 자료까지 단추를 누르고 시트 결과를 잰다 · 실발송 0 · 브라우저 없으면 건너뜀(exit 2)
 node scripts/audit/admin-full.mjs >/tmp/_admin_full.out 2>&1; _afl=$?
 case "$_afl" in
@@ -25058,10 +25071,10 @@ chk "'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cb
 chk "li('고객에게 알림이 자동으로 가지 않아요 · 직접 연락해 주세요')" admin.html 1   # [ADM_CANCEL_NOTE_1130] 관리자 취소는 고객에게 자동 안내가 없다 · 창이 그 사실을 말한다(취소 카톡이 생기면 함께 바꿈)
 chk "li('제안한 시간으로 확정돼요')+li('고객에게 확정 메일이 가요')" admin.html 1   # [ADM_CANCEL_NOTE_1130] 수락도 승인처럼 고객에게 확정 메일이 간다 · 창이 말한다
 chk '.modal-ov>.modal{margin:auto}' admin.html 1   # [ADM_MODAL_TOP_1130] 긴 확인 창의 위쪽이 폰에서 잘려 못 보던 것(가운데 정렬 넘침)
-chk 'sup: _rfStudioUps(code), prep: prep, scriptPurge:' automation/platform/80_production.gs 1   # [RF_HUB_1130 · SCRIPT_PURGE_1130 #1909] 준비 파일 넷 + 원고 자동 삭제 상태(스위치 꺼짐)   # [RF_HUB_1130] 받은 자료 한 판 — 준비 파일 넷 기록을 관리 화면에 내려준다(덧붙임만 · 6-0 창구)
+chk 'sup: _rfStudioUps(code), prep: prep, decl: dnp ? dnp.decl : null, dn: dnp ? dnp.dn : null, dn2: dnp ? dnp.dn2 : null, scriptPurge:' automation/platform/80_production.gs 1   # [DN_ADMIN_1204] 이름판 덧붙임 사이에도 prep · scriptPurge 그대로 · [RF_HUB_1130 · SCRIPT_PURGE_1130 #1909] 준비 파일 넷 + 원고 자동 삭제 상태(스위치 꺼짐)   # [RF_HUB_1130] 받은 자료 한 판 — 준비 파일 넷 기록을 관리 화면에 내려준다(덧붙임만 · 6-0 창구)
 chk "pm\[key\].st = on ? 'ready' : '';" automation/platform/80_production.gs 1   # [RF_HUB_1130] 준비 파일 ✓ = 두 분 화면 «당일 준비 완료»
 chk 'function adminRitualPrepSt(code, key, st)' automation/platform/80_production.gs 1   # [RF_HUB_1130] «다듬는 중» 표시
-chk 'if(_rfV||_rfP) h+=' admin.html 1   # [RF_HUB_1130] 준비 파일만 있어도 «받은 자료» 칸이 열린다
+chk 'if(_rfV||_rfP||_rfD) h+=' admin.html 1   # [RF_HUB_1130] 준비 파일만 있어도 «받은 자료» 칸이 열린다 · [DN_ADMIN_1204] 성혼 선언이 든 식순도
 chk 'function admPrepHtml(rf)' admin.html 1   # [RF_HUB_1130] 준비 파일 넷 줄(SendList.build 한 원천)
 chk 'src="/assets/send-list.js' admin.html 1   # [RF_HUB_1130] 관리 화면도 마이페이지와 같은 «준비할 것» 원천
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs

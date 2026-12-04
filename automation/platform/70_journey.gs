@@ -2314,7 +2314,7 @@ function _scriptPurgeState_(code, wed, rd, opts) { _gsr_();
      — 축가 반주 · 준비한 순서 · 원고 파일과 곡 이름 · 부르는 분 성함이 이날 함께 사라졌다 · 두 분 화면이 파일 줄을 «예식 뒤 30일이 지나 파일을 지웠어요»로 바꾼다 */
   var fg = String(props.getProperty('RFPERM_' + cd) || ''), fk = []; try { fk = JSON.parse(props.getProperty('RFPERMKEYS_' + cd) || '[]') || []; } catch (e) { fk = []; }
   /* files = { gone: 그날, keys: 그때 받아 둔 열쇠(mr · fx · bl · sp) } — 30일 정리가 PG.LIVE 로 실제로 지운 때만 · 없으면 null */
-  var files = fg ? { gone: fg, keys: fk.filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x); }) } : null;
+  var files = fg ? { gone: fg, keys: fk.filter(function (x) { return /^(mr|fx|bl|sp|dn|dn2)$/.test(x); }) } : null;   // [DN_ADMIN_1204] 이름판(dn · dn2)도 «지운 파일» 줄
   var pack = function (due, g) { var o = { due: due, gone: g, files: files }; if (admin) o.live = live; return o; };
   if (gone) return pack('', gone);
   var due = (wed && _scriptPurgeHas_(rd)) ? _scriptPurgeDue_(_ymdOf(wed), String(props.getProperty('SCRIPT_PURGE_FROM') || '')) : '';
@@ -2396,7 +2396,8 @@ function _pgVoiceFiles_(live, today) {
     if (!live || !okAll) return;
     if (!all['RFGONE_' + code]) { props.setProperty('RFGONE_' + code, today); props.setProperty('RFAIGONE_' + code, today); try { props.deleteProperty('RFSTUDIO_' + code); } catch (e) {} try { _vcPurge(code); } catch (e) {} }
     /* [SCRIPT_PURGE_FILES_GONE] 지우기 전에 «무엇을 받았었나» 열쇠만(mr · fx · bl · sp) 남긴다 — 두 분 화면이 그 줄에만 «파일을 지웠어요»를 붙이게 · 이름 · 곡 · 성함은 남기지 않는다 */
-    try { var _pk0 = {}; try { _pk0 = JSON.parse(all['RFPREP_' + code] || '{}') || {}; } catch (e) { _pk0 = {}; } var _ks = Object.keys(_pk0).filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x) && _pk0[x] && _pk0[x].id; }); props.setProperty('RFPERMKEYS_' + code, JSON.stringify(_ks)); } catch (e) {}
+    try { var _pk0 = {}; try { _pk0 = JSON.parse(all['RFPREP_' + code] || '{}') || {}; } catch (e) { _pk0 = {}; } var _ks = Object.keys(_pk0).filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x) && _pk0[x] && _pk0[x].id; }); try { var _dk = JSON.parse(all['RFDN_' + code] || '{}') || {}; ['dn', 'dn2'].forEach(function (x) { if (_dk[x] && _dk[x].id) _ks.push(x); }); } catch (e) {} props.setProperty('RFPERMKEYS_' + code, JSON.stringify(_ks)); } catch (e) {}   // [DN_ADMIN_1204] 이름판 열쇠도(이름 원문은 남기지 않는다)
+    try { props.deleteProperty('RFDN_' + code); } catch (e) {}   // ★[DN_ADMIN_1204] 이름판 기록(만들 때 이름 원문 = 개인정보 · 파일은 AI 폴더라 위에서 함께 지웠다)
     try { props.deleteProperty('RFPREP_' + code); } catch (e) {}   // ★[PREP_HUB_1123] «준비할 것» 받은 파일 기록(파일은 같은 폴더라 위에서 함께 지웠다)
     props.setProperty('RFPERM_' + code, today);
   });

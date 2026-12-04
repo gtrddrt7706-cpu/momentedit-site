@@ -38,7 +38,7 @@ const ADM = rd('admin.html');
   const left = gone.filter(([s]) => ADM.includes(s)).map(([s, w]) => w + ' «' + s + '»');
   ok('⓪ 옛 실패 문구 · 빈 catch 가 남지 않았다', !left.length, left.join(' | '));
   ok('⓪ 토스트가 판 위에 뜬다(z-index · AI 직원실 9990 · 계약서 뷰어 99999 · 확인판 100010 보다 위) · 실패 토스트는 눌러서 닫는다', /#toast\{[^}]*z-index:100020/.test(ADM) && /#toast\.show\.err\{pointer-events:auto/.test(ADM));
-  ok('⓪ 식전 영상 소개만 두 분 목소리여도 «파일 보기»(#15)', ADM.includes("var _rfV=(s3d.guestVoice==='couple'||s3d.entryVoice==='couple'||s3d.pvVoice==='couple')") && ADM.includes("if(_rfV||_rfP) h+='<div class=\"grp-l\">'+(_rfV?'두 분 목소리 · ':'')+'받은 자료"));   // [RF_HUB_1130] 칸은 «두 분 목소리 · 받은 자료» · 준비 파일만 있어도 열린다(동작은 ②-C 가 본다)
+  ok('⓪ 식전 영상 소개만 두 분 목소리여도 «파일 보기»(#15)', ADM.includes("var _rfV=(s3d.guestVoice==='couple'||s3d.entryVoice==='couple'||s3d.pvVoice==='couple')") && ADM.includes("if(_rfV||_rfP||_rfD) h+='<div class=\"grp-l\">'+(_rfV?'두 분 목소리 · ':'')+'받은 자료"))   // [DN_ADMIN_1204] 이름판 줄도 같은 칸;   // [RF_HUB_1130] 칸은 «두 분 목소리 · 받은 자료» · 준비 파일만 있어도 열린다(동작은 ②-C 가 본다)
   ok('⓪ 검색 안내 문구가 짧아졌다(#27)', /id="q" placeholder="이름·연락처·코드 · 오류 코드"/.test(ADM));
   const B = rd('brief.html');
   ok('⓪ brief — 늦음 X5 · 끊김 X6 · 깨진 답 X7 · 화면 오류를 가른다(#31) · 옛 «연결이 끊겼어요.<br>잠시 뒤 새로고침해 주세요.» 한 줄 catch 없음',

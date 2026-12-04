@@ -68,5 +68,14 @@ ok(st('ME-X8', ago(10), RD({})) === null, '⑧-8 고객이 일찍 «모두 지�
   G._pgVoiceFiles_(true, today);
   const keys = P.getProperty('RFPERMKEYS_' + code) || '';
   ok(keys === JSON.stringify(['mr', 'sp']) && !P.getProperty('RFPREP_' + code) && P.getProperty('RFPERM_' + code) === today && !/곡 이름|부르는 분/.test(keys), '⑨ 파일 정리 → 받았던 열쇠 [mr, sp]만 남김 · 받은 기록 지움 · 이름 · 곡 없음', keys); }
+// ⑩ [DN_ADMIN_1204 J-1129-201] 성혼 선언 이름판(dn · dn2)도 «받았던 열쇠»에 · 기록 RFDN_(만들 때 이름 원문)은 지운다 · 두 분 화면 열쇠 목록에도 dn · dn2
+{ const code = 'ME-S3'; P.setProperty('RF_' + code, 'FOLDER3'); P.setProperty('RFPREP_' + code, JSON.stringify({ bl: { id: 'F3' } }));   // 예식 60일 전 — 30일 정리 대상
+  P.setProperty('RFDN_' + code, JSON.stringify({ dn: { id: 'D1', made: { g: '가나', b: '다라' } }, dn2: { id: 'D2', made: { date: '2026-01-01' } } }));
+  ['RFGONE_', 'RFPERM_', 'RFPERMKEYS_'].forEach((k) => P.deleteProperty(k + code));
+  G._pgVoiceFiles_(true, today);
+  const keys = P.getProperty('RFPERMKEYS_' + code) || '';
+  ok(keys === JSON.stringify(['bl', 'dn', 'dn2']) && !P.getProperty('RFDN_' + code) && !/가나|다라/.test(keys), '⑩ 이름판 dn · dn2 도 받았던 열쇠 · RFDN_ 지움(이름 원문 없음)', [keys, P.getProperty('RFDN_' + code), P.getProperty('RFPERM_' + code), P.getProperty('RFGONE_' + code)]);
+  P.setProperty('RFPERM_ME-X9', ago(1)); P.setProperty('RFPERMKEYS_ME-X9', JSON.stringify(['mr', 'dn', 'dn2', 'zz']));
+  ok(JSON.stringify((st('ME-X9', ago(31), RD({})) || {}).files) === JSON.stringify({ gone: ago(1), keys: ['mr', 'dn', 'dn2'] }), '⑩ 두 분 화면 files.keys 에 dn · dn2(모르는 열쇠는 뺌)'); }
 console.log(fail ? `SCRIPT_PURGE 실패 ${fail}건` : 'SCRIPT_PURGE OK');
 process.exit(fail ? 1 : 0);
