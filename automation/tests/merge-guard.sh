@@ -25280,6 +25280,17 @@ chk "var SMR_LUFS = -16, SMR_PEAK_DB = -1;" console.html 1   # 1-0 값(−16 LUF
 chk "function smrSync(){ if (!SMR) return; if (SMR.i >= 0 && (SMR.i !== cur || phase !== 'live')) smrStop();" console.html 1   # 순서가 바뀌거나 사람 구간을 벗어나면 거둔다(전체 정지 · 뒤로 · 점프)
 chk 'SONG_MR_1130' scripts/audit/console-smr-1130.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-smr-1130.mjs >/dev/null 2>&1; _smr=$?; if [ "$_smr" = 1 ]; then echo 'FAIL console-smr-1130: 당일 콘솔 축가 반주(받기 · 크기 · 시작 · 멈춤 · 처음부터 · 끝 · 거두기 · 파일 없음 · 스위치)가 깨졌습니다 — node scripts/audit/console-smr-1130.mjs'; fail=1; elif [ "$_smr" = 0 ]; then echo 'ok console-smr-1130: 당일 콘솔 축가 반주'; else echo 'skip console-smr-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
+# ★★[RITE_PACK_1130 2026-11-30 6-0 설계 검토 통과 J-1129-173 ③-3] 예식 팩(오프라인) — 스위치 ?rpk=1 로만(꺼짐 = 지금 화면 · 소리 그대로) · 나레이션은 엔진 목록(file · alt · rescue)을 이 기기 IndexedDB 에 두고 큐 슬러그로 CLIPS 에 물린다
+#   두 분 목록 파일(입장 곡 · 입장 반주 · 축가 반주)은 GAS 답 받는 길 한 곳에서 두고 끊기면 둔 답으로 · 빠진 것은 시작 전 한 번(막지 않음) · 영상 · 서비스 워커는 없다(6-0 결정 1 · 3) · 설계 docs/handoff/rite-pack-design.md
+chk 'RITE_PACK_1130' console.html 3
+chk "var RPK_ON = !GUEST && MODE !== 'preview' && QS.get('rpk') === '1'" console.html 1   # 스위치 — 꺼져 있으면 지금 그대로
+chk "return RitePack.attach(L, CLIPS, RF_OWN, RF_ORIG, null, RPK.url);" console.html 1   # 팩 → CLIPS(빼면 끊긴 날 나레이션이 서버로 가 멈춤)
+chk 'RITE_PACK_SLUG' assets/rite-pack.js 2   # 큐 슬러그로 짝(파일 이름에서 떼면 예시 문구 파일 4곳 멈춤 · 11/30 실측)
+chk 'RITE_PACK_MEXP' assets/rite-pack.js 1   # 팩 표 지울 날(없으면 다음 날 열 때 지워져 «안 받음»)
+chk 'RITE_PACK_1130' scripts/audit/rite-pack.mjs 1
+chk 'RITE_PACK_FRESH' assets/rite-pack.js 1   # 같은 슬러그로 바뀐 나레이션은 인터넷 될 때 열면 그 파일만 새 판(1-0 부탁 J-177)
+chk 'return rpkFresh();' console.html 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/rite-pack.mjs >/dev/null 2>&1; _rpk=$?; if [ "$_rpk" != 0 ]; then echo 'FAIL rite-pack: 예식 팩(목록 · 슬러그 · 판 · 지울 날 · 축가 반주 key)이 깨졌습니다 — node scripts/audit/rite-pack.mjs (브라우저 검사는 --live · --console)'; fail=1; else echo 'ok rite-pack: 예식 팩'; fi; fi
 # ★[CT_NUM_LINING 2026-11-30 J-1129-198 R2-4 · 부장 판정] 계약서 조 번호 · 목차 · 바닥글 숫자 lining-nums · 목차 «중요» 10px — CSS 만(계약 글 그대로)
 chk '.toc-list a .tn,.art-num,footer{font-variant-numeric:lining-nums}' contract/v1-1.html 1
 chk '.toc-key{font-size:10px;' contract/v1-1.html 1
