@@ -4389,6 +4389,24 @@
    "fn": "_kakaoSend_",
    "mark": "PHONE_REDACT_1204",
    "why": "주석 속 실제 휴대폰 번호를 0으로(동작 같음 · PHONE_REDACT_1204)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testSendCheckMe",
+   "mark": "TEST_PICK_1204",
+   "why": "시험 발송 준비 보기(후보 수 · T24 남은 것 수 · T25 도착 시각) · 보내지 않음"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_testSendCode_",
+   "mark": "TEST_PICK_1204",
+   "why": "TEST_SEND_CODE 가 비면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 딱 하나일 때만 채움"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testPrepCheckSendMe",
+   "mark": "TEST_PICK_1204",
+   "why": "T24 시험이 _testSendCode_ 로 코드를 얻는다(옛것이면 «TEST_SEND_CODE 비어 있음»에서 멈춘다)"
   }
  ],
  "fns": {
@@ -4608,6 +4626,9 @@
    "_trigMark_",
    "setupAllTriggers",
    "addBalanceColumns",
+   "_testSendPick_",
+   "_testSendCode_",
+   "testSendCheckMe",
    "testPrepCheckSendMe",
    "testEveReminderSendMe"
   ],
@@ -5683,7 +5704,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-04 17:27 · 2ce59ba",
+ "_생성": "2026-12-04 19:23 · cf6b0d8",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6329,5 +6350,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "95e826c34608"
+ "_표식서명": "37d96c5a4d71"
 }

@@ -25446,7 +25446,7 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor.mjs >/dev/
 # ── 2026-12-04 3-10 · 부장 · 4-1 — 편집기용 인자 없는 시험 발송 입구 둘(시험 고객 코드 = 스크립트 속성 TEST_SEND_CODE) [TEST_SEND_ME_1204]
 chk 'function testPrepCheckSendMe() { _requireAdmin();' automation/platform/70_journey.gs 1
 chk 'function testEveReminderSendMe() { _requireAdmin();' automation/platform/70_journey.gs 1
-chk "if (!c) throw new Error('TEST_SEND_CODE 비어 있음');" automation/platform/70_journey.gs 2
+# (위 «TEST_SEND_CODE 비어 있음» chk 는 [TEST_PICK_1204] 로 은퇴 — 비면 시험 고객을 찾아 채우고 · 못 찾으면 «시험 고객 후보 n개»로 멈춘다 · 아래 test-send-me 가 잰다)
 if command -v node >/dev/null 2>&1; then _tsm=$(node scripts/audit/test-send-me.mjs 2>&1); _tsmr=$?
   if [ "$_tsmr" = 0 ]; then echo 'ok test-send-me: 관리자 아니면 멈춤 · TEST_SEND_CODE 비면 멈춤 · 채우면 그 코드로 본문 한 번'; else echo 'FAIL test-send-me: 시험 발송 입구 — node scripts/audit/test-send-me.mjs'; printf '%s\n' "$_tsm" | grep -E '^FAIL' | sed 's/^/    /'; fail=1; fi
 fi
@@ -25504,3 +25504,8 @@ chk '<li>추가 보정 <span class="li-price">₩20,000<span class="li-meta">/�
 nochk '230만원·140만원' api/_kb.js                                            # 평일 15만원의 단위 오류는 150만원
 chk '230만원·150만원이 아니다' api/_kb.js 1
 nochk '30명 초과' mypage.html                                                # 주석도 정원 35(MP_FINAL_POLICY max · CAP_35)
+# ★[TEST_PICK_1204 2026-12-04 CEO 19:24 · J-1129-151] 시험 발송 코드는 사람이 찾아 적지 않는다 — 이름 시험 + 연락처 = ADMIN_PHONE 인 고객이 딱 하나일 때만(0 · 둘 이상이면 멈춤)
+chk 'TEST_PICK_1204' automation/platform/70_journey.gs 6
+chk "if (p.n !== 1) throw new Error('시험 고객 후보 '" automation/platform/70_journey.gs 1
+chk 'var c = _testSendCode_();' automation/platform/70_journey.gs 2
+nochk "if (!c) throw new Error('TEST_SEND_CODE 비어 있음');" automation/platform/70_journey.gs 0
