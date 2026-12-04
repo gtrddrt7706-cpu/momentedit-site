@@ -3334,7 +3334,7 @@ function _adminMarkRefundedCore(code) { _requireAdmin();
      관리 화면 · 콘솔(6-0 · dn{id, okNow, why}) · 고객 «들어 보기»가 모두 이 값만 본다 · 읽는 길은 저장을 바꾸지 않는다(✓ 는 확인 · 다시 만들기 때만).
    · 만들기는 스튜디오(관리 화면)에서만 · 스위치 DN_NAME(off|studio|on · 스크립트 속성 · 기본 off) · 실제 만들기는 4-1 의 _dnMake_ 를 부르기만 한다(없으면 «준비 중»).
    · 고침(같은 안 · 같은 이름/날짜로 다시)은 최대 3판 · 안 · 이름 · 날짜가 바뀌어 다시 만드는 것은 새 첫 판(셈에 안 넣음) · 고객 발송 없음 */
-var DN_KEYS = ['dn', 'dn2'], DN_PICKS = ['A', 'B', 'D', 'E', 'F'], DN_DEF = '', DN_FIX_MAX = 3;   // ★[DECL_FIVE_1204 대표님 12/4 23:36 · 부장 23:38 · 7-0 안] C 뺌 · 기본값 '' = 안 고름(대표님 답이 오면 DN_DEF 한 줄 · decl-nar.js DEF 와 함께)
+var DN_KEYS = ['dn', 'dn2'], DN_PICKS = ['A', 'B', 'D', 'E', 'F'], DN_DEF = 'A', DN_FIX_MAX = 3;   // ★[DECL_FIVE_1204 대표님 12/4 23:36 · 부장 23:38 · 7-0 안] C 뺌 · ★[DECL_DEF_A_1204 대표님 23:55] 기본값 A(decl-nar.js DEF 와 같은 값) · 옛 'C' 초안도 A
 /* ★[DN_SPLIT_SYNC 2026-12-04 7-0 · J-200 C 바뀜] 콘솔 큐로 나뉜 안 — 날짜 토막 판(dn2)이 따로 있는 안. 나뉘지 않은 안은 이름 · 본문 · 날짜가 한 파일(dn)이다.
    원천은 assets/decl-nar.js(본문 [큐] 표시 2개 이상) — GAS 는 그 파일을 못 읽어 여기 한 곳에 옮겨 두고 scripts/audit/dn-admin.mjs ⑫ 가 맞대 본다(1-0 이 decl-nar.js 를 고치면 빨강 → 함께 고친다) */
 var DN_SPLIT = {};   // ★[DECL_FIVE_1204 · 부장 23:01 · 23:38] 큐로 나뉜 안 없음(나뉘던 옛 C 는 빠졌다) · decl-nar.js 와 dn-admin ⑫ 가 맞대 본다
@@ -3350,7 +3350,7 @@ function _dnGet_(code) { _gsr_();
 function _dnPut_(code, rec) { _gsr_(); PropertiesService.getScriptProperties().setProperty('RFDN_' + String(code || '').trim(), JSON.stringify(rec || {})); }   // [DN_ADMIN_1204]
 /* 지금 고객 값 — 읽는 길(S.declHow · S.declPick · 고객 시트 신랑이름 · 신부이름 · 예식일) · 없으면 null */
 function _dnNow_(code) { _gsr_();
-  // [DN_ADMIN_1204] 옛 초안(declHow 없음) = person(가족 · 지인이 직접 읽음) · ★[DECL_FIVE_1204] 고른 안이 없거나 이상하면(옛 'C' 포함) DN_DEF · DN_DEF 가 안에 없으면 '' = 안 고름
+  // [DN_ADMIN_1204] 옛 초안(declHow 없음) = person(가족 · 지인이 직접 읽음) · ★[DECL_FIVE_1204] 고른 안이 없거나 이상하면(옛 'C' 포함) DN_DEF(★[DECL_DEF_A_1204] = A) · DN_DEF 가 안에 없으면 '' = 안 고름
   var cust = null; try { cust = findCustomerByCode(String(code || '').trim()); } catch (e) { cust = null; } if (!cust) return null;
   var S = {}; try { S = ((_prodLoad(cust) || {}).ritualDraft || {}).S || {}; } catch (e) { S = {}; }
   return { how: S.declHow === 'narr' ? 'narr' : 'person', pick: DN_PICKS.indexOf(S.declPick) > -1 ? S.declPick : (DN_PICKS.indexOf(DN_DEF) > -1 ? DN_DEF : ''),

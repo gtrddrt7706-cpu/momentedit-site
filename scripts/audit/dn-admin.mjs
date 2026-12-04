@@ -9,7 +9,7 @@
    ⑦ adminRitualFiles 꼴 — dn · dn2 = {id, okNow, why, …} · 이름 원문은 싣지 않는다 · 기존 칸 그대로
    ⑧ 30일 정리 — RFPERMKEYS 에 dn · dn2 · RFDN_ 지움 · 고객 «모두 지우기» 길도 RFDN_ 지움(소스)
    ⑨ 비용 — _vcCharLog(n, '이름판') 이 96 비용표에 «이름판»으로
-   ⑬ [DECL_FIVE_1204 대표님 12/4 23:36 · 부장 23:38 · 7-0 안] 다섯 안(C 뺌) · DN_DEF '' — 안 고름 · 옛 'C' 초안 = notPicked(만들기 · ✓ 거절 · id 빈칸 · decl.pick '')
+   ⑬ [DECL_FIVE_1204 · DECL_DEF_A_1204 대표님 23:55] 다섯 안(C 뺌) · DN_DEF 'A' — 옛 'C' 초안 · declPick 없음 = 기본 A · 지킴: DN_DEF 가 비거나 안에 없으면 notPicked(만들기 · ✓ 거절 · id 빈칸 · decl.pick '')
    MUT=nocheck 로 깨 보기(✓ 없이도 okNow) → ② ③ 이 빨강이어야 한다 · MUT=oldc(DN_PICKS 에 C 를 되살림) → ⑬ 빨강. 종료 코드 0 통과 · 1 실패 */
 import fs from 'node:fs'; import path from 'node:path';
 import { openWorld } from './_gasworld.mjs';
@@ -144,19 +144,23 @@ ok(files0().dn.why !== 'dateChanged', '⑫ (앞) 지금 예식일로 만든 판'
   const wy = w.C.예식일; w.C.예식일 = '2027-07-01';
   ok(st('dn') === '+ok' && st('dn2') === 'notNeeded', '⑫ D 날짜 없음 → 예식일 바뀌어도 이름판 안 풀림', [st('dn'), st('dn2')]);
   w.C.예식일 = wy; G.DN_HAS_DATE = keepD; }
-// ⑬ [DECL_FIVE_1204 · 7-0 안] 안 고름 — 옛 'C' 초안 · declPick 없음 = notPicked(어떤 판도 못 씀 · 만들기 · ✓ 거절)
+// ⑬ [DECL_DEF_A_1204 대표님 23:55] 기본값 A — 옛 'C' 초안 · declPick 없음 = 기본 A(빌더 A 눌림과 같은 뜻)
 for (const [lab, S] of [['옛 C 초안', { on: { declare: 1 }, declHow: 'narr', declPick: 'C' }], ['declPick 없음', { on: { declare: 1 }, declHow: 'narr' }]]) {
   setS(S); const F2 = files0();
-  ok(st('dn') === 'notPicked' && st('dn2') === 'notPicked' && F2.dn.id === '' && F2.dn2.id === '' && F2.decl.pick === '' && F2.decl.how === 'narr', `⑬ ${lab} → notPicked · id 빈칸 · decl.pick ''`, [F2.dn, F2.decl]);
-  const n0 = made.length; r = G.adminDnMake(CODE, 'dn');
-  ok(r.ok === false && /고르지 않았어요/.test(r.error) && made.length === n0, `⑬ ${lab} → 만들기 거절`, r);
-  r = G.adminRitualFileOk(CODE, 'dn', true, '');
-  ok(r.ok === false && /고르지 않았어요/.test(r.error), `⑬ ${lab} → ✓ 거절`, r);
-  ok(G._dnOkNow_(CODE, 'dn') === false, `⑬ ${lab} → 콘솔 okNow 거짓`);
+  ok(F2.decl.pick === 'A' && F2.decl.how === 'narr' && st('dn') !== 'notPicked', `⑬ ${lab} → 기본 A(decl.pick 'A' · notPicked 아님)`, [F2.decl, st('dn')]);
 }
-{ const keepDef = G.DN_DEF; if (process.env.MUT !== 'oldc') G.DN_DEF = 'C';   // DN_DEF 가 안에 없는 값이어도 «기본»으로 쓰지 않는다
-  setS({ on: { declare: 1 }, declHow: 'narr' });
-  ok(st('dn') === 'notPicked', "⑬ DN_DEF 가 DN_PICKS 에 없으면(예: 'C') → 안 고름", st('dn'));
+// ⑬ [DECL_FIVE_1204 · 7-0 안] 지킴 — DN_DEF 가 비거나 안에 없는 값이면 안 고름(notPicked · 만들기 · ✓ 거절 · id 빈칸 · decl.pick '')
+for (const def of ['', 'C']) { const keepDef = G.DN_DEF; G.DN_DEF = def;
+  for (const [lab, S] of [['옛 C 초안', { on: { declare: 1 }, declHow: 'narr', declPick: 'C' }], ['declPick 없음', { on: { declare: 1 }, declHow: 'narr' }]]) {
+    if (process.env.MUT === 'oldc' && lab === '옛 C 초안') continue;   // oldc 는 C 를 되살린 판 — 위 «기본 A» 칸이 빨강이면 된다
+    setS(S); const F2 = files0(), tag = `DN_DEF '${def}' · ${lab}`;
+    ok(st('dn') === 'notPicked' && st('dn2') === 'notPicked' && F2.dn.id === '' && F2.dn2.id === '' && F2.decl.pick === '' && F2.decl.how === 'narr', `⑬ ${tag} → notPicked · id 빈칸 · decl.pick ''`, [F2.dn, F2.decl]);
+    const n0 = made.length; r = G.adminDnMake(CODE, 'dn');
+    ok(r.ok === false && /고르지 않았어요/.test(r.error) && made.length === n0, `⑬ ${tag} → 만들기 거절`, r);
+    r = G.adminRitualFileOk(CODE, 'dn', true, '');
+    ok(r.ok === false && /고르지 않았어요/.test(r.error), `⑬ ${tag} → ✓ 거절`, r);
+    ok(G._dnOkNow_(CODE, 'dn') === false, `⑬ ${tag} → 콘솔 okNow 거짓`);
+  }
   G.DN_DEF = keepDef; }
 ok(JSON.stringify(G.DN_PICKS) === JSON.stringify(require_(path.join(ROOT, 'assets/decl-nar.js')).ORDER) && G.DN_DEF === require_(path.join(ROOT, 'assets/decl-nar.js')).DEF, '⑬ GAS DN_PICKS · DN_DEF = decl-nar.js ORDER · DEF', [G.DN_PICKS, G.DN_DEF]);
 setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'E' });

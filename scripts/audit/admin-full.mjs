@@ -247,11 +247,11 @@ const dnText = () => page.evaluate(() => { const q = (sel) => ((document.querySe
   return 'H[' + h.replace(/\s+/g, ' ').trim() + '] DN[' + q('#admRf [data-dnrow="dn"] .v') + '] DN2[' + q('#admRf [data-dnrow="dn2"] .v') + '] FB[' + q('#admDnFb .v') + ']'; });
 const cuF = (code, h, v) => { const H = cs.rows[0], ki = H.indexOf('개인코드'), ci = H.indexOf(h); cs.rows.slice(1).forEach((r) => { if (r[ki] === code) r[ci] = v; }); };
 const DN_HEAD = '성혼 선언 이름판 · 안 A 담백 · 약 27초';   // ★[DECL_FIVE_1204 부장 23:38] C 뺌 · 다섯 안 모두 한 파일(나뉜 안 없음 · DN_SPLIT {}) — 이름판 한 줄 · 날짜 토막 줄 없음
-await step('이름판 · 줄 머리 · 대체 «준비 중»', async () => {
+await step('이름판 · 줄 머리 · 대체 «대체 중 · 이름 없는 판(안 A)»(실제 narr-A.mp3)', async () => {
   cuF('ME-T006', '신랑이름', '시험신랑'); cuF('ME-T006', '신부이름', '시험신부');   // 이름판 이름은 한글 2~4자 — 누가 봐도 가짜인 넉 자
   await openDet('ME-T006'); await page.click('#detailBody .mt[data-mt="tracks"]'); await dnLoad();
   const t = await dnText();
-  for (const w of ['H[' + DN_HEAD + ']', 'DN[아직 없어요', 'DN2[]', 'FB[이름 없는 판도 아직 준비 중]']) if (t.indexOf(w) < 0) throw new Error('«' + w + '» 없음 · ' + t.slice(0, 400));
+  for (const w of ['H[' + DN_HEAD + ']', 'DN[아직 없어요', 'DN2[]', 'FB[대체 중 · 이름 없는 판(안 A)]'])   // [DECL_SOUND5_1204] 다섯 안 소리가 사이트에 들어왔다 if (t.indexOf(w) < 0) throw new Error('«' + w + '» 없음 · ' + t.slice(0, 400));
   if (/콘솔 큐/.test(t)) throw new Error('한 파일 안인데 «콘솔 큐» · ' + t.slice(0, 200));
 }, { fns: ['adminRitualFiles'] });
 await step('이름판 · 만들기(이름 · 날짜) · 확인 ✓ → 대체 줄 없음', async () => {
@@ -260,7 +260,9 @@ await step('이름판 · 만들기(이름 · 날짜) · 확인 ✓ → 대체 �
   if (await page.$('#admDnFb')) throw new Error('이름판 ✓ 인데 대체 줄이 남았다');
 }, { fns: ['adminDnMake', 'adminRitualFileOk'], check: () => (G._dnOkNow_('ME-T006', 'dn') && !G._dnOkNow_('ME-T006', 'dn2') ? '' : 'okNow 가 어긋남(dn 참 · dn2 거짓이어야)') });
 await step('이름판 · 이름 바뀜 → «이름이 바뀌었어요» · ✓ 풀림 · 대체 줄', async () => {
-  cuF('ME-T006', '신랑이름', '시험새랑'); await dnLoad();
+  cuF('ME-T006', '신랑이름', '시험새랑');
+  await page.route('**/assets/audio/declare/narr-A.mp3', (rt) => rt.fulfill({ status: 404, body: '' }));   // [DECL_SOUND5_1204] 파일이 없을 때 «준비 중» 길도 계속 잰다
+  await dnLoad(); await page.unroute('**/assets/audio/declare/narr-A.mp3');
   const t = await dnText();
   if (t.indexOf('DN[이름이 바뀌었어요 · 다시 만들기') < 0 || t.indexOf('DN2[]') < 0 || t.indexOf('FB[이름 없는 판도 아직 준비 중]') < 0) throw new Error(t.slice(0, 400));
 }, { fns: ['adminRitualFiles'], check: () => (!G._dnOkNow_('ME-T006', 'dn') ? '' : '이름 바뀐 뒤 dn okNow 가 남았다') });
@@ -273,14 +275,21 @@ await step('이름판 · 안 바뀜(A → E) → «문구가 바뀌었어요(A �
   for (const w of ['H[성혼 선언 이름판 · 안 E 시적인 한 줄 · 약 27초]', 'DN[문구가 바뀌었어요(A → E) · 다시 만들기', 'DN2[]', 'FB[대체 중 · 이름 없는 판(안 E)]']) if (t.indexOf(w) < 0) throw new Error('«' + w + '» 없음 · ' + t.slice(0, 400));   // [DN_SPLIT_SYNC] E 는 나뉘지 않은 안 — 날짜 토막 줄 없음
   if (/콘솔 큐/.test(t)) throw new Error('나뉘지 않은 안인데 «콘솔 큐»');
 }, { fns: ['adminRitualFiles'], check: () => (!G._dnOkNow_('ME-T006', 'dn') && !G._dnOkNow_('ME-T006', 'dn2') ? '' : '안 바뀐 뒤 okNow 가 남았다') });
-/* ★[DECL_FIVE_1204 대표님 12/4 23:36 · 부장 23:38 · 7-0 안] C 는 빠졌다 — 옛 'C' 초안 = 안 고름(notPicked) → 관리 줄 «문구를 아직 고르지 않았어요» 하나 · 만들기 · 대체 줄 없음 */
-await step('이름판 · 옛 C 초안(안 고름) → «문구를 아직 고르지 않았어요» · 만들기 · 대체 없음', async () => {
+/* ★[DECL_FIVE_1204 · DECL_DEF_A_1204 대표님 23:55] C 는 빠졌다 — 옛 'C' 초안 = 기본 A(줄 머리 «안 A 담백») · 지킴: DN_DEF 가 비면 «문구를 아직 고르지 않았어요» 하나(만들기 · 대체 줄 없음) */
+await step('이름판 · 옛 C 초안 → 기본 A · DN_DEF 빈 값이면 «문구를 아직 고르지 않았어요»', async () => {
   cuF('ME-T006', G.PROD_TRACK_COL.ritual, JSON.stringify({ _v: 3, S: { on: { song: 1, bless: 1, declare: 1 }, declHow: 'narr', declPick: 'C' }, summary: {} }));
-  await dnLoad(); const t = await dnText();
-  for (const w of ['H[성혼 선언 이름판]', 'DN[문구를 아직 고르지 않았어요]', 'DN2[]', 'FB[]']) if (t.indexOf(w) < 0) throw new Error('«' + w + '» 없음 · ' + t.slice(0, 400));
-  if (await page.$('#admRf [data-dnmk]')) throw new Error('안 고름인데 만들기 단추');
-  const r = await page.evaluate(() => new Promise((ok) => gas('adminRitualFiles', 'ME-T006').then(ok)));
-  if (!(r.decl.pick === '' && r.dn.why === 'notPicked' && r.dn.id === '' && r.dn.okNow === false && r.dn2.why === 'notPicked')) throw new Error('콘솔 = ' + JSON.stringify([r.decl, r.dn, r.dn2]));
+  await dnLoad(); let t = await dnText();
+  if (t.indexOf('H[' + DN_HEAD + ']') < 0) throw new Error('옛 C 초안 머리 · ' + t.slice(0, 300));
+  let r = await page.evaluate(() => new Promise((ok) => gas('adminRitualFiles', 'ME-T006').then(ok)));
+  if (r.decl.pick !== 'A' || r.dn.why === 'notPicked') throw new Error('옛 C 초안 콘솔 = ' + JSON.stringify([r.decl, r.dn]));
+  const keepDef = G.DN_DEF; G.DN_DEF = '';
+  try {
+    await dnLoad(); t = await dnText();
+    for (const w of ['H[성혼 선언 이름판]', 'DN[문구를 아직 고르지 않았어요]', 'DN2[]', 'FB[]']) if (t.indexOf(w) < 0) throw new Error('«' + w + '» 없음 · ' + t.slice(0, 400));
+    if (await page.$('#admRf [data-dnmk]')) throw new Error('안 고름인데 만들기 단추');
+    r = await page.evaluate(() => new Promise((ok) => gas('adminRitualFiles', 'ME-T006').then(ok)));
+    if (!(r.decl.pick === '' && r.dn.why === 'notPicked' && r.dn.id === '' && r.dn.okNow === false && r.dn2.why === 'notPicked')) throw new Error('콘솔 = ' + JSON.stringify([r.decl, r.dn, r.dn2]));
+  } finally { G.DN_DEF = keepDef; }
 }, { fns: ['adminRitualFiles'] });
 await step('이름판 · 가족 · 지인이 읽는 예식 → 한 줄만(만들기 없음)', async () => {
   await openDet('ME-T005'); await page.click('#detailBody .mt[data-mt="tracks"]'); await page.click('#detailBody [data-fk="admrf"]');

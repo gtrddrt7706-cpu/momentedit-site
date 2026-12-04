@@ -25516,17 +25516,17 @@ nochk '^\.dn-v \.q-say' order-preview.html 0
 # [DECL_D_CLOSE_1204] D 만 다른 맺음(«…기록합니다.») · close 덮어쓰기 칸 은퇴 — 대표님 12/4 23:36 D 는 «…선언합니다.»에서 끝(아래 DECL_FIVE_1204)
 # ★★[DECL_FIVE_1204 2026-12-04 대표님 23:36 · 부장 23:37 · 23:38 · 7-0 안] C 통째로 뺌 — 안 다섯(A · B · D · E · F) · D 는 «…선언합니다.»에서 끝(맺음 · 날짜 없음) ·
 #   기본값 DEF '' = 안 고름(대표님 기본값 답 전 · 다섯 줄 모두 안 눌림 · 아래 글은 예시 A) · 옛 'C' 초안 = 안 고름(빌더 · GAS notPicked) · 안내 한 줄 없음(부장 23:38 (나))
-#   ★대표님 기본값 답이 오면 «var DEF = '';» 와 GAS «DN_DEF = ''» 두 줄 · 이 칸 · decl-nar-pick «기본값 없음» 칸을 같은 PR 에서 그 값으로 바꾼다(검사 은퇴 길)
+#   ★[DECL_DEF_A_1204 대표님 23:55 «추천대로»] 기본값 A — «var DEF = 'A';» · GAS «DN_DEF = 'A'» · 옛 'C' 초안도 A · notPicked 는 DN_DEF 가 비거나 안에 없을 때의 지킴으로 남는다
 chk "  var ORDER = \['A', 'B', 'D', 'E', 'F'\];" assets/decl-nar.js 1
 nochk "    C: { nm: " assets/decl-nar.js 0                                      # C 되살리지 않기
-chk "  var DEF = '';" assets/decl-nar.js 1
+chk "  var DEF = 'A';" assets/decl-nar.js 1
 chk "  function pickOf(v) { return PICKS\[v\] ? v : (PICKS\[DEF\] ? DEF : ''); }" assets/decl-nar.js 1   # DEF 가 안에 없으면 안 고름
-chk "    D: { nm: '짧고 굵게', sec: 20, body: '오늘 여러분 앞에서 서로의 평생이 되기로 약속했습니다. 이 약속으로, 두 사람이 부부가 되었음을 선언합니다.' }," assets/decl-nar.js 1
+chk "    D: { nm: '짧고 굵게', sec: 13.5, body: '오늘 여러분 앞에서 서로의 평생이 되기로 약속했습니다. 이 약속으로, 두 사람이 부부가 되었음을 선언합니다.' }," assets/decl-nar.js 1
 nochk "close: '\|p\.close" assets/decl-nar.js 0                                # 안마다 맺음 덮어쓰기 없음(넷은 공용 CLOSE · D 는 맺음 없음)
-chk 'DECL_FIVE_1204' assets/decl-nar.js 9
+chk 'DECL_FIVE_1204' assets/decl-nar.js 8
 chk 'DECL_FIVE_1204' order-preview.html 4
-chk 'DECL_FIVE_1204' scripts/audit/decl-nar-pick.mjs 6
-chk "DN_PICKS = \['A', 'B', 'D', 'E', 'F'\], DN_DEF = ''," automation/admin/admin.gs 1
+chk 'DECL_FIVE_1204' scripts/audit/decl-nar-pick.mjs 5
+chk "DN_PICKS = \['A', 'B', 'D', 'E', 'F'\], DN_DEF = 'A'," automation/admin/admin.gs 1
 chk "var DN_HAS_DATE = { A: 1, B: 1, E: 1, F: 1 };" automation/admin/admin.gs 1   # D 날짜 없음(dn-admin ⑫ 가 decl-nar.js 와 맞대 본다)
 chk "  if (!now.pick) return { okNow: false, why: 'notPicked' };" automation/admin/admin.gs 1
 chk "  if (!now.pick) return { ok: false, error: '문구를 아직 고르지 않았어요.' };" automation/admin/admin.gs 1
@@ -25534,6 +25534,19 @@ chk 'DECL_FIVE_1204' automation/admin/admin.gs 9
 chk "  if(!dc.pick) return '<div class=\"grp-l\"" admin.html 1
 nochk "pick=dc.pick||'C'" admin.html 0
 chk 'DECL_FIVE_1204' scripts/audit/dn-admin.mjs 5
+# ★[DECL_D2_1204 대표님 23:53 «D 오키» · 부장 23:54 바로잡음] D 소리 = narr-D.mp3(11.5초 · narr-D2 아님) · sec 13.5 어림 → 화면 «약 14초»(반올림 · 시안 WgMb 18판)
+chk "return v ? Math.round(PICKS\[v\].sec) : 0; }" assets/decl-nar.js 1
+chk "'<small>약 '+Math.round(p.sec)+'초'" order-preview.html 1
+chk "' · 약 '+Math.round(+P.sec)+'초'" admin.html 1
+nochk 'narr-D2' assets/decl-nar.js 0
+nochk 'narr-D2' admin.html 0
+chk 'DECL_D2_1204' scripts/audit/decl-nar-pick.mjs 2
+# ★[DECL_SOUND5_1204 1-0 23:53 · 부장 23:54] 소리 다섯(docs handoff/declare-5-1204 ef25bb7 · SHA256SUMS 같음) → assets/audio/declare/narr-{A,B,D,E,F}.mp3 · READY 다섯 · C 파일 없음
+chk "  var READY = { A: 1, B: 1, D: 1, E: 1, F: 1 };" assets/decl-nar.js 1
+for _dnf in A B D E F; do [ -s "assets/audio/declare/narr-$_dnf.mp3" ] && echo "ok narr-$_dnf.mp3" || { echo "REVERT? assets/audio/declare/narr-$_dnf.mp3 없음 [DECL_SOUND5_1204]"; fail=1; }; done
+for _dnf in narr-C.mp3 narr-C-1.mp3 narr-C-2.mp3 narr-D2.mp3; do [ -e "assets/audio/declare/$_dnf" ] && { echo "REVERT? assets/audio/declare/$_dnf 가 남아 있다 [DECL_SOUND5_1204]"; fail=1; } || echo "ok $_dnf 없음"; done
+chk 'DECL_DEF_A_1204' assets/decl-nar.js 2
+chk 'DECL_DEF_A_1204' automation/admin/admin.gs 2
 # ★[OWNER_MAIL_PROP_1204 · PHONE_REDACT_1204 2026-12-04 CEO 15:24] 공개 저장소에 개인 연락처 0 — 소유자 메일은 스크립트 속성 ADMIN_OWNER_EMAILS · 실제 사례 번호는 주석에서 0 으로
 nochk '@gmail.com' automation/admin/admin.gs
 nochk '73[4]9' automation/platform/00_platform-config.gs
