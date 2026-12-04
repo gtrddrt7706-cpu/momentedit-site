@@ -25275,12 +25275,14 @@ chk '본 메시지는 모먼트에디트와 예식 계약을 하신 고객님께
 chk 'EVE_T25_1130' scripts/audit/eve-t25.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/eve-t25.mjs >/dev/null 2>&1; _eve=$?; if [ "$_eve" = 0 ]; then echo 'ok eve-t25: T25 내일 예식 — 꺼짐 0건 · 하루 전 한 번 · 변수 · 승인 본문'; else echo 'FAIL eve-t25: T25 내일 예식 보내는 코드가 어긋났습니다 — node scripts/audit/eve-t25.mjs'; fail=1; fi; fi
 # ── 2026-12-04 3-10 · 부장 · 0-D 확인 B — 오른쪽 아이콘 옆 1회 말풍선이 본문 줄 단추를 덮지 않는다 [FAB_TIP_NO_COVER]
-chk 'FAB_TIP_NO_COVER' mypage.html 3
+chk 'FAB_TIP_NO_COVER' mypage.html 4
 chk 'function _fabTipCovers(tip){' mypage.html 1
-chk "if(_fabTipCovers(tip)){ stack.removeChild(tip); return again(); }" mypage.html 1
+chk "if(_fabTipCovers(tip)){ stack.removeChild(tip); return again(); }" mypage.html 2   # 드레스 · 내 내역 두 말풍선 다
+chk 'FAB_TIP_SEEN_15' mypage.html 4   # [FAB_TIP_SEEN_15] «봤음»은 1.5초 넘게 떠 있었을 때만 · 일찍 걷히면 다시 기다림(부장 판정 12-04)
+chk 'function _fabTipShow(tip, key, again){' mypage.html 1
 if command -v node >/dev/null 2>&1; then _ftc=$(node scripts/audit/fab-tip-cover.mjs 2>&1); _ftcr=$?
   case "$_ftcr" in
-    0) echo 'ok fab-tip-cover: 1회 말풍선 — 390 줄 단추 안 덮음 · 1280 뜸 · 스크롤로 덮이면 걷힘 · 글 그대로' ;;
+    0) echo 'ok fab-tip-cover: 1회 말풍선 — 390 줄 단추 안 덮음 · 1280 뜸 · 스크롤로 덮이면 걷힘 · 글 그대로 · 봤음은 1.5초 뒤 · 내 내역도 다시 봄' ;;
     1) echo 'FAIL fab-tip-cover: 1회 말풍선이 줄 단추를 덮는다 — node scripts/audit/fab-tip-cover.mjs'; printf '%s\n' "$_ftc" | grep -E '^FAIL' | sed 's/^/    /'; fail=1 ;;
     *) echo 'ok fab-tip-cover: 화면은 재지 못했습니다(브라우저 없음)' ;;
   esac

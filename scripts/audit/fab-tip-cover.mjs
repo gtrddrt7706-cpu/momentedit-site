@@ -5,6 +5,8 @@
      ② PC 1280 — 말풍선이 뜬다(빈 자리) · 안 겹친다
      ③ 떠 있는 동안 단추가 밑으로 오면(스크롤) 바로 걷힌다
      ④ 글은 그대로 «드레스·소품·부케 / 여기서 언제든 다시 살펴보세요»
+     ⑤ [FAB_TIP_SEEN_15] «봤음»은 1.5초 넘게 떠 있었을 때만 · 그 전에 단추가 밑에 와 걷히면 그 방문 안에서 다시 뜬다
+     ⑥ «내 내역» 첫 안내도 — 390 준비 줄 근처에선 덮지 않고 기다렸다가, 빈 자리(맨 위)로 가면 뜬다 · 1.5초 뒤 «봤음»
    MYPAGE=<파일> 로 다른 판(옛 판 깨 보기)을 잴 수 있다 · 종료 0 통과 · 1 실패 · 2 브라우저 없음 */
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -34,7 +36,7 @@ const SV = { fail: false, saves: [], st: null };
 async function page(st, vw, on) {
   SV.st = JSON.parse(JSON.stringify(st)); SV.saves = []; SV.fail = false;
   const ctx = await br.newContext({ viewport: { width: vw, height: vw < 500 ? 844 : 820 }, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
-  await ctx.addInitScript("window.__ME_PREVIEW_GUARD_TEST_OFF = true; try{ localStorage.setItem('me_token','TOK'); localStorage.setItem('me_ledtip_v1','o'); localStorage.removeItem('me_drfabtip_v1'); }catch(e){}");
+  await ctx.addInitScript("window.__ME_PREVIEW_GUARD_TEST_OFF = true; try{ localStorage.setItem('me_token','TOK'); " + (on ? '' : "localStorage.removeItem('me_drfabtip_v1');") + " }catch(e){}" + (on ? "try{ localStorage.removeItem('me_ledtip_v1'); localStorage.setItem('me_drfabtip_v1','o'); }catch(e){}" : "try{ localStorage.setItem('me_ledtip_v1','o'); }catch(e){}"));   // on = «내 내역» 첫 안내도 본 적 없음
   await ctx.route('**/*', async (rt) => { const u = rt.request().url();
     if (u.includes('script.google.com') || u.includes('script.googleusercontent.com')) { let p = {}; try { p = JSON.parse(rt.request().postData() || '{}'); } catch {}
       let j = { ok: true };
@@ -74,6 +76,25 @@ try {
     window.dispatchEvent(new Event('scroll')); await new Promise((z) => setTimeout(z, 50)); const g = !document.querySelector('.me-fab-tip2'); b.remove(); return g; });
   ok('③ 떠 있는 동안 단추가 밑으로 오면 걷힌다', gone === true, gone);
   ok('② PC 1280 — 페이지 오류 0', errs.length === 0, errs); await ctx.close(); }
+{ const { ctx, pg, errs } = await page(stOf(), 1280, false); let c = { tip: false };
+  for (let k = 0; k < 20 && !c.tip; k++) { await wait(100); c = await cover(pg); }
+  const early = await pg.evaluate(() => localStorage.getItem('me_drfabtip_v1'));
+  const r = await pg.evaluate(async () => { const t = document.querySelector('.me-fab-tip2'); if (!t) return 'no-tip'; const q = t.getBoundingClientRect();
+    const b = document.createElement('button'); b.id = '__ftc'; b.textContent = '시험'; b.style.cssText = `position:fixed;left:${q.left + 4}px;top:${q.top + 4}px;width:40px;height:20px;z-index:1`; document.body.appendChild(b);
+    window.dispatchEvent(new Event('scroll')); await new Promise((z) => setTimeout(z, 1700)); const seen = localStorage.getItem('me_drfabtip_v1'); const gone = !document.querySelector('.me-fab-tip2'); b.remove(); return { seen, gone }; });
+  let back = false; for (let k = 0; k < 20 && !back; k++) { await wait(200); back = !!(await pg.$('.me-fab-tip2')); }
+  await wait(1700); const late = await pg.evaluate(() => localStorage.getItem('me_drfabtip_v1'));
+  ok('⑤ 1.5초 전엔 «봤음» 없음 · 일찍 걷히면 «봤음» 안 적고 다시 뜬다 · 1.5초 넘게 뜨면 적는다 [FAB_TIP_SEEN_15]', c.tip && early === null && r && r.gone && r.seen === null && back && late === 'o', { early, r, back, late });
+  ok('⑤ 페이지 오류 0', errs.length === 0, errs); await ctx.close(); }
+{ const { ctx, pg, errs } = await page(Object.assign(stOf(), { ledger: { documents: [], payments: [] } }), 390, true); const led = () => pg.evaluate(() => { const t = [...document.querySelectorAll('.me-fab-tip')].find((x) => !x.classList.contains('me-fab-tip2')); if (!t || getComputedStyle(t).visibility === 'hidden') return { tip: false };
+    const r = t.getBoundingClientRect(), hit = []; document.querySelectorAll('button,a[href],[role="button"],input,select,textarea,summary,label').forEach((e) => { if (t.parentNode.contains(e)) return; const q = e.getBoundingClientRect(); if (!q.width || !q.height || q.right <= r.left || q.left >= r.right || q.bottom <= r.top || q.top >= r.bottom) return; hit.push((e.textContent || '').trim().slice(0, 16)); }); return { tip: true, hit }; });
+  await pg.evaluate(() => { const b = document.getElementById('mp_prepHub'); if (b) b.scrollIntoView({ block: 'center' }); });
+  let bad = null; for (let k = 0; k < 8; k++) { const c = await led(); if (c.tip && c.hit.length) bad = c; await wait(250); }
+  await pg.evaluate(() => { const t = document.querySelector('.me-fab-tip2'); if (t) t.remove(); window.scrollTo(0, 0); });
+  let c = { tip: false }; for (let k = 0; k < 30 && !c.tip; k++) { await wait(250); c = await led(); }
+  await wait(1700); const seen = await pg.evaluate(() => localStorage.getItem('me_ledtip_v1'));
+  ok('⑥ «내 내역» 첫 안내 — 줄 단추를 안 덮고 기다렸다가 빈 자리에서 뜬다 · 1.5초 뒤 «봤음»', !bad && c.tip && c.hit.length === 0 && seen === 'o', { bad, c, seen });
+  ok('⑥ 페이지 오류 0', errs.length === 0, errs); await ctx.close(); }
 } catch (e) { ok('예외 없이 끝까지', false, String(e).slice(0, 200)); }
 await br.close(); srv.close();
 console.log(fail ? `━━ FAB_TIP_COVER 실패 ${fail}` : '━━ FAB_TIP_COVER OK [FAB_TIP_NO_COVER]'); process.exit(fail ? 1 : 0);
