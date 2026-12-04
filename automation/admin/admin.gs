@@ -244,6 +244,7 @@ function adminCall(token, fn, args) { _gsr_();
       adminRitualFiles: adminRitualFiles, adminRitualFileGet: adminRitualFileGet, adminRitualFileOk: adminRitualFileOk, adminRitualPrepSt: adminRitualPrepSt, adminVoiceUsage: adminVoiceUsage, adminVoiceRead: adminVoiceRead, adminRitualFileUp: adminRitualFileUp,   // [VOICE_CLONE_0928] AI 목소리 칸 · 글자 · 읽은 녹음 · [RF_STUDIO_UP] 스튜디오 대신 올리기(80_production)   // [RF_HUB_1130] adminRitualPrepSt — 준비 파일 «다듬는 중»(없으면 단추가 «알 수 없는 요청»)
         // [REC_ADMIN] 두 분 목소리 — 관리 화면 목록 · 들어 보기 · 확인 ✓ / 당일 콘솔 미리 받기(80_production)
       adminNotifyText: adminNotifyText,   // [ADM_AC5]
+      adminRebookOk: adminRebookOk,   // [REBOOK_OK_BTN_1130] 취소된 고객 «다시 예약 허용» 켜기 · 끄기
       adminErrLog: adminErrLog,   // [ERR_CODE_GAS] 오류기록 — 고객 상세 «최근 실패» · 검색창의 사고번호(95_notify)
       /* ★★[CONTACT_FIX] 여기 등록을 빠뜨리면 화면·서버를 다 만들어도 기능이 통째로 죽는다 —
          adminCall 이 `{ok:false, error:'알 수 없는 요청: …'}` 를 돌려주고, 화면은 멀쩡히 그려지며
@@ -1478,7 +1479,8 @@ function adminDetail(code) {
 
   // 상담 27필드 + 상태·일정
   d.consult = cr ? _consultDetail(cr) : null;
-  d.rebookOn = (typeof REBOOK_ON !== 'undefined' && REBOOK_ON === true);   // [REBOOK_MARK_1130] 켜졌을 때만 취소 창에 «다시 예약 허용» 체크
+  d.rebookOn = (typeof REBOOK_ON !== 'undefined' && REBOOK_ON === true);
+  d.rebookOk = d.rebookOn ? String(PropertiesService.getScriptProperties().getProperty('REBOOK_OK_' + String(code || '').trim().toUpperCase()) || '') : '';   // [REBOOK_OK_BTN_1130] 지금 허용 중이면 그 시각(상세 단추 «허용 끄기»)   // [REBOOK_MARK_1130] 켜졌을 때만 취소 창에 «다시 예약 허용» 체크
   return d;
 }
 
@@ -1879,9 +1881,23 @@ function _rebookMark_(code, on) { _gsr_();
   } catch (e) { Logger.log('REBOOK_MARK 실패: ' + (e && e.message)); }
   return false;
 }
+/* ★[REBOOK_OK_BTN_1130 2026-11-30 7부 J-1129-174 B · 7-8] 이미 취소된 고객(다시 예약하기를 켜기 전에 취소된 분)의 «다시 예약 허용»을 상세에서 켜고 끈다.
+   표시는 _rebookMark_ 한 곳(REBOOK_OK_<코드>) · 스위치(REBOOK_ON)가 꺼져 있으면 손대지 않고 거절 · 취소 단계 고객만 · 고객 발송 없음 · 처리 이력 한 줄 */
+function adminRebookOk(code, on) {
+  _requireAdmin();   // [REBOOK_OK_BTN_1130]
+  code = String(code || '').trim().toUpperCase(); if (!code) return { ok: false, error: '개인코드가 없어요.' };
+  if (typeof REBOOK_ON === 'undefined' || REBOOK_ON !== true) return { ok: false, error: '지금은 다시 예약하기가 꺼져 있어요.' };
+  var cust = findCustomerByCode(code); if (!cust) return { ok: false, error: '고객을 찾을 수 없어요.' };
+  if (String(cust.get('현재단계') || '').trim() !== '취소') return { ok: false, error: '취소된 고객만 바꿀 수 있어요.' };
+  var want = (on === true || on === 1 || on === '1');
+  _rebookMark_(code, want);
+  var now = !!PropertiesService.getScriptProperties().getProperty('REBOOK_OK_' + code);
+  try { _recordHandler(code, want ? '다시 예약 허용' : '다시 예약 허용 끔'); } catch (e) {}
+  return { ok: true, on: now };
+}
 
 // 변경 제안 (개선 A·F) — 날짜·시간 입력 + 슬롯 충돌 검사
-function adminProposeTime(code, newDate, newTime, memo) {
+function adminProposeTime(code, newDate, newTime, memo, etc) {
   _requireAdmin();
   code = String(code || '').trim().toUpperCase();
   var sheet = getSheet(), colOf = buildHeaderIndex(sheet);
@@ -1892,12 +1908,18 @@ function adminProposeTime(code, newDate, newTime, memo) {
   newDate = normalizeDateKey(newDate);
   newTime = String(newTime || '').trim();
   if (!newDate || !newTime) return { ok: false, error: '날짜와 시간을 선택해 주세요.' };
-  if (slotsForDate(newDate).indexOf(newTime) === -1) return { ok: false, error: '예약 가능한 시간이 아닙니다.' };
+  /* [ETC_TIME_1130 2026-11-30 CEO 19:12 · J-1129-124 Q2] «기타 시간»(etc)은 관리자 제안에만 — 정해진 칸 밖이어도 받되 09:00 ~ 21:00 · 5분 단위 시각만.
+     고객 시간표는 그대로(4칸) · 충돌은 _slotTaken 이 상담 시간이 겹치는지로 잰다(consultation-booking _slotOverlap_) */
+  var _etc = (etc === true || etc === 'true' || etc === 1 || etc === '1');
+  if (_etc) {
+    var _m = /^(\d{2}):(\d{2})$/.exec(newTime), _min = _m ? Number(_m[1]) * 60 + Number(_m[2]) : -1;
+    if (!_m || Number(_m[2]) % 5 || _min < 9 * 60 || _min > 21 * 60) return { ok: false, error: '기타 시간은 09:00 ~ 21:00 사이 5분 단위로 넣어 주세요.' };   // [ETC_TIME_1130]
+  } else if (slotsForDate(newDate).indexOf(newTime) === -1) return { ok: false, error: '예약 가능한 시간이 아닙니다.' };
   if (_slotTaken(newDate, newTime, r.num)) return { ok: false, error: '그 시간은 이미 다른 예약으로 찼습니다. 다른 시간을 골라 주세요.' };  // F
   var consultToken = String(r.get('토큰') || '');
   var sig = sign_(consultToken, 'change');             // submitProposal이 요구하는 서명 — 관리자가 직접 생성
   submitProposal(consultToken, sig, newDate, newTime, String(memo || ''));
-  _recordHandler(code, '변경제안 ' + newDate + ' ' + newTime);
+  _recordHandler(code, '변경제안 ' + newDate + ' ' + newTime + (_etc ? ' · 기타 시간' : ''));   // [ETC_TIME_1130]
   notifyKakao('cust.timeProposed', code, { date: newDate, time: newTime });   // 고객: 시간 변경 제안 — 수락 필요(카톡)
   return { ok: true };
 }
