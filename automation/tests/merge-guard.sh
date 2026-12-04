@@ -25211,7 +25211,9 @@ chk '.deliv-body{padding:6px 21px 2px}' mypage.html 1
 chk 'TAP44_R1' mypage.html 1
 chk "\[r.hint,r.dueWord\].filter(Boolean).join(' · ')" mypage.html 1
 chk 'PC_BAND_DUE' assets/prep-check.js 1
-chk 'PC_BAND_DUE' mypage.html 1
+chk 'PC_BAND_DUE' mypage.html 2   # [PC_BAND_DUE_LINE 2026-12-04] 마감은 회색 줄 앞으로(0-D N2)
+chk 'PC_BAND_DUE_LINE' scripts/audit/prep-check-ui.mjs 1
+nochk "'개'+(P.qDue?' · <span style=\"white-space:nowrap\">'" mypage.html   # [PC_BAND_DUE_LINE] 굵은 줄 «·» 뒤 날짜 되살리지 않기
 # ★[J-1129-198 R1 취향 넷 · 대표님 14:47 «전부 추천대로»] 10 후기 칩 두 칸(긴 글 문항은 한 칸) · 11 결과물 · 후기 주 단추 진사 · 13 빈 결제 카드 숨김 · 22 PC 폭 660 · 카드 안 안내 12px
 chk 'SRV_GRID2' mypage.html 1
 chk '.srv-opts.srv-opts-1{grid-template-columns:1fr}' mypage.html 1
