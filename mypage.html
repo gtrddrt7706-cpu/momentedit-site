@@ -13575,7 +13575,7 @@ function prodConfirmHtml(p, inv){
        표시(`_fLive`)로 게이트를 열면 [CF_GATE_ONE]이 없앤 죽은 버튼이 그대로 되살아난다 —
        시뮬레이션으로 확인했다: `_fLive`면 버튼이 서는데 서버는 「식순과 최종 확정을 완료한 뒤…」로 거절.
        ★[FIN_DRINK_FILL]이 들어간 뒤로는 파생 저장이 실제로 통과하므로 `_fDone`이 정상적으로 선다.
-         그래도 두 가지 창은 남는다 — ①치유 저장이 오가는 몇 초 ②30명 초과(서버가 정말로 거절).
+         그래도 두 가지 창은 남는다 — ①치유 저장이 오가는 몇 초 ②35명 초과(서버가 정말로 거절).
          그 둘은 아래에서 **다른 말로** 안내한다. 「좌석·음료를 마치세요」는 그 경우 거짓말이다. */
     /* ★[CF_HEADS_MISSING] `_fHas` 로 본다 — 트랙 딱지(_fDone)만이 아니라 **저장된 인원이 실제로 있는가**.
        서버는 이 상태에서도 확정을 통과시키고 core 를 빈 채로 남긴다(샌드박스 실측) — 화면이 먼저 막는다. */
@@ -13615,7 +13615,7 @@ function _seatFinHeal(p){
     if((t.seat||'')!=='완료') return;
     var n=_seatPlacedCount(sd.tables); if(!n) return;
     if((t.final||'')==='완료' && fd.headcount) return;
-    if(n>MP_FINAL_POLICY.max) return;   // 30명 초과는 서버가 거절한다(디렉터 조정이 먼저) — 두드려도 안 열린다
+    if(n>MP_FINAL_POLICY.max) return;   // 35명 초과는 서버가 거절한다(디렉터 조정이 먼저) — 두드려도 안 열린다
     _finHealed=true;
     var P=MP_FINAL_POLICY, st=Math.max(0,n-P.seats), nf={};
     for(var k in fd){ if(Object.prototype.hasOwnProperty.call(fd,k)) nf[k]=fd[k]; }

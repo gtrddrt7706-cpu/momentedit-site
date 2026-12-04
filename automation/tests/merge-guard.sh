@@ -25467,3 +25467,13 @@ chk "output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHE
 chk "briefWhy = stop === 'max_tokens' ? 'cut' : stop === 'refusal' ? 'refusal' : 'parse';" api/handoff.js 1
 chk "if (body && body.test) {   // 관리자 시험 — 요약 고장을 숨기지 않는다" api/handoff.js 1   # 시험 호출 502 동작 그대로(안전점검이 진짜 고장을 잡게)
 chk 'HANDOFF_CUT_1204' scripts/audit/err-pages.mjs 7
+# ★[ADVISOR_CHIP_FIX_1204 2026-12-04 CEO 15:24 ③ · 부장 지시] AI 상담 칩 어긋남 — 정찰제 답은 «이 금액이 끝» 보증 없이(B3_Q17) · 추가 비용 답은 홈 Optional 칸과 같은 말
+chk 'ADVISOR_CHIP_FIX_1204' assets/advisor-kb.js 2
+nochk '최종 금액이고' assets/advisor-kb.js
+nochk '처음부터 끝까지 같은 금액' assets/advisor-kb.js
+chk "패키지는 주말·공휴일 330만원, 평일 250만원(VAT 포함)입니다. 식사 비용, 외부 헤어·메이크업, 고르신 추가 항목은 별도이니 구성과 별도 항목을 함께 비교해 주세요." assets/advisor-kb.js 1
+chk "추가 보정(컷당 20,000원), 추가 시착(3벌째부터 1벌 50,000원), 헤어·메이크업(외부 진행), 생화 부케(협력 플로리스트 소개 · 별도), 추가 의상(선택), 식중 영상(선택 · 쿠폰으로 기본 템플릿 무료 · 추가는 두 분 부담)" assets/advisor-kb.js 1
+chk '<li>추가 보정 <span class="li-price">₩20,000<span class="li-meta">/컷</span></span></li>' index.html 1   # 홈 Optional 칸(위 답의 근거) — 홈을 바꾸면 위 답도 같이
+nochk '230만원·140만원' api/_kb.js                                            # 평일 15만원의 단위 오류는 150만원
+chk '230만원·150만원이 아니다' api/_kb.js 1
+nochk '30명 초과' mypage.html                                                # 주석도 정원 35(MP_FINAL_POLICY max · CAP_35)
