@@ -1398,7 +1398,7 @@ function _rfFileIn(code, id) { _gsr_();
   var ps = f.getParents(), ok = false; while (ps.hasNext()) { if (ps.next().getId() === folder.getId()) { ok = true; break; } }
   return ok && !f.isTrashed() ? f : null;
 }
-/* ★[AI_DL_OFF_1204 J-1129-229 · CEO 11/30 22:26] AI로 만든 소리(두 분 목소리 복제 · 타입캐스트)인가 — 저장된 식순 초안의 그 자리(S.up)가 src 'ai' 이거나 파일 이름이 «… · AI.확장자»(식순 화면이 AI 소리를 «AI»로 올린다) */
+/* ★[AI_DL_OFF_1204 J-1129-234 · CEO 11/30 22:26] AI로 만든 소리(두 분 목소리 복제 · 타입캐스트)인가 — 저장된 식순 초안의 그 자리(S.up)가 src 'ai' 이거나 파일 이름이 «… · AI.확장자»(식순 화면이 AI 소리를 «AI»로 올린다) */
 function _rfIsAiFile_(row, f) {
   try { if (/ · AI\.[a-z0-9]+$/i.test(String(f.getName() || ''))) return true;
     var d = _prodAssemble(function (h) { return row.get(h); }), rd = d && d.ritualDraft, up = (rd && rd.S && rd.S.up) || {}, id = f.getId();

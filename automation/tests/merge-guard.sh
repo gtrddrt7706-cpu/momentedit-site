@@ -25415,7 +25415,7 @@ chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mpchg_wrap
 chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mphd_wrap'" schedule.html 1
 chk 'CAL_FLOOR_ONE_1204' scripts/audit/cal-floor.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor.mjs >/dev/null 2>&1; _cfl=$?; if [ "$_cfl" = 1 ]; then echo 'FAIL cal-floor: 예식일 달력 바닥(값 한 곳 · 네 달력 · 저장까지)이 어긋났습니다 — node scripts/audit/cal-floor.mjs'; fail=1; elif [ "$_cfl" = 2 ]; then echo 'skip cal-floor: 브라우저 없음'; else echo 'ok cal-floor: 예식일 달력 바닥 2027-07-01 한 곳 · 네 달력 · 저장까지'; fi; fi
-# ★[AI_DL_OFF_1204 J-1129-229 · CEO 11/30 22:26] AI로 만든 소리(src 'ai')는 마이페이지 내려받기에서 뺀다 · AI만 있는 예식은 한 줄 · 서버(api dl → GAS)도 막는다 · 되살리기 금지
+# ★[AI_DL_OFF_1204 J-1129-234 · CEO 11/30 22:26] AI로 만든 소리(src 'ai')는 마이페이지 내려받기에서 뺀다 · AI만 있는 예식은 한 줄 · 서버(api dl → GAS)도 막는다 · 되살리기 금지
 chk 'AI_DL_OFF_1204' mypage.html 3
 chk "L=ALL.filter(function(x){ return x.src!=='ai'; })" mypage.html 1
 chk '예식 때 들은 소리는' mypage.html 1
@@ -25423,3 +25423,8 @@ chk 'AI_DL_OFF_1204' api/voice-file.js 1
 chk "action: 'ritualFileGet', token, id, dl: 1 }" api/voice-file.js 1
 chk 'AI_DL_OFF_1204' automation/platform/80_production.gs 2
 chk 'if (body.dl && _rfIsAiFile_(s.row, f))' automation/platform/80_production.gs 1
+# ★[AI_KEEP_LISTEN_1204 J-1129-234 · 3-0 검토 ① ②] AI 소리는 이 칸에서 «○○ 듣기»(ritualFileGet · dl 없이) · 기간은 날짜(«30일 동안» 금지 · 이 칸은 예식 7일 뒤부터 보인다)
+chk 'AI_KEEP_LISTEN_1204' mypage.html 5
+chk 'onclick="rfKeepPlay(this)"' mypage.html 1
+chk "_post({action:'ritualFileGet', token:getToken(), key:key, id:id}, 60000)" mypage.html 1
+nochk '들은 소리는 .+일 동안 여기서' mypage.html 0
