@@ -4359,6 +4359,12 @@
    "fn": "_nfCustomerMsg",
    "mark": "PREPCHK_T24_1204",
    "why": "cust.prepCheck 문구 · T25 «남은 준비» 날 뒷 문장 빼기(PREPCHK_T24_1204)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pckList_",
+   "mark": "PCK_LIST_CUT_1204",
+   "why": "T24 #{목록} 첫 항목이 25자를 넘으면 24자 + «…»"
   }
  ],
  "fns": {
