@@ -1529,7 +1529,8 @@ chk 'PRIV_REP_EMAIL_1119' privacy.html 2          # [2026-11-19 대표님 «추�
 nochk '대표 연락처(휴대전화), 신랑·신부 이메일' privacy.html 0
 chk '2026년 11월 14일 (식중 영상 항목 추가' privacy.html 1   # [PRIV_REV_ONE_LINE_1130] 이름표(그 전 개정) 걷음 · 개정 한 건 = 한 줄   # ★[PRIV_PREP_1123] 11/23 개정이 맨 위로 오며 이름표가 한 칸씩 내려갔다(직전 11/19 · 그 전 11/14 · 그보다 전 10/31 · 이전 10/8)
 chk 'CAL_OPEN_FLOOR' inquiry.html 2             # [2026-11-19 NIGHT20 #13 R3 · 대표님 11/30 09:34 결정 J-1129-179] 달력은 2027-07-01 전 날짜를 못 고른다(오픈 미정 · 오픈일이 정해지면 다시 맞춤)
-chk 'var OPEN = new Date(2027, 6, 1);' inquiry.html 1   # [CAL_FLOOR_0701_1130]
+chk 'var OPEN = window.ME_CAL_FLOOR ? ME_CAL_FLOOR.date() : new Date(today);' inquiry.html 1   # [CAL_FLOOR_0701_1130] → [CAL_FLOOR_ONE_1204] 값은 assets/cal-floor.js 한 곳(옛 줄 «new Date(2027, 6, 1)»은 이 PR 에서 은퇴)
+nochk 'var OPEN = new Date(2027, 6, 1);' inquiry.html                      # 숫자를 화면에 따로 두지 않는다
 nochk 'var OPEN = new Date(2027, 3, 29);' inquiry.html
 chk 'SLOT_SUB_ARRIVE' assets/sequence-modal.js 1 # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 시간표 탭 아랫줄은 «도착» 시각
 chk 'KAKAO_LINK_INQ' inquiry.html 4             # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] «카카오톡으로 문의» 자리에 채널 링크 · 없는 전화 안내 걷음
@@ -25375,3 +25376,24 @@ chk "새로 고르신 시간으로 다시 예약이 접수되었습니다.<br>�
 chk "REBOOK_REFUND_WIDTH" mypage.html 1
 chk 'REBOOK_REFUND_ORDER' mypage.html 3
 chk "renderRefundBank((_rbCard && d.consult.rebookPicked==='use') ? null : d.refundBank, _rbCard ? \$('mp_consult') : null);" mypage.html 1
+# ★★[CAL_FLOOR_SRV_1130 2026-11-30 J-1129-181 · 대표님 09:34 · COO «7부가 맡음»] 고객이 새로 고르는 예식일 바닥(2027-07-01)을 서버도 지킨다 — 계약 요청 · 임시고정 변경 · 예식일 변경(toDate) · 상담 신청 임시고정 · 저장된 날짜는 그대로 · 관리자 계약서 발송 창은 손대지 않음
+chk "^var CAL_FLOOR_YMD = '2027-07-01';" automation/platform/70_journey.gs 1   # 화면 값(assets/cal-floor.js)과 같아야 한다 — cal-floor-srv ④ 가 대조
+chk '_calFloorBad_(' automation/platform/70_journey.gs 5
+chk '_calFloorBad_(_hd,' automation/consultation/consultation-booking.gs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor-srv.mjs >/dev/null 2>&1; _cf=$?; if [ "$_cf" != 0 ]; then echo "FAIL cal-floor-srv: 예식일 바닥(서버) · 화면 값 대조 · 저장된 날짜 그대로가 어긋났습니다 — node scripts/audit/cal-floor-srv.mjs [CAL_FLOOR_SRV_1130]"; fail=1; else echo "ok cal-floor-srv [CAL_FLOOR_SRV_1130]"; fi; fi
+# ★[MC_TWO_1201 2026-11-30 CEO 23:21 대표님 «1번»] 사회 = 없음(나레이션) / 지인 사회자 — 스튜디오 사회자 주선(«섭외 요청»)은 없는 선택 · «사회자 없이» 말(홈 · FAQ · 도우미 · 하객 안내)은 그대로
+chk "row('사회',admMcLabel(rd.mc))" admin.html 1
+chk "if(t==='섭외 요청') return '섭외 요청(옛 선택 · 지금은 없음)';" admin.html 1
+# ── 2026-12-04 3-9 · 부장 J-1129-181 판정 셋 — 고객 예식일 달력 바닥 한 곳(assets/cal-floor.js) · 마이페이지 · 일정 화면(서버 짝은 7부 #1929)
+chk 'CAL_FLOOR_ONE_1204' assets/cal-floor.js 1
+chk "var FLOOR = '2027-07-01';" assets/cal-floor.js 1                        # 값은 여기 한 곳(오픈일이 정해지면 이 줄만)
+chk "일부터 고를 수 있어요'; }" assets/cal-floor.js 1                         # 막힌 날 누르면 뜨는 한 줄(부장 확정)
+chk '<script src="/assets/cal-floor.js' inquiry.html 1
+chk '<script src="/assets/cal-floor.js' mypage.html 1
+chk '<script src="/assets/cal-floor.js' schedule.html 1
+chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mpcw_wrap'" mypage.html 1
+chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mphe_wrap'" mypage.html 1
+chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mpchg_wrap'" mypage.html 1
+chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mphd_wrap'" schedule.html 1
+chk 'CAL_FLOOR_ONE_1204' scripts/audit/cal-floor.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor.mjs >/dev/null 2>&1; _cfl=$?; if [ "$_cfl" = 1 ]; then echo 'FAIL cal-floor: 예식일 달력 바닥(값 한 곳 · 네 달력 · 저장까지)이 어긋났습니다 — node scripts/audit/cal-floor.mjs'; fail=1; elif [ "$_cfl" = 2 ]; then echo 'skip cal-floor: 브라우저 없음'; else echo 'ok cal-floor: 예식일 달력 바닥 2027-07-01 한 곳 · 네 달력 · 저장까지'; fi; fi

@@ -2847,6 +2847,9 @@ function renderCard(k,d,isSnap){
   return '<div class="'+cls+'" data-k="'+esc(k)+'"><div class="card-h"><span class="ct">'+esc(m.t)+'</span></div>'+inner+mirrorToggle(k,mirror)+'</div>';
 }
 function btnsWrap(s){ return s?'<div class="actions">'+s+'</div>':''; }
+/* ★[MC_TWO_1201 2026-11-30 CEO 23:21 대표님 «1번»] 사회 = «없음(나레이션) / 지인 사회자» 두 갈래 — 스튜디오는 사회자를 두지 않고 두 분이 데려오는 지인 사회자는 받는다.
+   옛 식순 초안(rd.mc · 은퇴한 신청 화면의 값)을 이 말로 읽어 보여 준다 · «섭외 요청»(스튜디오가 주선)은 이제 없는 선택이라 그렇게 적는다 */
+function admMcLabel(v){ var t=String(v||'').trim(); if(!t) return ''; if(t==='개인 섭외'||t==='지인'||t==='지인 사회자') return '지인 사회자'; if(t==='없이 진행'||t==='없음') return '없음(나레이션)'; if(t==='섭외 요청') return '섭외 요청(옛 선택 · 지금은 없음)'; return t; }
 function ab(act,label,cls){ return '<button class="btn '+(cls||'btn-seal')+'" data-da="'+esc(act)+'">'+esc(label)+'</button>'; }
 /* ★[REBOOK_OK_BTN_1130 2026-11-30 7부 J-1129-174 B] 이미 취소된 고객의 «다시 예약 허용» 켜기 · 끄기 — 취소 단계 · 다시 예약하기가 켜졌을 때만(d.rebookOn) · 고객 발송 없음 */
 function doRebookOk(d){ var on=!d.rebookOk;
@@ -3157,7 +3160,7 @@ function prodTracksHtml(prod, d){
   h+='<div class="cnote">식순 <b>'+esc(_tstat(t.ritual))+'</b>';
   // [RITUAL_ADMIN_V3 2026-07-25] 현행 v3 빌더 초안({_v:3,S,summary}) 우선 — 종전엔 v1 키만 읽어 v3 고객이 전부 빈 요약이던 운영 공백 수정. v1은 폴백 유지.
   if(rd&&rd._v===3){ var s3=rd.summary||{}; var q3=[]; if(s3.course)q3.push(esc(s3.course)); if(s3.count)q3.push(esc(String(s3.count))+'개 순간'); if(s3.min)q3.push(esc(String(s3.min))); if(q3.length)h+=' · '+q3.join(' · '); }   /* [ADM_SUM_ESC 2026-08-13 점검] count 도 esc — 초안(summary)은 고객 기기가 만든 값이라 전부 외부 데이터다 */
-  else if(rd){ var q=[]; if(rd.mc)q.push('사회: '+esc(rd.mc)); if(rd.events&&rd.events.length)q.push('순서 '+rd.events.length+'개'); if(rd.songTitle)q.push('축가 '+esc(rd.songTitle)+(rd.songArtist?('/'+esc(rd.songArtist)):'')); if(rd.accompaniment)q.push(esc(rd.accompaniment)); if(q.length)h+=' · '+q.join(' · '); }
+  else if(rd){ var q=[]; if(rd.mc)q.push('사회: '+esc(admMcLabel(rd.mc))); if(rd.events&&rd.events.length)q.push('순서 '+rd.events.length+'개'); if(rd.songTitle)q.push('축가 '+esc(rd.songTitle)+(rd.songArtist?('/'+esc(rd.songArtist)):'')); if(rd.accompaniment)q.push(esc(rd.accompaniment)); if(q.length)h+=' · '+q.join(' · '); }
   h+='</div>';
   /* ★[MID_VIDEO_1106 체크리스트 12] 식전 · 식중 영상 — 상태 · 확정 기한(예식 7일 전) · 식중은 식순 «식중 영상»(S.on.midvid · [SPEECH_SONG_1115] · 옛 초안은 «준비한 순서 · 영상»)이 켜고 끈다 · 기한날 아직 안 보냈으면 아침 10시 관리자 메일(89_prevideo sendVideoDueNotices) */
   h+=_admVideoLines(prod, d);
@@ -3264,7 +3267,7 @@ function prodTrackDetail(dd,rd,fd,sd,seatToken,gi,sn,d){
           +'<br><span style="opacity:.75">'+S_(x.id)+' · '+(x.hold?'그림 보류(글만)':'그림 '+S_(x.asset)+' · '+S_(x.from))+' · '+S_(x.kind||'연출')+' · '+S_(sh.label||'')+'</span></span></div>'; });
     })();
   }
-  else if(rd){ h+='<div class="grp-l">식순</div>'+row('사회자',rd.mc)+row('입장곡',rd.entryMusic)+row('퇴장곡',rd.exitMusic)+row('식순',(rd.events&&rd.events.length)?rd.events.join(', '):'')+row('추가 순서',rd.extraOrder)+row('축가 곡',rd.songTitle)+row('축가 가수',rd.songArtist)+row('반주',rd.accompaniment)+row('타임라인',rd.timeline); }
+  else if(rd){ h+='<div class="grp-l">식순</div>'+row('사회',admMcLabel(rd.mc))+row('입장곡',rd.entryMusic)+row('퇴장곡',rd.exitMusic)+row('식순',(rd.events&&rd.events.length)?rd.events.join(', '):'')+row('추가 순서',rd.extraOrder)+row('축가 곡',rd.songTitle)+row('축가 가수',rd.songArtist)+row('반주',rd.accompaniment)+row('타임라인',rd.timeline); }
   // 단체 사진 구도 — 본식 뒤 단체 기록(예식 준비에서 선택 · guideinfoDraft.photo). 고른 순서 = 촬영 순서. 전체 하객만이면 생략(2026-07-19)
   var _pho=(gi&&gi.photo&&gi.photo.length)?('전체 하객 → '+gi.photo.join(' → ')):'';
   var _pfx=(gi&&gi.photoFx&&gi.photoFx.length)?gi.photoFx.join(' · '):'';   // 옛 저장분(고르는 카드 세대) — [PHOTO_WISH]로 폐지됐지만 아직 안 연 부부가 있다
