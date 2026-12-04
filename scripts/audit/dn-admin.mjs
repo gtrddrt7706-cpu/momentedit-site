@@ -12,6 +12,8 @@
    MUT=nocheck 로 깨 보기(✓ 없이도 okNow) → ② ③ 이 빨강이어야 한다. 종료 코드 0 통과 · 1 실패 */
 import fs from 'node:fs'; import path from 'node:path';
 import { openWorld } from './_gasworld.mjs';
+import { createRequire } from 'node:module';
+const require_ = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 let fail = 0; const ok = (c, m, d) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${c || d === undefined ? '' : ' → ' + JSON.stringify(d).slice(0, 400)}`); if (!c) fail++; };
 const { G, world } = openWorld();
@@ -29,7 +31,8 @@ const mkFile = (name) => { const id = 'DN' + (++seq); files[id] = { getId: () =>
 const made = [];
 G._dnMake_ = (code, o) => { made.push(o); if (o.groom === '실패') return { ok: false, error: '시험 실패' }; const id = mkFile('이름판 · ' + o.key + ' · ' + o.pick + '.mp3'); return { ok: true, id, name: '이름판 ' + o.key }; };
 if (process.env.MUT === 'nocheck') G._rfOkIs_ = () => true;
-if (process.env.MUT === 'busy0') G.DN_BUSY_MS = 0;   // 깨 보기 — «만드는 중» 창이 없으면 두 번 누름이 지나간다(⑪ 빨강)
+if (process.env.MUT === 'busy0') G.DN_BUSY_MS = 0;
+if (process.env.MUT === 'splitall') G.DN_SPLIT = { A: 1, B: 1, C: 1, D: 1, E: 1, F: 1 };   // 깨 보기 — 나뉜 안 목록이 decl-nar.js 와 다르면 ⑫ 빨강   // 깨 보기 — «만드는 중» 창이 없으면 두 번 누름이 지나간다(⑪ 빨강)
 const setS = (S) => { w.C[G.PROD_TRACK_COL.ritual] = draft(S); };
 const files0 = () => G.adminRitualFiles(CODE);
 const st = (k) => { const r = files0()[k]; return r ? r.why + (r.okNow ? '+ok' : '') : 'none'; };
@@ -79,7 +82,7 @@ w.C.예식일 = '2027-06-20';
 ok(st('dn2') === 'dateChanged' && st('dn') === '+ok', '② 예식일 바뀜 → dn2 dateChanged', st('dn2'));
 w.C.예식일 = '2027-05-15';
 setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'E' });
-ok(st('dn') === 'optChanged' && st('dn2') === 'optChanged' && files0().dn.opt === 'C', '② 안 바뀜(C → E) → optChanged · 만들 때 안 opt=C', files0().dn);
+ok(st('dn') === 'optChanged' && st('dn2') === 'notNeeded' && files0().dn.opt === 'C' && files0().dn2.id === '', '② 안 바뀜(C → E) → dn optChanged · E 는 나뉘지 않은 안이라 dn2 notNeeded(id 빈칸)', [files0().dn, files0().dn2]);
 
 // ④ 고침 셈 · 안 바뀜은 새 첫 판
 r = G.adminDnMake(CODE, 'dn');
@@ -113,15 +116,31 @@ w.C.신랑이름 = '시험신랑'; w.C.신부이름 = '시험신부';
   ok(st('dn') === 'failed' && files0().dn.stalled === true, '⑪ 6분 지난 making → failed(stalled) · 읽기만', files0().dn);
   r = G.adminDnMake(CODE, 'dn');
   ok(r.ok && made.length === n0 + 1 && st('dn') === 'notChecked', '⑪ 멈춘 판은 다시 만들 수 있다', r); }
+// ⑫ [DN_SPLIT_SYNC · 7-0 J-200 C 바뀜] 날짜 토막 판(dn2)은 콘솔 큐로 나뉜 안에만 — 원천 decl-nar.js(본문 [큐] 표시 2개 이상)와 GAS DN_SPLIT 이 같은가
+{ const D = require_(path.join(ROOT, 'assets/decl-nar.js'));
+  const want = D.ORDER.filter((v) => ((D.PICKS[v].body || '').match(/\[[^\]]+\]/g) || []).length > 1).sort();
+  ok(JSON.stringify(Object.keys(G.DN_SPLIT).sort()) === JSON.stringify(want), '⑫ GAS DN_SPLIT = decl-nar.js 의 나뉜 안', [Object.keys(G.DN_SPLIT), want]); }
+// 나뉘지 않은 안(E · 지금 고른 안) — 이름판 한 판에 날짜까지 · dn2 는 만들지 않는다
+r = G.adminDnMake(CODE, 'dn2');
+ok(r.ok === false && /날짜 토막이 따로 없어요/.test(r.error), '⑫ 나뉘지 않은 안에서 dn2 만들기 → 거절', r);
+ok(files0().dn.why !== 'dateChanged', '⑫ (앞) 지금 예식일로 만든 판');
+{ const wy = w.C.예식일; w.C.예식일 = '2027-07-01';
+  ok(st('dn') === 'dateChanged' && st('dn2') === 'notNeeded', '⑫ 나뉘지 않은 안 · 예식일 바뀜 → dn dateChanged(날짜가 이 한 판에)', [st('dn'), st('dn2')]);
+  w.C.예식일 = wy; }
+// 새 C(격식 · 일반 한 파일)를 흉내 — DN_SPLIT 에서 C 를 빼면 C 도 dn 한 판 · dn2 notNeeded
+{ const keep = G.DN_SPLIT; if (process.env.MUT !== 'splitall') G.DN_SPLIT = {};
+  setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'C' });
+  ok(st('dn2') === 'notNeeded' && files0().dn2.id === '' && files0().dn2.okNow === false, '⑫ 새 C(한 파일) → dn2 = {id:\'\', okNow:false, why:\'notNeeded\'}', files0().dn2);
+  G.DN_SPLIT = keep; setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'E' }); }
 // ⑥ 들어 보기
-const idNow = files0().dn2.id;
-r = G.adminRitualFileGet(CODE, 'dn2:' + idNow);
-ok(r.ok && r.data && r.key === 'dn2', '⑥ 이름판 들어 보기 → base64', r.key);
+const idNow = files0().dn.id;
+r = G.adminRitualFileGet(CODE, 'dn:' + idNow);
+ok(r.ok && r.data && r.key === 'dn', '⑥ 이름판 들어 보기 → base64', r.key);
 const other = mkFile('남의 파일');
-r = G.adminRitualFileGet(CODE, 'dn2:' + other);
+r = G.adminRitualFileGet(CODE, 'dn:' + other);
 ok(r.ok === false, '⑥ RFDN_ id 가 아닌 파일 id → 거절(같은 폴더 안이어도)', r);
 ai.ids = ai.ids.filter((x) => x !== idNow);
-r = G.adminRitualFileGet(CODE, 'dn2:' + idNow);
+r = G.adminRitualFileGet(CODE, 'dn:' + idNow);
 ok(r.ok === false, '⑥ AI 폴더에 없는 파일 → 거절');
 
 // ⑧ 30일 정리

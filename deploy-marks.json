@@ -5666,6 +5666,7 @@
    "UNDO_WINDOW_HOURS",
    "_LOCK_BUSY",
    "DN_KEYS",
+   "DN_SPLIT",
    "DN_BUSY_MS"
   ],
   "consultation-booking": [
@@ -5800,7 +5801,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-04 21:01 · 133207f",
+ "_생성": "2026-12-04 22:57 · ae094a8",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
