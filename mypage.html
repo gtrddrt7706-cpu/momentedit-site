@@ -8699,23 +8699,26 @@ function _ritPrepFold(rd, base, dd, asLink){
 /* ★[REC_KEEP 2026-09-27 코워크 «두 분 목소리» 3-7] 예식 뒤 7일부터 30일까지 — «두 분 목소리 파일은 ○월 ○일에 지워져요 · 간직하려면 내려받으세요» + [내려받기].
    파일은 두 분 계정으로만 받는다(ritualFileGet · 공개 주소 없음). 30일이 지나면(purgeRitualFiles) 이 줄도 사라진다. */
 var RF_KEEP_LAB={g0:'하객 입장 때',g1:'시작 10분 전',g2:'시작 5분 전',g3:'시작 1분 전',pv:'식전 영상 소개',entry:'입장 인사'};   // [PV_INTRO]
-function _rfKeepList(rd){ var up=(rd&&rd.S&&rd.S.up)||{}; return Object.keys(up).filter(function(k){ var v=up[k]; return v&&typeof v==='object'&&v.id&&!/^local:/.test(v.id); }).map(function(k){ return {key:k,id:up[k].id,n:up[k].n||''}; }); }
+function _rfKeepList(rd){ var up=(rd&&rd.S&&rd.S.up)||{}; return Object.keys(up).filter(function(k){ var v=up[k]; return v&&typeof v==='object'&&v.id&&!/^local:/.test(v.id); }).map(function(k){ return {key:k,id:up[k].id,n:up[k].n||'',src:up[k].src||''}; }); }
 /* ★★[VOICE_KEEP 2026-09-28 코워크 0928 8-6] 예식 뒤 7일부터 지울 때까지 — «두 분 목소리 파일은 ○월 ○일에 지워져요. 간직하려면 내려받으세요.» + [내려받기] [지금 지우기].
    ★내려받기는 서버가 attachment 로 돌려준다(api/voice-file.js) — 카톡 앱 안에서는 브라우저가 만든 파일(blob)을 못 내려받는다(종전 [REC_KEEP] 의 구멍).
      파일마다 폼 하나(POST · 토큰은 본문에만 · 주소에 싣지 않는다).
    ★AI 목소리를 만들었고 «지움» 기록이 있을 때만 한 줄 더: «AI 목소리와 읽은 녹음은 예식 다음 날 지웠어요.»
    ★[지금 지우기] = «목소리 파일 모두 지우기»(ritualFilePurgeMine) — 서버가 지운 날(voice.gone)을 돌려주면 이 줄이 사라진다 */
-function _rfKeepNote(rd, base, voice){ voice=voice||{}; var L=_rfKeepList(rd);
+/* ★[AI_DL_OFF_1204 J-1129-229 · CEO 11/30 22:26] AI로 만든 소리(src 'ai' · 두 분 목소리 복제 · 타입캐스트)는 내려받기에서 뺀다 — 두 분이 직접 녹음한 원본(rec · file)만 받는다 ·
+     AI 소리만 있는 예식은 받을 파일 칸 대신 한 줄 «예식 때 들은 소리는 30일 동안 여기서 들을 수 있어요» · 삭제 규칙(keepDays · 지금 지우기)은 그대로 · 서버(api/voice-file.js → GAS ritualFileGet dl)도 AI 파일을 내주지 않는다 · 되살리기 금지 */
+function _rfKeepNote(rd, base, voice){ voice=voice||{}; var ALL=_rfKeepList(rd), L=ALL.filter(function(x){ return x.src!=='ai'; }), aiN=ALL.length-L.length;   // [AI_DL_OFF_1204]
   /* ★[VC_PEND_STAY 2026-10-30 GPT 4차 점검 4-05 · VC_FIX4_1030] 파일을 지웠거나(gone) 내려받기 칸이 아닐 때도 AI 목소리가 아직 지우는 중(aiPend)이면 그 한 줄은 남긴다 — 종전엔 «모두 지우기» 뒤 다시 열면 안내가 통째로 사라져 다 지운 것처럼 보였다 */
   var pendP=(voice.aiPend&&!voice.aiGone)?'<p class="rf-keep" role="status" style="margin:10px 0 4px;font-size:14px;color:var(--sub);line-height:1.7">AI 목소리와 읽은 녹음은 지우는 중이에요 · 매일 다시 지워요.</p>':'';
-  if(voice.gone||!L.length) return pendP; var dl=null; try{ dl=_kstDdayOf(base&&base.weddingDate); }catch(e){} var kd=+voice.keepDays||30; if(dl==null||dl>-7||dl<-kd) return pendP;
+  if(voice.gone||!ALL.length) return pendP; var dl=null; try{ dl=_kstDdayOf(base&&base.weddingDate); }catch(e){} var kd=+voice.keepDays||30; if(dl==null||dl>-7||dl<-kd) return pendP;
   var m=String((base&&base.weddingDate)||'').match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m) return ''; var d=new Date(+m[1],+m[2]-1,+m[3]+kd);
+  var aiP=aiN?'<p style="margin:0 0 6px">예식 때 들은 소리는 '+kd+'일 동안 여기서 들을 수 있어요.</p>':'';   // [AI_DL_OFF_1204] AI 소리는 받기 없이 듣기만
   var li=L.map(function(it){ var nm='두 분 목소리 '+(RF_KEEP_LAB[it.key]||it.key); return '<form method="post" action="/api/voice-file" style="display:block;margin:0;min-width:0" onsubmit="return rfKeepGo(this)"><input type="hidden" name="token" value=""><input type="hidden" name="id" value="'+escapeHtml(it.id)+'"><input type="hidden" name="name" value="'+escapeHtml(nm)+'"><button type="submit" class="cc-btn-ghost rf-dl" data-fk="rfkeep:'+escapeHtml(it.key)+'">'+escapeHtml(RF_KEEP_LAB[it.key]||it.key)+' 내려받기</button></form>'; }).join(' ');
   /* ★[RF_KEEP_TIDY 2026-11-30 J-1129-198 디자인 R3-2 · R3-3 · 부장 판정] 안내 · 아래 줄 왼쪽 정렬 · 내려받기 단추는 같은 폭 두 칸 · 단추 글이 테두리에 닿지 않게 안쪽 여백 ·
        되돌릴 수 없는 «지금 지우기»는 전폭 단추 대신 작은 회색 글 단추(이름 · 확인 창은 그대로 · 누르는 자리 44) */
-  return '<div class="rf-keep" style="margin:10px 0 4px;font-size:14px;color:var(--sub);line-height:1.7;text-align:left"><p style="margin:0 0 6px">두 분 목소리 파일은 '+(dl<=-kd?'곧':(d.getMonth()+1)+'월 '+d.getDate()+'일에')+' 지워져요. 간직하려면 내려받으세요.</p>'
+  return '<div class="rf-keep" style="margin:10px 0 4px;font-size:14px;color:var(--sub);line-height:1.7;text-align:left">'+(L.length?'<p style="margin:0 0 6px">두 분 목소리 파일은 '+(dl<=-kd?'곧':(d.getMonth()+1)+'월 '+d.getDate()+'일에')+' 지워져요. 간직하려면 내려받으세요.</p>':'')+aiP
     +(voice.aiGone?'<p style="margin:0 0 6px">AI 목소리와 읽은 녹음은 예식 다음 날 지웠어요.</p>':voice.aiPend?'<p style="margin:0 0 6px">AI 목소리와 읽은 녹음은 지우는 중이에요 · 매일 다시 지워요.</p>':'')   /* ★[VC_PURGE_TRUE 2026-10-30 GPT 2차 점검 4] «지웠어요»는 서버가 모두 지운 뒤에만(aiGone) · 아직 남았으면 aiPend · [VC_DEL_DAILY] «곧 끝나요» 대신 근거(매일 지우기가 다시 묻는다) */
-    +'<div class="rf-dls">'+li+'</div><button type="button" class="rf-purge" data-fk="rfpurge" onclick="rfPurgeMine(this)">지금 지우기</button></div>'; }
+    +(L.length?'<div class="rf-dls">'+li+'</div>':'')+'<button type="button" class="rf-purge" data-fk="rfpurge" onclick="rfPurgeMine(this)">지금 지우기</button></div>'; }
 /* ★[DL_GUARD 2026-10-30 GPT 13차 점검(고객) 13-05] 내려받기 폼은 _post 를 거치지 않는다 — 종전엔 그릴 때 토큰을 숨은 칸에 박아 두어, 공용 기기에서 다른 계정이 로그인한 뒤에도
      옛 창의 «내려받기»가 앞 계정 토큰으로 그 목소리 파일을 받아 갔다. 이제 칸은 비워 두고 누르는 그때 옛 창 · 차례를 보고([TAB_GUARD] · [AUTH_EPOCH]) 지금 이 창의 살아 있는 토큰만 싣는다 ·
      보낸 뒤에는 칸을 다시 비운다(화면에 토큰이 남지 않게) */

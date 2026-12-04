@@ -1398,6 +1398,14 @@ function _rfFileIn(code, id) { _gsr_();
   var ps = f.getParents(), ok = false; while (ps.hasNext()) { if (ps.next().getId() === folder.getId()) { ok = true; break; } }
   return ok && !f.isTrashed() ? f : null;
 }
+/* ★[AI_DL_OFF_1204 J-1129-229 · CEO 11/30 22:26] AI로 만든 소리(두 분 목소리 복제 · 타입캐스트)인가 — 저장된 식순 초안의 그 자리(S.up)가 src 'ai' 이거나 파일 이름이 «… · AI.확장자»(식순 화면이 AI 소리를 «AI»로 올린다) */
+function _rfIsAiFile_(row, f) {
+  try { if (/ · AI\.[a-z0-9]+$/i.test(String(f.getName() || ''))) return true;
+    var d = _prodAssemble(function (h) { return row.get(h); }), rd = d && d.ritualDraft, up = (rd && rd.S && rd.S.up) || {}, id = f.getId();
+    for (var k in up) { if (up.hasOwnProperty(k) && up[k] && typeof up[k] === 'object' && up[k].id === id && up[k].src === 'ai') return true; }
+  } catch (e) {}
+  return false;
+}
 function handleRitualFileGet(body) { _gsr_();
   body = body || {};   // [REC_UPLOAD]
   var s = resolveSession(String(body.token || '').trim());
@@ -1410,6 +1418,7 @@ function handleRitualFileGet(body) { _gsr_();
   try {   // [ERR_CODE_GAS] 드라이브 실패는 L4 로(종전엔 doPost 의 일반 문구)
     var f = _rfFileIn(code, String(body.id || '').trim());
     if (!f) return { ok: false, error: '파일을 찾을 수 없어요.' };
+    if (body.dl && _rfIsAiFile_(s.row, f)) return { ok: false, ecode: 'L0', error: 'AI로 만든 소리는 내려받을 수 없어요 · 마이페이지에서 들어 주세요.' };   // [AI_DL_OFF_1204] 내려받기 길(api/voice-file.js dl)만 막는다 · 식순 화면 듣기는 그대로
     var b = f.getBlob(); if (b.getBytes().length > GP_MAX_FILE_MB * 1048576) return { ok: false, error: '파일이 너무 커요.' };
     return { ok: true, key: String(body.key || ''), id: f.getId(), mime: b.getContentType() || 'audio/wav', data: Utilities.base64Encode(b.getBytes()) };
   } catch (e) { return { ok: false, ecode: 'L4', _why: 'drive ' + String(e && e.message || e).slice(0, 180), error: '파일을 불러오지 못했어요. 다시 눌러 주세요.' }; }
