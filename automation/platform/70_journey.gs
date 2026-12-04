@@ -2114,14 +2114,17 @@ function testPrepCheckSend(code) { _requireAdmin();   // [PREPCHK_T24_1204] 시�
   code = String(code || '').trim().toUpperCase(); if (!code) return { ok: false, error: '개인코드를 넣어 주세요' };
   var cust = findCustomerByCode(code); if (!cust) return { ok: false, error: '그 개인코드의 고객이 없어요' };
   var wed = _payWeddingYmd(cust), today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), dd = wed ? _dayDiff(wed, today) : null;
+  if (dd == null || !(dd >= 1)) return { ok: false, error: '예식일이 지났거나 없어 T24 를 보내지 않아요 — 시험은 예식일이 남은 고객으로' };   // [T24_DDAY_GUARD_1204] 대표님 «지난 예식이면 안 보냄» · 옛 판은 dd 를 그대로(-8) 넣어 «D--8»
   var it = _prepCheckItems_(cust); if (!it.items.length) return { ok: false, error: '남은 것이 없어 T24 를 보내지 않아요(실제 발송과 같은 규칙)' };
-  var ret = notifyKakao('cust.prepCheck', code, { dday: dd == null ? 14 : dd, list: _pckList_(it.items) });
+  var ret = notifyKakao('cust.prepCheck', code, { dday: dd, list: _pckList_(it.items) });
   try { _recordHandler(code, '시험 발송 T24 준비 체크 · ' + ret); } catch (e) {}
   return { ok: ret === true || ret === 'held' || ret === 'mail', ret: ret, items: it.items };
 }
 function testEveReminderSend(code) { _requireAdmin();   // [PREPCHK_T24_1204] T25 시험 · 코드 하나
   code = String(code || '').trim().toUpperCase(); if (!code) return { ok: false, error: '개인코드를 넣어 주세요' };
   var cust = findCustomerByCode(code); if (!cust) return { ok: false, error: '그 개인코드의 고객이 없어요' };
+  var wed = _payWeddingYmd(cust), dd = wed ? _dayDiff(wed, Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')) : null;
+  if (dd == null || !(dd >= 1)) return { ok: false, error: '예식일이 지났거나 없어 T25 를 보내지 않아요 — 시험은 예식일이 남은 고객으로' };   // [T24_DDAY_GUARD_1204] T25 «내일 예식» 글이 거짓이 되지 않게(같은 꼴)
   var x = _eveVars_(cust); if (!x.arrive) return { ok: false, error: '도착 시각이 비어 있어 T25 를 보내지 않아요(실제 발송과 같은 규칙)' };
   var ret = notifyKakao('cust.eveReminder', code, x);
   try { _recordHandler(code, '시험 발송 T25 내일 예식 · ' + ret); } catch (e) {}
