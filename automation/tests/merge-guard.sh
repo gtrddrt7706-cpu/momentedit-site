@@ -25459,3 +25459,4 @@ nochk '73[4]9' automation/admin/admin.gs   # [PHONE_REDACT_1204]
 # ── [PHONE_REDACT_1204 · 4-1 · J-1204-02] 공개 저장소에서 실제 휴대폰 번호 둘을 뺐다 — 검사 · 예시 숫자는 같은 자릿수 0(끝자리 1 · 2로 둘을 가름) · 다시 들어오지 않게
 for _f in mypage.html inquiry.html automation/consultation/ScreenA_apply.html automation/consultation/consultation-booking.gs automation/platform/95_notify.gs shared/tel-kr.js CLAUDE.md automation/알림톡_템플릿_신청문안.md docs/rules/할일칸.md; do nochk '73[4]9' "$_f"; done
 nochk '@gmail\.com' automation/consultation/조회기능_설계서.md
+chk 'timeout-minutes: 60   # \[NIGHTLY_60_1204\]' .github/workflows/nightly-screen.yml 1
