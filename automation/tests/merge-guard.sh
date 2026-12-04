@@ -25069,10 +25069,10 @@ chk "'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cb
 chk "li('고객에게 알림이 자동으로 가지 않아요 · 직접 연락해 주세요')" admin.html 1   # [ADM_CANCEL_NOTE_1130] 관리자 취소는 고객에게 자동 안내가 없다 · 창이 그 사실을 말한다(취소 카톡이 생기면 함께 바꿈)
 chk "li('제안한 시간으로 확정돼요')+li('고객에게 확정 메일이 가요')" admin.html 1   # [ADM_CANCEL_NOTE_1130] 수락도 승인처럼 고객에게 확정 메일이 간다 · 창이 말한다
 chk '.modal-ov>.modal{margin:auto}' admin.html 1   # [ADM_MODAL_TOP_1130] 긴 확인 창의 위쪽이 폰에서 잘려 못 보던 것(가운데 정렬 넘침)
-chk 'sup: _rfStudioUps(code), prep: prep, scriptPurge:' automation/platform/80_production.gs 1   # [RF_HUB_1130 · SCRIPT_PURGE_1130 #1909] 준비 파일 넷 + 원고 자동 삭제 상태(스위치 꺼짐)   # [RF_HUB_1130] 받은 자료 한 판 — 준비 파일 넷 기록을 관리 화면에 내려준다(덧붙임만 · 6-0 창구)
+chk 'sup: _rfStudioUps(code), prep: prep, decl: dnp ? dnp.decl : null, dn: dnp ? dnp.dn : null, dn2: dnp ? dnp.dn2 : null, scriptPurge:' automation/platform/80_production.gs 1   # [DN_ADMIN_1204] 이름판 덧붙임 사이에도 prep · scriptPurge 그대로 · [RF_HUB_1130 · SCRIPT_PURGE_1130 #1909] 준비 파일 넷 + 원고 자동 삭제 상태(스위치 꺼짐)   # [RF_HUB_1130] 받은 자료 한 판 — 준비 파일 넷 기록을 관리 화면에 내려준다(덧붙임만 · 6-0 창구)
 chk "pm\[key\].st = on ? 'ready' : '';" automation/platform/80_production.gs 1   # [RF_HUB_1130] 준비 파일 ✓ = 두 분 화면 «당일 준비 완료»
 chk 'function adminRitualPrepSt(code, key, st)' automation/platform/80_production.gs 1   # [RF_HUB_1130] «다듬는 중» 표시
-chk 'if(_rfV||_rfP) h+=' admin.html 1   # [RF_HUB_1130] 준비 파일만 있어도 «받은 자료» 칸이 열린다
+chk 'if(_rfV||_rfP||_rfD) h+=' admin.html 1   # [RF_HUB_1130] 준비 파일만 있어도 «받은 자료» 칸이 열린다 · [DN_ADMIN_1204] 성혼 선언이 든 식순도
 chk 'function admPrepHtml(rf)' admin.html 1   # [RF_HUB_1130] 준비 파일 넷 줄(SendList.build 한 원천)
 chk 'src="/assets/send-list.js' admin.html 1   # [RF_HUB_1130] 관리 화면도 마이페이지와 같은 «준비할 것» 원천
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
