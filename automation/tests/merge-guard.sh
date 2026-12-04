@@ -25415,3 +25415,10 @@ chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mpchg_wrap
 chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mphd_wrap'" schedule.html 1
 chk 'CAL_FLOOR_ONE_1204' scripts/audit/cal-floor.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor.mjs >/dev/null 2>&1; _cfl=$?; if [ "$_cfl" = 1 ]; then echo 'FAIL cal-floor: 예식일 달력 바닥(값 한 곳 · 네 달력 · 저장까지)이 어긋났습니다 — node scripts/audit/cal-floor.mjs'; fail=1; elif [ "$_cfl" = 2 ]; then echo 'skip cal-floor: 브라우저 없음'; else echo 'ok cal-floor: 예식일 달력 바닥 2027-07-01 한 곳 · 네 달력 · 저장까지'; fi; fi
+# ★[HANDOFF_CUT_1204 2026-12-04 J-1204-03 · 4-1 안전점검 «인계 브리핑 동작» 502 why=parse] 인계 요약이 한도에서 끊기지 않게 · 끊기면 까닭을 따로
+chk 'HANDOFF_CUT_1204' api/handoff.js 3
+chk 'const MAX_MSG_LEN = 800, MAX_HISTORY = 16, MAX_TOKENS = 2500;' api/handoff.js 1   # 1300 → 2500(생각 토큰도 한도 안에서 쓴다)
+chk "output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } }" api/handoff.js 1
+chk "briefWhy = stop === 'max_tokens' ? 'cut' : stop === 'refusal' ? 'refusal' : 'parse';" api/handoff.js 1
+chk "if (body && body.test) {   // 관리자 시험 — 요약 고장을 숨기지 않는다" api/handoff.js 1   # 시험 호출 502 동작 그대로(안전점검이 진짜 고장을 잡게)
+chk 'HANDOFF_CUT_1204' scripts/audit/err-pages.mjs 7
