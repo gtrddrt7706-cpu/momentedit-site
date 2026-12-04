@@ -25510,6 +25510,7 @@ chk '230만원·150만원이 아니다' api/_kb.js 1
 nochk '30명 초과' mypage.html                                                # 주석도 정원 35(MP_FINAL_POLICY max · CAP_35)
 # ★[TEST_PICK_1204 2026-12-04 CEO 19:24 · J-1129-151] 시험 발송 코드는 사람이 찾아 적지 않는다 — 이름 시험 + 연락처 = ADMIN_PHONE 인 고객이 딱 하나일 때만(0 · 둘 이상이면 멈춤)
 chk 'TEST_PICK_1204' automation/platform/70_journey.gs 6
-chk "if (p.n !== 1) throw new Error('시험 고객 후보 '" automation/platform/70_journey.gs 1
-chk 'var c = _testSendCode_();' automation/platform/70_journey.gs 2
+chk "if (!p.n) throw new Error('시험 고객 후보 0개'" automation/platform/70_journey.gs 1   # [TEST_PICK2_1204] 0 이면 멈춤 · 여럿이면 보낼 수 있는 첫 후보(모두 ADMIN_PHONE)
+chk "if (String(g(r, '연락처') || '').replace(/\[^0-9\]/g, '') !== adm) return;" automation/platform/70_journey.gs 1   # 후보는 연락처 = 대표님 번호인 줄뿐 — 이 줄이 빠지면 남의 번호로 간다
+chk "var c = _testSendCode_('t2" automation/platform/70_journey.gs 2
 nochk "if (!c) throw new Error('TEST_SEND_CODE 비어 있음');" automation/platform/70_journey.gs 0
