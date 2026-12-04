@@ -6517,7 +6517,7 @@ function _softHint(el, test, msg){
 }
 function _fmtEmailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
 function _fmtPhoneOk(v){ var d=window.meTelDigits?meTelDigits(v):v.replace(/[^0-9]/g,''); return d.length>=9 && d.length<=11; }   // [PHONE_AUTOFILL_82] «+82 10-…» 도 맞는 번호다
-/* [PHONE_AUTOFILL_82] 계약서에 찍히는 연락처 — 자동완성 «+82 10-7349-7706» 을 «010-7349-7706» 으로. 국내 표기로 적은 값은 적은 그대로 둔다 */
+/* [PHONE_AUTOFILL_82] 계약서에 찍히는 연락처 — 자동완성 «+82 10-0000-0001» 을 «010-0000-0001» 으로. 국내 표기로 적은 값은 적은 그대로 둔다 */
 function _telClean(v){ var s=String(v||'').trim(); if(!/^(\+|00)/.test(s)||!window.meTelDigits) return s; var d=meTelDigits(s); return /^01[016789][0-9]{7,8}$/.test(d)?d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):s; }
 function _fmtAcctOk(v){ return /\d{6,}/.test(v.replace(/[^0-9]/g,'')); }
 function _wireCiHints(){

@@ -38,10 +38,10 @@ if (!body) { ok('② 문의서 연락처 포맷터를 찾았다', false, '구조
 else {
   const run = (val, field) => { const f = field || { value: val }; f.value = val; new Function('e', 'window', 'meTelDigits', body)({ target: f }, { meTelDigits: w.meTelDigits, meTelOk: w.meTelOk }, w.meTelDigits); return f; };
   const typed = (s) => { let f = { value: '', cv: null, setCustomValidity(m) { this.cv = m; } }; for (const ch of s) { f = run(f.value + ch, f); } return f; };
-  const a = typed('+1 415 555 0100'), b = typed('+44 20 7946 0958'), c = run('+1 (415) 555-0100'), d = typed('+82 10-7349-7706'), e = typed('+82 10-7349-770');
+  const a = typed('+1 415 555 0100'), b = typed('+44 20 7946 0958'), c = run('+1 (415) 555-0100'), d = typed('+82 10-0000-0001'), e = typed('+82 10-0000-000');
   ok('② «+1 415 555 0100»을 한 자씩 쳐도 «+» 째 그대로 · 하이픈을 넣지 않는다 [TEL_INTL_KEEP]', a.value === '+1 415 555 0100' && b.value === '+44 20 7946 0958', JSON.stringify([a.value, b.value]));
   ok('② 국제 번호에 붙은 괄호 · 글자만 걷는다(«+1 (415) 555-0100» → «+1 415 555-0100»)', c.value === '+1 415 555-0100', c.value);
-  ok('② «+82 10-7349-7706»은 끝까지 치면 010-7349-7706 · 덜 쓴 «+82 10-7349-770»은 남의 번호(821-0…)로 바뀌지 않는다', d.value === '010-7349-7706' && e.value === '+82 10-7349-770', JSON.stringify([d.value, e.value]));
+  ok('② «+82 10-0000-0001»은 끝까지 치면 010-0000-0001 · 덜 쓴 «+82 10-0000-000»은 남의 번호(821-0…)로 바뀌지 않는다', d.value === '010-0000-0001' && e.value === '+82 10-0000-000', JSON.stringify([d.value, e.value]));
   const f8 = typed('01012345'), f11 = typed('01012345678');
   ok('② 칠 때 칸에 온전한지를 건다 — «010-1234-5» → «연락처를 끝까지 적어 주세요» · 11자리 → 비움 [TEL_LEN_OK]', f8.value === '010-1234-5' && f8.cv === '연락처를 끝까지 적어 주세요' && f11.value === '010-1234-5678' && f11.cv === '', JSON.stringify([f8.value, f8.cv, f11.value, f11.cv]));
 }

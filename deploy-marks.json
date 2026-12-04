@@ -4377,6 +4377,18 @@
    "fn": "testEveReminderSendMe",
    "mark": "TEST_SEND_ME_1204",
    "why": "편집기에서 인자 없이 시험 발송(TEST_SEND_ME_1204) — 이 파일이 옛것이면 드롭다운에 «testEveReminderSendMe»가 없다"
+  },
+  {
+   "file": "admin",
+   "fn": "_isOwnerRun_",
+   "mark": "OWNER_MAIL_PROP_1204",
+   "why": "소유자 판정이 속성 목록을 읽음(OWNER_MAIL_PROP_1204)"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_kakaoSend_",
+   "mark": "PHONE_REDACT_1204",
+   "why": "주석 속 실제 휴대폰 번호를 0으로(동작 같음 · PHONE_REDACT_1204)"
   }
  ],
  "fns": {
