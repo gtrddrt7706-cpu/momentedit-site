@@ -2723,6 +2723,42 @@ function testSendCheckMe() { _requireAdmin();   // [TEST_PICK_1204] 보내지 �
   var out = { ok: p.n > 0, n: p.n, why: p.why || '', rows: rows };
   Logger.log(JSON.stringify(out)); return out;
 }
+/* ★[TEST_WED_1204 2026-12-04 7-0 20:59 · COO 추천 +20 · J-1129-151] 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE · T24 남은 것 있는 첫 후보)의
+   Customers «예식일» 한 칸만 오늘 +20 으로 — 정기 발송(14 · 13 · 3 · 2일)에 걸리지 않고 testPrepCheckSendMe 로 한 통만 받게.
+   원래 값은 스크립트 속성 TEST_WED_PREV 에 두고 testWedRestoreMe 로 되돌린다(시험 끝나면 꼭) · 실고객 줄은 손대지 않는다(후보 = 시험 이름 + 대표님 번호뿐).
+   countSignedMe = 계약상태 «서명완료» 줄 수와 그중 시험 고객 수만 로그(이름 · 코드 · 번호 안 찍음 · 3-0 계약서 문구용). */
+function testWedSetMe() { _requireAdmin();   // [TEST_WED_1204] 시험 고객 예식일을 오늘 +20 으로
+  var pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty('TEST_WED_PREV')) throw new Error('이미 바꿔 둔 예식일이 있음 — 먼저 testWedRestoreMe');
+  var p = _testSendPick_(), code = '';
+  for (var i = 0; i < p.codes.length && !code; i++) { var cu = findCustomerByCode(p.codes[i]); try { if (cu && (_prepCheckItems_(cu).items || []).length) code = p.codes[i]; } catch (e) {} }
+  if (!code) throw new Error('T24 남은 것이 있는 시험 고객 없음(후보 ' + p.n + '개)');
+  var sh = getCustomersSheet(), col = buildHeaderIndex(sh), c = col['예식일']; if (!c) throw new Error('예식일 칸 없음');
+  var cust = findCustomerByCode(code), cell = sh.getRange(cust.num, c), v = cell.getValue();
+  var prev = (v instanceof Date) ? { d: Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd') } : { s: String(v == null ? '' : v) };
+  var to = _shiftYmd(Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), 20);
+  pr.setProperty('TEST_WED_PREV', JSON.stringify({ code: code, prev: prev }));
+  cell.setValue(to);
+  var out = { ok: true, code: code.slice(0, 2) + '***', to: to, t24Left: (_prepCheckItems_(findCustomerByCode(code)).items || []).length };
+  Logger.log(JSON.stringify(out)); return out;
+}
+function testWedRestoreMe() { _requireAdmin();   // [TEST_WED_1204] 바꿔 둔 예식일을 원래대로
+  var pr = PropertiesService.getScriptProperties(), raw = pr.getProperty('TEST_WED_PREV'); if (!raw) throw new Error('되돌릴 것 없음');
+  var o = JSON.parse(raw), cust = findCustomerByCode(o.code); if (!cust) throw new Error('그 시험 고객이 없음');
+  var sh = getCustomersSheet(), c = buildHeaderIndex(sh)['예식일'], cell = sh.getRange(cust.num, c);
+  if (o.prev && o.prev.d) { var a = o.prev.d.split('-'); cell.setValue(new Date(+a[0], +a[1] - 1, +a[2])); } else cell.setValue((o.prev && o.prev.s) || '');
+  pr.deleteProperty('TEST_WED_PREV');
+  Logger.log('되돌림 · ' + o.code.slice(0, 2) + '***'); return { ok: true };
+}
+function countSignedMe() { _requireAdmin();   // [TEST_WED_1204] 서명완료 줄 수 · 그중 시험 고객 수(개수만)
+  var sh = getCustomersSheet(), col = buildHeaderIndex(sh), last = sh.getLastRow(), n = 0, t = 0;
+  if (last >= P.DATA_START_ROW) sh.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sh.getLastColumn()).getValues().forEach(function (r) {
+    var g = function (h) { var k = col[h]; return k ? r[k - 1] : ''; };
+    if (!String(g('개인코드') || '').trim() || String(g('계약상태') || '').trim() !== '서명완료') return;
+    n++; if (/시험|테스트|test/i.test(String(g('신랑이름') || '') + ' ' + String(g('신부이름') || ''))) t++;
+  });
+  var out = { signed: n, test: t, real: n - t }; Logger.log(JSON.stringify(out)); return out;
+}
 /* ★[TEST_SEND_ME_1204 부장 · 4-1] GAS 편집기는 함수에 인자를 넣어 실행할 수 없다 — 시험 고객 개인코드는 스크립트 속성 TEST_SEND_CODE 에 두고,
    편집기 드롭다운에서 이 둘을 고른다. 본문은 testPrepCheckSend · testEveReminderSend(PREPCHK_T24_1204) 그대로 · 돌려준 값은 실행 로그에 */
 function testPrepCheckSendMe() { _requireAdmin();   // [TEST_SEND_ME_1204] T24 시험 · 코드는 TEST_SEND_CODE

@@ -25527,3 +25527,7 @@ chk "if (!p.n) throw new Error('시험 고객 후보 0개'" automation/platform/
 chk "if (String(g(r, '연락처') || '').replace(/\[^0-9\]/g, '') !== adm) return;" automation/platform/70_journey.gs 1   # 후보는 연락처 = 대표님 번호인 줄뿐 — 이 줄이 빠지면 남의 번호로 간다
 chk "var c = _testSendCode_('t2" automation/platform/70_journey.gs 2
 nochk "if (!c) throw new Error('TEST_SEND_CODE 비어 있음');" automation/platform/70_journey.gs 0
+# ★[TEST_WED_1204 2026-12-04 · J-1129-151] 시험 고객 예식일 바꾸기는 시험 후보(이름 시험 + 대표님 번호)만 · 원래 값을 먼저 적고 바꾼다 · 되돌리기 함수가 있어야 한다
+chk 'TEST_WED_1204' automation/platform/70_journey.gs 4
+chk "pr.setProperty('TEST_WED_PREV', JSON.stringify({ code: code, prev: prev }));" automation/platform/70_journey.gs 1
+chk 'function testWedRestoreMe()' automation/platform/70_journey.gs 1
