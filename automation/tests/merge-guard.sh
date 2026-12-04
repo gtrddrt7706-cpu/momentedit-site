@@ -22328,7 +22328,10 @@ chk 'LISTEN_LOOK_LEVEL_1101' console.html 3
 chk 'LISTEN_LOOK_LEVEL_1101' scripts/audit/listen-pace.mjs 2
 chk 'LISTEN_LOOK_LEVEL_1101' scripts/audit/bgm-preview.mjs 1
 chk 'LISTEN_LOOK_LEVEL_1101' scripts/audit/bgm-seg8.mjs 1
-chk '    songGain: 10,' assets/ritual-cue.js 1   # [DUCK20_1122] 7 → 10
+chk '    songGain: 7,' assets/ritual-cue.js 1   # [DUCK20_1122] 7 → 10 · [BGM_DOWN3_1201] 10 → 7
+chk 'BGM_DOWN3_1201' assets/ritual-cue.js 1
+chk 'SONG_LUFS=-15,' assets/entry-scene.js 1   # [BGM_DOWN3_1201] 입장 곡 −3 dB
+chk 'BGM_DOWN3_1201' assets/entry-scene.js 1
 chk 'return db<=-80?0.00003:Math.pow(10,(db+p.trim+p.song)/20);' assets/bgm-bed.js 1
 chk 'v.g.connect(bus(a));' assets/bgm-bed.js 1
 chk 'function lpFin()' assets/bgm-bed.js 1
