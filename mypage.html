@@ -616,10 +616,11 @@ footer .f-footer-logo{width:min(180px,42vw);height:auto;display:block;margin:0 a
 .dt-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;border-radius:2px;font-family:var(--serif);font-size:13px;color:var(--accent);cursor:pointer;transition:all .2s var(--ease);position:relative;padding:0}
 .dt-day.empty{pointer-events:none;cursor:default}
 .dt-day.past{color:var(--light);opacity:.3;cursor:not-allowed;pointer-events:none}
+.dt-day.floor{color:var(--light);opacity:.3;cursor:not-allowed}   /* [CAL_FLOOR_ONE_1204] 바닥 앞 날 — 지난 날과 같은 모양 · 누르면 알림 한 줄 */
 .dt-day.today{font-weight:500;color:var(--gold-deep)}
 .dt-day.today::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--gold)}
 .dt-day.weekend{color:var(--sub)}
-.dt-day:hover:not(.past):not(.empty):not(.selected){background:var(--bg2);border-color:var(--gold)}
+.dt-day:hover:not(.past):not(.floor):not(.empty):not(.selected){background:var(--bg2);border-color:var(--gold)}
 .dt-day.selected{background:#4E3F31;color:#fff;border-color:#4E3F31;font-weight:500}
 .dt-day.selected.today::after{background:#fff}
 .trk-list{margin:12px 0 4px}
@@ -1647,6 +1648,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 </style>
 <!-- MPD_E1 다음 postcode.v2.js head 동기 로드 제거 — 첫 화면 파싱 블로킹 주범. 주소검색 사용 시점에 ensurePostcode()가 동적 주입(QR lazy 패턴) · 동기 로드 복원 금지(2026-07-25) -->
 <!-- build: phase2n (완료카드 기본펼침·서명 즉시표시(prefetch)·중도금잔금 통합·시착비 환불단서·§4③ 명시) · redeploy 2026-06-09c -->
+<script src="/assets/cal-floor.js?v=1204a"></script><!-- [CAL_FLOOR_ONE_1204] 예식일 달력 바닥 한 곳 -->
 </head>
 <body>
 
@@ -5687,7 +5689,7 @@ function doHoldEdit(h){
   var p=mpModalOpen({ title:'예식일 변경', bodyHtml:bodyHtml, confirmText:'변경 요청', cancelText:'닫기' });
   var taken={};
   function _sync(d){ var sel=$('mp_heSlot'); if(!sel) return; var list=(d&&taken[d])||[]; [].forEach.call(sel.options,function(op){ if(!op.value) return; if(!op.getAttribute('data-label')) op.setAttribute('data-label',op.textContent); var t=list.indexOf(op.value)!==-1; op.disabled=t; op.textContent=op.getAttribute('data-label')+(t?' · 선택 불가':''); }); if(sel.value&&list.indexOf(sel.value)!==-1) sel.value=''; }
-  initDatePicker({wrap:'mphe_wrap',trigger:'mphe_trigger',text:'mphe_text',panel:'mphe_panel',grid:'mphe_grid',title:'mphe_title',prev:'mphe_prev',next:'mphe_next',hidden:'mp_heDate',onPick:_sync});
+  initDatePicker({floor:true /* [CAL_FLOOR_ONE_1204] */, wrap:'mphe_wrap',trigger:'mphe_trigger',text:'mphe_text',panel:'mphe_panel',grid:'mphe_grid',title:'mphe_title',prev:'mphe_prev',next:'mphe_next',hidden:'mp_heDate',onPick:_sync});
   _wedAvailLoad(function(r){ taken=r.taken||{}; var d=($('mp_heDate')||{}).value||''; if(d) _sync(d); }, 'mp_heAvErr');   // [ERR_CODE_MYPAGE] 실패하면 «마감»이 비어 보이지 않게 그 사실을 한 줄로
   p.then(function(ok){
     if(!ok) return;
@@ -6443,7 +6445,7 @@ function renderContractReqForm(ctx){
     if(note) note.textContent=(td.length>=_wedAvail.slots.length)?'이날은 예약이 모두 마감됐어요. 다른 날짜를 선택해 주세요.':'';
     row.querySelectorAll('.wed-slot:not(.taken)').forEach(function(b){ b.addEventListener('click',function(){ var h=$('mp_ciWedTime'); if(h) h.value=b.getAttribute('data-t'); row.querySelectorAll('.wed-slot').forEach(function(x){x.classList.remove('sel'); x.setAttribute('aria-pressed','false');}); b.classList.add('sel'); b.setAttribute('aria-pressed','true'); }); });   // [SEL_ONE] 고름은 눈과 귀에 같이
   }
-  initDatePicker({wrap:'mpcw_wrap',trigger:'mpcw_trigger',text:'mpcw_text',panel:'mpcw_panel',grid:'mpcw_grid',title:'mpcw_title',prev:'mpcw_prev',next:'mpcw_next',hidden:'mp_ciWed',onPick:_renderSlots});
+  initDatePicker({floor:true /* [CAL_FLOOR_ONE_1204] */, wrap:'mpcw_wrap',trigger:'mpcw_trigger',text:'mpcw_text',panel:'mpcw_panel',grid:'mpcw_grid',title:'mpcw_title',prev:'mpcw_prev',next:'mpcw_next',hidden:'mp_ciWed',onPick:_renderSlots});
   if(preWed) _renderSlots(preWed);
   _wedAvailLoad(function(r){ _wedAvail.taken=r.taken||{}; if(r.slots&&r.slots.length)_wedAvail.slots=r.slots; if(r.labels)_wedAvail.labels=r.labels; var dd=($('mp_ciWed')&&$('mp_ciWed').value)||preWed||''; if(dd)_renderSlots(dd); }, 'mp_ciAvErr');   // [ERR_CODE_MYPAGE] 실패를 «다 비어 있음»으로 삼키지 않는다
   function _wireAddr(base){ function op(){ openAddrSearch(base+'_road', base+'_jibun', base+'_detail'); } var f=$(base+'_find'); if(f) f.addEventListener('click',op); var rd=$(base+'_road'); if(rd) rd.addEventListener('click',op); }
@@ -6891,7 +6893,7 @@ function renderChangeWizard(ctx, host){
       _setSubmit(true);
     }).catch(function(e){ _resetQuote(); _err(_quoteErr(e)); _hintRetry(); });   // [CHG_HINT_RETRY] 통신 실패 · [ERR_CODE_MYPAGE] 늦음 C5 · 끊김 C6 · 깨진 답 C7
   }
-  initDatePicker({wrap:'mpchg_wrap',trigger:'mpchg_trigger',text:'mpchg_text',panel:'mpchg_panel',grid:'mpchg_grid',title:'mpchg_title',prev:'mpchg_prev',next:'mpchg_next',hidden:'mp_chgDate',onPick:_renderSlots});
+  initDatePicker({floor:true /* [CAL_FLOOR_ONE_1204] */, wrap:'mpchg_wrap',trigger:'mpchg_trigger',text:'mpchg_text',panel:'mpchg_panel',grid:'mpchg_grid',title:'mpchg_title',prev:'mpchg_prev',next:'mpchg_next',hidden:'mp_chgDate',onPick:_renderSlots});
   _wedAvailLoad(function(r){ _av.taken=r.taken||{}; if(r.slots&&r.slots.length)_av.slots=r.slots; if(r.labels)_av.labels=r.labels; var dd=($('mp_chgDate')&&$('mp_chgDate').value)||''; if(dd)_renderSlots(dd); }, 'mp_chgAvErr');   // [ERR_CODE_MYPAGE] 실패를 «다 비어 있음»으로 삼키지 않는다
   var bk=$('mp_chgBack'); if(bk) bk.addEventListener('click', function(){
     if(inline){ box.style.display='none'; box.innerHTML=''; var lo=$('mp_ledChgOpen'); if(lo) lo.textContent='예식일 변경'; }   // 패널만 닫고 내 내역 유지
@@ -8346,7 +8348,10 @@ function initDatePicker(o){
   if(yearSel){ var ys=''; for(var yy=today.getFullYear(); yy>=1940; yy--){ ys+='<option value="'+yy+'">'+yy+'년</option>'; } yearSel.innerHTML=ys; }
   var selected=null, initV=(hidden&&hidden.value)?hidden.value:(o.value||'');
   if(/^\d{4}-\d{2}-\d{2}$/.test(initV)){ var pp=initV.split('-'); selected=new Date(+pp[0],+pp[1]-1,+pp[2]); selected.setHours(0,0,0,0); if(triggerText) triggerText.textContent=fmtKo(selected); trigger.classList.add('has-value'); }
-  var basis=selected||(allowPast?new Date(today.getFullYear()-28,0,1):today), viewY=basis.getFullYear(), viewM=basis.getMonth();
+  /* ★[CAL_FLOOR_ONE_1204] 예식일 칸(o.floor)만 바닥 — 바닥 앞 날은 회색이지만 누르면 «2027년 7월 1일부터 고를 수 있어요» 한 줄 · 저장된 날짜는 바닥 앞이어도 그대로 «고른 날» ·
+     달력은 고른 날(없으면 바닥 달)에서 열린다 · 앞 달로 넘겨 볼 수는 있다(바닥이 1일이라 바닥 달만 열면 알림이 뜰 날이 없다) · 생년월일은 그대로 */
+  var FL=(o.floor&&!allowPast&&window.ME_CAL_FLOOR)?ME_CAL_FLOOR.date():null;
+  var basis=selected||(allowPast?new Date(today.getFullYear()-28,0,1):(FL&&FL>today?FL:today)), viewY=basis.getFullYear(), viewM=basis.getMonth();
   function render(){
     if(title) title.textContent=yearSel?((viewM+1)+'월'):(viewY+'년 '+(viewM+1)+'월');
     if(yearSel) yearSel.value=String(viewY);
@@ -8360,6 +8365,7 @@ function initDatePicker(o){
       if(cur.getDay()===0||cur.getDay()===6) btn.classList.add('weekend');
       var blocked=allowPast?(cur>today):(cur<MIN);
       if(blocked){ btn.classList.add('past'); }
+      else if(FL&&cur<FL&&!(selected&&cur.getTime()===selected.getTime())){ btn.classList.add('floor'); btn.setAttribute('aria-disabled','true'); btn.addEventListener('click', function(e){ e.preventDefault(); _miniToast(ME_CAL_FLOOR.label()); }); }   // [CAL_FLOOR_ONE_1204]
       else { (function(c){ btn.addEventListener('click', function(){ selected=c; if(hidden) hidden.value=fmt(c); if(triggerText) triggerText.textContent=fmtKo(c); trigger.classList.add('has-value'); if(o.onPick) o.onPick(fmt(c)); close(); }); })(cur); }
       if(selected&&cur.getTime()===selected.getTime()) btn.classList.add('selected');
       grid.appendChild(btn);
