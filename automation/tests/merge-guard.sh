@@ -1527,7 +1527,8 @@ chk 'PRIV_REP_EMAIL_1119' privacy.html 2          # [2026-11-19 대표님 «추�
 nochk '대표 연락처(휴대전화), 신랑·신부 이메일' privacy.html 0
 chk '2026년 11월 14일 (식중 영상 항목 추가' privacy.html 1   # [PRIV_REV_ONE_LINE_1130] 이름표(그 전 개정) 걷음 · 개정 한 건 = 한 줄   # ★[PRIV_PREP_1123] 11/23 개정이 맨 위로 오며 이름표가 한 칸씩 내려갔다(직전 11/19 · 그 전 11/14 · 그보다 전 10/31 · 이전 10/8)
 chk 'CAL_OPEN_FLOOR' inquiry.html 2             # [2026-11-19 NIGHT20 #13 R3 · 대표님 11/30 09:34 결정 J-1129-179] 달력은 2027-07-01 전 날짜를 못 고른다(오픈 미정 · 오픈일이 정해지면 다시 맞춤)
-chk 'var OPEN = new Date(2027, 6, 1);' inquiry.html 1   # [CAL_FLOOR_0701_1130]
+chk 'var OPEN = window.ME_CAL_FLOOR ? ME_CAL_FLOOR.date() : new Date(today);' inquiry.html 1   # [CAL_FLOOR_0701_1130] → [CAL_FLOOR_ONE_1204] 값은 assets/cal-floor.js 한 곳(옛 줄 «new Date(2027, 6, 1)»은 이 PR 에서 은퇴)
+nochk 'var OPEN = new Date(2027, 6, 1);' inquiry.html                      # 숫자를 화면에 따로 두지 않는다
 nochk 'var OPEN = new Date(2027, 3, 29);' inquiry.html
 chk 'SLOT_SUB_ARRIVE' assets/sequence-modal.js 1 # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 시간표 탭 아랫줄은 «도착» 시각
 chk 'KAKAO_LINK_INQ' inquiry.html 4             # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] «카카오톡으로 문의» 자리에 채널 링크 · 없는 전화 안내 걷음
@@ -25303,3 +25304,16 @@ chk 'if (normalizeDateKey(vals\[i\]\[dCol - 1\]) === dk && _slotOverlap_(' autom
 chk "SLOTS_WEEKDAY: \['11:30', '14:50', '18:10', '19:30'\]" automation/consultation/consultation-booking.gs 1   # 고객 시간표는 4칸 그대로(Q2)
 if command -v node >/dev/null 2>&1; then node scripts/audit/etc-time.mjs >/dev/null 2>&1; _et=$?; if [ "$_et" != 0 ]; then echo "FAIL etc-time: 관리자 기타 시간 · 겹침 충돌 · 변경 수락 이름이 어긋났습니다 — node scripts/audit/etc-time.mjs [ETC_TIME_1130]"; fail=1; else echo "ok etc-time [ETC_TIME_1130]"; fi; fi
 chk "li('밤 9시 ~ 아침 8시는 카톡이 아침 8시에 가요')" admin.html 1   # [PROPOSE_NIGHT_NOTE_1130] 야간 보류 시각(95_notify _nfIsNight)을 바꾸면 이 줄도 · etc-time ⑮
+# ── 2026-12-04 3-9 · 부장 J-1129-181 판정 셋 — 고객 예식일 달력 바닥 한 곳(assets/cal-floor.js) · 마이페이지 · 일정 화면(서버 짝은 7부 #1929)
+chk 'CAL_FLOOR_ONE_1204' assets/cal-floor.js 1
+chk "var FLOOR = '2027-07-01';" assets/cal-floor.js 1                        # 값은 여기 한 곳(오픈일이 정해지면 이 줄만)
+chk "일부터 고를 수 있어요'; }" assets/cal-floor.js 1                         # 막힌 날 누르면 뜨는 한 줄(부장 확정)
+chk '<script src="/assets/cal-floor.js' inquiry.html 1
+chk '<script src="/assets/cal-floor.js' mypage.html 1
+chk '<script src="/assets/cal-floor.js' schedule.html 1
+chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mpcw_wrap'" mypage.html 1
+chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mphe_wrap'" mypage.html 1
+chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mpchg_wrap'" mypage.html 1
+chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mphd_wrap'" schedule.html 1
+chk 'CAL_FLOOR_ONE_1204' scripts/audit/cal-floor.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor.mjs >/dev/null 2>&1; _cfl=$?; if [ "$_cfl" = 1 ]; then echo 'FAIL cal-floor: 예식일 달력 바닥(값 한 곳 · 네 달력 · 저장까지)이 어긋났습니다 — node scripts/audit/cal-floor.mjs'; fail=1; elif [ "$_cfl" = 2 ]; then echo 'skip cal-floor: 브라우저 없음'; else echo 'ok cal-floor: 예식일 달력 바닥 2027-07-01 한 곳 · 네 달력 · 저장까지'; fi; fi
