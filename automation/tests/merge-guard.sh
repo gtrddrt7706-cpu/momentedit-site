@@ -25308,6 +25308,7 @@ chk 'REBOOK_E2E_1204' scripts/audit/rebook.mjs 1
 chk 'REBOOK_DONE_WORDS' automation/consultation/consultation-booking.gs 1
 chk "    rebook: !!_rbA," automation/consultation/consultation-booking.gs 1
 chk "다시 예약이 접수되었습니다" schedule.html 1
-chk "새로 고르신 시간으로 다시 예약이 접수되었어요.<br>받은 예약금은 그대로 쓰여서 다시 보내지 않으셔도 돼요." schedule.html 1
+chk "새로 고르신 시간으로 다시 예약이 접수되었습니다.<br>받은 예약금을 그대로 써서 다시 보내지 않으셔도 됩니다.<br>확인 후 <b>24시간 이내</b> 확정 메일을 보내 드립니다." schedule.html 1   # [12/4 부장 고침] «습니다» 말투 · 24시간 줄
+chk "REBOOK_REFUND_WIDTH" mypage.html 1
 chk 'REBOOK_REFUND_ORDER' mypage.html 3
 chk "renderRefundBank((_rbCard && d.consult.rebookPicked==='use') ? null : d.refundBank, _rbCard ? \$('mp_consult') : null);" mypage.html 1

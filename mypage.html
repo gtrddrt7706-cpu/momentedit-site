@@ -5717,6 +5717,9 @@ function _rbSavedHtml(v){
   return '저장된 계좌<br><b>'+w+'</b>';
 }
 function renderRefundBank(rb, after){   // [REBOOK_REFUND_ORDER] after = 이 카드 바로 아래에 둔다(다시 예약 카드)
+  var _oldW=document.getElementById('mp_refundBankWrap'); if(_oldW) _oldW.remove();
+  /* [REBOOK_REFUND_WIDTH 2026-12-04 3-1] 다시 예약 카드 아래에 둘 때는 같은 칸(consult-sec)에 넣어 같은 폭 · 같은 카드 꼴(종전 max-width 420 · PC 에서 약 260 대 410) */
+  var _put=function(box){ if(after&&after.parentNode){ var wrap=document.createElement('div'); wrap.className='consult-sec'; wrap.id='mp_refundBankWrap'; box.style.cssText=''; wrap.appendChild(box); after.parentNode.insertBefore(wrap, after.nextSibling); } else host.appendChild(box); };
   var old=document.getElementById('mp_refundBank'); if(old) old.remove();
   if(!rb) return;
   var host=$('mp_exception'); if(!host) return;
@@ -5730,7 +5733,7 @@ function renderRefundBank(rb, after){   // [REBOOK_REFUND_ORDER] after = 이 카
     box.innerHTML='<div class="cc-eyebrow en-22">Refund</div>'
       +'<div class="cc-title">환불 안내</div>'
       +'<div class="cc-sub">'+amt+'<br>결제하신 카드로 취소해 드려요. 카드사에 따라 반영까지 며칠 걸릴 수 있어요.</div>';
-    if(after&&after.parentNode) after.parentNode.insertBefore(box, after.nextSibling); else host.appendChild(box); return;
+    _put(box); return;
   }
   box.innerHTML='<div class="cc-eyebrow en-22">Refund</div>'
     +'<div class="cc-title">환불 계좌 안내</div>'
@@ -5742,7 +5745,7 @@ function renderRefundBank(rb, after){   // [REBOOK_REFUND_ORDER] after = 이 카
     +'<div class="cc-actions"><input type="text" class="cc-input" id="mp_rbAcct" autocomplete="off" placeholder="은행 · 계좌번호 · 예금주" value="'+escapeHtml(rb.acct||'')+'">'
     +'<button type="button" class="cc-btn" id="mp_rbSave">'+(rb.acct?'계좌 변경':'계좌 저장')+'</button></div>'
     +'<div id="mp_rbMsg" class="cc-mini" style="min-height:14px;margin-top:9px"></div>';
-  if(after&&after.parentNode) after.parentNode.insertBefore(box, after.nextSibling); else host.appendChild(box);   // [REBOOK_REFUND_ORDER]
+  _put(box);   // [REBOOK_REFUND_ORDER] · [REBOOK_REFUND_WIDTH]
   $('mp_rbSave').addEventListener('click',function(){
     var v=($('mp_rbAcct').value||'').trim(), btn=$('mp_rbSave'), msg=$('mp_rbMsg');
     if(v.length<5){ msg.style.color='var(--seal)'; msg.textContent='은행명·계좌번호·예금주를 함께 적어 주세요.'; return; }
