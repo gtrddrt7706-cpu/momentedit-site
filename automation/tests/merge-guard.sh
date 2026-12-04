@@ -3714,6 +3714,17 @@ case "$_acw" in
   *) echo "FAIL admincall-wired: 화면이 부르는데 화이트리스트에 없는 서버 함수가 있다 — 그 버튼은 죽어 있다 · node scripts/audit/admincall-wired.mjs"; fail=1 ;;
 esac
 chk 'ADMINCALL_WIRED' scripts/audit/admincall-wired.mjs 1
+# ★[DN_ADMIN_1204 2026-12-04 7부 J-1129-201] 성혼 선언 이름판 — 관리 줄 · okNow(✓ && 이름 · 예식일 · 안 같음) · 스튜디오 만들기(DN_NAME) · 들어 보기 잠금 · 30일 정리 · 비용 «이름판»
+chk 'function _dnState_(rec, okMap, key, now)' automation/admin/admin.gs 1   # [DN_ADMIN_1204] 쓸 수 있는 ✓ 한 곳(관리 · 콘솔 · 들어 보기)
+chk 'adminDnMake: adminDnMake,' automation/admin/admin.gs 1   # [DN_ADMIN_1204] FNS
+chk "if (sw === 'off' || (sw === 'studio' && !_voiceStudio(code))) return" automation/admin/admin.gs 1   # [DN_ADMIN_1204] 스위치 꺼짐 · studio 는 시험 예식만
+chk 'decl: dnp ? dnp.decl : null, dn: dnp ? dnp.dn : null, dn2: dnp ? dnp.dn2 : null' automation/platform/80_production.gs 1   # [DN_ADMIN_1204] adminRitualFiles 덧붙임(콘솔 계약 dn{id, okNow, why})
+chk "try { props.deleteProperty('RFDN_' + code); } catch (e) {}" automation/platform/70_journey.gs 1   # [DN_ADMIN_1204] 30일 정리 — 만들 때 이름 원문 지움
+chk "try { props.deleteProperty('RFDN_' + code); } catch (e) {}   // \[PREP_HUB_1123\]" automation/platform/80_production.gs 1   # [DN_ADMIN_1204] 고객 «모두 지우기»
+chk 'function admDnHtml(rf)' admin.html 1   # [DN_ADMIN_1204] 관리 줄(머리 · 이름 · 날짜 · 대체)
+if command -v node >/dev/null 2>&1; then node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dna=$?; MUT=nocheck node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dnm=$?
+  if [ "$_dna" = 0 ] && [ "$_dnm" != 0 ]; then echo 'ok dn-admin: 이름판 okNow · 만들기 · 들어 보기 잠금 · 30일 정리 · 비용 [DN_ADMIN_1204] · 깨 보기 빨강'; else echo 'FAIL dn-admin: 이름판 관리 규칙이 깨졌다 — node scripts/audit/dn-admin.mjs'; fail=1; fi
+fi
 # ★[ADMIN_FULL_1130 2026-11-30 7부 J-1129-174 A] 관리자 전 기능 점검 — 진짜 GAS(doPost) + 진짜 admin.html · 시험 고객 8 · 로그인부터 받은 자료까지 단추를 누르고 시트 결과를 잰다 · 실발송 0 · 브라우저 없으면 건너뜀(exit 2)
 node scripts/audit/admin-full.mjs >/tmp/_admin_full.out 2>&1; _afl=$?
 case "$_afl" in

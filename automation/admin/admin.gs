@@ -247,7 +247,8 @@ function adminCall(token, fn, args) { _gsr_();
       adminRitualFiles: adminRitualFiles, adminRitualFileGet: adminRitualFileGet, adminRitualFileOk: adminRitualFileOk, adminRitualPrepSt: adminRitualPrepSt, adminVoiceUsage: adminVoiceUsage, adminVoiceRead: adminVoiceRead, adminRitualFileUp: adminRitualFileUp,   // [VOICE_CLONE_0928] AI 목소리 칸 · 글자 · 읽은 녹음 · [RF_STUDIO_UP] 스튜디오 대신 올리기(80_production)   // [RF_HUB_1130] adminRitualPrepSt — 준비 파일 «다듬는 중»(없으면 단추가 «알 수 없는 요청»)
         // [REC_ADMIN] 두 분 목소리 — 관리 화면 목록 · 들어 보기 · 확인 ✓ / 당일 콘솔 미리 받기(80_production)
       adminNotifyText: adminNotifyText,   // [ADM_AC5]
-      adminRebookOk: adminRebookOk,   // [REBOOK_OK_BTN_1130] 취소된 고객 «다시 예약 허용» 켜기 · 끄기
+      adminRebookOk: adminRebookOk,
+      adminDnMake: adminDnMake,   // [DN_ADMIN_1204] 성혼 선언 이름판 만들기(스튜디오에서만 · 스위치 DN_NAME)   // [REBOOK_OK_BTN_1130] 취소된 고객 «다시 예약 허용» 켜기 · 끄기
       adminErrLog: adminErrLog,   // [ERR_CODE_GAS] 오류기록 — 고객 상세 «최근 실패» · 검색창의 사고번호(95_notify)
       /* ★★[CONTACT_FIX] 여기 등록을 빠뜨리면 화면·서버를 다 만들어도 기능이 통째로 죽는다 —
          adminCall 이 `{ok:false, error:'알 수 없는 요청: …'}` 를 돌려주고, 화면은 멀쩡히 그려지며
@@ -3324,4 +3325,102 @@ function _adminMarkRefundedCore(code) { _requireAdmin();
   var _rvList = (_rvq && Array.isArray(_rvq.review)) ? _rvq.review : [];
   _recordHandler(code, '환불 송금 완료' + (_rvList.length ? (' · 확인 필요 건 사장님 확정 뒤(' + _rvList.join(' · ').slice(0, 120) + ')') : ''));
   return { ok: true };
+}
+
+/* ★★[DN_ADMIN_1204 2026-12-04 7부 J-1129-201 · 설계 docs operations/plans/J-201_성혼선언_이름판_설계서_v1.md «7부 칸» ①②③⑤~⑧ (ae3a734)]
+   성혼 선언 이름판 — dn = 이름 토막 판(«신랑 ○○○ 군, 신부 ○○○ 양은,») · dn2 = 날짜 토막 판(맺음 «○○○○년 ○월 ○일, …»).
+   · 저장 RFDN_<코드> = { dn:{id, name, at, st, opt, made:{g, b}, n, err}, dn2:{id, name, at, st, opt, made:{date}, n, err} } — 읽기 · 쓰기는 _dnGet_ / _dnPut_ 한 곳.
+   · «쓸 수 있는 ✓»(okNow) = 스튜디오 ✓(그 파일 id) && 만들 때 이름(dn) · 예식일(dn2) = 지금 && 만들 때 안(opt) = 지금 고른 안(S.declPick) — _dnState_ 한 곳.
+     관리 화면 · 콘솔(6-0 · dn{id, okNow, why}) · 고객 «들어 보기»가 모두 이 값만 본다 · 읽는 길은 저장을 바꾸지 않는다(✓ 는 확인 · 다시 만들기 때만).
+   · 만들기는 스튜디오(관리 화면)에서만 · 스위치 DN_NAME(off|studio|on · 스크립트 속성 · 기본 off) · 실제 만들기는 4-1 의 _dnMake_ 를 부르기만 한다(없으면 «준비 중»).
+   · 고침(같은 안 · 같은 이름/날짜로 다시)은 최대 3판 · 안 · 이름 · 날짜가 바뀌어 다시 만드는 것은 새 첫 판(셈에 안 넣음) · 고객 발송 없음 */
+var DN_KEYS = ['dn', 'dn2'], DN_PICKS = ['A', 'B', 'C', 'D', 'E', 'F'], DN_DEF = 'C', DN_FIX_MAX = 3;
+function _dnGet_(code) { _gsr_();
+  // [DN_ADMIN_1204] 지운 예식(RFGONE)은 빈 기록
+  var p = PropertiesService.getScriptProperties(); code = String(code || '').trim(); if (!code || p.getProperty('RFGONE_' + code)) return {};
+  try { return JSON.parse(p.getProperty('RFDN_' + code) || '{}') || {}; } catch (e) { return {}; }
+}
+function _dnPut_(code, rec) { _gsr_(); PropertiesService.getScriptProperties().setProperty('RFDN_' + String(code || '').trim(), JSON.stringify(rec || {})); }   // [DN_ADMIN_1204]
+/* 지금 고객 값 — 읽는 길(S.declHow · S.declPick · 고객 시트 신랑이름 · 신부이름 · 예식일) · 없으면 null */
+function _dnNow_(code) { _gsr_();
+  // [DN_ADMIN_1204] 옛 초안(declHow 없음) = person(가족 · 지인이 직접 읽음) · 고른 안이 없거나 이상하면 기본 C
+  var cust = null; try { cust = findCustomerByCode(String(code || '').trim()); } catch (e) { cust = null; } if (!cust) return null;
+  var S = {}; try { S = ((_prodLoad(cust) || {}).ritualDraft || {}).S || {}; } catch (e) { S = {}; }
+  return { how: S.declHow === 'narr' ? 'narr' : 'person', pick: DN_PICKS.indexOf(S.declPick) > -1 ? S.declPick : DN_DEF,
+    g: String(cust.get('신랑이름') || '').replace(/\s/g, ''), b: String(cust.get('신부이름') || '').replace(/\s/g, ''), date: _ymdOf(cust.get('예식일')) };
+}
+/* 한 판의 상태 — { okNow, why } · why = notMade · making · failed · nameChanged · dateChanged · optChanged · notChecked · person(가족 · 지인이 읽음) · '' */
+function _dnState_(rec, okMap, key, now) { _gsr_();
+  // [DN_ADMIN_1204] 차례: 없음 → 만드는 중 → 실패 → 이름/날짜 바뀜 → 안 바뀜 → 확인 전
+  if (!now) return { okNow: false, why: 'notMade' };
+  if (now.how !== 'narr') return { okNow: false, why: 'person' };
+  var r = (rec || {})[key];
+  if (!r || (!r.id && r.st !== 'making' && r.st !== 'fail')) return { okNow: false, why: 'notMade' };
+  if (r.st === 'making') return { okNow: false, why: 'making' };
+  if (r.st === 'fail' || !r.id) return { okNow: false, why: 'failed' };
+  var m = r.made || {};
+  if (key === 'dn' && !(m.g === now.g && m.b === now.b)) return { okNow: false, why: 'nameChanged' };
+  if (key === 'dn2' && !(m.date && m.date === now.date)) return { okNow: false, why: 'dateChanged' };
+  if (r.opt !== now.pick) return { okNow: false, why: 'optChanged' };
+  if (!_rfOkIs_((okMap || {})[key], r.id)) return { okNow: false, why: 'notChecked' };
+  return { okNow: true, why: '' };
+}
+function _dnOkNow_(code, key) { _gsr_();   // [DN_ADMIN_1204] 콘솔 · 고객 «들어 보기»가 부르는 한 곳
+  var p = PropertiesService.getScriptProperties(), ok = {}; try { ok = JSON.parse(p.getProperty('RFOK_' + String(code || '').trim()) || '{}') || {}; } catch (e) { ok = {}; }
+  return _dnState_(_dnGet_(code), ok, key === 'dn2' ? 'dn2' : 'dn', _dnNow_(code)).okNow;
+}
+/* adminRitualFiles 가 덧붙이는 꼴 — { decl:{how, pick, sw}, dn:{id, okNow, why, st, at, n, opt, err}, dn2:{…} } · 이름 원문은 싣지 않는다 */
+function _dnPub_(code, okMap) { _gsr_();
+  // [DN_ADMIN_1204] 콘솔 계약 = dn · dn2 의 {id, okNow, why} · 나머지 칸은 관리 화면 표시용
+  if (!okMap) { try { okMap = JSON.parse(PropertiesService.getScriptProperties().getProperty('RFOK_' + String(code || '').trim()) || '{}') || {}; } catch (e) { okMap = {}; } }
+  var now = _dnNow_(code), rec = _dnGet_(code), out = { decl: { how: now ? now.how : '', pick: now ? now.pick : DN_DEF, sw: _vcMode(PropertiesService.getScriptProperties(), 'DN_NAME') } };
+  DN_KEYS.forEach(function (k) { var r = rec[k] || {}, s = _dnState_(rec, okMap, k, now);
+    out[k] = { id: s.why === 'notMade' || s.why === 'person' ? '' : String(r.id || ''), okNow: s.okNow, why: s.why, st: String(r.st || ''), at: String(r.at || ''), n: +r.n || 0, opt: String(r.opt || ''), err: String(r.err || '').slice(0, 120) }; });
+  return out;
+}
+/* 확인 ✓ — adminRitualFileOk 가 dn · dn2 를 여기로 넘긴다 · 지금 쓸 수 있는 판(이름 · 날짜 · 안 같음)에만 단다 */
+function _dnOkSet_(code, key, on) { _gsr_();
+  // [DN_ADMIN_1204] ✓ 는 그 파일 id 에 묶는다(RFOK_FILE 과 같은 꼴) · 끄기는 언제나
+  var p = PropertiesService.getScriptProperties(), m = {}; try { m = JSON.parse(p.getProperty('RFOK_' + code) || '{}') || {}; } catch (e) { m = {}; }
+  if (on) { var rec = _dnGet_(code), s = _dnState_(rec, {}, key, _dnNow_(code));
+    if (s.why !== 'notChecked') return { ok: false, error: s.why === 'nameChanged' ? '이름이 바뀌었어요 · 다시 만든 뒤 확인해 주세요.' : s.why === 'dateChanged' ? '예식일이 바뀌었어요 · 다시 만든 뒤 확인해 주세요.' : s.why === 'optChanged' ? '문구가 바뀌었어요 · 다시 만든 뒤 확인해 주세요.' : '확인할 이름판이 없어요.' };
+    m[key] = { by: _CURRENT_ADMIN || '관리자', at: fmtKST(new Date()), id: String(rec[key].id) }; }
+  else delete m[key];
+  p.setProperty('RFOK_' + code, JSON.stringify(m));
+  return { ok: true, okMap: m, dn: _dnPub_(code, m) };
+}
+/* 들어 보기 — adminRitualFileGet 이 «dn:<id>» · «dn2:<id>» 를 여기로 · 그 부부 «AI» 폴더 안이고 RFDN_ 의 id 와 같을 때만(남의 파일 id 로 꺼내는 길 0) */
+function _dnFileGet_(code, ref) { _gsr_();
+  // [DN_ADMIN_1204]
+  var mm = String(ref || '').match(/^(dn2?):(.+)$/); if (!mm) return { ok: false, error: '파일을 찾을 수 없어요.' };
+  var key = mm[1], id = mm[2], r = (_dnGet_(code) || {})[key] || {};
+  if (!r.id || String(r.id) !== id) return { ok: false, error: '파일을 찾을 수 없어요.' };
+  var f = null; try { var it = _vcAiFolder(code).getFiles(); while (it.hasNext()) { var x = it.next(); if (x.getId() === id && !(x.isTrashed && x.isTrashed())) { f = x; break; } } } catch (e) { return { ok: false, ecode: 'L4', _why: 'drive ' + String(e && e.message || e).slice(0, 180), error: '파일을 불러오지 못했어요.' }; }
+  if (!f) return { ok: false, error: '파일을 찾을 수 없어요.' };
+  var b = f.getBlob(); return { ok: true, id: id, key: key, mime: b.getContentType() || 'audio/mpeg', data: Utilities.base64Encode(b.getBytes()) };
+}
+function adminDnMake(code, key) {
+  _requireAdmin();   // [DN_ADMIN_1204] 스튜디오에서만 · 고객 길 없음
+  code = String(code || '').trim(); key = key === 'dn2' ? 'dn2' : 'dn'; if (!code) return { ok: false, error: '개인코드가 없어요.' };
+  var p = PropertiesService.getScriptProperties(), sw = _vcMode(p, 'DN_NAME');
+  if (sw === 'off' || (sw === 'studio' && !_voiceStudio(code))) return { ok: false, error: '이름판 만들기가 아직 꺼져 있어요.' };
+  if (typeof _dnMake_ !== 'function') return { ok: false, error: '이름판 만들기가 아직 준비 중이에요.' };
+  var now = _dnNow_(code); if (!now) return { ok: false, error: '고객을 찾을 수 없어요.' };
+  if (now.how !== 'narr') return { ok: false, error: '가족 · 지인이 직접 읽는 예식이에요.' };
+  if (key === 'dn' && !(/^[가-힣]{2,4}$/.test(now.g) && /^[가-힣]{2,4}$/.test(now.b))) return { ok: false, error: '고객 이름(한글 2~4자)이 비어 있어요.' };
+  if (key === 'dn2' && !now.date) return { ok: false, error: '예식일이 아직 없어요.' };
+  var rec = _dnGet_(code), r = rec[key] || {}, m = r.made || {};
+  var same = !!r.id && r.opt === now.pick && (key === 'dn' ? (m.g === now.g && m.b === now.b) : (m.date === now.date));
+  var n = same ? (+r.n || 1) + 1 : 1;   // 같은 안 · 같은 이름(날짜)으로 다시 = 스튜디오 고침 · 바뀌어서 다시 = 새 첫 판
+  if (n > DN_FIX_MAX) return { ok: false, error: '고침은 ' + DN_FIX_MAX + '판까지예요.' };
+  rec[key] = { id: r.id || '', name: r.name || '', at: fmtKST(new Date()), st: 'making', opt: now.pick, made: key === 'dn' ? { g: now.g, b: now.b } : { date: now.date }, n: n, err: '' };
+  _dnPut_(code, rec);
+  var res; try { res = _dnMake_(code, { key: key, pick: now.pick, groom: now.g, bride: now.b, date: now.date, n: n }) || {}; } catch (e) { res = { ok: false, error: String(e && e.message || e) }; }
+  rec = _dnGet_(code); var cur = rec[key] || {};
+  if (res.ok && res.id) { cur.id = String(res.id); cur.name = String(res.name || '').slice(0, 80); cur.st = 'ok'; cur.err = ''; }
+  else { cur.st = 'fail'; cur.err = String(res.error || res.err || '').slice(0, 120); }
+  cur.at = fmtKST(new Date()); rec[key] = cur; _dnPut_(code, rec);
+  try { var ok = JSON.parse(p.getProperty('RFOK_' + code) || '{}') || {}; if (ok[key]) { delete ok[key]; p.setProperty('RFOK_' + code, JSON.stringify(ok)); } } catch (e) {}   // 새 판은 다시 들어 보고 ✓
+  try { _recordHandler(code, '이름판 ' + (key === 'dn' ? '이름' : '날짜') + ' 만들기 · 안 ' + now.pick + ' · ' + n + '판 · ' + (cur.st === 'ok' ? '됨' : '실패')); } catch (e) {}
+  return cur.st === 'ok' ? { ok: true, dn: _dnPub_(code) } : { ok: false, ecode: 'V4', error: '이름판을 만들지 못했어요' + (cur.err ? ' · ' + cur.err : ''), dn: _dnPub_(code) };
 }

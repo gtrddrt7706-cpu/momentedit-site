@@ -1,0 +1,125 @@
+#!/usr/bin/env node
+/* ★★[DN_ADMIN_1204 2026-12-04 7부 J-1129-201 · 7-8] 성혼 선언 이름판 — 관리 화면 · 콘솔 계약(서버 쪽)을 진짜 GAS 함수로 잰다(가짜 고객 · 만들기는 mock · 실발송 0).
+   ① 상태(why): notMade → making/failed → notChecked → okNow · person(가족 · 지인이 읽음) · 옛 초안(declHow 없음) = person
+   ② okNow = ✓(그 파일 id) && 만들 때 이름(dn) · 예식일(dn2) = 지금 && 만들 때 안 = 지금 고른 안 — 바뀌면 nameChanged · dateChanged · optChanged(읽는 길은 저장을 안 바꾼다)
+   ③ ✓ 는 쓸 수 있는 판에만 · 끄기는 언제나 · 다시 만들면 ✓ 풀림
+   ④ 고침(같은 안 · 같은 이름) 최대 3판 · 안/이름/날짜가 바뀌어 다시 만드는 것은 새 첫 판
+   ⑤ 스위치 DN_NAME off → 거절 · studio → 시험 예식만 · 4-1 _dnMake_ 없으면 «준비 중»
+   ⑥ 들어 보기(adminRitualFileGet 'dn:<id>')는 그 부부 AI 폴더 안 · RFDN_ id 와 같을 때만 — 남의 id 는 거절
+   ⑦ adminRitualFiles 꼴 — dn · dn2 = {id, okNow, why, …} · 이름 원문은 싣지 않는다 · 기존 칸 그대로
+   ⑧ 30일 정리 — RFPERMKEYS 에 dn · dn2 · RFDN_ 지움 · 고객 «모두 지우기» 길도 RFDN_ 지움(소스)
+   ⑨ 비용 — _vcCharLog(n, '이름판') 이 96 비용표에 «이름판»으로
+   MUT=nocheck 로 깨 보기(✓ 없이도 okNow) → ② ③ 이 빨강이어야 한다. 종료 코드 0 통과 · 1 실패 */
+import fs from 'node:fs'; import path from 'node:path';
+import { openWorld } from './_gasworld.mjs';
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+let fail = 0; const ok = (c, m, d) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${c || d === undefined ? '' : ' → ' + JSON.stringify(d).slice(0, 400)}`); if (!c) fail++; };
+const { G, world } = openWorld();
+const CODE = 'ME-TEST';
+const draft = (S) => JSON.stringify({ _v: 3, S, summary: {} });
+const w = world({ 개인코드: CODE, 신랑이름: '시험신랑', 신부이름: '시험신부', 예식일: '2027-05-15', [G.PROD_TRACK_COL.ritual]: draft({ on: { declare: 1 }, declHow: 'narr', declPick: 'C' }) }, { 상태: '확정' });
+const P = G.PropertiesService.getScriptProperties();
+['RFDN_', 'RFOK_', 'RFGONE_'].forEach((k) => P.deleteProperty(k + CODE));
+/* AI 폴더 가짜 — 만들기 mock 이 여기에 파일을 둔다 */
+const files = {}; let seq = 0;
+const iter = (a) => { let i = 0; return { hasNext: () => i < a.length, next: () => a[i++] }; };
+const ai = { ids: [], getFiles: () => iter(ai.ids.map((x) => files[x])), getId: () => 'AI1' };
+G._vcAiFolder = () => ai;
+const mkFile = (name) => { const id = 'DN' + (++seq); files[id] = { getId: () => id, getName: () => name, isTrashed: () => false, getBlob: () => ({ getContentType: () => 'audio/mpeg', getBytes: () => [1, 2, 3] }) }; ai.ids.push(id); return id; };
+const made = [];
+G._dnMake_ = (code, o) => { made.push(o); if (o.groom === '실패') return { ok: false, error: '시험 실패' }; const id = mkFile('이름판 · ' + o.key + ' · ' + o.pick + '.mp3'); return { ok: true, id, name: '이름판 ' + o.key }; };
+if (process.env.MUT === 'nocheck') G._rfOkIs_ = () => true;
+const setS = (S) => { w.C[G.PROD_TRACK_COL.ritual] = draft(S); };
+const files0 = () => G.adminRitualFiles(CODE);
+const st = (k) => { const r = files0()[k]; return r ? r.why + (r.okNow ? '+ok' : '') : 'none'; };
+
+// ⑤ 스위치
+P.deleteProperty('DN_NAME');
+let r = G.adminDnMake(CODE, 'dn');
+ok(r.ok === false && /꺼져/.test(r.error) && !made.length, '⑤ DN_NAME 없음(off) → 만들기 거절', r);
+P.setProperty('DN_NAME', 'studio'); P.deleteProperty('VOICE_STUDIO_CODES');
+r = G.adminDnMake(CODE, 'dn');
+ok(r.ok === false && !made.length, '⑤ studio · 시험 예식 아님 → 거절', r);
+P.setProperty('VOICE_STUDIO_CODES', CODE);
+const realMake = G._dnMake_; G._dnMake_ = undefined;
+r = G.adminDnMake(CODE, 'dn');
+ok(r.ok === false && /준비 중/.test(r.error), '⑤ 4-1 _dnMake_ 없음 → «준비 중»', r); G._dnMake_ = realMake;
+
+// ① 상태
+ok(st('dn') === 'notMade' && st('dn2') === 'notMade', '① 처음 → notMade', [st('dn'), st('dn2')]);
+setS({ on: { declare: 1 }, declPick: 'C' });
+ok(st('dn') === 'person', '① 옛 초안(declHow 없음) → person', st('dn'));
+setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'C' });
+r = G.adminDnMake(CODE, 'dn');
+ok(r.ok && made.length === 1 && made[0].groom === '시험신랑' && made[0].pick === 'C' && st('dn') === 'notChecked', '① 만들기 → notChecked(확인 전) · mock 에 이름 · 안이 갔다', [r, made[0]]);
+r = G.adminDnMake(CODE, 'dn2');
+ok(r.ok && made[1].date === '2027-05-15' && st('dn2') === 'notChecked', '① 날짜 토막 만들기 → notChecked · 예식일이 갔다', made[1]);
+
+// ③ ✓
+r = G.adminRitualFileOk(CODE, 'dn', true, '');
+ok(r.ok && st('dn') === '+ok', '③ ✓ → okNow(why 빈칸)', st('dn'));
+G.adminRitualFileOk(CODE, 'dn2', true, '');
+const F = files0();
+ok(F.dn.okNow === true && F.dn2.okNow === true && typeof F.dn.id === 'string' && F.dn.id && 'why' in F.dn, '⑦ 콘솔 계약 dn · dn2 = {id, okNow, why}', F.dn);
+ok(!/시험신랑|시험신부/.test(JSON.stringify(F.dn) + JSON.stringify(F.dn2) + JSON.stringify(F.decl)) && F.decl.how === 'narr' && F.decl.pick === 'C', '⑦ 이름 원문은 싣지 않는다 · decl{how, pick}', F.decl);
+ok(Array.isArray(F.files) && 'okMap' in F && 'prep' in F, '⑦ 기존 칸(files · okMap · prep)은 그대로');
+
+// ② 바뀜 — 읽는 길은 저장을 안 바꾼다
+const okBefore = P.getProperty('RFOK_' + CODE);
+w.C.신랑이름 = '시험신랑이';
+ok(st('dn') === 'nameChanged' && st('dn2') === '+ok', '② 이름 바뀜 → dn nameChanged · dn2 는 그대로 ok', [st('dn'), st('dn2')]);
+ok(P.getProperty('RFOK_' + CODE) === okBefore, '② 읽는 길(adminRitualFiles)은 저장된 ✓ 를 바꾸지 않는다');
+r = G.adminRitualFileOk(CODE, 'dn', true, '');
+ok(r.ok === false && /이름이 바뀌었어요/.test(r.error), '③ 이름 바뀐 판에는 ✓ 를 못 단다', r);
+ok(G._dnOkNow_(CODE, 'dn') === false && G._dnOkNow_(CODE, 'dn2') === true, '② _dnOkNow_ 한 곳 = 콘솔 · 들어 보기 값');
+w.C.신랑이름 = '시험신랑';
+ok(st('dn') === '+ok', '② 이름을 되돌리면 다시 ok(같은 판 · ✓ 그대로)');
+w.C.예식일 = '2027-06-20';
+ok(st('dn2') === 'dateChanged' && st('dn') === '+ok', '② 예식일 바뀜 → dn2 dateChanged', st('dn2'));
+w.C.예식일 = '2027-05-15';
+setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'E' });
+ok(st('dn') === 'optChanged' && st('dn2') === 'optChanged' && files0().dn.opt === 'C', '② 안 바뀜(C → E) → optChanged · 만들 때 안 opt=C', files0().dn);
+
+// ④ 고침 셈 · 안 바뀜은 새 첫 판
+r = G.adminDnMake(CODE, 'dn');
+ok(r.ok && files0().dn.n === 1 && st('dn') === 'notChecked' && !JSON.parse(P.getProperty('RFOK_' + CODE) || '{}').dn, '④ 안이 바뀌어 다시 만듦 → 새 첫 판(n 1) · ✓ 풀림', files0().dn);
+G.adminDnMake(CODE, 'dn'); G.adminDnMake(CODE, 'dn');
+ok(files0().dn.n === 3, '④ 같은 안 · 같은 이름으로 고침 → 2 · 3판', files0().dn.n);
+r = G.adminDnMake(CODE, 'dn');
+ok(r.ok === false && /3판/.test(r.error) && files0().dn.n === 3, '④ 4판째는 거절', r);
+w.C.신랑이름 = '실패';
+r = G.adminDnMake(CODE, 'dn');
+ok(r.ok === false && r.ecode === 'V4' && st('dn') === 'failed', '① 만들기 실패 → failed · V4', [r, st('dn')]);
+w.C.신랑이름 = '시험신랑';
+
+// ⑥ 들어 보기
+const idNow = files0().dn2.id;
+r = G.adminRitualFileGet(CODE, 'dn2:' + idNow);
+ok(r.ok && r.data && r.key === 'dn2', '⑥ 이름판 들어 보기 → base64', r.key);
+const other = mkFile('남의 파일');
+r = G.adminRitualFileGet(CODE, 'dn2:' + other);
+ok(r.ok === false, '⑥ RFDN_ id 가 아닌 파일 id → 거절(같은 폴더 안이어도)', r);
+ai.ids = ai.ids.filter((x) => x !== idNow);
+r = G.adminRitualFileGet(CODE, 'dn2:' + idNow);
+ok(r.ok === false, '⑥ AI 폴더에 없는 파일 → 거절');
+
+// ⑧ 30일 정리
+const today = G._kstYmd(new Date());
+P.setProperty('RF_' + CODE, 'FOLD'); ['RFPERM_', 'RFPERMKEYS_', 'RFPREP_'].forEach((k) => P.deleteProperty(k + CODE));
+const wy0 = w.C.예식일; w.C.예식일 = G._pgAddDays_(today, -40);
+G.DriveApp = { getFolderById: () => ({ getFiles: () => iter([]), getFolders: () => iter([]) }) }; G._vcPurge = () => {};
+G._pgVoiceFiles_(true, today);
+const keys = P.getProperty('RFPERMKEYS_' + CODE) || '';
+ok(/"dn"/.test(keys) && /"dn2"/.test(keys) && !P.getProperty('RFDN_' + CODE) && !/시험신랑/.test(keys), '⑧ 30일 정리 → 열쇠에 dn · dn2 · RFDN_ 지움(이름 원문 없음)', keys);
+w.C.예식일 = wy0;
+const g80 = fs.readFileSync(path.join(ROOT, 'automation/platform/80_production.gs'), 'utf8');
+ok(/props\.deleteProperty\('RFPREP_' \+ code\); \} catch \(e\) \{\} try \{ props\.deleteProperty\('RFDN_' \+ code\); \} catch \(e\) \{\}/.test(g80), '⑧ 고객 «모두 지우기» 길도 RFDN_ 를 지운다(소스)');
+const g70 = fs.readFileSync(path.join(ROOT, 'automation/platform/70_journey.gs'), 'utf8');
+ok(/\/\^\(mr\|fx\|bl\|sp\|dn\|dn2\)\$\//.test(g70), '⑧ 두 분 화면 «지운 파일» 열쇠 목록에 dn · dn2');
+
+// ⑨ 비용
+const cost = []; const realLog = G.handleAiCostLog; G.handleAiCostLog = (b) => { cost.push(b); return { ok: true }; };
+G._vcCharLog(25, '이름판'); G._vcCharLog(10);
+ok(cost[0] && cost[0].surface === '이름판' && cost[0].in === 25 && cost[1].surface === '목소리', '⑨ _vcCharLog(n, «이름판») → 비용표 «이름판» · 기본은 «목소리»', cost);
+G.handleAiCostLog = realLog;
+console.log(fail ? `\nDN_ADMIN FAIL ${fail}` : '\nDN_ADMIN OK'); process.exit(fail ? 1 : 0);
