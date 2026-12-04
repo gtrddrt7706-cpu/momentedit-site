@@ -4407,6 +4407,12 @@
    "fn": "testPrepCheckSendMe",
    "mark": "TEST_PICK_1204",
    "why": "T24 시험이 _testSendCode_ 로 코드를 얻는다(옛것이면 «TEST_SEND_CODE 비어 있음»에서 멈춘다)"
+  },
+  {
+   "file": "admin",
+   "fn": "adminCountsOnly",
+   "mark": "COUNT_ROUTE_1204",
+   "why": "경로별 상담 신청 건수(COUNT_ROUTE_1204 · 5-9 수요 숫자) — 옛것이면 결과에 route 가 없다"
   }
  ],
  "fns": {
@@ -5704,7 +5710,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-04 19:23 · cf6b0d8",
+ "_생성": "2026-12-04 20:04 · 39a137f",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6350,5 +6356,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "37d96c5a4d71"
+ "_표식서명": "2520966d3e3a"
 }

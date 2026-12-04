@@ -662,7 +662,18 @@ function adminCountsOnly(cut) {
   try {
     var bs = getSheet(), bc = buildHeaderIndex(bs), bl = bs.getLastRow();
     var brows = bl >= 2 ? bs.getRange(2, 1, bl - 1, bs.getLastColumn()).getValues() : [];
-    var bg = function (rv, h) { var c = bc[h]; return c ? rv[c - 1] : ''; }, seen = {};
+    var bg = function (rv, h) { var c = bc[h]; return c ? rv[c - 1] : ''; }, seen = {}, rSeen = {};
+    /* ★[COUNT_ROUTE_1204 2026-12-04 COO · 5-9 J-1129-101 수요 숫자] 경로별 상담 신청 건수 — 상담예약 시트 «경로»(알게 된 경로)는 고른 칸 이름만 센다.
+       «기타 · …» · «웨딩 플랫폼 · …» 뒤에 붙는 자유 글은 버린다(개인정보가 섞일 수 있다) · 시험 고객 · 코드 없는 줄은 뺀다 · 한 코드는 한 번 */
+    var ROUTES = ['Instagram', '지인 추천', '네이버·검색', '웨딩 플랫폼', '기타'];
+    out.route = { total: 0, by: {}, utm: {} }; ROUTES.concat(['적지 않음']).forEach(function (k) { out.route.by[k] = 0; });
+    brows.forEach(function (rv) {
+      var code = String(bg(rv, '개인코드') || '').trim().toUpperCase(); if (!code || rSeen[code] || testCodes[code]) return;
+      rSeen[code] = 1; out.route.total++;
+      var r0 = String(bg(rv, '경로') || '').split(' · ')[0].trim(), rk = ROUTES.indexOf(r0) !== -1 ? r0 : (r0 ? '기타' : '적지 않음');
+      out.route.by[rk]++;
+      var ut = String(bg(rv, '유입꼬리표') || '').trim(); if (/^[a-z0-9_.\/ -]{1,60}$/.test(ut)) out.route.utm[ut] = (out.route.utm[ut] || 0) + 1;   // [COUNT_ROUTE_1204] 이미 영문 소문자로만 저장된 꼬리표(UTM_KEEP_1129)
+    });
     brows.forEach(function (rv) {
       var code = String(bg(rv, '개인코드') || '').trim().toUpperCase(); if (!code || seen[code] || testCodes[code] || paidCodes[code]) return;
       if (String(bg(rv, '입금확인') || '').trim() !== '확인') return;

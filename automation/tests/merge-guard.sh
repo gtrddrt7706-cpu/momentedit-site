@@ -25513,3 +25513,5 @@ chk 'TEST_PICK_1204' automation/platform/70_journey.gs 6
 chk "if (p.n !== 1) throw new Error('시험 고객 후보 '" automation/platform/70_journey.gs 1
 chk 'var c = _testSendCode_();' automation/platform/70_journey.gs 2
 nochk "if (!c) throw new Error('TEST_SEND_CODE 비어 있음');" automation/platform/70_journey.gs 0
+# ★[COUNT_ROUTE_1204 2026-12-04 COO · 5-9 J-1129-101] 숫자 점검 함수에 경로별 상담 신청 건수 — 고른 칸 이름만 · 자유 글 버림 · 시험 뺌
+chk "var r0 = String(bg(rv, '경로') || '').split(' · ')\[0\].trim()" automation/admin/admin.gs 1
