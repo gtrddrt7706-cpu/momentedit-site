@@ -119,7 +119,9 @@ w.C.신랑이름 = '시험신랑'; w.C.신부이름 = '시험신부';
 // ⑫ [DN_SPLIT_SYNC · 7-0 J-200 C 바뀜] 날짜 토막 판(dn2)은 콘솔 큐로 나뉜 안에만 — 원천 decl-nar.js(본문 [큐] 표시 2개 이상)와 GAS DN_SPLIT 이 같은가
 { const D = require_(path.join(ROOT, 'assets/decl-nar.js'));
   const want = D.ORDER.filter((v) => ((D.PICKS[v].body || '').match(/\[[^\]]+\]/g) || []).length > 1).sort();
-  ok(JSON.stringify(Object.keys(G.DN_SPLIT).sort()) === JSON.stringify(want), '⑫ GAS DN_SPLIT = decl-nar.js 의 나뉜 안', [Object.keys(G.DN_SPLIT), want]); }
+  ok(JSON.stringify(Object.keys(G.DN_SPLIT).sort()) === JSON.stringify(want), '⑫ GAS DN_SPLIT = decl-nar.js 의 나뉜 안', [Object.keys(G.DN_SPLIT), want]);
+  const wantD = D.ORDER.filter((v) => /\{close\}/.test(D.PICKS[v].body || '')).sort();
+  ok(JSON.stringify(Object.keys(G.DN_HAS_DATE).sort()) === JSON.stringify(wantD), '⑫ GAS DN_HAS_DATE = decl-nar.js 본문에 날짜 자리({close})가 있는 안 [DN_HAS_DATE_SYNC]', [Object.keys(G.DN_HAS_DATE), wantD]); }
 // 나뉘지 않은 안(E · 지금 고른 안) — 이름판 한 판에 날짜까지 · dn2 는 만들지 않는다
 r = G.adminDnMake(CODE, 'dn2');
 ok(r.ok === false && /날짜 토막이 따로 없어요/.test(r.error), '⑫ 나뉘지 않은 안에서 dn2 만들기 → 거절', r);
@@ -127,6 +129,11 @@ ok(files0().dn.why !== 'dateChanged', '⑫ (앞) 지금 예식일로 만든 판'
 { const wy = w.C.예식일; w.C.예식일 = '2027-07-01';
   ok(st('dn') === 'dateChanged' && st('dn2') === 'notNeeded', '⑫ 나뉘지 않은 안 · 예식일 바뀜 → dn dateChanged(날짜가 이 한 판에)', [st('dn'), st('dn2')]);
   w.C.예식일 = wy; }
+// 날짜 자리가 없는 안 — 예식일이 바뀌어도 이름판은 그대로(헛걸림 없음) [DN_HAS_DATE_SYNC]
+{ const keepD = G.DN_HAS_DATE; if (process.env.MUT !== 'datealways') G.DN_HAS_DATE = { A: 1, B: 1, C: 1, D: 1, F: 1 };   // E 에서 날짜를 뺀 것처럼(깨 보기 datealways 는 그대로 둬 헛걸림이 나게)
+  const wy = w.C.예식일; w.C.예식일 = '2027-07-01';
+  ok(st('dn') !== 'dateChanged', '⑫ 날짜 자리 없는 안 · 예식일 바뀜 → dn 그대로(dateChanged 아님)', st('dn'));
+  w.C.예식일 = wy; G.DN_HAS_DATE = keepD; }
 // 새 C(격식 · 일반 한 파일)를 흉내 — DN_SPLIT 에서 C 를 빼면 C 도 dn 한 판 · dn2 notNeeded
 { const keep = G.DN_SPLIT; if (process.env.MUT !== 'splitall') G.DN_SPLIT = {};
   setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'C' });
