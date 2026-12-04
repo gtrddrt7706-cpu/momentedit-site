@@ -2677,3 +2677,15 @@ function addBalanceColumns() { _requireAdmin();
   need.forEach(function (h) { if (headers.indexOf(h) === -1) { sheet.getRange(1, sheet.getLastColumn() + 1).setValue(h); added.push(h); } });
   return added.length ? ('추가됨: ' + added.join(', ')) : '이미 모두 있음';
 }
+/* ★[TEST_SEND_ME_1204 부장 · 4-1] GAS 편집기는 함수에 인자를 넣어 실행할 수 없다 — 시험 고객 개인코드는 스크립트 속성 TEST_SEND_CODE 에 두고,
+   편집기 드롭다운에서 이 둘을 고른다. 본문은 testPrepCheckSend · testEveReminderSend(PREPCHK_T24_1204) 그대로 · 돌려준 값은 실행 로그에 */
+function testPrepCheckSendMe() { _requireAdmin();   // [TEST_SEND_ME_1204] T24 시험 · 코드는 TEST_SEND_CODE
+  var c = String(PropertiesService.getScriptProperties().getProperty('TEST_SEND_CODE') || '').trim();
+  if (!c) throw new Error('TEST_SEND_CODE 비어 있음');
+  var r = testPrepCheckSend(c); Logger.log(JSON.stringify(r)); return r;
+}
+function testEveReminderSendMe() { _requireAdmin();   // [TEST_SEND_ME_1204] T25 시험 · 코드는 TEST_SEND_CODE
+  var c = String(PropertiesService.getScriptProperties().getProperty('TEST_SEND_CODE') || '').trim();
+  if (!c) throw new Error('TEST_SEND_CODE 비어 있음');
+  var r = testEveReminderSend(c); Logger.log(JSON.stringify(r)); return r;
+}

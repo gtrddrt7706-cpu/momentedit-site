@@ -44,6 +44,7 @@
 | `setupAllTriggers` | 70_journey | 자동 트리거 일괄 등록(재배포 후·트리거 변경 시 1회) |
 | `weeklyBackup` | 70_journey | 전체 스프레드시트를 'ME_백업' 폴더에 주간 날짜 사본·최근 8주 보관(첫 실행 시 Drive 권한 승인 · setupAllTriggers가 매주 등록) |
 | `aiQuestionResolve` | 96_ai_cost | 교육 후보/리포트에서 질문 '해결' 표시(목록서 치움 · 재발 시 재등장) — 관리자 ✓버튼(adminCall) |
+| `testPrepCheckSendMe` · `testEveReminderSendMe` | 70_journey | ★[TEST_SEND_ME_1204] T24 · T25 시험 발송을 **편집기에서 인자 없이** — 먼저 스크립트 속성 `TEST_SEND_CODE` 에 시험 고객 개인코드 하나를 넣고 드롭다운에서 고른다(비면 «TEST_SEND_CODE 비어 있음»으로 멈춤 · 관리자 · 편집기 소유자만). 본문은 `testPrepCheckSend` · `testEveReminderSend`(PREPCHK_T24_1204) 그대로 · 돌려준 값은 실행 로그에 |
 | `weeklyReceiptAudit` | admin | 영수증 미발행 점검(월요일 트리거 자동·수동 점검 가능) |
 | `purgeAdvisorLog` | consultation-booking | AI 상담사 질문 로그 90일 정리(주간 트리거 자동 · 애프터수요로그 · 오픈 소식 1년 파기도 함께 정리) |
 | `openNoticeSendAll` | consultation-booking | 오픈 소식 메일 한 번 보내기(제목 «(광고)» · 수신 거부 링크 · 보낸 뒤 이메일 지움) · 스크립트 속성 `OPEN_NOTICE_SEND_LIVE`=`true` 전에는 받을 사람 수만 로그 [OPEN_NOTICE_MAIL_1129] |

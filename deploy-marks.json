@@ -4365,6 +4365,18 @@
    "fn": "_pckList_",
    "mark": "PCK_LIST_CUT_1204",
    "why": "T24 #{목록} 첫 항목이 25자를 넘으면 24자 + «…»"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testPrepCheckSendMe",
+   "mark": "TEST_SEND_ME_1204",
+   "why": "편집기에서 인자 없이 시험 발송(TEST_SEND_ME_1204) — 이 파일이 옛것이면 드롭다운에 «testPrepCheckSendMe»가 없다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testEveReminderSendMe",
+   "mark": "TEST_SEND_ME_1204",
+   "why": "편집기에서 인자 없이 시험 발송(TEST_SEND_ME_1204) — 이 파일이 옛것이면 드롭다운에 «testEveReminderSendMe»가 없다"
   }
  ],
  "fns": {
