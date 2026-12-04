@@ -8,7 +8,8 @@ import http from 'node:http';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
-let bad = 0; const ok = (m, c, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c || !x ? '' : '\n     ' + x)); if (!c) bad++; };
+let bad = 0, FIN = false; process.on('exit', (c) => { if (!FIN && c === 0) { console.log('FAIL 검사가 끝까지 돌지 않았다(기다림이 끝나지 않은 약속 · 조용한 초록 막기)'); process.exitCode = 1; } });
+const ok = (m, c, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c || !x ? '' : '\n     ' + x)); if (!c) bad++; };
 const P = require(path.join(ROOT, 'assets/rite-pack.js'));
 const O = require(path.join(ROOT, 'assets/ritual-open.js')), Q = require(path.join(ROOT, 'assets/ritual-cue.js'));
 const NDIR = path.join(ROOT, 'assets/audio/narration');
@@ -64,6 +65,19 @@ ok('④ 지울 날 — 그날까지 살고 다음 날 죽는다', !P.dead({ exp:
 ok('④ 나레이션은 받은 날 + 7일', P.addDays(P.today(T0), P.NARR_DAYS) === '2026-12-06');
 const po = await Promise.all([P.putOwn('X', 'mu', '1', 'audio/mpeg', new Uint8Array(3), '', T0), P.putOwn('X', 'mu', '1', 'audio/mpeg', new Uint8Array(3), '2026-11-28', T0)]);
 ok('④ 두 분 파일 — 예식일을 모르거나 지났으면 두지 않는다(저장소에 손대기 전에)', po[0] === false && po[1] === false);
+
+/* ④-1 [RPK_CODE_1130] 까닭 코드 한 뜻 — 9(사고번호 몫)를 쓰지 않는다 · 시간 초과 L5 · 연결 L6 · 이 기기 M4 */
+{ const rp = fs.readFileSync(path.join(ROOT, 'assets/rite-pack.js'), 'utf8'), co = fs.readFileSync(path.join(ROOT, 'console.html'), 'utf8'), blk = (co.match(/RITE_PACK_1130 2026-11-30 6-0 설계 검토 통과 · J-1129-173\] 예식 팩\(③-3[\s\S]*?window\.__rpk = /) || [''])[0];
+  ok('④-1 팩 코드에 9 없음(사고번호 없는 9 금지) · L5 · L6 · M4 갈래가 있다', !!blk && !/['(]L9|코드 L9|[A-Z]9\)/.test(rp + blk) && /late \? 'L5' : 'L6'/.test(rp) && /e3\.code = 'M4'/.test(rp) && /navigator\.onLine === false \? 'L6' : 'M4'/.test(blk)); }
+const fr = await P.fetchNarr([{ kind: 'n', key: 'n|x', file: 'x', url: '/x', slug: 'x' }], { fetch: () => new Promise(() => {}), ms: 50 });
+ok('④-1 한 파일 시간 한도를 넘기면 L5(기다리다 멈춤)', fr.fail.length === 1 && fr.fail[0].code === 'L5', JSON.stringify(fr));
+const fr2 = await P.fetchNarr([{ kind: 'n', key: 'n|x', file: 'x', url: '/x', slug: 'x' }], { fetch: () => Promise.reject(new TypeError('net')), ms: 5000 });
+ok('④-1 연결이 끊기면 L6', fr2.fail.length === 1 && fr2.fail[0].code === 'L6', JSON.stringify(fr2));
+const okH = { ok: true, headers: { get: () => '' } };
+const fr3 = await P.fetchNarr([{ kind: 'n', key: 'n|x', file: 'x', url: '/x', slug: 'x' }], { fetch: () => Promise.resolve(Object.assign({ blob: () => Promise.reject(new TypeError('body')) }, okH)), ms: 5000 });
+ok('④-1 본문 받다 끊기면 L6(이 기기 M4 아님 · 6-0 #1937 검토)', fr3.fail.length === 1 && fr3.fail[0].code === 'L6', JSON.stringify(fr3));
+const fr4 = await P.fetchNarr([{ kind: 'n', key: 'n|x', file: 'x', url: '/x', slug: 'x' }], { fetch: () => Promise.resolve(Object.assign({ blob: () => new Promise(() => {}) }, okH)), ms: 50 });
+ok('④-1 머리만 오고 본문에서 멈추면 한도에서 L5(한도는 본문까지)', fr4.fail.length === 1 && fr4.fail[0].code === 'L5', JSON.stringify(fr4));
 
 /* ⑤ 지킬 것 — 1단계는 서비스 워커 없음(6-0 결정 3) · 관리 GAS 는 부르지 않는다(7부 함수 · 읽기는 콘솔 길 그대로) */
 const src = fs.readFileSync(path.join(ROOT, 'assets/rite-pack.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -242,14 +256,19 @@ if (process.argv.includes('--guard')) {
       ok(`⑧⑤ 판 맞추기 HEAD 가 답을 못 받아도 시작 지연 0(보통 ${base0.ms}ms · HEAD 멈춤 ${hung.ms}ms · 차이 1초 안) · 판 맞추기 자체는 3초 한도(${hung.cms}ms)`, base0.ms >= 0 && hung.ms >= 0 && hung.ms - base0.ms < 1000 && hung.cms < 4500 && hung.ch === 0, JSON.stringify({ base0, hung }));
       ok('⑧⑤ HEAD 실패는 조용히 — 새 판 0 · 한 줄 · 알림에 «받지 못했어요» 없음 · 빠진 목록은 보통 때와 같다', hung.v.fresh === 0 && !/못/.test(hung.v.line) && !/못했어요/.test(hung.v.toast) && JSON.stringify(hung.v.miss) === JSON.stringify(base0.v.miss), JSON.stringify({ b: base0.v, h: hung.v }));
       await d1.ctx.close(); }
+    /* ⑥ [RPK_LIGHT_1130] 시작 전 가만히 있을 때 엔진(RitualCue.build)을 다시 돌리지 않는다 — 식순이 바뀔 때만 */
+    { const c = await open('console.html', S0, 'rpk=1&'); await c.pg.waitForTimeout(2000);
+      const n = await c.pg.evaluate(async () => { let k = 0; const o = RitualCue.build; RitualCue.build = function () { k++; return o.apply(this, arguments); }; await new Promise((r) => setTimeout(r, 6000)); RitualCue.build = o; return k; });
+      ok(`⑧⑥ 시작 전 6초 가만히 — 팩 칸이 엔진을 다시 돌린 횟수 ${n}(0 이어야 · 종전 1.5초마다)`, n === 0, String(n)); await c.ctx.close(); }
     /* ③ 저장소 실패(사파리 · 용량 · 사생활 창) — 조용히 지금 길로 */
     { const c = await open('console.html', S0, 'rpk=1&', () => { try { const o = IDBFactory.prototype.open; IDBFactory.prototype.open = function () { throw new DOMException('test', 'QuotaExceededError'); }; } catch (e) {} });
       await c.pg.click('#rpkGet'); await c.pg.waitForTimeout(3000);
       const v = await c.pg.evaluate(() => ({ r: window.__rpk(), line: document.getElementById('rpkLine').textContent }));
       const r = await runEnd(c.pg);
-      ok('⑧③ 저장소 실패 — 페이지 오류 0 · 받기는 «받지 못했어요(코드)» 한 줄 · 정석 끝까지 멈춤 0(인터넷 있는 지금 길)', !c.errs.length && /받지 못했어요 \(코드 L\d\)/.test(v.line) && r.end && !r.stalls.length, JSON.stringify({ e: c.errs.slice(0, 3), line: v.line, r }));
+      ok('⑧③ 저장소 실패 — 페이지 오류 0 · 받기는 «받지 못했어요(코드 M4 · 이 기기에 못 둠)» 한 줄 · 정석 끝까지 멈춤 0(인터넷 있는 지금 길)', !c.errs.length && /받지 못했어요 \(코드 M4\)/.test(v.line) && r.end && !r.stalls.length, JSON.stringify({ e: c.errs.slice(0, 3), line: v.line, r }));
       await c.ctx.close(); }
   } finally { await br.close(); srv.close(); }
 }
+FIN = true;
 console.log(bad ? `\n${bad}건 실패` : '\n모두 통과');
 process.exit(bad ? 1 : 0);
