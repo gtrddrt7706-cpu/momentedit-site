@@ -253,6 +253,36 @@
    "file": "70_journey",
    "fn": "_pubSig_",
    "why": "사진 공개 동의 기록 글"
+  },
+  {
+   "file": "70_journey",
+   "fn": "sendPrepChecks",
+   "why": "T24 준비 체크 안내"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pckVideoToday_",
+   "why": "T24 하루 한 통(영상 안내 같은 날)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pckList_",
+   "why": "T24 #{목록}"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_prepCheckItems_",
+   "why": "T24 남은 것 이름"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testPrepCheckSend",
+   "why": "T24 시험 발송(관리자 · 코드 하나)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testEveReminderSend",
+   "why": "T25 시험 발송(관리자 · 코드 하나)"
   }
  ],
  "marks": [
@@ -4299,6 +4329,24 @@
    "fn": "adminProposeTime",
    "mark": "ETC_TIME_1130",
    "why": "관리자 제안 «기타 시간»(ETC_TIME_1130) — 옛것이면 기타 시간이 «예약 가능한 시간이 아닙니다»로 거절"
+  },
+  {
+   "file": "70_journey",
+   "fn": "sendPrepChecks",
+   "mark": "PREPCHK_T24_1204",
+   "why": "T24 준비 체크 안내(PREPCHK_T24_1204) — 옛것이면 예약 실행이 «없는 함수»"
+  },
+  {
+   "file": "70_journey",
+   "fn": "setupAllTriggers",
+   "mark": "PREPCHK_T24_1204",
+   "why": "sendPrepChecks 11시 줄(PREPCHK_T24_1204)"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_nfCustomerMsg",
+   "mark": "PREPCHK_T24_1204",
+   "why": "cust.prepCheck 문구 · T25 «남은 준비» 날 뒷 문장 빼기(PREPCHK_T24_1204)"
   }
  ],
  "fns": {
@@ -4476,6 +4524,12 @@
    "_holdCalDelete",
    "sendEveReminders",
    "_eveVars_",
+   "sendPrepChecks",
+   "_pckVideoToday_",
+   "_pckList_",
+   "_prepCheckItems_",
+   "testPrepCheckSend",
+   "testEveReminderSend",
    "sendHoldExpiryNotices",
    "sendArchiveExpiryNotices",
    "handleSaveRefundAccount",
@@ -5326,6 +5380,7 @@
    "_PAY_LOCK_BUSY",
    "CR_BAD_MSG",
    "PUB_LEVELS",
+   "PCK_NAME",
    "PG",
    "SCRIPT_PURGE_ON",
    "SCRIPT_PURGE_KEYS"
@@ -5475,6 +5530,7 @@
   "sendMidReminders",
   "sendArchiveExpiryNotices",
   "sendVideoDueNotices",
+  "sendPrepChecks",
   "sendEveReminders",
   "aiDaily",
   "weeklyBackup",
@@ -5581,7 +5637,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-11-30 22:58 · 3d6a1e9",
+ "_생성": "2026-12-04 12:26 · 0b71d7b6b",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6215,5 +6271,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "e3b48291258f"
+ "_표식서명": "4f31b8c64d30"
 }

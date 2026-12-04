@@ -24649,7 +24649,7 @@ if command -v node >/dev/null 2>&1; then _pc=$(node scripts/audit/prep-check.mjs
   esac
 fi
 chk 'PREPCHK_1129' mypage.html 10
-chk 'var PREPCHK_ON=false;   // \[PREPCHK_1129\] 준비 체크 단계 1' mypage.html 1
+chk 'var PREPCHK_ON=true;   // \[PREPCHK_1129\] 준비 체크 단계 1' mypage.html 1   # [PREPCHK_T24_1204 2026-12-04] 켬
 chk "window.__PREPCHK_FORCE===true" mypage.html 1
 chk "if(_pcOn()){ _pcRender(inner, L); return; }" mypage.html 1
 chk "html:row('준비할 것', '', 'mp_prepHub', '열기'" mypage.html 1   # 끈 판 줄 이름 그대로(옛 이름은 스위치를 끈 판에만)
@@ -25231,7 +25231,7 @@ chk "if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) re
 # ── 2026-11-30 3-9 · 부장 J-1129-151 · 솔라피 T25 «내일 예식» 15:04 승인 — 보내는 코드(꺼진 채 · 준비 체크 켜는 날 off 를 뗀다)
 chk 'EVE_T25_1130' automation/platform/70_journey.gs 4
 chk 'EVE_T25_1130' automation/platform/95_notify.gs 6
-chk "'cust.eveReminder':     { to: 'customer', need: false, off: true," automation/platform/95_notify.gs 1   # 켜기 전까지 off — 아무것도 안 나간다
+chk "'cust.eveReminder':     { to: 'customer', need: false, off: false," automation/platform/95_notify.gs 1   # [PREPCHK_T24_1204 2026-12-04] 준비 체크 켜는 날 off 뗌
 chk "'25': \['cust.eveReminder'\]" automation/platform/95_notify.gs 1
 chk "var EVE_NONE = '· 준비 체크는 모두 마치셨어요';" automation/platform/95_notify.gs 1   # #{남은} 빈 날 값(부장 판정)
 chk "var EVE_REST = '· 남은 준비는 마이페이지에서 확인해 주세요';" automation/platform/95_notify.gs 1   # 물건은 다 챙겼는데 다른 남은 것(부장 판정 (가) · 3-1 검토)
