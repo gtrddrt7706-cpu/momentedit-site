@@ -25211,7 +25211,9 @@ chk '.deliv-body{padding:6px 21px 2px}' mypage.html 1
 chk 'TAP44_R1' mypage.html 1
 chk "\[r.hint,r.dueWord\].filter(Boolean).join(' · ')" mypage.html 1
 chk 'PC_BAND_DUE' assets/prep-check.js 1
-chk 'PC_BAND_DUE' mypage.html 1
+chk 'PC_BAND_DUE' mypage.html 2   # [PC_BAND_DUE_LINE 2026-12-04] 마감은 회색 줄 앞으로(0-D N2)
+chk 'PC_BAND_DUE_LINE' scripts/audit/prep-check-ui.mjs 1
+nochk "'개'+(P.qDue?' · <span style=\"white-space:nowrap\">'" mypage.html   # [PC_BAND_DUE_LINE] 굵은 줄 «·» 뒤 날짜 되살리지 않기
 # ★[J-1129-198 R1 취향 넷 · 대표님 14:47 «전부 추천대로»] 10 후기 칩 두 칸(긴 글 문항은 한 칸) · 11 결과물 · 후기 주 단추 진사 · 13 빈 결제 카드 숨김 · 22 PC 폭 660 · 카드 안 안내 12px
 chk 'SRV_GRID2' mypage.html 1
 chk '.srv-opts.srv-opts-1{grid-template-columns:1fr}' mypage.html 1
@@ -25309,7 +25311,13 @@ chk 'SONG_MR_1130' console.html 8
 chk "var SMR_ON = !GUEST && QS.get('smr') === '1';" console.html 1   # 스위치 — 꺼져 있으면 지금 화면 · 소리 그대로
 chk "if (typeof smrTap === 'function' && smrTap()) return;" console.html 1   # 축가 사람 구간 첫 GO = MR 시작(입장 곡 잇기 · 축배 오름과 같은 자리)
 chk "if (ok && ok.id) fs.forEach(function(x){ if (!f && x.key === 'mr' && String(x.id) === String(ok.id)) f = x; });" console.html 1   # 스튜디오 확인 ✓ 파일 먼저
-chk "var SMR_LUFS = -16, SMR_PEAK_DB = -1;" console.html 1   # 1-0 값(−16 LUFS · 정점 −1)
+chk "var SMR_LUFS = DAY_LUFS, SMR_PEAK_DB = -1;" console.html 1   # [DAY_LUFS_T_1201] 축가 반주 · 영상 창 목표 = 한 곳(DAY_LUFS) · 정점 −1(옛 «SMR_LUFS = -16» 고정은 은퇴)
+chk 'var DAY_LUFS = -\?[0-9.]*;' console.html 1
+chk 'return { g: Math.min(1, g, cap), lu: lu, pk: pk }; }' console.html 1   # [GAIN_DOWN_ONLY_1201] 1-0 확정 — 재생 이득 1 이하(내리기만)
+nochk 'createMediaElementSource' console-screen.html   # [GAIN_DOWN_ONLY_1201] 영상 창 Web Audio 키움 갈래 걷음
+chk 'GAIN_DOWN_ONLY_1201' scripts/audit/console-smr-1130.mjs 2
+chk 'SOUND_AMP_NOTE_1201' scripts/audit/console-screen-1130.mjs 1
+chk 'id="ampNote"' console.html 1   # [SOUND_AMP_NOTE_1201] 설정 화면 «앰프로 맞추기 · 맥북 끝까지» 안내
 chk "function smrSync(){ if (!SMR) return; if (SMR.i >= 0 && (SMR.i !== cur || phase !== 'live')) smrStop();" console.html 1   # 순서가 바뀌거나 사람 구간을 벗어나면 거둔다(전체 정지 · 뒤로 · 점프)
 chk 'SONG_MR_1130' scripts/audit/console-smr-1130.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-smr-1130.mjs >/dev/null 2>&1; _smr=$?; if [ "$_smr" = 1 ]; then echo 'FAIL console-smr-1130: 당일 콘솔 축가 반주(받기 · 크기 · 시작 · 멈춤 · 처음부터 · 끝 · 거두기 · 파일 없음 · 스위치)가 깨졌습니다 — node scripts/audit/console-smr-1130.mjs'; fail=1; elif [ "$_smr" = 0 ]; then echo 'ok console-smr-1130: 당일 콘솔 축가 반주'; else echo 'skip console-smr-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
@@ -25323,6 +25331,8 @@ chk 'RITE_PACK_MEXP' assets/rite-pack.js 1   # 팩 표 지울 날(없으면 다�
 chk 'RITE_PACK_1130' scripts/audit/rite-pack.mjs 1
 chk 'RITE_PACK_FRESH' assets/rite-pack.js 1   # 같은 슬러그로 바뀐 나레이션은 인터넷 될 때 열면 그 파일만 새 판(1-0 부탁 J-177)
 chk 'return rpkFresh();' console.html 1
+chk 'RPK_CODE_1130' assets/rite-pack.js 1   # 팩 까닭 코드 한 뜻(L5 · L6 · M4 · 9 안 씀 · [ERR_ONE_MEANING] · 6-0 켜기 전 후속 ①)
+chk 'RPK_LIGHT_1130' console.html 3   # 식순이 바뀔 때만 엔진 · 팩이 바뀔 때만 저장소를 다시 센다(6-0 켜기 전 후속 ②)
 if command -v node >/dev/null 2>&1; then node scripts/audit/rite-pack.mjs >/dev/null 2>&1; _rpk=$?; if [ "$_rpk" != 0 ]; then echo 'FAIL rite-pack: 예식 팩(목록 · 슬러그 · 판 · 지울 날 · 축가 반주 key)이 깨졌습니다 — node scripts/audit/rite-pack.mjs (브라우저 검사는 --live · --console)'; fail=1; else echo 'ok rite-pack: 예식 팩'; fi; fi
 # ★[CT_NUM_LINING 2026-11-30 J-1129-198 R2-4 · 부장 판정] 계약서 조 번호 · 목차 · 바닥글 숫자 lining-nums · 목차 «중요» 10px — CSS 만(계약 글 그대로)
 chk '.toc-list a .tn,.art-num,footer{font-variant-numeric:lining-nums}' contract/v1-1.html 1
@@ -25361,6 +25371,11 @@ chk "  if (PJV.ph === 'play') return true;" console.html 1   # 나오는 동안 
 chk "html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}" console-screen.html 1   # 영상이 없는 동안 검은 화면 · 커서 없음
 nochk "setSinkId" console-screen.html   # 소리는 맥북 → 스피커 한 길(1-0)
 chk 'SCREEN_VIDEO_1130' scripts/audit/console-screen-1130.mjs 1
+chk "if (!PJV.alive) { toast('영상 창이 안 열렸어요 · 디렉터가 따로'); return false; }" console.html 1   # [PJV_NO_PROMPT_LIVE] 6-0 #1917 검토 A — 진행 중 GO 는 창 · «창 관리» 권한 창을 띄우지 않는다(설정 화면에서만)
+nochk "if (!PJV.alive) { pjvOpen(); return true; }" console.html
+chk 'var PJV_MEASURE_MAX = 300 \* 1048576;' console.html 1   # [PJV_BIG_FILE] 6-0 #1917 검토 B — 300MB 넘는 영상은 통째로 읽어 재지 않는다
+chk 'PJV_NO_PROMPT_LIVE' scripts/audit/console-screen-1130.mjs 2
+chk 'PJV_BIG_FILE' scripts/audit/console-screen-1130.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-screen-1130.mjs >/dev/null 2>&1; _cv=$?; if [ "$_cv" = 1 ]; then echo 'FAIL console-screen-1130: 당일 콘솔 영상 창(설정 칸 · 파일 · 창 열기 · 시작 · GO 쉼 · 멈춤 · 처음부터 · 끝 · 전체 정지 · 파일 없음 · 스위치)이 깨졌습니다 — node scripts/audit/console-screen-1130.mjs'; fail=1; elif [ "$_cv" = 0 ]; then echo 'ok console-screen-1130: 당일 콘솔 영상 창'; else echo 'skip console-screen-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
 # ★[HOME_DETAIL_R2_1130 2026-11-30 J-1129-198 R2 · 2-8 R2-live(docs 880c49c5) · 부장 추천대로] 홈 디테일 라운드 2 — 작은 것 셋
 chk 'HOME_DETAIL_R2_1130' index.html 3
