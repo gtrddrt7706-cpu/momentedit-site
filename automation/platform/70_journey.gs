@@ -2677,15 +2677,51 @@ function addBalanceColumns() { _requireAdmin();
   need.forEach(function (h) { if (headers.indexOf(h) === -1) { sheet.getRange(1, sheet.getLastColumn() + 1).setValue(h); added.push(h); } });
   return added.length ? ('추가됨: ' + added.join(', ')) : '이미 모두 있음';
 }
+/* ★[TEST_PICK_1204 2026-12-04 CEO 19:24 · 대표님 «추천대로» · J-1129-151] 시험 고객 코드를 사람이 찾아 적지 않는다.
+   TEST_SEND_CODE 가 비어 있으면 Customers 에서 «이름에 시험 · 테스트 · test»(adminCountsOnly 의 isTest 와 같은 자) 이면서
+   연락처(숫자만) = 스크립트 속성 ADMIN_PHONE(숫자만) 인 줄을 찾는다 — 딱 하나일 때만 그 코드를 TEST_SEND_CODE 에 적고 쓴다.
+   0개 · 둘 이상이면 보내지 않고 멈춘다(남의 번호로 가지 않게). 로그에는 개수와 가린 코드(앞 2자)만 — 번호 · 이름은 찍지 않는다.
+   testSendCheckMe = 보내지 않고 준비만 본다(후보 수 · T24 남은 것 수 · T25 도착 시각 있음). */
+function _testSendPick_() { _gsr_();   // [TEST_PICK_1204] 후보 찾기 · 보내지 않음
+  var adm = String(PropertiesService.getScriptProperties().getProperty('ADMIN_PHONE') || '').replace(/[^0-9]/g, '');
+  if (!adm) return { n: 0, codes: [], why: 'ADMIN_PHONE 비어 있음' };
+  var sh = getCustomersSheet(), col = buildHeaderIndex(sh), last = sh.getLastRow(), codes = [];
+  if (last < P.DATA_START_ROW) return { n: 0, codes: [] };
+  var v = sh.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sh.getLastColumn()).getValues();
+  var g = function (r, h) { var k = col[h]; return k ? r[k - 1] : ''; };
+  v.forEach(function (r) {
+    var code = String(g(r, '개인코드') || '').trim().toUpperCase(); if (!code) return;
+    if (!/시험|테스트|test/i.test(String(g(r, '신랑이름') || '') + ' ' + String(g(r, '신부이름') || ''))) return;
+    if (String(g(r, '연락처') || '').replace(/[^0-9]/g, '') !== adm) return;
+    codes.push(code);
+  });
+  return { n: codes.length, codes: codes };
+}
+function _testSendCode_() { _gsr_();   // [TEST_PICK_1204] 시험 발송에 쓸 코드 하나(없으면 멈춤)
+  var pr = PropertiesService.getScriptProperties(), c = String(pr.getProperty('TEST_SEND_CODE') || '').trim();
+  if (c) return c;
+  var p = _testSendPick_();
+  if (p.n !== 1) throw new Error('시험 고객 후보 ' + p.n + '개' + (p.why ? ' · ' + p.why : '') + ' — 딱 하나일 때만 보낸다(관리자에서 시험 고객 하나를 대표님 번호로)');
+  pr.setProperty('TEST_SEND_CODE', p.codes[0]);
+  Logger.log('TEST_SEND_CODE 채움 · ' + p.codes[0].slice(0, 2) + '***');
+  return p.codes[0];
+}
+function testSendCheckMe() { _requireAdmin();   // [TEST_PICK_1204] 보내지 않고 준비만 본다
+  var c = '', out = {};
+  try { c = _testSendCode_(); } catch (e) { out = { ok: false, error: String(e && e.message || e) }; Logger.log(JSON.stringify(out)); return out; }
+  var cust = findCustomerByCode(c); if (!cust) { out = { ok: false, error: '그 코드의 고객이 없어요' }; Logger.log(JSON.stringify(out)); return out; }
+  var it = { items: [] }; try { it = _prepCheckItems_(cust); } catch (e) {}
+  var x = {}; try { x = _eveVars_(cust); } catch (e) {}
+  out = { ok: true, code: c.slice(0, 2) + '***', t24Left: (it.items || []).length, t25Arrive: !!x.arrive };
+  Logger.log(JSON.stringify(out)); return out;
+}
 /* ★[TEST_SEND_ME_1204 부장 · 4-1] GAS 편집기는 함수에 인자를 넣어 실행할 수 없다 — 시험 고객 개인코드는 스크립트 속성 TEST_SEND_CODE 에 두고,
    편집기 드롭다운에서 이 둘을 고른다. 본문은 testPrepCheckSend · testEveReminderSend(PREPCHK_T24_1204) 그대로 · 돌려준 값은 실행 로그에 */
 function testPrepCheckSendMe() { _requireAdmin();   // [TEST_SEND_ME_1204] T24 시험 · 코드는 TEST_SEND_CODE
-  var c = String(PropertiesService.getScriptProperties().getProperty('TEST_SEND_CODE') || '').trim();
-  if (!c) throw new Error('TEST_SEND_CODE 비어 있음');
+  var c = _testSendCode_();   // [TEST_PICK_1204] 비어 있으면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 하나를 찾아 채운다
   var r = testPrepCheckSend(c); Logger.log(JSON.stringify(r)); return r;
 }
 function testEveReminderSendMe() { _requireAdmin();   // [TEST_SEND_ME_1204] T25 시험 · 코드는 TEST_SEND_CODE
-  var c = String(PropertiesService.getScriptProperties().getProperty('TEST_SEND_CODE') || '').trim();
-  if (!c) throw new Error('TEST_SEND_CODE 비어 있음');
+  var c = _testSendCode_();   // [TEST_PICK_1204] 비어 있으면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 하나를 찾아 채운다
   var r = testEveReminderSend(c); Logger.log(JSON.stringify(r)); return r;
 }

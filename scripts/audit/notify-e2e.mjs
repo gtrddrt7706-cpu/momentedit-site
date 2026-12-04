@@ -91,7 +91,7 @@ console.log('━━ ④ 카카오 채널(SOLAPI_PF_ID) 없음 — 까닭을 채�
   const h = tplHist(); say(kakao().length === 0 && h.length === 1 && /SOLAPI_PF_ID/.test(h[0]), '처리이력에 「카카오 채널(SOLAPI_PF_ID) 미설정」', h.join(' | ')); }
 
 console.log('━━ ⑤ 다른 까닭에는 끼어들지 않는다');
-{ cfg({ KAKAO_TEMPLATES: '{}' }); fresh(); send(EV[0], cust('821 0734 9770', COUPLE));
+{ cfg({ KAKAO_TEMPLATES: '{}' }); fresh(); send(EV[0], cust('821 0000 0000', COUPLE));
   say(tplHist().length === 0 && toAdmin() === 1, '번호가 망가지면 연락처 경고 한 통만(템플릿 경고 없음 · CONTACT_SILENT)', W.hist.join(' | '));
   cfg({ KAKAO_TEMPLATES: '{}' }); fresh(); W.night = true; const r = send(EV[0], cust('010-1234-5678', COUPLE));
   say(r === 'held' && tplHist().length === 0 && toAdmin() === 0, '밤에는 보류만(아침에 보낼 때 판정)', String(r));
