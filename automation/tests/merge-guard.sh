@@ -25255,6 +25255,8 @@ chk "'24': \['cust.prepCheck'\]" automation/platform/95_notify.gs 1
 chk "(_el === EVE_REST ? '' : ' 준비는 마이페이지에서 확인하실 수 있어요.')" automation/platform/95_notify.gs 1   # [EVE_REST_ONCE] 같은 말 두 번 안 함
 chk '### T24 · 준비 체크 마감 안내' automation/알림톡_템플릿_신청문안.md 1
 chk 'PREPCHK_T24_1204' scripts/audit/prep-t24.mjs 1
+chk "if (one.length > 25) one = one.slice(0, 24) + '…';" automation/platform/70_journey.gs 1   # [PCK_LIST_CUT_1204] 첫 항목 25자 넘으면 24자 + «…»
+chk 'PCK_LIST_CUT_1204' scripts/audit/prep-t24.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/prep-t24.mjs >/dev/null 2>&1; _pck=$?; if [ "$_pck" = 0 ]; then echo 'ok prep-t24: T24 준비 체크 — 꺼짐 0건 · 남은 것 0 안 감 · 두 번 안 감 · 밤 미룸 · 목록 25자'; else echo 'FAIL prep-t24: T24 준비 체크 보내는 셈이 어긋났습니다 — node scripts/audit/prep-t24.mjs'; fail=1; fi; fi
 nochk 'Object.keys(D.DECLWHO),' order-audit.html   # [AUDIT_DECLWHO_1130] 사라진 DECLWHO 를 맨몸으로 읽으면 order-audit 이 통째로 멈춘다(J-1129-186)
 chk '^var SCRIPT_PURGE_ON = false;' automation/platform/70_journey.gs 1   # [SCRIPT_PURGE_1130] 원고 자동 삭제 기능 스위치 — 처리방침 문장과 같은 날 켠다(대표님 확인 · 실제 삭제는 PURGE_LIVE 따로)

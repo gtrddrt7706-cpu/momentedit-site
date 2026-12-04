@@ -2056,7 +2056,9 @@ function _pckList_(items) { _gsr_();
   items = items || []; if (!items.length) return '';
   var tail = function (n) { return n > 0 ? ' 외 ' + n + '개' : ''; };
   var two = items.slice(0, 2).join(' · ') + tail(items.length - 2);
-  return two.length <= 25 ? two : (items[0] + tail(items.length - 1));
+  if (two.length <= 25) return two;
+  var one = String(items[0]); if (one.length > 25) one = one.slice(0, 24) + '…';   // [PCK_LIST_CUT_1204] 첫 항목 하나가 25자를 넘으면 24자 + «…»(부장 12/4 · 이름표엔 아직 없는 길)
+  return one + tail(items.length - 1);
 }
 /* [PREPCHK_T24_1204] 준비 체크의 «남은 것» 이름 — T25 _eveVars_ 와 같은 셈(send-list.js «② 두 분이 준비할 것» · 체크 열쇠 p:<순간>:<j> · 'site' 는 체크 아님) + 보낼 것(_prepMissOf_ · 관리 화면과 같은 셈)
    이름은 역할 · 일 이름만: 부탁 «성혼 선언 부탁» · 챙길 것 «반지 두 개 챙기기» · 보낼 것 «축가 반주 보내기» · 영상(식전 · 식중)과 두 분 목소리는 넣지 않는다 */
