@@ -67,7 +67,7 @@ const SONG_OPEN = /^narr-song$/, SONG_FOR = /(사람|분)(을|를)?\s*위해|바
 const MIDV_OUT = /^midvideo-out-(story|thanks)$/;
 /* ★[ROLE_SHIP_1117 대표님 11/17 «골랐어» · 릴스 방 ROLE_FOLLOW_1117] 축사 · 축가 여는 말 뒤 1.25초 사슬 박수 한 줄 381 ~ 383 — 박수를 청하는 것이 그 줄의 몫(엔진이 박수 줄로 둔다) · 381 «따뜻한 박수로 맞이해 …»만 W1 · 셋 다 W7 밖 */
 const ROLE_CLAP = /^clap-(speech|song|self)$/;
-const FINAL_OK = [['W1', /^clap-speech$/, '따뜻한 박수'], ['W1', MIDV_OUT, '따뜻한 박수'], ['W1', /^tribute-hug$/, '따뜻하게 안아'], ['W2', /^guest-w-10m-n20/, '천천히 자리를 잡아'], ['W2', /^guest-w-10m-n20$/, '자리에 앉아'] /* [GW309_NEW_1201] 309 새 글 «안내된 자리에 앉아 기다려 주세요»(대표님 01:11 · CEO 00:43) — 그 낱말 하나만 */, ['W13', /^guest-w-10m-n10-short/, '예식을']];
+const FINAL_OK = [['W1', /^clap-speech$/, '따뜻한 박수'], ['W1', MIDV_OUT, '따뜻한 박수'], ['W1', /^tribute-hug$/, '따뜻하게 안아'], ['W2', /^guest-w-10m-n20/, '천천히 자리를 잡아'], ['W2', /^guest-w-10m-n20$/, '자리에 앉아'] /* [GW309_NEW_1201] [J177_309_SEAT_1201] 309 새 글 «안내된 자리에 앉아 기다려 주세요» — 지정석 안내 · 대표님 확정 12/1 00:45 · 309 한 줄 · «자리에 앉아» 한 낱말만(다른 줄에 같은 말이 오면 그대로 빨강) */, ['W13', /^guest-w-10m-n10-short/, '예식을']];
 const finalOk = (id, slug, t) => { for (const [i, re, w] of FINAL_OK) if (i === id && re.test(slug)) t = id === 'W13' ? t : t.split(w).join(' '); return t; };
 const finalOkW = (slug, w) => FINAL_OK.some(([i, re, x]) => i === 'W13' && re.test(slug) && x === w);
 function judge(slug, text) {

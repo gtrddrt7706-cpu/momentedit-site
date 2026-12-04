@@ -467,6 +467,8 @@
   if (O.DECL_TITLES) O.DECL_TITLES.slice(0, 4).forEach(function (t) {
     ['', '-ex2', '-ex3', '-ex4'].forEach(function (ex, i) { EXTRA[O.declInSlug('narr-declare-in-friend' + ex, t[0])] = O.declInText(i, t[1]); });
     EXTRA[O.declInSlug('bridge-b9-declare-seat-end', t[0])] = O.declSeatText(t[1]); });
+  /* ★[J177_268_NEW_1201 J-1129-177 · CEO 23:05 · RECON 62f762e] 268(신부 아버님 · 기본 말투)만 새 녹음(3안 글)과 같은 글 — 다른 호칭 · 말투 갈래는 틀 그대로 · 옛 «오늘의 성혼 선언은 신부 아버님께서 직접 …» 되살리기 금지 */
+  if (EXTRA['narr-declare-in-friend-bdad']) EXTRA['narr-declare-in-friend-bdad'] = '다음은 성혼선언입니다. 두 사람이 부부가 되었음을, 오늘은 신부 아버님의 목소리로 선언해 주시겠습니다.';
   /* ★★[CLOSING_LINE_1031 검토 178] 마무리 멘트 글 — 이미 녹음된 문장만(새 글 0) · 원천 문장은 그 클립의 EXTRA 하나(손으로 옮겨 적지 않는다) ·
        [줄 주인 · 문장] 묶음 — 줄 주인은 녹음한 목소리(안내 = 진희 · 진행 = 우성 · 빌려 오는 자리 그대로) */
   var _sents = function (t) { return String(t || '').match(/[^.!?]+[.!?]/g).map(function (x) { return x.trim(); }); };
