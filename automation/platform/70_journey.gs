@@ -2680,8 +2680,8 @@ function addBalanceColumns() { _requireAdmin();
 }
 /* ★[TEST_PICK_1204 2026-12-04 CEO 19:24 · 대표님 «추천대로» · J-1129-151] 시험 고객 코드를 사람이 찾아 적지 않는다.
    TEST_SEND_CODE 가 비어 있으면 Customers 에서 «이름에 시험 · 테스트 · test»(adminCountsOnly 의 isTest 와 같은 자) 이면서
-   연락처(숫자만) = 스크립트 속성 ADMIN_PHONE(숫자만) 인 줄을 찾는다 — 딱 하나일 때만 그 코드를 TEST_SEND_CODE 에 적고 쓴다.
-   0개 · 둘 이상이면 보내지 않고 멈춘다(남의 번호로 가지 않게). 로그에는 개수와 가린 코드(앞 2자)만 — 번호 · 이름은 찍지 않는다.
+   연락처(숫자만) = 스크립트 속성 ADMIN_PHONE(숫자만) 인 줄만 후보로 삼는다 — 연락처가 대표님 번호인 줄뿐이라 남의 번호로 가지 않는다.
+   0개면 멈춘다 · 여럿이면 그 시험을 보낼 수 있는 첫 후보([TEST_PICK2_1204]). 로그에는 개수와 가린 코드(앞 2자)만 — 번호 · 이름은 찍지 않는다.
    testSendCheckMe = 보내지 않고 준비만 본다(후보 수 · T24 남은 것 수 · T25 도착 시각 있음). */
 function _testSendPick_() { _gsr_();   // [TEST_PICK_1204] 후보 찾기 · 보내지 않음
   var adm = String(PropertiesService.getScriptProperties().getProperty('ADMIN_PHONE') || '').replace(/[^0-9]/g, '');
@@ -2698,31 +2698,39 @@ function _testSendPick_() { _gsr_();   // [TEST_PICK_1204] 후보 찾기 · 보�
   });
   return { n: codes.length, codes: codes };
 }
-function _testSendCode_() { _gsr_();   // [TEST_PICK_1204] 시험 발송에 쓸 코드 하나(없으면 멈춤)
-  var pr = PropertiesService.getScriptProperties(), c = String(pr.getProperty('TEST_SEND_CODE') || '').trim();
+function _testSendCode_(need) { _gsr_();   // [TEST_PICK_1204] 시험 발송에 쓸 코드 하나(없으면 멈춤) · need = 't24' | 't25' | ''
+  var c = String(PropertiesService.getScriptProperties().getProperty('TEST_SEND_CODE') || '').trim();
   if (c) return c;
   var p = _testSendPick_();
-  if (p.n !== 1) throw new Error('시험 고객 후보 ' + p.n + '개' + (p.why ? ' · ' + p.why : '') + ' — 딱 하나일 때만 보낸다(관리자에서 시험 고객 하나를 대표님 번호로)');
-  pr.setProperty('TEST_SEND_CODE', p.codes[0]);
-  Logger.log('TEST_SEND_CODE 채움 · ' + p.codes[0].slice(0, 2) + '***');
+  if (!p.n) throw new Error('시험 고객 후보 0개' + (p.why ? ' · ' + p.why : '') + ' — 관리자에서 시험 고객 하나를 대표님 번호로');
+  /* [TEST_PICK2_1204 4-1 19:55 · 실측 후보 2개] 후보는 모두 연락처 = ADMIN_PHONE 이라 여럿이어도 대표님 폰으로만 간다 —
+     그중 «그 시험을 보낼 수 있는»(T24 = 남은 것 있음 · T25 = 도착 시각 있음) 첫 후보를 고른다 · 없으면 첫 후보(보내는 함수가 까닭을 돌려준다) */
+  for (var i = 0; i < p.codes.length; i++) {
+    var cu = null; try { cu = findCustomerByCode(p.codes[i]); } catch (e) { cu = null; } if (!cu) continue;
+    var ok = true;
+    try { if (need === 't24') ok = (_prepCheckItems_(cu).items || []).length > 0; else if (need === 't25') ok = !!_eveVars_(cu).arrive; } catch (e) { ok = false; }
+    if (ok) { Logger.log('시험 고객 ' + (i + 1) + '/' + p.n + ' · ' + p.codes[i].slice(0, 2) + '***'); return p.codes[i]; }
+  }
   return p.codes[0];
 }
-function testSendCheckMe() { _requireAdmin();   // [TEST_PICK_1204] 보내지 않고 준비만 본다
-  var c = '', out = {};
-  try { c = _testSendCode_(); } catch (e) { out = { ok: false, error: String(e && e.message || e) }; Logger.log(JSON.stringify(out)); return out; }
-  var cust = findCustomerByCode(c); if (!cust) { out = { ok: false, error: '그 코드의 고객이 없어요' }; Logger.log(JSON.stringify(out)); return out; }
-  var it = { items: [] }; try { it = _prepCheckItems_(cust); } catch (e) {}
-  var x = {}; try { x = _eveVars_(cust); } catch (e) {}
-  out = { ok: true, code: c.slice(0, 2) + '***', t24Left: (it.items || []).length, t25Arrive: !!x.arrive };
+function testSendCheckMe() { _requireAdmin();   // [TEST_PICK_1204] 보내지 않고 준비만 본다 · [TEST_PICK2_1204] 후보마다
+  var pr = String(PropertiesService.getScriptProperties().getProperty('TEST_SEND_CODE') || '').trim();
+  var p = pr ? { n: 1, codes: [pr] } : _testSendPick_(), rows = [];
+  p.codes.forEach(function (c) {
+    var cu = null; try { cu = findCustomerByCode(c); } catch (e) { cu = null; }
+    var it = { items: [] }, x = {}; if (cu) { try { it = _prepCheckItems_(cu); } catch (e) {} try { x = _eveVars_(cu); } catch (e) {} }
+    rows.push({ code: c.slice(0, 2) + '***', found: !!cu, t24Left: (it.items || []).length, t25Arrive: !!x.arrive });
+  });
+  var out = { ok: p.n > 0, n: p.n, why: p.why || '', rows: rows };
   Logger.log(JSON.stringify(out)); return out;
 }
 /* ★[TEST_SEND_ME_1204 부장 · 4-1] GAS 편집기는 함수에 인자를 넣어 실행할 수 없다 — 시험 고객 개인코드는 스크립트 속성 TEST_SEND_CODE 에 두고,
    편집기 드롭다운에서 이 둘을 고른다. 본문은 testPrepCheckSend · testEveReminderSend(PREPCHK_T24_1204) 그대로 · 돌려준 값은 실행 로그에 */
 function testPrepCheckSendMe() { _requireAdmin();   // [TEST_SEND_ME_1204] T24 시험 · 코드는 TEST_SEND_CODE
-  var c = _testSendCode_();   // [TEST_PICK_1204] 비어 있으면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 하나를 찾아 채운다
+  var c = _testSendCode_('t24');   // [TEST_PICK_1204] 비어 있으면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 중 보낼 수 있는 하나
   var r = testPrepCheckSend(c); Logger.log(JSON.stringify(r)); return r;
 }
 function testEveReminderSendMe() { _requireAdmin();   // [TEST_SEND_ME_1204] T25 시험 · 코드는 TEST_SEND_CODE
-  var c = _testSendCode_();   // [TEST_PICK_1204] 비어 있으면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 하나를 찾아 채운다
+  var c = _testSendCode_('t25');   // [TEST_PICK_1204] 비어 있으면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 중 보낼 수 있는 하나
   var r = testEveReminderSend(c); Logger.log(JSON.stringify(r)); return r;
 }
