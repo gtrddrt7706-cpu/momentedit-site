@@ -173,6 +173,7 @@ const PROPS = {
      늑대를 부르는 경고는 점검 전체를 안 믿게 만든다 — option 으로 낮추고 사실을 적는다. */
   SOLAPI_KEY: ['option', '개인코드 찾기 알림톡용 옛 이름 (지금은 95_notify 의 SOLAPI_API_KEY 로 폴백)', ''],
   SOLAPI_SECRET: ['option', '개인코드 찾기 알림톡용 옛 이름 (지금은 95_notify 의 SOLAPI_API_SECRET 로 폴백)', ''],
+  TEST_SEND_CODE: ['option', '시험 발송 입구(testPrepCheckSendMe · testEveReminderSendMe · 70_journey)가 쓸 시험 고객 개인코드 하나 · 비면 그 입구가 멈춘다 [TEST_SEND_ME_1204]', ''],
   SOLAPI_TPL_FINDCODE: ['option', '개인코드 찾기 알림톡 템플릿 ID — 비면 메일로 나간다(고장 아님)', ''],
   TOSS_SECRET_KEY: ['needs', 'PAY_CARD_ENABLED', '카드결제 승인'],
   TOSS_CLIENT_KEY: ['needs', 'PAY_CARD_ENABLED', '카드결제 화면'],

@@ -5226,10 +5226,9 @@ function ensureLedFab(d){
     existing.innerHTML='<span class="me-fab-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.2h8.5L19 7.5V20.8H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3.2V7.5H19M9 12h6M9 15.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
     existing.addEventListener('click', openLedModal);
     stack.insertBefore(existing, stack.firstChild);   // 챗 아이콘 위에
-    try{ if(localStorage.getItem('me_ledtip_v1')!=='o'){ localStorage.setItem('me_ledtip_v1','o');   // MPD_G7 무라벨 문서 아이콘 발견성 — 첫 진입 1회 툴팁(§9-5-③)
+    try{ if(localStorage.getItem('me_ledtip_v1')!=='o'){   // MPD_G7 무라벨 문서 아이콘 발견성 — 첫 진입 1회 툴팁(§9-5-③)
       // ★FAB_STACK_FIXED(2026-07-25): stack.style.position='relative' 재추가 금지 — .me-fab-stack은 position:fixed(우측 중앙)이고 인라인 relative가 이를 덮어써 FAB 3종(내역·챗·맨위로)이 문서 흐름으로 떨어지던 실사고. 툴팁(absolute)의 컨테이닝 블록은 fixed 부모로 충분.
-      var _tip=document.createElement('div'); _tip.className='me-fab-tip'; _tip.textContent='내 내역 · 계약서·영수증이 여기 있어요';
-      stack.appendChild(_tip); setTimeout(function(){ if(_tip.parentNode) _tip.parentNode.removeChild(_tip); }, 5000);
+      _ledFabTip(stack, 0);   // [FAB_TIP_NO_COVER · FAB_TIP_SEEN_15] 덮는 자리면 0.7초마다 다시 본다(드레스와 같은 길)
     } }catch(e){}
   } else if(existing.parentNode!==stack){
     stack.insertBefore(existing, stack.firstChild);   // 위젯이 늦게 떠 body에 붙었던 경우 스택으로 이동
@@ -5274,7 +5273,7 @@ function ensureDressFab(d){
     ex=document.createElement('button'); ex.type='button'; ex.id='mp_dressFab'; ex.className='me-fab'; ex.setAttribute('aria-label','드레스 · 소품 · 부케');
     /* [DRESS_FAB_ICO] 그림 폭 20(치마 밑단 2.7 ~ 21.3) · 선 1.6 — 말풍선(폭 18 + 선)과 눈으로 같은 무게(코워크 GPT 2차 · 1024) */
     ex.innerHTML='<span class="me-fab-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.6 3.3a1.4 1.4 0 1 1 1.4 1.4v1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6 7.9 8.9l1.4 4.3L2.7 20.7c5.9 1.4 12.7 1.4 18.6 0L14.7 13.2l1.4-4.3L12 6ZM9.3 13.2h5.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="me-fab-nm" aria-hidden="true">드레스 · 소품 · 부케</span>';
-    document.addEventListener('keydown', function(e){ if(e.key!=='Escape') return; var t=document.querySelector('.me-fab-tip2'); if(t&&t.parentNode) t.parentNode.removeChild(t); });   // [DRESS_TIP_ESC] 1회 말풍선을 닫는다 · 이름표 Esc 는 줄 공통(fab-names.js)
+    document.addEventListener('keydown', function(e){ if(e.key!=='Escape') return; var t=document.querySelector('.me-fab-tip2'); if(t&&t.parentNode){ t.parentNode.removeChild(t); try{ localStorage.setItem('me_drfabtip_v1','o'); }catch(e){} } });   // [DRESS_TIP_ESC] · 직접 닫으면 «봤음»(FAB_TIP_SEEN_15) 1회 말풍선을 닫는다 · 이름표 Esc 는 줄 공통(fab-names.js)
     ex.addEventListener('click', function(){ var cd=ex._d; openDressPicker((cd&&cd.consult&&cd.consult.dress)||null, { after:true, key:String((cd&&cd.code)||'') }); });   // ★[DRESS_FAB_LATEST] 누른 때의 고객 · 예약(처음 만든 때의 d 가 아니다)   // 답이 이 기기에 있으면 결과로 바로(스티커와 같은 열쇠 · 개인코드)
   }
   if(ex.parentNode!==stack || ex.nextSibling!==chat){ if(chat && chat.parentNode===stack) stack.insertBefore(ex, chat); else stack.insertBefore(ex, stack.firstChild); }   // «상담 도우미» 바로 위
@@ -5284,6 +5283,41 @@ function ensureDressFab(d){
   _dressFabTip(stack, ex);
 }
 /* ★[DRESS_TIP_SEEN 1030 코워크 GPT 최종 9] 1회 말풍선 4.5초는 처음 자동 안내에만 · 다른 창이 열려 있거나 아이콘이 가려져 있으면 미룬다 · 실제로 보인 뒤에 «본 기록» · Esc 로 닫힌다 */
+/* ★[FAB_TIP_NO_COVER 2026-12-04 부장 · 0-D 확인 B] 오른쪽 아이콘 옆 1회 말풍선이 본문 줄의 단추(정하기 · 고치기 …)를 덮었다(폰 390 · 라이브).
+   말풍선이 뜰 자리에 단추 · 링크 · 입력칸이 있으면 뜨지 않고(드레스는 비는 자리를 기다린다 · 내 내역은 다음 방문에),
+   떠 있는 동안 스크롤로 단추가 밑에 오면 바로 걷는다. 글 · 위치 · 아이콘 줄(RAIL_LOCKED)은 그대로 */
+function _fabTipCovers(tip){
+  var r=tip.getBoundingClientRect(); if(!r.width||!r.height) return false;
+  var st=tip.parentNode, els=document.querySelectorAll('button,a[href],[role="button"],input,select,textarea,summary,label');
+  for(var i=0;i<els.length;i++){ var e=els[i]; if(st&&st.contains(e)) continue;
+    var q=e.getBoundingClientRect(); if(!q.width||!q.height) continue;
+    if(q.right<=r.left-4||q.left>=r.right+4||q.bottom<=r.top-4||q.top>=r.bottom+4) continue;
+    var cs=getComputedStyle(e); if(cs.visibility==='hidden'||+cs.opacity<0.05) continue;
+    return true; }
+  return false;
+}
+/* [FAB_TIP_SEEN_15 2026-12-04 부장 판정 · 3-1 권함] «봤음»은 1.5초 넘게 떠 있었을 때만 적는다 · 그 전에 단추가 밑에 와 걷히면 그 방문 안에서 다시 기다린다(두 말풍선 다) */
+function _fabTipShow(tip, key, again){
+  tip.style.visibility=''; var t0=Date.now();
+  var st=setTimeout(function(){ if(tip.parentNode && tip.getClientRects().length){ try{ localStorage.setItem(key,'o'); }catch(e){} } }, 1500);
+  _fabTipWatch(tip, function(){ if(Date.now()-t0<1500){ clearTimeout(st); again(); } });
+}
+function _fabTipWatch(tip, onCover){
+  var off=function(){ window.removeEventListener('scroll', chk, true); window.removeEventListener('resize', chk); };
+  var chk=function(){ if(!tip.parentNode){ off(); return; } if(_fabTipCovers(tip)){ tip.parentNode.removeChild(tip); off(); if(onCover) onCover(); } };
+  window.addEventListener('scroll', chk, {capture:true, passive:true}); window.addEventListener('resize', chk);
+}
+function _ledFabTip(stack, n){
+  try{ if(localStorage.getItem('me_ledtip_v1')==='o') return; }catch(e){ return; }
+  var btn=document.getElementById('mp_ledFab'); if(!btn || btn.style.display==='none' || n>600) return;   // 오래(약 7분) 못 띄우면 다음 방문에
+  var again=function(){ setTimeout(function(){ _ledFabTip(stack, n+1); }, 700); };
+  if(stack.querySelector('.me-fab-tip') || !btn.offsetParent) return again();
+  var tip=document.createElement('div'); tip.className='me-fab-tip'; tip.textContent='내 내역 · 계약서·영수증이 여기 있어요';
+  tip.style.visibility='hidden'; stack.appendChild(tip);
+  if(_fabTipCovers(tip)){ stack.removeChild(tip); return again(); }   // [FAB_TIP_NO_COVER] 줄 단추를 덮는 자리면 비는 자리를 기다린다
+  _fabTipShow(tip, 'me_ledtip_v1', again);
+  setTimeout(function(){ if(tip.parentNode) tip.parentNode.removeChild(tip); }, 5000);
+}
 function _dressTipBlocked(btn){
   if(document.hidden) return true;
   try{ if(_mpFsOpen() || _ovlOpen() || _wizCurId()) return true; }catch(e){}
@@ -5303,9 +5337,9 @@ function _dressFabTip(stack, btn, n){
   var again=function(){ _DRTIP_WAIT=1; setTimeout(function(){ _dressFabTip(stack, btn, n+1); }, 700); };
   if(stack.querySelector('.me-fab-tip') || !btn.offsetParent || _dressTipBlocked(btn)) return again();   // 다른 1회 안내(«내 내역»)가 떠 있거나 가려져 있으면 차례를 기다린다
   var tip=document.createElement('div'); tip.className='me-fab-tip me-fab-tip2'; tip.innerHTML='드레스·소품·부케<br>여기서 언제든 다시 살펴보세요';
-  tip.style.top=(btn.offsetTop+4)+'px'; stack.appendChild(tip);
-  var seen=function(){ if(tip.parentNode && tip.getClientRects().length){ try{ localStorage.setItem('me_drfabtip_v1','o'); }catch(e){} } };
-  if(window.requestAnimationFrame) requestAnimationFrame(seen); else seen();
+  tip.style.top=(btn.offsetTop+4)+'px'; tip.style.visibility='hidden'; stack.appendChild(tip);
+  if(_fabTipCovers(tip)){ stack.removeChild(tip); return again(); }   // [FAB_TIP_NO_COVER] 줄 단추를 덮는 자리면 비는 자리를 기다린다
+  _fabTipShow(tip, 'me_drfabtip_v1', again);   // [FAB_TIP_SEEN_15]
   setTimeout(function(){ if(tip.parentNode) tip.parentNode.removeChild(tip); }, 4500);
 }
 // 청첩장 샘플 바로가기 FAB — 제작 단계(청첩장 작업 중)에만 우측 스택에 등장, 완료·단계 종료 시 사라짐.
@@ -6483,7 +6517,7 @@ function _softHint(el, test, msg){
 }
 function _fmtEmailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
 function _fmtPhoneOk(v){ var d=window.meTelDigits?meTelDigits(v):v.replace(/[^0-9]/g,''); return d.length>=9 && d.length<=11; }   // [PHONE_AUTOFILL_82] «+82 10-…» 도 맞는 번호다
-/* [PHONE_AUTOFILL_82] 계약서에 찍히는 연락처 — 자동완성 «+82 10-7349-7706» 을 «010-7349-7706» 으로. 국내 표기로 적은 값은 적은 그대로 둔다 */
+/* [PHONE_AUTOFILL_82] 계약서에 찍히는 연락처 — 자동완성 «+82 10-0000-0001» 을 «010-0000-0001» 으로. 국내 표기로 적은 값은 적은 그대로 둔다 */
 function _telClean(v){ var s=String(v||'').trim(); if(!/^(\+|00)/.test(s)||!window.meTelDigits) return s; var d=meTelDigits(s); return /^01[016789][0-9]{7,8}$/.test(d)?d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):s; }
 function _fmtAcctOk(v){ return /\d{6,}/.test(v.replace(/[^0-9]/g,'')); }
 function _wireCiHints(){
@@ -8990,8 +9024,9 @@ function _prhCheck(mk, on, el){
    ★기능 스위치 — PREPCHK_ON 이 false 면 지금 «준비할 것» 줄 · 화면이 한 글자도 안 바뀐다(scripts/audit/prep-hub.mjs).
      실화면 확인은 검사가 addInitScript 로 넣는 window.__PREPCHK_FORCE===true 일 때만 · URL 값으로 켜지 않는다(고객이 켤 수 없게).
      켜는 것은 부장 확인 뒤 한 줄 PR. */
-var PREPCHK_ON=false;   // [PREPCHK_1129] 준비 체크 단계 1
-function _pcOn(){ return !!((PREPCHK_ON || window.__PREPCHK_FORCE===true) && window.PrepCheck && window.SendList); }
+var PREPCHK_ON=true;   // [PREPCHK_1129] 준비 체크 단계 1 · ★[PREPCHK_T24_1204 2026-12-04 부장 J-1129-151 · T24 12/1 승인 · CEO «승인 날 바로 켬»] 켬
+function _pcOn(){ if (window.__PREPCHK_FORCE===false) return false;   /* [PREPCHK_T24_1204] 검사가 끈 판(옛 «준비할 것»)을 재는 길 · addInitScript 만 */
+  return !!((PREPCHK_ON || window.__PREPCHK_FORCE===true) && window.PrepCheck && window.SendList); }
 function _pcKeyOf(p){ return 'me_prepchk_'+String((p&&p.code)||((window._mpStateD||{}).code)||''); }
 function _pcRaw(p){ try{ var v=localStorage.getItem(_pcKeyOf(p)); return { raw:v?JSON.parse(v):null, store:true }; }catch(e){ return { raw:null, store:false }; } }   // 저장소를 못 쓰면 띠가 늘 질문을 보이고 자동으로 열지 않는다
 function _pcPut(p, rec){ try{ localStorage.setItem(_pcKeyOf(p), JSON.stringify({ b:rec.b||'', asked:rec.asked||[], auto:rec.auto?1:0 })); return true; }catch(e){ return false; } }
@@ -13540,7 +13575,7 @@ function prodConfirmHtml(p, inv){
        표시(`_fLive`)로 게이트를 열면 [CF_GATE_ONE]이 없앤 죽은 버튼이 그대로 되살아난다 —
        시뮬레이션으로 확인했다: `_fLive`면 버튼이 서는데 서버는 「식순과 최종 확정을 완료한 뒤…」로 거절.
        ★[FIN_DRINK_FILL]이 들어간 뒤로는 파생 저장이 실제로 통과하므로 `_fDone`이 정상적으로 선다.
-         그래도 두 가지 창은 남는다 — ①치유 저장이 오가는 몇 초 ②30명 초과(서버가 정말로 거절).
+         그래도 두 가지 창은 남는다 — ①치유 저장이 오가는 몇 초 ②35명 초과(서버가 정말로 거절).
          그 둘은 아래에서 **다른 말로** 안내한다. 「좌석·음료를 마치세요」는 그 경우 거짓말이다. */
     /* ★[CF_HEADS_MISSING] `_fHas` 로 본다 — 트랙 딱지(_fDone)만이 아니라 **저장된 인원이 실제로 있는가**.
        서버는 이 상태에서도 확정을 통과시키고 core 를 빈 채로 남긴다(샌드박스 실측) — 화면이 먼저 막는다. */
@@ -13580,7 +13615,7 @@ function _seatFinHeal(p){
     if((t.seat||'')!=='완료') return;
     var n=_seatPlacedCount(sd.tables); if(!n) return;
     if((t.final||'')==='완료' && fd.headcount) return;
-    if(n>MP_FINAL_POLICY.max) return;   // 30명 초과는 서버가 거절한다(디렉터 조정이 먼저) — 두드려도 안 열린다
+    if(n>MP_FINAL_POLICY.max) return;   // 35명 초과는 서버가 거절한다(디렉터 조정이 먼저) — 두드려도 안 열린다
     _finHealed=true;
     var P=MP_FINAL_POLICY, st=Math.max(0,n-P.seats), nf={};
     for(var k in fd){ if(Object.prototype.hasOwnProperty.call(fd,k)) nf[k]=fd[k]; }

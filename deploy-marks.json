@@ -950,7 +950,7 @@
    "file": "00_platform-config",
    "fn": "_crKR",
    "mark": "PHONE_AUTOFILL_82",
-   "why": "현금영수증 번호의 «8210…»(자동완성 +82 를 숫자만 남긴 값)을 010 으로 바꾸는 자리. 이 파일이 옛것이면 70_journey 가 숫자만 남기기로 물러나 «821073497706» 이 그대로 저장되고 관리자가 그 번호를 홈택스에 넣는다"
+   "why": "현금영수증 번호의 «8210…»(자동완성 +82 를 숫자만 남긴 값)을 010 으로 바꾸는 자리. 이 파일이 옛것이면 70_journey 가 숫자만 남기기로 물러나 «821000000001» 이 그대로 저장되고 관리자가 그 번호를 홈택스에 넣는다"
   },
   {
    "file": "70_journey",
@@ -4343,10 +4343,70 @@
    "why": "상담 신청 임시고정 바닥 앞 새 날짜 저장 안 함(CAL_FLOOR_SRV_1130)"
   },
   {
+   "file": "70_journey",
+   "fn": "sendPrepChecks",
+   "mark": "PREPCHK_T24_1204",
+   "why": "T24 준비 체크 안내(PREPCHK_T24_1204) — 옛것이면 예약 실행이 «없는 함수»"
+  },
+  {
+   "file": "70_journey",
+   "fn": "setupAllTriggers",
+   "mark": "PREPCHK_T24_1204",
+   "why": "sendPrepChecks 11시 줄(PREPCHK_T24_1204)"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_nfCustomerMsg",
+   "mark": "PREPCHK_T24_1204",
+   "why": "cust.prepCheck 문구 · T25 «남은 준비» 날 뒷 문장 빼기(PREPCHK_T24_1204)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pckList_",
+   "mark": "PCK_LIST_CUT_1204",
+   "why": "T24 #{목록} 첫 항목이 25자를 넘으면 24자 + «…»"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testPrepCheckSendMe",
+   "mark": "TEST_SEND_ME_1204",
+   "why": "편집기에서 인자 없이 시험 발송(TEST_SEND_ME_1204) — 이 파일이 옛것이면 드롭다운에 «testPrepCheckSendMe»가 없다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testEveReminderSendMe",
+   "mark": "TEST_SEND_ME_1204",
+   "why": "편집기에서 인자 없이 시험 발송(TEST_SEND_ME_1204) — 이 파일이 옛것이면 드롭다운에 «testEveReminderSendMe»가 없다"
+  },
+  {
    "file": "admin",
    "fn": "_isOwnerRun_",
    "mark": "OWNER_MAIL_PROP_1204",
    "why": "소유자 판정이 속성 목록을 읽음(OWNER_MAIL_PROP_1204)"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_kakaoSend_",
+   "mark": "PHONE_REDACT_1204",
+   "why": "주석 속 실제 휴대폰 번호를 0으로(동작 같음 · PHONE_REDACT_1204)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testSendCheckMe",
+   "mark": "TEST_PICK_1204",
+   "why": "시험 발송 준비 보기(후보 수 · T24 남은 것 수 · T25 도착 시각) · 보내지 않음"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_testSendCode_",
+   "mark": "TEST_PICK_1204",
+   "why": "TEST_SEND_CODE 가 비면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 딱 하나일 때만 채움"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testPrepCheckSendMe",
+   "mark": "TEST_PICK_1204",
+   "why": "T24 시험이 _testSendCode_ 로 코드를 얻는다(옛것이면 «TEST_SEND_CODE 비어 있음»에서 멈춘다)"
   }
  ],
  "fns": {
@@ -4525,6 +4585,12 @@
    "_holdCalDelete",
    "sendEveReminders",
    "_eveVars_",
+   "sendPrepChecks",
+   "_pckVideoToday_",
+   "_pckList_",
+   "_prepCheckItems_",
+   "testPrepCheckSend",
+   "testEveReminderSend",
    "sendHoldExpiryNotices",
    "sendArchiveExpiryNotices",
    "handleSaveRefundAccount",
@@ -4559,7 +4625,12 @@
    "_trigKnownAdd_",
    "_trigMark_",
    "setupAllTriggers",
-   "addBalanceColumns"
+   "addBalanceColumns",
+   "_testSendPick_",
+   "_testSendCode_",
+   "testSendCheckMe",
+   "testPrepCheckSendMe",
+   "testEveReminderSendMe"
   ],
   "80_production": [
    "handleSaveProductionBase",
@@ -5376,6 +5447,7 @@
    "_PAY_LOCK_BUSY",
    "CR_BAD_MSG",
    "PUB_LEVELS",
+   "PCK_NAME",
    "PG",
    "SCRIPT_PURGE_ON",
    "SCRIPT_PURGE_KEYS"
@@ -5525,6 +5597,7 @@
   "sendMidReminders",
   "sendArchiveExpiryNotices",
   "sendVideoDueNotices",
+  "sendPrepChecks",
   "sendEveReminders",
   "aiDaily",
   "weeklyBackup",
@@ -5631,7 +5704,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-04 15:25 · cd63aaa",
+ "_생성": "2026-12-04 19:23 · cf6b0d8",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6060,6 +6133,12 @@
    "b": ""
   },
   {
+   "key": "TEST_SEND_CODE",
+   "kind": "option",
+   "a": "시험 발송 입구(testPrepCheckSendMe · testEveReminderSendMe · 70_journey)가 쓸 시험 고객 개인코드 하나 · 비면 그 입구가 멈춘다 [TEST_SEND_ME_1204]",
+   "b": ""
+  },
+  {
    "key": "TOSS_CLIENT_KEY",
    "kind": "needs",
    "a": "PAY_CARD_ENABLED",
@@ -6271,5 +6350,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "bfcfd4161a93"
+ "_표식서명": "37d96c5a4d71"
 }
