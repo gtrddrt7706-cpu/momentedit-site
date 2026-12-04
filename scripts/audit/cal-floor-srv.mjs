@@ -18,7 +18,7 @@ ok(G._calFloorBad_('2027-05-01', ['2027-05-01']) === '' && G._calFloorBad_('2027
 // ② 값이 화면과 같다
 const gs = rd('automation/platform/70_journey.gs'); const srv = (gs.match(/var CAL_FLOOR_YMD = '(\d{4}-\d{2}-\d{2})';/) || [])[1];
 let scr = '', where = '';
-if (fs.existsSync(path.join(ROOT, 'assets/cal-floor.js'))) { scr = (rd('assets/cal-floor.js').match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || ''; where = 'assets/cal-floor.js'; }
+if (fs.existsSync(path.join(ROOT, 'assets/cal-floor.js'))) { scr = (rd('assets/cal-floor.js').match(/var FLOOR = '(\d{4}-\d{2}-\d{2})'/) || [])[1] || '';   /* 머리 주석의 날짜를 집지 않게 값 줄만 읽는다(3-1 #1932 + #1929 같이 돌린 판에서 찾음) */ where = 'assets/cal-floor.js'; }
 else { const m = rd('inquiry.html').match(/var OPEN = new Date\((\d{4}), (\d{1,2}), (\d{1,2})\);/); if (m) scr = m[1] + '-' + String(+m[2] + 1).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0'); where = 'inquiry.html OPEN'; }
 ok(srv && scr && srv === scr, '④ 서버 값 = 화면 값(' + where + ')', srv + ' / ' + scr);
 // ③ 네 길 — 실제 함수로
