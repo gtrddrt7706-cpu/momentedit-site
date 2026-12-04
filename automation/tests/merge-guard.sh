@@ -25450,6 +25450,32 @@ chk "if (!c) throw new Error('TEST_SEND_CODE 비어 있음');" automation/platfo
 if command -v node >/dev/null 2>&1; then _tsm=$(node scripts/audit/test-send-me.mjs 2>&1); _tsmr=$?
   if [ "$_tsmr" = 0 ]; then echo 'ok test-send-me: 관리자 아니면 멈춤 · TEST_SEND_CODE 비면 멈춤 · 채우면 그 코드로 본문 한 번'; else echo 'FAIL test-send-me: 시험 발송 입구 — node scripts/audit/test-send-me.mjs'; printf '%s\n' "$_tsm" | grep -E '^FAIL' | sed 's/^/    /'; fail=1; fi
 fi
+# ★★[DECL_NAR_PICK_1204 2026-12-04 J-1129-200/201 · 대표님 11/30 23:13(사회자 없음 · 읽는 길 둘) · 12/4 12:39 «추천대로»(문구 6안 · 기본 C) · 12:41(맺음 · 날짜 자동) · 부장 12:35 판정 다섯]
+#   DECLARE_BY_PERSON(10/12 «나레이션은 선언하지 않는다»)을 바꾼 결정 — 성혼 선언 «나레이션으로» 아래 «문구 고르기» 6(A~F) · 고른 글에 고객 시트 이름 · 예식일 자동(입력 · 확인 칸 없음).
+#   글 · 짧은 이름 · 길이(이름 판 초) · 소리 자리(assets/audio/declare/narr-A~F.mp3 · 이름 없는 기본 판) = assets/decl-nar.js 한 곳 · 읽는 길 칩 둘(«빼기» 없음) ·
+#   «가족 · 지인이 직접 읽음» = 지금 선언문 그대로 + 첫머리만 «신랑 ○○○ 군, 신부 ○○○ 양은,» · 저장 S.declHow(narr · person · '' = 안 고름 = 가족 · 지인) · S.declPick(A~F · '' = C).
+#   ★스위치 ME_DECL_NAR.ON 은 꺼진 채 들어갔다 — 엔진(1부 ritual-cue)이 고른 안을 트는 PR 과 같은 날 켠다. 켜는 PR 이 아래 «ON = false» 줄을 «true» 로 바꾼다(검사 은퇴 길).
+chk 'DECL_NAR_PICK_1204' assets/decl-nar.js 1
+chk 'DECL_NAR_PICK_1204' order-preview.html 12
+chk 'var ON = false;   /\* \[DECL_NAR_ON\] \*/' assets/decl-nar.js 1
+chk "var CLOSE = ', 모먼트 에디트가 하객 여러분과 함께.';" assets/decl-nar.js 1
+chk "L('declHow','읽는 길',\[\['narr','나레이션으로'\],\['person','가족 · 지인이 직접 읽음'\]\],_dnHow(),false)" order-preview.html 1   # 칩 둘 · 빼기 없음(판정 4)
+nochk "\['person','가족 · 지인이 직접 읽음'\],\[" order-preview.html 0   # 셋째 칩(빼기 등) 되살리지 않기
+chk '<script src="/assets/decl-nar.js?v=' order-preview.html 1
+chk "_noteToast('아직 들어 볼 소리를 준비 중이에요')" order-preview.html 1   # 판정 2 · [AI_PLAY_READY] 꼴
+chk 'DECL_NAR_PICK_1204' scripts/audit/decl-nar-pick.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/decl-nar-pick.mjs >/dev/null 2>&1; _dnp=$?; if [ "$_dnp" = 1 ]; then echo 'FAIL decl-nar-pick: 성혼 선언 «문구 고르기»(칩 둘 · 6안 · 길이 · 이름 · 날짜 · 맺음 자리 · 들어 보기) — node scripts/audit/decl-nar-pick.mjs'; fail=1; fi; fi
+# ★[DECL_NAR_TEXT3_1204 2026-12-04 부장 12:52 판정 · 1-0 설계서 ae3a734 «나레이션으로일 때 빌더 글 셋» · 부장 12:55] 스위치 뒤 미리 넣은 글 셋 + 외칠 말 굵게
+#   ① 머리 설명 «나레이션이 두 분의 이름과 예식일을 넣어 성혼을 선언해요» · C «나레이션이 선언하고, 하객이 박수와 한마디로 함께해요» · 길이 = 고른 안(C 36 + 사람 구간 14 = 50)
+#   ② 부탁드릴 것 «읽어 주실 분 정하기» 없음(prepOf · 역할 카드) · C 만 안내 «하객 한마디는 당일 나레이션이 안내해요» ③ ④ 순간 아래 «나레이션(…) · 약 N초» · 가족 · 지인 길은 지금 글
+chk 'DECL_NAR_TEXT3_1204' assets/decl-nar.js 1
+chk "var HEAD = '나레이션이 두 분의 이름과 예식일을 넣어 성혼을 선언해요';" assets/decl-nar.js 1
+chk "head: '나레이션이 선언하고, 하객이 박수와 한마디로 함께해요', prepNote: '하객 한마디는 당일 나레이션이 안내해요'" assets/decl-nar.js 1
+chk "C: { nm: '하객 함께', sec: 36, live: 14," assets/decl-nar.js 1
+chk "case 'declare': { if (S && S.declHow === 'narr' && declNarOn()) return \[\];" assets/ritual-open.js 1
+chk 'DECL_NAR_TEXT3_1204' order-preview.html 5
+chk '.dn-v .q-say,.dn-v .q-nm{font-weight:600}' order-preview.html 1
+chk 'try{ _dnStop(); }catch(e){}   /\* \[DECL_NAR_PICK_1204\] 문구 고르기 ▶ 도 소리 하나' order-preview.html 1   # 소리 하나 — DETAIL_R4_1101 ② 머리 꼴(EntryMusic.hush 먼저)은 그대로 두고 _stopMk 뒤에 붙였다(4-1 12/4 14:45)
 # ★[OWNER_MAIL_PROP_1204 · PHONE_REDACT_1204 2026-12-04 CEO 15:24] 공개 저장소에 개인 연락처 0 — 소유자 메일은 스크립트 속성 ADMIN_OWNER_EMAILS · 실제 사례 번호는 주석에서 0 으로
 nochk '@gmail.com' automation/admin/admin.gs
 nochk '73[4]9' automation/platform/00_platform-config.gs

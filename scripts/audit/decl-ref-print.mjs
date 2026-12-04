@@ -37,14 +37,14 @@ function judge(X) {
   want.forEach((w, i) => { if (have[i] !== w) bad.push(`① 원천 선언문 ${i + 1} ≠ 참고 예시 ${i + 1}: «${String(have[i]).slice(0, 30)}…» / «${w.slice(0, 30)}…»`); });
   // ②
   const H = X.html;
-  const need = ['_exNmOk', '_declTxt', '_declNar', '_refCur', '_declRefSave'];
+  const need = ['_exNmOk', '_declTxt', '_declNar', '_refCur', '_declRefSave', '_dnOn', '_declLead', '_dnCust'];   // [DECL_NAR_PICK_1204] _declNar 가 스위치(_dnOn)를 먼저 본다 — 여기서는 window 에 ME_DECL_NAR 가 없어 꺼진 판(= 종전 글)
   const code = need.map((n) => fnSrc(H, n)).join('\n');
   need.forEach((n) => { if (!fnSrc(H, n)) bad.push(`② 식순 화면에 ${n} 가 없다`); });
   const dm = /var DECLBY=\{[\s\S]*?\n\};/.exec(H);
   if (!dm) bad.push('② 식순 화면에 DECLBY 사본이 없다');
   if (!bad.length) {
     const sets = rows.map((r) => [{ n: r.n }]);
-    const run = (S, CUST, setsOrder) => { const cx = { S, CUST, LS: {}, _persist() {}, _lRefSets: () => setsOrder || sets }; vm.createContext(cx); vm.runInContext(dm[0] + '\n' + code, cx); return cx; };
+    const run = (S, CUST, setsOrder) => { const cx = { S, CUST, LS: {}, window: {}, _persist() {}, _lRefSets: () => setsOrder || sets }; vm.createContext(cx); vm.runInContext(dm[0] + '\n' + code, cx); return cx; };
     const N = { groom: '김민준', bride: '이서연' };
     let c = run({}, N);
     if (c._declNar() !== want[0].replace(/^이제 신랑 신부는 /, '이제 신랑 김민준 군과 신부 이서연 양은 ')) bad.push(`② 안 고른 날 ④ 글이 예시 1(이름 넣은 꼴)이 아니다: ${c._declNar().slice(0, 40)}`);
