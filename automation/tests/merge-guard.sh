@@ -25318,3 +25318,13 @@ chk '<script src="/assets/decl-nar.js?v=' order-preview.html 1
 chk "_noteToast('아직 들어 볼 소리를 준비 중이에요')" order-preview.html 1   # 판정 2 · [AI_PLAY_READY] 꼴
 chk 'DECL_NAR_PICK_1204' scripts/audit/decl-nar-pick.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/decl-nar-pick.mjs >/dev/null 2>&1; _dnp=$?; if [ "$_dnp" = 1 ]; then echo 'FAIL decl-nar-pick: 성혼 선언 «문구 고르기»(칩 둘 · 6안 · 길이 · 이름 · 날짜 · 맺음 자리 · 들어 보기) — node scripts/audit/decl-nar-pick.mjs'; fail=1; fi; fi
+# ★[DECL_NAR_TEXT3_1204 2026-12-04 부장 12:52 판정 · 1-0 설계서 ae3a734 «나레이션으로일 때 빌더 글 셋» · 부장 12:55] 스위치 뒤 미리 넣은 글 셋 + 외칠 말 굵게
+#   ① 머리 설명 «나레이션이 두 분의 이름과 예식일을 넣어 성혼을 선언해요» · C «나레이션이 선언하고, 하객이 박수와 한마디로 함께해요» · 길이 = 고른 안(C 36 + 사람 구간 14 = 50)
+#   ② 부탁드릴 것 «읽어 주실 분 정하기» 없음(prepOf · 역할 카드) · C 만 안내 «하객 한마디는 당일 나레이션이 안내해요» ③ ④ 순간 아래 «나레이션(…) · 약 N초» · 가족 · 지인 길은 지금 글
+chk 'DECL_NAR_TEXT3_1204' assets/decl-nar.js 1
+chk "var HEAD = '나레이션이 두 분의 이름과 예식일을 넣어 성혼을 선언해요';" assets/decl-nar.js 1
+chk "head: '나레이션이 선언하고, 하객이 박수와 한마디로 함께해요', prepNote: '하객 한마디는 당일 나레이션이 안내해요'" assets/decl-nar.js 1
+chk "C: { nm: '하객 함께', sec: 36, live: 14," assets/decl-nar.js 1
+chk "case 'declare': { if (S && S.declHow === 'narr' && declNarOn()) return \[\];" assets/ritual-open.js 1
+chk 'DECL_NAR_TEXT3_1204' order-preview.html 5
+chk '.dn-v .q-say,.dn-v .q-nm{font-weight:600}' order-preview.html 1

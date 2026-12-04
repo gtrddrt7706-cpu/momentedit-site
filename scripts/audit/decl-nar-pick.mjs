@@ -6,6 +6,8 @@
 //   ④ D 를 누르면 글이 D 로 · S.declPick = 'D' · 이름 없으면 «신랑 신부 두 사람은,» … «오늘, …»
 //   ⑤ «▶ 들어 보기» — 소리가 없으면 흐림(aria-disabled) + 아래 알림 «아직 들어 볼 소리를 준비 중이에요» · 있으면 재생(■ 멈추기)
 //   ⑥ «가족 · 지인이 직접 읽음» → 호칭 칩 돌아옴 · 지금 선언문 첫머리만 «신랑 ○○○ 군, 신부 ○○○ 양은,» · 390 가로 넘침 없음
+//   ★[DECL_NAR_TEXT3_1204 부장 12:52 · 1-0 ae3a734] 나레이션 길 글 셋 — ⑦ 순간 머리 설명 · 길이(C 50초 = 36 + 박수 · 한마디 14) ⑧ 부탁드릴 것: «읽어 주실 분 정하기» 없음 · C 만 안내 한 줄 ·
+//      «이 역할 전달하기» 선언 카드 없음 ⑨ 흐름 보기(④ 순간 아래 줄) «나레이션(…) · 약 N초» ⑩ «하나, 둘, 셋» · «행복하게 잘 살아라!» 굵게(부장 12:55) · 가족 · 지인 길은 지금 글 그대로
 //   --selftest = C 길이를 34 로 · 맺음 날짜를 빼 놓고 이 검사가 빨개지는지 본다(죽은 검사 막기)
 //   SHOTS=<폴더> 면 스크린샷(전 = 스위치 꺼짐 판 · 뒤 = 켜짐 판)
 //   종료 코드 0 = 통과 · 1 = 실패 · 2 = 재지 못함
@@ -25,7 +27,7 @@ await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const port = srv.addres
 const br = await pw.chromium.launch(); const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const SRC = fs.readFileSync(path.join(ROOT, 'assets/decl-nar.js'), 'utf8');
 const dnSrc = (on, ready) => { let s = SRC.replace('var ON = false;', on ? 'var ON = true;' : 'var ON = false;'); if (ready) s = s.replace('var READY = {};', 'var READY = ' + JSON.stringify(ready) + ';');
-  if (SELF) s = s.replace("sec: 36,", "sec: 34,").replace("if (dt) out.push({ dt: dt }); else out.push({ t: '오늘' });", "out.push({ t: '오늘' });"); return s; };
+  if (SELF) s = s.replace("sec: 36,", "sec: 34,").replace("live: 14,", "live: 10,").replace("if (dt) out.push({ dt: dt }); else out.push({ t: '오늘' });", "out.push({ t: '오늘' });"); return s; };
 const CU = { groom: '김하늘', bride: '이바다', weddingDate: '2027-01-06' };
 const setup = (o) => { try { _lsToastOff(); } catch (e) {} courseStarted = true; S.course = 'open'; S.on = { welcome: 1, vow: 1, ring: 1, declare: 1, letter: 1, tribute: 1, toast: 1 };
   delete S.declTitle; S.declareWho = ''; S.declHow = o.how || ''; S.declPick = o.pick || ''; S.touched = {}; S.tx = {}; S.mkc = {}; S.cueSig = {}; LS.refOpen = {};
@@ -38,6 +40,8 @@ const look = () => { const N = (t) => String(t || '').replace(/\u00a0/g, ' ');  
     howNote: howRow ? ((howRow.querySelector('.ls-gnote') || {}).textContent || '') : '',
     title: !!rg('읽어 주실 분'), nex: !!rg('선언 멘트'), flow: !!(pg0 && pg0.querySelector('.mk-flowsec')),
     opts: [...document.querySelectorAll('.mk-pg .dn-opt')].map((x) => ({ nm: N((x.querySelector('.dn-nm').firstChild || {}).textContent), small: N((x.querySelector('.dn-nm small') || {}).textContent), tag: !!x.querySelector('.dn-tag'), on: x.querySelector('.dn-pick').getAttribute('aria-checked'), pl: x.querySelector('.dn-pl').textContent, dis: x.querySelector('.dn-pl').getAttribute('aria-disabled') })),
+    head: N((document.querySelector('.mk-pg .mk-one') || {}).textContent), dnNote: N((document.querySelector('.mk-pg .mk-dnnote') || {}).textContent), askDecl: /성혼 선언문 읽어 주실 분 정하기|성혼 선언문 낭독 · /.test(document.querySelector('.mk-pg') ? document.querySelector('.mk-pg').textContent : ''),
+    shout: [...document.querySelectorAll('.mk-pg .dn-v .q-say, .mk-pg .dn-v .q-nm')].map((x) => +getComputedStyle(x).fontWeight),
     txt: N((document.querySelector('.mk-pg .dn-v') || {}).textContent), ems: [...document.querySelectorAll('.mk-pg .dn-v em')].map((x) => N(x.textContent)), cues: [...document.querySelectorAll('.mk-pg .dn-v .dn-cue')].map((x) => x.textContent),
     ref: N((document.querySelector('.mk-pg .mk-rbody .mk-rw') || {}).textContent), pick: S.declPick, hw: S.declHow,
     sw: document.scrollingElement.scrollWidth, cw: document.documentElement.clientWidth }; };
@@ -56,7 +60,7 @@ try {
       let a = await pg.evaluate(look);
       if (!on) {
         ok(`${w} ⓪ 스위치 꺼짐 = 읽는 길 칩 없음 · 호칭 칩 그대로`, a.how === null && a.title && a.opts.length === 0, JSON.stringify(a.how));
-        await shot('전_성혼선언'); await pg.close(); continue;
+        await shot('꺼짐_성혼선언'); await pg.close(); continue;   // 전(main) 캡처는 따로 찍는다 — 덮어쓰지 않게
       }
       ok(`${w} ① 읽는 길 칩 둘 · 빼기 없음 · 둘 다 안 눌림`, JSON.stringify(a.how) === JSON.stringify([['나레이션으로', 'false'], ['가족 · 지인이 직접 읽음', 'false']]), JSON.stringify(a.how));
       ok(`${w} ① 안 고른 한 줄`, a.howNote === '고르지 않으시면 가족 · 지인이 직접 읽어요', a.howNote);
@@ -69,9 +73,16 @@ try {
       ok(`${w} ③ 맺음 = 선언 뒤 · «하나, 둘, 셋» 앞 · 날짜 숫자`, /선언합니다\. 2027년 1월 6일, 모먼트 에디트가 하객 여러분과 함께\. 이제 부부가/.test(a.txt), a.txt.slice(150, 260));
       ok(`${w} ③ «하나, 둘, 셋» · «행복하게 잘 살아라!»는 [GUIL_OFF] 명조 글`, (await pg.evaluate(() => [...document.querySelectorAll('.mk-pg .dn-v .q-say, .mk-pg .dn-v .q-nm')].map((x) => x.textContent).join('|'))) === '하나, 둘, 셋|행복하게 잘 살아라!');
       ok(`${w} ③ 굵게 = 이름 둘 · 날짜 · 큐 둘`, JSON.stringify(a.ems) === JSON.stringify(['김하늘', '이바다', '2027년 1월 6일']) && JSON.stringify(a.cues) === JSON.stringify(['(박수)', '(하객 한마디)']), JSON.stringify([a.ems, a.cues]));
+      ok(`${w} ⑦ 머리 설명 · 길이 = C 판(50초)`, a.head === '나레이션이 선언하고, 하객이 박수와 한마디로 함께해요. 약 50초' && D.spanOf('C') === 50, a.head);
+      ok(`${w} ⑧ 부탁 줄 없음 · C 안내 한 줄`, !a.askDecl && a.dnNote === '하객 한마디는 당일 나레이션이 안내해요', JSON.stringify([a.askDecl, a.dnNote]));
+      ok(`${w} ⑩ 외칠 말 둘 다 굵게(600 이상)`, a.shout.length === 2 && a.shout.every((x) => x >= 600), JSON.stringify(a.shout));
+      { const f = await pg.evaluate(async () => { const sl = (ms) => new Promise((r) => setTimeout(r, ms)); for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'done') { idx = i; render(); } await sl(300); const t = (document.getElementById('stage') || document.body).innerText.replace(/\u00a0/g, ' ');
+          for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'listen') { idx = i; render(); } mkGo('declare'); await sl(200); return t; });
+        ok(`${w} ⑨ 흐름 보기 = 나레이션(하객 함께) · 박수 · 하객 한마디 · 약 50초 · 선언 역할 카드 없음`, f.includes('나레이션(하객 함께) · 박수 · 하객 한마디 · 약 50초') && !/성혼 선언문을 읽어요|성혼 선언을 읽어 주실 분/.test(f), (f.match(/성혼 선언[^\n]*\n[^\n]*/) || [''])[0]); }
       await shot('뒤_성혼선언_나레이션C');
       await pg.click('[data-fk="dnp:D"]'); await wait(400); a = await pg.evaluate(look);
       ok(`${w} ④ D 를 누르면 글 · 값이 D`, a.pick === 'D' && a.opts[3].on === 'true' && a.txt === D.textOf('D', { groom: CU.groom, bride: CU.bride, date: CU.weddingDate }), a.txt);
+      ok(`${w} ⑦ D 머리 설명 · 길이 17초 · 안내 줄 없음`, a.head === '나레이션이 두 분의 이름과 예식일을 넣어 성혼을 선언해요. 약 17초' && !a.dnNote && !a.askDecl, JSON.stringify([a.head, a.dnNote, a.askDecl]));
       ok(`${w} ⑤ 소리 없음 = 흐림`, a.opts.every((x) => x.dis === 'true' && x.pl === '▶ 들어 보기'), JSON.stringify(a.opts.map((x) => x.dis)));
       await pg.click('[data-fk="dnpl:D"]', { force: true }); await wait(300); const tt = await pg.evaluate(toastTxt);
       ok(`${w} ⑤ 흐린 ▶ = 아래 알림 한 줄`, tt.includes('아직 들어 볼 소리를 준비 중이에요'), tt);
@@ -80,6 +91,7 @@ try {
       ok(`${w} ④ 이름 · 날짜 없으면 이름 없는 판`, a.txt === nameless('E') && a.txt.startsWith('신랑 신부 두 사람은,') && a.txt.endsWith('오늘, 모먼트 에디트가 하객 여러분과 함께.'), a.txt);
       await pg.evaluate(setup, { cust: CU, how: 'person' }); await wait(400); a = await pg.evaluate(look);
       ok(`${w} ⑥ 가족 · 지인 = 호칭 칩 · 선언 멘트 · 흐름 · 문구 고르기 없음`, a.title && a.nex && a.flow && a.opts.length === 0 && a.how && a.how[1][1] === 'true', JSON.stringify({ t: a.title, f: a.flow, o: a.opts.length, h: a.how }));
+      ok(`${w} ⑦⑧ 가족 · 지인 = 지금 머리 설명 · 부탁 줄 그대로`, /^두 분이 정하신 한 분이 성혼 선언문을 읽어/.test(a.head) && a.askDecl && !a.dnNote, JSON.stringify([a.head.slice(0, 30), a.askDecl, a.dnNote]));
       ok(`${w} ⑥ 선언문 첫머리 이름`, a.ref.startsWith('이제 신랑 김하늘 군, 신부 이바다 양은, 오늘 함께해 주신'), a.ref.slice(0, 50));
       await shot('뒤_성혼선언_가족지인');
       ok(`${w} 가로 넘침 없음`, a.sw <= a.cw, `${a.sw} > ${a.cw}`);
