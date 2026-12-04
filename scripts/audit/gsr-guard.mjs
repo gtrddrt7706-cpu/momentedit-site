@@ -39,7 +39,8 @@ platformSelfTest testSignupSignature testSignupSnap _testSignup testLoginRoundTr
 notifyTestAdminSms notifyTestCustomerByCode notifyTestKakao notifyTestKakaoAll addKakaoTemplate addT17 testKakaoT17 testKakaoAll setKakaoTemplates _nfTplMerge importKakaoTemplates _notifyCustomerEmail ZZ_kakaoTestAll
 aiMorningPreview aiHandoffNightFlush aiHandoffReminder dumpPendingAiHandoff clearAllPendingAiHandoff ZZ_tossPing
 adminConfirmBalance _adminConfirmBalanceCore adminConfirmMid _adminConfirmMidCore adminConfirmMidBalance _adminConfirmMidBalanceCore adminConfirmExtra _confirmDepositCore
-aiCostSummary24h aiQuestionLog`.split(/\s+/).filter(Boolean);
+aiCostSummary24h aiQuestionLog
+testPrepCheckSendMe testEveReminderSendMe`.split(/\s+/).filter(Boolean);
 
 // FNS 에 있지만 서버 길(예약 실행 · doPost)에서도 부르는 «두 쓰임» — _requireAdmin 대신 첫 줄 _gsr_() 로 닫는다. 여기 이름을 늘리지 말 것.
 const FNS_LATER = ['aiAlertAdmin'];

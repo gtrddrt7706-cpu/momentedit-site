@@ -4343,6 +4343,42 @@
    "why": "상담 신청 임시고정 바닥 앞 새 날짜 저장 안 함(CAL_FLOOR_SRV_1130)"
   },
   {
+   "file": "70_journey",
+   "fn": "sendPrepChecks",
+   "mark": "PREPCHK_T24_1204",
+   "why": "T24 준비 체크 안내(PREPCHK_T24_1204) — 옛것이면 예약 실행이 «없는 함수»"
+  },
+  {
+   "file": "70_journey",
+   "fn": "setupAllTriggers",
+   "mark": "PREPCHK_T24_1204",
+   "why": "sendPrepChecks 11시 줄(PREPCHK_T24_1204)"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_nfCustomerMsg",
+   "mark": "PREPCHK_T24_1204",
+   "why": "cust.prepCheck 문구 · T25 «남은 준비» 날 뒷 문장 빼기(PREPCHK_T24_1204)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pckList_",
+   "mark": "PCK_LIST_CUT_1204",
+   "why": "T24 #{목록} 첫 항목이 25자를 넘으면 24자 + «…»"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testPrepCheckSendMe",
+   "mark": "TEST_SEND_ME_1204",
+   "why": "편집기에서 인자 없이 시험 발송(TEST_SEND_ME_1204) — 이 파일이 옛것이면 드롭다운에 «testPrepCheckSendMe»가 없다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testEveReminderSendMe",
+   "mark": "TEST_SEND_ME_1204",
+   "why": "편집기에서 인자 없이 시험 발송(TEST_SEND_ME_1204) — 이 파일이 옛것이면 드롭다운에 «testEveReminderSendMe»가 없다"
+  },
+  {
    "file": "80_production",
    "fn": "handleRitualFileGet",
    "mark": "AI_DL_OFF_1204",
@@ -4525,6 +4561,12 @@
    "_holdCalDelete",
    "sendEveReminders",
    "_eveVars_",
+   "sendPrepChecks",
+   "_pckVideoToday_",
+   "_pckList_",
+   "_prepCheckItems_",
+   "testPrepCheckSend",
+   "testEveReminderSend",
    "sendHoldExpiryNotices",
    "sendArchiveExpiryNotices",
    "handleSaveRefundAccount",
@@ -4559,7 +4601,9 @@
    "_trigKnownAdd_",
    "_trigMark_",
    "setupAllTriggers",
-   "addBalanceColumns"
+   "addBalanceColumns",
+   "testPrepCheckSendMe",
+   "testEveReminderSendMe"
   ],
   "80_production": [
    "handleSaveProductionBase",
@@ -5377,6 +5421,7 @@
    "_PAY_LOCK_BUSY",
    "CR_BAD_MSG",
    "PUB_LEVELS",
+   "PCK_NAME",
    "PG",
    "SCRIPT_PURGE_ON",
    "SCRIPT_PURGE_KEYS"
@@ -5526,6 +5571,7 @@
   "sendMidReminders",
   "sendArchiveExpiryNotices",
   "sendVideoDueNotices",
+  "sendPrepChecks",
   "sendEveReminders",
   "aiDaily",
   "weeklyBackup",
@@ -5632,7 +5678,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-04 15:43 · 704dfa3",
+ "_생성": "2026-12-04 16:59 · a84f58a",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6055,6 +6101,12 @@
    "b": ""
   },
   {
+   "key": "TEST_SEND_CODE",
+   "kind": "option",
+   "a": "시험 발송 입구(testPrepCheckSendMe · testEveReminderSendMe · 70_journey)가 쓸 시험 고객 개인코드 하나 · 비면 그 입구가 멈춘다 [TEST_SEND_ME_1204]",
+   "b": ""
+  },
+  {
    "key": "TOSS_CLIENT_KEY",
    "kind": "needs",
    "a": "PAY_CARD_ENABLED",
@@ -6266,5 +6318,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "7da158aa2a1c"
+ "_표식서명": "41a9ec4c11a4"
 }
