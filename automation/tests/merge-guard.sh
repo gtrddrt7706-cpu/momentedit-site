@@ -25485,6 +25485,7 @@ nochk '73[4]9' automation/admin/admin.gs   # [PHONE_REDACT_1204]
 # ── [PHONE_REDACT_1204 · 4-1 · J-1204-02] 공개 저장소에서 실제 휴대폰 번호 둘을 뺐다 — 검사 · 예시 숫자는 같은 자릿수 0(끝자리 1 · 2로 둘을 가름) · 다시 들어오지 않게
 for _f in mypage.html inquiry.html automation/consultation/ScreenA_apply.html automation/consultation/consultation-booking.gs automation/platform/95_notify.gs shared/tel-kr.js CLAUDE.md automation/알림톡_템플릿_신청문안.md docs/rules/할일칸.md; do nochk '73[4]9' "$_f"; done
 nochk '@gmail\.com' automation/consultation/조회기능_설계서.md
+nochk '73[4]9[79]' deploy-marks.json   # [PHONE_REDACT_1204] marks 의 why 글에 남은 번호 조각도 0 으로(4-1 12/4 17:30)
 chk 'timeout-minutes: 60   # \[NIGHTLY_60_1204\]' .github/workflows/nightly-screen.yml 1
 # ★[HANDOFF_CUT_1204 2026-12-04 J-1204-03 · 4-1 안전점검 «인계 브리핑 동작» 502 why=parse] 인계 요약이 한도에서 끊기지 않게 · 끊기면 까닭을 따로
 chk 'HANDOFF_CUT_1204' api/handoff.js 3
