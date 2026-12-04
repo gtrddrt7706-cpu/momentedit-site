@@ -92,10 +92,11 @@
     var one = function (it) {
       var ac = (typeof AbortController !== 'undefined') ? new AbortController() : null, late = false, tm = null;
       var lim = new Promise(function (ok, no) { tm = setTimeout(function () { late = true; try { if (ac) ac.abort(); } catch (x) {} no(new Error('late')); }, opt.ms || 60000); });   // 받는 쪽이 끊기를 안 들어도 한도에서 끝낸다
-      return Promise.race([f(it.url, { cache: 'reload', signal: ac ? ac.signal : undefined }), lim]).then(function (r) { clearTimeout(tm);
-        if (!r || !r.ok) { var e = new Error('http'); e.code = 'L0'; throw e; }
+      return Promise.race([f(it.url, { cache: 'reload', signal: ac ? ac.signal : undefined }), lim]).then(function (r) {
+        if (!r || !r.ok) { clearTimeout(tm); var e = new Error('http'); e.code = 'L0'; throw e; }
         var tag = (r.headers && r.headers.get && (r.headers.get('etag') || r.headers.get('last-modified'))) || '';
-        return r.blob().then(function (b) { if (!b || !b.size) { var e2 = new Error('empty'); e2.code = 'L7'; throw e2; } return put(it.key, { blob: b, mime: b.type || 'audio/mpeg', bytes: b.size, tag: tag, url: it.url, file: it.file, slugs: (it.slugs || [it.slug]).filter(Boolean), exp: exp, at: now != null ? now : Date.now() }).then(function (w) { if (!w) { var e3 = new Error('put'); e3.code = 'M4'; throw e3; } return b.size; }); });
+        /* 6-0 #1937 검토 ①: 한도는 본문까지 — 머리만 오고 본문에서 멈추면 L5 · 본문 중 끊김 L6(이 기기 탓 M4 가 아니다) · put 실패만 M4 */
+        return Promise.race([r.blob(), lim]).then(function (b) { clearTimeout(tm); return b; }, function () { clearTimeout(tm); var e4 = new Error('body'); e4.code = late ? 'L5' : 'L6'; throw e4; }).then(function (b) { if (!b || !b.size) { var e2 = new Error('empty'); e2.code = 'L7'; throw e2; } return put(it.key, { blob: b, mime: b.type || 'audio/mpeg', bytes: b.size, tag: tag, url: it.url, file: it.file, slugs: (it.slugs || [it.slug]).filter(Boolean), exp: exp, at: now != null ? now : Date.now() }).then(function (w) { if (!w) { var e3 = new Error('put'); e3.code = 'M4'; throw e3; } return b.size; }); });
       }, function () { clearTimeout(tm); var e = new Error('net'); e.code = late ? 'L5' : 'L6'; throw e; })
         .then(function (sz) { res.ok.push({ key: it.key, bytes: sz }); if (opt.onStep) opt.onStep(res.ok.length + res.fail.length, L.length); },
           function (e) { res.fail.push({ key: it.key, file: it.file, code: (e && e.code) || 'M4' }); /* 코드 없는 실패 = 받은 뒤 이 기기에서 다루다 난 것 */ if (opt.onStep) opt.onStep(res.ok.length + res.fail.length, L.length); });

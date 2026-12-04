@@ -8,7 +8,8 @@ import http from 'node:http';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
-let bad = 0; const ok = (m, c, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c || !x ? '' : '\n     ' + x)); if (!c) bad++; };
+let bad = 0, FIN = false; process.on('exit', (c) => { if (!FIN && c === 0) { console.log('FAIL 검사가 끝까지 돌지 않았다(기다림이 끝나지 않은 약속 · 조용한 초록 막기)'); process.exitCode = 1; } });
+const ok = (m, c, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c || !x ? '' : '\n     ' + x)); if (!c) bad++; };
 const P = require(path.join(ROOT, 'assets/rite-pack.js'));
 const O = require(path.join(ROOT, 'assets/ritual-open.js')), Q = require(path.join(ROOT, 'assets/ritual-cue.js'));
 const NDIR = path.join(ROOT, 'assets/audio/narration');
@@ -72,6 +73,11 @@ const fr = await P.fetchNarr([{ kind: 'n', key: 'n|x', file: 'x', url: '/x', slu
 ok('④-1 한 파일 시간 한도를 넘기면 L5(기다리다 멈춤)', fr.fail.length === 1 && fr.fail[0].code === 'L5', JSON.stringify(fr));
 const fr2 = await P.fetchNarr([{ kind: 'n', key: 'n|x', file: 'x', url: '/x', slug: 'x' }], { fetch: () => Promise.reject(new TypeError('net')), ms: 5000 });
 ok('④-1 연결이 끊기면 L6', fr2.fail.length === 1 && fr2.fail[0].code === 'L6', JSON.stringify(fr2));
+const okH = { ok: true, headers: { get: () => '' } };
+const fr3 = await P.fetchNarr([{ kind: 'n', key: 'n|x', file: 'x', url: '/x', slug: 'x' }], { fetch: () => Promise.resolve(Object.assign({ blob: () => Promise.reject(new TypeError('body')) }, okH)), ms: 5000 });
+ok('④-1 본문 받다 끊기면 L6(이 기기 M4 아님 · 6-0 #1937 검토)', fr3.fail.length === 1 && fr3.fail[0].code === 'L6', JSON.stringify(fr3));
+const fr4 = await P.fetchNarr([{ kind: 'n', key: 'n|x', file: 'x', url: '/x', slug: 'x' }], { fetch: () => Promise.resolve(Object.assign({ blob: () => new Promise(() => {}) }, okH)), ms: 50 });
+ok('④-1 머리만 오고 본문에서 멈추면 한도에서 L5(한도는 본문까지)', fr4.fail.length === 1 && fr4.fail[0].code === 'L5', JSON.stringify(fr4));
 
 /* ⑤ 지킬 것 — 1단계는 서비스 워커 없음(6-0 결정 3) · 관리 GAS 는 부르지 않는다(7부 함수 · 읽기는 콘솔 길 그대로) */
 const src = fs.readFileSync(path.join(ROOT, 'assets/rite-pack.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -263,5 +269,6 @@ if (process.argv.includes('--guard')) {
       await c.ctx.close(); }
   } finally { await br.close(); srv.close(); }
 }
+FIN = true;
 console.log(bad ? `\n${bad}건 실패` : '\n모두 통과');
 process.exit(bad ? 1 : 0);

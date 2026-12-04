@@ -3195,7 +3195,7 @@ document.addEventListener('keydown', function(e){
 var RPK_ON = !GUEST && MODE !== 'preview' && QS.get('rpk') === '1' && !!window.RitePack && !!window.indexedDB;
 var RPK = { m: null, busy: false, step: '', saved: {}, asked: {}, shown: false, why: '', url: {}, fresh: 0 };   // url[슬러그] = 팩이 물린 주소([RITE_PACK_FRESH])
 function rpkCk(){ return segCk(); }
-function rpkNeedN(){ var sh = RitePack.sHash(S); if (RPK.nk === sh && RPK.nl) return RPK.nl;   // ★[RPK_LIGHT_1130 6-0 «켜기 전 후속» ②] 식순이 바뀔 때만 엔진을 다시 돌린다
+function rpkNeedN(){ var sh = MODE + '|' + RitePack.sHash(S); if (RPK.nk === sh && RPK.nl) return RPK.nl;   /* 6-0 #1937 검토 ②: 모드 칩은 S 밖(MODE)을 바꾼다 — 열쇠에 함께 */   // ★[RPK_LIGHT_1130 6-0 «켜기 전 후속» ②] 식순이 바뀔 때만 엔진을 다시 돌린다
   try { RPK.nl = RitePack.need({ cues: RitualCue.build(S, { mode: MODE }).cues, clipDir: PARAM.clipDir }); RPK.nk = sh; } catch (e) { RPK.nl = []; RPK.nk = ''; } return RPK.nl; }
 function rpkU8(b64){ var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
 function rpkB64(b){ return new Promise(function(ok, no){ var r = new FileReader(); r.onload = function(){ var x = String(r.result || ''); ok(x.slice(x.indexOf(',') + 1)); }; r.onerror = function(){ no(r.error); }; r.readAsDataURL(b); }); }
@@ -3258,7 +3258,7 @@ if (RPK_ON) { try { rpkWrap(); } catch (e) {}
   document.addEventListener('click', rpkGoGuard, true);
   $('#rpkGet').onclick = rpkGet;
   RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach(); }).then(function(){ rpkPaint(); return rpkFresh(); }).then(function(){ rpkPaint(); }, function(){});
-  setInterval(function(){ if (cur >= 0 || RPK.busy) return; var sg = ''; try { sg = RitePack.sHash(S) + '|' + JSON.stringify(RF_ST) + '|' + ESD.st + '|' + (ESD.mr ? ESD.mr.st : '') + '|' + (typeof SMR !== 'undefined' && SMR ? SMR.st : '') + '|' + Object.keys(SEGF).length; } catch (e) {} if (sg === RPK.sig) return; RPK.sig = sg; rpkPaint(); }, 1500); }   // [RPK_LIGHT_1130] 바뀐 것이 있을 때만 다시 그린다   // 시작 전에만 다시 센다(받는 줄의 상태가 바뀌면 따라가게)
+  setInterval(function(){ if (cur >= 0 || RPK.busy) return; var sg = ''; try { sg = MODE + '|' + RitePack.sHash(S) + '|' + JSON.stringify(RF_ST) + '|' + ESD.st + '|' + (ESD.mr ? ESD.mr.st : '') + '|' + (typeof SMR !== 'undefined' && SMR ? SMR.st : '') + '|' + Object.keys(SEGF).length; } catch (e) {} if (sg === RPK.sig) return; RPK.sig = sg; rpkPaint(); }, 1500); }   // [RPK_LIGHT_1130] 바뀐 것이 있을 때만 다시 그린다   // 시작 전에만 다시 센다(받는 줄의 상태가 바뀌면 따라가게)
 window.__rpk = function(){ return { on: RPK_ON, m: RPK.m, miss: RPK.miss || [], busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
 paint();
 try { rehPaint(); } catch (e) {}   // [REHEARSAL]
