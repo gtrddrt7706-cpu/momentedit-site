@@ -3724,8 +3724,8 @@ chk 'decl: dnp ? dnp.decl : null, dn: dnp ? dnp.dn : null, dn2: dnp ? dnp.dn2 : 
 chk "try { props.deleteProperty('RFDN_' + code); } catch (e) {}" automation/platform/70_journey.gs 1   # [DN_ADMIN_1204] 30일 정리 — 만들 때 이름 원문 지움
 chk "try { props.deleteProperty('RFDN_' + code); } catch (e) {}   // \[PREP_HUB_1123\]" automation/platform/80_production.gs 1   # [DN_ADMIN_1204] 고객 «모두 지우기»
 chk 'function admDnHtml(rf)' admin.html 1   # [DN_ADMIN_1204] 관리 줄(머리 · 이름 · 날짜 · 대체)
-if command -v node >/dev/null 2>&1; then node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dna=$?; MUT=nocheck node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dnm=$?; MUT=busy0 node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dnb=$?; MUT=splitall node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dns=$?; MUT=datealways node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dnd=$?
-  if [ "$_dna" = 0 ] && [ "$_dnm" != 0 ] && [ "$_dnb" != 0 ] && [ "$_dns" != 0 ] && [ "$_dnd" != 0 ]; then echo 'ok dn-admin: 이름판 okNow · 만들기 · 들어 보기 잠금 · 30일 정리 · 비용 [DN_ADMIN_1204] · 깨 보기 빨강'; else echo 'FAIL dn-admin: 이름판 관리 규칙이 깨졌다 — node scripts/audit/dn-admin.mjs'; fail=1; fi
+if command -v node >/dev/null 2>&1; then node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dna=$?; MUT=nocheck node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dnm=$?; MUT=busy0 node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dnb=$?; MUT=splitall node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dns=$?; MUT=datealways node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dnd=$?; MUT=oldc node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dno=$?   # [DECL_FIVE_1204] oldc = C 되살림 → ⑬ 빨강
+  if [ "$_dna" = 0 ] && [ "$_dnm" != 0 ] && [ "$_dnb" != 0 ] && [ "$_dns" != 0 ] && [ "$_dnd" != 0 ] && [ "$_dno" != 0 ]; then echo 'ok dn-admin: 이름판 okNow · 만들기 · 들어 보기 잠금 · 30일 정리 · 비용 [DN_ADMIN_1204] · 깨 보기 빨강'; else echo 'FAIL dn-admin: 이름판 관리 규칙이 깨졌다 — node scripts/audit/dn-admin.mjs'; fail=1; fi
 fi
 # ★[ADMIN_FULL_1130 2026-11-30 7부 J-1129-174 A] 관리자 전 기능 점검 — 진짜 GAS(doPost) + 진짜 admin.html · 시험 고객 8 · 로그인부터 받은 자료까지 단추를 누르고 시트 결과를 잰다 · 실발송 0 · 브라우저 없으면 건너뜀(exit 2)
 node scripts/audit/admin-full.mjs >/tmp/_admin_full.out 2>&1; _afl=$?
@@ -25506,22 +25506,34 @@ chk 'DECL_NAR_TEXT3_1204' order-preview.html 4   # [DECL_C_FORMAL_1204] C 안내
 chk 'try{ _dnStop(); }catch(e){}   /\* \[DECL_NAR_PICK_1204\] 문구 고르기 ▶ 도 소리 하나' order-preview.html 1   # 소리 하나 — DETAIL_R4_1101 ② 머리 꼴(EntryMusic.hush 먼저)은 그대로 두고 _stopMk 뒤에 붙였다(4-1 12/4 14:45)
 # ★★[DECL_C_FORMAL_1204 2026-12-04 1-0 22:52 · 부장 22:54] C 자리 바뀜 — 옛 C(하객 함께 · 박수 · 하객 한마디)는 빠지고 C = 새 안(격식) · 소리 narr-C.mp3 한 파일(C-1 · C-2 없음)
 #   C 도 다른 안처럼 길이 = sec 하나 · 큐 · C 안내 줄 · 외칠 말 굵게 · 흐름 꼬리 걷음 · 기본값 DEF = 'C' 는 그대로(COO → CEO 결정 기다림)
-chk 'DECL_C_FORMAL_1204' assets/decl-nar.js 3
+# [DECL_FIVE_1204] 새 C(격식) · DEF 'C' · spanOf 꼴 · decl-nar.js / decl-nar-pick 표식 칸 은퇴(C 가 통째로 빠졌다 · 아래 새 칸) — 큐 · 안내 줄 · 굵게 금지 칸은 그대로
 chk 'DECL_C_FORMAL_1204' order-preview.html 5
-chk "    C: { nm: '격식'," assets/decl-nar.js 1
-chk "  var DEF = 'C';" assets/decl-nar.js 1                                   # 기본값은 이 PR 이 바꾸지 않는다
-chk "  function spanOf(v) { return PICKS\[pickOf(v)\].sec; }" assets/decl-nar.js 1   # 사람 구간 덧셈 없음
 nochk 'live: [0-9]\|prepNote: \|flowTail: \|var CUE = \|prepNoteOf' assets/decl-nar.js 0              # 옛 C 의 사람 구간 · 안내 줄 · 흐름 꼬리 · 큐 표 되살리지 않기
 nochk "\[박수\] 고맙\|! \[하객 한마디\]'\|«하나, 둘, 셋» 하면" assets/decl-nar.js 0
 nochk 'narr-C-[12]' assets/decl-nar.js 0                                        # 소리 한 파일
 nochk "mk-dnnote\"\|ME_DECL_NAR.prepNoteOf\|class=\\\"dn-cue\\\"" order-preview.html 0
 nochk '^\.dn-v \.q-say' order-preview.html 0
-chk 'DECL_C_FORMAL_1204' scripts/audit/decl-nar-pick.mjs 4
-# ★[DECL_D_CLOSE_1204 1-0 22:57 · 부장 22:59] D 만 맺음이 다르다(«…, 이 선언을 모먼트 에디트가 하객 여러분과 함께 기록합니다.») · 안마다 close 덮어쓰기 · 다른 다섯은 공용 CLOSE 그대로
-chk "    D: { nm: '짧고 굵게', sec: 20, close: ', 이 선언을 모먼트 에디트가 하객 여러분과 함께 기록합니다.', body:" assets/decl-nar.js 1
-chk 'out.push({ t: p.close || CLOSE });' assets/decl-nar.js 1
-nochk "close: '" assets/decl-nar.js 1                                          # 다른 맺음은 D 하나뿐(다섯은 공용 CLOSE)
-chk 'DECL_D_CLOSE_1204' scripts/audit/decl-nar-pick.mjs 2
+# [DECL_D_CLOSE_1204] D 만 다른 맺음(«…기록합니다.») · close 덮어쓰기 칸 은퇴 — 대표님 12/4 23:36 D 는 «…선언합니다.»에서 끝(아래 DECL_FIVE_1204)
+# ★★[DECL_FIVE_1204 2026-12-04 대표님 23:36 · 부장 23:37 · 23:38 · 7-0 안] C 통째로 뺌 — 안 다섯(A · B · D · E · F) · D 는 «…선언합니다.»에서 끝(맺음 · 날짜 없음) ·
+#   기본값 DEF '' = 안 고름(대표님 기본값 답 전 · 다섯 줄 모두 안 눌림 · 아래 글은 예시 A) · 옛 'C' 초안 = 안 고름(빌더 · GAS notPicked) · 안내 한 줄 없음(부장 23:38 (나))
+#   ★대표님 기본값 답이 오면 «var DEF = '';» 와 GAS «DN_DEF = ''» 두 줄 · 이 칸 · decl-nar-pick «기본값 없음» 칸을 같은 PR 에서 그 값으로 바꾼다(검사 은퇴 길)
+chk "  var ORDER = \['A', 'B', 'D', 'E', 'F'\];" assets/decl-nar.js 1
+nochk "    C: { nm: " assets/decl-nar.js 0                                      # C 되살리지 않기
+chk "  var DEF = '';" assets/decl-nar.js 1
+chk "  function pickOf(v) { return PICKS\[v\] ? v : (PICKS\[DEF\] ? DEF : ''); }" assets/decl-nar.js 1   # DEF 가 안에 없으면 안 고름
+chk "    D: { nm: '짧고 굵게', sec: 20, body: '오늘 여러분 앞에서 서로의 평생이 되기로 약속했습니다. 이 약속으로, 두 사람이 부부가 되었음을 선언합니다.' }," assets/decl-nar.js 1
+nochk "close: '\|p\.close" assets/decl-nar.js 0                                # 안마다 맺음 덮어쓰기 없음(넷은 공용 CLOSE · D 는 맺음 없음)
+chk 'DECL_FIVE_1204' assets/decl-nar.js 9
+chk 'DECL_FIVE_1204' order-preview.html 4
+chk 'DECL_FIVE_1204' scripts/audit/decl-nar-pick.mjs 6
+chk "DN_PICKS = \['A', 'B', 'D', 'E', 'F'\], DN_DEF = ''," automation/admin/admin.gs 1
+chk "var DN_HAS_DATE = { A: 1, B: 1, E: 1, F: 1 };" automation/admin/admin.gs 1   # D 날짜 없음(dn-admin ⑫ 가 decl-nar.js 와 맞대 본다)
+chk "  if (!now.pick) return { okNow: false, why: 'notPicked' };" automation/admin/admin.gs 1
+chk "  if (!now.pick) return { ok: false, error: '문구를 아직 고르지 않았어요.' };" automation/admin/admin.gs 1
+chk 'DECL_FIVE_1204' automation/admin/admin.gs 9
+chk "  if(!dc.pick) return '<div class=\"grp-l\"" admin.html 1
+nochk "pick=dc.pick||'C'" admin.html 0
+chk 'DECL_FIVE_1204' scripts/audit/dn-admin.mjs 5
 # ★[OWNER_MAIL_PROP_1204 · PHONE_REDACT_1204 2026-12-04 CEO 15:24] 공개 저장소에 개인 연락처 0 — 소유자 메일은 스크립트 속성 ADMIN_OWNER_EMAILS · 실제 사례 번호는 주석에서 0 으로
 nochk '@gmail.com' automation/admin/admin.gs
 nochk '73[4]9' automation/platform/00_platform-config.gs

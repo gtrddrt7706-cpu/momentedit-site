@@ -9,7 +9,8 @@
    ⑦ adminRitualFiles 꼴 — dn · dn2 = {id, okNow, why, …} · 이름 원문은 싣지 않는다 · 기존 칸 그대로
    ⑧ 30일 정리 — RFPERMKEYS 에 dn · dn2 · RFDN_ 지움 · 고객 «모두 지우기» 길도 RFDN_ 지움(소스)
    ⑨ 비용 — _vcCharLog(n, '이름판') 이 96 비용표에 «이름판»으로
-   MUT=nocheck 로 깨 보기(✓ 없이도 okNow) → ② ③ 이 빨강이어야 한다. 종료 코드 0 통과 · 1 실패 */
+   ⑬ [DECL_FIVE_1204 대표님 12/4 23:36 · 부장 23:38 · 7-0 안] 다섯 안(C 뺌) · DN_DEF '' — 안 고름 · 옛 'C' 초안 = notPicked(만들기 · ✓ 거절 · id 빈칸 · decl.pick '')
+   MUT=nocheck 로 깨 보기(✓ 없이도 okNow) → ② ③ 이 빨강이어야 한다 · MUT=oldc(DN_PICKS 에 C 를 되살림) → ⑬ 빨강. 종료 코드 0 통과 · 1 실패 */
 import fs from 'node:fs'; import path from 'node:path';
 import { openWorld } from './_gasworld.mjs';
 import { createRequire } from 'node:module';
@@ -19,7 +20,7 @@ let fail = 0; const ok = (c, m, d) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}
 const { G, world } = openWorld();
 const CODE = 'ME-TEST';
 const draft = (S) => JSON.stringify({ _v: 3, S, summary: {} });
-const w = world({ 개인코드: CODE, 신랑이름: '시험신랑', 신부이름: '시험신부', 예식일: '2027-05-15', [G.PROD_TRACK_COL.ritual]: draft({ on: { declare: 1 }, declHow: 'narr', declPick: 'C' }) }, { 상태: '확정' });
+const w = world({ 개인코드: CODE, 신랑이름: '시험신랑', 신부이름: '시험신부', 예식일: '2027-05-15', [G.PROD_TRACK_COL.ritual]: draft({ on: { declare: 1 }, declHow: 'narr', declPick: 'A' }) }, { 상태: '확정' });
 const P = G.PropertiesService.getScriptProperties();
 ['RFDN_', 'RFOK_', 'RFGONE_'].forEach((k) => P.deleteProperty(k + CODE));
 /* AI 폴더 가짜 — 만들기 mock 이 여기에 파일을 둔다 */
@@ -32,10 +33,11 @@ const made = [];
 G._dnMake_ = (code, o) => { made.push(o); if (o.groom === '실패') return { ok: false, error: '시험 실패' }; const id = mkFile('이름판 · ' + o.key + ' · ' + o.pick + '.mp3'); return { ok: true, id, name: '이름판 ' + o.key }; };
 if (process.env.MUT === 'nocheck') G._rfOkIs_ = () => true;
 if (process.env.MUT === 'busy0') G.DN_BUSY_MS = 0;
-if (process.env.MUT === 'splitall') G.DN_SPLIT = { A: 1, B: 1, C: 1, D: 1, E: 1, F: 1 };   // 깨 보기 — 나뉜 안 목록이 decl-nar.js 와 다르면 ⑫ 빨강   // 깨 보기 — «만드는 중» 창이 없으면 두 번 누름이 지나간다(⑪ 빨강)
-// ★[DECL_C_FORMAL_1204 3-9 · 부장 23:01] 새 C(격식)는 한 파일 — 실제 DN_SPLIT = {}(나뉜 안 없음). 날짜 토막(dn2) 길은 GAS 에 남아 있어
-//   ①~⑪ 은 «나뉜 안 하나(C)»를 흉내 내 그 길을 계속 잰다 · ⑫ 는 실제 값(DN_SPLIT_REAL)을 decl-nar.js 와 맞대 본다
-const DN_SPLIT_REAL = G.DN_SPLIT; if (process.env.MUT !== 'splitall') G.DN_SPLIT = { C: 1 };
+if (process.env.MUT === 'oldc') { G.DN_PICKS = G.DN_PICKS.concat('C'); G.DN_DEF = 'C'; }   // 깨 보기 — C 가 되살아나면 옛 'C' 초안이 «고른 안»으로 읽혀 ⑬ 빨강
+if (process.env.MUT === 'splitall') G.DN_SPLIT = { A: 1, B: 1, D: 1, E: 1, F: 1 };   // 깨 보기 — 나뉜 안 목록이 decl-nar.js 와 다르면 ⑫ 빨강   // 깨 보기 — «만드는 중» 창이 없으면 두 번 누름이 지나간다(⑪ 빨강)
+// ★[DECL_FIVE_1204] 실제 DN_SPLIT = {}(나뉜 안 없음 · 나뉘던 옛 C 는 빠졌다). 날짜 토막(dn2) 길은 GAS 에 남아 있어
+//   ①~⑪ 은 «나뉜 안 하나(A)»를 흉내 내 그 길을 계속 잰다 · ⑫ 는 실제 값(DN_SPLIT_REAL)을 decl-nar.js 와 맞대 본다
+const DN_SPLIT_REAL = G.DN_SPLIT; if (process.env.MUT !== 'splitall') G.DN_SPLIT = { A: 1 };
 const setS = (S) => { w.C[G.PROD_TRACK_COL.ritual] = draft(S); };
 const files0 = () => G.adminRitualFiles(CODE);
 const st = (k) => { const r = files0()[k]; return r ? r.why + (r.okNow ? '+ok' : '') : 'none'; };
@@ -54,11 +56,11 @@ ok(r.ok === false && /준비 중/.test(r.error), '⑤ 4-1 _dnMake_ 없음 → «
 
 // ① 상태
 ok(st('dn') === 'notMade' && st('dn2') === 'notMade', '① 처음 → notMade', [st('dn'), st('dn2')]);
-setS({ on: { declare: 1 }, declPick: 'C' });
+setS({ on: { declare: 1 }, declPick: 'A' });
 ok(st('dn') === 'person', '① 옛 초안(declHow 없음) → person', st('dn'));
-setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'C' });
+setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'A' });
 r = G.adminDnMake(CODE, 'dn');
-ok(r.ok && made.length === 1 && made[0].groom === '시험신랑' && made[0].pick === 'C' && st('dn') === 'notChecked', '① 만들기 → notChecked(확인 전) · mock 에 이름 · 안이 갔다', [r, made[0]]);
+ok(r.ok && made.length === 1 && made[0].groom === '시험신랑' && made[0].pick === 'A' && st('dn') === 'notChecked', '① 만들기 → notChecked(확인 전) · mock 에 이름 · 안이 갔다', [r, made[0]]);
 r = G.adminDnMake(CODE, 'dn2');
 ok(r.ok && made[1].date === '2027-05-15' && st('dn2') === 'notChecked', '① 날짜 토막 만들기 → notChecked · 예식일이 갔다', made[1]);
 
@@ -68,7 +70,7 @@ ok(r.ok && st('dn') === '+ok', '③ ✓ → okNow(why 빈칸)', st('dn'));
 G.adminRitualFileOk(CODE, 'dn2', true, '');
 const F = files0();
 ok(F.dn.okNow === true && F.dn2.okNow === true && typeof F.dn.id === 'string' && F.dn.id && 'why' in F.dn, '⑦ 콘솔 계약 dn · dn2 = {id, okNow, why}', F.dn);
-ok(!/시험신랑|시험신부/.test(JSON.stringify(F.dn) + JSON.stringify(F.dn2) + JSON.stringify(F.decl)) && F.decl.how === 'narr' && F.decl.pick === 'C', '⑦ 이름 원문은 싣지 않는다 · decl{how, pick}', F.decl);
+ok(!/시험신랑|시험신부/.test(JSON.stringify(F.dn) + JSON.stringify(F.dn2) + JSON.stringify(F.decl)) && F.decl.how === 'narr' && F.decl.pick === 'A', '⑦ 이름 원문은 싣지 않는다 · decl{how, pick}', F.decl);
 ok(Array.isArray(F.files) && 'okMap' in F && 'prep' in F, '⑦ 기존 칸(files · okMap · prep)은 그대로');
 
 // ② 바뀜 — 읽는 길은 저장을 안 바꾼다
@@ -85,7 +87,7 @@ w.C.예식일 = '2027-06-20';
 ok(st('dn2') === 'dateChanged' && st('dn') === '+ok', '② 예식일 바뀜 → dn2 dateChanged', st('dn2'));
 w.C.예식일 = '2027-05-15';
 setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'E' });
-ok(st('dn') === 'optChanged' && st('dn2') === 'notNeeded' && files0().dn.opt === 'C' && files0().dn2.id === '', '② 안 바뀜(C → E) → dn optChanged · E 는 나뉘지 않은 안이라 dn2 notNeeded(id 빈칸)', [files0().dn, files0().dn2]);
+ok(st('dn') === 'optChanged' && st('dn2') === 'notNeeded' && files0().dn.opt === 'A' && files0().dn2.id === '', '② 안 바뀜(A → E) → dn optChanged · E 는 나뉘지 않은 안이라 dn2 notNeeded(id 빈칸)', [files0().dn, files0().dn2]);
 
 // ④ 고침 셈 · 안 바뀜은 새 첫 판
 r = G.adminDnMake(CODE, 'dn');
@@ -120,7 +122,7 @@ w.C.신랑이름 = '시험신랑'; w.C.신부이름 = '시험신부';
   r = G.adminDnMake(CODE, 'dn');
   ok(r.ok && made.length === n0 + 1 && st('dn') === 'notChecked', '⑪ 멈춘 판은 다시 만들 수 있다', r); }
 // ⑫ [DN_SPLIT_SYNC · 7-0 J-200 C 바뀜] 날짜 토막 판(dn2)은 콘솔 큐로 나뉜 안에만 — 원천 decl-nar.js(본문 [큐] 표시 2개 이상)와 GAS DN_SPLIT 이 같은가
-if (process.env.MUT !== 'splitall') G.DN_SPLIT = DN_SPLIT_REAL;   // [DECL_C_FORMAL_1204] ⑫ 부터는 실제 값
+if (process.env.MUT !== 'splitall') G.DN_SPLIT = DN_SPLIT_REAL;   // [DECL_FIVE_1204] ⑫ 부터는 실제 값
 { const D = require_(path.join(ROOT, 'assets/decl-nar.js'));
   const want = D.ORDER.filter((v) => ((D.PICKS[v].body || '').match(/\[[^\]]+\]/g) || []).length > 1).sort();
   ok(JSON.stringify(Object.keys(G.DN_SPLIT).sort()) === JSON.stringify(want), '⑫ GAS DN_SPLIT = decl-nar.js 의 나뉜 안', [Object.keys(G.DN_SPLIT), want]);
@@ -133,16 +135,31 @@ ok(files0().dn.why !== 'dateChanged', '⑫ (앞) 지금 예식일로 만든 판'
 { const wy = w.C.예식일; w.C.예식일 = '2027-07-01';
   ok(st('dn') === 'dateChanged' && st('dn2') === 'notNeeded', '⑫ 나뉘지 않은 안 · 예식일 바뀜 → dn dateChanged(날짜가 이 한 판에)', [st('dn'), st('dn2')]);
   w.C.예식일 = wy; }
-// 날짜 자리가 없는 안 — 예식일이 바뀌어도 이름판은 그대로(헛걸림 없음) [DN_HAS_DATE_SYNC]
-{ const keepD = G.DN_HAS_DATE; if (process.env.MUT !== 'datealways') G.DN_HAS_DATE = { A: 1, B: 1, C: 1, D: 1, F: 1 };   // E 에서 날짜를 뺀 것처럼(깨 보기 datealways 는 그대로 둬 헛걸림이 나게)
+// 날짜 자리가 없는 안(D · [DECL_FIVE_1204] «…선언합니다.»에서 끝) — 예식일이 바뀌어도 이름판은 그대로(헛걸림 없음) [DN_HAS_DATE_SYNC] · 실제 값으로 잰다
+{ const keepD = G.DN_HAS_DATE; if (process.env.MUT === 'datealways') G.DN_HAS_DATE = Object.assign({}, keepD, { D: 1 });   // 깨 보기 datealways — D 도 날짜를 묶으면 헛걸림이 나 빨강
+  setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'D' });
+  r = G.adminDnMake(CODE, 'dn'); const mD = made[made.length - 1];
+  ok(r.ok && mD.pick === 'D' && mD.hasDate === false && mD.split === false, '⑫ D 만들기 → 날짜 없는 한 판(hasDate false)', [r.error, mD]);
+  G.adminRitualFileOk(CODE, 'dn', true, '');
   const wy = w.C.예식일; w.C.예식일 = '2027-07-01';
-  ok(st('dn') !== 'dateChanged', '⑫ 날짜 자리 없는 안 · 예식일 바뀜 → dn 그대로(dateChanged 아님)', st('dn'));
+  ok(st('dn') === '+ok' && st('dn2') === 'notNeeded', '⑫ D 날짜 없음 → 예식일 바뀌어도 이름판 안 풀림', [st('dn'), st('dn2')]);
   w.C.예식일 = wy; G.DN_HAS_DATE = keepD; }
-// 새 C(격식 · 일반 한 파일)를 흉내 — DN_SPLIT 에서 C 를 빼면 C 도 dn 한 판 · dn2 notNeeded
-{ const keep = G.DN_SPLIT; if (process.env.MUT !== 'splitall') G.DN_SPLIT = {};
-  setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'C' });
-  ok(st('dn2') === 'notNeeded' && files0().dn2.id === '' && files0().dn2.okNow === false, '⑫ 새 C(한 파일) → dn2 = {id:\'\', okNow:false, why:\'notNeeded\'}', files0().dn2);
-  G.DN_SPLIT = keep; setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'E' }); }
+// ⑬ [DECL_FIVE_1204 · 7-0 안] 안 고름 — 옛 'C' 초안 · declPick 없음 = notPicked(어떤 판도 못 씀 · 만들기 · ✓ 거절)
+for (const [lab, S] of [['옛 C 초안', { on: { declare: 1 }, declHow: 'narr', declPick: 'C' }], ['declPick 없음', { on: { declare: 1 }, declHow: 'narr' }]]) {
+  setS(S); const F2 = files0();
+  ok(st('dn') === 'notPicked' && st('dn2') === 'notPicked' && F2.dn.id === '' && F2.dn2.id === '' && F2.decl.pick === '' && F2.decl.how === 'narr', `⑬ ${lab} → notPicked · id 빈칸 · decl.pick ''`, [F2.dn, F2.decl]);
+  const n0 = made.length; r = G.adminDnMake(CODE, 'dn');
+  ok(r.ok === false && /고르지 않았어요/.test(r.error) && made.length === n0, `⑬ ${lab} → 만들기 거절`, r);
+  r = G.adminRitualFileOk(CODE, 'dn', true, '');
+  ok(r.ok === false && /고르지 않았어요/.test(r.error), `⑬ ${lab} → ✓ 거절`, r);
+  ok(G._dnOkNow_(CODE, 'dn') === false, `⑬ ${lab} → 콘솔 okNow 거짓`);
+}
+{ const keepDef = G.DN_DEF; if (process.env.MUT !== 'oldc') G.DN_DEF = 'C';   // DN_DEF 가 안에 없는 값이어도 «기본»으로 쓰지 않는다
+  setS({ on: { declare: 1 }, declHow: 'narr' });
+  ok(st('dn') === 'notPicked', "⑬ DN_DEF 가 DN_PICKS 에 없으면(예: 'C') → 안 고름", st('dn'));
+  G.DN_DEF = keepDef; }
+ok(JSON.stringify(G.DN_PICKS) === JSON.stringify(require_(path.join(ROOT, 'assets/decl-nar.js')).ORDER) && G.DN_DEF === require_(path.join(ROOT, 'assets/decl-nar.js')).DEF, '⑬ GAS DN_PICKS · DN_DEF = decl-nar.js ORDER · DEF', [G.DN_PICKS, G.DN_DEF]);
+setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'E' });
 // ⑥ 들어 보기
 const idNow = files0().dn.id;
 r = G.adminRitualFileGet(CODE, 'dn:' + idNow);

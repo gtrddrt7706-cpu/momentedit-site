@@ -3334,13 +3334,13 @@ function _adminMarkRefundedCore(code) { _requireAdmin();
      관리 화면 · 콘솔(6-0 · dn{id, okNow, why}) · 고객 «들어 보기»가 모두 이 값만 본다 · 읽는 길은 저장을 바꾸지 않는다(✓ 는 확인 · 다시 만들기 때만).
    · 만들기는 스튜디오(관리 화면)에서만 · 스위치 DN_NAME(off|studio|on · 스크립트 속성 · 기본 off) · 실제 만들기는 4-1 의 _dnMake_ 를 부르기만 한다(없으면 «준비 중»).
    · 고침(같은 안 · 같은 이름/날짜로 다시)은 최대 3판 · 안 · 이름 · 날짜가 바뀌어 다시 만드는 것은 새 첫 판(셈에 안 넣음) · 고객 발송 없음 */
-var DN_KEYS = ['dn', 'dn2'], DN_PICKS = ['A', 'B', 'C', 'D', 'E', 'F'], DN_DEF = 'C', DN_FIX_MAX = 3;
+var DN_KEYS = ['dn', 'dn2'], DN_PICKS = ['A', 'B', 'D', 'E', 'F'], DN_DEF = '', DN_FIX_MAX = 3;   // ★[DECL_FIVE_1204 대표님 12/4 23:36 · 부장 23:38 · 7-0 안] C 뺌 · 기본값 '' = 안 고름(대표님 답이 오면 DN_DEF 한 줄 · decl-nar.js DEF 와 함께)
 /* ★[DN_SPLIT_SYNC 2026-12-04 7-0 · J-200 C 바뀜] 콘솔 큐로 나뉜 안 — 날짜 토막 판(dn2)이 따로 있는 안. 나뉘지 않은 안은 이름 · 본문 · 날짜가 한 파일(dn)이다.
    원천은 assets/decl-nar.js(본문 [큐] 표시 2개 이상) — GAS 는 그 파일을 못 읽어 여기 한 곳에 옮겨 두고 scripts/audit/dn-admin.mjs ⑫ 가 맞대 본다(1-0 이 decl-nar.js 를 고치면 빨강 → 함께 고친다) */
-var DN_SPLIT = {};   // ★[DECL_C_FORMAL_1204 3-9 · 부장 23:01] 새 C(격식)는 일반 한 파일 narr-C.mp3 — 큐로 나뉜 안 없음(옛 C 만 나뉘었다) · decl-nar.js 와 dn-admin ⑫ 가 맞대 본다
+var DN_SPLIT = {};   // ★[DECL_FIVE_1204 · 부장 23:01 · 23:38] 큐로 나뉜 안 없음(나뉘던 옛 C 는 빠졌다) · decl-nar.js 와 dn-admin ⑫ 가 맞대 본다
 /* ★[DN_HAS_DATE_SYNC 2026-12-04 7-0] 본문에 날짜 자리가 있는 안(decl-nar.js 본문 {close}) — 그 안만 «만들 때 예식일»을 이름판에 묶는다(날짜 없는 안까지 묶으면 예식일만 바뀌어도 헛걸림).
-   맺음 글(안마다 다름 · D «기록합니다» 등)은 decl-nar.js 와 4-1 만들기 몫 — 여기서는 «날짜를 읽는가»만 · dn-admin ⑫ 가 decl-nar.js 와 맞대 본다 */
-var DN_HAS_DATE = { A: 1, B: 1, C: 1, D: 1, E: 1, F: 1 };
+   맺음 글은 decl-nar.js 와 4-1 만들기 몫(D 는 맺음 · 날짜 없음 · [DECL_FIVE_1204]) — 여기서는 «날짜를 읽는가»만 · dn-admin ⑫ 가 decl-nar.js 와 맞대 본다 */
+var DN_HAS_DATE = { A: 1, B: 1, E: 1, F: 1 };   // ★[DECL_FIVE_1204] D 는 «…선언합니다.»에서 끝(날짜 없음) · C 없음
 var DN_BUSY_MS = 6 * 60 * 1000;   // [DN_ADMIN_1204 · 7-0 검토 ②] «만드는 중» 6분 — 그 안이면 다시 누름 거절 · 넘으면 멈춘 판(GAS 실행 시간 상한)으로 읽는다
 function _dnGet_(code) { _gsr_();
   // [DN_ADMIN_1204] 지운 예식(RFGONE)은 빈 기록
@@ -3350,17 +3350,18 @@ function _dnGet_(code) { _gsr_();
 function _dnPut_(code, rec) { _gsr_(); PropertiesService.getScriptProperties().setProperty('RFDN_' + String(code || '').trim(), JSON.stringify(rec || {})); }   // [DN_ADMIN_1204]
 /* 지금 고객 값 — 읽는 길(S.declHow · S.declPick · 고객 시트 신랑이름 · 신부이름 · 예식일) · 없으면 null */
 function _dnNow_(code) { _gsr_();
-  // [DN_ADMIN_1204] 옛 초안(declHow 없음) = person(가족 · 지인이 직접 읽음) · 고른 안이 없거나 이상하면 기본 C
+  // [DN_ADMIN_1204] 옛 초안(declHow 없음) = person(가족 · 지인이 직접 읽음) · ★[DECL_FIVE_1204] 고른 안이 없거나 이상하면(옛 'C' 포함) DN_DEF · DN_DEF 가 안에 없으면 '' = 안 고름
   var cust = null; try { cust = findCustomerByCode(String(code || '').trim()); } catch (e) { cust = null; } if (!cust) return null;
   var S = {}; try { S = ((_prodLoad(cust) || {}).ritualDraft || {}).S || {}; } catch (e) { S = {}; }
-  return { how: S.declHow === 'narr' ? 'narr' : 'person', pick: DN_PICKS.indexOf(S.declPick) > -1 ? S.declPick : DN_DEF,
+  return { how: S.declHow === 'narr' ? 'narr' : 'person', pick: DN_PICKS.indexOf(S.declPick) > -1 ? S.declPick : (DN_PICKS.indexOf(DN_DEF) > -1 ? DN_DEF : ''),
     g: String(cust.get('신랑이름') || '').trim().replace(/ {2,}/g, ' '), b: String(cust.get('신부이름') || '').trim().replace(/ {2,}/g, ' '), date: _ymdOf(cust.get('예식일')) };   // [7-0 검토 ①] 띄어 쓴 이름 · 외국 이름은 그대로(스튜디오가 귀로 확인)
 }
-/* 한 판의 상태 — { okNow, why } · why = notMade · making · failed · nameChanged · dateChanged · optChanged · notChecked · person(가족 · 지인이 읽음) · '' */
+/* 한 판의 상태 — { okNow, why } · why = notPicked(문구 안 고름) · notMade · making · failed · nameChanged · dateChanged · optChanged · notChecked · person(가족 · 지인이 읽음) · '' */
 function _dnState_(rec, okMap, key, now) { _gsr_();
   // [DN_ADMIN_1204] 차례: 없음 → 만드는 중 → 실패 → 이름/날짜 바뀜 → 안 바뀜 → 확인 전
   if (!now) return { okNow: false, why: 'notMade' };
   if (now.how !== 'narr') return { okNow: false, why: 'person' };
+  if (!now.pick) return { okNow: false, why: 'notPicked' };   // ★[DECL_FIVE_1204 · 7-0 안] 문구를 아직 안 골랐다(옛 'C' 초안 포함) — 어떤 판도 쓸 수 없다
   var split = !!DN_SPLIT[now.pick], hasDate = !!DN_HAS_DATE[now.pick];
   if (key === 'dn2' && !(split && hasDate)) return { okNow: false, why: 'notNeeded' };   // [DN_SPLIT_SYNC · DN_HAS_DATE_SYNC] 날짜 토막이 따로 없는 안
   var r = (rec || {})[key];
@@ -3381,19 +3382,19 @@ function _dnOkNow_(code, key) { _gsr_();   // [DN_ADMIN_1204] 콘솔 · 고객 �
 }
 /* adminRitualFiles 가 덧붙이는 꼴 — { decl:{how, pick, sw}, dn:{id, okNow, why, st, at, n, opt, err}, dn2:{…} } · 이름 원문은 싣지 않는다 */
 function _dnPub_(code, okMap) { _gsr_();
-  // [DN_ADMIN_1204] 콘솔 계약 = dn · dn2 의 {id, okNow, why} · 나머지 칸은 관리 화면 표시용
+  // [DN_ADMIN_1204] 콘솔 계약 = dn · dn2 의 {id, okNow, why} · 나머지 칸은 관리 화면 표시용 · [DECL_FIVE_1204] notPicked 면 id 비움 · decl.pick ''
   if (!okMap) { try { okMap = JSON.parse(PropertiesService.getScriptProperties().getProperty('RFOK_' + String(code || '').trim()) || '{}') || {}; } catch (e) { okMap = {}; } }
   var now = _dnNow_(code), rec = _dnGet_(code), out = { decl: { how: now ? now.how : '', pick: now ? now.pick : DN_DEF, sw: _vcMode(PropertiesService.getScriptProperties(), 'DN_NAME') } };
   DN_KEYS.forEach(function (k) { var r = rec[k] || {}, s = _dnState_(rec, okMap, k, now);
-    out[k] = { id: s.why === 'notMade' || s.why === 'person' || s.why === 'notNeeded' ? '' : String(r.id || ''), okNow: s.okNow, why: s.why, stalled: !!s.stalled, st: String(r.st || ''), at: String(r.at || ''), n: +r.n || 0, opt: String(r.opt || ''), err: String(r.err || '').slice(0, 120) }; });
+    out[k] = { id: s.why === 'notMade' || s.why === 'person' || s.why === 'notNeeded' || s.why === 'notPicked' ? '' : String(r.id || ''), okNow: s.okNow, why: s.why, stalled: !!s.stalled, st: String(r.st || ''), at: String(r.at || ''), n: +r.n || 0, opt: String(r.opt || ''), err: String(r.err || '').slice(0, 120) }; });
   return out;
 }
 /* 확인 ✓ — adminRitualFileOk 가 dn · dn2 를 여기로 넘긴다 · 지금 쓸 수 있는 판(이름 · 날짜 · 안 같음)에만 단다 */
 function _dnOkSet_(code, key, on) { _gsr_();
-  // [DN_ADMIN_1204] ✓ 는 그 파일 id 에 묶는다(RFOK_FILE 과 같은 꼴) · 끄기는 언제나
+  // [DN_ADMIN_1204] ✓ 는 그 파일 id 에 묶는다(RFOK_FILE 과 같은 꼴) · 끄기는 언제나 · [DECL_FIVE_1204] notPicked 거절 글
   var p = PropertiesService.getScriptProperties(), m = {}; try { m = JSON.parse(p.getProperty('RFOK_' + code) || '{}') || {}; } catch (e) { m = {}; }
   if (on) { var rec = _dnGet_(code), s = _dnState_(rec, {}, key, _dnNow_(code));
-    if (s.why !== 'notChecked') return { ok: false, error: s.why === 'nameChanged' ? '이름이 바뀌었어요 · 다시 만든 뒤 확인해 주세요.' : s.why === 'dateChanged' ? '예식일이 바뀌었어요 · 다시 만든 뒤 확인해 주세요.' : s.why === 'optChanged' ? '문구가 바뀌었어요 · 다시 만든 뒤 확인해 주세요.' : '확인할 이름판이 없어요.' };
+    if (s.why !== 'notChecked') return { ok: false, error: s.why === 'nameChanged' ? '이름이 바뀌었어요 · 다시 만든 뒤 확인해 주세요.' : s.why === 'dateChanged' ? '예식일이 바뀌었어요 · 다시 만든 뒤 확인해 주세요.' : s.why === 'optChanged' ? '문구가 바뀌었어요 · 다시 만든 뒤 확인해 주세요.' : s.why === 'notPicked' ? '문구를 아직 고르지 않았어요.' : '확인할 이름판이 없어요.' };
     m[key] = { by: _CURRENT_ADMIN || '관리자', at: fmtKST(new Date()), id: String(rec[key].id) }; }
   else delete m[key];
   p.setProperty('RFOK_' + code, JSON.stringify(m));
@@ -3417,6 +3418,7 @@ function adminDnMake(code, key) {
   if (typeof _dnMake_ !== 'function') return { ok: false, error: '이름판 만들기가 아직 준비 중이에요.' };
   var now = _dnNow_(code); if (!now) return { ok: false, error: '고객을 찾을 수 없어요.' };
   if (now.how !== 'narr') return { ok: false, error: '가족 · 지인이 직접 읽는 예식이에요.' };
+  if (!now.pick) return { ok: false, error: '문구를 아직 고르지 않았어요.' };   // ★[DECL_FIVE_1204 · 7-0 안] 안 고름이면 만들기 거절
   /* [7-0 검토 ①] 빈 이름만 막는다(각 1 ~ 20자 · 줄바꿈 · 제어 문자 0) — 외국 이름 · 띄어 쓴 이름 · 4자 넘는 이름은 만든 뒤 스튜디오가 귀로 확인(고침 3판이 그 몫) */
   var nmBad = function (x) { return !x || x.length > 20 || /[\u0000-\u001f\u007f]/.test(x); };
   if (key === 'dn' && (nmBad(now.g) || nmBad(now.b))) return { ok: false, error: '고객 이름이 비었거나 너무 길어요(신랑 · 신부 각 20자까지).' };
