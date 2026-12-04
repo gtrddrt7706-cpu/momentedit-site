@@ -5224,10 +5224,12 @@ function ensureLedFab(d){
     existing.innerHTML='<span class="me-fab-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.2h8.5L19 7.5V20.8H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3.2V7.5H19M9 12h6M9 15.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
     existing.addEventListener('click', openLedModal);
     stack.insertBefore(existing, stack.firstChild);   // 챗 아이콘 위에
-    try{ if(localStorage.getItem('me_ledtip_v1')!=='o'){ localStorage.setItem('me_ledtip_v1','o');   // MPD_G7 무라벨 문서 아이콘 발견성 — 첫 진입 1회 툴팁(§9-5-③)
+    try{ if(localStorage.getItem('me_ledtip_v1')!=='o'){   // MPD_G7 무라벨 문서 아이콘 발견성 — 첫 진입 1회 툴팁(§9-5-③)
       // ★FAB_STACK_FIXED(2026-07-25): stack.style.position='relative' 재추가 금지 — .me-fab-stack은 position:fixed(우측 중앙)이고 인라인 relative가 이를 덮어써 FAB 3종(내역·챗·맨위로)이 문서 흐름으로 떨어지던 실사고. 툴팁(absolute)의 컨테이닝 블록은 fixed 부모로 충분.
       var _tip=document.createElement('div'); _tip.className='me-fab-tip'; _tip.textContent='내 내역 · 계약서·영수증이 여기 있어요';
-      stack.appendChild(_tip); setTimeout(function(){ if(_tip.parentNode) _tip.parentNode.removeChild(_tip); }, 5000);
+      _tip.style.visibility='hidden'; stack.appendChild(_tip);
+      if(_fabTipCovers(_tip)) stack.removeChild(_tip);   // [FAB_TIP_NO_COVER] 줄 단추를 덮는 자리면 이번엔 안 띄운다 · 본 표시도 안 남겨 다음 방문에 다시
+      else { _tip.style.visibility=''; localStorage.setItem('me_ledtip_v1','o'); _fabTipWatch(_tip); setTimeout(function(){ if(_tip.parentNode) _tip.parentNode.removeChild(_tip); }, 5000); }
     } }catch(e){}
   } else if(existing.parentNode!==stack){
     stack.insertBefore(existing, stack.firstChild);   // 위젯이 늦게 떠 body에 붙었던 경우 스택으로 이동
@@ -5282,6 +5284,24 @@ function ensureDressFab(d){
   _dressFabTip(stack, ex);
 }
 /* ★[DRESS_TIP_SEEN 1030 코워크 GPT 최종 9] 1회 말풍선 4.5초는 처음 자동 안내에만 · 다른 창이 열려 있거나 아이콘이 가려져 있으면 미룬다 · 실제로 보인 뒤에 «본 기록» · Esc 로 닫힌다 */
+/* ★[FAB_TIP_NO_COVER 2026-12-04 부장 · 0-D 확인 B] 오른쪽 아이콘 옆 1회 말풍선이 본문 줄의 단추(정하기 · 고치기 …)를 덮었다(폰 390 · 라이브).
+   말풍선이 뜰 자리에 단추 · 링크 · 입력칸이 있으면 뜨지 않고(드레스는 비는 자리를 기다린다 · 내 내역은 다음 방문에),
+   떠 있는 동안 스크롤로 단추가 밑에 오면 바로 걷는다. 글 · 위치 · 아이콘 줄(RAIL_LOCKED)은 그대로 */
+function _fabTipCovers(tip){
+  var r=tip.getBoundingClientRect(); if(!r.width||!r.height) return false;
+  var st=tip.parentNode, els=document.querySelectorAll('button,a[href],[role="button"],input,select,textarea,summary,label');
+  for(var i=0;i<els.length;i++){ var e=els[i]; if(st&&st.contains(e)) continue;
+    var q=e.getBoundingClientRect(); if(!q.width||!q.height) continue;
+    if(q.right<=r.left-4||q.left>=r.right+4||q.bottom<=r.top-4||q.top>=r.bottom+4) continue;
+    var cs=getComputedStyle(e); if(cs.visibility==='hidden'||+cs.opacity<0.05) continue;
+    return true; }
+  return false;
+}
+function _fabTipWatch(tip){
+  var off=function(){ window.removeEventListener('scroll', chk, true); window.removeEventListener('resize', chk); };
+  var chk=function(){ if(!tip.parentNode){ off(); return; } if(_fabTipCovers(tip)){ tip.parentNode.removeChild(tip); off(); } };
+  window.addEventListener('scroll', chk, {capture:true, passive:true}); window.addEventListener('resize', chk);
+}
 function _dressTipBlocked(btn){
   if(document.hidden) return true;
   try{ if(_mpFsOpen() || _ovlOpen() || _wizCurId()) return true; }catch(e){}
@@ -5301,7 +5321,9 @@ function _dressFabTip(stack, btn, n){
   var again=function(){ _DRTIP_WAIT=1; setTimeout(function(){ _dressFabTip(stack, btn, n+1); }, 700); };
   if(stack.querySelector('.me-fab-tip') || !btn.offsetParent || _dressTipBlocked(btn)) return again();   // 다른 1회 안내(«내 내역»)가 떠 있거나 가려져 있으면 차례를 기다린다
   var tip=document.createElement('div'); tip.className='me-fab-tip me-fab-tip2'; tip.innerHTML='드레스·소품·부케<br>여기서 언제든 다시 살펴보세요';
-  tip.style.top=(btn.offsetTop+4)+'px'; stack.appendChild(tip);
+  tip.style.top=(btn.offsetTop+4)+'px'; tip.style.visibility='hidden'; stack.appendChild(tip);
+  if(_fabTipCovers(tip)){ stack.removeChild(tip); return again(); }   // [FAB_TIP_NO_COVER] 줄 단추를 덮는 자리면 비는 자리를 기다린다
+  tip.style.visibility=''; _fabTipWatch(tip);
   var seen=function(){ if(tip.parentNode && tip.getClientRects().length){ try{ localStorage.setItem('me_drfabtip_v1','o'); }catch(e){} } };
   if(window.requestAnimationFrame) requestAnimationFrame(seen); else seen();
   setTimeout(function(){ if(tip.parentNode) tip.parentNode.removeChild(tip); }, 4500);
