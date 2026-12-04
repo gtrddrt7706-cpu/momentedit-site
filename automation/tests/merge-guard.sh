@@ -25535,3 +25535,12 @@ chk "if (dd == null || !(dd >= 1)) return { ok: false, error: '예식일이 지�
 chk "if (dd == null || !(dd >= 1)) return { ok: false, error: '예식일이 지났거나 없어 T25 를 보내지 않아요" automation/platform/70_journey.gs 1
 nochk "{ dday: dd == null ? 14 : dd," automation/platform/70_journey.gs   # 옛 판 — 지난 예식이면 -8 을, 없으면 14 를 그대로 넣었다
 chk 'T24_DDAY_GUARD_1204' scripts/audit/prep-t24.mjs 2
+# ── 2026-12-05 7-8 · 부장 7-0 · J-1129-201 성혼 선언 이름판 API 뼈대 초안(4-1 검토) — 이름 · 날짜 토막 TTS + 본문 wav 이어 붙이기 [DN_NAME_1201] [DN_JOIN_WAV_1201]
+chk 'DN_NAME_1201' automation/platform/80_production.gs 5
+chk 'DN_JOIN_WAV_1201' automation/platform/80_production.gs 2
+chk "if (hasN !== needName || hasD !== needDate) return { ok: false, error: '안 ' + pick + ' 본문 순서가 맞지 않아요" automation/platform/80_production.gs 1   # 안 · 열쇠와 본문 순서(이름 · 날짜 자리)가 맞을 때만
+chk "else if (g.af !== f.af || g.ch !== f.ch || g.sr !== f.sr || g.bits !== f.bits) throw new Error('소리 꼴이 서로 달라요" automation/platform/80_production.gs 1   # 꼴이 다른 wav 를 잇지 않는다
+chk "parts.push({ gap: c.gap }); }" automation/platform/80_production.gs 1   # 이름 토막 뒤 무음(DN_GAP 0.16초)
+chk "var M = mo === 6 ? '유월' : mo === 10 ? '시월'" automation/platform/80_production.gs 1   # 날짜 읽는 법
+nochk "TYPECAST_API_KEY', '" automation/platform/80_production.gs   # 열쇠 값을 코드에 두지 않는다
+if command -v node >/dev/null 2>&1; then node scripts/audit/dn-name-1201.mjs >/dev/null 2>&1; _dnn=$?; if [ "$_dnn" != 0 ]; then echo "FAIL dn-name-1201: 이름판 만들기(토막 글 · wav 꼴 · 이은 길이 · 무음 0.16초 · 다시 안 만듦 · 실패 시 파일 0 · 실제 발송 0)가 어긋났습니다 — node scripts/audit/dn-name-1201.mjs [DN_NAME_1201]"; fail=1; else echo "ok dn-name-1201 [DN_NAME_1201]"; fi; fi
