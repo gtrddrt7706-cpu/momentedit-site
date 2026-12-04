@@ -25460,3 +25460,10 @@ nochk '73[4]9' automation/admin/admin.gs   # [PHONE_REDACT_1204]
 for _f in mypage.html inquiry.html automation/consultation/ScreenA_apply.html automation/consultation/consultation-booking.gs automation/platform/95_notify.gs shared/tel-kr.js CLAUDE.md automation/알림톡_템플릿_신청문안.md docs/rules/할일칸.md; do nochk '73[4]9' "$_f"; done
 nochk '@gmail\.com' automation/consultation/조회기능_설계서.md
 chk 'timeout-minutes: 60   # \[NIGHTLY_60_1204\]' .github/workflows/nightly-screen.yml 1
+# ★[HANDOFF_CUT_1204 2026-12-04 J-1204-03 · 4-1 안전점검 «인계 브리핑 동작» 502 why=parse] 인계 요약이 한도에서 끊기지 않게 · 끊기면 까닭을 따로
+chk 'HANDOFF_CUT_1204' api/handoff.js 3
+chk 'const MAX_MSG_LEN = 800, MAX_HISTORY = 16, MAX_TOKENS = 2500;' api/handoff.js 1   # 1300 → 2500(생각 토큰도 한도 안에서 쓴다)
+chk "output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } }" api/handoff.js 1
+chk "briefWhy = stop === 'max_tokens' ? 'cut' : stop === 'refusal' ? 'refusal' : 'parse';" api/handoff.js 1
+chk "if (body && body.test) {   // 관리자 시험 — 요약 고장을 숨기지 않는다" api/handoff.js 1   # 시험 호출 502 동작 그대로(안전점검이 진짜 고장을 잡게)
+chk 'HANDOFF_CUT_1204' scripts/audit/err-pages.mjs 7
