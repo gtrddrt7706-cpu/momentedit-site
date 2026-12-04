@@ -24671,7 +24671,7 @@ if command -v node >/dev/null 2>&1; then _pc=$(node scripts/audit/prep-check.mjs
   esac
 fi
 chk 'PREPCHK_1129' mypage.html 10
-chk 'var PREPCHK_ON=false;   // \[PREPCHK_1129\] 준비 체크 단계 1' mypage.html 1
+chk 'var PREPCHK_ON=true;   // \[PREPCHK_1129\] 준비 체크 단계 1' mypage.html 1   # [PREPCHK_T24_1204 2026-12-04] 켬
 chk "window.__PREPCHK_FORCE===true" mypage.html 1
 chk "if(_pcOn()){ _pcRender(inner, L); return; }" mypage.html 1
 chk "html:row('준비할 것', '', 'mp_prepHub', '열기'" mypage.html 1   # 끈 판 줄 이름 그대로(옛 이름은 스위치를 끈 판에만)
@@ -25211,7 +25211,9 @@ chk '.deliv-body{padding:6px 21px 2px}' mypage.html 1
 chk 'TAP44_R1' mypage.html 1
 chk "\[r.hint,r.dueWord\].filter(Boolean).join(' · ')" mypage.html 1
 chk 'PC_BAND_DUE' assets/prep-check.js 1
-chk 'PC_BAND_DUE' mypage.html 1
+chk 'PC_BAND_DUE' mypage.html 2   # [PC_BAND_DUE_LINE 2026-12-04] 마감은 회색 줄 앞으로(0-D N2)
+chk 'PC_BAND_DUE_LINE' scripts/audit/prep-check-ui.mjs 1
+nochk "'개'+(P.qDue?' · <span style=\"white-space:nowrap\">'" mypage.html   # [PC_BAND_DUE_LINE] 굵은 줄 «·» 뒤 날짜 되살리지 않기
 # ★[J-1129-198 R1 취향 넷 · 대표님 14:47 «전부 추천대로»] 10 후기 칩 두 칸(긴 글 문항은 한 칸) · 11 결과물 · 후기 주 단추 진사 · 13 빈 결제 카드 숨김 · 22 PC 폭 660 · 카드 안 안내 12px
 chk 'SRV_GRID2' mypage.html 1
 chk '.srv-opts.srv-opts-1{grid-template-columns:1fr}' mypage.html 1
@@ -25265,7 +25267,7 @@ chk 'var _kn=_rfKeepNote(p.ritualDraft, p.base, p.voice);' mypage.html 1     # #
 # ── 2026-11-30 3-9 · 부장 J-1129-151 · 솔라피 T25 «내일 예식» 15:04 승인 — 보내는 코드(꺼진 채 · 준비 체크 켜는 날 off 를 뗀다)
 chk 'EVE_T25_1130' automation/platform/70_journey.gs 4
 chk 'EVE_T25_1130' automation/platform/95_notify.gs 6
-chk "'cust.eveReminder':     { to: 'customer', need: false, off: true," automation/platform/95_notify.gs 1   # 켜기 전까지 off — 아무것도 안 나간다
+chk "'cust.eveReminder':     { to: 'customer', need: false, off: false," automation/platform/95_notify.gs 1   # [PREPCHK_T24_1204 2026-12-04] 준비 체크 켜는 날 off 뗌
 chk "'25': \['cust.eveReminder'\]" automation/platform/95_notify.gs 1
 chk "var EVE_NONE = '· 준비 체크는 모두 마치셨어요';" automation/platform/95_notify.gs 1   # #{남은} 빈 날 값(부장 판정)
 chk "var EVE_REST = '· 남은 준비는 마이페이지에서 확인해 주세요';" automation/platform/95_notify.gs 1   # 물건은 다 챙겼는데 다른 남은 것(부장 판정 (가) · 3-1 검토)
@@ -25278,6 +25280,34 @@ chk '### T25 · 내일 예식 — `cust.eveReminder`' automation/알림톡_템�
 chk '본 메시지는 모먼트에디트와 예식 계약을 하신 고객님께, 예식 하루 전에 발송되는 정보성 메시지입니다.' automation/알림톡_템플릿_신청문안.md 1
 chk 'EVE_T25_1130' scripts/audit/eve-t25.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/eve-t25.mjs >/dev/null 2>&1; _eve=$?; if [ "$_eve" = 0 ]; then echo 'ok eve-t25: T25 내일 예식 — 꺼짐 0건 · 하루 전 한 번 · 변수 · 승인 본문'; else echo 'FAIL eve-t25: T25 내일 예식 보내는 코드가 어긋났습니다 — node scripts/audit/eve-t25.mjs'; fail=1; fi; fi
+# ── 2026-12-04 3-10 · 부장 J-1129-151 · 솔라피 T24 «준비 체크» 12/1 승인 — 보내는 코드 · 준비 체크 켬 · T25 off 뗌 [PREPCHK_T24_1204]
+chk 'PREPCHK_T24_1204' automation/platform/70_journey.gs 10
+chk 'PREPCHK_T24_1204' automation/platform/95_notify.gs 7
+chk "function sendPrepChecks() { _trigIn_(arguments\[0\]);" automation/platform/70_journey.gs 1
+chk "{ fn: 'sendPrepChecks',          hour: 11," automation/platform/70_journey.gs 1   # T23(10시) 뒤 · 같은 날 한 통
+chk "function testPrepCheckSend(code) { _requireAdmin();" automation/platform/70_journey.gs 1
+chk "function testEveReminderSend(code) { _requireAdmin();" automation/platform/70_journey.gs 1
+chk "'24': \['cust.prepCheck'\]" automation/platform/95_notify.gs 1
+chk "(_el === EVE_REST ? '' : ' 준비는 마이페이지에서 확인하실 수 있어요.')" automation/platform/95_notify.gs 1   # [EVE_REST_ONCE] 같은 말 두 번 안 함
+chk '### T24 · 준비 체크 마감 안내' automation/알림톡_템플릿_신청문안.md 1
+chk 'PREPCHK_T24_1204' scripts/audit/prep-t24.mjs 1
+chk "if (one.length > room) one = one.slice(0, room - 1) + '…';" automation/platform/70_journey.gs 1   # [PCK_LIST_CUT_1204] 꼬리부터 세고 남은 칸에 첫 항목(결과 25자 안 · 3-1)
+nochk "if (one.length > 25) one = one.slice(0, 24) + '…';" automation/platform/70_journey.gs   # 꼬리를 안 센 옛 자르기(30자 · 27자 구멍)
+chk 'PCK_LIST_CUT_1204' scripts/audit/prep-t24.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/prep-t24.mjs >/dev/null 2>&1; _pck=$?; if [ "$_pck" = 0 ]; then echo 'ok prep-t24: T24 준비 체크 — 꺼짐 0건 · 남은 것 0 안 감 · 두 번 안 감 · 밤 미룸 · 목록 25자'; else echo 'FAIL prep-t24: T24 준비 체크 보내는 셈이 어긋났습니다 — node scripts/audit/prep-t24.mjs'; fail=1; fi; fi
+# ── 2026-12-04 3-10 · 부장 · 0-D 확인 B — 오른쪽 아이콘 옆 1회 말풍선이 본문 줄 단추를 덮지 않는다 [FAB_TIP_NO_COVER]
+chk 'FAB_TIP_NO_COVER' mypage.html 4
+chk 'function _fabTipCovers(tip){' mypage.html 1
+chk "if(_fabTipCovers(tip)){ stack.removeChild(tip); return again(); }" mypage.html 2   # 드레스 · 내 내역 두 말풍선 다
+chk 'FAB_TIP_SEEN_15' mypage.html 4   # [FAB_TIP_SEEN_15] «봤음»은 1.5초 넘게 떠 있었을 때만 · 일찍 걷히면 다시 기다림(부장 판정 12-04)
+chk 'function _fabTipShow(tip, key, again){' mypage.html 1
+if command -v node >/dev/null 2>&1; then _ftc=$(node scripts/audit/fab-tip-cover.mjs 2>&1); _ftcr=$?
+  case "$_ftcr" in
+    0) echo 'ok fab-tip-cover: 1회 말풍선 — 390 줄 단추 안 덮음 · 1280 뜸 · 스크롤로 덮이면 걷힘 · 글 그대로 · 봤음은 1.5초 뒤 · 내 내역도 다시 봄' ;;
+    1) echo 'FAIL fab-tip-cover: 1회 말풍선이 줄 단추를 덮는다 — node scripts/audit/fab-tip-cover.mjs'; printf '%s\n' "$_ftc" | grep -E '^FAIL' | sed 's/^/    /'; fail=1 ;;
+    *) echo 'ok fab-tip-cover: 화면은 재지 못했습니다(브라우저 없음)' ;;
+  esac
+fi
 nochk 'Object.keys(D.DECLWHO),' order-audit.html   # [AUDIT_DECLWHO_1130] 사라진 DECLWHO 를 맨몸으로 읽으면 order-audit 이 통째로 멈춘다(J-1129-186)
 chk '^var SCRIPT_PURGE_ON = false;' automation/platform/70_journey.gs 1   # [SCRIPT_PURGE_1130] 원고 자동 삭제 기능 스위치 — 처리방침 문장과 같은 날 켠다(대표님 확인 · 실제 삭제는 PURGE_LIVE 따로)
 # ★[REBOOK_MARK_1130 2026-11-30 J-1129-174 · 3-0 부탁 · 7부 몫] 관리자 취소 창 «마이페이지에서 다시 예약 허용» 체크(켜졌을 때만 · 기본 꺼짐) → REBOOK_OK_<코드> 세움 · 안 하면 지움 · 꺼짐은 손대지 않음
@@ -25309,7 +25339,13 @@ chk 'SONG_MR_1130' console.html 8
 chk "var SMR_ON = !GUEST && QS.get('smr') === '1';" console.html 1   # 스위치 — 꺼져 있으면 지금 화면 · 소리 그대로
 chk "if (typeof smrTap === 'function' && smrTap()) return;" console.html 1   # 축가 사람 구간 첫 GO = MR 시작(입장 곡 잇기 · 축배 오름과 같은 자리)
 chk "if (ok && ok.id) fs.forEach(function(x){ if (!f && x.key === 'mr' && String(x.id) === String(ok.id)) f = x; });" console.html 1   # 스튜디오 확인 ✓ 파일 먼저
-chk "var SMR_LUFS = -16, SMR_PEAK_DB = -1;" console.html 1   # 1-0 값(−16 LUFS · 정점 −1)
+chk "var SMR_LUFS = DAY_LUFS, SMR_PEAK_DB = -1;" console.html 1   # [DAY_LUFS_T_1201] 축가 반주 · 영상 창 목표 = 한 곳(DAY_LUFS) · 정점 −1(옛 «SMR_LUFS = -16» 고정은 은퇴)
+chk 'var DAY_LUFS = -\?[0-9.]*;' console.html 1
+chk 'return { g: Math.min(1, g, cap), lu: lu, pk: pk }; }' console.html 1   # [GAIN_DOWN_ONLY_1201] 1-0 확정 — 재생 이득 1 이하(내리기만)
+nochk 'createMediaElementSource' console-screen.html   # [GAIN_DOWN_ONLY_1201] 영상 창 Web Audio 키움 갈래 걷음
+chk 'GAIN_DOWN_ONLY_1201' scripts/audit/console-smr-1130.mjs 2
+chk 'SOUND_AMP_NOTE_1201' scripts/audit/console-screen-1130.mjs 1
+chk 'id="ampNote"' console.html 1   # [SOUND_AMP_NOTE_1201] 설정 화면 «앰프로 맞추기 · 맥북 끝까지» 안내
 chk "function smrSync(){ if (!SMR) return; if (SMR.i >= 0 && (SMR.i !== cur || phase !== 'live')) smrStop();" console.html 1   # 순서가 바뀌거나 사람 구간을 벗어나면 거둔다(전체 정지 · 뒤로 · 점프)
 chk 'SONG_MR_1130' scripts/audit/console-smr-1130.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-smr-1130.mjs >/dev/null 2>&1; _smr=$?; if [ "$_smr" = 1 ]; then echo 'FAIL console-smr-1130: 당일 콘솔 축가 반주(받기 · 크기 · 시작 · 멈춤 · 처음부터 · 끝 · 거두기 · 파일 없음 · 스위치)가 깨졌습니다 — node scripts/audit/console-smr-1130.mjs'; fail=1; elif [ "$_smr" = 0 ]; then echo 'ok console-smr-1130: 당일 콘솔 축가 반주'; else echo 'skip console-smr-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
@@ -25323,6 +25359,8 @@ chk 'RITE_PACK_MEXP' assets/rite-pack.js 1   # 팩 표 지울 날(없으면 다�
 chk 'RITE_PACK_1130' scripts/audit/rite-pack.mjs 1
 chk 'RITE_PACK_FRESH' assets/rite-pack.js 1   # 같은 슬러그로 바뀐 나레이션은 인터넷 될 때 열면 그 파일만 새 판(1-0 부탁 J-177)
 chk 'return rpkFresh();' console.html 1
+chk 'RPK_CODE_1130' assets/rite-pack.js 1   # 팩 까닭 코드 한 뜻(L5 · L6 · M4 · 9 안 씀 · [ERR_ONE_MEANING] · 6-0 켜기 전 후속 ①)
+chk 'RPK_LIGHT_1130' console.html 3   # 식순이 바뀔 때만 엔진 · 팩이 바뀔 때만 저장소를 다시 센다(6-0 켜기 전 후속 ②)
 if command -v node >/dev/null 2>&1; then node scripts/audit/rite-pack.mjs >/dev/null 2>&1; _rpk=$?; if [ "$_rpk" != 0 ]; then echo 'FAIL rite-pack: 예식 팩(목록 · 슬러그 · 판 · 지울 날 · 축가 반주 key)이 깨졌습니다 — node scripts/audit/rite-pack.mjs (브라우저 검사는 --live · --console)'; fail=1; else echo 'ok rite-pack: 예식 팩'; fi; fi
 # ★[CT_NUM_LINING 2026-11-30 J-1129-198 R2-4 · 부장 판정] 계약서 조 번호 · 목차 · 바닥글 숫자 lining-nums · 목차 «중요» 10px — CSS 만(계약 글 그대로)
 chk '.toc-list a .tn,.art-num,footer{font-variant-numeric:lining-nums}' contract/v1-1.html 1
@@ -25361,6 +25399,11 @@ chk "  if (PJV.ph === 'play') return true;" console.html 1   # 나오는 동안 
 chk "html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}" console-screen.html 1   # 영상이 없는 동안 검은 화면 · 커서 없음
 nochk "setSinkId" console-screen.html   # 소리는 맥북 → 스피커 한 길(1-0)
 chk 'SCREEN_VIDEO_1130' scripts/audit/console-screen-1130.mjs 1
+chk "if (!PJV.alive) { toast('영상 창이 안 열렸어요 · 디렉터가 따로'); return false; }" console.html 1   # [PJV_NO_PROMPT_LIVE] 6-0 #1917 검토 A — 진행 중 GO 는 창 · «창 관리» 권한 창을 띄우지 않는다(설정 화면에서만)
+nochk "if (!PJV.alive) { pjvOpen(); return true; }" console.html
+chk 'var PJV_MEASURE_MAX = 300 \* 1048576;' console.html 1   # [PJV_BIG_FILE] 6-0 #1917 검토 B — 300MB 넘는 영상은 통째로 읽어 재지 않는다
+chk 'PJV_NO_PROMPT_LIVE' scripts/audit/console-screen-1130.mjs 2
+chk 'PJV_BIG_FILE' scripts/audit/console-screen-1130.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-screen-1130.mjs >/dev/null 2>&1; _cv=$?; if [ "$_cv" = 1 ]; then echo 'FAIL console-screen-1130: 당일 콘솔 영상 창(설정 칸 · 파일 · 창 열기 · 시작 · GO 쉼 · 멈춤 · 처음부터 · 끝 · 전체 정지 · 파일 없음 · 스위치)이 깨졌습니다 — node scripts/audit/console-screen-1130.mjs'; fail=1; elif [ "$_cv" = 0 ]; then echo 'ok console-screen-1130: 당일 콘솔 영상 창'; else echo 'skip console-screen-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
 # ★[HOME_DETAIL_R2_1130 2026-11-30 J-1129-198 R2 · 2-8 R2-live(docs 880c49c5) · 부장 추천대로] 홈 디테일 라운드 2 — 작은 것 셋
 chk 'HOME_DETAIL_R2_1130' index.html 3
@@ -25400,6 +25443,13 @@ chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mpchg_wrap
 chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mphd_wrap'" schedule.html 1
 chk 'CAL_FLOOR_ONE_1204' scripts/audit/cal-floor.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor.mjs >/dev/null 2>&1; _cfl=$?; if [ "$_cfl" = 1 ]; then echo 'FAIL cal-floor: 예식일 달력 바닥(값 한 곳 · 네 달력 · 저장까지)이 어긋났습니다 — node scripts/audit/cal-floor.mjs'; fail=1; elif [ "$_cfl" = 2 ]; then echo 'skip cal-floor: 브라우저 없음'; else echo 'ok cal-floor: 예식일 달력 바닥 2027-07-01 한 곳 · 네 달력 · 저장까지'; fi; fi
+# ── 2026-12-04 3-10 · 부장 · 4-1 — 편집기용 인자 없는 시험 발송 입구 둘(시험 고객 코드 = 스크립트 속성 TEST_SEND_CODE) [TEST_SEND_ME_1204]
+chk 'function testPrepCheckSendMe() { _requireAdmin();' automation/platform/70_journey.gs 1
+chk 'function testEveReminderSendMe() { _requireAdmin();' automation/platform/70_journey.gs 1
+chk "if (!c) throw new Error('TEST_SEND_CODE 비어 있음');" automation/platform/70_journey.gs 2
+if command -v node >/dev/null 2>&1; then _tsm=$(node scripts/audit/test-send-me.mjs 2>&1); _tsmr=$?
+  if [ "$_tsmr" = 0 ]; then echo 'ok test-send-me: 관리자 아니면 멈춤 · TEST_SEND_CODE 비면 멈춤 · 채우면 그 코드로 본문 한 번'; else echo 'FAIL test-send-me: 시험 발송 입구 — node scripts/audit/test-send-me.mjs'; printf '%s\n' "$_tsm" | grep -E '^FAIL' | sed 's/^/    /'; fail=1; fi
+fi
 # ★★[DECL_NAR_PICK_1204 2026-12-04 J-1129-200/201 · 대표님 11/30 23:13(사회자 없음 · 읽는 길 둘) · 12/4 12:39 «추천대로»(문구 6안 · 기본 C) · 12:41(맺음 · 날짜 자동) · 부장 12:35 판정 다섯]
 #   DECLARE_BY_PERSON(10/12 «나레이션은 선언하지 않는다»)을 바꾼 결정 — 성혼 선언 «나레이션으로» 아래 «문구 고르기» 6(A~F) · 고른 글에 고객 시트 이름 · 예식일 자동(입력 · 확인 칸 없음).
 #   글 · 짧은 이름 · 길이(이름 판 초) · 소리 자리(assets/audio/declare/narr-A~F.mp3 · 이름 없는 기본 판) = assets/decl-nar.js 한 곳 · 읽는 길 칩 둘(«빼기» 없음) ·
