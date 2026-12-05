@@ -7,12 +7,14 @@
 #   python3 scripts/narr-audit.py print --out 지문표_<날짜>.tsv      # 지문 표(경로 · 번호 · 슬러그 · sha256 · 길이초 · 마지막 커밋 · 날짜)
 #
 # 점수 규칙(1-0 12/05 18:00): 한글 · 숫자만 남기고 숫자는 한글 읽기로 바꿔 difflib 비슷함 · 0.85 밑 = «다름».
+#   3초 밑 소리는 낱말 일치(기준 글이 들린 말 안에 통째로 있으면 1.0 · 1-0 18:22).
 #   기준 글: 엔진 화면 글(있으면) → 자리 글(_src 색인 · 조각만) → _recorded 글. 어느 것을 썼는지 «기준» 칸에 적는다.
 #   받아쓰기는 틀릴 수 있다(숫자 · 고유명사) — 판정이 아니라 «먼저 들어 볼 순서»다 [ASR_TRUTH · CANT_HEAR].
 import argparse, difflib, glob, hashlib, json, os, re, subprocess, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 LIMIT = 0.85
+SHORT = 3.0   # 초 — 이보다 짧으면 기준 글이 들린 말 안에 통째로 있으면 같음
 
 def files():
     out = sorted(glob.glob('assets/audio/narration/*.mp3', root_dir=ROOT))
@@ -49,7 +51,10 @@ def ko_num(s):
 def norm(s):
     s = re.sub(r'\d+', lambda m: ko_num(m.group(0)), str(s or ''))
     return re.sub(r'[^가-힣]', '', s)
-def score(a, b):
+def score(a, b, dur=None):
+    if dur is not None and dur < SHORT:   # 1-0 12/05 18:22: 3초 밑은 낱말 일치(짧은 소리는 받아쓰기가 앞뒤를 덧붙여 비율이 흔들린다)
+        na, nb = norm(a), norm(b)   # 띄어쓰기가 달라도 같게 — 한글만 남긴 기준 글이 들린 말 안에 통째로 있으면 같음
+        if na and na in nb: return 1.0
     a, b = norm(a), norm(b)
     if not a or not b: return 0.0
     return round(difflib.SequenceMatcher(None, a, b, autojunk=False).ratio(), 3)
@@ -87,18 +92,18 @@ def cmd_hear(a):
     with open(a.out, 'w', encoding='utf-8') as o:
         for i, p in enumerate(todo, 1):
             try:
-                segs, _ = model.transcribe(os.path.join(ROOT, p), language='ko', beam_size=5, vad_filter=False)
-                heard = ' '.join(x.text.strip() for x in segs).strip()
+                segs, info = model.transcribe(os.path.join(ROOT, p), language='ko', beam_size=5, vad_filter=False)
+                heard = ' '.join(x.text.strip() for x in segs).strip(); dur = float(getattr(info, 'duration', 0) or 0) or None
             except Exception as e:
-                heard = '(받아쓰기 실패: ' + type(e).__name__ + ')'
+                heard = '(받아쓰기 실패: ' + type(e).__name__ + ')'; dur = None
             e = M.get(p, {})
             screen = ' / '.join(e.get('screen') or [])
             rec = e.get('rec', '')
             slot = flac_slot(p, idx) if p.endswith('.flac') else ''
             if e.get('screen'):
-                base, sc = '화면', max(score(x, heard) for x in e['screen'])
-            elif slot: base, sc = '자리', score(slot, heard)
-            elif rec: base, sc = '_recorded', score(rec, heard)
+                base, sc = '화면', max(score(x, heard, dur) for x in e['screen'])
+            elif slot: base, sc = '자리', score(slot, heard, dur)
+            elif rec: base, sc = '_recorded', score(rec, heard, dur)
             else: base, sc = '없음', 0.0
             mark = '다름' if (base != '없음' and sc < LIMIT) else ('기준 없음' if base == '없음' else '')
             o.write('\t'.join([p, one(heard), one(screen), one(rec), one(slot), base, f'{sc:.3f}', mark]) + '\n'); o.flush()
