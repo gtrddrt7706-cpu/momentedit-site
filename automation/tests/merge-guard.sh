@@ -25674,4 +25674,8 @@ nochk 'removeAdminAccount:' automation/admin/admin.gs
 chk 'adminAccountsShape' docs/rules/gas.md 1
 chk 'removeAdminAccount' docs/rules/gas.md 1
 chk 'ADMIN_EMAIL_LOGIN_1205' scripts/audit/admin-full.mjs 1
+# ── 2026-12-05 7-8 · 대표님 13:33 · 7-0 — 관리 화면 창 안 체크칸은 작은 네모(빈 큰 네모 · 체크 안 보임 고침) [MODAL_CHECKBOX_1205]
+chk '.modal input\[type=checkbox\],.modal input\[type=radio\]{width:20px;min-width:20px;height:20px;min-height:20px;flex:0 0 auto;margin:0;padding:0;border-radius:4px;-webkit-appearance:auto;appearance:auto;' admin.html 1
+nochk 'color:#b3261e"><input type="checkbox" id="rqBossOk">' admin.html   # 확정 체크 글은 보통 글색(빨강은 오류처럼 보인다)
+nochk 'id="fSlotOpen" style="margin-top:3px;flex-shrink:0;width:16px' admin.html   # 창 공통 체크칸 크기
 if command -v node >/dev/null 2>&1; then node scripts/audit/admin-email-login.mjs >/dev/null 2>&1; _ael=$?; if [ "$_ael" != 0 ]; then echo "FAIL admin-email-login: 관리자 이메일 로그인 · 계정 꼴 세기 · 마지막 계정 지움 거절이 어긋났습니다 — node scripts/audit/admin-email-login.mjs [ADMIN_EMAIL_LOGIN_1205]"; fail=1; else echo "ok admin-email-login [ADMIN_EMAIL_LOGIN_1205]"; fi; fi
