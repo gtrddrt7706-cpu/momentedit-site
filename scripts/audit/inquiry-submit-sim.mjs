@@ -53,6 +53,7 @@ const FILL = `(() => {
     const e = els[i || 0]; if (!e) return false; e.checked = true;
     e.dispatchEvent(new Event('change', {bubbles:true})); e.dispatchEvent(new Event('click', {bubbles:true})); return true; };
   const out = {};
+  out.product = pick('product', 0);              // [H4_15] 상품(시그니처) · 필수 라디오
   out.groom = set('groom', '테스트신랑');
   out.bride = set('bride', '테스트신부');
   out.phone = set('phone', '01012345678');
@@ -62,16 +63,11 @@ const FILL = `(() => {
   out.pw2 = set('pw2', 'testpw1234');
   out.date_type = pick('date_type', 1);           // 두 번째 = 범위 선택(달력 모달을 안 열어도 되는 쪽)
   out.range = set('dateRange', '2027년 하반기');
-  out.weekday = pick('weekday', 0);
+  /* ★[INQ_TRIM_1205] 희망 요일 · 디지털 참석 · 알게 된 경로 · 중요한 것 · 준비 단계는 화면에서 뺐다 — 요일은 날짜로 · 경로는 완료 화면 한 번 누르기 · 나머지는 마이페이지 «상담 준비» */
   out.wedding_time = pick('wedding_time', 0);
-  out.streaming = pick('streaming', 0);
-  // ★JS 로만 강제되는 필수 5종 — HTML required 가 아니라 validateForm() 이 막는다.
-  //   빠뜨리면 모달까지 못 가고 «말없이 스크롤»만 된다(라운드 2 1번의 관찰 대상이기도 하다).
-  out.referral = pick('referral', 0);
+  // ★[INQ_TRIM_1205] JS 로만 강제되던 필수 5종은 없어졌다 — 의상 · 망설이는 점은 접힌 선택 칸(비워도 신청된다)
   out.attire = pick('attire', 0);
-  out.priority = pick('priority', 0);
   out.hesitation = pick('hesitation', 0);
-  out.stage = pick('stage', 0);
   const pc = document.getElementById('privacyConsent');
   if (pc) { pc.checked = true; pc.dispatchEvent(new Event('change', {bubbles:true})); out.privacy = true; }
   return out;
@@ -180,10 +176,9 @@ results.push(await run('지연연타', async (route) => { await new Promise((r) 
     headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"ok":true,"code":"ME-TEST02"}' }); },
   { clicks: 3, delayClicks: 300, waitAfter: 3500 }));
 results.push(await run('무응답', () => new Promise(() => {}), { waitAfter: 6000 }));
-/* ★필수 5종(referral·attire·priority·hesitation·stage)은 HTML required 가 아니라
-   validateForm() 이 막는다. 빠뜨렸을 때 화면이 «무엇을 말하는가»를 기록한다.
+/* ★[INQ_TRIM_1205] 필수 한 칸(예식 시간 · wedding_time)을 비웠을 때 화면이 «무엇을 말하는가»를 기록한다(옛 판은 JS 전용 필수 stage).
    판정은 하지 않는다 — 화면 판정은 코워크 몫이고, 이 하네스는 그 그림을 만들어 준다. */
-results.push(await run('필수누락', J('{"ok":true,"code":"ME-NEVER"}'), { omit: 'stage', waitAfter: 900 }));
+results.push(await run('필수누락', J('{"ok":true,"code":"ME-NEVER"}'), { omit: 'wedding_time', waitAfter: 900 }));
 
 let bad = 0;
 const fail = (m) => { bad++; console.log('   ✗ ' + m); };
@@ -216,7 +211,7 @@ for (const r of results) {
     r.요청수 === 1 ? okline('연타 3회에도 요청은 1건') : fail(`연타 3회에 요청이 ${r.요청수}건 — 이중 제출`);
   }
   if (r.name === '필수누락') {
-    console.log(`   · 판정 없음(기록만) — stage 를 비운 채 제출한 결과다.`);
+    console.log(`   · 판정 없음(기록만) — wedding_time 을 비운 채 제출한 결과다.`);
     console.log(`   · 요청 ${r.요청수}건(0이어야 정상) · 오류문구 보임=${r.오류보임}`);
     if (r.누락위치) console.log(`   · 빠진 항목이 화면 안에 있나: ${r.누락위치.화면안} (top ${r.누락위치.상단}px) · ${r.누락위치.반짝임}`);
     console.log('   · 되돌아오는 신호는 «부드러운 스크롤 + 반짝임»뿐이고 문구는 없다(meFlashTo).');
