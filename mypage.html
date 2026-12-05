@@ -4463,7 +4463,7 @@ function renderMyPage(d){
     }
     // [신청접수 하위상태] 시간 선택 후 승인 대기 / 변경 제안 — '일정 선택'에 머물지 않게
     if (d.stage === '신청접수' && d.consult) {
-      if (d.consult.status === '신청접수' && d.consult.scheduleUrl) { head = ((d.product==='웨딩스냅')?'촬영':'상담')+' 일정을 선택해 주세요'; sub = '아래에서 원하시는 날짜·시간을 고르시면,\n디렉터가 확인 후 확정해 드려요.'; }   // 기본 문구('곧 연락드립니다')가 카드 액션과 충돌하던 것 보정 · [NOW_SNAP_WORD 2026-09-26 · snap-8] 스냅은 상담 없이 촬영일을 바로 잡는다 — 바로 아래 카드(「촬영 일정을 선택해 주세요」)와 같은 말로
+      if (d.consult.status === '신청접수' && d.consult.scheduleUrl) { head = ((d.product==='웨딩스냅')?'촬영':'상담')+' 일정을 선택해 주세요'; sub = '아래에서 원하시는 날짜·시간을 고르시면,\n디렉터가 확인 후 확정해드려요.'; }   // 기본 문구('곧 연락드립니다')가 카드 액션과 충돌하던 것 보정 · [NOW_SNAP_WORD 2026-09-26 · snap-8] 스냅은 상담 없이 촬영일을 바로 잡는다 — 바로 아래 카드(「촬영 일정을 선택해 주세요」)와 같은 말로
       else if (d.consult.status === '시간선택완료') { head = '일정을 확인하고 있어요'; sub = ''; }   // [NOW_CARD_ONCE] 종전 «디렉터가 확인하고, 확정되면 메일과 카카오톡으로 알려드릴게요.» — 상담 카드가 같은 말
       else if (d.consult.status === '변경제안') { head = '다른 시간을 제안했어요'; sub = '디렉터가 제안한 시간이에요. 아래에서 수락하거나 다른 시간을 골라 주세요.'; }
     }
@@ -4713,7 +4713,7 @@ function renderMyPage(d){
       /* ★[NOW_REVISION_WAIT 2026-09-26 · post-3] 수정 요청을 보낸 뒤(revision.pending)엔 ④ 패널에 확인 버튼이 없고 서버도 확인을 받지 않는다
          (80_production.gs «수정 요청을 반영하고 있어요…»). 그런데 NOW 가 «확인을 눌러 마무리해 주세요»라고 해, 고객이
          «요청이 안 들어갔나 · 뭘 누르라는 거지» 하고 멈췄다. 기다리는 동안 할 일이 없다는 것을 말한다(머리 13자 이내 [NOW_ONELINE]). */
-      else if (_rs === '컨펌대기' && d.result.revision && d.result.revision.pending) { head = '수정을 반영하고 있어요'; sub = '보정본을 다시 올려 드리면,\n그때 확인해 주세요.'; }
+      else if (_rs === '컨펌대기' && d.result.revision && d.result.revision.pending) { head = '수정을 반영하고 있어요'; sub = '보정본을 다시 올려드리면,\n그때 확인해 주세요.'; }
       else if (_rs === '컨펌대기') { head = '보정본을 확인해 주세요'; sub = '받아보시고 마음에 드시면 확인을 눌러 마무리해 주세요.'; }
       else if (_rs === '컨펌완료') { head = '확인해 주셔서 감사해요'; sub = '최종본을 정리하고 있어요.'; }   // [NOW_CONFIRMED_THANKS 2026-09-26 · 사장님 결정 ㉖ · post-3] 종전 부제는 바로 아래 ④ 패널(「✓ 확인 완료 · 최종본을 정리해 전달하고 카톡으로 알려드려요」)과 글자까지 같았다 — NOW 만 바꾸고 카드 문장은 그대로 둔다
       else if (_rs === '전달완료' && !_svDone) { head = '마지막으로 후기를 들려 주세요'; sub = '필수는 두 개뿐이에요.\n나머지는 건너뛰셔도 돼요.'; }   // [NOW_SV_TWOLINE 2026-09-26 · snap-12] 가운뎃점으로 이으면 390에서 «…건너뛰셔도 / 돼요.» 두 글자만 떨어졌다 — 두 문장·두 줄로(pre-line) · [SV_NOW_HONEST 2026-08-15] 시간 약속(잠깐이면…)이었다 — 아래가 11문항이라 약속과 화면이 어긋난다. 안심은 근거로(필수 2개 실측 · 2026-07-15 규칙). 시간 약속으로 되돌리지 말 것
@@ -5291,6 +5291,12 @@ function _fabTipCovers(tip){
     if(q.right<=r.left-4||q.left>=r.right+4||q.bottom<=r.top-4||q.top>=r.bottom+4) continue;
     var cs=getComputedStyle(e); if(cs.visibility==='hidden'||+cs.opacity<0.05) continue;
     return true; }
+  /* ★[FAB_TIP_NOW_TEXT_1205 R3-1 부장 13:24] NOW 카드 글(제목 · 본문 줄)도 피한다 — 첫 화면에서 가장 중요한 안내라 말풍선이 덮지 않게 · 글자 줄 자리로 잰다(빈 오른쪽 여백은 막지 않는다) */
+  var nw=document.querySelectorAll('.now .now-head, .now .now-sub'), rg=document.createRange();
+  for(var j=0;j<nw.length;j++){ if(!nw[j].offsetParent) continue; rg.selectNodeContents(nw[j]); var rs=rg.getClientRects();
+    for(var k=0;k<rs.length;k++){ var t=rs[k]; if(!t.width||!t.height) continue;
+      if(t.right<=r.left-4||t.left>=r.right+4||t.bottom<=r.top-4||t.top>=r.bottom+4) continue;
+      return true; } }
   return false;
 }
 /* [FAB_TIP_SEEN_15 2026-12-04 부장 판정 · 3-1 권함] «봤음»은 1.5초 넘게 떠 있었을 때만 적는다 · 그 전에 단추가 밑에 와 걷히면 그 방문 안에서 다시 기다린다(두 말풍선 다) */
@@ -5300,9 +5306,10 @@ function _fabTipShow(tip, key, again){
   _fabTipWatch(tip, function(){ if(Date.now()-t0<1500){ clearTimeout(st); again(); } });
 }
 function _fabTipWatch(tip, onCover){
-  var off=function(){ window.removeEventListener('scroll', chk, true); window.removeEventListener('resize', chk); };
+  var iv=0, off=function(){ window.removeEventListener('scroll', chk, true); window.removeEventListener('resize', chk); clearInterval(iv); };
   var chk=function(){ if(!tip.parentNode){ off(); return; } if(_fabTipCovers(tip)){ tip.parentNode.removeChild(tip); off(); if(onCover) onCover(); } };
   window.addEventListener('scroll', chk, {capture:true, passive:true}); window.addEventListener('resize', chk);
+  iv=setInterval(chk, 300);   // [FAB_TIP_NOW_TEXT_1205] 스크롤 없이 밑에 글이 새로 채워져도(NOW 카드는 상태를 받은 뒤 그려진다) 걷힌다
 }
 function _ledFabTip(stack, n){
   try{ if(localStorage.getItem('me_ledtip_v1')==='o') return; }catch(e){ return; }
@@ -5480,7 +5487,7 @@ function renderLedger(l){
   }).join('');
   var recRows=(l.receipts&&l.receipts.length)
     ? l.receipts.map(function(r){ var done=!!r.num; return '<div class="led-row"><span class="led-k">'+escapeHtml(r.label)+'</span><span class="led-v">'+won(r.amount)+'</span><span class="led-s '+(done?'led-done':'led-soon')+'">'+(done?('발행 '+escapeHtml(r.num)):'발급 예정')+'</span></div>'; }).join('')
-    : '<div class="led-empty">입금이 확인되면 현금영수증을 발급해 드려요</div>';
+    : '<div class="led-empty">입금이 확인되면 현금영수증을 발급해드려요</div>';
   // 소득공제 번호 등록 안내 — 등록됨(끝 4자리) / 입금했는데 미등록(자진발급 경고) + 상시 등록/변경 버튼(②)
   var crNote = l.cashTail
     ? '<div class="led-note">소득공제 번호 등록됨 <span class="led-mute">· 끝 '+escapeHtml(l.cashTail)+'</span></div>'
@@ -5769,7 +5776,7 @@ function renderRefundBank(rb, after){   // [REBOOK_REFUND_ORDER] after = 이 카
   if(rb.cardOnly){   // [DEPOSIT_CARD 2026-09-25] 받은 돈이 카드로 낸 예약금뿐 — 계좌 칸 없이 «카드 취소» 안내만
     box.innerHTML='<div class="cc-eyebrow en-22">Refund</div>'
       +'<div class="cc-title">환불 안내</div>'
-      +'<div class="cc-sub">'+amt+'<br>결제하신 카드로 취소해 드려요. 카드사에 따라 반영까지 며칠 걸릴 수 있어요.</div>';
+      +'<div class="cc-sub">'+amt+'<br>결제하신 카드로 취소해드려요. 카드사에 따라 반영까지 며칠 걸릴 수 있어요.</div>';
     _put(box); return;
   }
   box.innerHTML='<div class="cc-eyebrow en-22">Refund</div>'
@@ -5789,7 +5796,7 @@ function renderRefundBank(rb, after){   // [REBOOK_REFUND_ORDER] after = 이 카
     btn.disabled=true; btn.textContent='저장 중…';
     _act({ p:{action:'saveRefundAccount', token:getToken(), acct:v}, L:'P', base:'환불 계좌를 저장하지 못했어요 · 다시 눌러 주세요',   // [ERR_CODE_MYPAGE] F4 · «연결이 불안정해요»(4439) → 원인 한 줄 + 코드
       done:function(st){ return !!(st.refundBank && String(st.refundBank.acct||'').trim()===v); },
-      ok:function(){ msg.style.color='var(--gold-deep)'; msg.textContent='저장됐어요. 입력해 주신 계좌로 영업일 기준 수일 내 송금해 드려요.'; btn.textContent='계좌 변경'; btn.disabled=false;
+      ok:function(){ msg.style.color='var(--gold-deep)'; msg.textContent='저장됐어요. 입력해 주신 계좌로 영업일 기준 수일 내 송금해드려요.'; btn.textContent='계좌 변경'; btn.disabled=false;
         var _sv=$('mp_rbSaved'); if(!_sv){ _sv=document.createElement('div'); _sv.id='mp_rbSaved'; _sv.className='cc-note'; _sv.style.cssText='text-align:left;margin:10px 0 0;line-height:1.6'; var _ca=box.querySelector('.cc-actions'); if(_ca) _ca.parentNode.insertBefore(_sv,_ca); }
         _sv.innerHTML=_rbSavedHtml(v); },   // [RB_SAVED_LINE] 방금 저장한 값으로 글줄도 맞춘다
       fail:function(line){ msg.style.color='var(--seal)'; _errSet(msg, line); btn.disabled=false; btn.textContent='계좌 저장'; } });   // [ERR_CODE_NOWRAP]
@@ -5860,7 +5867,7 @@ function renderConsult(c, product, d, boxArg, demo){
   var CANCEL_PANEL = '<div id="mp_cancelPanel" style="display:none;margin-top:12px;padding:15px 16px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);text-align:left">'
     + (c.byCard
       ? '<div class="cc-note" style="text-align:left;margin:0 0 10px;line-height:1.65">취소하시면 예약금은 결제하신 카드로 취소돼요. <span class="cc-mini">카드사에 따라 반영까지 며칠 걸릴 수 있어요.</span></div>'
-      : '<div class="cc-note" style="text-align:left;margin:0 0 10px;line-height:1.65">취소하시면 예약금은 입력하신 계좌로 환불해 드려요. <span class="cc-mini">환불은 영업일 기준 수일이 걸릴 수 있어요.</span></div>'
+      : '<div class="cc-note" style="text-align:left;margin:0 0 10px;line-height:1.65">취소하시면 예약금은 입력하신 계좌로 환불해드려요. <span class="cc-mini">환불은 영업일 기준 수일이 걸릴 수 있어요.</span></div>'
         + '<input type="text" class="cc-input" id="mp_refundAcct" autocomplete="off" placeholder="은행 · 계좌번호 · 예금주">')
     + '<div id="mp_refundErr" class="cc-mini" style="text-align:left;color:var(--seal);min-height:14px;margin:7px 0 0"></div>'
     + '<div class="cc-actions" style="margin-top:8px"><button type="button" class="cc-btn" id="mp_cancelConfirm">취소 확정</button></div>'
@@ -5896,7 +5903,7 @@ function renderConsult(c, product, d, boxArg, demo){
   } else if (s === '승인완료' || s === '확정'){
     // MPD4_C1 확정 카드 과밀 해소(§6-3-①) — 핵심(일시·장소)만 상시 노출, 나머지 안내는 접기.
     //   ★2026-07-19 접힘 금지 지시와의 경계(11차 판정): 금지=예식 준비 카드 전체 아코디언 / 여기는 보조 안내 행만 접고 카드·일시·CTA·장소는 상시 노출.
-    body = '<div class="cc-title">'+L+' 예약이 확정되었어요</div><div class="cc-sub"><b>'+escapeHtml(c.date)+' '+_clockHtml(c.time)+'</b></div>'   // [CONSULT_CLOCK12] 스냅 머리 줄 «오후 2:00»과 같은 표기
+    body = '<div class="cc-title">'+L+' 예약이 확정됐어요</div><div class="cc-sub"><b>'+escapeHtml(c.date)+' '+_clockHtml(c.time)+'</b></div>'   // [CONSULT_CLOCK12] 스냅 머리 줄 «오후 2:00»과 같은 표기
          + DEP_LINE_OK   // [CONSULT_DEPOSIT] 확정 뒤엔 대개 «입금 확인됐어요» · 칸이 비면 금액만 [DEP_OK_AMOUNT]
          + '<div class="visit-guide"><div class="vg-title">방문 전 안내</div>'
          + '<div class="vg-row"><span class="vg-k">'+L+' 장소</span><span class="vg-v">경기 고양시 덕양구 향동동 프라이빗 스튜디오'+PLACE_SUB+'</span></div>'   // [PLACE_NO_DOT]
@@ -6672,7 +6679,7 @@ function renderContractPayment(c, p, ctx){
       var _rsJ = window.__ctResendJust, _rsDl = String((c && c.deadlineKst) || '');
       var _rsMine = (_rsJ && typeof _rsJ === 'object' && _rsJ.code === _mpAcct() && _rsJ.dl === _rsDl && (Date.now() - (+_rsJ.t || 0)) < 24 * 3600e3) ? String(_rsJ.at || '1') : '';
       var _rsAt = String((ctx && ctx.contractResendAt) || '') || _rsMine;
-      var _rsNote = '<div class="cc-mini" id="mp_ctResendNote" role="status" style="display:block;margin-top:8px">재발송을 요청했어요 · 24시간 안에 보내 드려요</div>';
+      var _rsNote = '<div class="cc-mini" id="mp_ctResendNote" role="status" style="display:block;margin-top:8px">재발송을 요청했어요 · 24시간 안에 보내드려요</div>';
       h += '<div class="cc-title">계약서 서명 기한이 지났어요</div><div class="cc-sub">아래 버튼으로 요청하시면 새 계약서를 보내드릴게요.</div>'
          + '<div class="cc-actions"><button type="button" class="cc-btn'+(_rsAt?' cc-btn-wait':'')+'" id="mp_ctResend"'+(_rsAt?' aria-disabled="true" aria-describedby="mp_ctResendNote"':'')+'>계약서 재발송 요청</button>'+link+'</div>'
          + (_rsAt?_rsNote:'') + '</div>';
@@ -7017,7 +7024,7 @@ function doSignContract(){
     _archiveSignedContract(sig, function(_html){   // 서명본 보관용 HTML 만든 뒤(베스트에포트) 서명
       _act({ p:{action:'signContract', token:getToken(), signature:sig, archiveHtml:_html||'', archiveName:(window._contractFill&&window._contractFill.docTitle)||''}, L:'C', base:'잠시 뒤 다시 눌러 주세요',   // [ERR_CODE_MYPAGE] F4 · 시간 초과 = 서명됐는지 확인
         done:function(st){ return !!(st.contract && st.contract.signed); },
-        ok:function(){ mpAlert({ title:'계약이 체결되었어요', body:'서명이 완료되었어요.\n모먼트에디트와 함께하게 되어 기뻐요.', confirmText:'확인' }).then(function(){ loadMyState(); }); },
+        ok:function(){ mpAlert({ title:'계약이 체결됐어요', body:'서명이 완료됐어요.\n모먼트에디트와 함께하게 되어 기뻐요.', confirmText:'확인' }).then(function(){ loadMyState(); }); },
         fail:function(line){ _errAlert('계약서 서명이 접수되지 않았어요', line); reset(); } });
     });
   });
@@ -7104,7 +7111,7 @@ function _finalGateHtml(hard){
     return '<div style="margin:12px 0 2px;padding:14px 15px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;text-align:center">'
       +'<div class="cc-sub" style="margin:0">인원을 먼저 확정해 주세요.<br>좌석과 음료가 정해져야 <b>당일 준비가 그대로 이어져요</b>.</div>'
       +'<button type="button" class="cc-btn cc-btn-seal" data-bal-final style="margin-top:11px">최종 인원 확정하기</button>'   // MPD_A1 ★'(1분)' 소요시간 약속 재추가 금지 — 수치 약속 금지 규칙(2026-07-15) · 2026-07-25 삭제
-      +'<div class="cc-note" style="margin:8px 0 0;color:var(--light)">확정한 인원 그대로 좌석을 배치해 드려요.</div></div>';
+      +'<div class="cc-note" style="margin:8px 0 0;color:var(--light)">확정한 인원 그대로 좌석을 배치해드려요.</div></div>';
   }
   // 소프트(폴백) — 확정 흐름 없을 때: 지금처럼 결제 허용(갇힘 방지)
   return '<div style="margin:12px 0 2px;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;text-align:left">'
@@ -7473,7 +7480,7 @@ var meCardPay = (function(){
         var _n=_errInfo(d,'P').n;
         if(_errSess(d)){ returnDone=false; _errGoLogin(d,'P'); return; }   // 로그인하면 주소의 결제 정보로 다시 확인한다(지우지 않았다 · 다시 그릴 때 handleReturn 이 한 번 더 돈다)
         if(_n===1||(_n>=5&&_n<=7)||_n===9){ _retry(_errLine(d,'P')); return; }   // 몰림 · 늦음 · 끊김 · 깨진 답 · 예상 못 한 오류 = 승인됐는지 모른다 → 주소를 두고 다시 확인(서버가 토스에 못 닿은 것도 같다)
-        var _pl=_errLine(d,'P','디렉터가 바로 확인해 드릴게요'), _tk=String((d&&d.tossCode)||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,40);
+        var _pl=_errLine(d,'P','디렉터가 바로 확인해드릴게요'), _tk=String((d&&d.tossCode)||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,40);
         if(_tk && _n===4) _pl=_pl.replace(/\(코드 P4\)$/, '(코드 P4 · '+_tk+')');   // [PAY_FAIL_KIND] 승인에서 토스가 거절(98_pay_card ecode P4 · tossCode) — failUrl 갈래와 같은 꼴로 토스 코드를 코드 옆에
         _errAlert('결제 확인에 실패했어요', _pl);
       }
@@ -11214,7 +11221,7 @@ var PHOTO_WISH_EX=[
  {n:'앉은 줄 + 선 줄', c:'의자에 앉은 줄 뒤로 선 줄', need:'의자 몇 개 · 어르신 대기용으로 두는 그 의자를 그대로 써요'},
  {n:'V자로 어깨만 안쪽으로', c:'두 분 쪽으로 살짝 돌려 서요 · 한 마디면 돼요', need:''},
  {n:'잔 부딪히기', c:'옆 사람과 잔을 부딪히는 순간 · 시선이 서로에게 가요', need:'잔',
-  link:{when:'축배', on:'축배 때 든 잔 그대로 이어져요', off:'식순에 축배가 없어요 · 잔을 따로 챙겨 드려요'}},   /* ★[FLOW_FROM_TWO_1017] 새 코스 흐름은 ② 이름(«축배») · 옛 초안(10/17 전 저장 · 옛 코스)의 «축배 · 케이크»는 old 로 받는다 · when 을 «축배 · 케이크»로 되돌리지 말 것 */
+  link:{when:'축배', on:'축배 때 든 잔 그대로 이어져요', off:'식순에 축배가 없어요 · 잔을 따로 챙겨드려요'}},   /* ★[FLOW_FROM_TWO_1017] 새 코스 흐름은 ② 이름(«축배») · 옛 초안(10/17 전 저장 · 옛 코스)의 «축배 · 케이크»는 old 로 받는다 · when 을 «축배 · 케이크»로 되돌리지 말 것 */
  {n:'정렬 직전', c:'줄 서기 직전의 웃음과 매무새 고치는 순간', need:''},
  {n:'리액션 컷', c:'두 분의 한 동작에 하객분들이 반응하는 얼굴', need:''},
  {n:'하객 속 부부', c:'넓게 물러나 두 분을 사람들 한가운데 두고', need:'물러날 거리 · 공간을 보고 정해요'},
@@ -11360,7 +11367,7 @@ function photoMinNote(sel){
      이 화면 제목이 «가족 · 친구 스냅»이라 «단체 사진»만 쓰면 다른 것처럼 읽힌다. 시간을 말할 때의 이름(진행표와 같은 말)임을 보인다. */
 function photoCapNote(sel){
   var c=photoCapOf(PHOTOFLOW.rd, PHOTOFLOW.dig, photoWishN());
-  if(!c) return '식순을 정하시면 알맞은 수를 알려 드려요 · 가족 구도는 보통 2~5컷이에요.';   // [PHOTO_UNIT_ONE] 무엇이 2~5인지 적는다
+  if(!c) return '식순을 정하시면 알맞은 수를 알려드려요 · 가족 구도는 보통 2~5컷이에요.';   // [PHOTO_UNIT_ONE] 무엇이 2~5인지 적는다
   /* ★[PHOTO_FLOOR0 2026-10-08 · TABLE_GREET_1008] 본식이 40분을 넘는 판에 «약 -8~2분이에요»가 보였다 — 0 아래로 적지 않고, 위 값까지 0이면 모자란다고 말한다 */
   var _pa=Math.max(0,c.a), _pb=Math.max(0,c.b);
   if(_pb<=0) return '두 분 식순이면 본식이 길어 단체 사진 시간이 모자라요. 순간을 하나 덜면 여유가 생겨요.';   /* 책임질 수 없는 안심 금지 — 하나 덜어 모자람이 다 풀린다고 약속하지 않는다(빌더 알림과 같은 말) */
@@ -11561,7 +11568,7 @@ function renderPhoto(box){
     PHOTO_WISH_EX.forEach(function(c){ if(!c.link||!c.link.off) return;
       if(_flowHas(_flow,c.link)) return;   // [FLOW_FROM_TWO_1017] 옛 이름(축배 · 케이크)도 «있음»
       if(!wish.some(function(w){ return String(w.what||'').indexOf(c.n)>-1; })) return;
-      _lkNote.push('식순에 <b>'+escapeHtml(c.link.when)+'</b>가 없어요 · '+escapeHtml(c.need||'준비물')+'을 저희가 따로 챙겨 드려요'); });
+      _lkNote.push('식순에 <b>'+escapeHtml(c.link.when)+'</b>가 없어요 · '+escapeHtml(c.need||'준비물')+'을 저희가 따로 챙겨드려요'); });
     if(_lkNote.length) h+='<div class="cc-note" style="text-align:left;margin-top:8px">'+_lkNote.join('<br>')+'</div>';
   }
   /* [PHOTO_WISH] 예시 — **고르기가 아니라 쓰기의 출발점**이다. 누르면 입력칸에 문장이 들어가고,
@@ -11748,7 +11755,7 @@ function renderPhoto(box){
        그 안내가 여기 있으면 '우리가 받는데 남의 링크도 넣으라'는 두 말이 된다. 접힌 곳에 남아 있다. */
   if(!_psu){   // [PHOTO_LINK_FOLD] 우리가 받는 때만 — 링크가 있으면 사진은 그 링크로 가서 이 두 줄은 거짓이 된다
     h+='<div class="cc-note" style="text-align:left;margin-top:8px">하객분들이 <b>안내 페이지에서 바로</b> 사진을 올려요 · 두 분이 준비하실 건 없어요.</div>';
-    h+='<div class="cc-note" style="text-align:left;margin-top:6px"><span class="ln-bal">모인 사진은 <b>결과물과 함께</b> 전해 드려요.</span><span class="ln-bal">하객분들은 가입도 이름 입력도 하지 않아요.</span></div>';   // [PH_DOT_SPLIT] 320 · 360 · 390 모두 «전해 드려요 ·»가 줄 끝에 매달렸다 — 마침표로 끊어 한 문장씩
+    h+='<div class="cc-note" style="text-align:left;margin-top:6px"><span class="ln-bal">모인 사진은 <b>결과물과 함께</b> 전해드려요.</span><span class="ln-bal">하객분들은 가입도 이름 입력도 하지 않아요.</span></div>';   // [PH_DOT_SPLIT] 320 · 360 · 390 모두 «전해 드려요 ·»가 줄 끝에 매달렸다 — 마침표로 끊어 한 문장씩
   }
   /* [GUEST_PHOTO_IN] 지금까지 몇 장 왔는지 — 예식 뒤에 부부가 가장 궁금해하는 한 가지다.
      ★폴더 링크는 주지 않는다. 스튜디오 드라이브라 링크를 열려면 폴더를 공유 상태로 바꿔야 하고,
@@ -12901,7 +12908,7 @@ function _pvcCpnHtml(){ var F=PVCFLOW, c=F.cpn||{st:'none'};
   if(c.st==='issued'){ var v=c.code||'';
     return '<p class="pvc-cpn">'+(v?('<span class="pvc-cpn-k">쿠폰 코드</span><b class="pvc-cpn-v">'+escapeHtml(v)+'</b><button type="button" class="pvc-lk pvc-cpn-cp" data-pvccpncopy>복사</button>'):('<a class="pvc-a pvc-cpn-go" href="'+escapeHtml(c.link||'')+'" target="_blank" rel="noopener">쿠폰 받기</a>'))+'</p>'
       +'<p class="pvc-way-t">필메이커에서 템플릿을 고른 뒤 결제 화면 쿠폰 칸에 넣어 주세요.</p>'; }
-  if(c.st==='req') return '<p class="pvc-way-t pvc-cpn-req">요청했어요 · 디렉터가 쿠폰을 보내 드려요</p>';
+  if(c.st==='req') return '<p class="pvc-way-t pvc-cpn-req">요청했어요 · 디렉터가 쿠폰을 보내드려요</p>';
   if(c.st==='used') return '<p class="pvc-way-t pvc-cpn-used">쿠폰은 이미 한 번 받으셨어요 · 영상 한 편에 한 장이에요</p>';   // [COUPON_GATE_1116] 회수 뒤 — 다시 요청하지 못한다
   if(!_pvcCpnOpen()) return '<button type="button" class="cc-btn-ghost pvc-cpn-btn" data-pvccpn="wait" aria-disabled="true" aria-describedby="mp_pvcCpnWait">쿠폰 요청하기</button><p class="pvc-way-t" id="mp_pvcCpnWait">'+PVC_CPN_WAIT+'</p>';
   if(F._cpnAsk) return '<div class="pvc-cpn-ask" role="group" aria-labelledby="mp_pvcCpnAsk"><p class="pvc-way-t" id="mp_pvcCpnAsk">쿠폰은 영상 한 편에 한 장이에요 · 받은 뒤 진행하지 않아도 다시 드리지 않아요</p>'
@@ -13089,7 +13096,7 @@ function _pvcFeel(){   // [PV_FEEL_1106] 필메이커 안내 — 네 걸음 · �
     +'<li><b>템플릿 고르기</b><span>필메이커 «식전영상»에서 마음에 드는 템플릿을 골라요. 사진 장수 · 길이는 템플릿마다 달라요.</span>'
       +(PVC_FEEL_PICKS.length?'<span class="pvc-feel-picks">'+PVC_FEEL_PICKS.map(function(p){ return '<a class="pvc-a" href="'+escapeHtml(p.u)+'" target="_blank" rel="noopener">'+escapeHtml(p.n)+'</a>'; }).join(' · ')+'</span>':'')
       +'<a class="pvc-a pvc-feel-go" href="'+escapeHtml(PVC_FEEL_URL)+'" target="_blank" rel="noopener">필메이커 열기</a></li>'
-    +'<li><b>쿠폰 넣기</b><span>쿠폰은 템플릿 이용에 적용돼요. 제작 대행 · USB 배송은 두 분 부담이에요. 앞 화면에서 «쿠폰 요청하기»를 누르시면 디렉터가 보내 드려요.</span></li>'   /* [FM_COUPON_1116] 쿠폰은 요청한 분께만 */   // [PV_STATE_1106 M21] 표 원문
+    +'<li><b>쿠폰 넣기</b><span>쿠폰은 템플릿 이용에 적용돼요. 제작 대행 · USB 배송은 두 분 부담이에요. 앞 화면에서 «쿠폰 요청하기»를 누르시면 디렉터가 보내드려요.</span></li>'   /* [FM_COUPON_1116] 쿠폰은 요청한 분께만 */   // [PV_STATE_1106 M21] 표 원문
     +'<li><b>만들고 내려받기</b><span>사진과 문구를 넣어 완성한 뒤 영상 파일을 내려받아요.</span></li>'
     +'<li><b>여기로 보내기</b><span>«영상 올리기»에 링크로 보내 주시면 상영을 준비해요.</span></li></ol>';   // [PV_ONE_WAY_1107] 첫 화면 단추 이름과 같게
   h+='<div class="pvc-foot">'+_pvcDots(['만드는 방법은 필메이커 고객센터에서 안내해요.', _pvcDueLine('')])+'</div>';   // [PV_STATE_1106 M21] «별도» 줄은 쿠폰 걸음에 한 번만(BOSS 3 · 중복 빼기)
@@ -13103,7 +13110,7 @@ function _mvcFeel(){
   h+='<ol class="pvc-feel">'
     +'<li><b>템플릿 고르기</b><span>식순에 정한 길이('+n+'분)에 맞는 템플릿을 골라요. 사진 장수 · 길이는 템플릿마다 달라요.</span>'
       +'<a class="pvc-a pvc-feel-go" href="'+escapeHtml(PVC_FEEL_URL)+'" target="_blank" rel="noopener">필메이커 열기</a></li>'
-    +'<li><b>쿠폰 넣기</b><span>쿠폰은 템플릿 이용에 적용돼요. 제작 대행 · USB 배송은 두 분 부담이에요. 앞 화면에서 «쿠폰 요청하기»를 누르시면 디렉터가 보내 드려요.</span></li>'   /* ★[FM_COUPON_1116 · RULES_SLIM ⑧] 옛 «비용 확인 · 템플릿 비용은 두 분 부담 · 쿠폰은 식전 영상에만» */
+    +'<li><b>쿠폰 넣기</b><span>쿠폰은 템플릿 이용에 적용돼요. 제작 대행 · USB 배송은 두 분 부담이에요. 앞 화면에서 «쿠폰 요청하기»를 누르시면 디렉터가 보내드려요.</span></li>'   /* ★[FM_COUPON_1116 · RULES_SLIM ⑧] 옛 «비용 확인 · 템플릿 비용은 두 분 부담 · 쿠폰은 식전 영상에만» */
     +'<li><b>만들고 내려받기</b><span>사진과 문구를 넣어 완성한 뒤 영상 파일을 내려받아요.</span></li>'
     +'<li><b>여기로 보내기</b><span>«영상 올리기»에 링크로 보내 주시면 상영을 준비해요.</span></li></ol>';   // [PV_ONE_WAY_1107] 첫 화면 단추 이름과 같게
   h+='<div class="pvc-foot">'+_pvcDots(['만드는 방법은 필메이커 고객센터에서 안내해요.', _pvcDueLine('')])+'</div>';
@@ -13931,7 +13938,7 @@ function renderSeat(box){
      자리 창은 한 자리만 말한다 — 행사 전체의 약속은 전체를 보여 주는 카드에 있어야 바꾸기도 쉽다. */
   var _alc=_seatAlc(), _mix=_seatAlcMixed(), alcLine='';
   if(false){   // [DRINK_TWO] 알코올은 샴페인 하나 — «무엇으로 정해져 있나» 줄 · 바꾸기 단추가 가리킬 것이 없다
-    alcLine='<div class="ss-alc ss-alc-mix"><span>알코올은 한 종류만 준비해 드려요 · 지금 두 종류가 섞여 있어요</span>'
+    alcLine='<div class="ss-alc ss-alc-mix"><span>알코올은 한 종류만 준비해드려요 · 지금 두 종류가 섞여 있어요</span>'
       +'<span class="ss-alc-btns"><button type="button" class="ss-alc-b" data-alc-all="C">샴페인으로 통일</button>'
       +'<button type="button" class="ss-alc-b" data-alc-all="R">레드와인으로 통일</button></span></div>';
   } else if(false){
@@ -14936,7 +14943,7 @@ function renderDining(box){
 // ── 최종 확정 위저드 — 인원(초과 스탠딩 요금 자동계산)·음료(논알콜 포함)·특이사항. 기한: 예식 9일 전(잔금과 동일) ──
 function _finCalcHtml(n){
   var P=MP_FINAL_POLICY;
-  if(!n) return '<span class="cc-mini" style="color:var(--label-soft)">인원을 입력하면 좌석을 바로 계산해 드려요.</span>';
+  if(!n) return '<span class="cc-mini" style="color:var(--label-soft)">인원을 입력하면 좌석을 바로 계산해드려요.</span>';
   if(n>P.max) return '<span style="color:var(--seal)">최대 '+P.max+'명까지 모실 수 있어요. 조정이 어려우시면 디렉터에게 문의해 주세요.</span>';
   if(n>P.seats){ var _ef=(n-P.seats)*P.unit;
     return '착석 '+P.seats+'명 + 스탠딩 '+(n-P.seats)+'명 · '+(_ef>0?('추가 요금 <b>'+_ef.toLocaleString()+'원</b> (잔금과 함께 안내드려요)'):'<b>추가 요금 없이</b> 모십니다'); }

@@ -4911,7 +4911,7 @@ chk 'MID_VIDEO_1106' mypage.html 35
 chk 'MID_VIDEO_1106' automation/platform/89_prevideo.gs 19
 # ★[MID_FEEL_1107 2026-11-07 대본] 식중 영상의 필메이커 안내 — 쿠폰 걸음 대신 «비용 확인»(두 분 부담 · 쿠폰은 식전에만) · 길이는 식순 분 · 켜진 첫 화면에 «필메이커에서 만들기»
 chk 'MID_FEEL_1107' mypage.html 3
-chk 'USB 배송은 두 분 부담이에요. 앞 화면에서 «쿠폰 요청하기»를 누르시면 디렉터가 보내 드려요.' mypage.html 2   # ★[FM_COUPON_1116 · RULES_SLIM ⑧] 식전 · 식중 «만드는 법» 쿠폰 걸음 같은 말 — 옛 핀 «템플릿 비용은 두 분 부담이에요. 쿠폰은 식전 영상에만 적용돼요.»
+chk 'USB 배송은 두 분 부담이에요. 앞 화면에서 «쿠폰 요청하기»를 누르시면 디렉터가 보내드려요.' mypage.html 2   # ★[FM_COUPON_1116 · RULES_SLIM ⑧] 식전 · 식중 «만드는 법» 쿠폰 걸음 같은 말 — 옛 핀 «템플릿 비용은 두 분 부담이에요. 쿠폰은 식전 영상에만 적용돼요.»
 chk "if(PVCFLOW.kind==='mid') return _mvcFeel();" mypage.html 1
 chk 'MID_VIDEO_1106' admin.html 3
 chk 'MID_VIDEO_1106' automation/platform/80_production.gs 1
@@ -5034,7 +5034,7 @@ chk "if (cn >= PV_UP.cpnHour) return { ok: false, ecode: 'S0'" automation/platfo
 chk "out.cpn = _pvCpnPub_(row.m || {});" automation/platform/89_prevideo.gs 1
 chk "return '<button type=\"button\" class=\"cc-btn-ghost pvc-cpn-btn\" data-pvccpn=\"ask\">쿠폰 요청하기</button>'; }" mypage.html 1   # ★[COUPON_GATE_1116 · RULES_SLIM ⑧] 누르면 화면 안 확인 칸(옛 핀 data-pvccpn="req" 바로 요청)
 nochk "data-pvccpn=\"req\">쿠폰 요청하기<" mypage.html
-chk '요청했어요 · 디렉터가 쿠폰을 보내 드려요' mypage.html 1
+chk '요청했어요 · 디렉터가 쿠폰을 보내드려요' mypage.html 1
 chk '필메이커는 저희 협력사예요. 템플릿 이용 쿠폰은 무료예요. 제작 대행 · USB 같은 추가는 두 분 부담이에요.' mypage.html 1
 chk "'<span>쿠폰으로 기본 템플릿 무료</span><span>추가는 두 분 부담</span>'" mypage.html 1
 nochk "'쿠폰 · 기본 템플릿은 식전 영상에만'" mypage.html   # 옛 식중 말(꺼짐 점 줄)
@@ -14562,9 +14562,9 @@ chk "#mp_photoBody details.cc-more>summary::after{content:''" mypage.html 1
 # [PH_DOT_SPLIT] 가족 · 친구 스냅 안내 — « · »로 잇던 두 마디를 마침표로(«전해 드려요 ·» 줄 끝 · «· 안 적으셔도» 줄 머리)
 chk 'PH_DOT_SPLIT' mypage.html 6
 chk '<span class="ln-bal">가족 구도 말고 더 남기고 싶은 사진만 적어 주세요.</span><span class="ln-bal"><b>안 적으셔도 괜찮아요</b>.</span>' mypage.html 1   # [PHOTO_SHOOT_ORDER 2026-09-27] 옛 «위에 없는 사진만» — 요청 칸이 맨 위 차례로 올라왔다
-chk '<span class="ln-bal">모인 사진은 <b>결과물과 함께</b> 전해 드려요.</span><span class="ln-bal">하객분들은 가입도 이름 입력도 하지 않아요.</span>' mypage.html 1
+chk '<span class="ln-bal">모인 사진은 <b>결과물과 함께</b> 전해드려요.</span><span class="ln-bal">하객분들은 가입도 이름 입력도 하지 않아요.</span>' mypage.html 1
 nochk '위에 없는 사진만 적어 주세요 · ' mypage.html
-nochk '전해 드려요 · 하객분들은' mypage.html
+nochk '전해드려요 · 하객분들은' mypage.html
 nochk '고치시면 돼요 · 안 적으셔도' mypage.html
 nochk '들어갈 수 있어요 · <b>예식 뒤 정리하시면' mypage.html
 nochk "+' · QR은 테이블 카드용이에요." mypage.html
@@ -25716,3 +25716,28 @@ chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ec
 chk "'capfirst'\|capfirst:" scripts/audit/dn-name-1201.mjs 1
 chk "'ebur128'" scripts/audit/dn-name-1201.mjs 1   # ffmpeg 대조(있을 때)
 chk 'DECL_PREVIEW_KEYS_1205' assets/ritual-preview-link.js 3   # 미리듣기가 성혼선언 declHow · declPick 을 옮긴다(STORY_COVER)
+
+# [GIVE_JOIN_1205 R2-4] 마이페이지 화면 글 «-아/어 드리다»는 붙여 쓴다(많은 쪽 · 3-1 R2-4 · 부장 13:22) — 알려 · 보내 · 올려 · 전해 · 찾아 · 챙겨 · «안내 · 부탁 · 축하드려요»는 원래 한 낱말
+nochk "보정본을 다시 올려 드리면" mypage.html
+nochk "24시간 안에 보내 드려요</div>" mypage.html
+nochk "잔을 따로 챙겨 드려요'" mypage.html
+nochk "알맞은 수를 알려 드려요" mypage.html
+nochk "저희가 따로 챙겨 드려요'" mypage.html
+nochk "</b> 전해 드려요.</span>" mypage.html
+nochk "쿠폰을 보내 드려요</p>" mypage.html
+nochk "누르시면 디렉터가 보내 드려요." mypage.html
+# [DOEN_SHORT_1205 R2-4] 마이페이지 «되었어요» → «됐어요»(확정 · 체결 · 완료 · 나머지와 같게)
+nochk '되었어요' mypage.html
+chk "' 예약이 확정됐어요</div>" mypage.html 1
+chk "title:'계약이 체결됐어요', body:'서명이 완료됐어요." mypage.html 1
+# [FAB_TIP_NOW_TEXT_1205 R3-1] 1회 말풍선은 NOW 카드 글(제목 · 본문 줄)도 피한다 · 글이 나중에 채워져도 걷힌다(부장 13:24 · 실사이트 S9 390 두 줄 5초 덮음)
+chk 'FAB_TIP_NOW_TEXT_1205' mypage.html 2
+chk "var nw=document.querySelectorAll('.now .now-head, .now .now-sub'), rg=document.createRange();" mypage.html 1
+chk "iv=setInterval(chk, 300);" mypage.html 1
+chk 'FAB_TIP_NOW_TEXT_1205' scripts/audit/fab-tip-cover.mjs 3
+# [GIVE_JOIN_1205 R2-4 · 부장 13:36] «-해 드리다»도 붙임(확정해 · 발급해 · 취소해 · 송금해 · 환불해 · 배치해 · 확인해 · 준비해 · 계산해드려요) — 마이페이지 화면 글에 «해 드려» 0(주석 속 «…해 드려요» 인용은 뺀다)
+_hd=$(grep -n '해 드려' mypage.html | grep -v -E '해 드려요( ·)?»' | wc -l); if [ "$_hd" -gt 0 ]; then echo "REVERT? mypage.html: 화면 글에 «해 드려» $_hd 줄 — «-해 드리다»는 붙여 쓴다 [GIVE_JOIN_1205]"; grep -n '해 드려' mypage.html | grep -v -E '해 드려요( ·)?»' | cut -c1-120 | sed 's/^/    /'; fail=1; else echo "ok mypage.html: 화면 글 «해 드려» 0 [GIVE_JOIN_1205]"; fi
+chk "디렉터가 확인 후 확정해드려요.'" mypage.html 1
+# 예외(부장 13:40): 애프터 웨딩 제목 «예식 후의 시간, 안내해 드릴게요»는 사장님 확정 글(DN_INTRO_SHORT_1102)이라 띄어쓰기도 그대로 — «해 드려» 검사엔 «드릴»이라 걸리지 않는다 · 그대로인지는 아래 한 줄이 지킨다
+chk "trkShell(1,'예식 후의 시간, 안내해 드릴게요'," mypage.html 1
+chk "_errLine(d,'P','디렉터가 바로 확인해드릴게요')" mypage.html 1
