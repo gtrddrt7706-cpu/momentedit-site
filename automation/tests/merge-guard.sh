@@ -8263,6 +8263,7 @@ chk 'GW309_NEW_1201' assets/ritual-cue.js 1
 chk "guest-w-10m-n20'\] = \[gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.')" assets/ritual-cue.js 1
 chk 'GW309_NEW_1201' scripts/audit/narr-words.mjs 1
 chk 'J177_309_SEAT_1201' scripts/audit/narr-words.mjs 1   # 309 W2 허용 한 줄(지정석 안내 · 대표님 확정 12/1 00:45)
+chk '앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다.' assets/audio/narration/_recorded.json 3   # 151 · 91 · 94 «앞으로 나오셔서»(CANDLE4_1205 · «단상 위로» 뺀 판)
 chk 'GW10M_MEAL_1205' assets/ritual-cue.js 3   # ★346 · 347 · 348 10분 전 안내 최종 확인 판(대표님 12/05) — 옛 «약 N 분간 진행» · «식사는 단체 사진 뒤에 안내해 드립니다»(346 · 347) 되살리기 금지
 chk 'GW10M_MEAL_1205' scripts/audit/narr-words.mjs 1   # 346 ~ 348 W2 «자리에 앉아» 허용 한 줄
 chk 'GW10M_MEAL_1205' scripts/audit/open-course.mjs 1
@@ -25870,3 +25871,4 @@ chk '적어 주신 이름은 예식 뒤 30일에 지워지고, 사회 대본 링
 chk "if(S.mc===M.NARR) S.mcName='';" order-preview.html 1   # [MC_NAME_GONE_1205] 안내 목소리로 돌리면 숨은 이름을 남기지 않는다
 chk 'MC.ON ? MC_KB :' api/_ritual-kb.js 2   # [MC_MODE_1205 부장 15:10 · 15:11] 식순 AI 지식 두 자리(full 247 · lite 312)는 빌더 스위치와 같이 바뀐다(꺼짐 = 종전 글 · 켬 = 2-0 글)
 if command -v node >/dev/null 2>&1; then node scripts/audit/mc-mode.mjs >/dev/null 2>&1; _mcm=$?; if [ "$_mcm" = 1 ]; then echo 'FAIL mc-mode: 식순 빌더 «진행 방식»(꺼짐 = 그대로 · 켬 = 시안 A 글 · 바꾸기 · 이름 칸 · 요약 mc · ④ 확인 줄) — node scripts/audit/mc-mode.mjs'; fail=1; fi; fi
+chk '하객석은 지정석' api/_kb.js 1   # [SEAT_ASSIGNED_1205] 1-0 결정 · 챗봇이 «아무 데나 앉아도 되나요?»에 지정석이라고 답한다
