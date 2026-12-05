@@ -9,10 +9,13 @@
    ⑥ split 모드(두 토막 + 무음 0.3) · mark 모드(쉼 표시 글 · 이름 속 표시 글자는 뺌) · 읽는 법 고침(readG)
    ⑦ 실패: 402 거절 · 시간 초과 · mp3 응답 · 표본율 다름 · 본문 파일 못 엶 → 파일 0 · ok:false
    ⑧ 감정 칸은 DN_EMOTION=preset 일 때만 · 실제 발송 0(타입캐스트 TTS 주소 말고 0 · 메일 0)
+   ⑩ 토막 꼭대기 [DN_PEAK_1205] — 0.89(−1 dBFS) 넘으면 실패 · 파일 0 · 셈은 함 · 16 · 24 · 32비트 실수 재기
+   ⑪ 설정 넣기 [DN_CFG_SET_1205] — 탭 만들기 · 허용 키만 · 값 칸 바로 비움 · 로그 · 결과 · 돌려주는 값에 값 없음 · 첫 줄 _requireAdmin
    ⑨ 하루 상한 [DN_DAY_MAX_1205] — 부부당 · 전체 · 넘으면 V1 · 다시 안 만드는 판은 안 셈 · 실패도 셈 · 날이 바뀌면 새로
-   깨 보기: MUT=nocap(상한 없음) → ⑨ 빨강 · MUT=nogap(이름 뒤 무음 0) → ③ 빨강 · MUT=nofmt(꼴 검사 없음) → ⑦ 빨강 · MUT=nocache → ④ 빨강
+   깨 보기: MUT=cfgtc(TYPECAST_API_KEY 를 허용 목록에 다시 넣음) · cfgnofmt(탭을 일반 텍스트로 안 둠) · cfgraw(getValues) · cfgkey(허용 밖 키 이름을 반환에) · cfgany(허용 밖 키도 넣음) · cfglog(값을 로그에) · cfgkeep(값 칸 안 비움) → ⑪ 빨강 · MUT=nopeak(꼭대기 안 잼) → ⑩ 빨강 · MUT=nocap(상한 없음) → ⑨ 빨강 · MUT=nogap(이름 뒤 무음 0) → ③ 빨강 · MUT=nofmt(꼴 검사 없음) → ⑦ 빨강 · MUT=nocache → ④ 빨강
    종료 코드 0 통과 · 1 실패 */
 import crypto from 'node:crypto';
+import fs from 'node:fs'; import vm from 'node:vm';
 import { loadGas } from './gas-lint.mjs';
 
 let fail = 0; const ok = (m, c, d) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${c || d === undefined ? '' : ' → ' + JSON.stringify(d).slice(0, 400)}`); if (!c) fail++; };
@@ -26,6 +29,14 @@ function wav(sec, v, sr = 48000, bits = 16, ch = 1) {
   const w = (o, val, k) => { for (let i = 0; i < k; i++) { b[o + i] = sb(val % 256); val = Math.floor(val / 256); } }, ws = (o, s) => { for (let i = 0; i < 4; i++) b[o + i] = s.charCodeAt(i); };
   ws(0, 'RIFF'); w(4, 36 + n, 4); ws(8, 'WAVE'); ws(12, 'fmt '); w(16, 16, 4); w(20, 1, 2); w(22, ch, 2); w(24, sr, 4); w(28, sr * ba, 4); w(32, ba, 2); w(34, bits, 2); ws(36, 'data'); w(40, n, 4);
   for (let i = 0; i < n; i++) b[44 + i] = (i % 2 === 0) ? v : 0;
+  return b;
+}
+function wavAmp(sec, amp, bits = 16, af = 1) {   // [DN_PEAK_1205] 표본 하나를 amp(0 ~ 1)로 · 나머지 0
+  const by = bits / 8, n = Math.round(sec * 48000) * by, b = wav(0, 0, 48000, bits); b.length = 44 + n; for (let i = 44; i < 44 + n; i++) b[i] = 0;
+  const put = (o, x, k) => { for (let i = 0; i < k; i++) { b[o + i] = sb(x % 256); x = Math.floor(x / 256); } };
+  put(4, 36 + n, 4); put(40, n, 4); put(20, af, 2); put(32, by, 2); put(34, bits, 2); put(28, 48000 * by, 4);
+  if (af === 3) { const dv = new DataView(new ArrayBuffer(4)); dv.setFloat32(0, -amp, true); for (let k = 0; k < 4; k++) b[44 + by * 10 + k] = sb(dv.getUint8(k)); }
+  else { const full = 2 ** (bits - 1); let v = Math.round(-amp * full); if (v < 0) v += full * 2; put(44 + by * 10, v, by); }
   return b;
 }
 const u32 = (b, o) => ((b[o] & 255) | ((b[o + 1] & 255) << 8) | ((b[o + 2] & 255) << 16)) + (b[o + 3] & 255) * 16777216;
@@ -51,10 +62,17 @@ const TTS = { name: 1.2, date: 1.5 };   // 토막 길이(초)
 G.UrlFetchApp = { fetch: (url, o) => {
   const j = JSON.parse(o.payload || '{}'); CALLS.push({ url, j, key: o.headers && o.headers['X-API-KEY'] });
   if (MODE === 'timeout') throw new Error('Timeout: ' + url);
+  if (MODE === 'loud' || MODE === 'edge') { const amp = MODE === 'loud' ? 0.95 : 0.88; const by = wavAmp(1.2, amp); return { getResponseCode: () => 200, getContentText: () => '', getBlob: () => ({ getBytes: () => by }) }; }
   const isDate = /년 .*일,$/.test(j.text), bytes = MODE === 'mp3' ? [73, 68, 51, 4, 0, 0, 0, 0, 0, 0] : wav(isDate ? TTS.date : TTS.name, isDate ? 3 : 1, MODE === 'sr44' ? 44100 : 48000);
   const code = MODE === '402' ? 402 : 200;
   return { getResponseCode: () => code, getContentText: () => (code === 200 ? '' : '{"detail":"credit"}'), getBlob: () => ({ getBytes: () => bytes }) };
 } };
+/* [DN_CFG_SET_1205] 깨 보기 — 진짜 소스의 dnConfigSetMe 를 바꿔 같은 세계에서 다시 정의한다 */
+{ const M = { cfgany: ['if (DN_CFG_KEYS.indexOf(k) < 0) {', 'if (false) {'], cfglog: ["' — ' + msg);", "' — ' + msg + ' ' + v);"], cfgkeep: ['sh.getRange(row, 2).clearContent(); ', ''], cfgnofmt: ["sh = ss.insertSheet(DN_CFG_TAB); sh.getRange('A:B').setNumberFormat('@');", 'sh = ss.insertSheet(DN_CFG_TAB);'], cfgraw: ['.getDisplayValues();', '.getValues();'], cfgkey: ["skip.push({ row: row, why: 'notAllowed' });", "skip.push({ row: row, key: k, why: 'notAllowed' });"] }[process.env.MUT];
+  if (M) { const src = fs.readFileSync(new URL('../../automation/platform/80_production.gs', import.meta.url), 'utf8'); const a0 = src.indexOf('function dnConfigSetMe()'), a1 = src.indexOf('function _dnCfgJsonOk_'); const fn = src.slice(a0, a1);
+    if (!fn.includes(M[0])) { console.log('FAIL 깨 보기 자리를 못 찾음 ' + process.env.MUT); process.exit(1); } vm.runInContext(fn.replace(M[0], M[1]), G); } }
+if (process.env.MUT === 'cfgtc') vm.runInContext("DN_CFG_KEYS.unshift('TYPECAST_API_KEY');", G);   // [DN_CFG_SET_1205 4-1] 열쇠를 목록에 다시 넣으면 ⑪ 빨강
+if (process.env.MUT === 'nopeak') G._dnPeak_ = () => 0;
 if (process.env.MUT === 'nocap') G._dnDayTake_ = () => '';
 if (process.env.MUT === 'nogap') { const j0 = G._dnJoin_; G._dnJoin_ = (parts) => j0(parts.filter((p) => p.wav)); }
 if (process.env.MUT === 'nofmt') { const w0 = G._dnWav_; G._dnWav_ = (b) => { const r = w0(b); if (r) r.fmt = { af: 1, ch: 1, sr: 48000, ba: 2, bits: 16 }; return r; }; }
@@ -128,6 +146,55 @@ try {
     reset(); MODE = 'ok'; const all = []; const f0 = G.UrlFetchApp.fetch; G.UrlFetchApp.fetch = (u, o) => { all.push(u); return f0(u, o); };
     G._dnMake_('ME0001', O({ groom: '발송' })); G.UrlFetchApp.fetch = f0;
     ok('⑧-2 실제 발송 0 — 타입캐스트 TTS 주소 말고 0 · 메일 0', all.length > 0 && all.every((u) => u === 'https://api.typecast.ai/v1/text-to-speech') && MAILS === 0, { all, MAILS }); }
+  // ⑩ [DN_PEAK_1205] 토막 꼭대기
+  { const P_ = (b) => G._dnPeak_(G._dnWav_(b));
+    const got = [P_(wavAmp(0.1, 0.95)), P_(wavAmp(0.1, 0.5, 24)), P_(wavAmp(0.1, 0.7, 32, 3)), P_(wavAmp(0.1, 1))].map((x) => +x.toFixed(3));
+    ok('⑩-1 꼭대기 재기 — 16비트 0.95 · 24비트 0.5 · 32비트 실수 0.7 · 가장 낮은 값(−1.0)', JSON.stringify(got) === JSON.stringify([0.95, 0.5, 0.7, 1]), got);
+    const n0 = AI.length; reset(); MODE = 'loud'; const r1 = G._dnMake_('ME0001', O({ groom: '큰소리' })); const day1 = JSON.parse(PROPS.DNDAY || '{}');
+    reset(); MODE = 'edge'; const r2 = G._dnMake_('ME0001', O({ groom: '딱맞음', date: '' , hasDate: false, pick: 'D' }));
+    reset({ DN_PEAK_MAX: '0.97' }); MODE = 'loud'; const r3 = G._dnMake_('ME0001', O({ groom: '한도올림', hasDate: false, pick: 'D' }));
+    ok('⑩-2 토막 꼭대기 0.95 > 0.89 → ok:false · 파일 0 · 셈은 함(상한과 같은 규칙) · 0.88 은 됨 · DN_PEAK_MAX 0.97 이면 됨',
+      !r1.ok && /너무 커요\(꼭대기 0\.95/.test(r1.error) && AI.length === n0 + 2 && day1.all === 1 && r2.ok && r3.ok, { r1, r2, r3, made: AI.length - n0, day1 }); }
+  // ⑪ [DN_CFG_SET_1205] 설정 넣기 — 비공개 시트 «설정 넣기» 탭 · 허용 키만 · 값 칸 바로 비움 · 로그 · 결과에 값 없음
+  { const SECRET = 'tc_SECRET_abcdef0123456789', LOGS = []; let TAB = null;
+    /* 시트 흉내 — 칸이 일반 텍스트(A:B '@')가 아니면 적는 순간 숫자 · 날짜로 바뀐다(진짜 시트처럼) · 값 칸 표시는 적은 그대로라고 본다 */
+    const conv = (v) => (typeof v !== 'string' ? v : /^-?\d+(\.\d+)?$/.test(v) ? +v : /^\d{4}-\d{2}-\d{2}$|^\d{1,2}-\d{1,2}$/.test(v) ? { date: v, toString: () => new Date(2027, 4, 15).toString() } : v);
+    const shown = (v) => (v == null ? '' : typeof v === 'object' && v.date ? v.date : String(v));
+    const mkTab = (rows, text) => { const T = { text: !!text, cells: [] }; T.type = (rs) => { rs.forEach((x) => T.cells.push(x.map((v, j) => (j < 2 && !T.text ? conv(v) : v)))); }; T.type(rows);
+      T.getLastRow = () => T.cells.length;
+      T.getRange = (r, c, nr = 1, nc = 1) => (typeof r === 'string' ? { setNumberFormat: (f) => { if (r === 'A:B' && f === '@') T.text = true; } } : {
+        getValues: () => T.cells.slice(r - 1, r - 1 + nr).map((x) => x.slice(c - 1, c - 1 + nc).map((v) => (v == null ? '' : v))),
+        getDisplayValues: () => T.cells.slice(r - 1, r - 1 + nr).map((x) => x.slice(c - 1, c - 1 + nc).map(shown)),
+        setValues: (vs) => { vs.forEach((x, i) => x.forEach((v, j) => { (T.cells[r - 1 + i] = T.cells[r - 1 + i] || [])[c - 1 + j] = v; })); },
+        setValue: (v) => { (T.cells[r - 1] = T.cells[r - 1] || [])[c - 1] = v; }, clearContent: () => { (T.cells[r - 1] = T.cells[r - 1] || [])[c - 1] = ''; } });
+      return T; };
+    G.SpreadsheetApp = { getActive: () => ({ getSheetByName: (n) => (n === '설정 넣기' ? TAB : null), insertSheet: (n) => (TAB = mkTab([], false)) }) };
+    const log0 = G.console; G.console = Object.assign({}, log0, { log: (...a) => LOGS.push(a.join(' ')), warn: (...a) => LOGS.push(a.join(' ')) });
+    PROPS = { DN_GAP: '0.2' }; TAB = null;
+    const own0 = G._isOwnerRun_; G._isOwnerRun_ = () => false; let denied = ''; try { G.dnConfigSetMe(); } catch (e) { denied = String(e.message); }
+    ok('⑪-0 편집기 소유자 · 관리자가 아니면 거절(시트 · 속성 안 건드림)', /관리자 전용/.test(denied) && TAB === null && Object.keys(PROPS).length === 1, denied);
+    G._isOwnerRun_ = () => true;   // 편집기에서 소유자가 돌린 것처럼
+    const r0 = G.dnConfigSetMe();
+    ok('⑪-1 탭이 없으면 만들고 멈춘다(머리 키 | 값 | 결과)', r0.ok && r0.made && TAB && JSON.stringify(TAB.cells[0]) === JSON.stringify(['키', '값', '결과']), { r0, cells: TAB && TAB.cells });
+    TAB = mkTab([['키', '값', '결과'], ['TYPECAST_API_KEY', SECRET, ''], ['DN_VOICE_ID', ' tc_voice_1 ', ''], ['DN_BODY', '{"A":{"dn":["@name","B1"]}}', ''], ['DN_BODY', 'not json', ''],
+      ['SOLAPI_API_SECRET', 'other_secret_value', ''], ['DN_GAP', '지움', ''], ['DN_TEMPO', '', '예전 결과']], true);
+    PROPS.TYPECAST_API_KEY = 'k_existing';   // [4-1 12/5] 목소리 만들기가 쓰는 열쇠 — 탭으로 못 덮는다
+    const r1 = G.dnConfigSetMe(), dump = JSON.stringify(r1) + LOGS.join('\n') + JSON.stringify(TAB.cells.map((x) => x[2]));
+    ok('⑪-2 허용 키만 넣음(성우 · 본문) · 성우 앞뒤 빈칸 뗌 · 허용 밖 키(SOLAPI_API_SECRET) 안 넣음 · TYPECAST_API_KEY 줄은 notAllowed · 있는 열쇠 그대로(4-1) · «지움»은 지움 · 깨진 JSON 안 넣음(앞 줄 값 유지)',
+      PROPS.TYPECAST_API_KEY === 'k_existing' && PROPS.DN_VOICE_ID === 'tc_voice_1' && PROPS.DN_BODY === '{"A":{"dn":["@name","B1"]}}' && !('SOLAPI_API_SECRET' in PROPS) && !('DN_GAP' in PROPS)
+      && r1.skip.length === 3 && r1.skip.some((x) => x.why === 'badJson') && r1.skip.some((x) => x.why === 'notAllowed' && x.row === 2) && r1.skip.some((x) => x.why === 'notAllowed' && x.row === 6), { props: Object.keys(PROPS), skip: r1.skip });
+    ok('⑪-3 값 칸은 모두 바로 비움(허용 밖 · 깨진 JSON 포함) · 값이 빈 줄의 결과 칸은 그대로', TAB.cells.slice(1, 7).every((x) => x[1] === '') && TAB.cells[7][2] === '예전 결과', TAB.cells.map((x) => x[1]));
+    ok('⑪-4 로그 · 결과 칸 · 돌려주는 값에 값이 없다(열쇠 · 다른 비밀 · 성우 id 모두) · 허용 밖 키 이름도 로그 · 반환에 없다(줄 번호만 · 7-0 ①) · 길이만',
+      !dump.includes(SECRET) && !dump.includes(SECRET.slice(0, 4)) && !dump.includes('other_secret_value') && !dump.includes('tc_voice_1') && !LOGS.join('').includes('SOLAPI_API_SECRET') && !dump.includes('SOLAPI_API_SECRET') && r1.skip.some((x) => x.why === 'notAllowed' && x.row === 6 && !('key' in x))
+      && !('TYPECAST_API_KEY' in r1.state) && r1.state.DN_VOICE_ID.has === true && r1.state.DN_VOICE_ID.len === 'tc_voice_1'.length && r1.state.DN_GAP.has === false, { LOGS, state: r1.state });
+    const src80 = fs.readFileSync(new URL('../../automation/platform/80_production.gs', import.meta.url), 'utf8');
+    ok('⑪-5 함수 첫 줄 _requireAdmin · 인자 없음 · 관리 화면 입구(adminCall FNS)에 없음', /function dnConfigSetMe\(\) \{ _requireAdmin\(\);/.test(src80) && !/dnConfigSetMe:/.test(fs.readFileSync(new URL('../../automation/admin/admin.gs', import.meta.url), 'utf8')));
+    // ⑪-6 [7-0 ②] 시트가 값을 바꾸지 않게 — 코드가 만든 탭은 A:B 일반 텍스트 · 읽기는 표시 값
+    TAB = null; PROPS = {}; G.dnConfigSetMe(); const madeText = TAB.text; TAB.type([['DN_TEMPO', '0.90', ''], ['DN_MODEL', '12-05', ''], ['DN_PAUSE_MARK', '=0.3', '']]); G.dnConfigSetMe();
+    ok('⑪-6 코드가 만든 탭은 A:B 일반 텍스트 — «0.90» · «12-05» · «=0.3»이 적은 그대로 들어간다', madeText && PROPS.DN_TEMPO === '0.90' && PROPS.DN_MODEL === '12-05' && PROPS.DN_PAUSE_MARK === '=0.3', { madeText, PROPS });
+    TAB = mkTab([['키', '값', '결과'], ['DN_MODEL', '2027-05-15', '']], false); PROPS = {}; G.dnConfigSetMe();
+    ok('⑪-7 손으로 만든 탭(일반 텍스트 아님)에서 날짜처럼 생긴 값도 표시 그대로(«2027-05-15» · Date 글 아님) · 다음 줄부터는 일반 텍스트', PROPS.DN_MODEL === '2027-05-15' && TAB.text === true, { PROPS, text: TAB.text });
+    G.console = log0; G._isOwnerRun_ = own0; }
   // ⑨ [DN_DAY_MAX_1205]
   { reset({ DN_CODE_DAY_MAX: '2', DN_DAY_MAX: '3' }); const r = [];
     r.push(G._dnMake_('ME0001', O({ groom: '하나' }))); r.push(G._dnMake_('ME0001', O({ groom: '하나' })));   // 둘째는 다시 안 만드는 판 · 안 셈
