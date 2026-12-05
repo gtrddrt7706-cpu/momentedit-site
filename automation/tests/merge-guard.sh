@@ -25038,7 +25038,9 @@ nochk '2027년 4월 고양에서' index.html
 nochk '2027년 4월 오픈' api/_kb.js
 nochk '2027년 4월 오픈' assets/advisor-kb.js
 # ★[OPEN_NOTICE_1129 2026-11-29 부장 지시 J-1129-49] 오픈 소식 받기(관심 등록) — 화면 · GAS 스위치 둘 다 꺼진 채로 들어간다 · 켜기 전에 처리방침 · 문구 확인
-chk 'var OPEN_NOTICE_ON = false;' index.html 1
+chk "var OPEN_NOTICE_FROM = '2026-12-14';" index.html 1   # [OPEN_NOTICE_DATE_1214 J-1129-190 대표님 «12/14 켬»] 옛 «OPEN_NOTICE_ON = false» → 한국 날짜로 켜짐(같은 PR 에서 핀 바꿈)
+# ★[OPEN_NOTICE_DATE_1214] 오픈 소식 받기 — 전날(한국 12/13 23:59:59) 꺼짐 · 당일(12/14 00:00) 켜짐 · 기기 시간대 무관을 «실제 스크립트»로 잰다
+if command -v node >/dev/null 2>&1; then node scripts/audit/open-notice-date.mjs >/dev/null 2>&1; _ond=$?; if [ "$_ond" != 0 ]; then echo "FAIL open-notice-date: 오픈 소식 받기 날짜 스위치(전날 꺼짐 · 당일 켜짐)가 어긋났습니다 — node scripts/audit/open-notice-date.mjs [OPEN_NOTICE_DATE_1214]"; fail=1; else echo "ok open-notice-date [OPEN_NOTICE_DATE_1214]"; fi; fi
 chk '<div id="openNotice" class="open-notice" hidden' index.html 1
 chk "case 'openNotice':" automation/consultation/consultation-booking.gs 1
 chk "getProperty('OPEN_NOTICE_ON')" automation/consultation/consultation-booking.gs 1

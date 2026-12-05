@@ -7320,7 +7320,8 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
   <a href="./inquiry.html" class="cta-btn">프라이빗 방문 상담 예약하기</a>
 </div>
 <!-- ★★[OPEN_NOTICE_1129 2026-11-29 부장 지시 J-1129-49 · 2-0 마케팅] 오픈 소식 받기(관심 등록) — 이메일 하나 · 동의 한 줄 · 유입 꼬리표(utm-keep.js)만.
-     ★스위치 꺼짐: 아래 OPEN_NOTICE_ON = false 인 동안 hidden(화면 · 탭 순서 · 낭독기 모두 없음) · GAS 스크립트 속성 OPEN_NOTICE_ON 도 따로 'true' 여야 받는다.
+     ★스위치: 아래 OPEN_NOTICE_ON 이 거짓인 동안 hidden(화면 · 탭 순서 · 낭독기 모두 없음) · [OPEN_NOTICE_DATE_1214] 한국 시간 2026-12-14 00:00 부터 참(대표님 12/14 켬 · 4-1 이 12/14~15 배포를 쉬어 날짜로 켬)
+       · GAS 스크립트 속성 OPEN_NOTICE_ON 도 따로 'true' 여야 받는다(재배포 없이 속성만 · 12/13 에 미리).
      켜기 전에: ① 처리방침에 수집 항목 · 목적 · 보관 기간 ② 동의 문장 · 안내 글 대표님 확인 ③ Vercel HANDOFF_SECRET = GAS AI_HANDOFF_SECRET 확인. -->
 <div id="openNotice" class="open-notice" hidden style="max-width:440px;margin:28px auto 0;padding:22px 20px;border:1px solid var(--hairline,#E8E3DC);border-radius:8px;text-align:center">
   <!-- ★[ON_FORM_1129 · J-1129-54 2026-11-29 3-0 검토 docs #174] 동의 문장 · 안내 글은 3-0 추천안 그대로 — 대표님 승인 11/29 23:03(J-1129-83 «추천대로») · 글자를 바꾸지 않는다.
@@ -7345,7 +7346,7 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
     <p id="onMsg" role="status" aria-live="polite" style="margin:2px 0 0;font-size:12.5px;line-height:1.6;color:var(--sub);min-height:1.6em;text-align:center"></p>
   </form>
 </div>
-<script>/* [OPEN_NOTICE_1129] 스위치 — false 면 아무것도 하지 않는다(hidden 그대로) */(function(){var OPEN_NOTICE_ON = false;
+<script>/* [OPEN_NOTICE_1129] 스위치 — false 면 아무것도 하지 않는다(hidden 그대로) · [OPEN_NOTICE_DATE_1214 J-1129-190] 한국 시간 2026-12-14 00:00 부터 켜짐(날짜 문자열 비교 · 기기 시간대 무관 · 그 전은 꺼짐) */(function(){var OPEN_NOTICE_FROM = '2026-12-14'; var OPEN_NOTICE_ON = (function(){ try { return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10) >= OPEN_NOTICE_FROM; } catch (x) { return false; } })();
   if(!OPEN_NOTICE_ON) return;
   var box=document.getElementById('openNotice'), f=document.getElementById('openNoticeForm'); if(!box||!f) return; box.hidden=false;
   var em=document.getElementById('onEmail'), cs=document.getElementById('onConsent'), btn=document.getElementById('onBtn'), msg=document.getElementById('onMsg'), busy=false;
