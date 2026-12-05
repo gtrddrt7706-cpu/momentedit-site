@@ -25626,5 +25626,5 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/dn-name-1201.mjs >/d
 chk 'DN_DAY_MAX_1205' automation/platform/80_production.gs 3   # [DN_DAY_MAX_1205] 이름판 만들기 하루 상한(전체 · 부부당 · V1)
 chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };" automation/platform/80_production.gs 1
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-name-1201.mjs 1
-chk "if (res.ecode === 'V1') { if (r && Object.keys(r).length) rec[key] = r; else delete rec[key];" automation/admin/admin.gs 1   # [DN_DAY_MAX_1205] 상한이면 관리 화면도 V1 · 기록 · 고침 셈 · ✓ 그대로
+chk "if (res.ecode === 'V1') { if (r && Object.keys(r).length) rec\[key\] = r; else delete rec\[key\];" automation/admin/admin.gs 1   # [DN_DAY_MAX_1205] 상한이면 관리 화면도 V1 · 기록 · 고침 셈 · ✓ 그대로
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-admin.mjs 1
