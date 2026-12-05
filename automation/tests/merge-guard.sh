@@ -25861,3 +25861,16 @@ chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispa
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
 chk 'CI_LIGHT_1205' docs/rules/배포.md 1
+# ★★[NARR_LEDGER_1205 2026-12-05 J-1205-05 · 대표님 «매번 할 때마다 누락이 된다면 문제가 커 · 대책 세워» · 설계 docs operations/narration/나레이션_원장_설계_1205.md]
+#   나레이션 원장(data/narration-ledger.json) = 줄마다 글 · 소리 지문 · 확정 기록 한 곳 · 생성물은 node scripts/narr-build.mjs 한 명령
+#   CI 는 가벼운 판(소리 파일만 바꾼 PR)에서도 narr-check 를 돈다(워크플로 «나레이션 원장 대조») — 여기서는 로컬 · 전체 판용
+chk 'NARR_LEDGER_1205' scripts/lib/narr-ledger.mjs 1
+chk 'NARR_LEDGER_1205' scripts/narr-build.mjs 1
+chk 'NARR_LEDGER_1205' scripts/audit/narr-check.mjs 1
+chk 'NARR_LEDGER_1205' .github/workflows/merge-guard.yml 1
+chk 'run: node scripts/audit/narr-check.mjs --base' .github/workflows/merge-guard.yml 1
+chk '"name": "narration-ledger"' data/narration-ledger.json 1
+if command -v node >/dev/null 2>&1; then
+  node scripts/audit/narr-check.mjs >/dev/null 2>&1 || { echo 'FAIL narr-check: 나레이션 원장(지문 · 글 · 확정 기록 · 생성물)이 어긋났습니다 — node scripts/audit/narr-check.mjs (고치기: node scripts/narr-build.mjs)'; fail=1; }
+  node scripts/audit/narr-check.mjs --selftest >/dev/null 2>&1 || { echo 'FAIL narr-check --selftest: 원장 대조가 깨 보기에서 빨강을 못 냈습니다'; fail=1; }
+fi
