@@ -3071,6 +3071,22 @@ function buildProductionState(r) { _gsr_();
 //   사진 파일은 서버 X(드라이브 링크). 선택 = A안(번호/파일명 텍스트). 추가 보정 = 포함 10컷·추가 컷당 20,000(홈페이지 기준).
 var RESULT_STAGES = ['예식완료', '촬영완료', '결과물전달', '후기'];   // ★STAGE_REVIEW 최고위험 지점 — '후기' 빼면 후기 단계 고객의 결과물 카드·갤러리·설문 카드가 통째로 사라진다. 제거 금지
 var RESULT = { 포함보정컷: 10, 추가보정단가: 20000 };   // ★단가·포함컷 단일 출처(momentedit.kr 가격표와 동일)
+/* ★[RETOUCH_HONOR_1205 2026-12-05 대표님 16:00 «보정 사진 10장 더 이건 똑같이 가자» · 3-0 18:19 · 7-0] 보정 셀렉트 한도 = 기본 10 + 예우 10 = 20장.
+   근거 = 시그니처 계약서 제13조 ④ Archive Opening Honor — ① 정식 오픈 전 사전 예약 · ② 정식 오픈일부터 6개월이 지나기 전까지 체결한 계약 = 둘 다 «보정 셀렉트 10장 추가»
+   (③ 종전 판으로 사전 예약한 분도 ① 적용). 웨딩스냅 계약서에는 이 조항이 없다 → 10장 그대로.
+   판별 = 시그니처 · 계약서에 서명함(동의기록.계약.signedAt) · 서명일이 HONOR.until 전. until 이 비어 있으면 아직 오픈 전이라 서명한 시그니처 계약 전부.
+   ★정식 오픈일이 정해지면 until 에 «오픈일 + 6개월»(YYYY-MM-DD · 그날부터는 예우 없음)을 넣는다 — 이 한 줄만 바꾼다. 실계약 0 이라 옛 서명자 처리 없음(3-0 18:19). */
+var HONOR = { 보정추가: 10, until: '' };
+function _retouchIncl(r) { _gsr_();   // [RETOUCH_HONOR_1205] 이 고객의 포함 보정 컷 — 결과물 카드 · 갤러리 · 추가 보정 견적이 이 값 하나를 쓴다
+  var base = RESULT.포함보정컷;
+  try {
+    if (!r || String(r.get('상품타입') || '').trim() === '웨딩스냅') return base;
+    var at = String(((_parseJsonSafe(r.get('동의기록')) || {}).계약 || {}).signedAt || '').trim();
+    if (!at) return base;   // 계약서에 서명하지 않음 = 예우를 판별할 계약이 없다
+    if (HONOR.until && at.slice(0, 10) >= HONOR.until) return base;
+    return base + HONOR.보정추가;
+  } catch (e) { return base; }
+}
 function _resAcct() { _gsr_();
   return {
     account: (typeof CONFIG !== 'undefined' && CONFIG.ACCOUNT && String(CONFIG.ACCOUNT).charAt(0) !== '[') ? CONFIG.ACCOUNT : '',
@@ -3101,7 +3117,7 @@ function buildResultState(r) { _gsr_();
     선택일시: String(r.get('선택확정일시') || '').trim(),
     전달일: (function () { try { return String((_parseJsonSafe(r.get('동의기록')) || {}).결과물전달일 || '').slice(0, 10); } catch (e) { return ''; } })(),
     갤러리: !!String(r.get('원본폴더ID') || '').trim(),   // MPD3_GAL 썸네일 갤러리 가능(원본폴더ID 있음) — 프론트는 true일 때만 getResultGallery 시도(구 GAS·미추출이면 번호 입력 폴백)   // MPD3_G5 만료 임박 배너용 — adminMarkDelivered가 기록한 인도 완료일(계약서 12조③ 6개월 기산). 구 프론트는 이 필드를 안 읽으므로 무해
-    포함컷: RESULT.포함보정컷,
+    포함컷: _retouchIncl(r),   // [RETOUCH_HONOR_1205] 시그니처 예우 계약이면 20(기본 10 + 13조④ 10)
     추가단가: RESULT.추가보정단가,
     revision: (function () {   // [REVISION_LOOP] 무료 재보정 수정 요청 상태 — pending이면 프론트가 접수 확인 카드(재요청 숨김·1건만)
       try {
@@ -3157,7 +3173,7 @@ function handleGetResultGallery(body) { _gsr_();
   var slice = list.slice((page - 1) * PAGE, (page - 1) * PAGE + PAGE).map(function (x) {
     return { id: x.id, name: x.name, thumb: 'https://drive.google.com/thumbnail?id=' + x.id + '&sz=w400' };
   });
-  return { ok: true, files: slice, page: page, pages: pages, total: total, included: RESULT.포함보정컷 };
+  return { ok: true, files: slice, page: page, pages: pages, total: total, included: _retouchIncl(r) };   // [RETOUCH_HONOR_1205]
 }
 
 /* ★[PICK_CAP_PAIR 2026-08-15 적대검증 3바퀴 9-3] 컷 제출 상한 셋을 **곱셈 하나로 묶는다.**
