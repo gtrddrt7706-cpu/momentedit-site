@@ -10,6 +10,7 @@
    ⑧ 30일 정리 — RFPERMKEYS 에 dn · dn2 · RFDN_ 지움 · 고객 «모두 지우기» 길도 RFDN_ 지움(소스)
    ⑨ 비용 — _vcCharLog(n, '이름판') 이 96 비용표에 «이름판»으로
    ⑬ [DECL_FIVE_1204 · DECL_DEF_A_1204 대표님 23:55] 다섯 안(C 뺌) · DN_DEF 'A' — 옛 'C' 초안 · declPick 없음 = 기본 A · 지킴: DN_DEF 가 비거나 안에 없으면 notPicked(만들기 · ✓ 거절 · id 빈칸 · decl.pick '')
+   ⑭ [DN_DAY_MAX_1205] 하루 상한 V1 → 관리 화면도 V1 · 기록 · ✓ 그대로(MUT=capv4 → 빨강)
    MUT=nocheck 로 깨 보기(✓ 없이도 okNow) → ② ③ 이 빨강이어야 한다 · MUT=oldc(DN_PICKS 에 C 를 되살림) → ⑬ 빨강. 종료 코드 0 통과 · 1 실패 */
 import fs from 'node:fs'; import path from 'node:path';
 import { openWorld } from './_gasworld.mjs';
@@ -194,4 +195,10 @@ const cost = []; const realLog = G.handleAiCostLog; G.handleAiCostLog = (b) => {
 G._vcCharLog(25, '이름판'); G._vcCharLog(10);
 ok(cost[0] && cost[0].surface === '이름판' && cost[0].in === 25 && cost[1].surface === '목소리', '⑨ _vcCharLog(n, «이름판») → 비용표 «이름판» · 기본은 «목소리»', cost);
 G.handleAiCostLog = realLog;
+// ⑭ [DN_DAY_MAX_1205] 하루 상한(4-1 _dnMake_ 가 V1) — 관리 화면도 V1 · 판 · 고침 셈 · ✓ 그대로
+{ setS({ on: { declare: 1 }, declHow: 'narr', declPick: 'E' }); P.setProperty('DN_NAME', 'on');
+  const before = P.getProperty('RFDN_' + CODE), okBefore = P.getProperty('RFOK_' + CODE), realMake2 = G._dnMake_;
+  G._dnMake_ = (code, o) => (process.env.MUT === 'capv4' ? { ok: false, error: '상한' } : { ok: false, ecode: 'V1', error: '오늘 이름판 만들기 상한(40번)을 넘었어요' });
+  const rr = G.adminDnMake(CODE, 'dn'); G._dnMake_ = realMake2;
+  ok(rr.ok === false && rr.ecode === 'V1' && /상한/.test(rr.error) && JSON.stringify(JSON.parse(P.getProperty('RFDN_' + CODE) || '{}')) === JSON.stringify(JSON.parse(before || '{}')) && P.getProperty('RFOK_' + CODE) === okBefore, '⑭ 상한 V1 → 관리 화면도 V1 · 이름판 기록 · ✓ 그대로(고침 한 판 안 먹음)', { rr, before, after: P.getProperty('RFDN_' + CODE), okBefore, okAfter: P.getProperty('RFOK_' + CODE) }); }
 console.log(fail ? `\nDN_ADMIN FAIL ${fail}` : '\nDN_ADMIN OK'); process.exit(fail ? 1 : 0);
