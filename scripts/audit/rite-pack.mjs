@@ -21,10 +21,11 @@ const cuesOf = (S) => Q.build(S, { mode: 'console' }).cues;
 const per = {};
 for (const k of EX) {
   const L = P.need({ cues: cuesOf(sOf(k)), clipDir: Q.PARAM.clipDir });
-  const miss = L.filter((it) => !fs.existsSync(path.join(NDIR, it.file + '.mp3')));
-  const mb = L.reduce((a, it) => a + (fs.existsSync(path.join(NDIR, it.file + '.mp3')) ? fs.statSync(path.join(NDIR, it.file + '.mp3')).size : 0), 0) / 1e6;
+  const fp = (it) => (it.url === Q.PARAM.clipDir + it.file + '.mp3') ? path.join(NDIR, it.file + '.mp3') : path.join(ROOT, it.url.replace(/^\//, ''));   // [DECL_SRC_PACK_1205] 제 주소(c.src)를 든 큐는 그 파일
+  const miss = L.filter((it) => !fs.existsSync(fp(it)));
+  const mb = L.reduce((a, it) => a + (fs.existsSync(fp(it)) ? fs.statSync(fp(it)).size : 0), 0) / 1e6;
   per[k] = L;
-  ok(`① ${k}: 나레이션 ${L.length}개 · ${mb.toFixed(1)}MB · 저장소에 없는 파일 0 · 주소는 엔진 clipDir`, L.length > 15 && miss.length === 0 && L.every((it) => it.url === Q.PARAM.clipDir + it.file + '.mp3'), miss.map((x) => x.file).join(','));
+  ok(`① ${k}: 나레이션 ${L.length}개 · ${mb.toFixed(1)}MB · 저장소에 없는 파일 0 · 주소는 엔진 clipDir`, L.length > 15 && miss.length === 0 && L.every((it) => it.url === Q.PARAM.clipDir + it.file + '.mp3' || it.url === '/assets/audio/declare/' + it.file + '.mp3'), miss.map((x) => x.file).join(','));
 }
 ok('① 같은 파일은 한 번만(받기 · 저장 겹침 없음)', EX.every((k) => new Set(per[k].map((x) => x.file)).size === per[k].length));
 /* 넘침 대신(alt)도 담는다 — 가족 코스 덕담 3분 넘김(narr-bless-end-long) · 이 줄이 빠지면 끊긴 날 넘침 자리가 소리 없음 */
@@ -32,6 +33,10 @@ ok('① 넘침 대신(alt.file)도 담는다 — 가족: narr-bless-end-long', p
 ok('① 살림 줄(rescue.file)이 있으면 담는다(빈 slug 는 뺀다)', P.narrNeed([{ slug: 'a', file: '01_a', rescue: { slug: 'r', file: '09_r' } }, { slug: 'b', file: '', rescue: { slug: '', file: '' } }]).map((x) => x.file).join() === '01_a,09_r');
 /* [RITE_PACK_SLUG] 예시 문구 파일은 슬러그와 이름이 다르다 — 목록이 큐 슬러그를 들고 있어야 콘솔(CLIPS[c.slug])이 찾는다(6-4 11/30 실측: 이름에서 슬러그를 떼면 정석 13 · 14 · 17 · 22 큐가 서버로 가 멈췄다) */
 ok('① 목록은 큐 슬러그를 든다(파일 이름과 다른 예시 문구 파일 포함)', EX.every((k) => { const cs = cuesOf(sOf(k)).filter((c) => c.file); return cs.every((c) => per[k].some((it) => it.file === c.file && it.slugs.indexOf(c.slug) > -1)); }) && per.standard.some((it) => it.file === '252_narr-entry-bow-ex5' && it.slugs.indexOf('narr-entry-bow') > -1));
+/* ★[DECL_SRC_PACK_1205 6-0 · 1-0 10:09] 제 소리 주소(c.src)를 든 큐(성혼 선언 narr-declare-pick)는 나레이션 폴더가 아니라 그 주소로 담는다 · 열쇠 'n|narr-B' · c.file 이 함께 와도 c.src 가 이긴다 */
+{ const L = P.narrNeed([{ slug: 'narr-declare-pick', file: '136_narr-declare-in-friend', src: '/assets/audio/declare/narr-B.mp3' }, { slug: 'a', file: '01_a' }], Q.PARAM.clipDir), d = L.find((x) => x.slug === 'narr-declare-pick');
+  ok('① 제 주소(c.src)를 든 큐 — url = c.src · 열쇠 n|narr-B · 파일 이름 narr-B · c.file 은 담지 않음 · 그 밖 큐는 종전대로', !!d && d.url === '/assets/audio/declare/narr-B.mp3' && d.key === 'n|narr-B' && d.file === 'narr-B' && !L.some((x) => x.file === '136_narr-declare-in-friend') && L.some((x) => x.key === 'n|01_a' && x.url === Q.PARAM.clipDir + '01_a.mp3'), JSON.stringify(L));
+  ok('① 그 파일이 저장소에 있다(다섯 안 A · B · D · E · F)', ['A', 'B', 'D', 'E', 'F'].every((v) => fs.existsSync(path.join(ROOT, 'assets/audio/declare/narr-' + v + '.mp3')))); }
 /* 깨 보기: 큐만 세면(alt · rescue 빼면) 위 줄이 빨강이 되는가 — 같은 목록을 큐만으로 다시 세어 본다 */
 ok('① 깨 보기 — 큐만 세면 가족 목록이 줄어든다(alt 검사가 살아 있다)', cuesOf(sOf('family')).filter((c) => c.file).length < per.family.length);
 

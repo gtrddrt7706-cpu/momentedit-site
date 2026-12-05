@@ -4583,10 +4583,34 @@
    "why": "새 함수 — 이름판 만들기 하루 상한(전체 DN_DAY_MAX · 부부당 DN_CODE_DAY_MAX · 넘으면 V1 · DN_DAY_MAX_1205) · 옛것이면 상한 없이 크레딧을 쓴다"
   },
   {
+   "file": "80_production",
+   "fn": "_dnPeak_",
+   "mark": "DN_PEAK_1205",
+   "why": "새 함수 — 이름 · 날짜 토막 꼭대기 재기(DN_PEAK_1205) · 옛것이면 큰 소리 토막을 그대로 잇는다"
+  },
+  {
+   "file": "80_production",
+   "fn": "dnConfigSetMe",
+   "mark": "DN_CFG_SET_1205",
+   "why": "새 함수 — 이름판 설정 넣기(«설정 넣기» 탭 · 허용 키만 · 값 칸 비움 · DN_CFG_SET_1205) · 옛것이면 편집기 목록에 없다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_dnCfgState_",
+   "mark": "DN_CFG_SET_1205",
+   "why": "새 함수 — 허용 키 있음/없음 · 길이만(DN_CFG_SET_1205)"
+  },
+  {
    "file": "admin",
    "fn": "adminDnMake",
    "mark": "DN_DAY_MAX_1205",
    "why": "이름판 하루 상한에 걸리면 V1 · 판 · 고침 셈 · ✓ 그대로(DN_DAY_MAX_1205) · 옛것이면 상한이 V4 «만들지 못했어요»로 보이고 고침 한 판을 먹는다"
+  },
+  {
+   "file": "admin",
+   "fn": "adminHome",
+   "mark": "HOME_NO_TEST_1205",
+   "why": "관리 화면 홈에서 시험 고객 빼기 · testHidden(HOME_NO_TEST_1205) — 옛것이면 시험 고객이 처리할 일 · 오늘 상담에 섞인다"
   }
  ],
  "fns": {
@@ -5014,8 +5038,12 @@
    "_dnDateKo_",
    "_dnTts_",
    "_dnWav_",
+   "_dnPeak_",
    "_dnJoin_",
-   "_dnMake_"
+   "_dnMake_",
+   "dnConfigSetMe",
+   "_dnCfgJsonOk_",
+   "_dnCfgState_"
   ],
   "85_invitation": [
    "_invConfigured",
@@ -5700,7 +5728,9 @@
    "PICK_TEXT_CAP",
    "PICK_SEP",
    "PICK_NAME_BAD",
-   "REVISION_CATS"
+   "REVISION_CATS",
+   "DN_CFG_KEYS",
+   "DN_CFG_TAB"
   ],
   "85_invitation": [
    "INV"
@@ -5909,7 +5939,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-05 10:31 · e6af44649",
+ "_생성": "2026-12-05 13:09 · 61d4c2d07",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6095,6 +6125,12 @@
    "key": "DN_PAUSE_MODE",
    "kind": "tuning",
    "a": "«군,» 뒤 쉼 — mark(기본 · 글 속 쉼 표시) | split(두 토막 + 무음)",
+   "b": ""
+  },
+  {
+   "key": "DN_PEAK_MAX",
+   "kind": "tuning",
+   "a": "이름 · 날짜 토막 꼭대기 한도(기본 0.89 = −1 dBFS · 넘으면 실패) [DN_PEAK_1205]",
    "b": ""
   },
   {
@@ -6645,5 +6681,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "a8ee72b45d93"
+ "_표식서명": "bbbeb1d87d2c"
 }
