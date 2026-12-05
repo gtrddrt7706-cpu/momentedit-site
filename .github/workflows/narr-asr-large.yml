@@ -1,0 +1,21 @@
+# 큰 모델 다시 받아쓰기 [ASR_LARGE_1205] — 1-0 12/05 22:46 · 의심 22줄만 · 저장소에 쓰지 않음 · 병합하지 않는 시험 가지
+name: Narration ASR large
+on:
+  pull_request:
+    paths: ['scripts/narr-asr-large.py', 'scripts/narr-asr-large.list', '.github/workflows/narr-asr-large.yml']
+permissions:
+  contents: read
+jobs:
+  large:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q faster-whisper==1.2.1 av==15.1.0
+      - run: mkdir -p _asr && node scripts/narr-audit-map.mjs > _asr/map.json
+      - name: large-v3 받아쓰기
+        run: python3 scripts/narr-asr-large.py large-v3 scripts/narr-asr-large.list _asr/map.json
