@@ -2838,6 +2838,7 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       case 'saveInvitationDraft':return jsonOut(handleSaveInvitationDraft(body));
       case 'saveInvitationPreview':return jsonOut(saveInvitationPreview(body));
       case 'publishInvitation':  return jsonOut(handlePublishInvitation(body));
+      case 'setDigitalOn':       return jsonOut(handleSetDigitalOn(body));   // [DIGITAL_ON_SET_1205] 디지털 참석 켜기 · 끄기(85_invitation)
       // [LETTER_MERGED] 라이브 하객 편지(87_letter). ★live.html 이 action 을 꼭 붙인다 — 없으면 아래 case '' 가 상담 신청으로 받는다.
       case 'guestLetter':        return jsonOut(ltGuestLetter(body));
       // ── ⑧ 관리자 (momentedit.kr/admin → fetch). 인증=토큰. adminCall이 게이트웨이 ──

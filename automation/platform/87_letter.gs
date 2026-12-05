@@ -54,6 +54,7 @@ function _ltBustCouple(eventId) { _gsr_();
     if (!id) return;
     var keys = ['def', 'online', 'family', 'live'].map(function (v) { return 'couple_' + id + '_' + v; });
     keys.push('couple_' + id);   // 옛 키(접미 없음)
+    keys.push('dgoff_' + id);    // [DIGITAL_OFF_READ_1205] 읽을 때 판정 캐시도 함께
     CacheService.getScriptCache().removeAll(keys);
   } catch (e) {}
 }
@@ -144,6 +145,7 @@ function _ltCoupleFull(eventId, view) { _gsr_();
     }
     // 라이브 영상 해시 — 라이브 화면에서만. 다른 호출(og봇·추측)에는 비워 무단 시청 차단.
     if (view !== 'live') ['vimeoId', 'vimeoHash'].forEach(function (k) { if (k in couple) couple[k] = ''; });
+    if (String(couple.digitalAttendance || '').trim().toUpperCase() === 'Y' && _invDigitalOffByEvent_(eventId)) couple.digitalAttendance = 'N';   // [DIGITAL_OFF_READ_1205] 판정 전에 발행된 쌍도 읽을 때 꺼짐(쓰기 0)
     return couple;
   }
   return null;
@@ -666,6 +668,7 @@ function vimeoGuardDaily() { _trigIn_(arguments[0]);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return;
     if (ds < today || ds > limit) return;                   // 오늘~3일 안 예식만
     if (String(g(row, 'vimeoId')).trim()) return;           // 이미 등록됨
+    if (_invDigitalOffByEvent_(id)) return;                  // [DIGITAL_OFF_READ_1205] 신청서 «희망하지 않음» + 부부가 안 켬 = 라이브 없음(못 읽으면 false → 보낸다)
     missing.push(ds + ' · ' + id);
   });
   if (!missing.length) { Logger.log('[vimeoGuard] 이상 없음(3일 안 미등록 0건)'); return; }

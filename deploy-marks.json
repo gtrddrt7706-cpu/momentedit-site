@@ -4653,6 +4653,126 @@
    "fn": "_adminLegacyOn_",
    "mark": "ADMIN_LEGACY_ID_1205",
    "why": "새 함수 — 옛 관리자 아이디(@ 없음) 받기 여부(ADMIN_LEGACY_ID_OK · 기본 받음 · ADMIN_LEGACY_ID_1205) · 옛것이면 끌 수 없다"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "_invCouplesFields",
+   "mark": "DIGITAL_OFF_1205",
+   "why": "신청서 «디지털참석 = 희망하지 않음» + 부부가 켜지 않음이면 live N(DIGITAL_OFF_1205) · 옛것이면 희망하지 않음이어도 라이브가 켜진다"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "_invWishOffOf_",
+   "mark": "DIGITAL_OFF_1205",
+   "why": "새 함수 — 신청서 값 «희망하지 않음» 정확히 일치(앞뒤 빈칸만 뺌 · DIGITAL_OFF_1205) · 옛것이면 판정 함수가 없다"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "_invDigitalWishOff_",
+   "mark": "DIGITAL_OFF_1205",
+   "why": "새 함수 — 예약 시트 최신 행 «디지털참석» 읽기(못 읽으면 옛 동작 · DIGITAL_OFF_1205)"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "buildInvitationState",
+   "mark": "DIGITAL_OFF_1205",
+   "why": "digitalWishOff · digital 이 신청서 값을 봄 · 꺼짐이면 옛 발행 라이브 주소를 화면에 안 냄(DIGITAL_OFF_1205) · 옛것이면 마이페이지 QR 이 그대로 보인다"
+  },
+  {
+   "file": "admin",
+   "fn": "digitalOffImpactCount",
+   "mark": "DIGITAL_OFF_1205",
+   "why": "새 함수 — 편집기 전용 · 꺼지는 쌍 숫자만(DIGITAL_OFF_1205) · 옛것이면 편집기 목록에 없다"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "_invDigitalOffByEvent_",
+   "mark": "DIGITAL_OFF_READ_1205",
+   "why": "새 함수 — 읽을 때 판정(eventId → 고객 · 신청서 · digitalOn · 6시간 캐시 · DIGITAL_OFF_READ_1205) · 옛것이면 하객 화면에 라이브 칸이 남는다"
+  },
+  {
+   "file": "87_letter",
+   "fn": "_ltCoupleFull",
+   "mark": "DIGITAL_OFF_READ_1205",
+   "why": "getCouple 이 판정 전에 Y 로 발행된 «희망하지 않음» 쌍을 N 으로 읽음(DIGITAL_OFF_READ_1205) · 옛것이면 하객 청첩장에 라이브 칸이 보인다"
+  },
+  {
+   "file": "87_letter",
+   "fn": "vimeoGuardDaily",
+   "mark": "DIGITAL_OFF_READ_1205",
+   "why": "꺼짐 쌍은 영상 미등록 경고에서 뺌(DIGITAL_OFF_READ_1205)"
+  },
+  {
+   "file": "87_letter",
+   "fn": "_ltBustCouple",
+   "mark": "DIGITAL_OFF_READ_1205",
+   "why": "발행 · 미리보기 캐시 지우기가 판정 캐시 dgoff_ 도 지움(DIGITAL_OFF_READ_1205)"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "_invDigitalOnOf_",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "새 함수 — 부부가 켰나(digitalOn Y)를 읽는 한 곳(DIGITAL_ON_SET_1205) · 없으면 판정 세 자리가 멈춘다"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "_invKeepDigitalOn_",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "새 함수 — 열쇠 없는 새 초안에 저장된 켬 · 끔을 이어 줌(DIGITAL_ON_SET_1205) · 옛것이면 화면 자동 저장이 부부가 켠 값을 지운다"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "handleSetDigitalOn",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "새 함수 — 마이페이지 «디지털 참석» 켜기 · 끄기(로그인 토큰 · 횟수 상한 · 초안의 digitalOn 열쇠 하나만 씀 · 발행 · 확인서 · Couples 그대로 · DIGITAL_ON_SET_1205)"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "handleSaveInvitationDraft",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "초안 저장이 켬 · 끔을 이어받음(DIGITAL_ON_SET_1205) · 옛것이면 자동 저장이 값을 지운다"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "handlePublishInvitation",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "발행은 구성대로만 Couples 에 적고(신청서 판정은 읽을 때) 켬 · 끔을 이어받음(DIGITAL_ON_SET_1205) · 옛것이면 «희망하지 않음» 쌍이 켜도 하객에게 라이브가 안 나온다"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "saveInvitationPreview",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "미리보기도 구성대로만 적고 켬 · 끔을 이어받음(DIGITAL_ON_SET_1205) · 옛것이면 미리보기 한 번에 라이브 주소가 지워진다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "doPost",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "setDigitalOn 길(DIGITAL_ON_SET_1205) · 옛것이면 마이페이지 «바꾸기»가 «알 수 없는 요청»"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "buildInvitationState",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "켜면 꺼져 있던 동안 저장된 사본에 발행본 라이브 주소를 다시 채움(DIGITAL_ON_SET_1205) · 옛것이면 켜도 마이페이지에 QR 이 안 나올 수 있다"
+  },
+  {
+   "file": "admin",
+   "fn": "digitalOffImpactCount",
+   "mark": "DIGITAL_OFF_LIST_1205",
+   "why": "꺼지는 쌍 가린 목록을 로그에(예식일 MM/DD · 성 첫 글자 + ○○ · 발행 라이브 있음/없음 · 0쌍이면 «0») · 옛것이면 병합 전 대표님 확인 자료가 안 나온다"
+  },
+  {
+   "file": "admin",
+   "fn": "_dgMask_",
+   "mark": "DIGITAL_OFF_LIST_1205",
+   "why": "새 함수 — 이름 가림(성 첫 글자 + ○○)"
+  },
+  {
+   "file": "admin",
+   "fn": "_dgMd_",
+   "mark": "DIGITAL_OFF_LIST_1205",
+   "why": "새 함수 — 예식일 MM/DD"
   }
  ],
  "fns": {
@@ -5101,11 +5221,17 @@
    "_invRandEventSuffix",
    "_invUrls",
    "_invDigital",
+   "_invWishOffOf_",
+   "_invDigitalWishOff_",
+   "_invDigitalOffByEvent_",
    "_invMail_",
    "_invCouplesFields",
    "handleSaveInvitationDraft",
    "handlePublishInvitation",
    "saveInvitationPreview",
+   "_invDigitalOnOf_",
+   "_invKeepDigitalOn_",
+   "handleSetDigitalOn",
    "buildInvitationState"
   ],
   "87_letter": [
@@ -5436,6 +5562,9 @@
    "weeklyReceiptAudit",
    "_prepMissOf_",
    "adminCountsOnly",
+   "digitalOffImpactCount",
+   "_dgMask_",
+   "_dgMd_",
    "adminHome",
    "_names",
    "adminDetail",
@@ -5781,7 +5910,10 @@
    "DN_CFG_TAB"
   ],
   "85_invitation": [
-   "INV"
+   "INV",
+   "DIGITAL_WISH_OFF",
+   "DIGITAL_OFF_TTL",
+   "DIGITAL_ON_CAP"
   ],
   "87_letter": [
    "LT",
@@ -5988,7 +6120,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-05 18:16 · 248ab51",
+ "_생성": "2026-12-05 18:23 · 4765317",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6742,5 +6874,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "c763424a7c4b"
+ "_표식서명": "bcdb84221ebb"
 }
