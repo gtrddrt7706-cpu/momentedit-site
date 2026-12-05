@@ -54,6 +54,15 @@ for (const nx of NEXT) for (const t of TITLES) for (const pk of PICKS) {
   ok('③ 57 이 pick 바로 뒤 ' + tag, cs[i + 1] && cs[i + 1].slug === 'narr-declare-family-out' && cs[i + 1].live && cs[i + 1].live.applause);
   ok('③ 사람 낭독 없음 ' + tag, !cs.some((c) => c.k === 'declare' && c.live && c.live.doing === 'say'));
 }
+/* ⑥ [DECL_ENGINE_1205 · CEO 10:28 «미리 받기 확인»] 예식 팩(assets/rite-pack.js)이 c.src 소리를 미리 받는 목록에 넣는다 — 콘솔은 받은 것을 큐 슬러그(narr-declare-pick)로 문다 */
+{ const RP = require(ROOT + '/assets/rite-pack.js');
+  for (const pk of ['A', 'D', 'C']) { const want = ['A', 'B', 'D', 'E', 'F'].indexOf(pk) > -1 ? pk : 'A';
+    const L = RP.need({ cues: build(true, {}, pk, {}, 'narr'), clipDir: '/assets/audio/narration/' }).filter((x) => x.kind === 'n');
+    const it = L.find((x) => x.url === '/assets/audio/declare/narr-' + want + '.mp3');
+    ok('⑥ 예식 팩 미리 받기 narr-' + want, !!it && it.slugs.indexOf('narr-declare-pick') > -1 && it.key === 'n|declare/narr-' + want, JSON.stringify(it));
+    ok('⑥ 예식 팩에 자리로(255 · 283 ~ 286) 없음 ' + pk, !L.some((x) => /seat-end/.test(x.file))); }
+  const Loff = RP.need({ cues: build(false, {}, 'A', {}, 'narr'), clipDir: '/assets/audio/narration/' });
+  ok('⑥ 꺼짐 = 예식 팩에 declare 소리 없음', !Loff.some((x) => /declare\//.test(x.url || ''))); }
 for (const v of N.ORDER) ok('소리 파일 있음 narr-' + v + '.mp3', fs.existsSync(ROOT + '/' + N.AUDIO_DIR + 'narr-' + v + '.mp3'));
 ok('스위치는 decl-nar.js 한 곳(엔진이 직접 켜지 않는다)', !/ME_DECL_NAR\.ON\s*=|N\.ON\s*=/.test(fs.readFileSync(ROOT + '/assets/ritual-cue.js', 'utf8')));
 N.ON = ON0;

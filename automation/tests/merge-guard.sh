@@ -25518,6 +25518,7 @@ chk 'DECL_ENGINE_1205' assets/ritual-cue.js 4
 chk "function declNarr(S) { var N = dnNar(); return !!(S && S.declHow === 'narr' && N && N.on && N.on()); }" assets/ritual-cue.js 1
 chk "slug: 'narr-declare-pick'" assets/ritual-cue.js 1
 chk 'DECL_ENGINE_1205' scripts/audit/decl-engine.mjs 1
+chk 'DECL_ENGINE_1205' assets/rite-pack.js 1   # 예식 팩이 c.src(성혼 선언 narr-{안}.mp3)를 미리 받는다(CEO 10:28)
 if command -v node >/dev/null 2>&1; then node scripts/audit/decl-engine.mjs >/dev/null 2>&1; _dne=$?; if [ "$_dne" = 1 ]; then echo 'FAIL decl-engine: 성혼 선언 나레이션 엔진 연결이 어긋남 — node scripts/audit/decl-engine.mjs [DECL_ENGINE_1205]'; fail=1; fi; fi
 nochk '^\.dn-v \.q-say' order-preview.html 0
 # [DECL_D_CLOSE_1204] D 만 다른 맺음(«…기록합니다.») · close 덮어쓰기 칸 은퇴 — 대표님 12/4 23:36 D 는 «…선언합니다.»에서 끝(아래 DECL_FIVE_1204)
