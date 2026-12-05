@@ -135,6 +135,32 @@ function _invDigitalWishOff_(code) { _gsr_();   // [DIGITAL_OFF_1205] 예약 시
   code = String(code || '').trim(); if (!code) return false;
   try { var cr = findRowByPersonalCode(code); return !!cr && _invWishOffOf_(cr.get('디지털참석')); } catch (e) { return false; }
 }
+/* ★[DIGITAL_OFF_READ_1205 2026-12-05 7-0 검토 1차] 읽을 때 판정 — 이 판정 전에 발행돼 Couples digitalAttendance 가 Y 로 남은 쌍도
+   하객이 볼 때(getCouple) · 영상 경고 때 «꺼짐»이면 N 으로 읽는다(시트 쓰기 0 · 다시 발행 없이 배포 순간 맞춰짐).
+   꺼짐 = 신청서 «희망하지 않음» + 초안 digitalOn !== 'Y'(위 live 줄과 같은 자). 못 읽으면 false(옛 동작) · 캐시하지 않는다.
+   속도: eventId 별 CacheService 6시간 · 빗나가면 고객 시트 TextFinder 1 + 그 행 1줄 + 예약 시트 TextFinder 1 · 발행 · 미리보기 · 켜기가 _ltBustCouple 로 함께 지운다. */
+var DIGITAL_OFF_TTL = 21600;
+function _invDigitalOffByEvent_(eventId) { _gsr_();   // [DIGITAL_OFF_READ_1205]
+  var id = String(eventId || '').trim(); if (!id) return false;
+  var cache = null, key = 'dgoff_' + id;
+  try { cache = CacheService.getScriptCache(); var hit = cache.get(key); if (hit === '1') return true; if (hit === '0') return false; } catch (e) { cache = null; }
+  var off;
+  try {
+    var cs = getCustomersSheet(), cc = buildHeaderIndex(cs), ce = cc['eventId'], last = cs.getLastRow();
+    if (!ce || last < P.DATA_START_ROW) return false;
+    var hit2 = cs.getRange(P.DATA_START_ROW, ce, last - P.DATA_START_ROW + 1, 1).createTextFinder(id).matchEntireCell(true).findNext();
+    if (!hit2) { off = false; }
+    else {
+      var rv = cs.getRange(hit2.getRow(), 1, 1, cs.getLastColumn()).getValues()[0];
+      var get = function (r, h) { var c = cc[h]; return c ? r[c - 1] : ''; };
+      var code = String(get(rv, '개인코드') || '').trim();
+      var inv = (_prodLoadRaw(get, rv) || {}).invitationDraft || {};
+      off = _invDigitalWishOff_(code) && inv.digitalOn !== 'Y';
+    }
+  } catch (e) { return false; }
+  try { if (cache) cache.put(key, off ? '1' : '0', DIGITAL_OFF_TTL); } catch (e) {}
+  return off;
+}
 function _invBaseWish_(base, code) { _gsr_();   // [DIGITAL_OFF_1205] 저장되는 base 는 건드리지 않고 판정용 얕은 사본에만 싣는다
   var b = {}; for (var k in (base || {})) if (Object.prototype.hasOwnProperty.call(base, k)) b[k] = base[k];
   b.digitalWishOff = _invDigitalWishOff_(code); return b;

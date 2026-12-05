@@ -4677,6 +4677,30 @@
    "fn": "digitalOffImpactCount",
    "mark": "DIGITAL_OFF_1205",
    "why": "새 함수 — 편집기 전용 · 꺼지는 쌍 숫자만(DIGITAL_OFF_1205) · 옛것이면 편집기 목록에 없다"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "_invDigitalOffByEvent_",
+   "mark": "DIGITAL_OFF_READ_1205",
+   "why": "새 함수 — 읽을 때 판정(eventId → 고객 · 신청서 · digitalOn · 6시간 캐시 · DIGITAL_OFF_READ_1205) · 옛것이면 하객 화면에 라이브 칸이 남는다"
+  },
+  {
+   "file": "87_letter",
+   "fn": "_ltCoupleFull",
+   "mark": "DIGITAL_OFF_READ_1205",
+   "why": "getCouple 이 판정 전에 Y 로 발행된 «희망하지 않음» 쌍을 N 으로 읽음(DIGITAL_OFF_READ_1205) · 옛것이면 하객 청첩장에 라이브 칸이 보인다"
+  },
+  {
+   "file": "87_letter",
+   "fn": "vimeoGuardDaily",
+   "mark": "DIGITAL_OFF_READ_1205",
+   "why": "꺼짐 쌍은 영상 미등록 경고에서 뺌(DIGITAL_OFF_READ_1205)"
+  },
+  {
+   "file": "87_letter",
+   "fn": "_ltBustCouple",
+   "mark": "DIGITAL_OFF_READ_1205",
+   "why": "발행 · 미리보기 캐시 지우기가 판정 캐시 dgoff_ 도 지움(DIGITAL_OFF_READ_1205)"
   }
  ],
  "fns": {
@@ -5127,6 +5151,7 @@
    "_invDigital",
    "_invWishOffOf_",
    "_invDigitalWishOff_",
+   "_invDigitalOffByEvent_",
    "_invBaseWish_",
    "_invMail_",
    "_invCouplesFields",
@@ -5807,7 +5832,8 @@
   ],
   "85_invitation": [
    "INV",
-   "DIGITAL_WISH_OFF"
+   "DIGITAL_WISH_OFF",
+   "DIGITAL_OFF_TTL"
   ],
   "87_letter": [
    "LT",
@@ -6013,7 +6039,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-05 15:07 · 89a3a9c",
+ "_생성": "2026-12-05 15:12 · 737e89c",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6761,5 +6787,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "a66635757215"
+ "_표식서명": "6243b0cebf42"
 }

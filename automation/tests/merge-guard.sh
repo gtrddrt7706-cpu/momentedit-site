@@ -25769,3 +25769,9 @@ nochk "digitalOffImpactCount:" automation/admin/admin.gs   # 편집기 전용
 chk 'digitalOffImpactCount' docs/rules/gas.md 1
 chk 'DIGITAL_OFF_1205' scripts/audit/digital-off-1205.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/digital-off-1205.mjs >/dev/null 2>&1; _dof=$?; if [ "$_dof" != 0 ]; then echo "FAIL digital-off-1205: 신청서 «희망하지 않음» 디지털 꺼짐 판정 — node scripts/audit/digital-off-1205.mjs"; fail=1; else echo "ok digital-off-1205"; fi; fi
+# [DIGITAL_OFF_READ_1205] 읽을 때 판정 — 판정 전에 Y 로 발행된 쌍도 하객 getCouple · 영상 경고에서 꺼짐(시트 쓰기 0 · eventId 6시간 캐시)
+chk "function _invDigitalOffByEvent_(eventId) { _gsr_();   // \[DIGITAL_OFF_READ_1205\]" automation/platform/85_invitation.gs 1
+chk "off = _invDigitalWishOff_(code) && inv.digitalOn !== 'Y';" automation/platform/85_invitation.gs 1
+chk "if (String(couple.digitalAttendance || '').trim().toUpperCase() === 'Y' && _invDigitalOffByEvent_(eventId)) couple.digitalAttendance = 'N';" automation/platform/87_letter.gs 1
+chk "    if (_invDigitalOffByEvent_(id)) return;" automation/platform/87_letter.gs 1
+chk "keys.push('dgoff_' + id);" automation/platform/87_letter.gs 1

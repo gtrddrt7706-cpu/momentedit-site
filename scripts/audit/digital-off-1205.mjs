@@ -7,7 +7,8 @@
       · 이 판정 전에 발행된 쌍은 저장된 라이브 주소를 화면에 내지 않음(저장 값은 그대로) · 부부가 켜면 그대로 나감
    ④ 발행 · 미리보기 자리 두 곳이 판정용 사본(_invBaseWish_)을 쓰고 저장되는 base 는 바뀌지 않음
    ⑤ digitalOffImpactCount — 숫자만(이름 · 코드 · 연락처 없음) · 시험 고객 따로 · 시트에 쓰지 않음 · 첫 줄 _requireAdmin · adminCall 에 없음
-   깨 보기: MUT=nowish(live 줄 없음) → ② ③ · MUT=loose(빈칸을 다 지우고 비교) → ① · MUT=nocouple(부부 켬 무시) → ② ③ · MUT=nostrip(옛 발행 주소 그대로) → ③
+   ⑥ [DIGITAL_OFF_READ_1205] 읽을 때 판정 — 하객 getCouple 이 판정 전에 Y 로 발행된 쌍을 N 으로 · eventId 캐시 · 못 읽으면 옛 동작 · 캐시 지우기 · 영상 경고
+   깨 보기: MUT=nowish(live 줄 없음) → ② ③ · MUT=loose(빈칸을 다 지우고 비교) → ① · MUT=nocouple(부부 켬 무시) → ② ③ · MUT=nostrip(옛 발행 주소 그대로) → ③ · MUT=noread(getCouple 판정 없음) → ⑥ · MUT=nocache → ⑥
    종료 코드 0 통과 · 1 실패 */
 import fs from 'node:fs'; import vm from 'node:vm';
 import { loadGas } from './gas-lint.mjs';
@@ -16,12 +17,15 @@ const { sandbox: G, errors } = loadGas();
 if (errors.length) { console.log('FAIL GAS 로드 — ' + errors[0].file + ': ' + errors[0].message); process.exit(1); }
 const INV = fs.readFileSync(new URL('../../automation/platform/85_invitation.gs', import.meta.url), 'utf8');
 const ADM = fs.readFileSync(new URL('../../automation/admin/admin.gs', import.meta.url), 'utf8');
+const LTR = fs.readFileSync(new URL('../../automation/platform/87_letter.gs', import.meta.url), 'utf8');
 const fnSrc = (src, name) => { const a = src.indexOf('function ' + name + '('); const b = src.indexOf('\n}\n', a); if (a < 0 || b < 0) throw new Error('함수 없음 ' + name); return src.slice(a, b + 3); };
 const mut = (src, name, from, to) => { const f = fnSrc(src, name); if (!f.includes(from)) { console.log('FAIL 깨 보기 자리를 못 찾음 ' + name); process.exit(1); } vm.runInContext(f.replace(from, to), G); };
 const MUT = process.env.MUT || '';
 if (MUT === 'nowish') mut(INV, '_invCouplesFields', "if (live === 'Y' && base.digitalWishOff === true && draft.digitalOn !== 'Y') live = 'N';", '');
 if (MUT === 'loose') mut(INV, '_invWishOffOf_', ".trim() === DIGITAL_WISH_OFF", ".replace(/\\s/g, '') === DIGITAL_WISH_OFF.replace(/\\s/g, '')");
 if (MUT === 'nocouple') mut(INV, '_invCouplesFields', " && draft.digitalOn !== 'Y') live = 'N';", ") live = 'N';");
+if (MUT === 'noread') mut(LTR, '_ltCoupleFull', "if (String(couple.digitalAttendance || '').trim().toUpperCase() === 'Y' && _invDigitalOffByEvent_(eventId)) couple.digitalAttendance = 'N';", '');
+if (MUT === 'nocache') mut(INV, '_invDigitalOffByEvent_', "if (hit === '1') return true; if (hit === '0') return false;", '');
 if (MUT === 'nostrip') mut(INV, 'buildInvitationState', 'if (_wOff && !_dOn) {', 'if (false) {');
 
 let LOGS = []; G.Logger = { log: (...a) => LOGS.push(a.join(' ')) };
@@ -111,6 +115,40 @@ try {
   ok('⑤-2 로그 · 반환에 코드 · 이름 없음 · 시트에 쓰지 않음', !/C[1-6]|T1|시험신|갑돌|을순/.test(dump) && WRITES === 0 && /\[DIGITAL_OFF_1205\]/.test(LOGS.join('')), { dump, WRITES });
   const fd = fnSrc(ADM, 'digitalOffImpactCount');
   ok('⑤-3 첫 줄 _requireAdmin · adminCall 목록에 없음(편집기 전용)', /^function digitalOffImpactCount\(\) \{ _requireAdmin\(\);/.test(fd) && !/digitalOffImpactCount\s*:/.test(ADM));
+
+  // ⑥ [DIGITAL_OFF_READ_1205] 읽을 때 판정 — 하객 getCouple · 캐시 · 쓰기 0
+  const STORE = {}; let CGET = 0;
+  G.CacheService = { getScriptCache: () => ({ get: (k) => { CGET++; return (k in STORE) ? STORE[k] : null; }, put: (k, v) => { STORE[k] = String(v); }, remove: (k) => { delete STORE[k]; }, removeAll: (ks) => ks.forEach((k) => delete STORE[k]) }) };
+  const CH6 = ['개인코드', 'eventId', '__d'];
+  const cust6 = [['K1', 'ev-off', JSON.stringify({ invitationDraft: { method: 'online' } })], ['K2', 'ev-on', JSON.stringify({ invitationDraft: { method: 'online', digitalOn: 'Y' } })], ['K3', 'ev-wish', JSON.stringify({ invitationDraft: { method: 'online' } })]];
+  let CREADS = 0, CTHROW = false;
+  const cs6 = { _H: CH6, getLastRow: () => PDS - 1 + cust6.length, getLastColumn: () => CH6.length,
+    getRange: (r, c, nr, nc) => { CREADS++; if (CTHROW) throw new Error('시트 못 읽음'); return {
+      createTextFinder: (q) => ({ matchEntireCell: () => ({ findNext: () => { const i = cust6.findIndex((x) => x[1] === q); return i < 0 ? null : { getRow: () => PDS + i }; } }) }),
+      getValues: () => [cust6[r - PDS].slice(0, nc)], setValue: () => { WRITES++; }, setValues: () => { WRITES++; } }; } };
+  G.getCustomersSheet = () => cs6; BOOK = { K1: '희망하지 않음', K2: '희망하지 않음', K3: '희망함' };
+  const o1 = G._invDigitalOffByEvent_('ev-off'), r1 = CREADS, o1b = G._invDigitalOffByEvent_('ev-off'), r1b = CREADS;
+  const o2 = G._invDigitalOffByEvent_('ev-on'), o3 = G._invDigitalOffByEvent_('ev-wish'), o4 = G._invDigitalOffByEvent_('ev-none'), o5 = G._invDigitalOffByEvent_('');
+  ok('⑥-1 꺼짐 = 희망하지 않음 + 부부가 안 켬 · 켬 · 희망함 · 없는 예식 · 빈 값은 false', o1 === true && o2 === false && o3 === false && o4 === false && o5 === false, { o1, o2, o3, o4, o5 });
+  ok('⑥-2 캐시 — 두 번째는 시트를 안 읽음(dgoff_ 6시간)', r1 > 0 && r1b === r1 && STORE['dgoff_ev-off'] === '1' && STORE['dgoff_ev-on'] === '0', { r1, r1b, STORE });
+  CTHROW = true; const o6 = G._invDigitalOffByEvent_('ev-x'); CTHROW = false;
+  ok('⑥-3 못 읽으면 false(옛 동작) · 캐시에 안 남김', o6 === false && !('dgoff_ev-x' in STORE), STORE);
+  // getCouple(_ltCoupleFull) — Couples 3행 헤더 흉내
+  const LTH = vm.runInContext('LT.HEADER_ROW', G), LTD = vm.runInContext('LT.DATA_START_ROW', G);
+  const CPH = ['eventId', 'groomName', 'digitalAttendance', 'vimeoId'];
+  const cpRows = [['ev-off', '시험신랑일', 'Y', ''], ['ev-wish', '시험신랑이', 'Y', ''], ['ev-on', '시험신랑삼', 'Y', ''], ['ev-n', '시험신랑사', 'N', '']];
+  const grid = []; for (let i = 0; i < LTD - 1; i++) grid.push(i === LTH - 1 ? CPH : CPH.map(() => '')); cpRows.forEach((x) => grid.push(x));
+  G._ltSheet = () => ({ getDataRange: () => ({ getValues: () => grid }), getParent: () => ({ getSpreadsheetTimeZone: () => 'Asia/Seoul' }) });
+  for (const k of Object.keys(STORE)) delete STORE[k];
+  const gc = (id) => G._ltCoupleFull(id, 'online');
+  const before = CREADS; const cN = gc('ev-n'), readsN = CREADS - before;
+  const cOff = gc('ev-off'), cWish = gc('ev-wish'), cOn = gc('ev-on');
+  ok('⑥-4 하객 getCouple — 판정 전에 Y 로 발행된 «희망하지 않음» 쌍은 N · 희망함 · 부부가 켬은 Y · 원래 N 은 판정을 안 부름(시트 0)',
+    cOff.digitalAttendance === 'N' && cWish.digitalAttendance === 'Y' && cOn.digitalAttendance === 'Y' && cN.digitalAttendance === 'N' && readsN === 0 && WRITES === 0, { cOff, cWish, cOn, readsN, WRITES });
+  G._ltBustCouple('ev-off');
+  ok('⑥-5 발행 · 미리보기의 캐시 지우기(_ltBustCouple)가 판정 캐시도 지움', !('dgoff_ev-off' in STORE) && ('dgoff_ev-on' in STORE), Object.keys(STORE));
+  const vg = fnSrc(LTR, 'vimeoGuardDaily');
+  ok('⑥-6 영상 경고도 같은 판정(못 읽으면 보낸다) · vimeoId 확인 뒤에만 부름', /if \(String\(g\(row, 'vimeoId'\)\)\.trim\(\)\) return;[^\n]*\n\s*if \(_invDigitalOffByEvent_\(id\)\) return;/.test(vg));
 } catch (e) { ok('예외 없이 끝', false, String(e && e.stack || e)); }
 
 console.log(fail ? `✗ digital-off-1205 ${fail}칸 실패` : '✓ digital-off-1205 전부 통과');
