@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+/* ★[DIGITAL_OFF_1205 2026-12-05 CEO 14:57 · 7-0 설계 · 7-8] 신청서 «디지털 참석 = 희망하지 않음» → 디지털 기본 꺼짐 · 부부가 켜면(초안 digitalOn:'Y') 지금처럼.
+   진짜 85_invitation.gs · admin.gs 를 불러 예약 시트 · 고객 시트만 흉내 낸다(실제 고객 · 시트 없음).
+   ① 신청서 값 비교 — 앞뒤 빈칸을 뺀 «희망하지 않음» 정확히 일치만 · 빈 값 · «희망함» · 띄어쓰기 다른 값 · 못 읽음은 옛 동작
+   ② _invCouplesFields live 줄 — 방식(online · both · self+QR · offline · 빈 값) × 신청서(희망함 · 희망하지 않음) × 부부 켬
+   ③ 시험 두 쌍(희망함 / 희망하지 않음)의 마이페이지 상태(buildInvitationState) — digital(식순 미리듣기 · 온라인 인사 나레이션 · 콘솔이 읽는 값) · digitalWishOff · 라이브 주소
+      · 이 판정 전에 발행된 쌍은 저장된 라이브 주소를 화면에 내지 않음(저장 값은 그대로) · 부부가 켜면 그대로 나감
+   ④ 발행 · 미리보기 자리 두 곳이 판정용 사본(_invBaseWish_)을 쓰고 저장되는 base 는 바뀌지 않음
+   ⑤ digitalOffImpactCount — 숫자만(이름 · 코드 · 연락처 없음) · 시험 고객 따로 · 시트에 쓰지 않음 · 첫 줄 _requireAdmin · adminCall 에 없음
+   깨 보기: MUT=nowish(live 줄 없음) → ② ③ · MUT=loose(빈칸을 다 지우고 비교) → ① · MUT=nocouple(부부 켬 무시) → ② ③ · MUT=nostrip(옛 발행 주소 그대로) → ③
+   종료 코드 0 통과 · 1 실패 */
+import fs from 'node:fs'; import vm from 'node:vm';
+import { loadGas } from './gas-lint.mjs';
+let fail = 0; const ok = (m, c, d) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${c || d === undefined ? '' : ' → ' + JSON.stringify(d).slice(0, 500)}`); if (!c) fail++; };
+const { sandbox: G, errors } = loadGas();
+if (errors.length) { console.log('FAIL GAS 로드 — ' + errors[0].file + ': ' + errors[0].message); process.exit(1); }
+const INV = fs.readFileSync(new URL('../../automation/platform/85_invitation.gs', import.meta.url), 'utf8');
+const ADM = fs.readFileSync(new URL('../../automation/admin/admin.gs', import.meta.url), 'utf8');
+const fnSrc = (src, name) => { const a = src.indexOf('function ' + name + '('); const b = src.indexOf('\n}\n', a); if (a < 0 || b < 0) throw new Error('함수 없음 ' + name); return src.slice(a, b + 3); };
+const mut = (src, name, from, to) => { const f = fnSrc(src, name); if (!f.includes(from)) { console.log('FAIL 깨 보기 자리를 못 찾음 ' + name); process.exit(1); } vm.runInContext(f.replace(from, to), G); };
+const MUT = process.env.MUT || '';
+if (MUT === 'nowish') mut(INV, '_invCouplesFields', "if (live === 'Y' && base.digitalWishOff === true && draft.digitalOn !== 'Y') live = 'N';", '');
+if (MUT === 'loose') mut(INV, '_invWishOffOf_', ".trim() === DIGITAL_WISH_OFF", ".replace(/\\s/g, '') === DIGITAL_WISH_OFF.replace(/\\s/g, '')");
+if (MUT === 'nocouple') mut(INV, '_invCouplesFields', " && draft.digitalOn !== 'Y') live = 'N';", ") live = 'N';");
+if (MUT === 'nostrip') mut(INV, 'buildInvitationState', 'if (_wOff && !_dOn && _pu && _pu.live)', 'if (false)');
+
+let LOGS = []; G.Logger = { log: (...a) => LOGS.push(a.join(' ')) };
+G._isOwnerRun_ = () => true; G._invConfigured = () => true;
+/* 예약 시트 흉내 — 개인코드 → «디지털참석» */
+let BOOK = {}; let BOOK_THROW = false;
+G.findRowByPersonalCode = (code) => { if (BOOK_THROW) throw new Error('시트 못 읽음'); const k = String(code || '').trim().toUpperCase(); return (k in BOOK) ? { get: (h) => (h === '디지털참석' ? BOOK[k] : '') } : null; };
+
+try {
+  // ①
+  const W = (v) => G._invWishOffOf_(v);
+  ok('① «희망하지 않음» · 앞뒤 빈칸 있어도 꺼짐 · «희망함» · 빈 값 · null · «희망하지않음»(띄어쓰기 다름) · 다른 값은 옛 동작',
+    W('희망하지 않음') && W('  희망하지 않음 ') && !W('희망함') && !W('') && !W(null) && !W(undefined) && !W('희망하지않음') && !W('희망 하지 않음') && !W('희망하지 않음(가족만)'),
+    ['희망하지 않음', '  희망하지 않음 ', '희망함', '', null, '희망하지않음', '희망 하지 않음', '희망하지 않음(가족만)'].map(W));
+  BOOK = { OFF01: '희망하지 않음', ON01: '희망함', SP01: ' 희망하지 않음  ' };
+  BOOK_THROW = false; const w1 = [G._invDigitalWishOff_('off01'), G._invDigitalWishOff_('ON01'), G._invDigitalWishOff_('SP01'), G._invDigitalWishOff_('NONE'), G._invDigitalWishOff_('')];
+  BOOK_THROW = true; const w2 = G._invDigitalWishOff_('OFF01'); BOOK_THROW = false;
+  ok('①-2 _invDigitalWishOff_ — 예약 시트 값 읽기 · 없는 코드 · 빈 코드 · 시트 못 읽음은 false(옛 동작)', JSON.stringify(w1) === '[true,false,true,false,false]' && w2 === false, { w1, w2 });
+
+  // ②
+  const L = (method, extra, off) => G._invCouplesFields({ digitalWishOff: off }, Object.assign({ method }, extra || {})).digitalAttendance;
+  const tab = {
+    online: [L('online', {}, false), L('online', {}, true), L('online', { digitalOn: 'Y' }, true)],
+    both: [L('both', {}, false), L('both', {}, true), L('both', { digitalOn: 'Y' }, true)],
+    selfQR: [L('self', { selfQR: true }, false), L('self', { selfQR: true }, true), L('self', { selfQR: true, digitalOn: 'Y' }, true)],
+    offline: [L('offline', {}, false), L('offline', {}, true), L('offline', { digitalOn: 'Y' }, true)],
+    none: [L('', {}, false), L('', {}, true), L('', { digitalOn: 'Y' }, true)],
+  };
+  ok('② live 줄 — 희망함은 옛 동작(online · both · self+QR = Y) · 희망하지 않음은 N · 부부가 켜면 Y · offline · 방식 없음은 켜도 N(옛 규칙 그대로)',
+    JSON.stringify(tab) === JSON.stringify({ online: ['Y', 'N', 'Y'], both: ['Y', 'N', 'Y'], selfQR: ['Y', 'N', 'Y'], offline: ['N', 'N', 'N'], none: ['N', 'N', 'N'] }), tab);
+  ok('②-2 base 에 digitalWishOff 가 없으면(옛 호출) 옛 동작 · digitalOn 이 «Y» 가 아니면(true · «y») 켬이 아님',
+    G._invCouplesFields({}, { method: 'online' }).digitalAttendance === 'Y' && L('online', { digitalOn: true }, true) === 'N' && L('online', { digitalOn: 'y' }, true) === 'N');
+  ok('②-3 _invDigital(draft, wishOff) — 식순 미리듣기 값', G._invDigital({ method: 'both' }) === true && G._invDigital({ method: 'both' }, true) === false && G._invDigital({ method: 'both', digitalOn: 'Y' }, true) === true && G._invDigital(null, true) === false);
+
+  // ③ 시험 두 쌍
+  const stage = vm.runInContext('PRODUCTION_STAGES[0]', G);
+  const DATA = {};
+  G._prodLoad = (r) => JSON.parse(JSON.stringify(DATA[r.get('개인코드')]));
+  const R = (code) => ({ get: (h) => (h === '개인코드' ? code : h === '현재단계' ? stage : h === 'eventId' ? '' : '') });
+  const pubLive = { online: 'https://x/i/cover-01.html?e=ev', family: '', live: 'https://x/live.html?e=ev' };
+  BOOK = { WISHON: '희망함', WISHOFF: '희망하지 않음', OFFPUB: '희망하지 않음', OFFKEEP: '희망하지 않음' };
+  DATA.WISHON = { eventId: 'a-b-1205', invitationDraft: { method: 'both' }, invitationUrls: pubLive };
+  DATA.WISHOFF = { invitationDraft: { method: 'both' } };
+  DATA.OFFPUB = { eventId: 'c-d-1205', invitationDraft: { method: 'online' }, invitationUrls: pubLive };
+  DATA.OFFKEEP = { eventId: 'e-f-1205', invitationDraft: { method: 'online', digitalOn: 'Y' }, invitationUrls: pubLive };
+  const S = {}; for (const k of Object.keys(DATA)) S[k] = G.buildInvitationState(R(k));
+  ok('③-1 희망함 쌍 — digital true · digitalWishOff false · 라이브 주소 그대로(옛 동작)', S.WISHON.digital === true && S.WISHON.digitalWishOff === false && S.WISHON.published.urls.live === pubLive.live, S.WISHON);
+  ok('③-2 희망하지 않음 쌍(발행 전) — digital false(온라인 인사 나레이션 · 콘솔 «안 함») · digitalWishOff true · 발행 전이라 published 없음', S.WISHOFF.digital === false && S.WISHOFF.digitalWishOff === true && S.WISHOFF.published === null, S.WISHOFF);
+  ok('③-3 희망하지 않음 + 이 판정 전에 발행 — 화면에 라이브 주소 없음(QR 숨김) · 청첩장 주소는 그대로 · 저장 값(invitationUrls)은 안 바뀜',
+    S.OFFPUB.digital === false && S.OFFPUB.published.urls.live === '' && S.OFFPUB.published.urls.online === pubLive.online && DATA.OFFPUB.invitationUrls.live === pubLive.live, S.OFFPUB);
+  ok('③-4 희망하지 않음 + 부부가 켬(digitalOn:Y) — 지금처럼 digital true · 라이브 주소 그대로', S.OFFKEEP.digital === true && S.OFFKEEP.digitalWishOff === true && S.OFFKEEP.published.urls.live === pubLive.live, S.OFFKEEP);
+  BOOK_THROW = true; const sT = G.buildInvitationState(R('OFFPUB')); BOOK_THROW = false;
+  ok('③-5 예약 시트를 못 읽으면 옛 동작(라이브 그대로 · 화면이 깨지지 않음)', sT.digital === true && sT.digitalWishOff === false && sT.published.urls.live === pubLive.live, sT);
+  const urls = G._invUrls('c-d-1205', '01', '', G._invCouplesFields(G._invBaseWish_({}, 'OFFPUB'), { method: 'online' }).digitalAttendance);
+  ok('③-6 다시 발행하면 Couples digitalAttendance N · 새 주소에 라이브 없음', urls.live === '' && /cover-01/.test(urls.online), urls);
+
+  // ④
+  const pub = fnSrc(INV, 'handlePublishInvitation'), prev = fnSrc(INV, 'saveInvitationPreview');
+  ok('④-1 발행 · 미리보기 두 자리 모두 _invCouplesFields(_invBaseWish_(base, code), draft) · 옛 꼴 0', /_invCouplesFields\(_invBaseWish_\(base, code\), draft\)/.test(pub) && /_invCouplesFields\(_invBaseWish_\(base, code\), draft\)/.test(prev) && !/= _invCouplesFields\(base, draft\)/.test(INV));
+  BOOK = { Q1: '희망하지 않음' }; const base0 = { groomKo: '시험신랑', weddingDate: '2027-05-01' }; const b1 = G._invBaseWish_(base0, 'Q1');
+  ok('④-2 _invBaseWish_ — 사본에만 digitalWishOff · 저장되는 base 는 그대로', b1.digitalWishOff === true && b1.groomKo === '시험신랑' && !('digitalWishOff' in base0), { b1, base0 });
+
+  // ⑤ digitalOffImpactCount
+  const CH = ['개인코드', '신랑이름', '신부이름', '__d'], BH = ['개인코드', '디지털참석'];
+  const custRows = [
+    ['T1', '시험신랑일', '시험신부일', JSON.stringify({ invitationDraft: { method: 'online' } })],              // 시험 고객
+    ['C1', '갑돌일', '을순일', JSON.stringify({ invitationDraft: { method: 'online' }, invitationUrls: pubLive })],     // 꺼짐 · 발행됨
+    ['C2', '갑돌이', '을순이', JSON.stringify({ invitationDraft: { method: 'both' } })],                               // 꺼짐 · 발행 전
+    ['C3', '갑돌삼', '을순삼', JSON.stringify({ invitationDraft: { method: 'online', digitalOn: 'Y' } })],              // 부부가 켬
+    ['C4', '갑돌사', '을순사', JSON.stringify({ invitationDraft: { method: 'offline' } })],                            // 원래 꺼짐
+    ['C5', '갑돌오', '을순오', JSON.stringify({ invitationDraft: { method: 'online' } })],                             // 희망함
+    ['C6', '갑돌육', '을순육', '{깨짐'],                                                                                // 못 읽음
+    ['', '', '', ''],
+  ];
+  const bookRows = [['C1', '희망함'], ['C1', '희망하지 않음'], ['C2', ' 희망하지 않음'], ['C3', '희망하지 않음'], ['C4', '희망하지 않음'], ['C5', '희망함'], ['C6', '희망하지 않음'], ['T1', '희망하지 않음']];
+  let WRITES = 0; const PDS = vm.runInContext('P.DATA_START_ROW', G), SDS = vm.runInContext('SYS.DATA_START_ROW', G);
+  const mk = (H, rows) => ({ getLastRow: () => PDS - 1 + rows.length, getLastColumn: () => H.length,
+    getRange: (r, c, nr, nc) => ({ getValues: () => rows.slice(0, nr).map((x) => x.slice(c - 1, c - 1 + nc)), setValue: () => { WRITES++; }, setValues: () => { WRITES++; } }), _H: H });
+  const mkB = (H, rows) => Object.assign(mk(H, rows), { getLastRow: () => SDS - 1 + rows.length });
+  const cs = mk(CH, custRows), bs = mkB(BH, bookRows);
+  G.getCustomersSheet = () => cs; G.getSheet = () => bs;
+  G.buildHeaderIndex = (sh) => { const o = {}; sh._H.forEach((h, i) => { o[h] = i + 1; }); return o; };
+  G._prodLoadRaw = (get, rv) => JSON.parse(get(rv, '__d') || '{}');
+  LOGS = []; const out = G.digitalOffImpactCount(), dump = JSON.stringify(out) + LOGS.join('\n');
+  ok('⑤-1 숫자 — 고객 6(시험 1 뺌) · 희망하지 않음 5(C1 은 아래 행이 이김) · 꺼지는 쌍 2 · 그중 발행 1 · 부부가 켜 둠 1 · 못 읽음 1',
+    out.customers === 6 && out.test === 1 && out.wishOff === 5 && out.turnsOff === 2 && out.publishedLiveOff === 1 && out.keptByCouple === 1 && out.unreadable === 1, out);
+  ok('⑤-2 로그 · 반환에 코드 · 이름 없음 · 시트에 쓰지 않음', !/C[1-6]|T1|시험신|갑돌|을순/.test(dump) && WRITES === 0 && /\[DIGITAL_OFF_1205\]/.test(LOGS.join('')), { dump, WRITES });
+  const fd = fnSrc(ADM, 'digitalOffImpactCount');
+  ok('⑤-3 첫 줄 _requireAdmin · adminCall 목록에 없음(편집기 전용)', /^function digitalOffImpactCount\(\) \{ _requireAdmin\(\);/.test(fd) && !/digitalOffImpactCount\s*:/.test(ADM));
+} catch (e) { ok('예외 없이 끝', false, String(e && e.stack || e)); }
+
+console.log(fail ? `✗ digital-off-1205 ${fail}칸 실패` : '✓ digital-off-1205 전부 통과');
+process.exit(fail ? 1 : 0);

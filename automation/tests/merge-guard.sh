@@ -25755,3 +25755,16 @@ chk 'aria-label="혼주라는 이름, 주인공이라는 이름 낭독 듣기"' 
 chk 'aria-label="신혼여행 첫날, 가장 깨어있기 위하여 낭독 듣기"' index.html 1
 chk 'HOME_TWO_REVERT_1205' scripts/audit/section-rhythm.mjs 2
 chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
+# ── 2026-12-05 7-8 · CEO 14:57 · 7-0 — 신청서 «디지털 참석 = 희망하지 않음» → 디지털 기본 꺼짐 · 부부가 켜면(초안 digitalOn:'Y') 지금처럼 [DIGITAL_OFF_1205]
+chk "var DIGITAL_WISH_OFF = '희망하지 않음';" automation/platform/85_invitation.gs 1
+chk "  return String(v == null ? '' : v).trim() === DIGITAL_WISH_OFF;" automation/platform/85_invitation.gs 1   # 앞뒤 빈칸만 뺀 정확히 일치
+chk "if (live === 'Y' && base.digitalWishOff === true && draft.digitalOn !== 'Y') live = 'N';" automation/platform/85_invitation.gs 1   # 판정 한 곳
+chk "var fields = _invCouplesFields(_invBaseWish_(base, code), draft);" automation/platform/85_invitation.gs 2   # 발행 · 미리보기
+nochk "= _invCouplesFields(base, draft);" automation/platform/85_invitation.gs
+chk "digitalWishOff: _wOff," automation/platform/85_invitation.gs 1
+chk "if (_wOff && !_dOn && _pu && _pu.live)" automation/platform/85_invitation.gs 1   # 옛 발행 라이브 주소를 화면에 안 냄
+chk "function digitalOffImpactCount() { _requireAdmin();" automation/admin/admin.gs 1
+nochk "digitalOffImpactCount:" automation/admin/admin.gs   # 편집기 전용
+chk 'digitalOffImpactCount' docs/rules/gas.md 1
+chk 'DIGITAL_OFF_1205' scripts/audit/digital-off-1205.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/digital-off-1205.mjs >/dev/null 2>&1; _dof=$?; if [ "$_dof" != 0 ]; then echo "FAIL digital-off-1205: 신청서 «희망하지 않음» 디지털 꺼짐 판정 — node scripts/audit/digital-off-1205.mjs"; fail=1; else echo "ok digital-off-1205"; fi; fi

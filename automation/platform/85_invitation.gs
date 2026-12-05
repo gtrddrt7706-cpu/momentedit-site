@@ -121,8 +121,23 @@ function _invUrls(eventId, designOnline, designFamily, live) { _gsr_();
      그 조건을 여기에도, 프론트에도 옮겨 적지 않는다 — 옮겨 적으면 규칙이 바뀌는 날 사본만 옛 규칙을 지킨다.
      그래서 그 함수를 그대로 돌려 결과 한 칸(digitalAttendance)만 읽는다. 발행 전 초안에도 그대로 통한다.
    발행 후 값과도 어긋나지 않는다 — 발행이 Couples 에 쓰는 값이 바로 이 함수의 같은 칸이다. */
-function _invDigital(draft) { _gsr_();
-  try { return _invCouplesFields({}, draft || {}).digitalAttendance === 'Y'; } catch (e) { return false; }
+function _invDigital(draft, wishOff) { _gsr_();
+  try { return _invCouplesFields({ digitalWishOff: wishOff === true }, draft || {}).digitalAttendance === 'Y'; } catch (e) { return false; }
+}
+/* ★[DIGITAL_OFF_1205 2026-12-05 CEO 14:57 · 7-0 설계] 상담 신청서 «디지털 참석» = «희망하지 않음» 이면 디지털은 기본 꺼짐.
+   신청서 값은 예약 시트 «디지털참석» 칸을 읽기만 한다(칸 · 헤더 추가 없음) · 앞뒤 빈칸을 뺀 «희망하지 않음» 정확히 일치만 · 빈 값 · 다른 값은 옛 동작.
+   부부가 나중에 켜면(청첩장 초안 열쇠 digitalOn:'Y') 지금처럼 켜진다 · 열쇠가 없는 옛 초안은 옛 동작 그대로. 판정은 _invCouplesFields live 줄 한 곳. */
+var DIGITAL_WISH_OFF = '희망하지 않음';
+function _invWishOffOf_(v) { _gsr_();   // [DIGITAL_OFF_1205] 앞뒤 빈칸만 뺀 정확히 일치
+  return String(v == null ? '' : v).trim() === DIGITAL_WISH_OFF;
+}
+function _invDigitalWishOff_(code) { _gsr_();   // [DIGITAL_OFF_1205] 예약 시트 최신 행 «디지털참석» · 못 읽으면 false(옛 동작)
+  code = String(code || '').trim(); if (!code) return false;
+  try { var cr = findRowByPersonalCode(code); return !!cr && _invWishOffOf_(cr.get('디지털참석')); } catch (e) { return false; }
+}
+function _invBaseWish_(base, code) { _gsr_();   // [DIGITAL_OFF_1205] 저장되는 base 는 건드리지 않고 판정용 얕은 사본에만 싣는다
+  var b = {}; for (var k in (base || {})) if (Object.prototype.hasOwnProperty.call(base, k)) b[k] = base[k];
+  b.digitalWishOff = _invDigitalWishOff_(code); return b;
 }
 
 // [LETTER_MAIL_A] 이메일 모양만 받는다(아니면 빈 값 → 다음 후보로)
@@ -137,6 +152,7 @@ function _invCouplesFields(base, draft) { _gsr_();
   var dOnline = (method === 'online' || method === 'both') ? String(draft.designOnline || '') : '';
   var dFamily = (method === 'offline' || method === 'both') ? String(draft.designFamily || '') : '';
   var live = (method === 'online' || method === 'both' || (method === 'self' && draft.selfQR)) ? 'Y' : 'N';
+  if (live === 'Y' && base.digitalWishOff === true && draft.digitalOn !== 'Y') live = 'N';   // [DIGITAL_OFF_1205] 신청서 «희망하지 않음» + 부부가 켜지 않음 → 꺼짐
   return {
     groomName: base.groomKo || '', brideName: base.brideKo || '',
     groomNameEn: base.groomEn || '', brideNameEn: base.brideEn || '',
@@ -244,7 +260,7 @@ function handlePublishInvitation(body) { _gsr_();
     var rv = _invResolveEventId(sheet, colOf, eid, base.groomKo || '', base.brideKo || '', String(d.eventId || cust.get('eventId') || ''), code);
     if (rv.conflict) return { ok: false, ecode: 'S0', error: '청첩장 연결을 확인하고 있어요. 상담으로 알려 주세요.' };   // [B2_MA_11]
     var eventId = rv.eventId, rowNum = rv.rowNum;
-    var fields = _invCouplesFields(base, draft);
+    var fields = _invCouplesFields(_invBaseWish_(base, code), draft);   // [DIGITAL_OFF_1205]
     var urls = _invUrls(eventId, fields.designOnline, fields.designFamily, fields.digitalAttendance);
 
     /* ★[B2_MA_10 2026-11-06 2차 B2-마10] 공개 행(Couples)을 쓰기 «전»에 완성될 제작 데이터의 용량 · 필수값을 먼저 잰다 — 종전엔 공개 행을 한 칸씩 먼저 쓰고 뒤에서 용량 초과로 멈춰
@@ -323,7 +339,7 @@ function saveInvitationPreview(body) { _gsr_();
     var eventId = rv.eventId, rowNum = rv.rowNum;
 
     _couplesWrite(sheet, colOf, rowNum, 'eventId', eventId, true);
-    var fields = _invCouplesFields(base, draft);
+    var fields = _invCouplesFields(_invBaseWish_(base, code), draft);   // [DIGITAL_OFF_1205]
     Object.keys(fields).forEach(function (k) { _couplesWrite(sheet, colOf, rowNum, k, fields[k], true); });
 
     var urls = _invUrls(eventId, fields.designOnline, fields.designFamily, fields.digitalAttendance);
@@ -349,11 +365,17 @@ function buildInvitationState(r) { _gsr_();
   if (PRODUCTION_STAGES.indexOf(String(r.get('현재단계') || '').trim()) === -1) return null;
   var d = _prodLoad(r);   // PROD_ACCESSOR
   var eventId = d.eventId || String(r.get('eventId') || '').trim();
+  var _wOff = _invDigitalWishOff_(String(r.get('개인코드') || '').trim());   // [DIGITAL_OFF_1205]
+  var _dOn = _invDigital(d.invitationDraft, _wOff);
+  var _pu = d.invitationUrls || _invUrls(eventId, '', '', 'N');
+  /* [DIGITAL_OFF_1205] 이 판정 전에 발행된 쌍은 저장된 주소에 라이브가 남아 있다 — 꺼짐이면 마이페이지에 라이브 주소 · QR 을 내지 않는다(저장 값은 그대로 · 다시 발행하면 맞춰진다) */
+  if (_wOff && !_dOn && _pu && _pu.live) { var _c = {}; for (var _k in _pu) if (Object.prototype.hasOwnProperty.call(_pu, _k)) _c[_k] = _pu[_k]; _c.live = ''; _pu = _c; }
   return {
     configured: _invConfigured(),
     status: (d.tracks && d.tracks.invitation) || '시작전',
     draft: d.invitationDraft || null,
-    digital: _invDigital(d.invitationDraft),   // [PREVIEW_DIGITAL] 식순 미리듣기가 배웅 장면을 고를 때 쓴다(프론트는 규칙을 모른 채 결과만 읽는다)
-    published: eventId ? { eventId: eventId, urls: d.invitationUrls || _invUrls(eventId, '', '', 'N') } : null
+    digitalWishOff: _wOff,   // [DIGITAL_OFF_1205] 마이페이지 «디지털 참석: 안 함 · 바꾸기» 줄이 읽는다
+    digital: _dOn,   // [PREVIEW_DIGITAL] 식순 미리듣기가 배웅 장면을 고를 때 쓴다(프론트는 규칙을 모른 채 결과만 읽는다)
+    published: eventId ? { eventId: eventId, urls: _pu } : null
   };
 }
