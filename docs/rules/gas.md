@@ -31,7 +31,12 @@
 | `notifyTestAdminSms` | 95_notify | 관리자 폰 테스트 문자 1건(실발송) |
 | `notifyTestCustomerByCode('코드')` | 95_notify | 고객 알림 테스트(실발송·야간보류 무시) |
 | `notifyTestKakao('번호'[,'이벤트'])` | 95_notify | 카톡(알림톡) 직접 테스트 — 지정 번호로 승인·매핑된 템플릿 1건 실발송(카톡만·SMS 대체 끔). 템플릿ID 미매핑이면 로그로 안내 |
+| `testKakaoT26` | 95_notify | T26(상담 · 촬영 취소) 알림톡 시험 1건 — 받는 사람은 늘 `ADMIN_PHONE` · 발송 스위치(off)와 상관없이 · 편집기에 임시 함수를 만들지 않고 이것을 실행 [TEST_T26_1130] |
 | `importKakaoTemplates` | 95_notify | ★알림톡 템플릿 승인 뒤 **이것 하나**로 잇는다 — 솔라피에서 **승인된** 템플릿을 불러와 이름의 T 번호(T01~T22)로 알림에 매핑. 기존 매핑은 지우지 않고 **더한다**(TPL_KEEP · 2026-09-25 전에는 통째로 덮어써 이름이 T## 가 아닌 매핑이 빠졌다). 검수 중인 것은 건너뛰니 승인날 때마다 다시 돌려도 된다. 저장 뒤 아직 빠진 알림을 이름으로 로그. ★템플릿 이름이 `T20 원본 도착`처럼 번호로 시작해야 찾는다. 같은 파일 `setKakaoTemplates` 는 칸이 비면 아무것도 안 바꾼다 |
+| `sendEveReminders` | 70_journey | ★[EVE_T25_1130] 내일 예식 안내(T25 «내일 예식» · 예식 하루 전 · 매일 18시 예약 실행) — 서명완료 · 입금완료/제작중 · 웨딩스냅 제외 · 같은 예식에 한 번(속성 `EVE_<코드>_<예식일>`) · `NOTIFY_EVENTS['cust.eveReminder'].off` 가 true 면 0건(준비 체크 켜는 날 함께 뗀다) · 켠 뒤 `setupAllTriggers` 한 번 · 템플릿은 `importKakaoTemplates` |
+| `sendPrepChecks` | 70_journey | ★[PREPCHK_T24_1204] 준비 체크 마감 안내(T24 · 예식 14일 · 3일 전 · 매일 11시 예약 실행) — 남은 것이 있을 때만 · 회차마다 한 번(속성 `PCK_<코드>_<예식일>_<회차>`) · 14일 전에 영상 안내(T23)가 같은 날 나갔으면 다음 날로 · 21~8시는 아침으로 미룸(95_notify) · `NOTIFY_EVENTS['cust.prepCheck'].off` 가 켜지면 0건 |
+| `testPrepCheckSend('코드')` | 70_journey | ★[PREPCHK_T24_1204] T24 시험 발송 — 관리자 전용 · 개인코드 하나에만 · 날짜 · 회차 조건 없이 지금 남은 것으로 한 통 · 처리이력 남김(실발송이라 시험 고객에게만) |
+| `testEveReminderSend('코드')` | 70_journey | ★[PREPCHK_T24_1204] T25 시험 발송 — 위와 같은 꼴 |
 | `flushHeldNotifies` | 95_notify | 야간 보류 알림 즉시 발송(평소엔 8시 트리거 자동) |
 | `notifyBalanceCheck` | 95_notify | 솔라피 잔액이 임계(`SOLAPI_LOW_BALANCE`·기본 3000원·자동충전 5000보다 낮게) 이하면 관리자에게 GAS 이메일 경고 1통(하루 1통). aiDaily 매일 + 발송 활동 시 시간당 1회(_nfMaybeBalanceCheck) 호출. 솔라피 안 거치는 메일이라 잔액 0이어도 발송됨 |
 | `handleSolapiReport` | 95_notify | 솔라피 전달결과 리포트 웹훅 처리(doPost가 배열/messageId 형태 감지 시 호출). 알림톡 '전달 실패'면 그 고객에게 이메일(카톡 미수신 커버 · ★상담 확정은 확정 메일이 이미 가서 대체 메일을 안 보낸다 · 같은 결과가 두 번 와도 메일 1통 [MAIL_ONCE]). 발송 시 `알림톡추적` 시트에 messageId↔code 기록 · purgeNfTrack가 7일 정리. ★웹훅 등록 완료 2026-09-25 [SOLAPI_WEBHOOK_ON] — 솔라피 «개발 → Webhooks → 새로운 웹훅 생성» · EVENT «메시지 리포트» · 수신 URL=`https://www.momentedit.kr/api/solapi-report`(★www 필수 [RELAY_WWW] — www 없는 주소는 베르셀이 307 로 넘기고 솔라피는 안 따라가 실패로 센다 · 베르셀 중계 · SOLAPI_RELAY — GAS /exec 에 바로 걸면 GAS 가 302 로 답해 솔라피가 실패로 세고 8회면 웹훅을 끈다 · 2026-09-25 «웹훅 실패 알림» 메일로 드러남) · Secret HTTP Header 는 비움. 확인법: 같은 파일 `testKakaoT17` 실행 → 1~2분 뒤 시트 «알림톡추적» F열이 «완료». 다시 등록하라고 하지 말 것 — 솔라피 Webhooks 에 «현재 1개»로 떠 있다 |
@@ -39,6 +44,12 @@
 | `setupAllTriggers` | 70_journey | 자동 트리거 일괄 등록(재배포 후·트리거 변경 시 1회) |
 | `weeklyBackup` | 70_journey | 전체 스프레드시트를 'ME_백업' 폴더에 주간 날짜 사본·최근 8주 보관(첫 실행 시 Drive 권한 승인 · setupAllTriggers가 매주 등록) |
 | `aiQuestionResolve` | 96_ai_cost | 교육 후보/리포트에서 질문 '해결' 표시(목록서 치움 · 재발 시 재등장) — 관리자 ✓버튼(adminCall) |
+| `testPrepCheckSendMe` · `testEveReminderSendMe` | 70_journey | ★[TEST_SEND_ME_1204] T24 · T25 시험 발송을 **편집기에서 인자 없이** — 먼저 스크립트 속성 `TEST_SEND_CODE` 에 시험 고객 개인코드 하나를 넣고 드롭다운에서 고른다(비면 «TEST_SEND_CODE 비어 있음»으로 멈춤 · 관리자 · 편집기 소유자만). 본문은 `testPrepCheckSend` · `testEveReminderSend`(PREPCHK_T24_1204) 그대로 · 돌려준 값은 실행 로그에 |
+| `testSendCheckMe` | 70_journey | ★[TEST_PICK_1204] 시험 발송 **준비만** 본다(보내지 않음) — `TEST_SEND_CODE` 가 비면 시험 고객(이름 시험 · 연락처 = `ADMIN_PHONE`)이 딱 하나일 때 그 코드를 채운다 · 로그는 후보 수 · 가린 코드 · T24 남은 것 수 · T25 도착 시각 있음만 |
+| `testWedSetMe` · `testWedRestoreMe` · `countSignedMe` | 70_journey | ★[TEST_WED_1204] 시험 고객(이름 시험 · 연락처 = `ADMIN_PHONE`) 예식일 한 칸을 오늘 +20 으로 바꾸고(원래 값은 `TEST_WED_PREV`) 시험 뒤 꼭 되돌린다 · `countSignedMe` 는 서명완료 줄 수와 그중 시험 고객 수만 로그 |
+| `dnConfigSetMe` | 80_production | ★[DN_CFG_SET_1205] 성혼 선언 이름판 설정 넣기 — 이 스프레드시트 «설정 넣기» 탭(A 키 · B 값)을 읽어 허용 키(`DN_*` 14개 · `TYPECAST_API_KEY` 는 목소리 만들기가 쓰는 열쇠라 넣지 않는다 · 4-1 12/5)만 스크립트 속성에 넣고 값 칸을 바로 비운다 · 값에 «지움» = 속성 지움 · 로그엔 키 이름과 길이만 · 탭이 없으면 만들고 멈춘다(속성이 50개를 넘어 편집기 화면이 읽기 전용이라) |
+| `adminAccountsShape` | admin | ★[ADMIN_EMAIL_LOGIN_1205] 관리자 계정 꼴 세기 — Admins 줄 수 · 이메일 꼴 · 아닌 것 · 회사 도메인(momentedit.kr) · 그 밖 숫자만(주소 · 이름 · 토큰 안 실음). 이메일 로그인 화면을 올리기 전에 «아닌 것» 0 을 본다 |
+| `removeAdminAccount` | admin | ★[ADMIN_EMAIL_LOGIN_1205] 관리자 계정 한 줄 지우기(인자 = 그 계정 이메일 · 로그인도 함께 끝남) · 마지막 계정은 거절 · 반환 «지움 · 남은 n개» |
 | `weeklyReceiptAudit` | admin | 영수증 미발행 점검(월요일 트리거 자동·수동 점검 가능) |
 | `purgeAdvisorLog` | consultation-booking | AI 상담사 질문 로그 90일 정리(주간 트리거 자동 · 애프터수요로그 · 오픈 소식 1년 파기도 함께 정리) |
 | `openNoticeSendAll` | consultation-booking | 오픈 소식 메일 한 번 보내기(제목 «(광고)» · 수신 거부 링크 · 보낸 뒤 이메일 지움) · 스크립트 속성 `OPEN_NOTICE_SEND_LIVE`=`true` 전에는 받을 사람 수만 로그 [OPEN_NOTICE_MAIL_1129] |

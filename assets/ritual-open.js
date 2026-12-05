@@ -892,7 +892,8 @@
       case 'bless': return [['parents', '덕담 원고 · 한 분 300자 안팎(1분쯤) · 받으면 큰 글씨 카드로 돌려드려요', 'ask', 7, '덕담에 넣을 이야기 하나를 골라 건네 드리면 쓰기 쉬워요']];   // ★[BLESS_STORY_NOTE_1014 원고 9장 ③ · 자료 X 1 «재료 모으기»]   // [R1-20] 400자는 약 80초라 «1분쯤»과 안 맞았다 · 끊긴 괄호 말을 끝맺음
       case 'vow': return [['couple', '서약문' + ' · 한 분 300자쯤(모두 600자쯤) · 적어 주시면 큰 글씨 카드로 드려요', 'write', 7]];   // ★[VOW_CARD_PRINT_1014 2026-10-14 사장님 «추천대로»] 실제로 인쇄한다 — 안심 «배우자분께 건네»는 종이가 있어야 된다   // [WC_LIMIT 2-5] ③ 칸과 같은 숫자 · [THANKS_IN_VOW] 감사문이면 이름만 바뀐다
       case 'ring': return [['couple', '반지 두 개 · 평소 끼던 반지여도 괜찮아요', 'bring', 0]];
-      case 'declare': { var dp = declBy(S);   // [DECLARE_BY_PERSON] 늘 사람이 읽는다 · [DECLARE_ANYONE] 적은 분께 부탁 · 안 적었으면 «정하기»가 할 일로 남는다(예시는 칸에만)
+      case 'declare': { if (S && S.declHow === 'narr' && declNarOn()) return [];   /* ★[DECL_NAR_TEXT3_1204 부장 12:52 · 1-0 ae3a734 ②] 나레이션으로 = 부탁할 분 없음(«읽어 주실 분 정하기» 줄 뺌) · 스위치 ME_DECL_NAR.ON 이 켜진 화면에서만 */
+        var dp = declBy(S);   // [DECLARE_BY_PERSON] 늘 사람이 읽는다 · [DECLARE_ANYONE] 적은 분께 부탁 · 안 적었으면 «정하기»가 할 일로 남는다(예시는 칸에만)
         return dp ? [['couple', '성혼 선언문 낭독 · ' + dp + '께 부탁드리기', 'ask', null, NOTE_ASK]] : [['couple', '성혼 선언문 읽어 주실 분 정하기', 'ask', null, NOTE_ASK]]; }
       /* [SONG_BACK_1011] 부르실 분께 부탁 · 반주(MR)는 두 분이 사흘 전까지 보낸다(준비한 순서 영상과 같은 마감) */
       case 'song': { var sgw = songWhoOf(S), sgL = sgw ? whoLabel(GUEST_WHO, sgw) : (S && S.songWho === 'etc' ? '부르실 분' : '');   /* ★[N20_SONG_ASK_1119 R3 #05 · 대기·대표님 결정] «누가» 칩을 고른 날은 «정하기»가 아니라 «그분께 부탁드리기» — 성혼 선언([DECLARE_ANYONE] «… 께 부탁드리기»)과 같은 꼴 · 고른 뒤 «다음»의 «축가 부르실 분 정하기가 남아 있어요»가 이미 고른 것을 또 하라는 말로 읽혔다 · 안 고른 날 · 두 분 직접은 종전 그대로 */
@@ -1109,7 +1110,7 @@
     prevideoIn: '두 사람의 이야기를 함께 만나보시겠습니다.',   /* ★[SOURCE_FIRST_1016] 자료 WW28 감둥 실사용 그대로 · [REVIEW13_1018 검토 119 · 113] 종전 G2 121 대안 2 «본식에 앞서, …»는 개식 선언(«…시작하겠습니다!») 바로 뒤라 어긋났다 */   // ★[NAR_1006 2026-10-07 코워크 회신 · 사장님 확인] 종전 «두 분이 준비한 영상을 함께 보시겠습니다.» — «준비한»이 바로 앞 1분 전 고지(«미리 준비한 안내 음성»)와 겹쳤다 · 90 다시 녹음(진희)
     candleIn: {
       /* [REVIEW28_1023 검토 152] 91 셋째 문장 = WW5(f_olry 실사용) «양가 어머님께서 화촉에 불을 밝히실 때, …» 한 문장 그대로 — 옛 «아름다운 양가 어머님께서 화촉을 밝혀 주시겠습니다»는 II 원문 앞 절을 잘라 낸 글 */
-      mothers: '이제 양가 어머님께서 두 사람의 행복한 앞날을 기원하며 축복의 불을 밝혀 주시겠습니다. 단상 위로 올라와 주십시오. 두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.',   /* ★[SOURCE_FIRST_1016] 자료 FF 1-2 첫 두 문장 · T 68 */
+      mothers: '오늘의 두 사람이 있기까지, 모든 순간 최선을 다해 주신, 어머님의 사랑과 헌신이 있었습니다. 그 깊은 사랑으로 자란 두 사람이, 부부로서 나아갈 첫 길을, 양가 어머님께서 환하게 밝혀 주시겠습니다. 앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다.',   /* ★[CANDLE_MOM_1130 J-1129-177 · CEO 23:56 ㋮] 151 새 녹음(우성)과 같은 글 · 옛 «이제 양가 어머님께서 … 축복의 불을 밝혀 주시겠습니다. 단상 위로 …» 되살리기 금지 — 11/30 대표님 */   /* ★[SOURCE_FIRST_1016] 자료 FF 1-2 첫 두 문장 · T 68 */
       parents: '두 사람에게 삶의 첫 기둥이신 분들이, 오늘은 먼저 앞에 서십니다. 양가 부모님께서, 두 사람이 걸어갈 길을 밝혀 주시겠습니다. 단상 위로 올라와 주십시오. 준비된 초에 함께 불을 붙여 주십시오.',   /* ★[SOURCE_FIRST_1016] 자료 T 51 · T 68 */
       fathers: '두 사람에게 삶의 첫 기둥이 되어주신 양가 아버님께서 앞날을 환하게 밝히는 촛불을 밝혀주실 예정입니다. 단상 위로 올라와 주십시오. 두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.',   // ★명세 7장에 없는 판 — 4장 표의 «아버님 두 분»을 위해 같은 틀로 썼다(말맛은 사장님)
       others: '먼저 두 분께서 양가를 대표해서 화촉의 불을 밝히시겠습니다. 단상 위로 올라와 주십시오. 두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.'
@@ -1776,6 +1777,7 @@
     return (k === 'welcome' && thanksOn(S) && c.oneT) ? c.oneT : (c.one || ''); }
   /* [SPEECH_TILE_1012] 칸 이름 — 축사 칸(free)에 옛 초안의 영상 · 선물 · 기타가 켜져 있으면 옛 이름 «준비한 순서»(새로 담으면 늘 축사 · 빌더 opTgl) */
   function nameOf(k, S) { if (k === 'free' && S && onOf(S, 'free') && FREE_KIND[chipOf('free', S)] !== 'speech') return FREE_KIND[chipOf('free', S)] === 'video' ? MID_NAME : '준비한 순서';   /* [NO_SHOW_1116] 무대 갈래 이름 걷음 */ if (k === 'welcome' && thanksOn(S)) return CARDS.welcome.nT;   /* [THANKS_SWAP_1122] */ return CARDS[k] ? CARDS[k].n : k; }   /* ★[MID17_NAME 2026-11-07 재검증 재수정] 영상 갈래 = «식중 영상»(옛 초안만 · [SPEECH_SONG_1115] 새 식중 영상은 따로 넣고 빼는 순간 midvid · midMigrate 가 옮긴다) · 선물 · 기타(옛 초안)는 «준비한 순서» 그대로 */
+  function declNarOn() { try { return !!(typeof window !== 'undefined' && window.ME_DECL_NAR && window.ME_DECL_NAR.on()); } catch (e) { return false; } }   /* [DECL_NAR_TEXT3_1204] assets/decl-nar.js 스위치 — 서버 · 엔진(창 없음)은 늘 거짓 */
   function talkOf(k, S) {
     var fk, n, p = 0;
     try { p = (partsOf(k, S) || [])[1] || 0; } catch (e) { p = 0; }

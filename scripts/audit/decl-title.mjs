@@ -10,7 +10,8 @@ let fail = 0; const ok = (m, c, d) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}
 const O = require(path.join(ROOT, 'assets/ritual-open.js')); global.RitualOpen = O; const C = require(path.join(ROOT, 'assets/ritual-cue.js'));
 const H = { gdad: '신랑 아버님', bdad: '신부 아버님', gmom: '신랑 어머님', bmom: '신부 어머님' };
 const HEAD = ['', '다음은 두 사람이 부부가 되었음을 선언하는 성혼 선언입니다.', '이제 이 결혼식의 가장 엄숙한 순서, 성혼 선언이 있겠습니다.', '다음은 성혼 선언입니다.'];
-const want = (i, h) => (HEAD[i] ? HEAD[i] + ' ' : '') + '오늘의 성혼 선언은 ' + h + '께서 직접 해 주시겠습니다.';
+const BDAD_NEW = '다음은 성혼선언입니다. 두 사람이 부부가 되었음을, 오늘은 신부 아버님의 목소리로 선언해 주시겠습니다.';   // [J177_268_NEW_1201] 268(신부 아버님 · 기본 말투)만 새 녹음 글(CEO 23:05) · 다른 23판은 공통형
+const want = (i, h) => (i === 0 && h === '신부 아버님') ? BDAD_NEW : (HEAD[i] ? HEAD[i] + ' ' : '') + '오늘의 성혼 선언은 ' + h + '께서 직접 해 주시겠습니다.';
 const mk = (ex, x) => { const S = O.applyExample({ course: 'open' }, ex || 'family'); S.course = 'open'; S.on = Object.assign({}, S.on, { declare: 1 }); Object.assign(S, x || {}); return S; };
 const cuesOf = (S, mode) => C.build(C.norm(S), { mode: mode || 'console' }).cues;
 // ── 1. 칩 · 20조합 문안
@@ -84,8 +85,8 @@ else {
     ok('칩 다섯 · 처음엔 안 고름 + «아직 고르지 않았어요. 읽어 주실 한 분을 정해 주세요.» · 안 고르면 덕담 질문 없음', r.chips === '신랑 아버님/신부 아버님/신랑 어머님/신부 어머님/그 밖의 분' && r.unpicked && r.noBlessQ, JSON.stringify(r).slice(0, 300));
     ok('그 밖의 분 — 30자 칸 · 예시 · 안내 «입력하신 이름이나 관계는 진행 대본에만 …»', r.otherPh && r.otherNote === '입력하신 이름이나 관계는 진행 대본에만 담고, 나레이션에서는 ‘신랑 신부가 부탁드린 분’으로 안내해요.', r.otherNote);
     ok('바로 다음이 덕담이면 묻기 «성혼 선언을 읽으신 분이 첫 덕담도 이어서 하시나요?» · 호칭이 바뀌면 다시 확인 문구', r.blessQ === '성혼 선언을 읽으신 분이 첫 덕담도 이어서 하시나요?' && r.ans === 'yes' && r.reask === '고르신 분이 바뀌었어요. 덕담을 이어서 하실지도 다시 확인해 주세요.', JSON.stringify([r.blessQ, r.ans, r.reask]));
-    ok('② 흐름 · ① 대표 미리 보기 — 고른 호칭 소리(빈 낭독자로 다른 소리 안 냄)', /오늘의 성혼 선언은 신랑 아버님께서 직접 해 주시겠습니다/.test(r.flow) && r.pv === '오늘의 성혼 선언은 신부 아버님께서 직접 해 주시겠습니다.', JSON.stringify([r.flow.slice(0, 120), r.pv]));
-    ok('전체 대본 — 동작 글 «신부 아버님께서 성혼 선언문을 읽어요» · 호칭 여는 말 · 호칭 자리로', /신부 아버님께서 성혼 선언문을 읽어요/.test(r.script) && /오늘의 성혼 선언은 신부 아버님께서 직접 해 주시겠습니다/.test(r.script), (r.script.match(/.{0,40}선언문을 읽어요.{0,20}/) || [''])[0]);
+    ok('② 흐름 · ① 대표 미리 보기 — 고른 호칭 소리(빈 낭독자로 다른 소리 안 냄)', /오늘의 성혼 선언은 신랑 아버님께서 직접 해 주시겠습니다/.test(r.flow) && r.pv === BDAD_NEW, JSON.stringify([r.flow.slice(0, 120), r.pv]));
+    ok('전체 대본 — 동작 글 «신부 아버님께서 성혼 선언문을 읽어요» · 호칭 여는 말 · 호칭 자리로', /신부 아버님께서 성혼 선언문을 읽어요/.test(r.script) && r.script.includes(BDAD_NEW), (r.script.match(/.{0,40}선언문을 읽어요.{0,20}/) || [''])[0]);
     ok('재생 중 칩을 바꾸면 앞 소리 · 예약 멈춤(166 B13 규칙)', r.hushed);
     ok('pageerror 0', !errs.length, errs.slice(0, 2).join(' | '));
   } catch (e) { console.log('FAIL 예외', e && e.message); fail++; }

@@ -785,6 +785,25 @@ input[type=checkbox],input[type=radio]{accent-color:var(--seal,#6B2A24)}
 .op-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px} .op-chips .cl{width:100%;font-size:11px;color:var(--light)}
 .op-chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--border);background:var(--bg);color:var(--ink2);font:inherit;font-size:12.5px;cursor:pointer}
 .mk-vsi-go{display:block;width:100%;margin-top:12px;font-size:14px;font-weight:600;color:var(--accent)} .mk-vsi-go.on{border-color:var(--gold-deep);background:#F3ECDF}   /* ★[GUEST_VS_FIRST_1130] 설명 창 «고르기» — 칩(.op-chip)과 같은 알약 · 누를 자리 44 · 고른 쪽은 칩과 같은 금빛 테(SEL_THIN) */
+/* ★[DECL_NAR_PICK_1204] 문구 고르기 6 — 줄 하나 = 고르기(점 · 이름 · 길이) + «▶ 들어 보기» · 고른 줄은 칩과 같은 금빛 테(SEL_THIN) · 누를 자리 44 · «이렇게 읽어요»는 점선 아래 */
+.dn-opts{display:grid;gap:6px;width:100%}
+.dn-opt{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:10px;background:var(--card)}
+.dn-opt.on{border-color:var(--gold-deep);background:#F3ECDF}
+.dn-pick{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:10px;padding:8px 6px 8px 12px;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--accent)}
+.dn-dot{flex-shrink:0;width:16px;height:16px;border-radius:50%;border:1.5px solid #9A948A;background:var(--card)}
+.dn-opt.on .dn-dot{border:5px solid var(--gold-deeper)}
+.dn-nm{font-family:var(--ko-serif);font-size:14px;line-height:1.4;word-break:keep-all}
+.dn-opt.on .dn-nm{font-weight:600}
+.dn-nm small{display:block;font-family:var(--sans);font-size:12.5px;font-weight:400;color:var(--sub)}
+.dn-tag{font-family:var(--sans);font-size:11px;font-weight:400;color:var(--gold-deeper);border:1px solid var(--gold-btn);border-radius:999px;padding:0 6px;margin-left:4px;white-space:nowrap;vertical-align:1px}
+.dn-pl{flex-shrink:0;align-self:center;min-height:44px;margin-right:6px;padding:0 10px;border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--gold-deeper);white-space:nowrap;cursor:pointer}
+.dn-pl.dim{color:var(--light);opacity:.55;cursor:default}
+@media (max-width:460px){.dn-sep{display:none}.dn-note{display:block}}   /* 폰은 작은 글을 길이 아래 한 줄로(작은 글이 «·»에서 끊기지 않게) */
+.dn-txt{width:100%;margin-top:12px;padding-top:10px;border-top:1px dashed var(--gold-btn)}
+.dn-k{font-size:12.5px;color:var(--sub);margin-bottom:4px}
+.dn-v{font-family:var(--ko-serif);font-size:14px;line-height:1.85;color:var(--accent);word-break:keep-all}
+.dn-v em{font-style:normal;font-weight:600}
+/* ★[DECL_C_FORMAL_1204] 외칠 말 굵게(.dn-v .q-say · .q-nm) · 큐 표시(.dn-cue) 금지 — 2026-12-04 부장 22:54 지시로 삭제(옛 C «하객 함께»가 빠져 하객이 외칠 말 · 박수 큐가 없다) */
 .op-chip .cg-t{display:inline-flex;flex-direction:column;align-items:center}   /* [CHIP_W_FIX] */
 .op-chip .cg-t::after{content:attr(data-t);height:0;overflow:hidden;visibility:hidden;font-weight:600;pointer-events:none;user-select:none}
 .op-chip[aria-pressed="true"],.op-chip[aria-checked="true"]{border-color:var(--gold-deep);background:#F3ECDF;color:var(--accent);font-weight:600}
@@ -2570,12 +2589,12 @@ html.tap-mode .mk-pl:focus-visible::before{outline:none!important}
   <!-- [RIT_RESTART_LOW] ④ 의 «처음부터 다시 만들기» — 아래 단추 줄보다 아래(화면 맨 끝) -->
   <div class="op-reset op-reset-low" id="opResetLow" hidden><button type="button" class="prog-reset" data-fk="opresetlow" onclick="resetAll()">처음부터 다시 만들기</button></div>
 </div>
-<script src="/assets/ritual-open.js?v=1129c35"></script><script src="/assets/rec-process.js?v=1030a"></script><script src="/assets/entry-scene.js?v=1115e5"></script><!-- [ENTRY_SCENE_ENGINE] 입장 «음악과 함께» 계산 한 곳(당일 콘솔과 같은 식) --><script src="/assets/entry-music.js?v=1130mo"></script><!-- [ENTRY_MUSIC_1012] 입장 음악(두 분이 고른 곡 · 크게 올라오는 자리) --><script src="/assets/bgm-slots.js?v=1123r3"></script><script src="/assets/bgm-picks.js?v=1122pf"></script><script src="/assets/narration-pad.js?v=1122cz"></script><!-- [KNOBS_1031] 나레이션 앞뒤 무음 표 --><script src="/assets/bgm-bed.js?v=1125pm"></script><script src="/assets/bgm-form.js?v=1123r3"></script><!-- [BGM_FORM_1023] 순간마다 «음악» 칸(슬롯 10 · 폼만 · 곡은 나중) --><!-- [REC_SHARED] 두 분 목소리 다듬기 한 원천 --><script src="/assets/ritual-ref.js"></script><!-- [REF_TABLE] 참고 예시 표(자동 생성) --><!-- [OPEN_COURSE] 새 코스의 순간·판·시간·알림 단일 원천(엔진·AI 상담과 같은 파일) -->
+<script src="/assets/ritual-open.js?v=1205de"></script><script src="/assets/decl-nar.js?v=1205on"></script><!-- [DECL_NAR_PICK_1204] 성혼 선언 «문구 고르기» 글 · 길이 한 곳 --><script src="/assets/rec-process.js?v=1030a"></script><script src="/assets/entry-scene.js?v=1201b3"></script><!-- [ENTRY_SCENE_ENGINE] 입장 «음악과 함께» 계산 한 곳(당일 콘솔과 같은 식) --><script src="/assets/entry-music.js?v=1130mo"></script><!-- [ENTRY_MUSIC_1012] 입장 음악(두 분이 고른 곡 · 크게 올라오는 자리) --><script src="/assets/bgm-slots.js?v=1123r3"></script><script src="/assets/bgm-picks.js?v=1122pf"></script><script src="/assets/narration-pad.js?v=1204on3"></script><!-- [KNOBS_1031] 나레이션 앞뒤 무음 표 --><script src="/assets/bgm-bed.js?v=1125pm"></script><script src="/assets/bgm-form.js?v=1123r3"></script><!-- [BGM_FORM_1023] 순간마다 «음악» 칸(슬롯 10 · 폼만 · 곡은 나중) --><!-- [REC_SHARED] 두 분 목소리 다듬기 한 원천 --><script src="/assets/ritual-ref.js"></script><!-- [REF_TABLE] 참고 예시 표(자동 생성) --><!-- [OPEN_COURSE] 새 코스의 순간·판·시간·알림 단일 원천(엔진·AI 상담과 같은 파일) -->
 <script>
 var S={course:'open',exv:2,on:{},wine:'none',tributeSay:'long',candleWho:'mothers',freeWhat:'speech',freeLen:'3',entryScene:'look',off:{},entry:'A',welcome:'self',vow:'ok',ring:'off',declare:'1',valley:'none',letter:'each',bless:'off',
        ringwarm:'family',tribute:'flower',toast:'toast',song:'family',flash:false,   /* [CAKE_OLD_OFF_1017] 기본 판 «축배»(종전 both = 케이크와 축배) */
        welcomeText:'',vowText:'',letterText:'',mPeak:'',mClose:'',
-       guestVoice:'nar',entryVoice:'nar',declareWho:'',growth:'off',growthLink:'',blessProxy:false,
+       guestVoice:'nar',entryVoice:'nar',declareWho:'',declHow:'',declPick:'',growth:'off',   /* [DECL_NAR_PICK_1204] 성혼 선언 읽는 길(narr · person · '' = 안 고름 = 가족 · 지인 판) · 고른 문구(A · B · D · E · F · '' = 기본 A · [DECL_FIVE_1204] C 뺌 · 옛 'C' 도 기본 A · [DECL_DEF_A_1204]) */growthLink:'',blessProxy:false,
        tune:{entry:true}, extra:{}, up:{}, touched:{}, ctSplit:1};   // [CAKE_TOAST_SPLIT] 새 판은 처음부터 두 칸   // [CHIP_UNPICKED] touched = 두 분이 직접 누른 칩 묶음
 var _S0=JSON.stringify(S);   // ORDER_OWNER: 미개봉 초기값 스냅 — 계정 전환 감지 시 상태 초기화용
 /* ★[LEAD_OUT 2026-08-07] 사람의 시간이 스스로 닫는 말. 원천은 assets/ritual-data.js 의 NARR —
@@ -2611,6 +2630,8 @@ var OUT_TOAST="편안하게 즐겨 주세요.";
    잔이 없는 손에 "잔은 편히 내려놓으셔도 좋습니다" 는 장면을 깬다. */
 var OUT_CAKE="두 사람이 케이크에 첫 칼을 넣었습니다. 두 분, 나이프는 그 자리에 내려놓아 주세요.";
 /* ★★[DECLARE_BY_PERSON 2026-10-12 사장님 «성혼 선언은 나레이션이 하지 않을 거야 · 아버지나 친구 지인분이 하게만 · 그게 싫다면 서약으로»]
+   ★★[DECL_NAR_PICK_1204] 이 결정은 바뀌었다 — 대표님 11/30 23:13(사회자 없음 · 읽는 길 둘: «나레이션으로» · «가족 · 지인이 직접 읽음») · 12/4 12:39(문구 6안 · 기본 C · «추천대로»).
+     나레이션 길은 기능 스위치 ME_DECL_NAR.ON(assets/decl-nar.js) 뒤 — ★[DECL_NAR_ON_1205] 12/5 켬(1-8 엔진이 고른 안을 트는 PR 병합 뒤) · 끄면 아래 사람 판이 그대로다
    선언문은 사람만 읽는다 — 나레이션은 여는 말(누가 선언하는지) · 맺는 말(축하 박수)만. 원천은 assets/ritual-data.js 의 NARR.declareIn · declareFamilyOut
    ★맺는 말에서 «이제 두 사람은 부부입니다»를 뺐다 — 선언문을 읽은 분이 이미 선언했다(나레이션이 다시 선언하지 않는다) · 하객에게는 합쇼체 */
 var OUT_DECLARE_FAMILY="큰 박수로 두 사람을 축하해 주세요.";   /* [SOURCE_FIRST_1016] 원천 사본(G1 91) */
@@ -2618,6 +2639,35 @@ var OUT_DECLARE_FAMILY="큰 박수로 두 사람을 축하해 주세요.";   /* 
 var DECL_IN="오늘의 성혼 선언은 신랑 신부가 부탁드린 분께서 직접 해 주시겠습니다.";
 function _declWho(){ var R=(typeof RitualOpen!=='undefined')?RitualOpen:null; return (R&&R.declBy)?R.declBy(S):''; }
 function _declOtherTx(){ var v=S.declareWho; if(typeof v!=='string') return ''; return /^(gdad|bdad|friend|narr|family|ask|chorus|clap)$/.test(v)?'':v.replace(/\s+/g,' ').trim().slice(0,RitualOpen.DECL_MAX); }   /* [DECL_TITLE_1031] «그 밖의 분» 칸 글(옛 코드는 비운다) */   /* [DECLARE_ANYONE] 두 분이 «읽어 주실 분» 칸에 적은 글(다듬어 30자) · 안 적었으면 빈 값 */
+/* ★★[DECL_NAR_PICK_1204 J-1129-200/201 · 대표님 11/30 23:13 · 12/4 12:39 · 12:41] 성혼 선언 읽는 길 둘 — «나레이션으로»(문구 고르기 6 · 이름 · 날짜 자동) · «가족 · 지인이 직접 읽음»(지금 선언문 · 첫머리에 이름)
+   글 · 길이 · 소리 자리는 assets/decl-nar.js 한 곳(ME_DECL_NAR) · 스위치 ME_DECL_NAR.ON 이 꺼져 있으면 아래 셋은 모두 종전 판(_dnOn 거짓) */
+function _dnOn(){ return !!(window.ME_DECL_NAR&&ME_DECL_NAR.on()); }
+function _dnHow(){ return (S.declHow==='narr'||S.declHow==='person')?S.declHow:''; }   /* '' = 안 고름 = 가족 · 지인 판(옛 초안 · 엔진 지금 그대로) */
+function _dnNarr(){ return _dnOn()&&_dnHow()==='narr'; }
+function _dnCust(){ return {groom:(CUST&&CUST.groom)||'',bride:(CUST&&CUST.bride)||'',date:(CUST&&CUST.weddingDate)||''}; }
+/* «가족 · 지인이 직접 읽음» 읽을 글 — 첫머리 «(이제) 신랑 신부는»만 «신랑 ○○○ 군, 신부 ○○○ 양은,»으로(부장 12/4 12:35 판정 3 · 뒤 글은 DECLBY 그대로) · 이름이 없거나 한글 2~4자가 아니면 그대로 */
+function _declLead(t){ t=String(t||''); if(!_dnOn()) return t; t=t.replace(/^(이제 )?신랑 ([가-힣]{2,4}) 군과 신부 ([가-힣]{2,4}) 양은 /,'$1신랑 $2 군, 신부 $3 양은, ');   /* 참고 예시 표(514)는 이름이 이미 든 «○○○ 군과 … 양은» 꼴 — 같은 첫머리 꼴로 */ var o=_dnCust(), g=String(o.groom).replace(/\s/g,''), b=String(o.bride).replace(/\s/g,''); if(!(_exNmOk(g)&&_exNmOk(b))) return t; return t.replace(/^(이제 )?신랑 신부는 /,'$1신랑 '+g+' 군, 신부 '+b+' 양은, '); }
+var DN={playing:'',au:null};
+function _dnStop(){ var a=DN.au; DN.au=null; DN.playing=''; if(a){ try{ a.onended=a.onerror=null; a.pause(); }catch(e){} } }
+function _dnPickHtml(){ var D=ME_DECL_NAR, cur=D.pickOf(S.declPick);   /* ★[DECL_FIVE_1204] cur = 고른 안(없으면 기본 A · [DECL_DEF_A_1204]) · 지킴이 걸려 cur '' 이면 다섯 줄 모두 안 눌림 · 아래 글은 첫 안 예시(D.parts 가 showOf) · 안내 한 줄 없음(부장 23:38 (나)) */
+  var h='<div class="dn-opts" role="radiogroup" aria-label="문구 고르기">'+D.ORDER.map(function(v,i){ var p=D.PICKS[v], on=v===cur, au=!!D.audioOf(v), pl=DN.playing===v;
+    return '<div class="dn-opt'+(on?' on':'')+'"><button type="button" class="dn-pick" role="radio" aria-checked="'+(on?'true':'false')+'" tabindex="'+(on||(!cur&&!i)?'0':'-1')+'" data-fk="dnp:'+v+'" onclick="lsDeclPick(\''+v+'\')"><span class="dn-dot" aria-hidden="true"></span><span class="dn-nm">'+v+' '+esc(p.nm)+(v===D.DEF?' <span class="dn-tag">기본</span>':'')+'<small>약 '+Math.round(p.sec)+'초'+(p.note?'<span class="dn-sep"> · </span><span class="dn-note">'+esc(p.note)+'</span>':'')+'</small></span></button>'
+      +'<button type="button" class="dn-pl'+(au?'':' dim')+(pl?' playing':'')+'" aria-disabled="'+(au?'false':'true')+'" data-fk="dnpl:'+v+'" aria-label="'+v+' '+esc(p.nm)+(pl?' 멈추기':' 들어 보기')+'" onclick="lsDeclPlay(\''+v+'\')">'+(pl?'■ 멈추기':'▶ 들어 보기')+'</button></div>'; }).join('')+'</div>';
+  h+='<div class="dn-txt"><p class="dn-k">이렇게 읽어요</p><p class="dn-v">'+D.parts(cur,_dnCust()).map(function(x){ return (x.nm||x.dt)?'<em>'+esc(x.nm||x.dt)+'</em>':esc(x.t); }).join('')+'</p></div>';   /* 이름 · 날짜는 굵게 · [DECL_C_FORMAL_1204] 큐 표시 없음 */
+  return h; }
+window.lsDeclPick=function(v){ var D=window.ME_DECL_NAR; if(!D||!D.PICKS[v]) return; if(D.pickOf(S.declPick)===v&&S.declPick) return;   /* [CHIP_NO_REPLAY] */
+  var _hs='#stage [data-fk="dnp:'+v+'"]', _hb=document.querySelector(_hs), _hy=_hb?_hb.getBoundingClientRect().top:null;   /* [CHIP_HOLD_1125] 누른 줄은 손가락 아래 그대로 */
+  S.declPick=v; S.touched=S.touched||{}; S.touched.declPick=1; if(DN.playing&&DN.playing!==v) _dnStop(); _persist(); _fxNext='[data-fk="dnp:'+v+'"]'; render();
+  if(_hy!==null){ var _hn=document.querySelector(_hs); if(_hn&&_hn.offsetParent){ try{ var _dy=_hn.getBoundingClientRect().top-_hy; if(Math.abs(_dy)>=1) window.scrollBy(0,_dy); }catch(e){} } } };
+/* «▶ 들어 보기» = 이름 없는 기본 판 소리(부장 12/4 12:34) · 소리가 아직 없으면 흐린 단추 + 아래 알림 한 줄([AI_PLAY_READY] 꼴 · 판정 2) · 소리는 한 번에 하나(다른 재생은 멈춘다) */
+window.lsDeclPlay=function(v){ var D=window.ME_DECL_NAR, u=D?D.audioOf(v):''; if(!u){ _noteToast('아직 들어 볼 소리를 준비 중이에요'); return; }
+  if(DN.playing===v){ _dnStop(); render(); return; }
+  try{ _stopMk(); _lpHush(); }catch(e){} _dnStop();
+  var a=new Audio('/'+u); DN.au=a; DN.playing=v;
+  a.onended=function(){ if(DN.au===a){ _dnStop(); render(); } };
+  a.onerror=function(){ if(DN.au===a){ _dnStop(); render(); _noteToast('소리를 불러오지 못했어요 (코드 L6)'); } };   /* [ERR_CODES] L 불러오기 · 6 연결 끊김 */
+  try{ var pr=a.play(); if(pr&&pr.catch) pr.catch(function(){ if(DN.au===a){ _dnStop(); render(); } }); }catch(e){ _dnStop(); }
+  render(); };
 var CLOSE_NAR="계속해서 기념 촬영이 있겠습니다. 사진 촬영을 위해, 모두 단상 앞으로 모여 주시면 감사하겠습니다.";   // [R10_SRC_1018] 첫 문장 = 자료 RR 39   // [CLOSE_BOW 2026-09-26] 원천 D.NARR.close 와 같게(끝 선언은 108 로 나뉘었다)   // [CLOSE_V2 2026-08-08] 옛 문안은 "자리에서 그대로" 였다 — 새 설계는 전원이 앞으로 모인다
 window.setGuestVoice=function(v){ S.guestVoice=v; render(); };
 window.setEntryVoice=function(v){ S.entryVoice=v; render(); };
@@ -2680,6 +2730,7 @@ var ENTRY_OLD={"A": ["저희 두 사람은 오늘까지 각자의 길을 걸어�
    여기 있는 건 사본이다(빌더가 엔진을 동기로 못 읽어서다). scripts/check-ritual-mirror.js 가 둘을 대조한다. */
 var ENTRY_ALT=["신랑","신부"];
 /* ★★[DECLARE_BY_PERSON 2026-10-12] 나레이션 선언 사본(DECLARE · 엄숙하게 · 따뜻하게)을 걷었다 — 화면이 더 보이지 않는다. 되살리지 말 것.
+   ★[DECL_NAR_PICK_1204] 옛 사본(엄숙하게 · 따뜻하게)은 그대로 걷은 채다 — 12/4 새 나레이션 문구 6안은 assets/decl-nar.js 한 곳에서 읽는다(여기 사본을 두지 않는다)
    옛 초안의 S.declare 값은 RitualOpen.savedOk 로만 지킨다(엔진도 읽지 않는다) */
 var DECLBY={
  /* ★[DECLARE_ANYONE 2026-10-12] 원천 assets/ritual-data.js DECLBY 의 사본(선언문 한 벌 · 누가 읽든 같은 글). scripts/check-ritual-mirror.js 가 대조한다.
@@ -3419,7 +3470,7 @@ function engine(){
   if(ENG) return Promise.resolve(ENG);
   if(ENGP) return ENGP;
   var g={}, gen=++ENG_GEN, ac=null, tm=0; try{ ac=new AbortController(); }catch(e){ ac=null; }
-  var ASSET_V='1129c35';   /* [CAP35_GATHER_1129] 1127mt → 1129c35 · [MATJEOL_HEAD_TIP_1127] 1123r3 → 1127mt · [DUCK20_READ_1122] 1123d5 → 1123r3 · [DUCK20_1122] 1123gu → 1123d5 · [GAP_SWEEP_GO_1122] 1123p3 → 1123gu · [PV_OUT_OFF_1122] 1122cz → 1123p3 · [CLOSE_C_GO_1122] 1122sw → 1122cz · [N20_SONG_ASK_1119] 1122tm → 1122sw · [THANKS_LEAD_FIX_1122] 1122r2 → 1122tm · [EX_ROLE_HIDE_1122] 1122t3 → 1122r2 · [THANKS_SWAP_1122] 1122tr → 1122t3 · [TRIBUTE_GO_1122] 1122v2 → 1122tr · 새 141(테이크 5) · 걷는 말 236 · 쉼 1.2 / 1.7 · [VOW_GROOM_FIRST_1122] 1122b2 → 1122v2 · [BOW_TIP_1122] 1122m1 → 1122b2 · [NARR_GO_48GAP_1122] 1122ng → 1122g2 · 316 → 48 쉼 기본 2초로 되돌림 · [NARR_GO_1122] 1120b6 → 1122ng · 엔진 순서 · 쉼 · 고르기(온라인 개식 385 · 10분 전 녹음 길이 · 성혼 · 화촉 · 맞절 252 · 서약 384) · [N20_BUNDLE6_1120] 1119l5 + 1119r3a(r3-meal-a) 합침 · [STREAM_AT_5_N20_19] 1118mj → 1119l5 · 온라인 날 5분 전 카드 한 줄(ritual-cue.js) ·  [MJ_FINAL_1118] #1658(1117m) + main(ROLE_SHIP 1117rs) 합침 · [ROLE_SHIP_1117] 축사 · 축가 «누가» 역할 줄 + 박수 한 줄 · 26클립 ×1.0 · 옛 1116wd: [WALK_LIVE_DUCK_1116] 말없이 걷기 콘솔 −12 · 옛 1116ns: [NO_SHOW_1116 · NO_INSTRUMENT_1116] 축하 공연 걷음 · 축가 악기 연주 문구 · 옛 1116H: [SHOW_PAIR_1116 · SPEECH_SONG_1115] 이 가지(1116sb) + main(1116G2 식중 영상 새 판) 합침 · 옛 1116G2: [MID_OK_1116] 식중 영상 새 판(VIDEO_V 1116g) + BGM 고침 #1655 를 한 값으로 · 옛 1116Mb:   /* [SONGS_5_1115 · BGM 고침 #1655 와 합침] · [MID_OK_1116] ritual-open VIDEO_V 1116m(식중 첫 화면 그림) · 옛 1115R1:  [RING_OK_1115] ritual-open 의 VIDEO_V(반지 장면 영상 새 판) · [MID17_NAME · MID17_ENGINE · MID17_CONSOLE] ritual-open 식중 영상 이름 · ritual-cue 58 → 129 · 식중 영상 디렉터 메모 */   // [ASSET_V] 위 주석 · [ONE_FLOW_1106] ritual-open · ritual-cue · bgm-picks · bgm-slots · bgm-bed · [B2_FIX_R1 · B2_FIX_R2] ritual-open · ritual-cue 를 바꿨다 · #1619 와 합침
+  var ASSET_V='1205de';   /* [DECL_ENGINE_1205] 1204dn → 1205de(성혼 선언 나레이션 엔진 연결) · [DECL_NAR_TEXT3_1204] 1204on3 → 1204dn · [ONLINE3_1204 J-1129-177] 1201b3 → 1204on3(온라인 3줄 길이 표) · [BGM_DOWN3_1201] 1130w177 → 1201b3(songGain 10 → 7) · [REC_SEC_TABLE · J-1129-177] 1129c35 → 1130w177(우성 다시 녹음 39줄 길이 표) · [CAP35_GATHER_1129] 1127mt → 1129c35 · [MATJEOL_HEAD_TIP_1127] 1123r3 → 1127mt · [DUCK20_READ_1122] 1123d5 → 1123r3 · [DUCK20_1122] 1123gu → 1123d5 · [GAP_SWEEP_GO_1122] 1123p3 → 1123gu · [PV_OUT_OFF_1122] 1122cz → 1123p3 · [CLOSE_C_GO_1122] 1122sw → 1122cz · [N20_SONG_ASK_1119] 1122tm → 1122sw · [THANKS_LEAD_FIX_1122] 1122r2 → 1122tm · [EX_ROLE_HIDE_1122] 1122t3 → 1122r2 · [THANKS_SWAP_1122] 1122tr → 1122t3 · [TRIBUTE_GO_1122] 1122v2 → 1122tr · 새 141(테이크 5) · 걷는 말 236 · 쉼 1.2 / 1.7 · [VOW_GROOM_FIRST_1122] 1122b2 → 1122v2 · [BOW_TIP_1122] 1122m1 → 1122b2 · [NARR_GO_48GAP_1122] 1122ng → 1122g2 · 316 → 48 쉼 기본 2초로 되돌림 · [NARR_GO_1122] 1120b6 → 1122ng · 엔진 순서 · 쉼 · 고르기(온라인 개식 385 · 10분 전 녹음 길이 · 성혼 · 화촉 · 맞절 252 · 서약 384) · [N20_BUNDLE6_1120] 1119l5 + 1119r3a(r3-meal-a) 합침 · [STREAM_AT_5_N20_19] 1118mj → 1119l5 · 온라인 날 5분 전 카드 한 줄(ritual-cue.js) ·  [MJ_FINAL_1118] #1658(1117m) + main(ROLE_SHIP 1117rs) 합침 · [ROLE_SHIP_1117] 축사 · 축가 «누가» 역할 줄 + 박수 한 줄 · 26클립 ×1.0 · 옛 1116wd: [WALK_LIVE_DUCK_1116] 말없이 걷기 콘솔 −12 · 옛 1116ns: [NO_SHOW_1116 · NO_INSTRUMENT_1116] 축하 공연 걷음 · 축가 악기 연주 문구 · 옛 1116H: [SHOW_PAIR_1116 · SPEECH_SONG_1115] 이 가지(1116sb) + main(1116G2 식중 영상 새 판) 합침 · 옛 1116G2: [MID_OK_1116] 식중 영상 새 판(VIDEO_V 1116g) + BGM 고침 #1655 를 한 값으로 · 옛 1116Mb:   /* [SONGS_5_1115 · BGM 고침 #1655 와 합침] · [MID_OK_1116] ritual-open VIDEO_V 1116m(식중 첫 화면 그림) · 옛 1115R1:  [RING_OK_1115] ritual-open 의 VIDEO_V(반지 장면 영상 새 판) · [MID17_NAME · MID17_ENGINE · MID17_CONSOLE] ritual-open 식중 영상 이름 · ritual-cue 58 → 129 · 식중 영상 디렉터 메모 */   // [ASSET_V] 위 주석 · [ONE_FLOW_1106] ritual-open · ritual-cue · bgm-picks · bgm-slots · bgm-bed · [B2_FIX_R1 · B2_FIX_R2] ritual-open · ritual-cue 를 바꿨다 · #1619 와 합침
   ENGP=Promise.all(['/assets/ritual-data.js','/assets/ritual-open.js','/assets/ritual-cue.js','/assets/ritual-story.js'].map(function(u){ u+='?v='+ASSET_V;   /* [ASSET_V] */
     return fetch(u,ac?{credentials:'same-origin',signal:ac.signal}:{credentials:'same-origin'}).then(function(r){ if(!r.ok){ var _e0=new Error(u); _e0.meN=0; throw _e0; } return r.text(); },function(){ var _e6=new Error(u); _e6.meN=6; throw _e6; });   /* [ERR_CODE_BUILDER] 못 받은 까닭 — 서버가 거절 L0 · 연결 L6 · 받은 글이 깨짐 L7 */
   })), _to=new Promise(function(_ok,no){ tm=setTimeout(function(){ var _e5=new Error('engine'); _e5.meN=5; no(_e5); try{ if(ac) ac.abort(); }catch(e){} },ENG_TO_MS); });
@@ -3520,7 +3571,7 @@ function _next(){ if(AUDBTN&&AUDQ){ AUDI++; _step(AUDBTN,AUDTOK); } }
    무음 스위치에 막힌다. 마이크를 열 때는 «녹음+재생», 닫을 때와 틀기 직전에는 «재생»으로 세션을 돌려 둔다(navigator.audioSession · iOS 16.4+ · 없으면 아무것도 안 한다) */
 function _asPlay(){ try{ if(navigator.audioSession&&!(typeof _micLive==='function'&&_micLive())&&navigator.audioSession.type!=='playback') navigator.audioSession.type='playback'; }catch(e){} }
 function _asRec(){ try{ if(navigator.audioSession) navigator.audioSession.type='play-and-record'; }catch(e){} }
-function _stopMk(){ try{ if(window.EntryMusic) EntryMusic.hush(window.__emInner?{inner:1}:null); }catch(e){}   /* [DETAIL_R4_1101 ②] 안에서 넘겨줄 때만 장면을 지킨다 */ try{ if(window.BgmBed) BgmBed.hush(); }catch(e){}   /* [BGM_PREVIEW_1024] 곡 카드 ▶ 도 소리 하나 */   /* [ENTRY_MUSIC_1012] 소리 하나([ONE_SOUND]) — 줄 ▶ · 이 순간 전체 듣기를 누르면 입장 음악 미리 듣기는 멈춘다 */
+function _stopMk(){ try{ if(window.EntryMusic) EntryMusic.hush(window.__emInner?{inner:1}:null); }catch(e){}   /* [DETAIL_R4_1101 ②] 안에서 넘겨줄 때만 장면을 지킨다 */ try{ _dnStop(); }catch(e){}   /* [DECL_NAR_PICK_1204] 문구 고르기 ▶ 도 소리 하나(DETAIL_R4 머리 꼴은 그대로 두고 뒤에) */ try{ if(window.BgmBed) BgmBed.hush(); }catch(e){}   /* [BGM_PREVIEW_1024] 곡 카드 ▶ 도 소리 하나 */   /* [ENTRY_MUSIC_1012] 소리 하나([ONE_SOUND]) — 줄 ▶ · 이 순간 전체 듣기를 누르면 입장 음악 미리 듣기는 멈춘다 */
   try{ if(typeof MK!=='undefined') MK.playTok=(MK.playTok||0)+1; if(typeof MK!=='undefined'&&MK.aud){ var _a=MK.aud; MK.aud=null; MK.audKey=null; _a.onended=null; _a.pause(); } }catch(e){} }
 function _lpHush(){ try{ if(typeof LP!=='undefined'&&LP.q&&LP.q.length&&!LP.paused){ LP.paused=true; LP.hushed=true;   /* ★[PR_BGM_197 4] 녹음 다시 듣기 등 다른 소리 — 연습 음악도 잠깐 내린다(이어 하면 멈춘 곡 · 자리에서 0.6초) */ clearTimeout(LP.t); try{ _lAud().pause(); }catch(e){} _lPaint(); } }catch(e){} }   /* ★[ONE_SOUND 2026-10-09 점검 R1] 줄 ▶ · 나레이션 ▶ · 맞추기 · 연습 녹음 ▶ 를 누르면 «이 순간 전체 듣기» · 작은 플레이어는 그 자리에 멈춘다(▶ 로 이어서) — 종전엔 두 소리가 같이 났다(플레이어가 틀 때는 _stopMk 로 줄 소리를 막는데 거꾸로 길이 없었다) */
 function _stopAud(){
@@ -4774,7 +4825,10 @@ function _lGroups(k){
   /* ★★[DECL_TITLE_1031 검토 174 · 사장님 «호칭으로 불러 드리는 게 예의»] 읽어 주실 분 = 호칭 칩 다섯(처음엔 아무것도 안 고름 · up) · «그 밖의 분»만 30자 칸(이름 · 관계 · 진행 대본에만) ·
      바로 다음이 덕담이면 «성혼 선언을 읽으신 분이 첫 덕담도 이어서 하시나요?»(네 · 아니요 · 호칭 · 순서 · 덕담 유무가 바뀌면 다시 확인) · 원천 RitualOpen.declTitleOf · declBlessOf.
      ★[DECLARE_ANYONE 2026-10-12] 의 «읽는 분 칩 금지»는 10/31 이 결정으로 바꿨다(호칭 칩) · «누가 · 말투»(나레이션 엄숙 · 따뜻 · 박수 · 가족) 칩은 여전히 금지 */
-  if(k==='declare'){ var _dt=R.declTitleOf(S);
+  /* ★★[DECL_NAR_PICK_1204] 읽는 길 두 칩(«빼기» 없음 · 판정 4) — 처음엔 안 눌린 모양(up) · «나레이션으로»면 문구 고르기 6 + 이렇게 읽어요 · 호칭 칩(읽어 주실 분)은 가족 · 지인 길에만 */
+  if(k==='declare'&&_dnOn()){ L('declHow','읽는 길',[['narr','나레이션으로'],['person','가족 · 지인이 직접 읽음']],_dnHow(),false); g[g.length-1].up=1;
+    if(_dnHow()==='narr') g.push({key:'declPick',l:'문구 고르기',list:[],cur:'',q:true,note:'',html:_dnPickHtml()}); }
+  if(k==='declare'&&!_dnNarr()){ var _dt=R.declTitleOf(S);
     L('declTitle','읽어 주실 분',R.DECL_TITLES,_dt||'',false); g[g.length-1].up=1;
     if(_dt==='other') g.push({key:'declareWho',l:'그 밖의 분',list:[],cur:'',q:true,note:'',unote:R.DECL_OTHER_NOTE,html:'<input class="tin fe-what" type="text" maxlength="'+R.DECL_MAX+'" data-fk="declwho" aria-label="성혼 선언문을 읽어 주실 분 · 이름이나 관계" placeholder="'+esc(R.DECL_OTHER_HINT)+'" value="'+esc(_declOtherTx())+'" data-was="'+esc(_declOtherTx())+'" oninput="setv(\'declareWho\',this.value)" onchange="lsDeclWho(this)">'});
     if(_dt&&R.onOf(S,'bless')&&R.declBlessAsk(S)){ L('declBless','덕담도 이어서',[['yes','네'],['no','아니요']],R.declBlessOf(S)||'',false); g[g.length-1].up=1; g[g.length-1].tip='성혼 선언을 읽으신 분이 첫 덕담도 이어서 하시나요?'; } }   /* 질문은 누르기 전에 읽혀야 해서 칩 아래 그대로(tip · NOTE_TOAST 의 예외 꼴) */
@@ -4813,6 +4867,7 @@ function _lGroups(k){
     if(k==='vow'){ var _gh=g.filter(function(x){ return x.key==='vowHow'; })[0];
       if(_gh&&_gh.picked===false) _gh.unote='고르지 않으시면 한 줄씩 번갈아 읽어요'; }   /* [THANKS_SWAP_1122] 무엇을 읽나요 칩이 빠져 한 줄은 읽는 방식만 · [VOW_GROOM_FIRST_1122] 먼저 읽는 분 칩도 없다 */   /* ★[B2_GEUL_07] 신부부터로 바꾼 뒤 신부 글이 «그리고 …»로 시작하면(감사문 예시 · 앞 사람 말을 잇는 글) 한 줄 — 글은 자동으로 고치지 않는다 */
     /* ★[DECLARE_BY_PERSON 2026-10-12 사장님 «그게 싫다면 서약으로»] 선언문 읽을 분을 아직 안 골랐으면 한 줄 — 없으면 선언을 빼는 길(①에서 순간 빼기)을 정직하게 */
+    if(k==='declare'){ var _gw=g.filter(function(x){ return x.key==='declHow'; })[0]; if(_gw&&_gw.picked===false) _gw.unote='고르지 않으시면 가족 · 지인이 직접 읽어요'; }   /* [DECL_NAR_PICK_1204] UNPICK_LINE 꼴 */
     if(k==='declare'){ var _gt=g.filter(function(x){ return x.key==='declTitle'; })[0], _gb=g.filter(function(x){ return x.key==='declBless'; })[0];   /* [DECL_TITLE_1031] */
       if(_gt&&!R.declTitleOf(S)) _gt.unote='아직 고르지 않았어요. 읽어 주실 한 분을 정해 주세요.';
       if(_gb&&!R.declBlessOf(S)&&(S.declBless==='yes'||S.declBless==='no')) _gb.unote='고르신 분이 바뀌었어요. 덕담을 이어서 하실지도 다시 확인해 주세요.'; } }   /* 안 고름은 질문(tip)만 — 엔진은 추정하지 않고 자리로 + GO */   /* [DECLARE_ANYONE] 칸이 비었을 때만 */
@@ -4853,6 +4908,7 @@ function _lSet0(key,v){
   else if(key==='vowFirst') S.vowFirst=(v==='b'?'b':'g');   // [VOW_FIRST]
   else if(key==='blessN'){ var _bn0=+(S.blessN||2); S.blessN=Math.max(1,Math.min(4,+v||2)); if(_bn0!==S.blessN) _askReset('bless'); }   // [COMBO_171_1030 C04] · [ASK_RESET_1031]
   else if(key==='tribHug') S.tribHug=(v==='off'?'off':'on');
+  else if(key==='declHow'){ S.declHow=(v==='narr'?'narr':'person'); _dnStop(); }   /* [DECL_NAR_PICK_1204] 모르는 값은 가족 · 지인 */
   else if(key==='declTitle'||key==='declBless'){ if(key==='declTitle'){ var _dt0=R.declBy(S); S.declTitle=(R.declLabel(v)?v:''); if(_dt0&&_dt0!==R.declBy(S)) _askReset('declare'); }   /* [B2_NA_56] 바뀌기 전후의 «읽는 분»을 같은 함수(declBy)로 — 호칭 칸 없이 declareWho 만 있는 옛 초안도 */   /* [ASK_RESET_1031] */ else { S.declBless=(v==='yes'?'yes':'no'); S.declBlessKey=R.declBlessKey(S); }   /* [DECL_TITLE_1031] 답은 그때의 호칭 · 순서 열쇠와 함께 — 바뀌면 다시 묻는다 */
     _stopMk&&_stopMk(); try{ _lpHush(); }catch(e){} }   /* [REVIEW_166_1030 B13] 재생 중 바꾸면 앞 소리 · 예약은 그 자리에서 멈춘다 */   // [TRIB_NO_HUG_1030] 모르는 값은 인사와 포옹
   else if(key==='songBy') _prepKeep('song',function(){ S.songBy=(v==='self'?'self':'friend'); });
@@ -4875,7 +4931,7 @@ function _sumSec(x){ x=Math.round(x); if(x<55) return '약 '+Math.max(5,Math.rou
 function _perSec(k,x){ if(k==='bless'||(k==='tribute'&&RitualOpen.chipOf('tribute',S)==='long')) return '약 1분'; return _sumSec(x); }
 function _g5(){ try{ var f=_fixSteps('pre')[2]; return (f&&f.tx)?' · 5분 전':''; }catch(e){ return ''; } }   /* [B2_HOME_25] ④ 하객 맞이 요약 — 실제 5분 전 큐가 있을 때만 «· 5분 전»(② 시점 묶음 _fixSteps 와 같은 판정) */
 function _toastSaid(){ var t=S.tx||{}; return !!(String(t['toast.g']||'').trim()||String(t['toast.b']||'').trim()); }   /* [B2_FIX_NA_51] 축배 한마디를 한 분이라도 적었나 */
-function _lSum(k){
+function _lSum(k){ if(k==='declare'&&_dnNarr()) return ME_DECL_NAR.flowOf(S.declPick);   /* ★[DECL_NAR_TEXT3_1204 ③] «나레이션(담백) · 약 27초» · [DECL_C_FORMAL_1204] 큐 꼬리 없음 · [DECL_FIVE_1204] 안 고름이면 «나레이션»만 — 줄 머리가 «성혼 선언»이라 «성혼 선언 · »는 되풀이하지 않는다 */
   var R=RitualOpen, bits=[];
   if(k==='guest'){ var _gks=GUEST_KEYS.slice(), _gn=_gks.filter(_vcToNar).length;   /* [R7-04] ② 와 같은 판정([VC_TO_NAR]) · [ONEMIN_FIRST] 1분 전 줄은 늘 하객 맞이 */
     var _op=isOpen()?((S.guestVoice==='couple'&&!_gn)?' · 예식 시작은 나레이션':' · 예식 시작'):'';   /* ★[OPEN_SUM_1014 라운드 3] ② 하객 맞이는 개식 선언(137 · «예식 시작»)까지 다섯 줄 — ④ 요약도 · 두 분 목소리 판이어도 개식은 나레이션(원고 8장 8) */
@@ -5666,7 +5722,7 @@ function _mkViewLi(k,key,lab){ var lr=key?_lpRow(key):{c:''}, v=_mkViewSp(k), c=
 function _mkRefBody(k){ if(!ENG) return ''; var sets=_lRefSets(k); if(!sets.length) return ''; var cur=_refCur(k,sets), set=sets[cur]; if(!set) return '';
   var h='<div class="mk-sayv"><p class="sr-only">참고 '+esc(_refName(set,cur))+'</p>', _rb='', who='', nm=k!=='declare', ws={}, tot=0, _ro=!!(LS.refOpen&&LS.refOpen[k]===cur), _rid='mkRb_'+k;
   if(k==='free'&&+RitualOpen.chipOf('freeLen',S)>3) h+='<p class="mk-rl mk-rlen">정한 길이에 맞춰 예시를 다듬어 주세요.</p>';   /* [B2_NA_06] 예시는 3분 판 · 누르기 전에 읽혀야 하는 줄이라 알림이 아니라 글 */
-  set.forEach(function(pt){ tot+=pt.txt.length; ws[pt.who]=1; _rb+='<p class="mk-rw">'+(nm&&pt.who!==who?'<b>'+esc(pt.who)+'</b>':'')+esc(pt.txt)+'</p>'; who=pt.who; });
+  set.forEach(function(pt){ tot+=pt.txt.length; ws[pt.who]=1; _rb+='<p class="mk-rw">'+(nm&&pt.who!==who?'<b>'+esc(pt.who)+'</b>':'')+esc(k==='declare'?_declLead(pt.txt):pt.txt)+'</p>';   /* [DECL_NAR_PICK_1204] 성혼 선언 첫머리 이름(스위치 켜진 날) */ who=pt.who; });
   h+='<div class="mk-rbody mk-rclip'+(_ro?' open':'')+'" id="'+_rid+'">'+_rb+'</div><button type="button" class="mk-rmore" aria-expanded="'+(_ro?'true':'false')+'" aria-controls="'+_rid+'" data-fk="mkrm:'+k+'" onclick="mkRefMore(\''+k+'\','+cur+',this)">'+(_ro?'예시 접기':'예시 전체 보기')+'</button>';
   h+='<p class="mk-saym"><span class="mk-cnt">'+(Object.keys(ws).length>1?'모두 ':'')+_mkCntT(tot,1e9)+'</span></p>';
   try{ requestAnimationFrame(_refClipFit); }catch(e){}   /* [REF_FOLD] 네 줄 안에 드는 예시는 단추 없이 */
@@ -5712,7 +5768,8 @@ function _mkCopied(key){ var cp=(MK.copied&&MK.copied.k===key)?MK.copied:null; r
 function _mkCopyTo(key,t,msg){ var done=function(ok){ MK.copied={k:key,ok:ok,msg:msg}; clearTimeout(MK.copiedT); MK.copiedT=setTimeout(function(){ MK.copied=null; document.querySelectorAll('.mk-copied').forEach(function(e){ e.textContent=''; e.classList.remove('bad'); }); },6000); render(); };
   try{ navigator.clipboard.writeText(t).then(function(){ done(true); },function(){ done(false); }); }catch(e){ done(false); } }
 window.mkAskCopyPage=function(k){ var qs=_mkItems(k).filter(function(q){ return q.cat==='ask'; }); if(qs.length) _mkCopyTo('ask:'+k,_mkAskText(qs),'복사됐어요 · 부모님께 카톡으로 붙여 보내세요'); };
-function _mkPrep(k){ var R=RitualOpen, items=_mkItems(k), wed=(CUST&&CUST.weddingDate)||'', c=_mkChk(), pvMy=k==='prevideo'&&R.onOf(S,k), mvMy=k==='midvid'&&R.onOf(S,'midvid')&&(!CUST||CUST.midUp===true);   /* [SPEECH_SONG_1115] 식중 영상 = midvid 칸 */   /* [GPT 1-01 · 2-21] 마이페이지 안에서는 서버가 받는다고 알려 온 때만(옛 탭은 midUp 을 안 보낸다) · 로그인 없는 빌더는 식전 영상과 같이 그린다 */ if(!items.length&&!pvMy&&!mvMy) return '';   /* [VIDEO_NAME_1114] 식중 영상도 «어디서 준비하나» 한 덩어리(마이페이지 «식중 영상») */   /* [PV_MYPAGE_1102] 식전 영상은 할 일이 없어도 «어디서 준비하나» 한 덩어리는 그린다 */
+function _mkPrep(k){ var R=RitualOpen, items=_mkItems(k), wed=(CUST&&CUST.weddingDate)||'', c=_mkChk(), pvMy=k==='prevideo'&&R.onOf(S,k), mvMy=k==='midvid'&&R.onOf(S,'midvid')&&(!CUST||CUST.midUp===true);   /* [SPEECH_SONG_1115] 식중 영상 = midvid 칸 */   /* [GPT 1-01 · 2-21] 마이페이지 안에서는 서버가 받는다고 알려 온 때만(옛 탭은 midUp 을 안 보낸다) · 로그인 없는 빌더는 식전 영상과 같이 그린다 */ /* ★[DECL_C_FORMAL_1204] C 안내 한 줄(«하객 한마디는 당일 나레이션이 안내해요» · .mk-dnnote) 금지 — 2026-12-04 부장 22:54 지시로 삭제 · 나레이션 길 부탁 줄은 prepOf 가 뺀다(여섯 안 모두 부탁 없음) */
+  if(!items.length&&!pvMy&&!mvMy) return '';   /* [VIDEO_NAME_1114] 식중 영상도 «어디서 준비하나» 한 덩어리(마이페이지 «식중 영상») */   /* [PV_MYPAGE_1102] 식전 영상은 할 일이 없어도 «어디서 준비하나» 한 덩어리는 그린다 */
   var h='', gn=(R.onOf(S,k)?_lGroups(k):[]).map(function(g){ return (g.unote||'')+' '+(g.tip||''); }).join(' ');   /* [NOTE_TOAST] 덧말(note)은 칩 아래에 없다 — 보이는 줄만 겹침으로 친다 */
   var ups=items.filter(function(q){ return q.up; }); if(ups.length) h+=_mkVoice(k,ups,wed);
   if(pvMy) h+=_pvMyRow(wed); if(mvMy) h+=_pvMyRow(wed, RitualOpen.MID_NAME);   /* [VIDEO_NAME_1114] 식중 영상 — 같은 모양 · 이름 · 기한(예식 7일 전)은 식전 영상과 같다 */   /* ★[PV_MYPAGE_1102] 링크 칸 대신 마이페이지 «식전 영상» 안내 한 덩어리 — 되살리지 말 것 */
@@ -5980,7 +6037,7 @@ function _exRows(k){ var out=[], R=RitualOpen, EXN='고르면 아래 글이 바�
   /* ★★[EX_MANY_1017 2026-10-17 사장님 «예시가 하나밖에 없으면 늘려서 더 좋은 예시를 고를 수 있게 · 4개 정도 · 자료집에서 · 다른 곳도 찾아보고»] 스튜디오 나레이션 «○○ 멘트» 줄 —
      «안내 멘트 · 소개 멘트»(GUEST_EX_NAR · PV_EX_NAR)와 같은 줄 · 같은 모양(EX_ROW · 덧말 없음 · 글이 곧 그 예시라 눌린 모양 EX_CHIP_ON) · 원천 RitualOpen.NAR_EX(at = 줄이 서는 순간 · 개식은 하객 맞이 쪽)
      그날 맞는 예시만(when · 서는 분마다 이름) · 하나뿐이면 줄이 없다 · 고른 값 S.narEx[예시 키](0 = 예시 1) · 녹음 전 예시는 «녹음 전이라 글로 먼저»로 흐른다 */
-  if(R.NAR_EX) R.narExKeys().forEach(function(ek){ var e=R.NAR_EX[ek]; if((e.at||ek)!==k) return; var el=R.narExList(S,ek); if(el.length<2) return;
+  if(R.NAR_EX) R.narExKeys().forEach(function(ek){ var e=R.NAR_EX[ek]; if((e.at||ek)!==k) return; if(k==='declare'&&_dnNarr()) return;   /* [DECL_NAR_PICK_1204] «선언 멘트»(사람 판 여는 말 · 맺는 말 예시)는 나레이션 길에 없다 — 글은 문구 고르기 하나 */ var el=R.narExList(S,ek); if(el.length<2) return;
     out.push({key:'narEx:'+ek,l:e.lab,list:el,cur:R.narExOf(S,ek),picked:true,fn:'_exTouch(\'narEx:'+ek+'\');mkNarEx.bind(null,\''+ek+'\')',fk:'mkex:narex:'+ek+':',note:''}); });
   return out; }
 function _exNorm(t){ return String(t||'').replace(/\s+/g,''); }
@@ -7964,7 +8021,8 @@ function renderMake(){
   h+='<div class="mk-h"><h3 id="mkHead" tabindex="-1">'+((no&&!(no==='식전'&&/^식전/.test(_mkName(k))))?'<span class="mk-hn">'+esc(no)+'</span> · ':'')+_pkName(esc(_mkName(k)),k===peak&&!off)+'</h3>'
     +'</div>';   /* ★순간 쪽 «이 순간 빼기» 글 단추(.mk-drop) 금지 — 2026-10-03 사용자 지시로 삭제 [MK_NO_DROP_LINK 2026-10-03 사장님 «빼기는 예식 흐름의 ✓/＋에서만»] · 뺀 순간 쪽(«이 순간을 뺐어요 · 다시 넣기»)은 남긴다 — 옛 초안(S.mk.drop)이 그 쪽을 연다 */
   var one=(R.CARDS[k]&&R.oneOf(k,S))||(k==='guest'?'하객이 들어와 자리에 앉는 동안 안내가 흘러요.':k==='_after'?AFTER_CARD.one:'');   /* [AFTER_FIX_196] */
-  if(one||sec) h+='<p class="mk-one">'+esc(_n2(one.replace(/\((?:한 분 1분쯤|3분 안팎)\)/,'')))+(sec&&k!=='guest'?' <span class="mk-sec-t">'+esc(R.secTxt(sec))+'</span>':'')+'</p>';
+  var _dnH=k==='declare'&&_dnNarr(); if(_dnH) one=ME_DECL_NAR.headOf(S.declPick)+'.';   /* ★[DECL_NAR_TEXT3_1204 ①] 나레이션 길 머리 설명 · 길이 = 고른 안 값(decl-nar.js spanOf = sec · [DECL_C_FORMAL_1204] 사람 구간 없음 · [DECL_FIVE_1204] 안 고름 = 0 → 길이 표시 없음) · 마침표는 다른 순간 머리 설명과 같게 */
+  if(one||sec) h+='<p class="mk-one">'+esc(_n2(one.replace(/\((?:한 분 1분쯤|3분 안팎)\)/,'')))+(sec&&k!=='guest'&&!(_dnH&&!ME_DECL_NAR.spanOf(S.declPick))?' <span class="mk-sec-t">'+esc(_dnH?'약 '+ME_DECL_NAR.spanOf(S.declPick)+'초':R.secTxt(sec))+'</span>':'')+'</p>';
   /* [R2-27] ② 순간 쪽 설명에서만 «(한 분 1분쯤)»을 뗀다 — 바로 아래 차례 줄이 사람마다 시간을 말한다(① 미리 보기 · ② 첫 쪽 펼침은 그대로)
      ★[R2_SPEECH_LEN_1014] 축사 «(3분 안팎)»도 같다 — 바로 뒤 «약 n분»(길이 칩)과 한 줄에 다른 숫자가 남았다(1분을 고르면 «(3분 안팎). 약 1분») */
   /* ★설명 줄과 그림 사이 «반지는 단상 위에 미리 놓아 둬요» 따로 줄 금지 — 2026-10-07 사용자 지시로 옮김 [SAME_PLACE · RING_STAGE] (사장님 «다른 곳과 형태 · 배치가 다른 것 점검») 그림 위에 안내가 붙은 쪽은 반지뿐이었다 → «당일 챙길 것» 반지 줄 아래 작은 글(다른 쪽 «예식 7일 전까지»와 같은 자리) */
@@ -8001,7 +8059,7 @@ function renderMake(){
        두 갈래의 차이는 «나레이션 자세히»(같은 줄 오른쪽) 한 곳이 말하고, 안 골랐을 때는 칩 바로 아래 한 줄(_lChipRow · ls-gnote)만. ★«먼저 골라 주세요» 상자 금지 — 2026-10-06 사용자 지시로 삭제 */
     if(_vpAsk){}
     else { var _scn=(k==='entry'&&window.EntryMusic&&EntryMusic.sceneHtml)?EntryMusic.sceneHtml():''; h+=_scn;   /* ★★[ENTRY_SCENE_1012 2026-10-12 사장님 «일단 전부 올려»] 입장 «음악과 함께 듣기»(그래프 · 긴 알약) = 고르기 칸 바로 아래 · 흐름 위 — 시험실 PLAYER_ORDER · SCENE_FIRST(고르기 → 듣기 → 흐름 → 글) · 이 기기에 올린 곡이 있을 때만 · 아래 흐름 줄은 그대로 한 줄(merge-guard 표식) */
-      h+=_mkFlow(k,(_pn>=2&&!_scn)?lb:'',_sayOn?_sayRef+_mkSayTop(k,_sayRef):_sayRef);   /* ★[SAY_INLINE_1123] 두 분이 할 말이 있는 순간 = 참고 예시 칩 줄 · 왜 적는지 한 줄이 «이 순간 전체 듣기» 바로 아래(흐름 위) — 누른 예시 글이 바로 아래 차례 줄에서 바뀐다 */   /* ★[ONE_PLAY_1013 2026-10-13 사장님 «플레이 위아래 두 개» → «a»] 곡을 골라 장면이 서면 «이 순간 전체 듣기»는 장면 알약 하나(음악과 함께 · 다음 줄까지) — 이 알약을 다시 함께 그리지 말 것 */
+      if(!(k==='declare'&&_dnNarr())) h+=_mkFlow(k,(_pn>=2&&!_scn)?lb:'',_sayOn?_sayRef+_mkSayTop(k,_sayRef):_sayRef);   /* [DECL_NAR_PICK_1204] 나레이션 길 = 문구 고르기 아래 «이렇게 읽어요»가 이 자리의 흐름(엔진 연결 전 사람 판 흐름을 그리지 않는다) */   /* ★[SAY_INLINE_1123] 두 분이 할 말이 있는 순간 = 참고 예시 칩 줄 · 왜 적는지 한 줄이 «이 순간 전체 듣기» 바로 아래(흐름 위) — 누른 예시 글이 바로 아래 차례 줄에서 바뀐다 */   /* ★[ONE_PLAY_1013 2026-10-13 사장님 «플레이 위아래 두 개» → «a»] 곡을 골라 장면이 서면 «이 순간 전체 듣기»는 장면 알약 하나(음악과 함께 · 다음 줄까지) — 이 알약을 다시 함께 그리지 말 것 */
       /* [EX_ROW] 스튜디오 판 하객 맞이 넷(안내 멘트) · 식전 영상 소개 넷(소개 멘트)은 위쪽 칩 줄로 옮겼다 */ }
     if(k==='tribute'&&R.crossTribute(S)) h+='<p class="ls-why">편지를 각자 부모님께 쓰셔서, 인사말은 서로의 부모님께 드려요(신랑 → 장인 · 장모님, 신부 → 시부모님).</p>';
     /* ★흐름 아래 «참고 예시» 따로 덩어리(보기만 하는 예시 · 덕담 · 축사 · 성혼 선언의 칩 줄 + .mk-rsel 예시 글) 금지 — 2026-11-23 사용자 지시로 삭제 · 되살리지 말 것 [SAY_INLINE_VIEW_1123]
@@ -9135,7 +9193,7 @@ function _prRoleMo(k,id,q){ var rs=q.filter(function(x){ return x.k===k; }); if(
   else if((id==='free'||(id==='declare'&&!(RitualOpen.onOf(S,'bless')&&RitualOpen.declBlessOf(S)==='yes')))) st.push(['마치면','마이크를 디렉터에게 돌려주세요. 앞으로 나오셨다면 자리로 돌아가 앉아 주세요.']);   /* ★[B2_GEUL_04] 축사 · 귀석하는 선언 — 마이크를 돌려주는 끝 동작 · 선언 뒤 같은 분이 덕담을 이으면(P16 · declBless yes) 이 줄을 붙이지 않는다 */
   else if(!ret&&(PR_ROLES.filter(function(r){ return r.id===id; })[0]||{}).ret||(!ret&&k==='candle')) st.push(['마치면','자리로 돌아가 앉아 주세요']);
   var no=_mkNo(k); return {n:(no&&no!=='식전'?no+' ':'')+_mkName(k),s:st}; }
-function _prRoleOf(id){ if(!ENG) return null; var R0=PR_ROLES.filter(function(r){ return r.id===id; })[0]; if(!R0) return null; var rows=_lRows(), q;
+function _prRoleOf(id){ if(!ENG) return null; if(id==='declare'&&_dnNarr()) return null;   /* [DECL_NAR_TEXT3_1204 ②] 나레이션 길 = 읽어 주실 분이 없다 → «이 역할 전달하기» 카드도 없다 */ var R0=PR_ROLES.filter(function(r){ return r.id===id; })[0]; if(!R0) return null; var rows=_lRows(), q;
   _prRoleCtx=true; try{ q=_lRefExpand(_lSteps(ENG,rows)); }catch(e){ _prRoleCtx=false; return null; } _prRoleCtx=false;   /* [PR_SIMPLE_1124] ④ 완성에서도 ③ 연습과 같은 줄로 */
   var ms=[]; R0.ks.forEach(function(k){ if(rows.indexOf(k)<0) return; var m=_prRoleMo(k,id,q); if(m) ms.push(m); }); if(!ms.length) return null;
   /* ★[B2_NA_04 2026-11-06 BATCH2 나04] 성혼 선언을 읽은 분이 첫 덕담도 이어서 하면(엔진은 마이크를 그대로 잇는다) — 선언 몫 끝에 «자리로» 대신 이어서 덕담 · 덕담 원고 전체 · 덕담 뒤 마이크 돌려주기 */
@@ -9584,6 +9642,7 @@ function _lSceneName(st){
   if(st.k==='entry'&&/entry-out|entry-bow/.test(s)) return 'entry-look';   // 옛 초안 · 옛 코스의 입장 끝 줄   // [BOW_VIDEO_OFF 2026-09-26] 맞절도 바라보기 영상 · 절 영상은 만들지 않는다 · [MATJEOL_1011] 입장 끝 맞절 줄도
   if(st.k==='tribute'&&/bow-groom/.test(s)) return 'tribute';      // [BOW_VIDEO_OFF] 신랑 큰절도 인사 영상
   if(st.k==='_close') return 'close';
+  if(st.k==='free'||st.k==='midvid'){ var _vk=RitualOpen.videoKeys(st.k,S); if(_vk&&_vk[0]) return _vk[0]; }   /* ★[SCENE_FREE_1204 J-1204-03] 축사 칸(free)의 영상은 speech · 식중 영상(midvid)은 free 파일 — 이름을 k 그대로 쓰면 축사 크게 보기에 식중 영상(free.mp4)이 나왔다(SPEECH_SONG_1115 · MID_OK_1116 뒤 이름이 갈림) · 엔진 videoKeys 한 곳을 따른다 */
   return st.k;
 }
 /* ★[A11Y_RADIO 2026-09-25 코워크 추가전달 3장] ② 칩 묶음(radiogroup)은 방향키로 옮기며 고른다 — 고른 칩만 Tab 으로 들어간다(roving tabindex).
@@ -11168,7 +11227,7 @@ function _blessSite(){ var c=_mkChk(), q=_mkItems('bless').filter(function(x){ r
    (② 참고 예시도 같은 꼴 · «인쇄해 드려요»라 하면서 인쇄본과 다른 글을 보이지 않게 · 한 칸만 있으면 이름 없이) */
 /* ★★[DECL_REF_PRINT 2026-10-23 검토 151-1 1)] 글 = 두 분이 ② 참고 예시에서 고른 선언문(S.declRef = 표 번호 · 안 고르면 1 = DECLBY.nar) · 이름은 «신랑 신부는» 자리에 «신랑 ○○○ 군과 신부 ○○○ 양은»(원문 514 꼴 · 관리자 낭독 카드와 같은 규칙) */
 function _declTxt(n){ n=+n||1; return (n>1&&DECLBY.alt&&DECLBY.alt[n-2])||DECLBY.nar; }
-function _declNar(){ var s=_declTxt(S.declRef), g=String((CUST&&CUST.groom)||'').replace(/\s/g,''), b=String((CUST&&CUST.bride)||'').replace(/\s/g,'');
+function _declNar(){ if(_dnOn()) return _declLead(_declTxt(S.declRef));   /* [DECL_NAR_PICK_1204] 켜진 날은 화면 · 인쇄가 같은 첫머리 «신랑 ○○○ 군, 신부 ○○○ 양은,» */ var s=_declTxt(S.declRef), g=String((CUST&&CUST.groom)||'').replace(/\s/g,''), b=String((CUST&&CUST.bride)||'').replace(/\s/g,'');
   return (_exNmOk(g)&&_exNmOk(b)&&/^(이제 )?신랑 신부는 /.test(s))?s.replace(/^(이제 )?신랑 신부는 /,'$1신랑 '+g+' 군과 신부 '+b+' 양은 '):s; }
 /* [DECL_REF_PRINT] 참고 예시 칩의 «지금 고른 것» — 성혼 선언은 저장한 표 번호(S.declRef)를 따른다(분위기 정렬로 화면 차례가 바뀌어도 같은 글) · 다른 자리는 종전대로 이 탭에서 누른 번호 */
 function _refCur(k,sets){ var v=k==='declare'?null:(LS.ref||{})[k], _wn=k==='declare'?null:(LS.refN||{})[k]; if(_wn!=null) sets.forEach(function(st,j){ if(+((st[0]||{}).n)===_wn) v=j; });   /* [B2_NA_42] 고른 예시는 표 번호로 따라간다 — 신부부터로 목록이 줄어도 같은 예시(새 목록의 «참고 예시 1») */   /* [B2_NA_39] 성혼 선언은 저장된 번호(S.declRef) 하나를 화면 · 카드 · 대본이 함께 읽는다(취소하면 함께 돌아간다) */ _rf={free:4}[k]; if(v==null&&(k==='bless'||k==='free')){ var _sw=''; try{ var _R=RitualOpen; _sw=k==='bless'?_R.whoLabel(_R.BLESS_WHO,(_R.blessWhoOf(S)||[])[0]):_R.whoLabel(_R.GUEST_WHO,_R.speechWhoOf(S)); }catch(e){ _sw=''; } _sw=String(_sw||'').replace(/아버님$/,'아버지').replace(/어머님$/,'어머니'); if(_sw){ sets.forEach(function(st,j){ if(v==null&&String((st[0]||{}).who||'')===_sw) v=j; }); sets.forEach(function(st,j){ if(v==null&&st.some(function(p){ return String((p||{}).who||'')===_sw; })) v=j; }); } }   /* 첫 말하는 분이 맞는 예시 → 없으면 그분이 들어 있는 예시 */   /* ★[REF_WHO_FIRST_1123 2026-11-23 사장님 «전수점검»에서 본 것] 덕담 · 축사의 기본 예시 = 고른 분(덕담 첫째 분 · 축사 하실 분)이 첫 말하는 분인 예시 — «① 신랑 아버님 차례» 아래 «신부 아버지» 예시가 뜨던 어긋남 · 맞는 예시가 없으면 종전 기본(축사 표 4 REF_FIRST · 덕담 첫 예시) · 두 분이 직접 고른 예시(LS.ref)는 그대로 */ if(v==null&&_rf) sets.forEach(function(st,j){ if(v==null&&+((st[0]||{}).n)===_rf) v=j; });   /* ★[PRACTICE_WALK_1101 9] REF_FIRST — 축사 기본 예시 = 표 4(신부 친구 · 담백 · 억지 유머 · 긴 가상 일화 없음) · 표 차례는 그대로 · 함수 안에 둔다(검사가 이 함수만 떼어 돌린다) */ if(v==null&&k==='declare'){ var want=+S.declRef||1; sets.forEach(function(st,j){ if(v==null&&+((st[0]||{}).n)===want) v=j; }); } return Math.max(0,Math.min(v||0,sets.length-1)); }
@@ -12015,7 +12074,7 @@ function _applySaved(_sv,fresh){
   _exKeep1006();   /* [EX_TEXT_1006] 옛 예시 글로 만든 AI 소리는 그 글을 두 분 글로 · G3_OPEN 뒤(옮긴 글에 앞 두 문장을 또 붙이지 않게) */
   _pvFill();   /* [PV_FILL] AI 를 골랐는데 소개글이 빈 옛 초안 */
   if(window.BgmSlots){ var _bg=BgmSlots.clean(S.bgm); if(_bg) S.bgm=_bg; else delete S.bgm; }   /* [BGM_INFO_1023] 음악 칸 저장은 { S5:{m:'bed'}, S6:{m:'bed'} } 만 — 옛 «우리가 고른 곡» 기록(곡 이름 · 길이) · warm · studio · none 은 버린다 */
-  if(!ENTRY[S.entry])S.entry='A'; if(!LETTER[S.letter])S.letter='parent'; if(!TRIBUTE.modes[S.tribute])S.tribute='flower'; if(!TOAST[S.toast])S.toast='toast'; if(!(window.RitualOpen&&RitualOpen.savedOk('declare',S.declare)))S.declare='1';   /* [SAVED_OK] 옛 값('1' · '2' · 'clap')은 지키기 · [DECLARE_BY_PERSON] 더 쓰지 않는다 */ S.declareWho=(window.RitualOpen&&RitualOpen.declBy)?RitualOpen.declBy(S):'';   /* [DECLARE_ANYONE] 적은 글 다듬기 · 옛 gdad · bdad = 그 이름 · 옛 friend · narr · family = 아직 안 정함 */ if(!RINGWARM[S.ringwarm])S.ringwarm='family'; if(['none','wine','cake'].indexOf(S.valley)<0)S.valley='none'; if(S.bless!=='on'&&S.bless!=='off')S.bless='off'; if(S.ring!=='on'&&S.ring!=='off')S.ring='on'; if(S.song!=='family'&&S.song!=='live')S.song='family'; S.welcome='self';
+  if(!ENTRY[S.entry])S.entry='A'; if(!LETTER[S.letter])S.letter='parent'; if(!TRIBUTE.modes[S.tribute])S.tribute='flower'; if(!TOAST[S.toast])S.toast='toast'; if(!(window.RitualOpen&&RitualOpen.savedOk('declare',S.declare)))S.declare='1';   /* [SAVED_OK] 옛 값('1' · '2' · 'clap')은 지키기 · [DECLARE_BY_PERSON] 더 쓰지 않는다 */ S.declareWho=(window.RitualOpen&&RitualOpen.declBy)?RitualOpen.declBy(S):''; if(S.declHow!=='narr'&&S.declHow!=='person') S.declHow=''; if(!(window.ME_DECL_NAR&&ME_DECL_NAR.PICKS[S.declPick])) S.declPick='';   /* [DECL_NAR_PICK_1204] 옛 초안 = 안 고름(가족 · 지인 판) · 모르는 문구 = 기본 C */   /* [DECLARE_ANYONE] 적은 글 다듬기 · 옛 gdad · bdad = 그 이름 · 옛 friend · narr · family = 아직 안 정함 */ if(!RINGWARM[S.ringwarm])S.ringwarm='family'; if(['none','wine','cake'].indexOf(S.valley)<0)S.valley='none'; if(S.bless!=='on'&&S.bless!=='off')S.bless='off'; if(S.ring!=='on'&&S.ring!=='off')S.ring='on'; if(S.song!=='family'&&S.song!=='live')S.song='family'; S.welcome='self';
   courseStarted=true; _doneSaved=!!_sv.sv; _restored=true; _who=_sv.who||_who; buildSteps();
   // [ORD_INTRO2] 안내가 두 화면이 되며 단계가 하나 늘었다 — v 없는 옛 초안은 idx를 한 칸 밀어 같은 자리로 되돌린다
   var _si=Math.floor(+_sv.idx); if(!isFinite(_si)||_si<0) _si=0; if(!(_sv.v>=2) && _si>0) _si++;   /* ★[IDX_SANE 2026-10-09 A~Z 점검 2라운드 A2-20] 깨진 자리(음수 · 글자)는 처음으로 — 종전엔 빈 화면(«reading 'k'»)이 됐고 서버 초안으로 다시 열어도 그 자리가 이어졌다 */
@@ -12412,7 +12471,7 @@ window.ME_ADV_PAGE={
   hideOn:function(){ return !!document.getElementById('ob_rpViewer'); }   // [PREVIEW_LINK_V1] 미리듣기 중엔 숨김 — 소리를 듣는 자리라 말 걸 자리가 아니다(한 화면 한 상담사 · mypage 와 같은 판단)
 };
 </script>
-<script src="/assets/ritual-preview-link.js?v=1122t1"></script>
+<script src="/assets/ritual-preview-link.js?v=1205dk"></script>
 <script src="/assets/advisor-widget.js"></script>
 </body>
 </html>

@@ -39,7 +39,8 @@ platformSelfTest testSignupSignature testSignupSnap _testSignup testLoginRoundTr
 notifyTestAdminSms notifyTestCustomerByCode notifyTestKakao notifyTestKakaoAll addKakaoTemplate addT17 testKakaoT17 testKakaoAll setKakaoTemplates _nfTplMerge importKakaoTemplates _notifyCustomerEmail ZZ_kakaoTestAll
 aiMorningPreview aiHandoffNightFlush aiHandoffReminder dumpPendingAiHandoff clearAllPendingAiHandoff ZZ_tossPing
 adminConfirmBalance _adminConfirmBalanceCore adminConfirmMid _adminConfirmMidCore adminConfirmMidBalance _adminConfirmMidBalanceCore adminConfirmExtra _confirmDepositCore
-aiCostSummary24h aiQuestionLog`.split(/\s+/).filter(Boolean);
+aiCostSummary24h aiQuestionLog
+testPrepCheckSendMe testEveReminderSendMe`.split(/\s+/).filter(Boolean);
 
 // FNS 에 있지만 서버 길(예약 실행 · doPost)에서도 부르는 «두 쓰임» — _requireAdmin 대신 첫 줄 _gsr_() 로 닫는다. 여기 이름을 늘리지 말 것.
 const FNS_LATER = ['aiAlertAdmin'];
@@ -132,7 +133,7 @@ function staticChecks(src) {
 for (const m of staticChecks(SRC)) bad(m);
 
 // ── 행동 ──
-const OWNER = 'side.minds.1616@gmail.com';
+const OWNER = 'studio-owner@example.test';   // [OWNER_MAIL_PROP_1204] 실제 메일을 쓰지 않는다 — 아래에서 스크립트 속성 ADMIN_OWNER_EMAILS 에 넣고 돈다
 const SELF_EDITOR = 'boss@momentedit.test';   // [OWNER_SELF] 목록에 없는 편집기 계정
 const DEPLOYER = 'owner@sim.test';   // [OWNER_SELF] 웹 앱 화면은 배포한 계정의 권한으로 돈다
 // setEmail(e) = 웹 앱 화면을 연 사람 e(권한 주인은 배포한 계정) · setEmail(e, e) = e 가 편집기에서 직접 돌린 실행
@@ -145,6 +146,7 @@ if (!blocked(() => G._requireAdmin())) bad('행동: 익명 실행에서 _require
 setEmail('someone@example.com');    // 소유자 아닌 계정
 if (!blocked(() => G.setAdminAccount('x', 'pw-123456', 'x'))) bad('행동: 소유자 아닌 계정이 setAdminAccount 를 지난다');
 for (const n of RENAMED) { if (typeof G[n] === 'function') bad(`행동: ${n} 이 아직 전역 공개 함수다`); }
+try { G.PropertiesService.getScriptProperties().setProperty('ADMIN_OWNER_EMAILS', OWNER); } catch (e) {}   // [OWNER_MAIL_PROP_1204] 소유자 목록은 코드가 아니라 속성에서
 setEmail(OWNER);
 try { G._requireAdmin(); } catch (e) { bad('행동: 소유자(편집기)인데 _requireAdmin 이 막는다 — ' + e.message); }
 setEmail('');
