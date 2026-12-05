@@ -9642,6 +9642,7 @@ function _lSceneName(st){
   if(st.k==='entry'&&/entry-out|entry-bow/.test(s)) return 'entry-look';   // 옛 초안 · 옛 코스의 입장 끝 줄   // [BOW_VIDEO_OFF 2026-09-26] 맞절도 바라보기 영상 · 절 영상은 만들지 않는다 · [MATJEOL_1011] 입장 끝 맞절 줄도
   if(st.k==='tribute'&&/bow-groom/.test(s)) return 'tribute';      // [BOW_VIDEO_OFF] 신랑 큰절도 인사 영상
   if(st.k==='_close') return 'close';
+  if(st.k==='free'||st.k==='midvid'){ var _vk=RitualOpen.videoKeys(st.k,S); if(_vk&&_vk[0]) return _vk[0]; }   /* ★[SCENE_FREE_1204 J-1204-03] 축사 칸(free)의 영상은 speech · 식중 영상(midvid)은 free 파일 — 이름을 k 그대로 쓰면 축사 크게 보기에 식중 영상(free.mp4)이 나왔다(SPEECH_SONG_1115 · MID_OK_1116 뒤 이름이 갈림) · 엔진 videoKeys 한 곳을 따른다 */
   return st.k;
 }
 /* ★[A11Y_RADIO 2026-09-25 코워크 추가전달 3장] ② 칩 묶음(radiogroup)은 방향키로 옮기며 고른다 — 고른 칩만 Tab 으로 들어간다(roving tabindex).

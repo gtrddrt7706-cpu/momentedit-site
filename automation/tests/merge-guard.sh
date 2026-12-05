@@ -25607,3 +25607,10 @@ chk "pr.setProperty('TEST_WED_PREV', JSON.stringify({ code: code, prev: prev }))
 chk 'function testWedRestoreMe()' automation/platform/70_journey.gs 1
 # ★[COUNT_ROUTE_1204 2026-12-04 COO · 5-9 J-1129-101] 숫자 점검 함수에 경로별 상담 신청 건수 — 고른 칸 이름만 · 자유 글 버림 · 시험 뺌
 chk "var r0 = String(bg(rv, '경로') || '').split(' · ')\[0\].trim()" automation/admin/admin.gs 1
+# ★[LP_STALE_1204 J-1204-03 · 4-1 12/4 15:39] listen-page · rec-upload 기대값을 바뀐 화면(결정)에 맞춤 — 검사를 끄지 않고 기대만 고친다
+chk 'LP_STALE_1204' scripts/audit/rec-upload.mjs 3
+chk 'LP_STALE_1204' scripts/audit/listen-page.mjs 32
+# ★[SCENE_FREE_1204 J-1204-03] 크게 보기 장면 이름 — 축사(free)는 speech · 식중 영상(midvid)은 free 파일(엔진 videoKeys) · k 그대로 쓰면 축사에 식중 영상이 나온다
+chk 'SCENE_FREE_1204' order-preview.html 1
+chk 'SCENE_FREE_1204' scripts/audit/listen-page.mjs 1
+chk "if(st.k==='free'||st.k==='midvid'){ var _vk=RitualOpen.videoKeys(st.k,S);" order-preview.html 1
