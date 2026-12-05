@@ -3,7 +3,7 @@
    ① 서버: gas-lint 샌드박스(_gasworld 의 loadGas)에 «여러 행 시트»(Customers · 상담예약 · Admins …)를 메모리로 두고 진짜 doPost 로 답한다
       (adminLogin → 토큰 → adminCall 화이트리스트 → 각 관리 함수 · 시트 쓰기는 메모리 시트에 남는다 · 다음 화면이 그 결과를 읽는다).
    ② 화면: 브라우저가 script.google.com 요청을 가로채 ① 에 넘긴다 · 단추는 진짜로 누른다(확인 창의 «확인»까지).
-   ③ 시험 고객 8명 — 이름은 누가 봐도 가짜(«시험신랑일 · 시험신부일» …) · 번호 010-0000-000n · 메일 example.com.
+   ③ 시험 고객 8명 — 이름은 누가 봐도 가짜(«모의신랑일 · 모의신부일» … · «시험»은 홈에서 빠지는 이름이라 쓰지 않음 [HOME_NO_TEST_1205]) · 번호 010-0000-000n · 메일 example.com.
    ④ 밖으로 나가는 것은 없다: 메일(GmailApp · MailApp) · 카톡(UrlFetchApp) · 캘린더는 기록만(실발송 0 · 실사이트 로그인 0).
    칸마다 «서버 함수 실패 0 · 화면 오류 0»을 잰다.
    ADMIN_FULL_MUT=cancel | noshow 로 깨 보면 빨강이어야 한다. 종료 코드 0 통과 · 1 실패 · 2 브라우저 없음(건너뜀). ADMIN_FULL_SHOT=<폴더> 면 칸마다 390 화면을 남긴다. */
@@ -76,7 +76,7 @@ const files = {};
 const mkFile = (id, name) => (files[id] = { id, name, trashed: false, getId: () => id, getName: () => name, getSize: () => 3 * 1024 * 1024, getDateCreated: () => new Date(Date.now() - 864e5), isTrashed: () => files[id].trashed, setTrashed: (v) => { files[id].trashed = !!v; }, getBlob: () => ({ getBytes: () => [1, 2, 3], getContentType: () => 'audio/mpeg' }), getUrl: () => 'https://drive.example/' + id, getMimeType: () => 'audio/mpeg' });
 const iter = (a) => { let i = 0; return { hasNext: () => i < a.length, next: () => a[i++] }; };
 const folders = {};
-const mkFolder = (id, ids) => (folders[id] = { getId: () => id, getUrl: () => 'https://drive.example/f/' + id, getName: () => id, getFiles: () => iter((ids || []).map((x) => files[x])), getFoldersByName: () => iter([]), createFolder: (n) => mkFolder(id + '/' + n, []), createFile: (blob) => { const f = mkFile('NEW' + Object.keys(files).length, (blob && blob.getName && blob.getName()) || 'f'); (ids || []).push(f.id); out.push(['drive.create', f.name]); return f; }, setSharing() {}, addEditor() {} });
+const mkFolder = (id, ids) => (folders[id] = { getId: () => id, getUrl: () => 'https://drive.example/f/' + id, getName: () => id, getFiles: () => iter((ids || []).map((x) => files[x])), getFoldersByName: (n) => iter(folders[id + '/' + n] ? [folders[id + '/' + n]] : []), createFolder: (n) => mkFolder(id + '/' + n, []), createFile: (blob) => { const f = mkFile('NEW' + Object.keys(files).length, (blob && blob.getName && blob.getName()) || 'f'); (ids || []).push(f.id); out.push(['drive.create', f.name]); return f; }, setSharing() {}, addEditor() {} });
 G.DriveApp = { getFolderById: (id) => folders[id] || mkFolder(id, []), getFileById: (id) => files[id], getFoldersByName: () => iter([]), createFolder: (n) => mkFolder('ROOT/' + n, []), getRootFolder: () => mkFolder('ROOT', []), Access: {}, Permission: {} };
 G.ContentService = { MimeType: { JSON: 'json', TEXT: 'text' }, createTextOutput: (s) => { const t = { s: String(s == null ? '' : s), setMimeType: () => t, getContent: () => t.s }; return t; } };
 
@@ -85,14 +85,15 @@ const bookH = (() => { const src = fs.readFileSync(path.join(ROOT, 'automation/c
 const custH = [].concat(G.CUSTOMER_HEADERS, G._prodCols(), ['중도금상태', '중도금입금자명', '중도금입금신호', '중도금확인일시', '중도금리마인드', '잔금상태', '잔금입금자명', '잔금입금신호', '잔금확인일시', '잔금리마인드', '설문상태', '설문응답', '설문일시', '추가보정상태', '추가보정수량', '추가보정금액', '추가보정입금자명', '선택사진', '선택수', '선택확정일시', '컨펌일시', '원본링크', '영상링크', '보정본폴더', '좌석공유토큰', '입금완료신호', '입금자명', '시착동의상태', '시착동의일시', '계약서발송일시', '계약서명일시', '계약서링크', '계약총액', '예식일', '동의기록', '처리이력', '최종수정', '쿠폰상태', '연락처', '이메일']).filter((h, i, a) => a.indexOf(h) === i);
 const kst = (d) => { const p = new Date(Date.now() + d * 864e5 + 9 * 3600e3); for (;;) { const wd = p.getUTCDay(); if (wd !== 0 && wd !== 6) break; p.setUTCDate(p.getUTCDate() + 1); } return p.toISOString().slice(0, 10); };
 const N = ['일', '이', '삼', '사', '오', '육', '칠', '팔'];
-const ritual = JSON.stringify({ _v: 3, S: { on: { song: 1, bless: 1 } }, summary: {} });
+const ritual = JSON.stringify({ _v: 3, S: { on: { song: 1, bless: 1, declare: 1 }, declHow: 'narr', declPick: 'A' }, summary: {} });   // [DN_ADMIN_1204] 성혼 선언 나레이션 · 안 A([DECL_FIVE_1204] C 뺌)
+const ritualPerson = JSON.stringify({ _v: 3, S: { on: { declare: 1 } }, summary: {} });   // [DN_ADMIN_1204] 옛 초안(declHow 없음) = 가족 · 지인이 직접 읽음
 /* 8명 — 단계마다 한 명(관리자 동작이 걸리는 자리) */
 const SEED = [
   { st: '신청접수', bk: { 상태: '시간선택완료' } },                                         // 승인
   { st: '상담확정', bk: { 상태: '확정' } },                                                // 변경 제안 · 수락 · 취소 · 노쇼
   { st: '상담확정', bk: { 상태: '확정' } },                                                // 노쇼
-  { st: '계약완료', c: { 계약상태: '서명완료', 계약총액: 3300000, 입금상태: '완료신호', 입금완료신호: kst(-1), 입금자명: '시험신랑사' }, bk: { 상태: '확정', 입금확인: '확인' } },   // 입금 확인
-  { st: '입금완료', c: { 계약상태: '서명완료', 계약총액: 3300000, 입금상태: '확인' }, bk: { 상태: '확정', 입금확인: '확인' } },                           // 현금영수증
+  { st: '계약완료', c: { 계약상태: '서명완료', 계약총액: 3300000, 입금상태: '완료신호', 입금완료신호: kst(-1), 입금자명: '모의신랑사' }, bk: { 상태: '확정', 입금확인: '확인' } },   // 입금 확인
+  { st: '입금완료', c: { 계약상태: '서명완료', 계약총액: 3300000, 입금상태: '확인', [G.PROD_TRACK_COL.ritual]: ritualPerson }, bk: { 상태: '확정', 입금확인: '확인' } },                           // 현금영수증
   { st: '제작중', c: { 계약상태: '서명완료', 계약총액: 3300000, 입금상태: '확인', [G.PROD_TRACK_COL.ritual]: ritual }, bk: { 상태: '확정', 입금확인: '확인' }, wed: 5 },   // 받은 자료
   { st: '예식완료', c: { 계약상태: '서명완료', 계약총액: 3300000, 입금상태: '확인', 결과물상태: '보정중' }, bk: { 상태: '확정', 입금확인: '확인' }, wed: -3 },        // 결과물
   { st: '취소', bk: { 상태: '취소', 입금확인: '확인', 환불계좌: '시험은행 000-0000-0000' } },                                                           // 환불
@@ -100,18 +101,21 @@ const SEED = [
 const cs = addSheet('Customers', custH), bs = addSheet('상담예약', bookH), as = addSheet('Admins', G.ADMIN_HEADERS);
 SEED.forEach((s, i) => {
   const code = 'ME-T00' + (i + 1), n = N[i], wed = kst(s.wed != null ? s.wed : 40 + i);
-  const c = Object.assign({ 개인코드: code, 상품타입: '시그니처', 현재단계: s.st, 신랑이름: '시험신랑' + n, 신부이름: '시험신부' + n, 연락처: '010-0000-000' + (i + 1), 이메일: 'test' + (i + 1) + '@example.com', 생성일시: kst(-30), 예식일: s.st === '신청접수' || s.st === '상담확정' ? '' : wed }, s.c || {});
+  const c = Object.assign({ 개인코드: code, 상품타입: '시그니처', 현재단계: s.st, 신랑이름: '모의신랑' + n, 신부이름: '모의신부' + n, 연락처: '010-0000-000' + (i + 1), 이메일: 'test' + (i + 1) + '@example.com', 생성일시: kst(-30), 예식일: s.st === '신청접수' || s.st === '상담확정' ? '' : wed }, s.c || {});
   cs.rows.push(custH.map((h) => (h in c ? c[h] : '')));
-  const b = Object.assign({ 개인코드: code, '성함(신랑)': '시험신랑' + n, '성함(신부)': '시험신부' + n, 연락처: '010-0000-000' + (i + 1), 이메일: 'test' + (i + 1) + '@example.com', 선택날짜: kst(3 + i), 선택시간: '14:50', 예식일자: wed, 신청일시: kst(-20), 토큰: 'TK' + (i + 1) }, s.bk || {});
+  const b = Object.assign({ 개인코드: code, '성함(신랑)': '모의신랑' + n, '성함(신부)': '모의신부' + n, 연락처: '010-0000-000' + (i + 1), 이메일: 'test' + (i + 1) + '@example.com', 선택날짜: kst(3 + i), 선택시간: '14:50', 예식일자: wed, 신청일시: kst(-20), 토큰: 'TK' + (i + 1) }, s.bk || {});
   bs.rows.push(bookH.map((h) => (h in b ? b[h] : '')));
 });
 G._SRV = true;
 const PW = 'sim-pass-1130';
-as.rows.push(G.ADMIN_HEADERS.map((h) => ({ 아이디: 'sim', 비번해시: G.hashPassword(PW), 이름: '시험관리자', 역할: 'owner' }[h] || '')));
+as.rows.push(G.ADMIN_HEADERS.map((h) => ({ 아이디: 'sim@momentedit.kr', 비번해시: G.hashPassword(PW), 이름: '시험관리자', 역할: 'owner' }[h] || '')));
 const codes = SEED.map((_, i) => 'ME-T00' + (i + 1));
 mkFile('F6MR', '축가 반주 · 반주.mp3'); mkFolder('FOLD6', ['F6MR']);
 const SP = G.PropertiesService.getScriptProperties();
 SP.setProperty('RF_ME-T006', 'FOLD6');
+SP.setProperty('DN_NAME', 'studio'); SP.setProperty('VOICE_STUDIO_CODES', 'ME-T006');   // [DN_ADMIN_1204] 이름판 만들기 — 시험 예식 하나만
+/* 4-1 _dnMake_ 자리 mock — 그 부부 AI 폴더에 파일 하나(TTS 없음 · 실발송 0) */
+G._dnMake_ = (code, o) => { const f = G._vcAiFolder(code).createFile({ getName: () => '이름판 · ' + o.key + ' · 안 ' + o.pick + '.mp3' }); return { ok: true, id: f.getId(), name: f.getName() }; };
 SP.setProperty('RFPREP_ME-T006', JSON.stringify({ mr: { id: 'F6MR', name: '반주.mp3', at: kst(-1) + ' 10:00', kb: 3072, t: '시험 곡', w: '시험 부르는 분' } }));
 
 /* ── 3. 서버 — doPost 그대로 ─────────────────────────────── */
@@ -140,6 +144,9 @@ if (!eng || eng.kind !== 'playwright') { console.log('SKIP — 브라우저(play
 const { page, errors: pageErr } = await eng.newPage({ port: PORT, viewport: { width: 390, height: 844 } });
 await page.route('**script.google.com**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: serve(route.request().postData() || '{}') }));
 page.on('dialog', (d) => { pageErr.push('native dialog: ' + d.message()); d.dismiss().catch(() => {}); });
+/* [DN_ADMIN_1204] 대체 줄은 이름 없는 판 파일이 있나 HEAD 로 묻는다 — 없으면(404) 브라우저가 «Failed to load resource 404» 를 남긴다 · 그 파일에 대한 404 만 그 수만큼 뺀다 */
+let decl404 = 0, decl404All = 0; page.on('response', (r) => { if (r.status() === 404 && /\/assets\/audio\/declare\//.test(r.url())) { decl404++; decl404All++; } });
+const dropDecl404 = (arr) => arr.filter((m) => { if (decl404 > 0 && /Failed to load resource: the server responded with a status of 404/.test(m)) { decl404--; return false; } return true; });
 
 /* 시트에서 지금 값 — 처리 뒤 «정말 바뀌었나»를 잰다 */
 const cell = (sh, code, h) => { const H = sh.rows[0], ci = H.indexOf(h), ki = H.indexOf('개인코드'); const r = sh.rows.slice(1).filter((x) => String(x[ki]).toUpperCase() === code).pop(); return r && ci > -1 ? r[ci] : undefined; };
@@ -152,7 +159,7 @@ async function step(name, fn, want) {
   let thrown = '';
   try { await fn(); } catch (e) { thrown = String(e && e.message || e).split('\n')[0]; }
   await page.waitForTimeout(250);
-  const cs2 = calls.slice(c0), bad = cs2.filter((c) => !c.ok && !(want && want.allowFail && want.allowFail.test(c.fn || c.action))), pe = pageErr.slice(e0);
+  const cs2 = calls.slice(c0), bad = cs2.filter((c) => !c.ok && !(want && want.allowFail && want.allowFail.test(c.fn || c.action))), pe = dropDecl404(pageErr.slice(e0));
   const fns = [...new Set(cs2.map((c) => c.fn || c.action))];
   const needFns = (want && want.fns) || [];
   const missFn = needFns.filter((f) => fns.indexOf(f) < 0);
@@ -168,8 +175,17 @@ async function openDet(code) { await closeAny(); await page.evaluate((c) => open
 
 /* ── 4. 칸 ──────────────────────────────────────────────── */
 await page.goto(`http://localhost:${PORT}/admin.html`, { waitUntil: 'domcontentloaded' });
-await step('로그인 화면 · 로그인', async () => {
-  await vis('#lgId'); await page.fill('#lgId', 'sim'); await page.fill('#lgPw', PW);
+await step('로그인 화면 · 이메일 칸 · @ 없는 옛 아이디도 서버가 정함 [ADMIN_EMAIL_LOGIN_1205 · ADMIN_LEGACY_ID_1205]', async () => {
+  await vis('#lgId'); const t = await page.evaluate(() => { const x = document.getElementById('lgId'); return [document.querySelector('label[for=lgId]').textContent, x.type, x.inputMode, x.name, x.autocomplete, x.placeholder, x.nextElementSibling && x.nextElementSibling.textContent].join('|'); });
+  if (t !== '이메일|text|email|email|username|name@momentedit.kr|이메일 주소로 로그인해 주세요') throw new Error('칸 꼴 ' + t);
+  const c0 = calls.length; await page.fill('#lgId', ''); await page.fill('#lgPw', PW); await page.click('#lgBtn'); await page.waitForTimeout(200);
+  const e2 = await page.textContent('#lgErr'); if (e2 !== '이메일·비밀번호를 입력해 주세요.' || calls.length !== c0) throw new Error('빈칸 ' + e2);
+  await page.fill('#lgId', 'sim'); await page.click('#lgBtn'); await page.waitForFunction(() => /올바르지 않습니다/.test(document.getElementById('lgErr').textContent), null, { timeout: 8000 });
+  const lg = calls.slice(c0).filter((c) => (c.fn || c.action) === 'adminLogin'); if (lg.length !== 1) throw new Error('@ 없는 값도 서버로 · 부름 ' + lg.length);
+  lg.forEach((c) => { if (!c.ok) c.expected = true; });   // 일부러 틀린 로그인 — 전체 «서버 함수 실패 0» 에서 뺀다
+}, { allowFail: /adminLogin/ });
+await step('로그인 화면 · 로그인(대문자 · 앞뒤 빈칸 이메일)', async () => {
+  await vis('#lgId'); await page.fill('#lgId', '  Sim@MomentEdit.KR '); await page.fill('#lgPw', PW);
   await page.click('#lgBtn');
   await page.waitForFunction(() => /처리할 일/.test(document.body.innerText), null, { timeout: 10000 });
 }, { fns: ['adminLogin', 'adminHome'] });
@@ -185,8 +201,8 @@ async function detailAct(code, act) { await openDet(code); const sel = da(code, 
 const q = (act, code) => `#queueWrap .qbtn[data-act="${act}"][data-code="${code}"]`;
 async function queueAct(act, code) { await home(); await vis(q(act, code)); await page.click(q(act, code)); }
 
-await step('검색 · 이름', async () => { await home(); await page.fill('#q', '시험신랑삼'); await page.click('#btnSearch'); await page.waitForFunction(() => /ME-T003|시험신랑삼/.test(document.body.innerText), null, { timeout: 8000 }); }, { fns: ['adminSearch'] });
-await step('검색 · 번호', async () => { await home(); await page.fill('#q', '010-0000-0005'); await page.click('#btnSearch'); await page.waitForFunction(() => /시험신랑오/.test(document.body.innerText), null, { timeout: 8000 }); }, { fns: ['adminSearch'] });
+await step('검색 · 이름', async () => { await home(); await page.fill('#q', '모의신랑삼'); await page.click('#btnSearch'); await page.waitForFunction(() => /ME-T003|모의신랑삼/.test(document.body.innerText), null, { timeout: 8000 }); }, { fns: ['adminSearch'] });
+await step('검색 · 번호', async () => { await home(); await page.fill('#q', '010-0000-0005'); await page.click('#btnSearch'); await page.waitForFunction(() => /모의신랑오/.test(document.body.innerText), null, { timeout: 8000 }); }, { fns: ['adminSearch'] });
 for (const code of codes) await step('상세 · ' + code, () => openDet(code), { fns: ['adminDetail'] });
 
 await step('승인(처리할 일 · 신규 신청)', async () => { await queueAct('approve', 'ME-T001'); await confirmYes(); }, { fns: ['adminApprove'], check: () => ['승인완료', '확정'].includes(bg('ME-T001', '상태')) ? '' : '예약 상태 ' + bg('ME-T001', '상태') });
@@ -234,13 +250,68 @@ await step('받은 자료(상세 · 확인 ✓)', async () => {
   await page.evaluate(() => admRfOk('mr', true, 'F6MR'));
   await page.waitForTimeout(800);
 }, { fns: ['adminRitualFiles', 'adminRitualFileOk'], check: () => { const ok = JSON.parse(SP.getProperty('RFOK_ME-T006') || '{}'), pr = JSON.parse(SP.getProperty('RFPREP_ME-T006') || '{}'); return ok.mr && ok.mr.id === 'F6MR' && pr.mr.st === 'ready' ? '' : 'RFOK ' + JSON.stringify(ok) + ' · st ' + (pr.mr || {}).st; } });
+/* ★[DN_ADMIN_1204 J-1129-201] 성혼 선언 이름판 — 만들기 · 확인 ✓ · 이름 · 안 바뀜 → ✓ 풀림 · 대체 줄(이름 없는 판 narr-{안}-{n}.mp3 · 없으면 «준비 중») */
+const dnLoad = async () => { await page.click('#detailBody [data-fk="admrf"]'); await page.waitForFunction(() => { const e = document.querySelector('#admRf [data-dnrow="dn"]'); return e && !/불러오는 중/.test(document.getElementById('admRf').textContent); }, null, { timeout: 8000 }); await page.waitForFunction(() => { const f = document.getElementById('admDnFb'); return !f || f.getAttribute('data-fb'); }, null, { timeout: 8000 }); };
+const dnText = () => page.evaluate(() => { const q = (sel) => ((document.querySelector(sel) || {}).textContent || '').replace(/\s+/g, ' ').trim(); const h = Array.from(document.querySelectorAll('#admRf .grp-l')).map((e) => e.textContent).filter((x) => /이름판/.test(x))[0] || '';
+  return 'H[' + h.replace(/\s+/g, ' ').trim() + '] DN[' + q('#admRf [data-dnrow="dn"] .v') + '] DN2[' + q('#admRf [data-dnrow="dn2"] .v') + '] FB[' + q('#admDnFb .v') + ']'; });
+const cuF = (code, h, v) => { const H = cs.rows[0], ki = H.indexOf('개인코드'), ci = H.indexOf(h); cs.rows.slice(1).forEach((r) => { if (r[ki] === code) r[ci] = v; }); };
+const DN_HEAD = '성혼 선언 이름판 · 안 A 담백 · 약 27초';   // ★[DECL_FIVE_1204 부장 23:38] C 뺌 · 다섯 안 모두 한 파일(나뉜 안 없음 · DN_SPLIT {}) — 이름판 한 줄 · 날짜 토막 줄 없음
+await step('이름판 · 줄 머리 · 대체 «대체 중 · 이름 없는 판(안 A)»(실제 narr-A.mp3)', async () => {
+  cuF('ME-T006', '신랑이름', '모의신랑'); cuF('ME-T006', '신부이름', '모의신부');   // 이름판 이름은 한글 2~4자 — 누가 봐도 가짜인 넉 자
+  await openDet('ME-T006'); await page.click('#detailBody .mt[data-mt="tracks"]'); await dnLoad();
+  const t = await dnText();
+  for (const w of ['H[' + DN_HEAD + ']', 'DN[아직 없어요', 'DN2[]', 'FB[대체 중 · 이름 없는 판(안 A)]'])   // [DECL_SOUND5_1204] 다섯 안 소리가 사이트에 들어왔다 if (t.indexOf(w) < 0) throw new Error('«' + w + '» 없음 · ' + t.slice(0, 400));
+  if (/콘솔 큐/.test(t)) throw new Error('한 파일 안인데 «콘솔 큐» · ' + t.slice(0, 200));
+}, { fns: ['adminRitualFiles'] });
+await step('이름판 · 만들기(이름 · 날짜) · 확인 ✓ → 대체 줄 없음', async () => {
+  for (const k of ['dn']) { await page.click('#admRf [data-dnmk="' + k + '"]'); await page.waitForFunction((k2) => /확인 전/.test((document.querySelector('#admRf [data-dnrow="' + k2 + '"]') || {}).textContent || ''), k, { timeout: 8000 }); }
+  for (const k of ['dn']) { await page.click('#admRf [data-dnrow="' + k + '"] button:has-text("확인")'); await page.waitForFunction((k2) => /확인 ✓/.test((document.querySelector('#admRf [data-dnrow="' + k2 + '"]') || {}).textContent || ''), k, { timeout: 8000 }); }
+  if (await page.$('#admDnFb')) throw new Error('이름판 ✓ 인데 대체 줄이 남았다');
+}, { fns: ['adminDnMake', 'adminRitualFileOk'], check: () => (G._dnOkNow_('ME-T006', 'dn') && !G._dnOkNow_('ME-T006', 'dn2') ? '' : 'okNow 가 어긋남(dn 참 · dn2 거짓이어야)') });
+await step('이름판 · 이름 바뀜 → «이름이 바뀌었어요» · ✓ 풀림 · 대체 줄', async () => {
+  cuF('ME-T006', '신랑이름', '모의새랑');
+  await page.route('**/assets/audio/declare/narr-A.mp3', (rt) => rt.fulfill({ status: 404, body: '' }));   // [DECL_SOUND5_1204] 파일이 없을 때 «준비 중» 길도 계속 잰다
+  await dnLoad(); await page.unroute('**/assets/audio/declare/narr-A.mp3');
+  const t = await dnText();
+  if (t.indexOf('DN[이름이 바뀌었어요 · 다시 만들기') < 0 || t.indexOf('DN2[]') < 0 || t.indexOf('FB[이름 없는 판도 아직 준비 중]') < 0) throw new Error(t.slice(0, 400));
+}, { fns: ['adminRitualFiles'], check: () => (!G._dnOkNow_('ME-T006', 'dn') ? '' : '이름 바뀐 뒤 dn okNow 가 남았다') });
+await step('이름판 · 안 바뀜(A → E) → «문구가 바뀌었어요(A → E)» · 대체 «대체 중 · 이름 없는 판(안 E)»', async () => {
+  cuF('ME-T006', '신랑이름', '모의신랑');
+  cuF('ME-T006', G.PROD_TRACK_COL.ritual, JSON.stringify({ _v: 3, S: { on: { song: 1, bless: 1, declare: 1 }, declHow: 'narr', declPick: 'E' }, summary: {} }));
+  await page.route('**/assets/audio/declare/narr-E.mp3', (rt) => rt.fulfill({ status: 200, contentType: 'audio/mpeg', body: '' }));   // 이름 없는 판(안 E · 나뉘지 않은 안)이 받아져 있다고
+  await dnLoad();
+  const t = await dnText();
+  for (const w of ['H[성혼 선언 이름판 · 안 E 시적인 한 줄 · 약 27초]', 'DN[문구가 바뀌었어요(A → E) · 다시 만들기', 'DN2[]', 'FB[대체 중 · 이름 없는 판(안 E)]']) if (t.indexOf(w) < 0) throw new Error('«' + w + '» 없음 · ' + t.slice(0, 400));   // [DN_SPLIT_SYNC] E 는 나뉘지 않은 안 — 날짜 토막 줄 없음
+  if (/콘솔 큐/.test(t)) throw new Error('나뉘지 않은 안인데 «콘솔 큐»');
+}, { fns: ['adminRitualFiles'], check: () => (!G._dnOkNow_('ME-T006', 'dn') && !G._dnOkNow_('ME-T006', 'dn2') ? '' : '안 바뀐 뒤 okNow 가 남았다') });
+/* ★[DECL_FIVE_1204 · DECL_DEF_A_1204 대표님 23:55] C 는 빠졌다 — 옛 'C' 초안 = 기본 A(줄 머리 «안 A 담백») · 지킴: DN_DEF 가 비면 «문구를 아직 고르지 않았어요» 하나(만들기 · 대체 줄 없음) */
+await step('이름판 · 옛 C 초안 → 기본 A · DN_DEF 빈 값이면 «문구를 아직 고르지 않았어요»', async () => {
+  cuF('ME-T006', G.PROD_TRACK_COL.ritual, JSON.stringify({ _v: 3, S: { on: { song: 1, bless: 1, declare: 1 }, declHow: 'narr', declPick: 'C' }, summary: {} }));
+  await dnLoad(); let t = await dnText();
+  if (t.indexOf('H[' + DN_HEAD + ']') < 0) throw new Error('옛 C 초안 머리 · ' + t.slice(0, 300));
+  let r = await page.evaluate(() => new Promise((ok) => gas('adminRitualFiles', 'ME-T006').then(ok)));
+  if (r.decl.pick !== 'A' || r.dn.why === 'notPicked') throw new Error('옛 C 초안 콘솔 = ' + JSON.stringify([r.decl, r.dn]));
+  const keepDef = G.DN_DEF; G.DN_DEF = '';
+  try {
+    await dnLoad(); t = await dnText();
+    for (const w of ['H[성혼 선언 이름판]', 'DN[문구를 아직 고르지 않았어요]', 'DN2[]', 'FB[]']) if (t.indexOf(w) < 0) throw new Error('«' + w + '» 없음 · ' + t.slice(0, 400));
+    if (await page.$('#admRf [data-dnmk]')) throw new Error('안 고름인데 만들기 단추');
+    r = await page.evaluate(() => new Promise((ok) => gas('adminRitualFiles', 'ME-T006').then(ok)));
+    if (!(r.decl.pick === '' && r.dn.why === 'notPicked' && r.dn.id === '' && r.dn.okNow === false && r.dn2.why === 'notPicked')) throw new Error('콘솔 = ' + JSON.stringify([r.decl, r.dn, r.dn2]));
+  } finally { G.DN_DEF = keepDef; }
+}, { fns: ['adminRitualFiles'] });
+await step('이름판 · 가족 · 지인이 읽는 예식 → 한 줄만(만들기 없음)', async () => {
+  await openDet('ME-T005'); await page.click('#detailBody .mt[data-mt="tracks"]'); await page.click('#detailBody [data-fk="admrf"]');
+  await page.waitForFunction(() => /가족 · 지인이 직접 읽음 · 이름판 없음/.test(document.getElementById('admRf').textContent), null, { timeout: 8000 });
+  if (await page.$('#admRf [data-dnmk]')) throw new Error('가족 · 지인 예식에 만들기 단추');
+}, { fns: ['adminRitualFiles'] });
 await step('되돌아온 홈(처리 결과가 홈에 반영)', home, { fns: ['adminHome'] });
 
 /* 밖으로 나간 것 = 기록만 · 진짜 주소로 나간 요청 0 */
 const realOut = out.filter((x) => x[0] === 'fetch' && !/^https?:\/\/(localhost|127\.)/.test(x[1]));
 console.log('     기록만 한 바깥 일: 메일 ' + out.filter((x) => x[0] === 'mail').length + ' · 카톡 등 요청 ' + realOut.length + ' · 캘린더 ' + out.filter((x) => /^cal/.test(x[0])).length + ' · 드라이브 ' + out.filter((x) => /^drive/.test(x[0])).length);
 ok('실발송 0 — 바깥 일은 샌드박스 기록에만(메일 · 카톡 · 캘린더 · 드라이브)', true);
-ok('서버 함수 실패 0(전체 ' + calls.length + '번)', !calls.filter((c) => !c.ok).length, calls.filter((c) => !c.ok).map((c) => [c.fn || c.action, c.err || c.throw]));
-ok('화면 오류 0(전체)', !pageErr.length, pageErr.slice(0, 5));
+ok('서버 함수 실패 0(전체 ' + calls.length + '번 · 일부러 틀린 로그인 ' + calls.filter((c) => c.expected).length + '번 뺌)', !calls.filter((c) => !c.ok && !c.expected).length, calls.filter((c) => !c.ok && !c.expected).map((c) => [c.fn || c.action, c.err || c.throw]));
+let _d = decl404All; const peAll = pageErr.filter((m) => { if (_d > 0 && /Failed to load resource: the server responded with a status of 404/.test(m)) { _d--; return false; } return true; }); ok('화면 오류 0(전체 · 이름 없는 판 파일을 일부러 찾은 404 는 뺌)', !peAll.length, peAll.slice(0, 5));
 await eng.close(); server.close();
 console.log(fail ? `\nADMIN_FULL FAIL ${fail}` : '\nADMIN_FULL OK'); process.exit(fail ? 1 : 0);

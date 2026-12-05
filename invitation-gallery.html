@@ -208,7 +208,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 .gv-ver-cap{font-family:var(--serif-ko);font-size:11px;font-weight:300;letter-spacing:0.04em;
   color:var(--sub);margin-top:1px}
 @media(max-width:640px){.gv-verbar{padding:6px 12px 8px}}
-@media(prefers-reduced-motion:reduce){.gv-ver-b,.gv-ver-b::after{transition:none}}}:where(a,button,input,textarea,select,[tabindex]):focus{outline:none}:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius:2px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}</style>
+@media(prefers-reduced-motion:reduce){.gv-ver-b,.gv-ver-b::after{transition:none}}}:where(a,button,input,textarea,select,[tabindex]):focus{outline:none}:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--seal);outline-offset:3px}:where(a:focus-visible,button:focus-visible,[tabindex]:focus-visible){border-radius:2px}/* ★[FOCUS_RADIUS_1205 2026-12-05 J-1205-07] 포커스 때 입력칸 모서리가 바뀌던 것 · 되돌리지 말 것 */@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}</style>
 <style>::selection{background:rgba(107,42,36,0.18);color:var(--accent)}::-moz-selection{background:rgba(107,42,36,0.18);color:var(--accent)}</style>
 <style>
 /* [PC_TALL] PC 미리보기 프레임 키우기 (2026-08-02 사용자 지적 "미리보기가 너무 짧아졌다").

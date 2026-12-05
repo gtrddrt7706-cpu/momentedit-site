@@ -38,7 +38,7 @@ const SV = { fail: false, saves: [], st: null };
 async function page(st, vw, on) {
   SV.st = JSON.parse(JSON.stringify(st)); SV.saves = []; SV.fail = false;
   const ctx = await br.newContext({ viewport: { width: vw, height: vw < 500 ? 844 : 820 }, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
-  await ctx.addInitScript("window.__ME_PREVIEW_GUARD_TEST_OFF = true; try{ localStorage.setItem('me_token','TOK'); localStorage.setItem('me_ledtip_v1','o'); }catch(e){}" + (on ? 'window.__PREPCHK_FORCE = true;' : ''));
+  await ctx.addInitScript("window.__ME_PREVIEW_GUARD_TEST_OFF = true; try{ localStorage.setItem('me_token','TOK'); localStorage.setItem('me_ledtip_v1','o'); }catch(e){}" + (on ? 'window.__PREPCHK_FORCE = true;' : 'window.__PREPCHK_FORCE = false;'));
   await ctx.route('**/*', async (rt) => { const u = rt.request().url();
     if (u.includes('script.google.com') || u.includes('script.googleusercontent.com')) { let p = {}; try { p = JSON.parse(rt.request().postData() || '{}'); } catch {}
       let j = { ok: true };
@@ -71,6 +71,9 @@ try {
   ok('켠 판 — 줄 «준비 체크 · 열기» 122×36 + 회색 줄 «남은 것 n개 · 다음 마감 …» + 점', r && r.nm === '준비 체크' && r.label === '열기' && r.w === 122 && r.h === 36 && /^남은 것 \d+개 · 다음 마감 /.test(r.sub) && r.dot, r);
   await click(pg, '#mp_prepHub'); await wait(600);
   let s = await sheet(pg);
+  const bt = await pg.evaluate(() => { const b = document.querySelector('#mp_prepInner .pc-bt'); if (!b) return null; const r = b.firstChild.getBoundingClientRect ? null : document.createRange(); if (r) r.selectNodeContents(b.firstChild);
+    return { head: b.firstChild.textContent, small: (b.querySelector('small') || {}).textContent || '', lines: r ? r.getClientRects().length : 0 }; });
+  ok('띠 굵은 줄은 «지금 확인할 것 n개»만 · 마감은 회색 줄 앞(«…까지 · 이번엔 …») · 굵은 줄 한 줄 [PC_BAND_DUE_LINE]', bt && /^지금 확인할 것 \d+개$/.test(bt.head) && /^(오늘까지|\d+월 \d+일까지) · 이번엔 /.test(bt.small) && bt.lines === 1, bt);
   ok('새 묶음 첫 «열기» — 질문 창이 바로 · 첫 질문 B1 · «이전»은 자리만 · 정리 화면 inert · 초점은 질문 글', s && s.q === '성혼 선언, 신부 아버님께 부탁드렸어요?' && s.prevHidden && s.inert && s.focus === 'pc_q', s);
   const sa = await pg.evaluate(() => { const st = document.createElement('style'); st.textContent = '.pc-layer .pc-sheet{padding-bottom:52px!important}'; document.head.appendChild(st); const sh = document.getElementById('pc_sheet'), r = sh.getBoundingClientRect(), c = sh.querySelector('.pc-chips').getBoundingClientRect(); const o = { chipTop: Math.round(c.top), chipBelow: Math.round(r.bottom - c.bottom), pct: Math.round(r.height / innerHeight * 100) }; st.remove(); return o; });
   ok('폰 390(안전 영역 34) — 칩 윗줄 y748 · 칩 아래 52 · 창 높이 ≤ 50% · 넘침 0', sa.chipTop === 748 && sa.chipBelow === 52 && sa.pct <= 50 && !s.over, Object.assign(sa, { over: s.over }));

@@ -768,21 +768,21 @@
    "clip": "151_narr-candle-in-mothers",
    "i": 0,
    "role": "진행",
-   "text": "이제 양가 어머님께서 두 사람의 행복한 앞날을 기원하며 축복의 불을 밝혀 주시겠습니다."
+   "text": "오늘의 두 사람이 있기까지, 모든 순간 최선을 다해 주신, 어머님의 사랑과 헌신이 있었습니다."
   },
   {
    "n": 111,
    "clip": "151_narr-candle-in-mothers",
    "i": 1,
    "role": "진행",
-   "text": "단상 위로 올라와 주십시오."
+   "text": "그 깊은 사랑으로 자란 두 사람이, 부부로서 나아갈 첫 길을, 양가 어머님께서 환하게 밝혀 주시겠습니다."
   },
   {
    "n": 112,
    "clip": "151_narr-candle-in-mothers",
    "i": 2,
    "role": "진행",
-   "text": "두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다."
+   "text": "앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다."
   },
   {
    "n": 113,
@@ -3155,402 +3155,409 @@
    "clip": "268_narr-declare-in-friend-bdad",
    "i": 0,
    "role": "진행",
-   "text": "오늘의 성혼 선언은 신부 아버님께서 직접 해 주시겠습니다."
+   "text": "다음은 성혼선언입니다."
   },
   {
    "n": 452,
+   "clip": "268_narr-declare-in-friend-bdad",
+   "i": 1,
+   "role": "진행",
+   "text": "두 사람이 부부가 되었음을, 오늘은 신부 아버님의 목소리로 선언해 주시겠습니다."
+  },
+  {
+   "n": 453,
    "clip": "272_narr-declare-in-friend-ex2-bdad",
    "i": 0,
    "role": "진행",
    "text": "다음은 두 사람이 부부가 되었음을 선언하는 성혼 선언입니다."
   },
   {
-   "n": 453,
+   "n": 454,
    "clip": "272_narr-declare-in-friend-ex2-bdad",
    "i": 1,
    "role": "진행",
    "text": "오늘의 성혼 선언은 신부 아버님께서 직접 해 주시겠습니다."
   },
   {
-   "n": 454,
+   "n": 455,
    "clip": "276_narr-declare-in-friend-ex3-bdad",
    "i": 0,
    "role": "진행",
    "text": "이제 이 결혼식의 가장 엄숙한 순서, 성혼 선언이 있겠습니다."
   },
   {
-   "n": 455,
+   "n": 456,
    "clip": "276_narr-declare-in-friend-ex3-bdad",
    "i": 1,
    "role": "진행",
    "text": "오늘의 성혼 선언은 신부 아버님께서 직접 해 주시겠습니다."
   },
   {
-   "n": 456,
+   "n": 457,
    "clip": "280_narr-declare-in-friend-ex4-bdad",
    "i": 0,
    "role": "진행",
    "text": "다음은 성혼 선언입니다."
   },
   {
-   "n": 457,
+   "n": 458,
    "clip": "280_narr-declare-in-friend-ex4-bdad",
    "i": 1,
    "role": "진행",
    "text": "오늘의 성혼 선언은 신부 아버님께서 직접 해 주시겠습니다."
   },
   {
-   "n": 458,
+   "n": 459,
    "clip": "284_bridge-b9-declare-seat-end-bdad",
    "i": 0,
    "role": "진행",
    "text": "신부 아버님께서는 자리로 돌아가셔도 좋습니다."
   },
   {
-   "n": 459,
+   "n": 460,
    "clip": "269_narr-declare-in-friend-gmom",
    "i": 0,
    "role": "진행",
    "text": "오늘의 성혼 선언은 신랑 어머님께서 직접 해 주시겠습니다."
   },
   {
-   "n": 460,
+   "n": 461,
    "clip": "273_narr-declare-in-friend-ex2-gmom",
    "i": 0,
    "role": "진행",
    "text": "다음은 두 사람이 부부가 되었음을 선언하는 성혼 선언입니다."
   },
   {
-   "n": 461,
+   "n": 462,
    "clip": "273_narr-declare-in-friend-ex2-gmom",
    "i": 1,
    "role": "진행",
    "text": "오늘의 성혼 선언은 신랑 어머님께서 직접 해 주시겠습니다."
   },
   {
-   "n": 462,
+   "n": 463,
    "clip": "277_narr-declare-in-friend-ex3-gmom",
    "i": 0,
    "role": "진행",
    "text": "이제 이 결혼식의 가장 엄숙한 순서, 성혼 선언이 있겠습니다."
   },
   {
-   "n": 463,
+   "n": 464,
    "clip": "277_narr-declare-in-friend-ex3-gmom",
    "i": 1,
    "role": "진행",
    "text": "오늘의 성혼 선언은 신랑 어머님께서 직접 해 주시겠습니다."
   },
   {
-   "n": 464,
+   "n": 465,
    "clip": "281_narr-declare-in-friend-ex4-gmom",
    "i": 0,
    "role": "진행",
    "text": "다음은 성혼 선언입니다."
   },
   {
-   "n": 465,
+   "n": 466,
    "clip": "281_narr-declare-in-friend-ex4-gmom",
    "i": 1,
    "role": "진행",
    "text": "오늘의 성혼 선언은 신랑 어머님께서 직접 해 주시겠습니다."
   },
   {
-   "n": 466,
+   "n": 467,
    "clip": "285_bridge-b9-declare-seat-end-gmom",
    "i": 0,
    "role": "진행",
    "text": "신랑 어머님께서는 자리로 돌아가셔도 좋습니다."
   },
   {
-   "n": 467,
+   "n": 468,
    "clip": "270_narr-declare-in-friend-bmom",
    "i": 0,
    "role": "진행",
    "text": "오늘의 성혼 선언은 신부 어머님께서 직접 해 주시겠습니다."
   },
   {
-   "n": 468,
+   "n": 469,
    "clip": "274_narr-declare-in-friend-ex2-bmom",
    "i": 0,
    "role": "진행",
    "text": "다음은 두 사람이 부부가 되었음을 선언하는 성혼 선언입니다."
   },
   {
-   "n": 469,
+   "n": 470,
    "clip": "274_narr-declare-in-friend-ex2-bmom",
    "i": 1,
    "role": "진행",
    "text": "오늘의 성혼 선언은 신부 어머님께서 직접 해 주시겠습니다."
   },
   {
-   "n": 470,
+   "n": 471,
    "clip": "278_narr-declare-in-friend-ex3-bmom",
    "i": 0,
    "role": "진행",
    "text": "이제 이 결혼식의 가장 엄숙한 순서, 성혼 선언이 있겠습니다."
   },
   {
-   "n": 471,
+   "n": 472,
    "clip": "278_narr-declare-in-friend-ex3-bmom",
    "i": 1,
    "role": "진행",
    "text": "오늘의 성혼 선언은 신부 어머님께서 직접 해 주시겠습니다."
   },
   {
-   "n": 472,
+   "n": 473,
    "clip": "282_narr-declare-in-friend-ex4-bmom",
    "i": 0,
    "role": "진행",
    "text": "다음은 성혼 선언입니다."
   },
   {
-   "n": 473,
+   "n": 474,
    "clip": "282_narr-declare-in-friend-ex4-bmom",
    "i": 1,
    "role": "진행",
    "text": "오늘의 성혼 선언은 신부 어머님께서 직접 해 주시겠습니다."
   },
   {
-   "n": 474,
+   "n": 475,
    "clip": "286_bridge-b9-declare-seat-end-bmom",
    "i": 0,
    "role": "진행",
    "text": "신부 어머님께서는 자리로 돌아가셔도 좋습니다."
   },
   {
-   "n": 475,
+   "n": 476,
    "clip": "44_end-0-photo",
    "i": 0,
    "role": "진행",
    "text": "이제 안내에 따라 사진 촬영을 진행하겠습니다."
   },
   {
-   "n": 476,
+   "n": 477,
    "clip": "87_narr-toast-none",
    "i": 0,
    "role": "진행",
    "text": "축사는 따로 두지 않았습니다."
   },
   {
-   "n": 477,
+   "n": 478,
    "clip": "87_narr-toast-none",
    "i": 1,
    "role": "진행",
    "text": "두 사람을 가장 잘 아시는 분들이, 바로 여기 계신 여러분이니까요."
   },
   {
-   "n": 478,
+   "n": 479,
    "clip": "52_narr-entry-out",
    "i": 0,
    "role": "진행",
    "text": "두 사람이 나란히 섰습니다."
   },
   {
-   "n": 479,
+   "n": 480,
    "clip": "52_narr-entry-out",
    "i": 1,
    "role": "진행",
    "text": "잠시, 서로를 바라봐 주세요."
   },
   {
-   "n": 480,
+   "n": 481,
    "clip": "80_narr-entry-out-C",
    "i": 0,
    "role": "진행",
    "text": "지금부터는 두 사람의 시간입니다."
   },
   {
-   "n": 481,
+   "n": 482,
    "clip": "80_narr-entry-out-C",
    "i": 1,
    "role": "진행",
    "text": "잠시, 서로를 바라봐 주세요."
   },
   {
-   "n": 482,
+   "n": 483,
    "clip": "81_narr-entry-out-D",
    "i": 0,
    "role": "진행",
    "text": "그 계절을 다 건너, 두 사람이 이 자리에 닿았습니다."
   },
   {
-   "n": 483,
+   "n": 484,
    "clip": "81_narr-entry-out-D",
    "i": 1,
    "role": "진행",
    "text": "잠시, 서로를 바라봐 주세요."
   },
   {
-   "n": 484,
+   "n": 485,
    "clip": "82_narr-entry-out-E",
    "i": 0,
    "role": "진행",
    "text": "고마운 분들 덕분에, 두 사람이 여기까지 왔습니다."
   },
   {
-   "n": 485,
+   "n": 486,
    "clip": "82_narr-entry-out-E",
    "i": 1,
    "role": "진행",
    "text": "잠시, 서로를 바라봐 주세요."
   },
   {
-   "n": 486,
+   "n": 487,
    "clip": "83_narr-entry-out-F",
    "i": 0,
    "role": "진행",
    "text": "오늘부터는 혼자 쓰는 이야기가 아닙니다."
   },
   {
-   "n": 487,
+   "n": 488,
    "clip": "83_narr-entry-out-F",
    "i": 1,
    "role": "진행",
    "text": "잠시, 서로를 바라봐 주세요."
   },
   {
-   "n": 488,
+   "n": 489,
    "clip": "56_narr-toast-out",
    "i": 0,
    "role": "진행",
    "text": "편안하게 즐겨 주세요."
   },
   {
-   "n": 489,
+   "n": 490,
    "clip": "57_narr-declare-family-out",
    "i": 0,
    "role": "진행",
    "text": "큰 박수로 두 사람을 축하해 주세요."
   },
   {
-   "n": 490,
+   "n": 491,
    "clip": "58_narr-free-in",
    "i": 0,
    "role": "진행",
    "text": "다음은 오늘 예식에서 두 사람이 가장 마음을 쏟아 준비한 순서입니다."
   },
   {
-   "n": 491,
+   "n": 492,
    "clip": "59_narr-free-out",
    "i": 0,
    "role": "진행",
    "text": "함께 봐 주셔서 고맙습니다."
   },
   {
-   "n": 492,
+   "n": 493,
    "clip": "59_narr-free-out",
    "i": 1,
    "role": "진행",
    "text": "준비한 정성에도, 박수 한 번 부탁드립니다."
   },
   {
-   "n": 493,
+   "n": 494,
    "clip": "60_narr-photo-split",
    "i": 0,
    "role": "진행",
    "text": "자리를 지켜 주세요."
   },
   {
-   "n": 494,
+   "n": 495,
    "clip": "61_narr-round-open",
    "i": 0,
    "role": "진행",
    "text": "자리로 가시는 대로, 두 사람이 여러분 곁으로 찾아뵙겠습니다."
   },
   {
-   "n": 495,
+   "n": 496,
    "clip": "61_narr-round-open",
    "i": 1,
    "role": "진행",
    "text": "한 분 한 분과 눈을 맞추며 인사드리고 싶어서요."
   },
   {
-   "n": 496,
+   "n": 497,
    "clip": "61_narr-round-open",
    "i": 2,
    "role": "진행",
    "text": "앉으신 채로 편히 맞아 주시면 됩니다."
   },
   {
-   "n": 497,
+   "n": 498,
    "clip": "62_narr-online-in",
    "i": 0,
    "role": "진행",
    "text": "화면으로 함께해 주시는 분들께도 두 사람이 인사드리겠습니다."
   },
   {
-   "n": 498,
+   "n": 499,
    "clip": "62_narr-online-in",
    "i": 1,
    "role": "진행",
    "text": "신랑 신부는 카메라를 향해 서주시기 바랍니다."
   },
   {
-   "n": 499,
+   "n": 500,
    "clip": "63_narr-final-warn",
    "i": 0,
    "role": "진행",
    "text": "마지막으로, 앞쪽에서 다 함께 한 장을 남기겠습니다."
   },
   {
-   "n": 500,
+   "n": 501,
    "clip": "64_narr-final-call",
    "i": 0,
    "role": "진행",
    "text": "가까이 모여 주시면 됩니다."
   },
   {
-   "n": 501,
+   "n": 502,
    "clip": "65_narr-photo-out",
    "i": 0,
    "role": "진행",
    "text": "오늘 함께해 주신 모습이, 사진 속에 그대로 남았습니다."
   },
   {
-   "n": 502,
+   "n": 503,
    "clip": "69_fx-vshape",
    "i": 0,
    "role": "진행",
    "text": "어깨만 살짝, 두 사람 쪽으로 돌려 주세요."
   },
   {
-   "n": 503,
+   "n": 504,
    "clip": "70_fx-clink",
    "i": 0,
    "role": "진행",
    "text": "옆에 계신 분과 잔을 부딪쳐 주세요."
   },
   {
-   "n": 504,
+   "n": 505,
    "clip": "71_fx-wave",
    "i": 0,
    "role": "진행",
    "text": "신랑 신부, 하객 여러분께 손을 흔들어 주세요."
   },
   {
-   "n": 505,
+   "n": 506,
    "clip": "73_fx-lean",
    "i": 0,
    "role": "진행",
    "text": "다 같이 조금씩 가까이 붙어 주세요."
   },
   {
-   "n": 506,
+   "n": 507,
    "clip": "74_fx-clap",
    "i": 0,
    "role": "진행",
    "text": "다 함께 박수 부탁드립니다."
   },
   {
-   "n": 507,
+   "n": 508,
    "clip": "75_fx-selfie",
    "i": 0,
    "role": "진행",
    "text": "신랑 신부, 휴대폰을 들어 주세요."
   },
   {
-   "n": 508,
+   "n": 509,
    "clip": "109_fx-free",
    "i": 0,
    "role": "진행",
@@ -3962,21 +3969,21 @@
    "clip": "309_guest-w-10m-n20",
    "i": 0,
    "role": "안내",
-   "text": "십 분 뒤 예식이 시작됩니다."
+   "text": "하객 여러분, 십 분 뒤 예식이 시작됩니다."
   },
   {
    "n": 59,
    "clip": "309_guest-w-10m-n20",
    "i": 1,
    "role": "안내",
-   "text": "약 이십 분간 진행되고, 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다."
+   "text": "예식은 이십 분쯤 이어지고, 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다."
   },
   {
    "n": 60,
    "clip": "309_guest-w-10m-n20",
    "i": 2,
    "role": "안내",
-   "text": "천천히 자리를 잡아 주세요."
+   "text": "안내된 자리에 앉아 기다려 주세요."
   },
   {
    "n": 61,

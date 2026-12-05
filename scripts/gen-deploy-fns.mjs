@@ -131,6 +131,7 @@ const PROPS = {
   AI_LAST_HANDOFF_ALERT: ['state'], AI_MONTH_BUDGET_KRW: ['state'], LOCK_BUSY_MAILED: ['state'],
   LOCK_BUSY_N: ['state'], NOTIFY_HOLD: ['state'], SOLAPI_BAL_CHK_AT: ['state'],
   TRIG_UID_OK: ['state'], TRIG_PROBE: ['state'], TRIG_PROBE_X: ['state'], TRIG_UID_MISS: ['state'],   // [TRIG_PROBE_SLOT] 예약 실행 모양 · 그 밖의 모양
+  TEST_WED_PREV: ['state'],   // [TEST_WED_1204] 시험 고객 예식일 바꾸기 전 값(되돌리면 지움)
   NS_OVERFLOW: ['state'],   // [NOTICE_OVERFLOW] 시간당 상한을 넘어 메일로 못 보낸 실패 알림(아침 보고가 읽고 지운다)   // [TRIG_IN 2026-10-09] 예약 실행을 진짜 트리거로 알아봤는가 · 알아보기 전 모양(70_journey _trigIn_)
   TRIG_UIDS_KNOWN: ['state'], TRIG_LIST_FAIL: ['state'],   // [TRIG_LIST_KNOWN 2026-10-09] 진짜로 읽은 예약 실행 아이디(마지막으로 알던 목록) · 목록도 아는 목록도 없어 막은 적
   WEDDING_BLOCKS: ['state'], DEPLOY_CODE_FINGERPRINT: ['state'],
@@ -141,6 +142,7 @@ const PROPS = {
   REC_PUT_FID: ['state'],   /* [REC_PUT_1013] 서버가 추천 곡 파일을 받아 넣는 폴더(ME_추천곡) id — 처음 받을 때 찾거나 만든다 */
   REC_FID: ['state'],   /* [REC_SONG_1012] 입장 «추천 곡» 드라이브 폴더(ME_추천곡 · songs.json 이 든 것) id — 서버가 처음 찾을 때 적고, 폴더가 사라지면 다시 찾는다 */
   BED_FID: ['state'],   /* [BGM_PREVIEW_1024] 구간 음악 드라이브 폴더(ME_구간곡) id — 서버가 처음 찾을 때 적는다 · 사장님이 그 폴더에 곡 파일을 올린다 */
+  RFDN_: ['state'],   /* [DN_ADMIN_1204] 성혼 선언 이름판 기록(dn · dn2 · 만들 때 이름 원문 = 개인정보 · 30일 정리 · 고객 «모두 지우기» 때 지움) */
   RF_: ['state'], RFOK_: ['state'], RFGONE_: ['state'],   /* [RITUAL_FILE · REC_ADMIN · REC_PURGE] 두 분 목소리 — 코드별 드라이브 폴더 · 스튜디오 확인 ✓ · 30일 지운 날(코드가 뒤에 붙는 접두사) */
 
   /* switch */
@@ -173,13 +175,16 @@ const PROPS = {
      늑대를 부르는 경고는 점검 전체를 안 믿게 만든다 — option 으로 낮추고 사실을 적는다. */
   SOLAPI_KEY: ['option', '개인코드 찾기 알림톡용 옛 이름 (지금은 95_notify 의 SOLAPI_API_KEY 로 폴백)', ''],
   SOLAPI_SECRET: ['option', '개인코드 찾기 알림톡용 옛 이름 (지금은 95_notify 의 SOLAPI_API_SECRET 로 폴백)', ''],
+  TEST_SEND_CODE: ['option', '시험 발송 입구(testPrepCheckSendMe · testEveReminderSendMe · 70_journey)가 쓸 시험 고객 개인코드 하나 · 비면 그 입구가 멈춘다 [TEST_SEND_ME_1204]', ''],
   SOLAPI_TPL_FINDCODE: ['option', '개인코드 찾기 알림톡 템플릿 ID — 비면 메일로 나간다(고장 아님)', ''],
   TOSS_SECRET_KEY: ['needs', 'PAY_CARD_ENABLED', '카드결제 승인'],
   TOSS_CLIENT_KEY: ['needs', 'PAY_CARD_ENABLED', '카드결제 화면'],
 
   /* option */
   ADMIN_ALERT_EMAIL: ['option', '관리자 경고 메일 수신처'],
+  ADMIN_LEGACY_ID_OK: ['option', 'N 이면 @ 없는 옛 관리자 아이디 로그인 끔(기본 = 받음 · 전환 기간) [ADMIN_LEGACY_ID_1205]'],
   ADMIN_PHONE: ['option', '관리자 테스트 문자 수신처 (관리자 알림은 메일 전용)'],
+  ADMIN_OWNER_EMAILS: ['option', '편집기 소유자 메일(쉼표) — 비어도 소유자 본인 실행은 통과 · 값은 공개 글에 적지 않음 [OWNER_MAIL_PROP_1204]'],
   AI_HANDOFF_SECRET: ['guard', '문의 리드 · AI 인계 · 가능일 · AI 비용 기록이 키 없이 열린다(베르셀 HANDOFF_SECRET 과 같은 값)'],   // [SECRET_GUARD_KIND 2026-10-09 라운드 6]
   AI_SAFETY_SECRET: ['option', 'AI 안전점검 API 인증'],
   AI_WIDGET_SECRET: ['guard', 'AI 위젯이 고객 정보를 서명 없이 받는다(베르셀 같은 이름과 같은 값)'],   // [SECRET_GUARD_KIND]
@@ -194,6 +199,11 @@ const PROPS = {
   PRACTICE_READ: ['switch', '연습 AI 읽기 스위치 off · studio · on(비우면 옛 PRACTICE_TTS_ENABLED 를 따른다) [VOICE_UP_FROM]'],
   TYPECAST_API_KEY: ['needs', 'VOICE_CLONE', '타입캐스트 API 키 · AI 두 분 목소리(서버에만 · 브라우저에 두지 않는다)'],   /* ★[NEEDS_SWITCH 2026-10-09] 둘째 칸은 «켜는 스위치 이름»이다 — 종전엔 설명 글이 들어가 deployCheck ⑦ 이 스위치를 못 찾아 VOICE_CLONE=on 인데도 «꺼져 있어 지금은 필요 없음»이라 하고 키를 안 봤다 */
   VOICE_TARGET_LUFS: ['tuning', 'AI 목소리 소리 크기 목표(기본 -16 · 나레이션 실측)'],
+  /* [DN_NAME_1201] 성혼 선언 이름판 만들기(80_production _dnMake_ · 스위치 DN_NAME = off · studio · on 은 admin 쪽 _vcMode) — 켜기 전에 DN_VOICE_ID · DN_BODY 를 넣는다 */
+  DN_VOICE_ID: ['option', '이름판 성우 voice_id(없으면 «이름판 성우가 없어요» · DN_NAME 켤 때 필요)'], DN_BODY: ['option', '이름판 안 · 열쇠별 본문 순서 JSON(@name · @date · ~초 · 파일 id) · DN_NAME 켤 때 필요'],
+  DN_MODEL: ['tuning', '이름판 모델(기본 VC_MODEL)'], DN_TEMPO: ['tuning', '이름 · 날짜 토막 빠르기(기본 0.90)'], DN_GAP: ['tuning', '이름 토막 뒤 무음 초(기본 0.16)'], DN_LUFS: ['tuning', '토막 크기 목표(기본 -19)'],
+  DN_PAUSE_MODE: ['tuning', '«군,» 뒤 쉼 — mark(기본 · 글 속 쉼 표시) | split(두 토막 + 무음)'], DN_SPLIT_GAP: ['tuning', 'split 일 때 무음 초(기본 0.3)'], DN_PAUSE_MARK: ['option', 'mark 일 때 «군,» 뒤에 넣을 쉼 표시 글(4-1 확인 · 비면 쉼표만)'], DN_EMOTION: ['option', 'preset 이면 감정 칸을 싣는다(4-1 확인 · 예전 422)'],
+  DN_DAY_MAX: ['tuning', '이름판 만들기 하루 전체 상한(기본 40 · 넘으면 V1) [DN_DAY_MAX_1205]'], DN_CODE_DAY_MAX: ['tuning', '이름판 만들기 부부당 하루 상한(기본 8 · 고침 3판 셈과 따로)'], DNDAY: ['state'], DN_LUFS_TOL: ['tuning', '이름판 조각 음량이 목표(DN_LUFS)보다 이만큼 넘게 작으면 실패(기본 2 LU · 키우지 않는다) [DN_LOUD_1205]'], DN_PEAK_MAX: ['tuning', '이름 · 날짜 토막 꼭대기 한도(기본 0.89 = −1 dBFS · 넘으면 실패) [DN_PEAK_1205]'],   /* 오늘 만든 수(전체 · 코드별 · 날이 바뀌면 새로) */
   TYPECAST_VOICE_GROOM: ['option', '연습 읽기 스튜디오 기본 목소리 · 신랑 쪽(voice_id)'], TYPECAST_VOICE_BRIDE: ['option', '연습 읽기 스튜디오 기본 목소리 · 신부 쪽'], TYPECAST_VOICE_FAMILY: ['option', '연습 읽기 스튜디오 기본 목소리 · 가족'],
   TYPECAST_VOICE_M: ['option', '연습 읽기 기본 목소리 · 남(tc_ voice_id · 7-2) [VOICE_CLONE_0928]'], TYPECAST_VOICE_F: ['option', '연습 읽기 기본 목소리 · 여'], TYPECAST_VOICE_OM: ['option', '연습 읽기 기본 목소리 · 윗세대 남'], TYPECAST_VOICE_OF: ['option', '연습 읽기 기본 목소리 · 윗세대 여'],
   SCRIPT_GONE_: ['state'], SCRIPT_PURGE_FROM: ['state'], RFPERMKEYS_: ['state'], RFPERM_: ['state'],   /* [SCRIPT_PURGE_1130] 원고 지운 날 · 원고 자동 삭제 켜진 첫날(그날 이미 지난 분 = +7일) */

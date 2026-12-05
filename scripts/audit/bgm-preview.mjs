@@ -12,7 +12,7 @@
    7 드라이브에 곡이 없는 구간(테이블 인사) — 나레이션만 · 단추 이름 그대로 · 오류 없음
    8 한눈에 보기 «음악» — «화촉 · ‹고른 곡›» · «감사 인사 · 고르지 않으시면 ‹1순위›» · «축사 · 음악과 함께 · ‹곡›»
    9 당일 콘솔 — 이 기기에서 안 골랐으면 고객이 고른 곡이 그 구간 기본(«두 분이 고른 곡» 표시)
-   B 마이페이지 밖(공개 미리보기 · 390) — 곡 이름 · 한 줄만 · ▶ 없음 · «마이페이지에서 들어 볼 수 있어요» · 곡 줄이 없는 쪽은 듣기 아래 «음악은 마이페이지에서 함께 들어 볼 수 있어요» · 단추에 «음악과 함께» 없음
+   B 마이페이지 밖(공개 미리보기 · 390) — 곡 이름 · 한 줄만 · ▶ 없음 · ★[R1_POLISH_1130 #8 PUB_NOTE_ONCE] «마이페이지에서 들어 볼 수 있어요»는 첫 음악 칸(하객 맞이) 한 곳뿐 · 화촉 · 혼인 서약엔 그 줄 없음(옛 기대 «순간마다»는 이 결정으로 바꿨다) · 단추에 «음악과 함께» 없음
    C 쪽 오류 없음 · 가로 넘침 없음
    ★★[BGM_FIX_1030 2026-10-30] 곡 번호 = 곡마다 하나(B01 …) · 새 목록(10/30 표) — 더 잰다:
    D1 옛 번호(S.bgm.M2 = { k:'M2_1' })는 «고르지 않음» — 안 눌린 모양 · «고르지 않으시면 ‹1순위›» · 저장 꼴이 버린다 · 1순위가 깔린다
@@ -143,7 +143,7 @@ try {
     /* G [LISTEN_LOOK_LEVEL_1101 ②] 곡 보정 +7 dB(곡 −23 LUFS → 나레이션 −16 기준 · musicTrim −3.1 은 그대로) · 음악 버스 끝 리미터(−1 dB · 20 · 2ms · 150ms) */
     const g5 = await f.evaluate(() => { const B = BgmBed._t, L = B.BUS(), p = (ENG && ENG.RitualCue && ENG.RitualCue.PARAM) || {}; return { song: p.songGain, trim: p.musicTrim, g16: B.gainOf(-16), g8: B.gainOf(-8), g0: B.gainOf(0), lim: L ? [L.n.threshold.value, L.n.ratio.value, Math.round(L.n.attack.value * 1000), Math.round(L.n.release.value * 1000)] : null }; });
     const dbOf = (g) => Math.round(20 * Math.log10(g) * 10) / 10;
-    ok(`${W} G 곡 보정 +10 dB(★[DUCK20_1122] 7 → 10) — 나레이션 아래(−16) · 큐 사이(−8) · 축배(0) 가 각각 +7 −3.1 · 음악 버스 끝 리미터 [LISTEN_LOOK_LEVEL_1101]`, g5.song === 10 && g5.trim === -3.1 && dbOf(g5.g16) === -9.1 && dbOf(g5.g8) === -1.1 && dbOf(g5.g0) === 6.9 && JSON.stringify(g5.lim) === '[-1,20,2,150]', { ...g5, d: [dbOf(g5.g16), dbOf(g5.g8), dbOf(g5.g0)] });
+    ok(`${W} G 곡 보정 +7 dB(★[DUCK20_1122] 7 → 10 · ★[BGM_DOWN3_1201] 10 → 7) — 나레이션 아래(−16) · 큐 사이(−8) · 축배(0) 가 각각 +7 −3.1 · 음악 버스 끝 리미터 [LISTEN_LOOK_LEVEL_1101]`, g5.song === 7 && g5.trim === -3.1 && dbOf(g5.g16) === -12.1 && dbOf(g5.g8) === -4.1 && dbOf(g5.g0) === 3.9 && JSON.stringify(g5.lim) === '[-1,20,2,150]', { ...g5, d: [dbOf(g5.g16), dbOf(g5.g8), dbOf(g5.g0)] });
     /* D3 보컬 — 하객 맞이 */
     {
       await go(f, 'guest'); r = await row(f, 'M1');
@@ -229,9 +229,11 @@ try {
   /* B 공개 미리보기 */
   { const { ctx, pg, f, errs } = await open(390, false);
     await go(f, 'candle'); const r = await row(f, 'M2'); const l = await lab(f, 'candle');
-    ok('B 공개 — «화촉 음악» 곡 이름 · 한 줄만 · ▶ 없음 · 아래 한 줄 «마이페이지에서 들어 볼 수 있어요»뿐 · 단추에 «음악과 함께» 없음', r && r.n === 3 && r.pl === 0 && r.note === '마이페이지에서 들어 볼 수 있어요' && !/음악과 함께/.test(l), { r, l });
+    ok('B 공개 — «화촉 음악» 곡 이름 · 한 줄만 · ▶ 없음 · 아래 안내 줄 없음(첫 음악 칸에만 · R1_POLISH_1130 #8) · 단추에 «음악과 함께» 없음', r && r.n === 3 && r.pl === 0 && r.note === '' && !/음악과 함께/.test(l), { r, l });
+    await go(f, 'guest'); const gn = await f.evaluate(() => [...document.querySelectorAll('.bed-note,.bed-pub')].filter((e) => e.offsetParent).map((e) => e.textContent.trim()));
+    ok('B 공개 — 첫 음악 칸(하객 맞이)에만 «마이페이지에서 들어 볼 수 있어요» 한 줄 [R1_POLISH_1130 #8 PUB_NOTE_ONCE]', gn.length === 1 && gn[0] === '마이페이지에서 들어 볼 수 있어요', gn);
     await go(f, 'vow'); const pub = await f.evaluate(() => ((document.querySelector('.bed-pub') || {}).textContent || '').trim());
-    ok('B 공개 — 곡 줄이 없는 쪽(혼인 서약)은 듣기 아래 «음악은 마이페이지에서 함께 들어 볼 수 있어요»', pub === '음악은 마이페이지에서 함께 들어 볼 수 있어요', pub);
+    ok('B 공개 — 곡 줄이 없는 쪽(혼인 서약)도 그 줄 없음(첫 음악 칸 한 번 · R1_POLISH_1130 #8)', pub === '', pub);
     await go(f, 'candle'); const pub2 = await f.evaluate(() => !!document.querySelector('.bed-pub'));
     ok('B 공개 — 곡 줄이 있는 쪽(화촉)은 그 한 줄을 다시 두지 않는다', !pub2);
     ok('B 공개 — 곡을 받지 않는다(key bed 묻지 않음)', !(await f.evaluate(() => Object.keys(BgmBed._t.BUF).length)) && (await f.evaluate(() => BgmBed._t.AV.st)) === '');

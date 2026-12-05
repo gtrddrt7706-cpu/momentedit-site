@@ -29,9 +29,10 @@ const cust = (wed, over) => { const w = cust0(wed, over); spy(); return w; };
 const run = () => { sent.length = 0; adminLines.length = 0; return G.sendEveReminders(); };
 const TOM = kstAhead(1);
 
-// ① 꺼짐(기본값)
+// ① 스위치 — 기본값은 켬(12/4) · 끄면 0 건
 cust(TOM); clearEve();
-ok('① 기본값은 꺼짐(NOTIFY_EVENTS cust.eveReminder off:true)', G.NOTIFY_EVENTS['cust.eveReminder'] && G.NOTIFY_EVENTS['cust.eveReminder'].off === true);
+ok('① 켬(12/4 · 준비 체크 켜는 날 off 뗌 [PREPCHK_T24_1204]) — NOTIFY_EVENTS cust.eveReminder off:false', G.NOTIFY_EVENTS['cust.eveReminder'] && G.NOTIFY_EVENTS['cust.eveReminder'].off === false);
+G.NOTIFY_EVENTS['cust.eveReminder'].off = true;   // 스위치 길은 그대로 잰다(되돌리기 한 줄이 0 건이 되는지)
 let r = run();
 ok('① 꺼짐 — 내일 예식 고객이 있어도 보냄 0 · 기록 0', sent.length === 0 && eveKeys().length === 0 && r && r.skipped === 'off', { r, sent: sent.length, keys: eveKeys() });
 
@@ -82,7 +83,7 @@ const msg0 = G._nfCustomerMsg('cust.eveReminder', '희준·미쿠', {});
 ok('④ 빌더 — 값이 비어 와도 승인 본문 줄이 비지 않는다(#{남은} 빈 날 값)', msg0.vars['#{남은}'] === '· 준비 체크는 모두 마치셨어요' && !!msg0.vars['#{도착}'], msg0.vars);
 ok('④ 대체 메일 글에 전각 줄표 없음', msg.text.indexOf('—') < 0, msg.text);
 const mN = G._nfCustomerMsg('cust.eveReminder', '희준·미쿠', { arrive: '오전 9시', left: NONE }).text, mR = G._nfCustomerMsg('cust.eveReminder', '희준·미쿠', { arrive: '오전 9시', left: REST }).text, mD = G._nfCustomerMsg('cust.eveReminder', '희준·미쿠', { arrive: '오전 9시', left: '· 메모.' }).text;
-ok('② 대체 메일 — #{남은} 뒤 마침표 한 번(«마치셨어요. 준비는») · 이미 마침표면 두 번 안 붙음 · 줄머리 «· » 없음', /마치셨어요\. 준비는/.test(mN) && /확인해 주세요\. 준비는/.test(mR) && /메모\. 준비는/.test(mD) && !/\.\./.test(mD) && !/ · 준비 체크/.test(mN), [mN, mD]);
+ok('② 대체 메일 — #{남은} 뒤 마침표 한 번(«마치셨어요. 준비는») · 이미 마침표면 두 번 안 붙음 · 줄머리 «· » 없음 · «남은 준비는…» 날은 뒷 문장 없음 [EVE_REST_ONCE]', /마치셨어요\. 준비는/.test(mN) && /확인해 주세요\. /.test(mR) && !/준비는 마이페이지에서 확인하실 수 있어요/.test(mR) && /메모\. 준비는/.test(mD) && !/\.\./.test(mD) && !/ · 준비 체크/.test(mN), [mN, mD]);
 const md = fs.readFileSync(path.join(ROOT, 'automation/알림톡_템플릿_신청문안.md'), 'utf8');
 const APPROVED = '#{이름}님, 모먼트에디트와 계약하신 예식이 내일이에요.\n\n· 두 분 도착: #{도착}\n#{남은}\n\n본 메시지는 모먼트에디트와 예식 계약을 하신 고객님께, 예식 하루 전에 발송되는 정보성 메시지입니다.\n';
 const sec1 = md.split('## 1. 등록 템플릿')[1].split('## 2. 승인 후')[0];

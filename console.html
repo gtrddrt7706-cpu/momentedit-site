@@ -184,6 +184,14 @@ body.guest .u1x, body.guest .ord, body.guest .bar .eta{display:none !important}
 #smrChk .kv .k{flex:0 0 7.5em;color:var(--dim,#6E6959)}
 #smrChk .kv .v{min-width:0;word-break:keep-all}
 body.guest #smrSec, body.guest #bMr, body.guest #bMrStop{display:none !important}
+#pjvChk .kv{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#DDD8D1);font-size:14px;flex-wrap:wrap}   /* [SCREEN_VIDEO_1130] 소리 파일 확인 칸과 같은 줄 */
+#pjvChk .kv .k{flex:0 0 7.5em;color:var(--dim,#6E6959)}
+#pjvChk .kv .v{flex:1;min-width:0;word-break:keep-all}
+#pjvChk input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}   /* 기본 파일 단추(브라우저 말 · 줄 폭을 다 차지해 이름이 글자마다 꺾였다 · 390 실렌더) 대신 아래 라벨 단추 */
+#pjvChk .pjv-pick{flex:0 0 auto;margin-left:auto;padding:6px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--text);background:var(--bg2);cursor:pointer;white-space:nowrap}
+#pjvChk .pjv-pick:focus-within{outline:2px solid var(--gold)}
+.pjv-open{margin-top:10px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--text);background:var(--bg2)}
+body.guest #pjvSec, body.guest #bPjStop, body.guest #bPjRe{display:none !important}
 /* [CONSOLE_NEXT_TEXT_1130 ④] 폰 머리 줄 — 끝 예상이 들어오며 한 줄에 안 들어갔다(옛 판도 «≡ 큐 목록» · «3 / 24»가 두 줄로 꺾였다 · 390 실렌더) · 코스 이름만 말줄임 · 나머지는 한 줄 · «끝 예상» → «끝» · 시계 초는 숨김 */
 @media (max-width:559px){
   body.nx .bar{gap:8px;padding:10px 12px}
@@ -656,6 +664,8 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     <div id="sum"></div>
   </div>
 
+  <!-- ★[SOUND_AMP_NOTE_1201 2026-12-01 대표님 01:25 J-177 ㋰ · 6-0] 진행자 설정 화면 안내 — 예식장 소리 크기는 앰프에서 · 맥북은 끝까지(나레이션 · 반주 · 영상이 «내리기만»으로 한 목표 T 에 맞춰져 있어 맥북을 줄이면 전부 작아진다) · 20자 넘는 줄은 나눔 -->
+  <p class="note" id="ampNote">예식장 소리 크기는<br>스피커(앰프) 볼륨으로 맞춰요<br>맥북 소리는 끝까지 올려 두세요</p>
   <div class="sec" id="rfSec" hidden>
     <h2>소리 파일 확인</h2>
     <p class="note">두 분이 미리 준비한 목소리예요. 시작 전에 이 기기에 받아 둬서 식장 인터넷이 끊겨도 나와요. 받지 못한 줄은 나레이션으로 나가요.</p>
@@ -665,6 +675,21 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
   <div class="sec" id="smrSec" hidden>
     <h2>축가 반주</h2>
     <div id="smrChk"></div>
+  </div>
+  <!-- ★[SCREEN_VIDEO_1130 2026-11-30 6-0 명세 ③-2b] 영상 화면 — 스위치 ?pjv=1 일 때만 · 당일 맥북에 받아 둔 영상을 여기서 고른다(서버로 보내지 않음 · 망이 끊겨도 됨) · 창은 외부 화면(HDMI)에 -->
+  <div class="sec" id="pjvSec" hidden>
+    <h2>영상 화면</h2>
+    <p class="note">맥북에 받아 둔 영상을 고르세요. 이 기기 안에서만 틀어요.</p>
+    <div id="pjvChk"></div>
+    <button type="button" class="pjv-open" id="pjvOpen">영상 창 열기</button>
+  </div>
+  <!-- ★[RITE_PACK_1130 2026-11-30 6-0 설계 검토 통과 · J-1129-173] 예식 팩 — 스위치 ?rpk=1 일 때만 · 전날 «예식 팩 받기» 한 번이면 끊긴 날도 이 기기에 둔 소리로 끝까지 · 빠진 것은 시작 전에 한 줄씩(막지 않음) -->
+  <div class="sec" id="rpkSec" hidden>
+    <h2>예식 팩</h2>
+    <p class="note">전날 한 번 받아 두면 식장 인터넷이 끊겨도 이 기기에 둔 소리로 끝까지 진행해요.</p>
+    <p class="note" id="rpkLine"></p>
+    <div id="rpkMiss"></div>
+    <button class="chip" type="button" id="rpkGet">예식 팩 받기</button>
   </div>
 
   <p class="note" id="conResume" hidden style="text-align:center;margin:0 0 10px"></p><!-- [CON_RELOAD_GUARD] -->
@@ -727,7 +752,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
         <div class="safe" id="nSafe" hidden></div>
         <div class="prog" id="nProg"><i></i></div>
         <div class="door-l" id="nDoor" hidden></div><!-- [DOOR_LEAD] 입장 장면에서만 -->
-        <div class="tm"><span id="nEl">0:00</span><button type="button" class="spk" id="bSpk" hidden>다음 분<small>시간 새로</small></button><button type="button" class="spk" id="bTake" hidden>천천히<small>한 번만</small></button><button type="button" class="spk" id="bMrStop" hidden>MR 멈춤<small>GO 는 쉬어요</small></button><button type="button" class="spk" id="bMr" hidden>MR 처음부터<small>앞부분부터 다시</small></button><span id="nTo">0:00</span></div><!-- [BLESS_PER_SPEAKER] 덕담 · 다음 분께 마이크를 건넬 때 -->
+        <div class="tm"><span id="nEl">0:00</span><button type="button" class="spk" id="bSpk" hidden>다음 분<small>시간 새로</small></button><button type="button" class="spk" id="bTake" hidden>천천히<small>한 번만</small></button><button type="button" class="spk" id="bPjStop" hidden>영상 멈춤<small>GO 는 쉬어요</small></button><button type="button" class="spk" id="bPjRe" hidden>영상 처음부터<small>앞부분부터 다시</small></button><button type="button" class="spk" id="bMrStop" hidden>MR 멈춤<small>GO 는 쉬어요</small></button><button type="button" class="spk" id="bMr" hidden>MR 처음부터<small>앞부분부터 다시</small></button><span id="nTo">0:00</span></div><!-- [BLESS_PER_SPEAKER] 덕담 · 다음 분께 마이크를 건넬 때 -->
       </div>
     </div>
     <div class="up">
@@ -812,7 +837,8 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 <script src="/assets/narration-pad.js"></script><!-- [KNOBS_1031] 나레이션 앞뒤 무음 표(쉼 = 말끝 → 말머리) -->
 <script src="/assets/ritual-story.js"></script>
 <script src="/assets/bgm-picks.js"></script><!-- [BGM_PICKS_1023] 구간 음악 추천 곡(콘솔만 싣는다 · 고객 화면은 싣지 않는다) -->
-<script src="/assets/rec-process.js?v=1007u"></script><script src="/assets/entry-scene.js?v=1115e5"></script><script src="/assets/mr-center.js?v=1129a"></script><!-- [MR_CONSOLE_1129] 입장 곡 «잔잔하게»(① 가운데 소리 지우기) 식 한 곳 --><!-- [ENTRY_SCENE_DAY] 입장 음악 — 식순 화면과 같은 계산(entry-scene.js) · 소리 크기(rec-process.js) -->
+<script src="/assets/rec-process.js?v=1007u"></script><script src="/assets/entry-scene.js?v=1201b3"></script><script src="/assets/mr-center.js?v=1129a"></script><!-- [MR_CONSOLE_1129] 입장 곡 «잔잔하게»(① 가운데 소리 지우기) 식 한 곳 --><!-- [ENTRY_SCENE_DAY] 입장 음악 — 식순 화면과 같은 계산(entry-scene.js) · 소리 크기(rec-process.js) -->
+<script src="/assets/rite-pack.js?v=1205ds"></script><!-- ★[RITE_PACK_1130] 예식 팩(③-3 오프라인) · 스위치 ?rpk=1 · 설계 docs/handoff/rite-pack-design.md -->
 <script>
 (function(){
 'use strict';
@@ -840,6 +866,8 @@ var NX_ON = !GUEST && QS.get('nx') !== '0';
 if (NX_ON) document.body.classList.add('nx');
 /* ★[SONG_MR_1130 2026-11-30 6-0 명세 ③-2a · COO 조건] 축가 반주(MR)도 스위치를 끈 채 들어간다 — 꺼져 있으면 지금 화면 · 소리 그대로(받지 않고 · 단추도 바꾸지 않는다) · 시험은 주소 ?smr=1 로만 · 고객 화면에는 켜지지 않는다 */
 var SMR_ON = !GUEST && QS.get('smr') === '1';
+/* ★[SCREEN_VIDEO_1130 2026-11-30 6-0 명세 ③-2b · COO 조건] 영상 창(프로젝터)도 스위치를 끈 채 — 꺼져 있으면 지금 화면 그대로 · 시험은 주소 ?pjv=1 로만 · 고객 화면에는 켜지지 않는다 · 손님에게 보이는 화면이라 켜기 전 4단계 검토(6-0 → COO → CEO) */
+var PJV_ON = !GUEST && QS.get('pjv') === '1';
 /* ★[PREVIEW_LOGIN_1122 2026-11-22 대표님 «로그인해야 확인할 수 있게 · 신랑 신부는 아이디 공유»] 예식 미리 듣기는 로그인한 두 분만 연다.
    이 기기에 두 분 로그인(me_token) 또는 관리자 로그인(me_admin_token)이 없으면 마이페이지 로그인으로 보내고, 로그인 뒤 이 주소로 돌아온다(mypage ?next=).
    현장 진행(관리자 · 디렉터 판 · mode 없음)은 그대로 · 주소의 S 는 그대로 쓴다(빌더에서 아직 저장 안 한 초안도 들을 수 있게) */
@@ -930,7 +958,7 @@ Object.keys(OPT).forEach(function(id){
 
 function rfSlugOf(key){ return key === 'entry' ? ('entry-' + (S.entry || 'A')) : RF_SLUG[key]; }   // [PV_INTRO] pv → narr-prevideo-in
 function rfKindLab(k){ var v = (S.up || {})[k]; return v && v.src === 'ai' ? 'AI 목소리' : '두 분 녹음'; }   // [RF_KIND_0928]
-function rfKeys(){ var ks = []; if (S.guestVoice === 'couple') ks = ks.concat(['g0','g1','g3']);   /* [GUEST_5MIN_OFF_1023] 5분 전 줄(g2)은 걷었다 */ if (S.entryVoice === 'couple') ks.push('entry'); if (S.pvVoice === 'couple') ks.push('pv'); /* ★[BGM_CONSOLE2_1023 RF_IN_ENGINE] 엔진 큐에 있는 자리만 받는다 — 대본에서 하객 맞이 «5분 전»(03 · 검토 159)이 빠지면 g2 를 받지 않는다(줄 · 요청이 남지 않게) · 엔진을 못 만들면 종전 그대로 */
+function rfKeys(){ var ks = []; if (S.guestVoice === 'couple') ks = ks.concat(['g0','g1','g3']);   /* [GUEST_5MIN_OFF_1023] 5분 전 줄(g2)은 걷었다 */ if (S.entryVoice === 'couple') ks.push('entry'); if (S.pvVoice === 'couple') ks.push('pv'); if (typeof rfDnKeys === 'function') ks = ks.concat(rfDnKeys());   /* [RF_DN_1204] 이름판 · 날짜판 — 아래 거름(엔진 큐에 있는 자리만)을 그대로 지난다 */ /* ★[BGM_CONSOLE2_1023 RF_IN_ENGINE] 엔진 큐에 있는 자리만 받는다 — 대본에서 하객 맞이 «5분 전»(03 · 검토 159)이 빠지면 g2 를 받지 않는다(줄 · 요청이 남지 않게) · 엔진을 못 만들면 종전 그대로 */
   try { var _sl = {}; (RitualCue.build(S, { mode: MODE }).cues || []).forEach(function(c){ _sl[c.slug] = 1; }); ks = ks.filter(function(k){ return k === 'entry' || !RF_SLUG[k] || _sl[RF_SLUG[k]] || (k === 'g3' && _sl['guest-4-1min-pre']); }); } catch (e) {}
   return ks; }   // [PV_INTRO] 식전 영상 소개 — 파일이 없으면 스튜디오 나레이션 그대로
 function rfPaint(){ var sec = $('#rfSec'), box = $('#rfChk'), ks = rfKeys(), mu = esdWant(); if (!sec || !box) return; sec.hidden = !ks.length && !mu; if (!ks.length && !mu) return;   // [ENTRY_SCENE_DAY] 입장 음악만 있어도 칸을 연다
@@ -944,8 +972,8 @@ function rfPaint(){ var sec = $('#rfSec'), box = $('#rfChk'), ks = rfKeys(), mu 
     : '<div class="kv"><span class="k">두 분 소리</span><span class="v">새로 저장된 소리가 있어요 · 다시 불러오면 새 소리로 · 시작을 한 번 더 누르면 이 창에 받아 둔 소리로 <button type="button" id="rfFresh">다시 불러오기</button></span></div>';
   var _late = typeof RF_READY !== 'undefined' && RF_READY && RF_READY.late;   // [RF_LATE_FREEZE] 늦어 굳힌 뒤에는 받는 중이 아니어도(못 받은 줄은 «받지 못함») 같은 줄 + 단추 하나
   if (_late) _fr += '<div class="kv"><span class="k">두 분 소리</span><span class="v">' + ecWrap(RF_LATE_SAY) + ' <button type="button" id="rfLate">다시 받기</button></span></div>';   // [RF_WAIT_ONCE]
-  var _all = ks.length && ks.every(function(k){ return RF_ST[k] === 'ok' && rfCachedNow(k); });   // [VC_DEC_1030_8] 다 이 기기에 받아 둠 · [RF_CACHE_ID] 지금 파일 id 가 다 보관됐을 때만
-  box.innerHTML = _fr + (_all ? '<div class="kv"><span class="k">두 분 소리</span><span class="v">모두 받아 둠 · 이 기기에 예식 다음 날까지</span></div>' : '') + ks.map(function(k){ var st = RF_ST[k] || 'none', t = st === 'ok' ? '✓ ' + rfKindLab(k) + (RF_FROM[k] === 'cache' ? ' · 기기에 받아 둔 소리' : ' · 받아 둠') + (rfUnchecked(k) ? ' <span class="rfchk">· 스튜디오 확인 안 함</span>' : '') + (RF_PUTFAIL[k] && RF_CUR[k] && RF_PUTFAIL[k] === RF_CUR[k].id ? ' · 새 소리는 이 기기에 보관하지 못했어요 (코드 L4) <button type="button" class="rfput" data-k="' + k + '">다시 보관하기</button>' : '') : st === 'busy' ? '받는 중…' : st === 'look' ? '기기에 받아 둔 소리 확인 중…'   /* [RF_CACHE_ID] · [RF_LOOK_WAIT] */   /* [VC_DEC_1030_5] · [VC_DEC_1030_8] */
+  var _ow = ks.filter(function(k){ return !(typeof rfDnIs === 'function' && rfDnIs(k)); }), _all = _ow.length && _ow.every(function(k){ return RF_ST[k] === 'ok' && rfCachedNow(k); });   // [RF_DN_1204] «두 분 소리 · 모두 받아 둠»은 두 분 소리 줄만 센다(이름판 줄은 제 줄에)   // [VC_DEC_1030_8] 다 이 기기에 받아 둠 · [RF_CACHE_ID] 지금 파일 id 가 다 보관됐을 때만
+  box.innerHTML = _fr + (_all ? '<div class="kv"><span class="k">두 분 소리</span><span class="v">모두 받아 둠 · 이 기기에 예식 다음 날까지</span></div>' : '') + ks.map(function(k){ var st = RF_ST[k] || 'none', t = (typeof rfDnIs === 'function' && rfDnIs(k)) ? rfDnLine(k) : st === 'ok' ? '✓ ' + rfKindLab(k) + (RF_FROM[k] === 'cache' ? ' · 기기에 받아 둔 소리' : ' · 받아 둠') + (rfUnchecked(k) ? ' <span class="rfchk">· 스튜디오 확인 안 함</span>' : '') + (RF_PUTFAIL[k] && RF_CUR[k] && RF_PUTFAIL[k] === RF_CUR[k].id ? ' · 새 소리는 이 기기에 보관하지 못했어요 (코드 L4) <button type="button" class="rfput" data-k="' + k + '">다시 보관하기</button>' : '') : st === 'busy' ? '받는 중…' : st === 'look' ? '기기에 받아 둔 소리 확인 중…'   /* [RF_CACHE_ID] · [RF_LOOK_WAIT] */   /* [VC_DEC_1030_5] · [VC_DEC_1030_8] */
       : st === 'fail' ? '받지 못함 · 나레이션으로 나감' + (RF_WHY[k] ? ' · ' + esc(RF_WHY[k]) : '')
       : RF_SKIP === 'norf' ? '받지 않음 · 나레이션으로 나감 · 관리 화면 «당일 콘솔» 단추로 열어야 받아요'
       : RF_SKIP === 'notok' ? '받지 않음 · 나레이션으로 나감 · 이 기기에 관리자 로그인이 없어요 (코드 L8)'
@@ -1059,13 +1087,13 @@ function rfKeyOfSlug(sl){ if (/^entry-/.test(String(sl || ''))) return 'entry'; 
 /* ★[OWN_TXT_SURE 2026-10-30 GPT 15차 점검(당일) 15-02] 두 분 · 스튜디오 파일이 물린 줄은 «이 파일의 글»임을 확인했을 때만 글을 보인다 — 아니면 기본 글이 아니라 «이 소리의 글을 확인하지 못했어요».
      종전엔 ① 기기 보관본으로 소리는 되살렸는데 글 요청이 실패하면(OWN_TXT_ON 거짓) '' → 기본 글 ② 스튜디오 파일은 빈 id 끼리 «같다»로 최신 초안 글을 보였다.
      확인 = 글을 받았고 · 지금 소리가 두 분 초안의 파일(cu.up)이고 · 그 글이 같은 파일 id 의 글. 스튜디오 파일은 그 소리의 글을 알 길이 없다 */
-function ownTxtFor(c){ if (GUEST || !c || !RF_OWN[c.slug]) return '';
+function ownTxtFor(c){ if (GUEST || !c || !RF_OWN[c.slug]) return ''; if (typeof rfDnIs === 'function' && rfDnIs(rfKeyOfSlug(c.slug))) return '';   // [RF_DN_1204] 이름판은 엔진 글 그대로(이름 글자를 화면에 쓰지 않는다)
   var k = rfKeyOfSlug(c.slug), cu = RF_CUR[k]; if (!OWN_TXT_ON || !cu || !cu.up || !cu.id) return OWN_TXT_MISS;   // [OWN_TXT_SURE]
   var same = String(OWN_TXT_ID[c.slug] || '') === String(cu.id);   // [OWN_TXT_GEN] 같은 파일의 글인가
   return same ? (OWN_TXT[c.slug] || '') : OWN_TXT_MISS; }
 function rfPrefetch(){ var code = QS.get('rf') || '', tok = ''; try { tok = localStorage.getItem('me_admin_token') || ''; } catch (e) {}
   if (typeof RF_READY !== 'undefined' && RF_READY && RF_READY.end) RF_READY.end('again');   // [RF_WAIT_GEN] 새 받기 — 옛 130초 시계를 끝낸다(기다리던 «시작»은 새 130초로 이어서)
-  var up = S.up || {}, lg = RF_FRESH.lgen = (RF_FRESH.lgen || 0) + 1, need = rfKeys().length > 0 || esdWant(); RF_SKIP = !code ? 'norf' : !tok ? 'notok' : ''; rfPaint(); if (!code || !tok) { RF_FRESH.list = false; return; } RF_FRESH.list = need;   /* ★[RF_NOWAIT_EMPTY 2026-10-31 GPT 17차 점검(당일 17-01)] 받을 두 분 소리도 입장 곡도 없는 예식은 목록을 기다리지 않는다 — 종전(#1452)엔 그런 예식도 «시작»이 목록 답(최대 60초)을 기다렸다 · 시작 전 최신 확인(CON_FRESH · 6초)은 그대로 */   /* [RF_READY_ALL] 처음 열 때도 목록을 묻는 동안은 받는 중 — go() 가 푼다 */   /* ★[RF_LIST_GEN 2026-10-30 GPT 6차 점검(당일 1) · VC_FIX6_1030] 목록 요청에도 차례 — 마지막 요청의 답만 잠금을 풀고 쓴다(처음 열 때 보낸 옛 목록 답이 «다시 불러오기»의 새 목록보다 먼저 와 시작을 풀었다) */
+  var up = S.up || {}, lg = RF_FRESH.lgen = (RF_FRESH.lgen || 0) + 1, need = rfKeys().length > 0 || esdWant() || (typeof rfDnWant === 'function' && rfDnWant()); RF_SKIP = !code ? 'norf' : !tok ? 'notok' : ''; rfPaint(); if (!code || !tok) { RF_FRESH.list = false; return; } RF_FRESH.list = need;   /* ★[RF_NOWAIT_EMPTY 2026-10-31 GPT 17차 점검(당일 17-01)] 받을 두 분 소리도 입장 곡도 없는 예식은 목록을 기다리지 않는다 — 종전(#1452)엔 그런 예식도 «시작»이 목록 답(최대 60초)을 기다렸다 · 시작 전 최신 확인(CON_FRESH · 6초)은 그대로 */   /* [RF_READY_ALL] 처음 열 때도 목록을 묻는 동안은 받는 중 — go() 가 푼다 */   /* ★[RF_LIST_GEN 2026-10-30 GPT 6차 점검(당일 1) · VC_FIX6_1030] 목록 요청에도 차례 — 마지막 요청의 답만 잠금을 풀고 쓴다(처음 열 때 보낸 옛 목록 답이 «다시 불러오기»의 새 목록보다 먼저 와 시작을 풀었다) */
   /* [ERR_CODE_PAGES] 요청 단계의 실패에만 __rfNet 표시 — 받은 뒤 이 기기에서 파일을 열다 난 실패(M6)와 가른다 */
   /* ★[RF_CON_TIMEOUT 2026-10-08 목소리 1라운드 84] 요청마다 60초 한도 — 종전엔 한도가 없어 «받는 중…»에 멈췄다(L5 갈래가 실제로는 안 쓰였다) */
   var call = function(fn, args){ var ac = (typeof AbortController !== 'undefined') ? new AbortController() : null, tm = ac ? setTimeout(function(){ try { ac.abort(); } catch (x) {} }, 60000) : null;
@@ -1075,13 +1103,14 @@ function rfPrefetch(){ var code = QS.get('rf') || '', tok = ''; try { tok = loca
   call('adminRitualFiles', [code]).then(function(L){ return { L: L }; }, function(e){ return { L: null, e: e }; }).then(function(x){ if (lg !== RF_FRESH.lgen) return; var go = function(sm){ var L = x.L, newest = {}, have = {}, supMap = {}; RF_FRESH.list = false;   // [RF_SUP_OFF] sm = 목록을 못 받았을 때 이 기기에 남긴 «스튜디오 파일 id» 표   // [RF_LIST_GEN] 옛 목록 답은 버린다 · [CON_FRESH_LIST] 목록이 왔다(못 받았어도) — 이제 줄마다 busy 가 기다림을 맡는다
     /* [ERR_CODE_PAGES] 목록을 못 받았으면 «파일 없음»이라 말하지 않는다 — 있는지 모르는 것이다. 두 분 초안에 id 가 없는 줄은 목록 실패 까닭으로 «받지 못함» */
     var listWhy = (L && L.ok) ? '' : '목록을 못 받았어요 · ' + rfWhy(L, x.e);
-    if (L && L.ok && typeof rfOkSet === 'function') rfOkSet(L);   // [VC_DEC_1030_5] 스튜디오 확인 ✓ · [VC_DEC_1030_8] 지울 날(예식일)
+    if (L && L.ok && typeof rfOkSet === 'function') rfOkSet(L);   if (L && L.ok && typeof rfDnSet === 'function') rfDnSet(L);   // [RF_DN_1204] 이름판(목록을 받았을 때만 · 못 받았으면 앞에 읽은 그대로)   // [VC_DEC_1030_5] 스튜디오 확인 ✓ · [VC_DEC_1030_8] 지울 날(예식일)
     /* ★[RF_CON_NOOLD 2026-10-08 목소리 1라운드 75 · 57] [RF_DEL_ALL] 빈 줄에 «그 자리의 가장 새 파일»을 채우던 길을 스튜디오가 대신 올린 파일로만 좁혔다 —
        종전엔 두 분이 지운 줄(«나레이션으로 바뀌어요»)에도 옛 AI 테이크 · 다시 보내기 사본이 «두 분 녹음 · 받아 둠»으로 나갔다.
        대체 파일 = 서버 기록(sup · RFSTUDIO) → 없으면(옛 서버) 이름에 « · 스튜디오 · »가 든 가장 새 파일. 그 밖의 옛 파일은 쓰지 않는다(나레이션) */
     var sup = (L && L.ok && L.sup) || {};
     ((L && L.ok && L.files) || []).forEach(function(f){ if (f.key && !newest[f.key] && / · 스튜디오 · /.test(f.name || '')) newest[f.key] = f.id; have[f.id] = 1; });
     rfKeys().forEach(function(k){ var v = up[k], sk = sup[k] && sup[k].id && have[sup[k].id] ? sup[k].id : (newest[k] || (sm && sm[k]) || ''), id = (v && typeof v === 'object' && v.id && !/^local:/.test(v.id) && (!L || !L.ok || have[v.id])) ? v.id : sk;
+      var _dnId = typeof rfDnId === 'function' ? rfDnId(k) : null; if (_dnId !== null) { if (!_dnId) { rfPaint(); return; } v = null; sk = ''; id = _dnId; }   // [RF_DN_1204] 이름판 — okNow 참일 때만 'dn:<id>' 로 받는다 · 거짓이면 받지 않고(받아 둔 것도 걷고) 이름 없는 판
       if (sk && L && L.ok) supMap[k] = sk;   // [RF_SUP_OFF] 스튜디오 대체 파일 — 이 기기에 남겨 목록 없이도(끊긴 채 다시 열어도) 같은 파일을 찾는다
       if (!id) { if (listWhy) { RF_ST[k] = 'fail'; RF_WHY[k] = listWhy; rfPaint(); } return; }
       var isUp = !!(v && typeof v === 'object' && v.id === id);   // [RF_CACHE_ID] 두 분 초안의 파일인가(아니면 스튜디오 파일)
@@ -1132,7 +1161,30 @@ function summarize(){
 /* ★★[REC_ADMIN · REC_UPLOAD 2026-09-27 코워크 «두 분 목소리» 3-6] 두 분 목소리 — 관리 화면의 «당일 콘솔»은 rf=코드를 붙여 연다.
    같은 사이트의 관리자 토큰(me_admin_token)으로 파일을 «시작 전에» 받아 CLIPS 에 넣는다 — 그 큐는 두 분 소리로 나가고, 못 받은 줄은 나레이션.
    자리 ↔ 큐: g0 guest-1-arrival · g1 guest-2-10min · g2 guest-3-5min · g3 guest-4-1min · entry entry-<고른 판> (두 분 목소리를 고른 자리만) */
-var RF_SLUG = { g0: 'guest-1-arrival', g1: 'guest-2-10min', g2: 'guest-3-5min', g3: 'guest-4-1min', pv: 'narr-prevideo-in' }, RF_LAB = { g0: '하객 입장 때', g1: '시작 10분 전', g2: '시작 5분 전', g3: '시작 1분 전', pv: '식전 영상 소개', entry: '입장 인사' }, RF_ST = {};
+var RF_SLUG = { g0: 'guest-1-arrival', g1: 'guest-2-10min', g2: 'guest-3-5min', g3: 'guest-4-1min', pv: 'narr-prevideo-in', dn: 'narr-declare-pick' }, RF_LAB = { g0: '하객 입장 때', g1: '시작 10분 전', g2: '시작 5분 전', g3: '시작 1분 전', pv: '식전 영상 소개', entry: '입장 인사', dn: '성혼 선언 이름판' }, RF_ST = {};   /* ★[DN_PICK_1205 6-0 · 1-0 10:09 확정] dn = 엔진 성혼 선언 큐 하나(narr-declare-pick · 다섯 안 모두 한 파일) · 날짜판은 통째로 걷었다(대표님 12/4 23:36 C 뺌 · 날짜 토막 없음) — 엔진에 큐가 없으면 rfKeys 거름이 줄을 저절로 뺀다 */
+/* ★★[RF_DN_1204 2026-12-04 6-0 명세 J-1129-201 · docs/handoff/dn-console-1130/DESIGN.md §2 · §3-1 · 7-8 #1960 반환 꼴] 성혼 선언 이름판(dn) — ★[DN_PICK_1205] 날짜판은 걷었다(안 하나 = 파일 하나)
+   목록(adminRitualFiles · 7부 · 읽기만)의 dn {id, okNow, why} 만 읽는다(이름 원문 없음 · 화면에 이름 글자를 쓰지 않는다).
+   okNow 참 + id 있음 → adminRitualFileGet(code, 'dn:' + id) 로 받아 두 분 목소리와 같은 길(RF_OWN · CLIPS · 이 기기 보관 · 예식 다음 날 지움) → 그 큐에서 이름판
+   okNow 거짓 → 받지 않는다(이름 없는 판 = 엔진 기본 녹음) · 줄 «까닭 · 이름 없는 판으로» · 서버 까닭에는 코드를 붙이지 않는다([ERR_ONE_MEANING]) · 받기 실패만 코드(L#)
+   «가족 · 지인이 직접 읽음»(declHow 'person' · why 'person') · dn 칸 자체가 없음(7부 스위치 DN_NAME 꺼짐 · 옛 GAS) → 줄 없음 = 지금 그대로 · 콘솔 쪽 스위치는 따로 없다
+   ★[DN_PICK_1205 7-8 #1964] why 'notPicked'(문구를 아직 안 고름) → «문구를 아직 고르지 않았어요»(«이름 없는 판으로» 안 붙임)
+   검사 scripts/audit/rf-dn.mjs(반환 흉내 · 표 줄 전부) */
+var RF_DN = null;   // 목록에서 읽은 { dn: {id, okNow, why} } · null = 아직 목록을 못 받음(모름 · 줄 없음)
+var RF_DN_WHY = { notMade: '아직 없어요', making: '만드는 중', failed: '만들지 못했어요', notChecked: '확인 전', nameChanged: '이름이 바뀌었어요', dateChanged: '예식일이 바뀌었어요', optChanged: '문구가 바뀌었어요' }, RF_DN_OFF = '이름 없는 판으로';
+function rfDnIs(k){ return k === 'dn'; }   // [DN_PICK_1205] 날짜판 걷음
+function rfDnSet(L){ var o = {}; ['dn'].forEach(function(k){ var v = L && L[k]; if (v && typeof v === 'object') o[k] = { id: String(v.id || ''), okNow: v.okNow === true, why: String(v.why || '') }; }); RF_DN = o; }
+function rfDnKeys(){ if (!RF_DN || GUEST || (S || {}).declHow !== 'narr') return []; return ['dn'].filter(function(k){ return RF_DN[k] && RF_DN[k].why !== 'person'; }); }   // [RF_DN_1204] 나레이션이 읽는 날 · 7부가 칸을 준 줄만
+function rfDnPlay(k){ var v = RF_DN && RF_DN[k]; return !!(v && v.okNow && v.id); }
+function rfDnWant(){ if (GUEST || (S || {}).declHow !== 'narr') return false; try { var c = RitualCue.build(S, { mode: MODE }).cues || []; return c.some(function(q){ return q.slug === RF_SLUG.dn; }); } catch (e) { return false; } }   // 그 큐가 있는 날은 «시작» 전에 목록을 기다린다(시작한 뒤 소리가 바뀌지 않게 · RF_LATE_FREEZE)
+function rfDnOff(k){ var sl = rfSlugOf(k); if (RF_OWN[sl]) { if (sl in RF_ORIG) CLIPS[sl] = RF_ORIG[sl]; delete RF_OWN[sl]; } delete RF_ST[k]; delete RF_WHY[k]; delete RF_CUR[k]; }   // 쓸 수 없게 된 판(이름 · 날짜 · 문구가 바뀜)은 받아 둔 것도 걷는다 — 옛 이름 판을 틀지 않게
+function rfDnId(k){ if (!rfDnIs(k)) return null; if (!rfDnPlay(k)) { rfDnOff(k); return ''; } return k + ':' + RF_DN[k].id; }   // null = 이름판 줄 아님 · '' = 받지 않음 · 'dn:<id>' = 받을 것
+function rfDnLine(k){ var st = RF_ST[k], v = (RF_DN && RF_DN[k]) || {};
+  if (st === 'ok') return '받아 둠';
+  if (st === 'busy' || st === 'look') return '받는 중';
+  if (st === 'fail') { var c = /\((코드 [A-Z]\d[^)]*)\)\s*$/.exec(String(RF_WHY[k] || '')); return '받지 못했어요 · ' + RF_DN_OFF + (c ? ' (' + c[1] + ')' : ''); }   // 지금 받기 실패 줄과 같은 코드(L5 · L6 · L7 …)
+  if (v.okNow && v.id) return '받는 중';
+  if (!v.okNow && v.why === 'notPicked') return '문구를 아직 고르지 않았어요';   // [DN_PICK_1205] 고를 문구가 없으면 «이름 없는 판으로»도 아니다(7-8 #1964)
+  return (v.okNow ? '확인 전' : (RF_DN_WHY[v.why] || '확인 전')) + ' · ' + RF_DN_OFF; }   // 모르는 까닭은 «확인 전»(안전한 쪽)
 var RF_EXEC = 'https://script.google.com/macros/s/AKfycbyR3n9MrPJNQfBDPDocq4VeUd8y78TtyrMTZ3a3g_eOmYwOIc6im5yXo3z1pJv7QgSBEQ/exec';
 /* ★★[CON_FRESH 2026-10-30 GPT 2차 점검 10] 콘솔을 미리 열어 소리 A 를 받아 둔 뒤 고객이 B 로 다시 만들어 저장하면, 열린 콘솔은 A 를 냈다(주소의 식순 · 받아 둔 파일 그대로).
    이제 «시작»을 누를 때 한 번 최신 저장본(관리 화면과 같은 adminDetail)의 줄 파일 id 를 다시 묻는다 —
@@ -1972,6 +2024,7 @@ if (MODE === 'preview') recLoad();
 function recOk(c){
   if (MODE !== 'preview') return true;
   if (CLIPS[c.no] || CLIPS[c.slug]) return true;   // 디렉터가 직접 불러온 파일은 그대로
+  if (c.src) return true;   // ★[DECL_SRC_1205 6-0 #1969 검토 B] 제 주소를 든 큐(성혼 선언 narr-{안}.mp3)는 그 안의 녹음 = 그 안의 글(3-0 파일) · REC_T 에 없다
   var nz = function(s){ return String(s || '').replace(/[^0-9A-Za-z가-힣]+/g, ''); };
   var v = REC_T && c.file ? REC_T[c.file] : null; if (v == null) return false;
   var t = typeof v === 'string' ? v : String(v.text || '');
@@ -1979,12 +2032,13 @@ function recOk(c){
 }
 /* ★[CON_OWN_FIRST 2026-10-30 GPT 3차 점검(당일 1) · VC_FIX3_1030] 두 분 소리가 물린 자리는 그 소리가 먼저 — 종전엔 디렉터가 클립 폴더를 물리면 번호(05 …)로 짝지은 성우 파일이
    두 분 AI · 녹음보다 먼저 골라졌다(화면 칩은 «AI 목소리») · 나레이션 대신은 narOf(번호 → 폴더 파일 → 서버) */
-function narOf(c){ return CLIPS[c.no] || (RF_OWN[c.slug] ? RF_ORIG[c.slug] : CLIPS[c.slug]) || (PARAM.clipDir + c.file + '.mp3'); }
+function narOf(c){ return CLIPS[c.no] || (RF_OWN[c.slug] ? RF_ORIG[c.slug] : CLIPS[c.slug]) || (c.src ? c.src : PARAM.clipDir + c.file + '.mp3'); }   // ★[DECL_SRC_1205 6-0 #1969 검토 A] 이름판 재생 실패 → 고른 안의 이름 없는 판(c.src · c.file 없음)
 function srcOf(c){
   if (!c.slug) return '';
   if (RF_OWN[c.slug] && CLIPS[c.slug]) return CLIPS[c.slug];   // [CON_OWN_FIRST]
   if (CLIPS[c.no]) return CLIPS[c.no];
   if (CLIPS[c.slug]) return CLIPS[c.slug];
+  if (c.src) return c.src;   // ★[DECL_SRC_1205 6-0 · 1-0 10:09] 큐가 제 소리 주소를 들고 오면(성혼 선언 narr-declare-pick → /assets/audio/declare/narr-{안}.mp3) 그 주소 · 예식 팩 · 이름판(blob · CLIPS)이 먼저 이긴다
   return PARAM.clipDir + c.file + '.mp3';    // 없으면 재생 실패 → 문안 카드로 떨어진다
 }
 
@@ -2415,7 +2469,8 @@ function render(){
   /* ★가장 벅찬 순간 ★ 알약 · 다음 칸 ★ 금지 — 2026-10-08 사용자 지시로 삭제 [PEAK_PICK_OFF] 사장님 «그래프만 바뀌는 거면 의미가 없지 · 저 기능 빼 버려» */
   /* [VOICE_KIND] 큐마다 갈래 — 두 분 목소리 자리는 받아 둔 파일이 있으면 «두 분 녹음» · 없으면 «나레이션으로» · 뒤에 사람이 말하면 «당일 직접» */
   function vkPill(q){ if (GUEST || !q) return; var key = null; Object.keys(RF_SLUG).forEach(function(k){ if (RF_SLUG[k] === q.slug) key = k; }); if (q.slug === 'entry-' + (S.entry || 'A')) key = 'entry';
-    if (key && rfKeys().indexOf(key) > -1) pill('vk', RF_OWN[q.slug] ? rfKindLab(key) + (rfUnchecked(key) ? ' · 스튜디오 확인 안 함' : '') : '두 분 목소리 없음 · 나레이션으로');   // [VC_DEC_1030_5]   // [CON_OWN_FIRST] 폴더의 성우 파일을 «AI 목소리»로 이름 붙이지 않는다   // [RF_KIND_0928] 두 분 녹음 · AI 목소리
+    if (key && rfKeys().indexOf(key) > -1 && typeof rfDnIs === 'function' && rfDnIs(key)) pill('vk', RF_OWN[q.slug] ? '이름판' : '이름 없는 판');   // [RF_DN_1204] 이름판 큐 갈래
+    else if (key && rfKeys().indexOf(key) > -1) pill('vk', RF_OWN[q.slug] ? rfKindLab(key) + (rfUnchecked(key) ? ' · 스튜디오 확인 안 함' : '') : '두 분 목소리 없음 · 나레이션으로');   // [VC_DEC_1030_5]   // [CON_OWN_FIRST] 폴더의 성우 파일을 «AI 목소리»로 이름 붙이지 않는다   // [RF_KIND_0928] 두 분 녹음 · AI 목소리
     else if (q.live) pill('vk', (window.RitualOpen && RitualOpen.voiceLab) ? RitualOpen.voiceLab(q.k, S, { talk: true }) : '당일 직접');
     else pill('vk', '나레이션'); }   // [RF_KIND_0928] 큐마다 갈래 칩 — 나레이션 · 두 분 녹음 · AI 목소리 · 당일 직접
   /* [ENTRY_SCENE_DAY] 입장 음악 칩 — 갈래 칩 옆에 따로 하나(위 vkPill 사슬에 끼우지 않는다 · 끼우면 두 분 목소리 줄에 «나레이션»이 겹쳐 붙는다) · GO 전에 장면이 나갈지 본다 */
@@ -2565,6 +2620,7 @@ function render(){
     main.className = 'main';
   }
   if (typeof smrMain === 'function') smrMain(main, c, n1);   // [SONG_MR_1130] 축가 사람 구간이면 큰 단추를 MR 단추로(스위치를 켰을 때만)
+  if (typeof pjvMain === 'function') pjvMain(main, c, n1);   // [SCREEN_VIDEO_1130] 영상 큐 사람 구간이면 큰 단추를 영상 단추로(스위치를 켰을 때만)
 }
 
 /* 시각 고정 큐가 실제로 몇 시에 나가는지 */
@@ -2590,11 +2646,11 @@ function up(n1, n2){
     var when = (c.fire === 'clock' && startAt) ? (clockGone(c) ? '직접 진행' : ('시각에 · ' + clockAt(c))) : fireLabel(c.fire);   // [B2_NA_61]
     el.querySelector('.nm').innerHTML = esc(c.name) + '<small>' + when
       + ((!(NX_ON && id === 'u1') && hintOf(c)) ? ' · ' + esc(hintOf(c)) : '') + (c.no ? ' · ' + c.no + '번' : ' · 녹음 없음')   // [B2_NA_16]   // [CONSOLE_NEXT_TEXT_1130 ②] «다음» 칸의 누를 때는 아래 한 줄로 크게(nxPaint) · «그다음»은 그대로 작게
-      + (c.alt ? ' · ' + Math.round(c.alt.overSec / 60) + '분 넘으면 문안 자동 교체' : '') + (typeof smrLine === 'function' ? smrLine(c) : '') + '</small>';   // [SONG_MR_1130] 축가 큐면 «MR · 파일 이름 · 길이»
+      + (c.alt ? ' · ' + Math.round(c.alt.overSec / 60) + '분 넘으면 문안 자동 교체' : '') + (typeof smrLine === 'function' ? smrLine(c) : '') + (typeof pjvLine === 'function' ? pjvLine(c) : '') + '</small>';   // [SONG_MR_1130] 축가 큐면 «MR · 파일 이름 · 길이»
     el.querySelector('.es').textContent = fmt(c.est) + (c.live ? ' +' + (c.live.showT || fmt(c.live.est)) : '');   // [EST_TRUE_1031] 자유 순서 = «두 분이 정한 만큼»(숫자 대신)
   }
   set('u1', n1, '다음'); set('u2', n2, '그다음');
-  nxPaint(n1); ordPaint(); etaPaint(); if (typeof smrSync === 'function') smrSync();   // [CONSOLE_NEXT_TEXT_1130] 진행자 화면만(셋 다 GUEST 면 바로 걷는다)
+  nxPaint(n1); ordPaint(); etaPaint(); if (typeof smrSync === 'function') smrSync(); if (typeof pjvSync === 'function') pjvSync();   // [CONSOLE_NEXT_TEXT_1130] 진행자 화면만(셋 다 GUEST 면 바로 걷는다)
   /* ★[GUEST_FRAME 2026-08-16] 다 들은 뒤에는 레일이 「다음 마무리 / 그다음 마무리」로 같은 말을
      두 번 했다(끝 화면 실렌더). 카드는 '다 들으셨어요'라 말하는데 그 아래에서 아직 다음이
      있는 것처럼 읽힌다. 자리는 그대로 두고 **글자만 감춘다** — 지우면 레일 높이가 줄어
@@ -2665,14 +2721,16 @@ function etaPaint(){ var e = $('#bEta'); if (!e) return; var t = (typeof R !== '
   var d = new Date(t); e.hidden = false; e.innerHTML = '끝 <i>예상 </i>' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }   // <i> = 폰에서 숨는 «예상 »(글자 그대로 · 기울임 없음 아래 CSS)
 /* ★★[SONG_MR_1130 2026-11-30 6-0 명세 J-1129-126 ③-2a · 1-0 값] 축가 반주(MR) — 콘솔이 받아 두고 축가 사람 구간에서 단추로 튼다.
    받기: 목록(adminRitualFiles · 7부 · 읽기만)의 key 'mr' — 고르는 순서 = 스튜디오 확인 ✓(okMap.mr.id)가 목록에 있으면 그 파일 → 없으면 key 'mr' 가장 새 파일(목록은 최신이 위 · 옛 GAS 처럼 okMap 에 mr 이 없어도 그대로) → adminRitualFileGet → 이 기기(blob)
-   크기: −16 LUFS(통합 · rec-process.js 의 BS.1770 · 채널을 섞은 한 줄로 잰다) · 정점 −1 dBFS 아래로 이득만 맞춘다 — 자르기 · 페이드 · 앞뒤 다듬기 없음(원곡 첫 박 · 파일 끝 그대로) · 재기에 실패하면 0 dB(원곡 그대로)
+   크기: 목표 T(DAY_LUFS · 통합 · rec-process.js 의 BS.1770 · 채널을 섞은 한 줄로 잰다) · 정점 −1 dBFS 아래로 이득만 맞춘다 · ★이득은 1 이하(내리기만 · GAIN_DOWN_ONLY_1201) — 자르기 · 페이드 · 앞뒤 다듬기 없음(원곡 첫 박 · 파일 끝 그대로) · 재기에 실패하면 0 dB(원곡 그대로)
    길: <audio> → 이득(gSmr) → 음악 마스터(gMaster · 음악만 멈춤 · 음량 슬라이더) → 리미터(gLim) — 지금 곡과 같은 길 끝
    트는 때: 축가 사람 구간(live.doing 'sing')에 들어서도 저절로 틀지 않는다 · 큰 단추 «MR 시작» → 누르면 처음부터 · ★나오는 동안 GO 는 쉰다([SMR_GO_REST_1130] 1-0 · 프리젠터 실수로 반주가 끊기지 않게) · 멈춤은 시간 줄 «MR 멈춤»으로만 · 멈춘 뒤 · 끝난 뒤 큰 단추 = 다음 순서(축가 마무리) · «MR 처음부터»로 앞부분부터 다시 ·
          파일이 없거나 못 열었으면 큰 단추 «MR 없음 · 넘기기»(빨간 줄 없이 다음으로 · 그때는 지금처럼 디렉터가 따로 튼다)
    거두기: 순서가 바뀌거나(다음 · 뒤로 · 큐 목록 점프 · 처음으로) 사람 구간을 벗어나면(전체 정지) 멈추고 처음으로 · 배경음은 엔진대로(축가 사람 구간 = 완전히 끔)
    검사 scripts/audit/console-smr-1130.mjs */
 var SMR = { st: '', id: '', name: '', dur: 0, url: '', g: 1, lu: null, pk: 0, el: null, node: null, gn: null, i: -1, ph: '', gen: 0, why: '' };
-var SMR_LUFS = -16, SMR_PEAK_DB = -1;
+/* ★[DAY_LUFS_T_1201 2026-12-01 대표님 01:25 J-177 ㋰ · 6-0] 당일 소리 목표 T 한 곳 — 축가 반주(SMR) · 영상 창(PJV)이 같이 읽는다 · 나레이션을 «내리기만»으로 맞추는 값(4-1 이 정함)이 오면 이 숫자만 바꾼다(검사도 이 줄을 읽는다) · 정점 −1 dBFS 아래 이득은 그대로 */
+var DAY_LUFS = -19;   // [DAY_LUFS_T_1201] 4-1 확정 11/30(J-177) — 나레이션 목표와 같은 −19 LUFS · 내리기만 · 정점 −1
+var SMR_LUFS = DAY_LUFS, SMR_PEAK_DB = -1;
 function smrCue(c){ return !!(c && c.k === 'song' && c.live && c.live.doing === 'sing'); }
 function smrNeed(){ if (!SMR_ON || MODE === 'preview') return false; try { return (RitualCue.build(S, { mode: MODE }).cues || []).some(smrCue); } catch (e) { return false; } }
 function smrPick(L){ var fs = (L && L.ok && L.files) || [], ok = (L && L.ok && L.okMap && L.okMap.mr) || null, f = null;
@@ -2688,7 +2746,7 @@ function smrGain(b){ var n = b.length, ch = b.numberOfChannels, x = new Float32A
   var lu = null; try { lu = window.RecProcess && RecProcess.lufs ? RecProcess.lufs(x, b.sampleRate) : null; } catch (e) { lu = null; }
   if (lu == null || !isFinite(lu) || lu <= -70) return { g: 1, lu: null, pk: pk };
   var g = Math.pow(10, (SMR_LUFS - lu) / 20), cap = Math.pow(10, SMR_PEAK_DB / 20) / Math.max(pk, 1e-6);
-  return { g: Math.min(g, cap), lu: lu, pk: pk }; }
+  return { g: Math.min(1, g, cap), lu: lu, pk: pk }; }   /* ★[GAIN_DOWN_ONLY_1201 1-0 확정 · 6-0 J-177] 재생 이득은 1 이하 — 내리기만(키우기 X) · 목표 T 보다 조용한 파일은 원본 그대로 */
 function smrPrep(call, code, L){
   if (!SMR_ON || GUEST || !smrNeed()) { SMR.st = ''; smrPaint(); return; }
   var f = smrPick(L);
@@ -2705,7 +2763,7 @@ function smrPrep(call, code, L){
     .catch(function(e){ if (e === 1 || gen !== SMR.gen) return; SMR.st = 'fail'; SMR.why = '받지 못했어요'; smrPaint(); try { render(); } catch (x) {} }); }
 function smrPaint(){ var sec = $('#smrSec'), box = $('#smrChk'); if (!sec || !box) return;
   if (!SMR_ON || GUEST || !SMR.st) { sec.hidden = true; return; } sec.hidden = false;
-  var v = SMR.st === 'ok' ? '✓ ' + esc(SMR.name) + ' · ' + fmt(SMR.dur) + ' · 받아 둠' + (SMR.lu == null ? ' · 크기는 원곡 그대로' : '')
+  var v = SMR.st === 'ok' ? '✓ ' + esc(SMR.name) + ' · ' + fmt(SMR.dur) + ' · 받아 둠' + ((SMR.lu == null || SMR.g >= 0.999) ? ' · 크기는 원곡 그대로' : '')   /* [GAIN_DOWN_ONLY_1201] 내리지 않은 파일(조용하거나 못 잼) */
     : SMR.st === 'busy' ? '받는 중…' : SMR.st === 'none' ? '축가 반주 없음 · 스튜디오 확인 · 그때는 디렉터가 따로 틀어요' : '축가 반주를 ' + esc(SMR.why || '받지 못했어요') + ' · 스튜디오 확인 · 그때는 디렉터가 따로 틀어요';
   box.innerHTML = '<div class="kv"><span class="k">축가 반주</span><span class="v">' + v + '</span></div>'; }
 /* 재생기 — 처음 틀 때 한 번 잇는다(<audio> → gSmr → gMaster) · Web Audio 가 없으면 재생기 볼륨으로 */
@@ -2732,6 +2790,74 @@ function smrLine(c){ if (!SMR || !SMR_ON || !smrCue(c)) return ''; return SMR.st
 $('#bMrStop').addEventListener('click', function(){ if (!smrHere() || SMR.ph !== 'play' || SMR.i !== cur) return; try { SMR.el.pause(); } catch (e) {} SMR.ph = 'pause'; toast('MR 멈춤 · GO 는 축가 마무리'); render(); });
 $('#bMr').addEventListener('click', function(){ if (!smrHere() || SMR.st !== 'ok') return; SMR.i = cur; smrPlay(); toast('MR 을 처음부터 틀어요'); render(); });
 window.__smr = function(){ var el = SMR.el; return { on: SMR_ON, st: SMR.st, id: SMR.id, name: SMR.name, dur: Math.round(SMR.dur * 100) / 100, g: Math.round(SMR.g * 1e4) / 1e4, lu: SMR.lu == null ? null : Math.round(SMR.lu * 100) / 100, pk: Math.round(SMR.pk * 1e4) / 1e4, ph: SMR.ph, i: SMR.i, t: el ? Math.round(el.currentTime * 100) / 100 : null, paused: el ? el.paused : null, gn: SMR.gn ? Math.round(SMR.gn.gain.value * 1e4) / 1e4 : null, master: gMaster ? Math.round(gMaster.gain.value * 1e4) / 1e4 : null }; };   // 읽기 전용 · 검사(console-smr-1130)가 본다
+/* ★★[SCREEN_VIDEO_1130 2026-11-30 6-0 명세 J-1129-126 ③-2b · 1-0 값] 영상 창(프로젝터) — 식전 · 식중 영상을 외부 화면(HDMI)의 영상 창(console-screen.html)에 튼다.
+   창: 창 관리(Window Management · getScreenDetails) 권한이 있으면 외부 화면 좌표 · 크기로 연다 · 거부 · 미지원 · 외부 화면 없음이면 두 번째 창(끌어다 놓기 안내 한 줄)으로 · 창에서 한 번 누르면 전체 화면
+   파일: 설정 화면에서 당일 맥북에 받아 둔 영상을 고른다(식전 · 식중 칸 하나씩 · blob · 서버로 보내지 않음) · 소리 크기 = 축가 반주와 같은 셈(−16 LUFS · 정점 −1 · 이득만 · 재기 실패면 0 dB)
+   콘솔 ↔ 창: BroadcastChannel('me-screen') — load · play · pause · resume · stop / hello · ready · playing · ended · blocked · error · bye
+   트는 때: 영상 큐(식전 영상 소개 k 'prevideo' · 식중 영상 k 'midvid' live.doing 'watch')의 사람 구간 첫 GO = «영상 시작»(창이 없으면 «영상 창 없음 · 넘기기» — 진행 중에는 창 · 권한 창을 띄우지 않는다 [PJV_NO_PROMPT_LIVE]) · 나오는 동안 GO 는 쉰다(축가 반주와 같은 꼴 · SMR_GO_REST_1130) · 멈춤은 «영상 멈춤» 단추로만 ·
+         끝나면 검은 화면으로 페이드 · 큰 단추 = 다음(«영상이 끝나면» 큐) · 파일이 없으면 «영상 없음 · 넘기기»(그때는 지금처럼 디렉터가 따로 · [재생 안 됨]도 그대로)
+   거두기: 순서가 바뀌거나 사람 구간을 벗어나면(전체 정지 · 뒤로 · 재생 안 됨) 창에 stop(검은 화면) · 배경음은 엔진대로(영상 사람 구간 = 완전히 끔)
+   검사 scripts/audit/console-screen-1130.mjs */
+var PJV = { f: {}, win: null, alive: false, placed: false, i: -1, ph: '', kind: '' };
+var PJV_CH = (PJV_ON && 'BroadcastChannel' in window) ? new BroadcastChannel('me-screen') : null;
+var PJV_LAB = { pre: '식전 영상', mid: '식중 영상' };
+var PJV_MEASURE_MAX = 300 * 1048576;   // [PJV_BIG_FILE] 소리 크기를 재는 파일 크기 상한(넘으면 원본 그대로)
+function pjvKind(c){ if (!c || !c.live) return ''; if (c.k === 'prevideo') return 'pre'; if (c.k === 'midvid' && c.live.doing === 'watch') return 'mid'; return ''; }
+function pjvKinds(){ if (!PJV_ON || MODE === 'preview') return []; var o = {}; try { (RitualCue.build(S, { mode: MODE }).cues || []).forEach(function(c){ var k = pjvKind(c); if (k) o[k] = 1; }); } catch (e) {} return ['pre', 'mid'].filter(function(k){ return o[k]; }); }
+function pjvSend(m){ if (!PJV_CH) return; m.to = 'screen'; try { PJV_CH.postMessage(m); } catch (e) {} }
+if (PJV_CH) PJV_CH.onmessage = function(e){ var m = e.data || {}; if (m.to !== 'console') return;
+  if (m.ev === 'hello' || m.ev === 'tap' || m.ev === 'ready') { if (!PJV.alive) { PJV.alive = true; pjvPaint(); try { render(); } catch (x) {} } }
+  else if (m.ev === 'bye') { PJV.alive = false; PJV.win = null; pjvPaint(); try { render(); } catch (x) {} }
+  else if (m.ev === 'ended' && PJV.ph === 'play' && PJV.i === cur) { PJV.ph = 'end'; toast('영상이 끝났어요 · GO 로 다음'); try { render(); } catch (x) {} }
+  else if ((m.ev === 'blocked' || m.ev === 'error') && PJV.i === cur && PJV.ph === 'play') { PJV.ph = ''; toast(m.ev === 'blocked' ? '영상 창을 한 번 눌러 주세요' : '영상을 틀지 못했어요'); try { render(); } catch (x) {} } };
+function pjvPaint(){ var sec = $('#pjvSec'), box = $('#pjvChk'), ks = pjvKinds(); if (!sec || !box) return;
+  if (!PJV_ON || GUEST || !ks.length) { sec.hidden = true; return; } sec.hidden = false;
+  ks.forEach(function(k){ var row = document.getElementById('pjvRow-' + k);
+    if (!row) { row = document.createElement('div'); row.className = 'kv'; row.id = 'pjvRow-' + k;
+      row.innerHTML = '<span class="k">' + PJV_LAB[k] + '</span><span class="v" id="pjvV-' + k + '"></span><label class="pjv-pick"><span id="pjvL-' + k + '">파일 고르기</span><input type="file" accept="video/*" id="pjvF-' + k + '" aria-label="' + PJV_LAB[k] + ' 파일 고르기"></label>';
+      box.appendChild(row); row.querySelector('input').addEventListener('change', function(){ pjvPick(k, this.files && this.files[0]); }); }
+    var f = PJV.f[k], v = document.getElementById('pjvV-' + k), lb = document.getElementById('pjvL-' + k); if (lb) lb.textContent = f ? '다시 고르기' : '파일 고르기';
+    v.textContent = !f ? '아직 안 고름 · 안 고르면 디렉터가 따로 틀어요' : f.st === 'busy' ? f.name + ' · 크기 재는 중…' : '✓ ' + f.name + ' · ' + fmt(f.dur) + ((f.lu == null || f.g >= 0.999) ? ' · 크기는 원본 그대로' : ''); });
+  var ob = $('#pjvOpen'); if (ob) ob.textContent = PJV.alive ? '영상 창 열림 · 다시 열기' : '영상 창 열기'; }
+/* 파일 고르기 — 길이 · 소리 크기를 재고 blob 주소를 둔다(창에는 틀 때 보낸다) */
+function pjvPick(k, file){ if (!file) return; var old = PJV.f[k]; if (old && old.url) { try { URL.revokeObjectURL(old.url); } catch (e) {} }
+  var f = PJV.f[k] = { name: file.name, url: URL.createObjectURL(file), dur: 0, g: 1, lu: null, st: 'busy' }; pjvPaint();
+  var vd = document.createElement('video'); vd.preload = 'metadata'; vd.onloadedmetadata = function(){ if (PJV.f[k] === f) { f.dur = isFinite(vd.duration) ? vd.duration : 0; pjvPaint(); try { render(); } catch (e) {} } }; vd.src = f.url;
+  if (file.size > PJV_MEASURE_MAX) { f.m = 'skip'; f.st = 'ok'; pjvPaint(); try { render(); } catch (e) {} return; }   /* ★[PJV_BIG_FILE 2026-11-30 6-0 #1917 검토 B] 300MB 넘는 영상은 통째로 읽어 재지 않는다(맥북 크롬 탭이 죽을 수 있다) — 이득 1 · «크기는 원본 그대로» */
+  file.arrayBuffer().then(function(ab){ return smrDecode(ab); }).then(function(b){ if (PJV.f[k] !== f) return; var m = smrGain(b); f.g = m.g; f.lu = m.lu; f.m = 'ok'; if (!f.dur) f.dur = b.duration; })
+    .catch(function(){ f.m = 'fail'; }).then(function(){ if (PJV.f[k] !== f) return; f.st = 'ok'; pjvPaint(); try { render(); } catch (e) {} }); }
+/* 창 열기 — 창 관리 권한이면 외부 화면에 · 아니면 두 번째 창 */
+function pjvOpen(){ var url = '/console-screen.html', done = function(w, placed){ PJV.win = w || null; PJV.placed = !!placed;
+    toast(!w ? '창이 막혔어요 · 팝업을 허용해 주세요' : placed ? '외부 화면에 열었어요 · 한 번 눌러 전체 화면' : '영상 창을 외부 화면으로 끌어 주세요'); pjvPaint(); };
+  var plain = function(){ return window.open(url, 'meScreen', 'popup,width=960,height=540'); };
+  if (!window.getScreenDetails) { done(plain(), false); return; }
+  window.getScreenDetails().then(function(sd){ var ext = (sd.screens || []).filter(function(x){ return x !== sd.currentScreen; })[0];
+    if (!ext) { done(plain(), false); return; }
+    done(window.open(url, 'meScreen', 'popup,left=' + ext.availLeft + ',top=' + ext.availTop + ',width=' + ext.availWidth + ',height=' + ext.availHeight), true); }, function(){ done(plain(), false); }); }
+$('#pjvOpen').addEventListener('click', pjvOpen);
+function pjvHere(){ if (!PJV) return ''; var c = cur >= 0 && R ? cueAt(cur) : null; return (PJV_ON && !GUEST && MODE !== 'preview' && phase === 'live') ? pjvKind(c) : ''; }
+function pjvStop(){ if (PJV.i >= 0 && PJV.ph) pjvSend({ cmd: 'stop' }); PJV.ph = ''; PJV.i = -1; }
+function pjvTap(){ var k = pjvHere(), f = k && PJV.f[k]; if (!k || !f || f.st !== 'ok') return false;
+  if (PJV.i !== cur) { PJV.i = cur; PJV.ph = ''; PJV.kind = k; }
+  if (PJV.ph === '') { if (!PJV.alive) { toast('영상 창이 안 열렸어요 · 디렉터가 따로'); return false; }   /* ★[PJV_NO_PROMPT_LIVE 2026-11-30 6-0 #1917 검토 A] 진행 중 GO 는 창을 열지 않는다 — getScreenDetails 가 처음이면 «창 관리» 권한 창이 예식 한가운데 뜨고 손님 앞에서 창이 튀어나온다 · 창은 설정 화면 «영상 창 열기»에서만 · 이 GO 는 넘기기 */
+    pjvSend({ cmd: 'load', url: f.url, gain: f.g, kind: k }); pjvSend({ cmd: 'play' }); PJV.ph = 'play'; toast('영상 시작 · 멈춤은 화면 단추로'); render(); return true; }
+  if (PJV.ph === 'play') return true;   // 나오는 동안 GO 는 쉰다(축가 반주와 같은 꼴 · 프리젠터 실수로 영상이 끊기지 않게)
+  return false; }   // 멈춤 · 끝난 뒤 GO = 다음 순서
+function pjvSync(){ if (!PJV) return; if (PJV.i >= 0 && (PJV.i !== cur || phase !== 'live')) pjvStop();
+  var on = !!pjvHere() && PJV.i === cur, a = $('#bPjStop'), b = $('#bPjRe'); if (a) a.hidden = !(on && PJV.ph === 'play'); if (b) b.hidden = !(on && (PJV.ph === 'pause' || PJV.ph === 'end')); }
+function pjvMain(main, c, n1){ var k = pjvHere(); if (!k) return; var f = PJV.f[k], nx = n1 ? esc(n1.name) : '마무리';
+  if (!f || f.st !== 'ok') { main.innerHTML = (f ? '영상 준비 중' : '영상 없음 · 넘기기') + ' <small>' + nx + ' · 영상은 디렉터가 따로</small>'; main.className = 'main'; return; }
+  var ph = PJV.i === cur ? PJV.ph : '';
+  if (ph === '' && !PJV.alive) { main.innerHTML = '영상 창 없음 · 넘기기 <small>' + nx + ' · 영상은 디렉터가 따로(창은 시작 전 설정에서)</small>'; main.className = 'main'; }   // [PJV_NO_PROMPT_LIVE]
+  else if (ph === '') { main.innerHTML = '영상 시작 <small>' + esc(f.name) + ' · ' + fmt(f.dur) + '</small>'; main.className = 'main'; }
+  else if (ph === 'play') { main.innerHTML = '영상 나오는 중 <small>' + esc(f.name) + ' · GO 는 쉬어요 · 멈춤은 «영상 멈춤» 단추</small>'; main.className = 'main wait'; }
+  else { main.innerHTML = '다음 <small>' + nx + (ph === 'pause' ? ' · 영상 멈춤 중' : ' · 영상 끝') + '</small>'; main.className = 'main'; } }
+function pjvLine(c){ if (!PJV || !PJV_ON) return ''; var k = pjvKind(c); if (!k) return ''; var f = PJV.f[k]; return f && f.st === 'ok' ? ' · 영상 · ' + esc(f.name) + ' · ' + fmt(f.dur) : ' · 영상 파일 없음'; }
+$('#bPjStop').addEventListener('click', function(){ if (!pjvHere() || PJV.ph !== 'play' || PJV.i !== cur) return; pjvSend({ cmd: 'pause' }); PJV.ph = 'pause'; toast('영상 멈춤 · GO 는 다음 순서'); render(); });
+$('#bPjRe').addEventListener('click', function(){ var k = pjvHere(), f = k && PJV.f[k]; if (!f || f.st !== 'ok') return; PJV.i = cur; pjvSend({ cmd: 'load', url: f.url, gain: f.g, kind: k }); pjvSend({ cmd: 'play' }); PJV.ph = 'play'; toast('영상을 처음부터 틀어요'); render(); });
+if (PJV_CH) pjvSend({ cmd: 'ping' });   // 이미 열린 창이 있으면 답한다(콘솔을 다시 열었을 때)
+try { pjvPaint(); } catch (e) {}
+window.__pjv = function(){ var o = {}; Object.keys(PJV.f).forEach(function(k){ var f = PJV.f[k]; o[k] = { name: f.name, st: f.st, m: f.m || '', dur: Math.round(f.dur * 100) / 100, g: Math.round(f.g * 1e4) / 1e4, lu: f.lu == null ? null : Math.round(f.lu * 100) / 100 }; }); return { on: PJV_ON, alive: PJV.alive, placed: PJV.placed, i: PJV.i, ph: PJV.ph, kind: PJV.kind, f: o }; };   // 읽기 전용 · 검사가 본다
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]; }); }
 /* ★[CODE_NOWRAP 2026-10-07 1라운드 점검] «(코드 L9 · 7KQ2)»가 괄호 안에서 줄이 갈리지 않게 한 덩어리(.ec-nw · white-space:nowrap)로 — 마이페이지 _errHtml · 식순 화면 _ecNw 와 같은 모양.
    h 는 이미 이스케이프한 HTML(코드 글자에는 &<>" 가 없다) · 글 자체는 그대로 */
@@ -2779,6 +2905,7 @@ function mainTap(){
   /* ★[BGM_CONSOLE2_1023 TOAST_GO] 축배 «위하여» 사람 구간 — 첫 GO 는 다음 순서가 아니라 축배 음악을 0.6초에 올린다(두 분 · 하객의 «위하여!»가 끝난 뒤) · 마무리는 그다음 GO */
   if (!GUEST && MODE !== 'preview' && ESD.paused && !ESD.run && esdIn(cueAt(cur))) { if (esdResume()) { toast('입장 곡을 멈춘 자리부터 이어요 · 다음 GO 로 이어 갑니다'); render(); return; } }   /* ★[B2_K16] 정지 뒤 첫 GO = 입장 곡 잇기(다음 큐는 그다음 GO) */
   if (typeof smrTap === 'function' && smrTap()) return;   // [SONG_MR_1130] 축가 사람 구간 — MR 시작 · 멈춤(스위치를 켰고 반주를 받아 뒀을 때만 · 멈춘 뒤 GO 는 다음 순서)
+  if (typeof pjvTap === 'function' && pjvTap()) return;   // [SCREEN_VIDEO_1130] 영상 큐 사람 구간 — 영상 시작 · 나오는 동안 GO 쉼 · 창이 없으면 넘기기(창은 설정 화면에서만 · PJV_NO_PROMPT_LIVE)
   if (!GUEST && MODE !== 'preview' && phase === 'live' && cheerPending()) { var _cl = cueAt(cur).live.cheer; cheerAt = cur; segCheer(); duckTo(_cl.level, _cl.upMs); toast('축배 음악을 올렸어요 · 다음 GO 로 이어 갑니다'); render(); return; }
   if (phase === 'end') {
     resetRun(); render();
@@ -3091,10 +3218,86 @@ document.addEventListener('keydown', function(e){
   if (e.code === 'Escape') { e.preventDefault(); panic(); }
 });
 
+/* ★★[RITE_PACK_1130 2026-11-30 6-0 설계 검토 통과 · J-1129-173] 예식 팩(③-3 오프라인) — 스위치 ?rpk=1(꺼진 채 들어간다) · 설계 docs/handoff/rite-pack-design.md · 검사 scripts/audit/rite-pack.mjs
+     ① 나레이션: 전날 «예식 팩 받기»가 이 식순의 나레이션(엔진 큐 file · alt · rescue)을 IndexedDB(me_rite_pack)에 둔다 · 열 때 CLIPS[슬러그]에 물린다(#fClips 와 같은 규칙 [CON_OWN_FIRST] · 손으로 고른 클립 폴더가 이긴다)
+        — 종전엔 큐마다 서버 mp3 를 그때 받아 인터넷이 끊기면 재생 실패로 멈췄다(6-0 11/29 점검 · 정석 25번째 뒤 3곳)
+     ② 두 분 목록 파일(입장 곡 · 입장 곡 반주 · 축가 반주 · 두 분 목소리): GAS 답을 받는 길(adminRitualFiles · adminRitualFileGet) 한 곳에서 받은 답을 이 기기에 두고, 연결이 끊겨 실패하면 둔 답으로 돌려준다
+        — 받는 쪽 코드(rfPrefetch · esdMrPrep · SMR)는 그대로 · 지울 날 = 예식 다음 날 · 예식일을 모르면 두지 않는다([VC_DEC_1030_8] 같은 규칙)
+     ③ 빠진 것: 시작 전에 줄마다 · «시작»을 처음 누를 때 한 번 띄우고(막지 않음 · 6-0 결정 2) 다시 누르면 시작
+     ④ 영상은 담지 않는다(③-2b 맥북 로컬 파일 · 6-0 결정 1) · 서비스 워커 없음(1단계 · 탭을 다시 열려면 인터넷 · 6-0 결정 3) */
+var RPK_ON = !GUEST && MODE !== 'preview' && QS.get('rpk') === '1' && !!window.RitePack && !!window.indexedDB;
+var RPK = { m: null, busy: false, step: '', saved: {}, asked: {}, shown: false, why: '', url: {}, fresh: 0 };   // url[슬러그] = 팩이 물린 주소([RITE_PACK_FRESH])
+function rpkCk(){ return segCk(); }
+function rpkNeedN(){ var sh = MODE + '|' + RitePack.sHash(S); if (RPK.nk === sh && RPK.nl) return RPK.nl;   /* 6-0 #1937 검토 ②: 모드 칩은 S 밖(MODE)을 바꾼다 — 열쇠에 함께 */   // ★[RPK_LIGHT_1130 6-0 «켜기 전 후속» ②] 식순이 바뀔 때만 엔진을 다시 돌린다
+  try { RPK.nl = RitePack.need({ cues: RitualCue.build(S, { mode: MODE }).cues, clipDir: PARAM.clipDir }); RPK.nk = sh; } catch (e) { RPK.nl = []; RPK.nk = ''; } return RPK.nl; }
+function rpkU8(b64){ var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+function rpkB64(b){ return new Promise(function(ok, no){ var r = new FileReader(); r.onload = function(){ var x = String(r.result || ''); ok(x.slice(x.indexOf(',') + 1)); }; r.onerror = function(){ no(r.error); }; r.readAsDataURL(b); }); }
+function rpkJson(o){ return new Response(JSON.stringify({ result: o }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+/* ② GAS 답 받는 길 한 곳 — 성공한 답은 두고 · 연결 실패(오프라인 · 끊김 · 60초 한도)는 둔 답으로. 서버가 «안 됨»이라 답한 것(ok 거짓)은 그대로 넘긴다(까닭 코드가 그대로 보이게) */
+function rpkWrap(){ var f0 = window.fetch.bind(window);
+  window.fetch = function(u, o){ var q = null;
+    try { if (String(u) === RF_EXEC && o && typeof o.body === 'string') { q = JSON.parse(o.body); if (!q || q.action !== 'adminCall' || (q.fn !== 'adminRitualFileGet' && q.fn !== 'adminRitualFiles')) q = null; } } catch (e) { q = null; }
+    if (!q) return f0(u, o);
+    var rf = String((q.args || [])[0] || ''), id = String((q.args || [])[1] || ''), isL = q.fn === 'adminRitualFiles';
+    if (!isL && id) RPK.asked[id] = 1;
+    var back = function(e){ return (isL ? RitePack.getList(rf) : RitePack.getOwn(rf, '', id)).then(function(r){ if (!r) throw e;
+      if (isL) return rpkJson(Object.assign({}, r.list, { fromPack: 1 }));
+      RPK.saved[id] = 1; return rpkB64(r.blob).then(function(b){ return rpkJson({ ok: true, data: b, mime: r.mime, fromPack: 1 }); }); }, function(){ throw e; }); };
+    return f0(u, o).then(function(r){ try { r.clone().json().then(function(d){ d = (d && d.result) || d; if (!d || !d.ok) return;
+        if (isL) { RitePack.putList(rf, d, String(d.wedding || '')); return; }
+        if (d.data) RitePack.putOwn(rf, '', id, d.mime, rpkU8(d.data), RF_WED).then(function(w){ if (w) { RPK.saved[id] = 1; rpkPaint(); } }); }, function(){}); } catch (x) {} return r; }, back); }; }
+/* ① 팩의 나레이션을 CLIPS 에 — 팩에 있는 것 전부(식순 칩을 바꿔도 이어서) · 슬러그는 받을 때 적은 큐 슬러그([RITE_PACK_SLUG] · 예시 문구 파일은 파일 이름과 다르다) */
+function rpkAttach(){ return RitePack.keys().then(function(ks){ var L = ks.filter(function(k){ return /^n\|/.test(k); }).map(function(k){ return { kind: 'n', key: k, file: k.slice(2) }; });
+  return RitePack.attach(L, CLIPS, RF_OWN, RF_ORIG, null, RPK.url); }).then(function(n){ RPK.dirty = true; return n; }, function(){ return 0; }); }
+/* ★[RITE_PACK_FRESH 2026-11-30 1-0 부탁 J-177] 인터넷이 될 때 열면 팩 나레이션 판을 서버와 맞춰 본다 — 같은 슬러그로 바뀐 파일만 다시 받아 팩이 물린 자리만 바꾼다(손으로 고른 클립 · 두 분 소리는 그대로) · 시작 전에만 */
+function rpkFresh(){ if (navigator.onLine === false || cur >= 0) return Promise.resolve(0);
+  return RitePack.checkNarr().then(function(ch){ if (!ch.length || cur >= 0) return 0;
+    return RitePack.fetchNarr(ch).then(function(r){ return Promise.all(r.ok.map(function(o){ return RitePack.get(o.key).then(function(x){ if (!x || !x.blob || cur >= 0) return 0; var nu = URL.createObjectURL(x.blob);
+      (x.slugs || []).forEach(function(sl){ var old = RPK.url[sl]; if (!old) return; if (CLIPS[sl] === old) CLIPS[sl] = nu; if (RF_ORIG[sl] === old) RF_ORIG[sl] = nu; RPK.url[sl] = nu; }); return 1; }); })); })
+      .then(function(A){ var n = A.reduce(function(a, b){ return a + b; }, 0); RPK.fresh = n; if (n) { RPK.why = '나레이션 ' + n + '개 새 판으로 받음'; RPK.dirty = true; }
+        return n && RPK.m ? RitePack.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return /^n\|/.test(k); }).map(function(k){ return RitePack.get(k).then(function(x){ return { key: k, tag: x && x.tag, bytes: x && x.bytes }; }); })); })
+          .then(function(recs){ RPK.m = Object.assign({}, RPK.m, { nVer: RitePack.narrVer(recs) }); return RitePack.putManifest(rpkCk(), RPK.m); }).then(function(){ return n; }) : n; }); }, function(){ return 0; }); }
+function rpkHave(){ if (RPK.hv && !RPK.dirty) return Promise.resolve(RPK.hv); return RitePack.keys().then(function(ks){ var h = {}; ks.forEach(function(k){ h[k] = 1; }); RPK.hv = h; RPK.dirty = false; return h; }, function(){ return {}; }); }   // [RPK_LIGHT_1130] 팩이 바뀐 뒤(받기 · 새 판 · 물리기)에만 다시 센다
+/* ③ 빠진 것 — 지금 식순 기준 · 받는 중인 줄은 세지 않는다(그 기다림은 종전 시작 잠금이 맡는다) */
+function rpkMissing(h){ var out = [], N = rpkNeedN(), nm = N.filter(function(it){ return !h[it.key]; });
+  if (!RPK.m) out.push(RitePack.line(null));
+  else if (nm.length) out.push('나레이션 ' + nm.length + '개 · 팩에 없음');
+  rfKeys().forEach(function(k){ if (RF_ST[k] && RF_ST[k] !== 'ok' && RF_ST[k] !== 'busy' && RF_ST[k] !== 'look') out.push(typeof rfDnIs === 'function' && rfDnIs(k) ? RF_LAB[k] + ' · ' + RF_DN_OFF + ' 나가요' : '두 분 목소리 · ' + (RF_LAB[k] || k) + ' · 나레이션으로 나가요'); });   // [RF_DN_1204] 이름판 받기 실패
+  if (esdWant() && ESD.st && ESD.st !== 'ok' && ESD.st !== 'busy') out.push('입장 곡 · 본식 피아노로 나가요');
+  if (esdWant() && ESD.mr && ESD.mr.st === 'fail') out.push('입장 곡 반주 · 그 자리에서 잔잔하게 만들어요');
+  if (typeof SMR_ON !== 'undefined' && SMR_ON && SMR.st && SMR.st !== 'ok' && SMR.st !== 'busy') out.push('축가 반주 · 디렉터가 따로 틀어요');
+  try { if (BP) { var bg = BP.SEGS.filter(function(d){ return !d.entry && segOnC(d.id) && !segPlan(d.id); }).map(function(d){ return d.nm; }); if (bg.length) out.push('배경 음악 곡 파일 없는 칸 ' + bg.length + '곳 · ' + bg.join(' · ')); } } catch (e) {}   // 칸마다 한 줄이면 길다 — 한 줄로
+  return out; }
+function rpkPaint(){ var sec = $('#rpkSec'); if (!sec) return; sec.hidden = !RPK_ON; if (!RPK_ON) return;
+  rpkHave().then(function(h){ var N = rpkNeedN(), have = N.filter(function(it){ return h[it.key]; }).length, ln = $('#rpkLine'), mb = $('#rpkMiss'), bt = $('#rpkGet');
+    if (ln) ln.textContent = RPK.busy ? '받는 중 · ' + RPK.step : RitePack.line(RPK.m, RitePack.sHash(S), have, N.length) + (RPK.why ? ' · ' + RPK.why : '');
+    var miss = RPK.busy ? [] : rpkMissing(h); RPK.miss = miss;
+    if (mb) mb.innerHTML = miss.filter(function(t){ return !(!RPK.m && t === RitePack.line(null)); }).map(function(t){ return '<p class="note">빠짐 · ' + esc(t) + '</p>'; }).join('');   // 위 한 줄과 같은 말은 두 번 쓰지 않는다
+    if (bt) { bt.disabled = RPK.busy; bt.textContent = RPK.m ? '예식 팩 다시 받기' : '예식 팩 받기'; } }); }
+/* 전날 받기 — 나레이션은 늘 새로 · 두 분 목록 파일은 지금 받는 길(rfPrefetch)을 한 번 더 돌려 ②가 둔다 · 저장을 오래 두도록 부탁 */
+function rpkGet(){ if (!RPK_ON || RPK.busy) return; RPK.busy = true; RPK.why = ''; RPK.step = '나레이션'; rpkPaint();
+  var N = rpkNeedN(), ck = rpkCk();
+  RitePack.persist().then(function(p){ RPK.persist = p; return RitePack.fetchNarr(N, { onStep: function(i, n){ RPK.step = '나레이션 ' + i + '/' + n; var ln = $('#rpkLine'); if (ln) ln.textContent = '받는 중 · ' + RPK.step; } }); })
+    .then(function(r){ return Promise.all(r.ok.map(function(o){ return RitePack.get(o.key).then(function(x){ return { key: o.key, tag: x && x.tag, bytes: x && x.bytes }; }); })).then(function(recs){
+      var m = { at: Date.now(), sHash: RitePack.sHash(S), nVer: RitePack.narrVer(recs), n: N.length };
+      if (r.fail.length) RPK.why = '나레이션 ' + r.fail.length + '개를 받지 못했어요 (코드 ' + r.fail[0].code + ')';
+      return RitePack.putManifest(ck, m).then(function(){ RPK.m = m; }); }); })
+    .then(function(){ try { if (QS.get('rf') && rfKeys().length + (esdWant() ? 1 : 0) > 0 || (typeof SMR_ON !== 'undefined' && SMR_ON)) rfAgainRun(); } catch (e) {} return rpkAttach(); })
+    .then(function(){ RPK.busy = false; RPK.dirty = true; rpkPaint(); toast('예식 팩을 받았어요'); }, function(){ RPK.busy = false; RPK.dirty = true; RPK.why = '받지 못했어요 (코드 ' + (navigator.onLine === false ? 'L6' : 'M4') + ')'; rpkPaint(); }); }   // ★[RPK_CODE_1130] 연결 끊김 L6 · 그 밖은 이 기기 저장(M4) — 9 는 사고번호 몫
+/* ③ «시작»을 처음 누를 때 빠진 것이 있으면 한 번 보여 준다(막지 않음) — 다시 누르면 시작 */
+function rpkGoGuard(e){ if (!RPK_ON || RPK.shown || !e.target || !e.target.closest || !e.target.closest('#go')) return; var miss = RPK.miss || []; if (!miss.length) return;
+  RPK.shown = true; e.preventDefault(); e.stopImmediatePropagation(); var sec = $('#rpkSec'); if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'center' }); toast('빠진 소리 · 한 번 더 누르면 시작'); }
+if (RPK_ON) { try { rpkWrap(); } catch (e) {}
+  document.addEventListener('click', rpkGoGuard, true);
+  $('#rpkGet').onclick = rpkGet;
+  RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach(); }).then(function(){ rpkPaint(); return rpkFresh(); }).then(function(){ rpkPaint(); }, function(){});
+  setInterval(function(){ if (cur >= 0 || RPK.busy) return; var sg = ''; try { sg = MODE + '|' + RitePack.sHash(S) + '|' + JSON.stringify(RF_ST) + '|' + ESD.st + '|' + (ESD.mr ? ESD.mr.st : '') + '|' + (typeof SMR !== 'undefined' && SMR ? SMR.st : '') + '|' + Object.keys(SEGF).length; } catch (e) {} if (sg === RPK.sig) return; RPK.sig = sg; rpkPaint(); }, 1500); }   // [RPK_LIGHT_1130] 바뀐 것이 있을 때만 다시 그린다   // 시작 전에만 다시 센다(받는 줄의 상태가 바뀌면 따라가게)
+window.__rpk = function(){ return { on: RPK_ON, m: RPK.m, miss: RPK.miss || [], busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
 paint();
 try { rehPaint(); } catch (e) {}   // [REHEARSAL]
 try { rfPrefetch(); } catch (e) {}   // [REC_ADMIN] 두 분 목소리 — 시작 전에 받아 둔다
 try { if (!GUEST) { rfOwnSweep(); rfOwnTxtLoad(); } } catch (e) {}   // [VC_DEC_1030_8] 예식 다음 날이 지난 받아 둔 소리 지우기 · [VC_DEC_1030_9] 두 분이 고친 글
+window.__rfDn = { s: function(sl){ return { own: !!RF_OWN[sl], blob: /^blob:/.test(String(CLIPS[sl] || '')), txt: ownTxtFor({ slug: sl }), keys: rfKeys().join(','), dn: RF_DN ? JSON.stringify(RF_DN) : '' }; }, again: function(){ rfAgainRun(); }, src: function(sl){ var cs = (R && R.cues) || []; if (!cs.length) { try { cs = RitualCue.build(S, { mode: MODE }).cues || []; } catch (e) {} } var c = cs.filter(function(q){ return q.slug === sl; })[0]; return c ? { src: srcOf(c), cs: String(c.src || ''), nar: narOf(c), rec: recOk(c) } : null; } };   // [DECL_SRC_1205] src = 그 큐가 실제로 낼 주소(srcOf)   // [RF_DN_1204] 점검용 — 검사(rf-dn)가 본다 · again = 설정 화면 «다시 받기»와 같은 길
 window.__rfState = function(){ return { st: JSON.stringify(RF_ST), clip: String(CLIPS['guest-1-arrival'] || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rec-upload)가 본다
 /* [ENTRY_SCENE_DAY] 읽기 전용 + 점검용 GO(fire) — entry-scene-day 점검이 본다 */
 /* [EAR_D_1106] 검사 창구 — 입장 곡 크기(e) · 배경음 크기(b · 들리는 재생기 합) · 지금 큐 · 나레이션이 소리 내는 중인가 */

@@ -21,7 +21,9 @@
 
 var ADMIN_SHEET = 'Admins';
 var ADMIN_HEADERS = ['아이디', '비번해시', '이름', '역할', '로그인토큰', '토큰만료', '등록일'];
-var _ADMIN_OWNER_EMAILS = ['side.minds.1616@gmail.com', 'gtrddrt7706@gmail.com']; // 편집기(소유자) 실행 폴백 · 목록에 없어도 편집기에서 «자기 권한으로» 돌리면 소유자(_isOwnerRun_ · OWNER_SELF)
+/* ★[OWNER_MAIL_PROP_1204 2026-12-04 CEO 15:24 · 공개 저장소에서 개인 메일 빼기] 소유자 메일 목록은 코드가 아니라 스크립트 속성 ADMIN_OWNER_EMAILS(쉼표로 나열)에서 읽는다.
+   비어 있어도 «소유자가 자기 권한으로 편집기 실행»(활성 = 실행 계정)은 아래 _effectiveEmail_ 비교로 그대로 통과한다 — 목록은 그 밖의 폴백일 뿐이다. 값은 공개 글(주석 · 커밋 · PR)에 적지 않는다 */
+var _ADMIN_OWNER_EMAILS = [];   // [OWNER_MAIL_PROP_1204] 코드에는 비워 둔다 · 실제 목록은 _isOwnerRun_ 이 스크립트 속성 ADMIN_OWNER_EMAILS 에서 읽는다(옛 이름은 검사 · 호환용)
 var _AUTHED = false;          // adminCall 디스패처가 토큰 검증 후 true (1회 실행 한정)
 var _CURRENT_ADMIN = '';      // _requireAdmin이 이름 저장 → _recordHandler가 처리이력에 사용
 var _SRV = false;             // ★[GSR_FLAGS 2026-10-09 · B19] doGet · doPost · 공개 화면 함수(submit*) 첫 줄이 켠다 — «정해진 서버 길 안»일 뿐 관리자 권한이 아니다(기획 16-4)
@@ -105,11 +107,13 @@ function adminLogin(id, pw) { _gsr_();
   /* [LOGIN_TRY_CAP 2026-10-09 라운드 8] 같은 아이디는 15분에 10번 틀리면 막는다(50_auth-handlers 의 셈 · 옛 판이면 종전처럼) · 막히는 순간 관리자 알림 한 번 */
   var _lt = (typeof _loginLocked_ === 'function');
   if (_lt && _loginLocked_('a', id)) return { ok: false, error: (typeof LOGIN_LOCK_MSG !== 'undefined' ? LOGIN_LOCK_MSG : '시도가 많아 잠시 막았어요 · 15분 뒤 다시 해 주세요.') };
+  /* ★[ADMIN_LEGACY_ID_1205 CEO 12/5 14:17 · 7-0] 전환 기간 — @ 없는 옛 아이디는 스크립트 속성 ADMIN_LEGACY_ID_OK 가 'N' 이 아닐 때만(기본 = 받음) 찾는다 · 'N' 이면 시트를 읽지 않는다(셈 · 잠김 그대로) */
+  if (id.indexOf('@') < 0 && !_adminLegacyOn_()) return { ok: false, error: '이메일 주소 전체를 넣어 주세요.' };
   var r = _findAdminRow('아이디', id, true);
   if (!r || !verifyPassword(pw, r.get('비번해시'))) {
     var _ln = _lt ? _loginFailed_('a', id) : 0;
     if (_ln === 10) { try { notifyStudio('[관리자] ⚠️오류 · 관리자 로그인 실패가 많아요', '아이디 ' + String(id).charAt(0) + '…(' + String(id).length + '자) · 15분에 10번 틀려 그 아이디 로그인을 15분 막았어요\n본인이 아니면 관리자 비밀번호를 바꿔 주세요'); } catch (eN) {} }
-    return { ok: false, error: '아이디 또는 비밀번호가 올바르지 않습니다.' };
+    return { ok: false, error: '이메일 또는 비밀번호가 올바르지 않습니다.' };   // [ADMIN_EMAIL_LOGIN_1205] 셈 · 잠김은 그대로
   }
   if (_lt && typeof _loginPassed_ === 'function') _loginPassed_('a', id);
   var sh = _adminSheet(), colOf = buildHeaderIndex(sh);
@@ -122,6 +126,30 @@ function adminLogin(id, pw) { _gsr_();
   sh.getRange(r.num, colOf['토큰만료']).setValue(expiry);   // 표시용(가장 최근 만료)
   return { ok: true, token: token, name: String(r.get('이름') || id) };
 }
+
+/* ★[ADMIN_EMAIL_LOGIN_1205 CEO 12/5 13:31 · 7-0] 관리자 로그인은 이메일 꼴 — 편집기 함수 둘(adminCall 에 넣지 않는다 · 주소 · 이름 · 토큰은 로그 · 반환에 안 싣는다)
+   adminAccountsShape(): Admins 계정 꼴만 센다(이메일 꼴 · 아닌 것 · 회사 도메인 · 그 밖) — 화면 병합 전에 «아닌 것»이 0인지 본다
+   removeAdminAccount(id): 그 계정 줄을 지운다(로그인 토큰도 함께 끝남) · 남는 계정이 0이면 거절 */
+var ADMIN_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/, ADMIN_COMPANY_DOMAIN = 'momentedit.kr';
+function _adminLegacyOn_() { _gsr_();   // [ADMIN_LEGACY_ID_1205] 기본 = 옛 아이디 받음
+  var v = ''; try { v = String(PropertiesService.getScriptProperties().getProperty('ADMIN_LEGACY_ID_OK') || ''); } catch (e) {} return v.trim().toUpperCase() !== 'N'; }
+function adminAccountsShape() { _requireAdmin();   // [ADMIN_EMAIL_LOGIN_1205] 편집기 · 인자 없음
+  var sh = _adminSheet(), out = { ok: true, rows: 0, email: 0, notEmail: 0, company: 0, other: 0, legacyOn: _adminLegacyOn_() };   // [ADMIN_LEGACY_ID_1205] 옛 아이디 로그인 켜짐/꺼짐
+  if (!sh) return { ok: false, error: 'Admins 시트가 없습니다' };
+  var colOf = buildHeaderIndex(sh), c = colOf['아이디'], last = sh.getLastRow();
+  if (c && last >= 2) sh.getRange(2, c, last - 1, 1).getValues().forEach(function (r) { var v = String(r[0] || '').trim().toLowerCase(); if (!v) return;
+    out.rows++; if (!ADMIN_EMAIL_RE.test(v)) { out.notEmail++; return; } out.email++; if (v.split('@')[1] === ADMIN_COMPANY_DOMAIN) out.company++; else out.other++; });
+  Logger.log('[ADMIN_EMAIL_LOGIN_1205] 관리자 계정 ' + out.rows + '개 · 이메일 꼴 ' + out.email + ' (회사 ' + out.company + ' · 그 밖 ' + out.other + ') · 아닌 것 ' + out.notEmail + ' · 옛 아이디 로그인: ' + (out.legacyOn ? '켜짐' : '꺼짐') + (out.notEmail ? ' — 그 계정에 이메일 아이디를 만든 뒤 ADMIN_LEGACY_ID_OK=N 으로 끈다' : ''));   // [ADMIN_LEGACY_ID_1205]
+  return out; }
+function removeAdminAccount(id) { _requireAdmin();   // [ADMIN_EMAIL_LOGIN_1205] 편집기 · 마지막 계정은 못 지운다
+  var sh = _adminSheet(); if (!sh) return 'Admins 시트가 없습니다';
+  var r = _findAdminRow('아이디', String(id || ''), true); if (!String(id || '').trim() || !r) return '그 계정이 없습니다';
+  var colOf = buildHeaderIndex(sh), last = sh.getLastRow(), n = 0;
+  if (last >= 2) sh.getRange(2, colOf['아이디'], last - 1, 1).getValues().forEach(function (x) { if (String(x[0] || '').trim()) n++; });
+  if (n <= 1) { Logger.log('[ADMIN_EMAIL_LOGIN_1205] 마지막 관리자 계정은 지우지 않습니다'); return '마지막 계정이라 지우지 않았습니다 · 남은 ' + n + '개'; }
+  sh.deleteRow(r.num);
+  Logger.log('[ADMIN_EMAIL_LOGIN_1205] 관리자 계정 하나 지움 · 남은 ' + (n - 1) + '개');
+  return '지움 · 남은 ' + (n - 1) + '개'; }
 
 function adminLogout(token) { _gsr_();
   token = String(token || '').trim();
@@ -207,7 +235,8 @@ var _OWNER_RUN = null;   // [OWNER_FIRST_ASK] 한 실행에서 처음 물을 때
 function _isOwnerRun_() {   // [OWNER_SELF]
   if (typeof _OWNER_RUN === 'boolean') return _OWNER_RUN;   // [OWNER_FIRST_ASK] 처음 물을 때 정한 답
   var r = false;
-  if (!_SRV) { var e = _activeEmail_(); r = !!e && (_ADMIN_OWNER_EMAILS.indexOf(e) !== -1 || e === _effectiveEmail_()); }
+  if (!_SRV) { var e = _activeEmail_(); var _ow = []; try { _ow = String(PropertiesService.getScriptProperties().getProperty('ADMIN_OWNER_EMAILS') || '').split(/[\s,]+/).filter(function (x) { return x; }); } catch (eO) { _ow = []; }   // [OWNER_MAIL_PROP_1204] 소유자 메일 = 스크립트 속성(_gsr_ 를 다시 부르지 않게 여기서 바로 읽는다)
+    r = !!e && (_ow.indexOf(e) !== -1 || _ADMIN_OWNER_EMAILS.indexOf(e) !== -1 || e === _effectiveEmail_()); }
   _OWNER_RUN = r;
   return r;
 }
@@ -244,7 +273,8 @@ function adminCall(token, fn, args) { _gsr_();
       adminRitualFiles: adminRitualFiles, adminRitualFileGet: adminRitualFileGet, adminRitualFileOk: adminRitualFileOk, adminRitualPrepSt: adminRitualPrepSt, adminVoiceUsage: adminVoiceUsage, adminVoiceRead: adminVoiceRead, adminRitualFileUp: adminRitualFileUp,   // [VOICE_CLONE_0928] AI 목소리 칸 · 글자 · 읽은 녹음 · [RF_STUDIO_UP] 스튜디오 대신 올리기(80_production)   // [RF_HUB_1130] adminRitualPrepSt — 준비 파일 «다듬는 중»(없으면 단추가 «알 수 없는 요청»)
         // [REC_ADMIN] 두 분 목소리 — 관리 화면 목록 · 들어 보기 · 확인 ✓ / 당일 콘솔 미리 받기(80_production)
       adminNotifyText: adminNotifyText,   // [ADM_AC5]
-      adminRebookOk: adminRebookOk,   // [REBOOK_OK_BTN_1130] 취소된 고객 «다시 예약 허용» 켜기 · 끄기
+      adminRebookOk: adminRebookOk,
+      adminDnMake: adminDnMake,   // [DN_ADMIN_1204] 성혼 선언 이름판 만들기(스튜디오에서만 · 스위치 DN_NAME)   // [REBOOK_OK_BTN_1130] 취소된 고객 «다시 예약 허용» 켜기 · 끄기
       adminErrLog: adminErrLog,   // [ERR_CODE_GAS] 오류기록 — 고객 상세 «최근 실패» · 검색창의 사고번호(95_notify)
       /* ★★[CONTACT_FIX] 여기 등록을 빠뜨리면 화면·서버를 다 만들어도 기능이 통째로 죽는다 —
          adminCall 이 `{ok:false, error:'알 수 없는 요청: …'}` 를 돌려주고, 화면은 멀쩡히 그려지며
@@ -641,7 +671,7 @@ function adminCountsOnly(cut) {
   var rows = last >= P.DATA_START_ROW ? cs.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, cs.getLastColumn()).getValues() : [];
   var g = function (rv, h) { var c = cc[h]; return c ? rv[c - 1] : ''; };
   var STOP = ['취소', '노쇼', '미계약'], paidCodes = {}, testCodes = {};
-  var isTest = function (rv) { return /시험|테스트|test/i.test(String(g(rv, '신랑이름') || '') + ' ' + String(g(rv, '신부이름') || '')); };
+  var isTest = function (rv) { return /시험|테스트|\btest\b/i.test(String(g(rv, '신랑이름') || '') + ' ' + String(g(rv, '신부이름') || '')); };
   rows.forEach(function (rv) {
     var code = String(g(rv, '개인코드') || '').trim().toUpperCase(); if (!code) return;
     var stage = String(g(rv, '현재단계') || '').trim(), rec = {}; try { rec = JSON.parse(String(g(rv, '동의기록') || '') || '{}') || {}; } catch (e) { rec = {}; }
@@ -659,7 +689,18 @@ function adminCountsOnly(cut) {
   try {
     var bs = getSheet(), bc = buildHeaderIndex(bs), bl = bs.getLastRow();
     var brows = bl >= 2 ? bs.getRange(2, 1, bl - 1, bs.getLastColumn()).getValues() : [];
-    var bg = function (rv, h) { var c = bc[h]; return c ? rv[c - 1] : ''; }, seen = {};
+    var bg = function (rv, h) { var c = bc[h]; return c ? rv[c - 1] : ''; }, seen = {}, rSeen = {};
+    /* ★[COUNT_ROUTE_1204 2026-12-04 COO · 5-9 J-1129-101 수요 숫자] 경로별 상담 신청 건수 — 상담예약 시트 «경로»(알게 된 경로)는 고른 칸 이름만 센다.
+       «기타 · …» · «웨딩 플랫폼 · …» 뒤에 붙는 자유 글은 버린다(개인정보가 섞일 수 있다) · 시험 고객 · 코드 없는 줄은 뺀다 · 한 코드는 한 번 */
+    var ROUTES = ['Instagram', '지인 추천', '네이버·검색', '웨딩 플랫폼', '기타'];
+    out.route = { total: 0, by: {}, utm: {} }; ROUTES.concat(['적지 않음']).forEach(function (k) { out.route.by[k] = 0; });
+    brows.forEach(function (rv) {
+      var code = String(bg(rv, '개인코드') || '').trim().toUpperCase(); if (!code || rSeen[code] || testCodes[code]) return;
+      rSeen[code] = 1; out.route.total++;
+      var r0 = String(bg(rv, '경로') || '').split(' · ')[0].trim(), rk = ROUTES.indexOf(r0) !== -1 ? r0 : (r0 ? '기타' : '적지 않음');
+      out.route.by[rk]++;
+      var ut = String(bg(rv, '유입꼬리표') || '').trim(); if (/^[a-z0-9_.\/ -]{1,60}$/.test(ut)) out.route.utm[ut] = (out.route.utm[ut] || 0) + 1;   // [COUNT_ROUTE_1204] 이미 영문 소문자로만 저장된 꼬리표(UTM_KEEP_1129)
+    });
     brows.forEach(function (rv) {
       var code = String(bg(rv, '개인코드') || '').trim().toUpperCase(); if (!code || seen[code] || testCodes[code] || paidCodes[code]) return;
       if (String(bg(rv, '입금확인') || '').trim() !== '확인') return;
@@ -684,6 +725,21 @@ function adminHome() {
 
   var cget = function (rv, h) { var c = cc[h]; return c ? rv[c - 1] : ''; };
   var bget = function (rv, h) { var c = bc[h]; return c ? rv[c - 1] : ''; };
+  /* ★[HOME_NO_TEST_1205 2026-12-05 COO 승인(12/4 20:05) · 7부] 관리 화면 홈(처리할 일 · 진행 현황 · 숫자 · 오늘 상담 · 아침 보고)에서 시험 고객을 뺀다.
+     시험 고객 = 이름(신랑 · 신부)에 «시험 · 테스트 · test» 가 든 고객(adminCountsOnly 와 같은 자) + 스크립트 속성 TEST_SEND_CODE 의 코드.
+     검색 · 상세 · 고객 화면 · 알림 · 시험 발송 길은 그대로(관리자가 시험 고객을 찾아 열 수 있게) · 뺀 수는 testHidden 으로 화면 맨 아래 한 줄 */
+  var _tsCode = ''; try { _tsCode = String(PropertiesService.getScriptProperties().getProperty('TEST_SEND_CODE') || '').trim().toUpperCase(); } catch (eTs) { _tsCode = ''; }
+  var _tsName = function (g, b) { return /시험|테스트|\btest\b/i.test(String(g || '') + ' ' + String(b || '')); /* 영문 test 는 낱말로만(실고객 영문 이름 속 글자에 안 걸리게 · 3-0) */ }, _tsCodes = {};
+  custRows = custRows.filter(function (rv) {   // [HOME_NO_TEST_1205]
+    var code = String(cget(rv, '개인코드') || '').trim().toUpperCase();
+    var t = (!!code && code === _tsCode) || _tsName(cget(rv, '신랑이름'), cget(rv, '신부이름'));
+    if (t && code) _tsCodes[code] = 1; return !t;
+  });
+  bookRows = bookRows.filter(function (rv) {   // [HOME_NO_TEST_1205] 고객 시트에서 시험이면 그 상담도 · 상담 시트 이름이 시험이어도
+    var code = String(bget(rv, '개인코드') || '').trim().toUpperCase();
+    if ((code && _tsCodes[code]) || _tsName(bget(rv, '성함(신랑)'), bget(rv, '성함(신부)'))) { if (code) _tsCodes[code] = 1; return false; }
+    return true;
+  });
 
   // 상담예약 맵(개인코드 → 최신 행) + Customers 단계 맵(신규신청 booking 필터용)
   var bookMap = {};
@@ -1290,6 +1346,7 @@ function adminHome() {
 
   return {
     ok: true, name: name, today: today,
+    testHidden: Object.keys(_tsCodes).length,   // [HOME_NO_TEST_1205] 홈에서 뺀 시험 고객 수
     todayConsults: todayConsults,   // [TODAY_CONSULT] 오늘 상담 — 화면(관리자 홈)과 아침 메일이 함께 쓴다
     dressUpcoming: dressRows,       // [DRESS_ADMIN_ROWS] 확정 상담 중 시착 준비를 고른 것(오늘 이후) — 아침 보고 «내일 상담 · 준비할 드레스»
     queue: { urgent: urgent, normal: normal },
@@ -1631,7 +1688,7 @@ function _recordHandler(code, action) { _gsr_();
        `if (!/^01[016789][0-9]{7,8}$/.test(phone)) { Logger.log(...); return false; }`
        — **조용히 생략**한다. 잘못된 번호면 그 고객의 모든 알림이 안 간다.
      ③관리자는 그 사실을 모른다. 로그만 남고 로그를 보는 사람이 없다.
-   실제 사례: 연락처가 `821-0734-9770` 로 들어간 고객 — 자동완성 +82 10-7349-7706 을 문의서 칸이 11자리로 자르며 끝자리를 잃은 값이다(2026-09-25 정정).
+   실제 사례: 연락처가 `821-0000-0000` 로 들어간 고객 — 자동완성 +82 10-0000-0000 을 문의서 칸이 11자리로 자르며 끝자리를 잃은 값이다(2026-09-25 정정).
    `01` 로 시작하지 않아 알림톡이 전부 생략되고 있었다.
 
    ★화면은 「정보가 다르면 카카오톡으로 알려 주세요」라고 안내한다(mypage 계약 요청 폼).
@@ -3321,4 +3378,120 @@ function _adminMarkRefundedCore(code) { _requireAdmin();
   var _rvList = (_rvq && Array.isArray(_rvq.review)) ? _rvq.review : [];
   _recordHandler(code, '환불 송금 완료' + (_rvList.length ? (' · 확인 필요 건 사장님 확정 뒤(' + _rvList.join(' · ').slice(0, 120) + ')') : ''));
   return { ok: true };
+}
+
+/* ★★[DN_ADMIN_1204 2026-12-04 7부 J-1129-201 · 설계 docs operations/plans/J-201_성혼선언_이름판_설계서_v1.md «7부 칸» ①②③⑤~⑧ (ae3a734)]
+   성혼 선언 이름판 — dn = 이름 토막 판(«신랑 ○○○ 군, 신부 ○○○ 양은,») · dn2 = 날짜 토막 판(맺음 «○○○○년 ○월 ○일, …»).
+   · 저장 RFDN_<코드> = { dn:{id, name, at, st, opt, made:{g, b}, n, err}, dn2:{id, name, at, st, opt, made:{date}, n, err} } — 읽기 · 쓰기는 _dnGet_ / _dnPut_ 한 곳.
+   · «쓸 수 있는 ✓»(okNow) = 스튜디오 ✓(그 파일 id) && 만들 때 이름(dn) · 예식일(dn2) = 지금 && 만들 때 안(opt) = 지금 고른 안(S.declPick) — _dnState_ 한 곳.
+     관리 화면 · 콘솔(6-0 · dn{id, okNow, why}) · 고객 «들어 보기»가 모두 이 값만 본다 · 읽는 길은 저장을 바꾸지 않는다(✓ 는 확인 · 다시 만들기 때만).
+   · 만들기는 스튜디오(관리 화면)에서만 · 스위치 DN_NAME(off|studio|on · 스크립트 속성 · 기본 off) · 실제 만들기는 4-1 의 _dnMake_ 를 부르기만 한다(없으면 «준비 중»).
+   · 고침(같은 안 · 같은 이름/날짜로 다시)은 최대 3판 · 안 · 이름 · 날짜가 바뀌어 다시 만드는 것은 새 첫 판(셈에 안 넣음) · 고객 발송 없음 */
+var DN_KEYS = ['dn', 'dn2'], DN_PICKS = ['A', 'B', 'D', 'E', 'F'], DN_DEF = 'A', DN_FIX_MAX = 3;   // ★[DECL_FIVE_1204 대표님 12/4 23:36 · 부장 23:38 · 7-0 안] C 뺌 · ★[DECL_DEF_A_1204 대표님 23:55] 기본값 A(decl-nar.js DEF 와 같은 값) · 옛 'C' 초안도 A
+/* ★[DN_SPLIT_SYNC 2026-12-04 7-0 · J-200 C 바뀜] 콘솔 큐로 나뉜 안 — 날짜 토막 판(dn2)이 따로 있는 안. 나뉘지 않은 안은 이름 · 본문 · 날짜가 한 파일(dn)이다.
+   원천은 assets/decl-nar.js(본문 [큐] 표시 2개 이상) — GAS 는 그 파일을 못 읽어 여기 한 곳에 옮겨 두고 scripts/audit/dn-admin.mjs ⑫ 가 맞대 본다(1-0 이 decl-nar.js 를 고치면 빨강 → 함께 고친다) */
+var DN_SPLIT = {};   // ★[DECL_FIVE_1204 · 부장 23:01 · 23:38] 큐로 나뉜 안 없음(나뉘던 옛 C 는 빠졌다) · decl-nar.js 와 dn-admin ⑫ 가 맞대 본다
+/* ★[DN_HAS_DATE_SYNC 2026-12-04 7-0] 본문에 날짜 자리가 있는 안(decl-nar.js 본문 {close}) — 그 안만 «만들 때 예식일»을 이름판에 묶는다(날짜 없는 안까지 묶으면 예식일만 바뀌어도 헛걸림).
+   맺음 글은 decl-nar.js 와 4-1 만들기 몫(D 는 맺음 · 날짜 없음 · [DECL_FIVE_1204]) — 여기서는 «날짜를 읽는가»만 · dn-admin ⑫ 가 decl-nar.js 와 맞대 본다 */
+var DN_HAS_DATE = { A: 1, B: 1, E: 1, F: 1 };   // ★[DECL_FIVE_1204] D 는 «…선언합니다.»에서 끝(날짜 없음) · C 없음
+var DN_BUSY_MS = 6 * 60 * 1000;   // [DN_ADMIN_1204 · 7-0 검토 ②] «만드는 중» 6분 — 그 안이면 다시 누름 거절 · 넘으면 멈춘 판(GAS 실행 시간 상한)으로 읽는다
+function _dnGet_(code) { _gsr_();
+  // [DN_ADMIN_1204] 지운 예식(RFGONE)은 빈 기록
+  var p = PropertiesService.getScriptProperties(); code = String(code || '').trim(); if (!code || p.getProperty('RFGONE_' + code)) return {};
+  try { return JSON.parse(p.getProperty('RFDN_' + code) || '{}') || {}; } catch (e) { return {}; }
+}
+function _dnPut_(code, rec) { _gsr_(); PropertiesService.getScriptProperties().setProperty('RFDN_' + String(code || '').trim(), JSON.stringify(rec || {})); }   // [DN_ADMIN_1204]
+/* 지금 고객 값 — 읽는 길(S.declHow · S.declPick · 고객 시트 신랑이름 · 신부이름 · 예식일) · 없으면 null */
+function _dnNow_(code) { _gsr_();
+  // [DN_ADMIN_1204] 옛 초안(declHow 없음) = person(가족 · 지인이 직접 읽음) · ★[DECL_FIVE_1204] 고른 안이 없거나 이상하면(옛 'C' 포함) DN_DEF(★[DECL_DEF_A_1204] = A) · DN_DEF 가 안에 없으면 '' = 안 고름
+  var cust = null; try { cust = findCustomerByCode(String(code || '').trim()); } catch (e) { cust = null; } if (!cust) return null;
+  var S = {}; try { S = ((_prodLoad(cust) || {}).ritualDraft || {}).S || {}; } catch (e) { S = {}; }
+  return { how: S.declHow === 'narr' ? 'narr' : 'person', pick: DN_PICKS.indexOf(S.declPick) > -1 ? S.declPick : (DN_PICKS.indexOf(DN_DEF) > -1 ? DN_DEF : ''),
+    g: String(cust.get('신랑이름') || '').trim().replace(/ {2,}/g, ' '), b: String(cust.get('신부이름') || '').trim().replace(/ {2,}/g, ' '), date: _ymdOf(cust.get('예식일')) };   // [7-0 검토 ①] 띄어 쓴 이름 · 외국 이름은 그대로(스튜디오가 귀로 확인)
+}
+/* 한 판의 상태 — { okNow, why } · why = notPicked(문구 안 고름) · notMade · making · failed · nameChanged · dateChanged · optChanged · notChecked · person(가족 · 지인이 읽음) · '' */
+function _dnState_(rec, okMap, key, now) { _gsr_();
+  // [DN_ADMIN_1204] 차례: 없음 → 만드는 중 → 실패 → 이름/날짜 바뀜 → 안 바뀜 → 확인 전
+  if (!now) return { okNow: false, why: 'notMade' };
+  if (now.how !== 'narr') return { okNow: false, why: 'person' };
+  if (!now.pick) return { okNow: false, why: 'notPicked' };   // ★[DECL_FIVE_1204 · 7-0 안] 문구를 아직 안 골랐다(옛 'C' 초안 포함) — 어떤 판도 쓸 수 없다
+  var split = !!DN_SPLIT[now.pick], hasDate = !!DN_HAS_DATE[now.pick];
+  if (key === 'dn2' && !(split && hasDate)) return { okNow: false, why: 'notNeeded' };   // [DN_SPLIT_SYNC · DN_HAS_DATE_SYNC] 날짜 토막이 따로 없는 안
+  var r = (rec || {})[key];
+  if (!r || (!r.id && r.st !== 'making' && r.st !== 'fail')) return { okNow: false, why: 'notMade' };
+  if (r.st === 'making') { if (r.t && Date.now() - (+r.t) > DN_BUSY_MS) return { okNow: false, why: 'failed', stalled: true }; return { okNow: false, why: 'making' }; }   // [7-0 검토 ②] 6분 지난 «만드는 중» = 멈춘 판(실패로 읽음 · 저장은 다음 만들기 때)
+  if (r.st === 'fail' || !r.id) return { okNow: false, why: 'failed' };
+  var m = r.made || {};
+  if (key === 'dn' && !(m.g === now.g && m.b === now.b)) return { okNow: false, why: 'nameChanged' };
+  if (key === 'dn2' && !(m.date && m.date === now.date)) return { okNow: false, why: 'dateChanged' };
+  if (r.opt !== now.pick) return { okNow: false, why: 'optChanged' };
+  if (key === 'dn' && !split && hasDate && !(m.date && m.date === now.date)) return { okNow: false, why: 'dateChanged' };   // [DN_SPLIT_SYNC · DN_HAS_DATE_SYNC] 나뉘지 않고 날짜를 읽는 안은 날짜도 이 한 판에
+  if (!_rfOkIs_((okMap || {})[key], r.id)) return { okNow: false, why: 'notChecked' };
+  return { okNow: true, why: '' };
+}
+function _dnOkNow_(code, key) { _gsr_();   // [DN_ADMIN_1204] 콘솔 · 고객 «들어 보기»가 부르는 한 곳
+  var p = PropertiesService.getScriptProperties(), ok = {}; try { ok = JSON.parse(p.getProperty('RFOK_' + String(code || '').trim()) || '{}') || {}; } catch (e) { ok = {}; }
+  return _dnState_(_dnGet_(code), ok, key === 'dn2' ? 'dn2' : 'dn', _dnNow_(code)).okNow;
+}
+/* adminRitualFiles 가 덧붙이는 꼴 — { decl:{how, pick, sw}, dn:{id, okNow, why, st, at, n, opt, err}, dn2:{…} } · 이름 원문은 싣지 않는다 */
+function _dnPub_(code, okMap) { _gsr_();
+  // [DN_ADMIN_1204] 콘솔 계약 = dn · dn2 의 {id, okNow, why} · 나머지 칸은 관리 화면 표시용 · [DECL_FIVE_1204] notPicked 면 id 비움 · decl.pick ''
+  if (!okMap) { try { okMap = JSON.parse(PropertiesService.getScriptProperties().getProperty('RFOK_' + String(code || '').trim()) || '{}') || {}; } catch (e) { okMap = {}; } }
+  var now = _dnNow_(code), rec = _dnGet_(code), out = { decl: { how: now ? now.how : '', pick: now ? now.pick : DN_DEF, sw: _vcMode(PropertiesService.getScriptProperties(), 'DN_NAME') } };
+  DN_KEYS.forEach(function (k) { var r = rec[k] || {}, s = _dnState_(rec, okMap, k, now);
+    out[k] = { id: s.why === 'notMade' || s.why === 'person' || s.why === 'notNeeded' || s.why === 'notPicked' ? '' : String(r.id || ''), okNow: s.okNow, why: s.why, stalled: !!s.stalled, st: String(r.st || ''), at: String(r.at || ''), n: +r.n || 0, opt: String(r.opt || ''), err: String(r.err || '').slice(0, 120) }; });
+  return out;
+}
+/* 확인 ✓ — adminRitualFileOk 가 dn · dn2 를 여기로 넘긴다 · 지금 쓸 수 있는 판(이름 · 날짜 · 안 같음)에만 단다 */
+function _dnOkSet_(code, key, on) { _gsr_();
+  // [DN_ADMIN_1204] ✓ 는 그 파일 id 에 묶는다(RFOK_FILE 과 같은 꼴) · 끄기는 언제나 · [DECL_FIVE_1204] notPicked 거절 글
+  var p = PropertiesService.getScriptProperties(), m = {}; try { m = JSON.parse(p.getProperty('RFOK_' + code) || '{}') || {}; } catch (e) { m = {}; }
+  if (on) { var rec = _dnGet_(code), s = _dnState_(rec, {}, key, _dnNow_(code));
+    if (s.why !== 'notChecked') return { ok: false, error: s.why === 'nameChanged' ? '이름이 바뀌었어요 · 다시 만든 뒤 확인해 주세요.' : s.why === 'dateChanged' ? '예식일이 바뀌었어요 · 다시 만든 뒤 확인해 주세요.' : s.why === 'optChanged' ? '문구가 바뀌었어요 · 다시 만든 뒤 확인해 주세요.' : s.why === 'notPicked' ? '문구를 아직 고르지 않았어요.' : '확인할 이름판이 없어요.' };
+    m[key] = { by: _CURRENT_ADMIN || '관리자', at: fmtKST(new Date()), id: String(rec[key].id) }; }
+  else delete m[key];
+  p.setProperty('RFOK_' + code, JSON.stringify(m));
+  return { ok: true, okMap: m, dn: _dnPub_(code, m) };
+}
+/* 들어 보기 — adminRitualFileGet 이 «dn:<id>» · «dn2:<id>» 를 여기로 · 그 부부 «AI» 폴더 안이고 RFDN_ 의 id 와 같을 때만(남의 파일 id 로 꺼내는 길 0) */
+function _dnFileGet_(code, ref) { _gsr_();
+  // [DN_ADMIN_1204]
+  var mm = String(ref || '').match(/^(dn2?):(.+)$/); if (!mm) return { ok: false, error: '파일을 찾을 수 없어요.' };
+  var key = mm[1], id = mm[2], r = (_dnGet_(code) || {})[key] || {};
+  if (!r.id || String(r.id) !== id) return { ok: false, error: '파일을 찾을 수 없어요.' };
+  var f = null; try { var it = _vcAiFolder(code).getFiles(); while (it.hasNext()) { var x = it.next(); if (x.getId() === id && !(x.isTrashed && x.isTrashed())) { f = x; break; } } } catch (e) { return { ok: false, ecode: 'L4', _why: 'drive ' + String(e && e.message || e).slice(0, 180), error: '파일을 불러오지 못했어요.' }; }
+  if (!f) return { ok: false, error: '파일을 찾을 수 없어요.' };
+  var b = f.getBlob(); return { ok: true, id: id, key: key, mime: b.getContentType() || 'audio/mpeg', data: Utilities.base64Encode(b.getBytes()) };
+}
+function adminDnMake(code, key) {
+  _requireAdmin();   // [DN_ADMIN_1204] 스튜디오에서만 · 고객 길 없음
+  code = String(code || '').trim(); key = key === 'dn2' ? 'dn2' : 'dn'; if (!code) return { ok: false, error: '개인코드가 없어요.' };
+  var p = PropertiesService.getScriptProperties(), sw = _vcMode(p, 'DN_NAME');
+  if (sw === 'off' || (sw === 'studio' && !_voiceStudio(code))) return { ok: false, error: '이름판 만들기가 아직 꺼져 있어요.' };
+  if (typeof _dnMake_ !== 'function') return { ok: false, error: '이름판 만들기가 아직 준비 중이에요.' };
+  var now = _dnNow_(code); if (!now) return { ok: false, error: '고객을 찾을 수 없어요.' };
+  if (now.how !== 'narr') return { ok: false, error: '가족 · 지인이 직접 읽는 예식이에요.' };
+  if (!now.pick) return { ok: false, error: '문구를 아직 고르지 않았어요.' };   // ★[DECL_FIVE_1204 · 7-0 안] 안 고름이면 만들기 거절
+  /* [7-0 검토 ①] 빈 이름만 막는다(각 1 ~ 20자 · 줄바꿈 · 제어 문자 0) — 외국 이름 · 띄어 쓴 이름 · 4자 넘는 이름은 만든 뒤 스튜디오가 귀로 확인(고침 3판이 그 몫) */
+  var nmBad = function (x) { return !x || x.length > 20 || /[\u0000-\u001f\u007f]/.test(x); };
+  if (key === 'dn' && (nmBad(now.g) || nmBad(now.b))) return { ok: false, error: '고객 이름이 비었거나 너무 길어요(신랑 · 신부 각 20자까지).' };
+  var split = !!DN_SPLIT[now.pick], hasDate = !!DN_HAS_DATE[now.pick], dnDate = !split && hasDate;   // [DN_SPLIT_SYNC · DN_HAS_DATE_SYNC] dn 이 날짜까지 드는가
+  if (key === 'dn2' && !(split && hasDate)) return { ok: false, error: '이 문구는 날짜 토막이 따로 없어요.' };
+  if ((key === 'dn2' || dnDate) && !now.date) return { ok: false, error: '예식일이 아직 없어요.' };
+  var rec = _dnGet_(code), r = rec[key] || {}, m = r.made || {};
+  if (r.st === 'making' && (!r.t || Date.now() - (+r.t) <= DN_BUSY_MS)) return { ok: false, error: '만드는 중이에요 · 잠시 뒤 다시 눌러 주세요.' };   // [7-0 검토 ②] 두 번 누름 · 겹친 만들기 거절(잠금 없이 · 6분 넘은 «만드는 중»은 멈춘 판이라 다시 만든다)
+  var same = !!r.id && r.opt === now.pick && (key === 'dn' ? (m.g === now.g && m.b === now.b && (!dnDate || m.date === now.date)) : (m.date === now.date));
+  var n = same ? (+r.n || 1) + 1 : 1;   // 같은 안 · 같은 이름(날짜)으로 다시 = 스튜디오 고침 · 바뀌어서 다시 = 새 첫 판
+  if (n > DN_FIX_MAX) return { ok: false, error: '고침은 ' + DN_FIX_MAX + '판까지예요.' };
+  rec[key] = { id: r.id || '', name: r.name || '', at: fmtKST(new Date()), t: Date.now(), st: 'making', opt: now.pick, made: key === 'dn' ? (dnDate ? { g: now.g, b: now.b, date: now.date } : { g: now.g, b: now.b }) : { date: now.date }, n: n, err: '' };
+  _dnPut_(code, rec);
+  var res; try { res = _dnMake_(code, { key: key, pick: now.pick, groom: now.g, bride: now.b, date: now.date, n: n, split: split, hasDate: hasDate }) || {}; } catch (e) { res = { ok: false, error: String(e && e.message || e) }; }
+  rec = _dnGet_(code); var cur = rec[key] || {};
+  if (res.ecode === 'V1') { if (r && Object.keys(r).length) rec[key] = r; else delete rec[key]; _dnPut_(code, rec); return { ok: false, ecode: 'V1', error: String(res.error || '오늘 이름판 만들기 상한을 넘었어요').slice(0, 120), dn: _dnPub_(code) }; }   // [DN_DAY_MAX_1205] 상한에 걸리면 아무것도 안 만들었다 — 판 · 고침 셈 · ✓ 를 그대로 둔다
+  if (res.ok && res.id) { cur.id = String(res.id); cur.name = String(res.name || '').slice(0, 80); cur.st = 'ok'; cur.err = ''; }
+  else { cur.st = 'fail'; cur.err = String(res.error || res.err || '').slice(0, 120); }
+  cur.at = fmtKST(new Date()); rec[key] = cur; _dnPut_(code, rec);
+  try { var ok = JSON.parse(p.getProperty('RFOK_' + code) || '{}') || {}; if (ok[key]) { delete ok[key]; p.setProperty('RFOK_' + code, JSON.stringify(ok)); } } catch (e) {}   // 새 판은 다시 들어 보고 ✓
+  try { _recordHandler(code, '이름판 ' + (key === 'dn' ? '이름' : '날짜') + ' 만들기 · 안 ' + now.pick + ' · ' + n + '판 · ' + (cur.st === 'ok' ? '됨' : '실패')); } catch (e) {}
+  return cur.st === 'ok' ? { ok: true, dn: _dnPub_(code) } : { ok: false, ecode: 'V4', error: '이름판을 만들지 못했어요' + (cur.err ? ' · ' + cur.err : ''), dn: _dnPub_(code) };
 }

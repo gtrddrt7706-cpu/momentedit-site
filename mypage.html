@@ -255,6 +255,7 @@ h1.title{font-family:var(--serif-ko);font-size:22px;font-weight:500;color:var(--
 .progress .pg-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
 .progress .pg-stage{font-family:var(--serif-ko);font-size:17px;font-weight:500;color:var(--accent)}
 .progress .pg-step{font-family:var(--serif);font-size:11px;color:var(--gold-deep);white-space:nowrap}
+@media (max-width:680px){.progress .pg-top{padding-right:40px}}   /* ★[STEP_RAIL_ROOM_1205 R1-1] 폰에서 오른쪽 아이콘 레일(right 6 · 46px)이 «STEP n / 10»을 덮었다 — 레일은 그대로([RAIL_LOCKED]) · 비켜서는 쪽은 이 줄(선례 FAB_TIP_NO_COVER #1942) · 단계 이름 칸은 그대로 왼쪽 */
 .progress .pg-next{font-family:var(--serif-ko);font-size:12px;color:var(--label-soft);margin-bottom:18px}
 .dots{display:flex;justify-content:space-between;align-items:center;padding:0 4px;gap:5px}
 .dots .dot{flex:none;border-radius:50%;background:var(--bg);transition:all .4s var(--ease)}
@@ -327,6 +328,7 @@ details.acc>.consult-card{margin-top:10px}
 .vg-v em{font-style:normal;color:var(--gold-deep)}
 .vg-t{flex:0 0 auto;font-family:var(--serif-ko);font-size:12px;font-weight:500;color:var(--accent);white-space:nowrap;text-align:right;line-height:1.65}   /* RESULT_WAIT_POLISH · 전달 기간 우측 정렬 열(A안 · 2026-07-26 사용자 선택) */
 .vg-sub{display:inline-block;margin-top:3px;font-size:11px;color:var(--light);line-height:1.55}
+.vg-sub-line{display:block}   /* [PLACE_SUB_BLOCK_1205 R1-2] 값 칸의 덧줄은 늘 아래 줄 — 넓은 화면에서 앞 글에 붙지 않게(제8조 같은 덧붙임 괄호는 vg-sub 그대로 · 한 줄 안) */
 .vg-row:first-child{border-top:none}
 .visit-guide.vg-center .vg-row{display:block;text-align:center;padding:0;border-top:0}
 /* ★★[VG_CENTER_RHYTHM 2026-09-25 코워크 3편 ② · 사장님 선택 A «여백 정리 · 제목 가운데»] 가운데 정렬 안내 묶음(진행 흐름 등 세 곳).
@@ -616,10 +618,11 @@ footer .f-footer-logo{width:min(180px,42vw);height:auto;display:block;margin:0 a
 .dt-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;border-radius:2px;font-family:var(--serif);font-size:13px;color:var(--accent);cursor:pointer;transition:all .2s var(--ease);position:relative;padding:0}
 .dt-day.empty{pointer-events:none;cursor:default}
 .dt-day.past{color:var(--light);opacity:.3;cursor:not-allowed;pointer-events:none}
+.dt-day.floor{color:var(--light);opacity:.3;cursor:not-allowed}   /* [CAL_FLOOR_ONE_1204] 바닥 앞 날 — 지난 날과 같은 모양 · 누르면 알림 한 줄 */
 .dt-day.today{font-weight:500;color:var(--gold-deep)}
 .dt-day.today::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--gold)}
 .dt-day.weekend{color:var(--sub)}
-.dt-day:hover:not(.past):not(.empty):not(.selected){background:var(--bg2);border-color:var(--gold)}
+.dt-day:hover:not(.past):not(.floor):not(.empty):not(.selected){background:var(--bg2);border-color:var(--gold)}
 .dt-day.selected{background:#4E3F31;color:#fff;border-color:#4E3F31;font-weight:500}
 .dt-day.selected.today::after{background:#fff}
 .trk-list{margin:12px 0 4px}
@@ -1314,6 +1317,10 @@ input[type=checkbox]{accent-color:var(--seal,#6B2A24)}   /* 체크 표시 = 진�
 .prh-due.sp-gone{font-size:13px;color:var(--sub)}
 .prh-sec .sp-keep{margin:10px 0 0}
 .prh-row+.mp-dotln.sp-note{margin:2px 0 10px}
+.sp-view{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;text-align:left;font-family:var(--serif-ko);font-size:14.5px;line-height:1.75;color:var(--accent);-webkit-user-select:text;user-select:text;max-height:55vh;overflow-y:auto}   /* [SCRIPT_VIEW_1130] 받은 글 그대로 · 길게 눌러 복사(기기대로) */
+.sp-vnote{margin:12px 0 0;font-family:var(--serif-ko);font-size:12.5px;line-height:1.6;color:var(--sub);text-align:left;word-break:keep-all}
+.consult-card .sp-views{margin:-4px 0 12px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}   /* [SCRIPT_VIEW_1130] 가운데 회색 줄(sp-top-mw) 바로 아래 · 같은 가운데 */
+.sp-vbtn{background:none;border:0;padding:6px 0;min-height:32px;font-family:var(--serif-ko);font-size:13px;color:var(--gold-deep);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .consult-card .sp-top{font-family:var(--serif-ko);font-size:12.5px;color:var(--sub);line-height:1.6;margin:4px 0 10px;word-break:keep-all;text-align:left}
 .consult-card .sp-top.sp-keep{margin:12px 0 0}
 .consult-card .sp-top.sp-top-mw{text-align:center}   /* [MYWORKS_HEAD_CENTER] «내 완성물» 머리 아래 원고 줄은 머리와 같은 가운데 */
@@ -1643,6 +1650,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 </style>
 <!-- MPD_E1 다음 postcode.v2.js head 동기 로드 제거 — 첫 화면 파싱 블로킹 주범. 주소검색 사용 시점에 ensurePostcode()가 동적 주입(QR lazy 패턴) · 동기 로드 복원 금지(2026-07-25) -->
 <!-- build: phase2n (완료카드 기본펼침·서명 즉시표시(prefetch)·중도금잔금 통합·시착비 환불단서·§4③ 명시) · redeploy 2026-06-09c -->
+<script src="/assets/cal-floor.js?v=1204a"></script><!-- [CAL_FLOOR_ONE_1204] 예식일 달력 바닥 한 곳 -->
 </head>
 <body>
 
@@ -2543,7 +2551,7 @@ button.pvc-poster{cursor:pointer;-webkit-tap-highlight-color:transparent}
      ★인라인 스크립트보다 **앞**에 둔다. 뒤로 옮기지 말 것. (head 로도 올리지 말 것 — MPD_E1) -->
 <script src="/assets/seat-plan.js?v=1122d"></script><!-- [SEAT_PLAN_9] 캔들존 확정 배치(9테이블 · 35석) 단일 원천 — 좌석 편집기 · seat · guide · admin 공용 -->
 <script src="/assets/dining-data.js?v=1105a"></script><!-- [DINE_DATA_NI16] 식당 · 카페 목록 단일 원천(관리자 «당일 콘솔»도 읽는다) -->
-<script src="/assets/ritual-preview-link.js?v=1122t1"></script>
+<script src="/assets/ritual-preview-link.js?v=1205dk"></script>
 <script src="/assets/send-list.js?v=1123a"></script>
 <script src="/assets/prep-check.js?v=1130a"></script><!-- ★[PREPCHK_1129] 준비 체크 — 시기 묶음 · 질문 넷 · 셈(순수 함수 · 기능 스위치 PREPCHK_ON 이 꺼져 있으면 아무도 안 부른다) --><!-- ★[PREP_HUB_1123] «준비할 것» 목록의 원천(순수 함수 · 관리 화면도 같은 파일) -->
 <script src="/assets/snap-refs.js"></script><!-- [SNAP_REFS] 스냅 기획 레퍼런스 목록(단 하나의 원천) — 인라인 스크립트보다 앞 -->
@@ -4204,9 +4212,13 @@ function _loadSlowRetry(err, retry){   // MPD_E3 무한 스피너 → 재시도 
    · 스냅의 입금완료는 종전대로 「촬영 준비」(스냅에는 예식이 없다 · SNAP_WORD).
    · 두 단계가 같은 말이 되므로 입금완료의 진행 머리가 «예식 준비 · 다음 · 예식 준비»가 되지 않게
      한 칸 더 건너뛰는 규칙은 nowLabel 쪽(묶음 A)이 맡는다. 라벨을 «제작»으로 되돌리지 말 것. */
+/* ★[STEP_ONE_NAME_1205 2026-12-05 부장 판정 · 상담 · 계약 라운드 R1-3] 서명 + 계약금은 한 단계 · 한 이름 «계약서 서명 · 계약금» — 진행 머리 · «다음» · NEXT 목록이 같은 말.
+   종전엔 같은 단계를 «계약서 서명»(다음) · «계약금 결제»(계약완료 머리) · «본 계약 · 계약금»(NEXT)으로 셋으로 불렀다. 서명 전인지 · 계약금 전인지 · 묶음 · 충당은 NOW 와 카드가 나눈다.
+   이 단계 안에서 머리 이름을 다시 쪼개지 말 것(옛 STAGE_SIGN_NOW · PAY_SIG_LABEL · SIGN_NEXT_BUNDLE · SIGN_DEP_COVER 의 머리 덮어쓰기는 이 결정으로 걷었다 · 카드 쪽은 그대로) */
+var STEP_SIGN = '계약서 서명 · 계약금';
 var STAGE_LABEL = {
   '신청접수':'신청 접수','상담확정':'상담 확정','촬영확정':'촬영 확정','시착':'드레스 시착',
-  '상담완료':'계약서 요청','계약완료':'계약서 서명','입금완료':'계약금 결제',
+  '상담완료':'계약서 요청','계약완료':STEP_SIGN,'입금완료':'계약금 결제',   // [STEP_ONE_NAME_1205] 계약완료 = «계약서 서명 · 계약금» · 입금완료는 stageLabel 이 «예식 · 촬영 준비»로 돌려준다(이 칸은 안 쓰인다)
   '스냅기획':'스냅 기획','제작중':'예식 준비','촬영완료':'촬영','예식완료':'예식 완료','결과물전달':'결과물 전달','후기':'후기'   // STAGE_REVIEW   // [STAGE_NAME_PREP] 제작중 = 예식 준비
 };
 function stageLabel(code, product){
@@ -4451,7 +4463,7 @@ function renderMyPage(d){
     }
     // [신청접수 하위상태] 시간 선택 후 승인 대기 / 변경 제안 — '일정 선택'에 머물지 않게
     if (d.stage === '신청접수' && d.consult) {
-      if (d.consult.status === '신청접수' && d.consult.scheduleUrl) { head = ((d.product==='웨딩스냅')?'촬영':'상담')+' 일정을 선택해 주세요'; sub = '아래에서 원하시는 날짜·시간을 고르시면,\n디렉터가 확인 후 확정해 드려요.'; }   // 기본 문구('곧 연락드립니다')가 카드 액션과 충돌하던 것 보정 · [NOW_SNAP_WORD 2026-09-26 · snap-8] 스냅은 상담 없이 촬영일을 바로 잡는다 — 바로 아래 카드(「촬영 일정을 선택해 주세요」)와 같은 말로
+      if (d.consult.status === '신청접수' && d.consult.scheduleUrl) { head = ((d.product==='웨딩스냅')?'촬영':'상담')+' 일정을 선택해 주세요'; sub = '아래에서 원하시는 날짜·시간을 고르시면,\n디렉터가 확인 후 확정해드려요.'; }   // 기본 문구('곧 연락드립니다')가 카드 액션과 충돌하던 것 보정 · [NOW_SNAP_WORD 2026-09-26 · snap-8] 스냅은 상담 없이 촬영일을 바로 잡는다 — 바로 아래 카드(「촬영 일정을 선택해 주세요」)와 같은 말로
       else if (d.consult.status === '시간선택완료') { head = '일정을 확인하고 있어요'; sub = ''; }   // [NOW_CARD_ONCE] 종전 «디렉터가 확인하고, 확정되면 메일과 카카오톡으로 알려드릴게요.» — 상담 카드가 같은 말
       else if (d.consult.status === '변경제안') { head = '다른 시간을 제안했어요'; sub = '디렉터가 제안한 시간이에요. 아래에서 수락하거나 다른 시간을 골라 주세요.'; }
     }
@@ -4701,7 +4713,7 @@ function renderMyPage(d){
       /* ★[NOW_REVISION_WAIT 2026-09-26 · post-3] 수정 요청을 보낸 뒤(revision.pending)엔 ④ 패널에 확인 버튼이 없고 서버도 확인을 받지 않는다
          (80_production.gs «수정 요청을 반영하고 있어요…»). 그런데 NOW 가 «확인을 눌러 마무리해 주세요»라고 해, 고객이
          «요청이 안 들어갔나 · 뭘 누르라는 거지» 하고 멈췄다. 기다리는 동안 할 일이 없다는 것을 말한다(머리 13자 이내 [NOW_ONELINE]). */
-      else if (_rs === '컨펌대기' && d.result.revision && d.result.revision.pending) { head = '수정을 반영하고 있어요'; sub = '보정본을 다시 올려 드리면,\n그때 확인해 주세요.'; }
+      else if (_rs === '컨펌대기' && d.result.revision && d.result.revision.pending) { head = '수정을 반영하고 있어요'; sub = '보정본을 다시 올려드리면,\n그때 확인해 주세요.'; }
       else if (_rs === '컨펌대기') { head = '보정본을 확인해 주세요'; sub = '받아보시고 마음에 드시면 확인을 눌러 마무리해 주세요.'; }
       else if (_rs === '컨펌완료') { head = '확인해 주셔서 감사해요'; sub = '최종본을 정리하고 있어요.'; }   // [NOW_CONFIRMED_THANKS 2026-09-26 · 사장님 결정 ㉖ · post-3] 종전 부제는 바로 아래 ④ 패널(「✓ 확인 완료 · 최종본을 정리해 전달하고 카톡으로 알려드려요」)과 글자까지 같았다 — NOW 만 바꾸고 카드 문장은 그대로 둔다
       else if (_rs === '전달완료' && !_svDone) { head = '마지막으로 후기를 들려 주세요'; sub = '필수는 두 개뿐이에요.\n나머지는 건너뛰셔도 돼요.'; }   // [NOW_SV_TWOLINE 2026-09-26 · snap-12] 가운뎃점으로 이으면 390에서 «…건너뛰셔도 / 돼요.» 두 글자만 떨어졌다 — 두 문장·두 줄로(pre-line) · [SV_NOW_HONEST 2026-08-15] 시간 약속(잠깐이면…)이었다 — 아래가 11문항이라 약속과 화면이 어긋난다. 안심은 근거로(필수 2개 실측 · 2026-07-15 규칙). 시간 약속으로 되돌리지 말 것
@@ -4814,10 +4826,7 @@ function renderMyPage(d){
        신고 시점 묶음은 signaledBundle 로 온다(입금상태가 완료신호일 때만 · 70_journey buildPaymentState). 그걸 안 봐서 카드는 «계약금·중도금 입금 확인 중»인데
        머리만 «계약금 입금»으로 줄었다. 확인 뒤·대기로 되돌린 뒤엔 signaledBundle 이 비어 종전과 같다.
        [NOW_DEP_COVER] 계약금이 예약금으로 충당(납부액 0)이면 낼 돈이 없다 — «계약금 확인»(카드 «디렉터가 확인하면…» · NOW «계약금 입금은 없어요»와 같은 사실). */
-    if (d.stage==='계약완료' && d.payment && !d.payment.confirmed){
-      var _pbL = (d.payment.bundle && d.payment.bundle.length) ? d.payment.bundle : ((d.payment.status==='완료신호' && d.payment.signaledBundle) || []);
-      nowLabel = _pbL.length ? ('계약금·'+_pbL.join('·')+' 결제') : ((d.payment.amounts && Number(d.payment.amounts.납부액) <= 0) ? '계약금 확인' : '계약금 결제');   // 서명은 끝났고 남은 건 입금 — 임박 계약은 묶음 표기
-    }
+    /* [STEP_ONE_NAME_1205] 계약완료(서명 뒤 · 계약금 전)의 머리는 STAGE_LABEL 그대로 «계약서 서명 · 계약금» — 묶음(계약금·중도금) · 충당(계약금 확인)은 카드 · NOW 가 말한다 */
     if (payPlan(d).hold) nowLabel='중도금·잔금';   // 임박 묶음결제 동안엔 제목도 결제로(제작 준비 아님) — NOW·제작 잠금과 같은 payPlan 기준
     /* ★[STAGE_SIGN_NOW 2026-09-26 · 사장님 결정 ③ · x-2 · pay-14 ①] 계약서가 와 있으면(발송 · 서명 전 · 기한 안) 지금 단계는 «계약서 서명»이다.
        관리자 발송(admin.gs)은 현재단계를 바꾸지 않아 단계는 상담완료(«계약서 요청»)에 머문다 — 그래서 NOW·카드는 «지금 서명하세요»인데
@@ -4830,7 +4839,7 @@ function renderMyPage(d){
        같은 조건(발송 · 서명 전 · 기한 안)으로 «계약서 서명 · 다음 · 계약금 입금» — 스냅 계약 카드 «서명 후 계약금 입금을 이어서 안내드려요»와 같은 순서.
        STEP 숫자는 서버 단계 순번 그대로(촬영확정 2/7 · known B2 한계). */
     if (!_ctSend && d.product==='웨딩스냅' && d.stage==='촬영확정' && d.contract && !d.contract.signed && !d.contract.expired) _ctSend = true;
-    if (_ctSend) nowLabel='계약서 서명';
+    if (_ctSend) nowLabel=STEP_SIGN;   // [STEP_ONE_NAME_1205] 서명 전에도 같은 단계 이름 — «다음»은 STAGE_NEXT_SKIP 이 한 칸 건너 «예식 · 촬영 준비»
     $('mp_stageNow').textContent = nowLabel;
     $('mp_stageCount').textContent = _dispList.length ? ('STEP ' + Math.min(_dispCur+1, _dispList.length) + ' / ' + _dispList.length) : '';
     var nextStage = (_dispCur+1 < _dispList.length) ? stageLabel(_dispList[_dispCur+1], d.product) : '';
@@ -4842,12 +4851,6 @@ function renderMyPage(d){
     if (nextStage === nowLabel) nextStage = '';
     // 제작중 부제: 실제 다음 할 일은 결제라 — 중도금·잔금 카드가 열리기 전(D-45·NEXT 자물쇠)엔 '중도금·잔금', 열리면 '예식 완료'
     if ((d.stage==='제작중' || (d.stage==='입금완료' && _nxAt > _dispCur + 1)) && nextStage && d.product!=='웨딩스냅' && !d.midpayment && !d.balance) nextStage='중도금·잔금';   // [STAGE_NEXT_SKIP 2026-09-26 · 검토] 입금완료가 제작중과 같은 이름(«예식 준비»)이라 한 칸 건너뛰었으면 같은 덮어쓰기를 건다 — 안 걸면 같은 결제 상황이 입금완료에선 «다음 · 예식 완료», 청첩장을 하나 저장해 제작중이 되면 «다음 · 중도금·잔금»으로 바뀌었다(A2 라벨 흉내 렌더로 확인)
-    if (_ctSend) nextStage='계약금 결제';   // [STAGE_SIGN_NOW] 서명 다음은 계약금 입금(계약완료 머리와 같은 말)
-    /* ★[SIGN_NEXT_BUNDLE 2026-09-26 · 통합 점검 L1] 임박 계약(중도금·잔금 기한이 이미 닥침)은 서명 뒤 계약금과 한 번에 받는다 —
-       계약서 카드는 «서명하시면 계약금·중도금 입금 안내가 이어져요», 서명 뒤 머리는 서버 bundle 로 «계약금·중도금 입금»인데
-       이 줄만 «다음 · 계약금 입금»이었다(서명 전과 뒤에 같은 결제를 다른 이름으로). 카드와 같은 판정(_signBundleKeys) 하나를 쓴다. 묶음이 아니면 위 줄 그대로. */
-    if (_ctSend){ var _sbk=_signBundleKeys(d); if (_sbk.length) nextStage='계약금·'+_sbk.join('·')+' 결제'; }   // [SIGN_NEXT_BUNDLE]
-    if (_ctSend && !_signBundleKeys(d).length && _signDepCover(d)) nextStage='계약금 확인';   // [SIGN_DEP_COVER] 충당 계약 — 카드 «서명하실 때 따로 내실 금액은 없어요»와 같은 사실 · 서명 뒤 머리([NOW_DEP_COVER] «계약금 확인»)와 같은 말
     /* [JOURNEY_END_QUIET 2026-09-26 · post-2] 후기까지 끝나면(여정 완료 · STEP N/N) 부제를 비운다 — 종전엔 «여정 완료 · 마지막 단계예요»
        (끝났다는데 «아직 진행 중»으로 읽힌다) 또는 결과물전달 단계에서 NOW 머리와 같은 «모든 순간이 마무리됐어요»를 한 번 더 찍었다. */
     $('mp_nextStage').textContent = nextStage ? ('다음 · ' + nextStage)
@@ -4873,7 +4876,9 @@ function renderMyPage(d){
     if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) renderConsult(d.consult, d.product, d);   // ★[REBOOK_1130] 관리자 취소 뒤 다시 예약 허용 — 종료 화면에서도 상담 카드(«다시 예약하기»)만 그린다 · 스위치 꺼짐이면 이 줄은 아무것도 안 한다
     if (d.stage==='취소' || d.stage==='노쇼'){ var _upx=$('mp_upcoming'); if(_upx){ _upx.innerHTML=''; _upx.style.display='none'; } }   // MPD_G2 취소·노쇼 종료 고객에게 잠긴 미래 로드맵 미노출 — 종료 안내와 모순(stageIndex=-1이라 지난 단계 필터도 꺼짐). 미계약은 재시작 여지로 유지(결정 대기함)
     else renderUpcoming(d.product, d.stageIndex, d.stageList, d.contract, d.midpayment, d.balance, d);   // 자물쇠(잠긴 단계)만 유지(미계약)
-    renderRefundBank(d.refundBank);                                   // [환불 안전망] 수령분 있으면 환불 계좌 셀프 제출 카드
+    /* ★[REBOOK_REFUND_ORDER 2026-12-04 J-1129-174 · 3-1 발견] 허용된 취소면 «다시 예약하기» 카드가 먼저 · 환불 카드는 그 아래 · «새 예약에 쓸게요»(rebookPicked 'use')를 고른 뒤에는 환불 카드를 숨긴다(받은 예약금을 새 예약에 쓰므로 환불할 것이 없다) · 금액 · 조건은 그대로 */
+    var _rbCard = !!(REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook);
+    renderRefundBank((_rbCard && d.consult.rebookPicked==='use') ? null : d.refundBank, _rbCard ? $('mp_consult') : null);   // [환불 안전망] 수령분 있으면 환불 계좌 셀프 제출 카드
     _mpApplyFocus();   // MPD3_D2 종료 고객도 refund 딥링크는 유효
     try{ if(window.meCardPay) meCardPay.afterRender(); }catch(e){}    // 종료 고객이 토스에서 복귀(?me_pay)해도 confirm 시도가 사라지지 않게 — 서버가 '종료 예약' 안내로 응답, 잔여 URL·미확정 결제 방치 방지
   } else {
@@ -5090,8 +5095,8 @@ function renderUpcoming(product, curIdx, stageList, contract, mid, bal, d){
   function _nxWhen(back, rel){ var dt=_nxDay(back, 1); return dt ? (dt+' · '+rel) : rel; }   // 결제 줄 전용 — 예식(촬영) 줄은 _nxDay(0)
   function _nxBalWhen(rel){ var dt=(bal && bal.dueDate) ? fmtWedKo(String(bal.dueDate).slice(0,10)) : ''; return dt ? (dt+' · '+rel) : _nxWhen(_pd.bal, rel); }   // 서버 잔금 카드는 서명 뒤에만 온다(날짜 확정)
   var items = (product === '웨딩스냅')
-    ? [['본 계약 · 계약금','서명하고 계약금까지 한 번에','계약완료'],['촬영',(_nxDay(0)||'예정일에 진행'),'촬영완료'],['결과물 전달','촬영 후 · 마이페이지에서 확인','결과물전달'],['후기','결과물 받은 뒤 · 짧은 설문이에요','후기']]   // STAGE_REVIEW · 기준값 결과물전달→후기(로드맵에서 후기 행이 안 사라지던 문제)
-    : [['상담 · 드레스 시착','상담 당일 함께 진행','시착'],['본 계약 · 계약금','서명하고 계약금까지 한 번에','입금완료'],['예식 준비','청첩장 · 식순','제작중'],['예식 완료',(_nxDay(0)||'예정일에 진행'),'예식완료'],['결과물 전달','예식 후 · 마이페이지에서 확인','결과물전달'],['후기','결과물 받은 뒤 · 짧은 설문이에요','후기']]   // STAGE_REVIEW · 기준값 결과물전달→후기(로드맵에서 후기 행이 안 사라지던 문제);
+    ? [[STEP_SIGN,'서명하고 계약금까지 한 번에','계약완료'],['촬영',(_nxDay(0)||'예정일에 진행'),'촬영완료'],['결과물 전달','촬영 후 · 마이페이지에서 확인','결과물전달'],['후기','결과물 받은 뒤 · 짧은 설문이에요','후기']]   // STAGE_REVIEW · 기준값 결과물전달→후기(로드맵에서 후기 행이 안 사라지던 문제)
+    : [['상담 · 드레스 시착','상담 당일 함께 진행','시착'],[STEP_SIGN,'서명하고 계약금까지 한 번에','입금완료'],['예식 준비','청첩장 · 식순','제작중'],['예식 완료',(_nxDay(0)||'예정일에 진행'),'예식완료'],['결과물 전달','예식 후 · 마이페이지에서 확인','결과물전달'],['후기','결과물 받은 뒤 · 짧은 설문이에요','후기']]   // STAGE_REVIEW · 기준값 결과물전달→후기(로드맵에서 후기 행이 안 사라지던 문제);
   // 결제 마일스톤(중도금·잔금) 동적 배치 — 최신 예식일 기준. 잔금은 항상 제작(예식 준비) 다음(청첩장이 먼저 완성되는 흐름),
   //   149일 이내 계약이면 중도금은 '계약 시 함께', 9일 이내면 중도금·잔금이 묶여 제작 위로. 카드가 이미 열렸으면 해당 항목 생략.
   if (d && d.payment) items = items.filter(function(r){ return r[0].indexOf('계약금')===-1; });   // 계약금 카드가 열렸으면(진행 중·완료) NEXT 잠금과 중복 제거(본 계약·계약금 병합 라벨 포함)
@@ -5157,7 +5162,7 @@ function renderUpcoming(product, curIdx, stageList, contract, mid, bal, d){
   // (중도금·잔금은 위에서 카드 상태·예식일 기준으로 이미 동적 배치됨)
   // [계약서 발송됨] '본 계약'은 지금 할 일(Contract 카드)이므로 NEXT 잠금에서 제외(병합 라벨 '본 계약 · 계약금' 포함 — 스냅·시그 공통)
   if (contract && !contract.signed && !contract.expired){
-    items = items.filter(function(it){ return it[0].indexOf('본 계약') === -1; });
+    items = items.filter(function(it){ return it[0] !== STEP_SIGN; });   // [STEP_ONE_NAME_1205] 이름이 바뀌어 같은 값으로 거른다
   }
   // [제작 카드 열림] '예식 준비'도 지금 할 일이면 잠금 목록에서 제외 — 열린 카드와 자물쇠 동시 표시 모순 방지(묶음 결제 잠금 중엔 유지)
   var _du=arguments[6]||{};
@@ -5218,10 +5223,9 @@ function ensureLedFab(d){
     existing.innerHTML='<span class="me-fab-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.2h8.5L19 7.5V20.8H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3.2V7.5H19M9 12h6M9 15.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
     existing.addEventListener('click', openLedModal);
     stack.insertBefore(existing, stack.firstChild);   // 챗 아이콘 위에
-    try{ if(localStorage.getItem('me_ledtip_v1')!=='o'){ localStorage.setItem('me_ledtip_v1','o');   // MPD_G7 무라벨 문서 아이콘 발견성 — 첫 진입 1회 툴팁(§9-5-③)
+    try{ if(localStorage.getItem('me_ledtip_v1')!=='o'){   // MPD_G7 무라벨 문서 아이콘 발견성 — 첫 진입 1회 툴팁(§9-5-③)
       // ★FAB_STACK_FIXED(2026-07-25): stack.style.position='relative' 재추가 금지 — .me-fab-stack은 position:fixed(우측 중앙)이고 인라인 relative가 이를 덮어써 FAB 3종(내역·챗·맨위로)이 문서 흐름으로 떨어지던 실사고. 툴팁(absolute)의 컨테이닝 블록은 fixed 부모로 충분.
-      var _tip=document.createElement('div'); _tip.className='me-fab-tip'; _tip.textContent='내 내역 · 계약서·영수증이 여기 있어요';
-      stack.appendChild(_tip); setTimeout(function(){ if(_tip.parentNode) _tip.parentNode.removeChild(_tip); }, 5000);
+      _ledFabTip(stack, 0);   // [FAB_TIP_NO_COVER · FAB_TIP_SEEN_15] 덮는 자리면 0.7초마다 다시 본다(드레스와 같은 길)
     } }catch(e){}
   } else if(existing.parentNode!==stack){
     stack.insertBefore(existing, stack.firstChild);   // 위젯이 늦게 떠 body에 붙었던 경우 스택으로 이동
@@ -5266,7 +5270,7 @@ function ensureDressFab(d){
     ex=document.createElement('button'); ex.type='button'; ex.id='mp_dressFab'; ex.className='me-fab'; ex.setAttribute('aria-label','드레스 · 소품 · 부케');
     /* [DRESS_FAB_ICO] 그림 폭 20(치마 밑단 2.7 ~ 21.3) · 선 1.6 — 말풍선(폭 18 + 선)과 눈으로 같은 무게(코워크 GPT 2차 · 1024) */
     ex.innerHTML='<span class="me-fab-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.6 3.3a1.4 1.4 0 1 1 1.4 1.4v1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6 7.9 8.9l1.4 4.3L2.7 20.7c5.9 1.4 12.7 1.4 18.6 0L14.7 13.2l1.4-4.3L12 6ZM9.3 13.2h5.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="me-fab-nm" aria-hidden="true">드레스 · 소품 · 부케</span>';
-    document.addEventListener('keydown', function(e){ if(e.key!=='Escape') return; var t=document.querySelector('.me-fab-tip2'); if(t&&t.parentNode) t.parentNode.removeChild(t); });   // [DRESS_TIP_ESC] 1회 말풍선을 닫는다 · 이름표 Esc 는 줄 공통(fab-names.js)
+    document.addEventListener('keydown', function(e){ if(e.key!=='Escape') return; var t=document.querySelector('.me-fab-tip2'); if(t&&t.parentNode){ t.parentNode.removeChild(t); try{ localStorage.setItem('me_drfabtip_v1','o'); }catch(e){} } });   // [DRESS_TIP_ESC] · 직접 닫으면 «봤음»(FAB_TIP_SEEN_15) 1회 말풍선을 닫는다 · 이름표 Esc 는 줄 공통(fab-names.js)
     ex.addEventListener('click', function(){ var cd=ex._d; openDressPicker((cd&&cd.consult&&cd.consult.dress)||null, { after:true, key:String((cd&&cd.code)||'') }); });   // ★[DRESS_FAB_LATEST] 누른 때의 고객 · 예약(처음 만든 때의 d 가 아니다)   // 답이 이 기기에 있으면 결과로 바로(스티커와 같은 열쇠 · 개인코드)
   }
   if(ex.parentNode!==stack || ex.nextSibling!==chat){ if(chat && chat.parentNode===stack) stack.insertBefore(ex, chat); else stack.insertBefore(ex, stack.firstChild); }   // «상담 도우미» 바로 위
@@ -5276,6 +5280,48 @@ function ensureDressFab(d){
   _dressFabTip(stack, ex);
 }
 /* ★[DRESS_TIP_SEEN 1030 코워크 GPT 최종 9] 1회 말풍선 4.5초는 처음 자동 안내에만 · 다른 창이 열려 있거나 아이콘이 가려져 있으면 미룬다 · 실제로 보인 뒤에 «본 기록» · Esc 로 닫힌다 */
+/* ★[FAB_TIP_NO_COVER 2026-12-04 부장 · 0-D 확인 B] 오른쪽 아이콘 옆 1회 말풍선이 본문 줄의 단추(정하기 · 고치기 …)를 덮었다(폰 390 · 라이브).
+   말풍선이 뜰 자리에 단추 · 링크 · 입력칸이 있으면 뜨지 않고(드레스는 비는 자리를 기다린다 · 내 내역은 다음 방문에),
+   떠 있는 동안 스크롤로 단추가 밑에 오면 바로 걷는다. 글 · 위치 · 아이콘 줄(RAIL_LOCKED)은 그대로 */
+function _fabTipCovers(tip){
+  var r=tip.getBoundingClientRect(); if(!r.width||!r.height) return false;
+  var st=tip.parentNode, els=document.querySelectorAll('button,a[href],[role="button"],input,select,textarea,summary,label');
+  for(var i=0;i<els.length;i++){ var e=els[i]; if(st&&st.contains(e)) continue;
+    var q=e.getBoundingClientRect(); if(!q.width||!q.height) continue;
+    if(q.right<=r.left-4||q.left>=r.right+4||q.bottom<=r.top-4||q.top>=r.bottom+4) continue;
+    var cs=getComputedStyle(e); if(cs.visibility==='hidden'||+cs.opacity<0.05) continue;
+    return true; }
+  /* ★[FAB_TIP_NOW_TEXT_1205 R3-1 부장 13:24] NOW 카드 글(제목 · 본문 줄)도 피한다 — 첫 화면에서 가장 중요한 안내라 말풍선이 덮지 않게 · 글자 줄 자리로 잰다(빈 오른쪽 여백은 막지 않는다) */
+  var nw=document.querySelectorAll('.now .now-head, .now .now-sub'), rg=document.createRange();
+  for(var j=0;j<nw.length;j++){ if(!nw[j].offsetParent) continue; rg.selectNodeContents(nw[j]); var rs=rg.getClientRects();
+    for(var k=0;k<rs.length;k++){ var t=rs[k]; if(!t.width||!t.height) continue;
+      if(t.right<=r.left-4||t.left>=r.right+4||t.bottom<=r.top-4||t.top>=r.bottom+4) continue;
+      return true; } }
+  return false;
+}
+/* [FAB_TIP_SEEN_15 2026-12-04 부장 판정 · 3-1 권함] «봤음»은 1.5초 넘게 떠 있었을 때만 적는다 · 그 전에 단추가 밑에 와 걷히면 그 방문 안에서 다시 기다린다(두 말풍선 다) */
+function _fabTipShow(tip, key, again){
+  tip.style.visibility=''; var t0=Date.now();
+  var st=setTimeout(function(){ if(tip.parentNode && tip.getClientRects().length){ try{ localStorage.setItem(key,'o'); }catch(e){} } }, 1500);
+  _fabTipWatch(tip, function(){ if(Date.now()-t0<1500){ clearTimeout(st); again(); } });
+}
+function _fabTipWatch(tip, onCover){
+  var iv=0, off=function(){ window.removeEventListener('scroll', chk, true); window.removeEventListener('resize', chk); clearInterval(iv); };
+  var chk=function(){ if(!tip.parentNode){ off(); return; } if(_fabTipCovers(tip)){ tip.parentNode.removeChild(tip); off(); if(onCover) onCover(); } };
+  window.addEventListener('scroll', chk, {capture:true, passive:true}); window.addEventListener('resize', chk);
+  iv=setInterval(chk, 300);   // [FAB_TIP_NOW_TEXT_1205] 스크롤 없이 밑에 글이 새로 채워져도(NOW 카드는 상태를 받은 뒤 그려진다) 걷힌다
+}
+function _ledFabTip(stack, n){
+  try{ if(localStorage.getItem('me_ledtip_v1')==='o') return; }catch(e){ return; }
+  var btn=document.getElementById('mp_ledFab'); if(!btn || btn.style.display==='none' || n>600) return;   // 오래(약 7분) 못 띄우면 다음 방문에
+  var again=function(){ setTimeout(function(){ _ledFabTip(stack, n+1); }, 700); };
+  if(stack.querySelector('.me-fab-tip') || !btn.offsetParent) return again();
+  var tip=document.createElement('div'); tip.className='me-fab-tip'; tip.textContent='내 내역 · 계약서·영수증이 여기 있어요';
+  tip.style.visibility='hidden'; stack.appendChild(tip);
+  if(_fabTipCovers(tip)){ stack.removeChild(tip); return again(); }   // [FAB_TIP_NO_COVER] 줄 단추를 덮는 자리면 비는 자리를 기다린다
+  _fabTipShow(tip, 'me_ledtip_v1', again);
+  setTimeout(function(){ if(tip.parentNode) tip.parentNode.removeChild(tip); }, 5000);
+}
 function _dressTipBlocked(btn){
   if(document.hidden) return true;
   try{ if(_mpFsOpen() || _ovlOpen() || _wizCurId()) return true; }catch(e){}
@@ -5295,9 +5341,9 @@ function _dressFabTip(stack, btn, n){
   var again=function(){ _DRTIP_WAIT=1; setTimeout(function(){ _dressFabTip(stack, btn, n+1); }, 700); };
   if(stack.querySelector('.me-fab-tip') || !btn.offsetParent || _dressTipBlocked(btn)) return again();   // 다른 1회 안내(«내 내역»)가 떠 있거나 가려져 있으면 차례를 기다린다
   var tip=document.createElement('div'); tip.className='me-fab-tip me-fab-tip2'; tip.innerHTML='드레스·소품·부케<br>여기서 언제든 다시 살펴보세요';
-  tip.style.top=(btn.offsetTop+4)+'px'; stack.appendChild(tip);
-  var seen=function(){ if(tip.parentNode && tip.getClientRects().length){ try{ localStorage.setItem('me_drfabtip_v1','o'); }catch(e){} } };
-  if(window.requestAnimationFrame) requestAnimationFrame(seen); else seen();
+  tip.style.top=(btn.offsetTop+4)+'px'; tip.style.visibility='hidden'; stack.appendChild(tip);
+  if(_fabTipCovers(tip)){ stack.removeChild(tip); return again(); }   // [FAB_TIP_NO_COVER] 줄 단추를 덮는 자리면 비는 자리를 기다린다
+  _fabTipShow(tip, 'me_drfabtip_v1', again);   // [FAB_TIP_SEEN_15]
   setTimeout(function(){ if(tip.parentNode) tip.parentNode.removeChild(tip); }, 4500);
 }
 // 청첩장 샘플 바로가기 FAB — 제작 단계(청첩장 작업 중)에만 우측 스택에 등장, 완료·단계 종료 시 사라짐.
@@ -5441,7 +5487,7 @@ function renderLedger(l){
   }).join('');
   var recRows=(l.receipts&&l.receipts.length)
     ? l.receipts.map(function(r){ var done=!!r.num; return '<div class="led-row"><span class="led-k">'+escapeHtml(r.label)+'</span><span class="led-v">'+won(r.amount)+'</span><span class="led-s '+(done?'led-done':'led-soon')+'">'+(done?('발행 '+escapeHtml(r.num)):'발급 예정')+'</span></div>'; }).join('')
-    : '<div class="led-empty">입금이 확인되면 현금영수증을 발급해 드려요</div>';
+    : '<div class="led-empty">입금이 확인되면 현금영수증을 발급해드려요</div>';
   // 소득공제 번호 등록 안내 — 등록됨(끝 4자리) / 입금했는데 미등록(자진발급 경고) + 상시 등록/변경 버튼(②)
   var crNote = l.cashTail
     ? '<div class="led-note">소득공제 번호 등록됨 <span class="led-mute">· 끝 '+escapeHtml(l.cashTail)+'</span></div>'
@@ -5681,7 +5727,7 @@ function doHoldEdit(h){
   var p=mpModalOpen({ title:'예식일 변경', bodyHtml:bodyHtml, confirmText:'변경 요청', cancelText:'닫기' });
   var taken={};
   function _sync(d){ var sel=$('mp_heSlot'); if(!sel) return; var list=(d&&taken[d])||[]; [].forEach.call(sel.options,function(op){ if(!op.value) return; if(!op.getAttribute('data-label')) op.setAttribute('data-label',op.textContent); var t=list.indexOf(op.value)!==-1; op.disabled=t; op.textContent=op.getAttribute('data-label')+(t?' · 선택 불가':''); }); if(sel.value&&list.indexOf(sel.value)!==-1) sel.value=''; }
-  initDatePicker({wrap:'mphe_wrap',trigger:'mphe_trigger',text:'mphe_text',panel:'mphe_panel',grid:'mphe_grid',title:'mphe_title',prev:'mphe_prev',next:'mphe_next',hidden:'mp_heDate',onPick:_sync});
+  initDatePicker({floor:true /* [CAL_FLOOR_ONE_1204] */, wrap:'mphe_wrap',trigger:'mphe_trigger',text:'mphe_text',panel:'mphe_panel',grid:'mphe_grid',title:'mphe_title',prev:'mphe_prev',next:'mphe_next',hidden:'mp_heDate',onPick:_sync});
   _wedAvailLoad(function(r){ taken=r.taken||{}; var d=($('mp_heDate')||{}).value||''; if(d) _sync(d); }, 'mp_heAvErr');   // [ERR_CODE_MYPAGE] 실패하면 «마감»이 비어 보이지 않게 그 사실을 한 줄로
   p.then(function(ok){
     if(!ok) return;
@@ -5714,7 +5760,10 @@ function _rbSavedHtml(v){
   var w=String(v||'').trim().split(/\s+/).filter(Boolean).map(function(t){ return '<span style="display:inline-block;max-width:100%;overflow-wrap:anywhere">'+escapeHtml(t)+'</span>'; }).join(' ');
   return '저장된 계좌<br><b>'+w+'</b>';
 }
-function renderRefundBank(rb){
+function renderRefundBank(rb, after){   // [REBOOK_REFUND_ORDER] after = 이 카드 바로 아래에 둔다(다시 예약 카드)
+  var _oldW=document.getElementById('mp_refundBankWrap'); if(_oldW) _oldW.remove();
+  /* [REBOOK_REFUND_WIDTH 2026-12-04 3-1] 다시 예약 카드 아래에 둘 때는 같은 칸(consult-sec)에 넣어 같은 폭 · 같은 카드 꼴(종전 max-width 420 · PC 에서 약 260 대 410) */
+  var _put=function(box){ if(after&&after.parentNode){ var wrap=document.createElement('div'); wrap.className='consult-sec'; wrap.id='mp_refundBankWrap'; box.style.cssText=''; wrap.appendChild(box); after.parentNode.insertBefore(wrap, after.nextSibling); } else host.appendChild(box); };
   var old=document.getElementById('mp_refundBank'); if(old) old.remove();
   if(!rb) return;
   var host=$('mp_exception'); if(!host) return;
@@ -5727,8 +5776,8 @@ function renderRefundBank(rb){
   if(rb.cardOnly){   // [DEPOSIT_CARD 2026-09-25] 받은 돈이 카드로 낸 예약금뿐 — 계좌 칸 없이 «카드 취소» 안내만
     box.innerHTML='<div class="cc-eyebrow en-22">Refund</div>'
       +'<div class="cc-title">환불 안내</div>'
-      +'<div class="cc-sub">'+amt+'<br>결제하신 카드로 취소해 드려요. 카드사에 따라 반영까지 며칠 걸릴 수 있어요.</div>';
-    host.appendChild(box); return;
+      +'<div class="cc-sub">'+amt+'<br>결제하신 카드로 취소해드려요. 카드사에 따라 반영까지 며칠 걸릴 수 있어요.</div>';
+    _put(box); return;
   }
   box.innerHTML='<div class="cc-eyebrow en-22">Refund</div>'
     +'<div class="cc-title">환불 계좌 안내</div>'
@@ -5740,14 +5789,14 @@ function renderRefundBank(rb){
     +'<div class="cc-actions"><input type="text" class="cc-input" id="mp_rbAcct" autocomplete="off" placeholder="은행 · 계좌번호 · 예금주" value="'+escapeHtml(rb.acct||'')+'">'
     +'<button type="button" class="cc-btn" id="mp_rbSave">'+(rb.acct?'계좌 변경':'계좌 저장')+'</button></div>'
     +'<div id="mp_rbMsg" class="cc-mini" style="min-height:14px;margin-top:9px"></div>';
-  host.appendChild(box);
+  _put(box);   // [REBOOK_REFUND_ORDER] · [REBOOK_REFUND_WIDTH]
   $('mp_rbSave').addEventListener('click',function(){
     var v=($('mp_rbAcct').value||'').trim(), btn=$('mp_rbSave'), msg=$('mp_rbMsg');
     if(v.length<5){ msg.style.color='var(--seal)'; msg.textContent='은행명·계좌번호·예금주를 함께 적어 주세요.'; return; }
     btn.disabled=true; btn.textContent='저장 중…';
     _act({ p:{action:'saveRefundAccount', token:getToken(), acct:v}, L:'P', base:'환불 계좌를 저장하지 못했어요 · 다시 눌러 주세요',   // [ERR_CODE_MYPAGE] F4 · «연결이 불안정해요»(4439) → 원인 한 줄 + 코드
       done:function(st){ return !!(st.refundBank && String(st.refundBank.acct||'').trim()===v); },
-      ok:function(){ msg.style.color='var(--gold-deep)'; msg.textContent='저장됐어요. 입력해 주신 계좌로 영업일 기준 수일 내 송금해 드려요.'; btn.textContent='계좌 변경'; btn.disabled=false;
+      ok:function(){ msg.style.color='var(--gold-deep)'; msg.textContent='저장됐어요. 입력해 주신 계좌로 영업일 기준 수일 내 송금해드려요.'; btn.textContent='계좌 변경'; btn.disabled=false;
         var _sv=$('mp_rbSaved'); if(!_sv){ _sv=document.createElement('div'); _sv.id='mp_rbSaved'; _sv.className='cc-note'; _sv.style.cssText='text-align:left;margin:10px 0 0;line-height:1.6'; var _ca=box.querySelector('.cc-actions'); if(_ca) _ca.parentNode.insertBefore(_sv,_ca); }
         _sv.innerHTML=_rbSavedHtml(v); },   // [RB_SAVED_LINE] 방금 저장한 값으로 글줄도 맞춘다
       fail:function(line){ msg.style.color='var(--seal)'; _errSet(msg, line); btn.disabled=false; btn.textContent='계좌 저장'; } });   // [ERR_CODE_NOWRAP]
@@ -5818,7 +5867,7 @@ function renderConsult(c, product, d, boxArg, demo){
   var CANCEL_PANEL = '<div id="mp_cancelPanel" style="display:none;margin-top:12px;padding:15px 16px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);text-align:left">'
     + (c.byCard
       ? '<div class="cc-note" style="text-align:left;margin:0 0 10px;line-height:1.65">취소하시면 예약금은 결제하신 카드로 취소돼요. <span class="cc-mini">카드사에 따라 반영까지 며칠 걸릴 수 있어요.</span></div>'
-      : '<div class="cc-note" style="text-align:left;margin:0 0 10px;line-height:1.65">취소하시면 예약금은 입력하신 계좌로 환불해 드려요. <span class="cc-mini">환불은 영업일 기준 수일이 걸릴 수 있어요.</span></div>'
+      : '<div class="cc-note" style="text-align:left;margin:0 0 10px;line-height:1.65">취소하시면 예약금은 입력하신 계좌로 환불해드려요. <span class="cc-mini">환불은 영업일 기준 수일이 걸릴 수 있어요.</span></div>'
         + '<input type="text" class="cc-input" id="mp_refundAcct" autocomplete="off" placeholder="은행 · 계좌번호 · 예금주">')
     + '<div id="mp_refundErr" class="cc-mini" style="text-align:left;color:var(--seal);min-height:14px;margin:7px 0 0"></div>'
     + '<div class="cc-actions" style="margin-top:8px"><button type="button" class="cc-btn" id="mp_cancelConfirm">취소 확정</button></div>'
@@ -5829,7 +5878,8 @@ function renderConsult(c, product, d, boxArg, demo){
      「약 15분 · 전용 주차 가능」은 한 덩어리로 묶고 「정확한 위치는 …」은 다음 줄. 같은 문장이 확인서(prodConfirmHtml)에도 있다.
      [PLACE_SNAP_SPACE 2026-09-26 묶음 B1 검토] 두 덩어리 사이 공백 한 칸을 지우지 말 것 — 화면에선 줄 끝 공백이라 안 보이지만,
      예식 확인서는 확정 순간 cf-v 의 textContent 를 그대로 «확정 기록»으로 저장한다(wireProdConfirm). 공백이 없으면 「…전용 주차 가능정확한 위치는…」으로 붙어 남았다(실측). */
-  var PLACE_SUB = '<span class="vg-sub">3호선 원당역에서 버스 <span style="white-space:nowrap">약 15분 · 전용 주차 가능</span> <span class="ln-bal">정확한 위치는 <span style="white-space:nowrap">'+L+' 전에</span> 안내드려요</span></span>';
+  /* [PLACE_SUB_BLOCK_1205 R1-2] 교통 · 위치 안내는 주소 아래 줄로(블록) — 1280 에서 inline-block 이 주소 옆에 붙어 «…스튜디오정확한 위치는…»으로 엉켰다(390 은 그대로) */
+  var PLACE_SUB = '<span class="vg-sub vg-sub-line">3호선 원당역에서 버스 <span style="white-space:nowrap">약 15분 · 전용 주차 가능</span> <span class="ln-bal">정확한 위치는 <span style="white-space:nowrap">'+L+' 전에</span> 안내드려요</span></span>';
   // MPD_D1 신청접수 시점 신뢰 블록 — 진행 흐름·장소가 승인완료 전엔 0이던 것(§7-1-①). 확정 카드 vg 카피 재사용 · 승인되면 기존 '방문 전 안내'가 대체
   var TRUST_MINI = '<div class="visit-guide vg-center"><div class="vg-title">진행 흐름</div>'   /* [VG_CENTER_RHYTHM] 버튼과의 28px 는 CSS 가 맡는다 — 인라인 14px 를 되살리지 말 것 */
     + (isSnap||dressOn?'':'<div class="vg-row"><span class="vg-k">상담 · 시착</span><span class="vg-v">드레스 시착은 상담 당일 함께 진행돼요.</span></div>')   // [DRESS_CARD_ON] 드레스 카드가 보이면 뺀다(같은 말 세 번)
@@ -5844,7 +5894,8 @@ function renderConsult(c, product, d, boxArg, demo){
     extra = TRUST_MINI;
   } else if (s === '시간선택완료'){
     body = '<div class="cc-title">디렉터가 확인하고 있어요</div><div class="cc-sub">선택하신 시간 · <b>'+escapeHtml(c.date)+' '+_clockHtml(c.time)+'</b><br>예약금·일정 확인 후 메일·카카오톡으로 확정을 알려드려요.</div>'   // [CONSULT_CLOCK12] «14:00» → «오후 2:00»(임시 고정 «오후 1:40»과 한 표기)
-         + DEP_LINE;   // [CONSULT_DEPOSIT]
+         + DEP_LINE   // [CONSULT_DEPOSIT]
+         + ((DEP_LINE && !c.byCard && !_dep.confirmed && _dep.account) ? _acctBox(_dep.account, _dep.holder, '입금 계좌', '') : '');   // ★[DEP_ACCT_PICKED_1205 R1-6] 입금 확인 전이면 보낼 곳 한 칸 — 계약금 카드와 같은 계좌 칸(입금 계좌 · 예금주 · 계좌번호 복사) · 서버가 계좌를 줄 때만(옛 서버면 없음)
     // [대기 중 셀프 변경/취소] 확정 전이라 자유롭게 — 변경은 일정 선택 재진입(예식일 임시고정 보유 시 당기기만, 서버 가드)
     if (c.canChange && url) cta += '<a class="cc-btn-ghost" href="'+escapeHtml(url)+'">시간 변경</a>';
     if (c.canCancel){ cta += '<button type="button" class="cc-btn-textlink" id="mp_cancelToggle" aria-expanded="false" aria-controls="mp_cancelPanel">신청 취소</button>'; extra = CANCEL_PANEL; }
@@ -5852,7 +5903,7 @@ function renderConsult(c, product, d, boxArg, demo){
   } else if (s === '승인완료' || s === '확정'){
     // MPD4_C1 확정 카드 과밀 해소(§6-3-①) — 핵심(일시·장소)만 상시 노출, 나머지 안내는 접기.
     //   ★2026-07-19 접힘 금지 지시와의 경계(11차 판정): 금지=예식 준비 카드 전체 아코디언 / 여기는 보조 안내 행만 접고 카드·일시·CTA·장소는 상시 노출.
-    body = '<div class="cc-title">'+L+' 예약이 확정되었어요</div><div class="cc-sub"><b>'+escapeHtml(c.date)+' '+_clockHtml(c.time)+'</b></div>'   // [CONSULT_CLOCK12] 스냅 머리 줄 «오후 2:00»과 같은 표기
+    body = '<div class="cc-title">'+L+' 예약이 확정됐어요</div><div class="cc-sub"><b>'+escapeHtml(c.date)+' '+_clockHtml(c.time)+'</b></div>'   // [CONSULT_CLOCK12] 스냅 머리 줄 «오후 2:00»과 같은 표기
          + DEP_LINE_OK   // [CONSULT_DEPOSIT] 확정 뒤엔 대개 «입금 확인됐어요» · 칸이 비면 금액만 [DEP_OK_AMOUNT]
          + '<div class="visit-guide"><div class="vg-title">방문 전 안내</div>'
          + '<div class="vg-row"><span class="vg-k">'+L+' 장소</span><span class="vg-v">경기 고양시 덕양구 향동동 프라이빗 스튜디오'+PLACE_SUB+'</span></div>'   // [PLACE_NO_DOT]
@@ -6076,7 +6127,7 @@ function _dstHeadSpot(card, st){
   var bh=S+E0+E1;
   var cr=card.getBoundingClientRect(), cs=getComputedStyle(card), inR=cr.right-(parseFloat(cs.paddingRight)||0)-(card.clientLeft||0);
   var heads=card.querySelectorAll(':scope > .cc-eyebrow, :scope > .cc-title, :scope > .cc-sub'), R=-1e9, tT=null, dB=null, rg=document.createRange();
-  var div=card.querySelector(':scope > .visit-guide, :scope > .cc-actions, :scope > .cc-btn, :scope > .cc-btn-ghost, :scope > .cc-input');
+  var div=card.querySelector(':scope > .visit-guide, :scope > .acct-box, :scope > .cc-actions, :scope > .cc-btn, :scope > .cc-btn-ghost, :scope > .cc-input');   // [STICKER_ACCT_ABOVE_1205] 입금 계좌 칸(DEP_ACCT_PICKED_1205)도 구분선 — 스티커는 그 위 머리 줄 빈자리에만 · 복사 단추를 덮지 않는다
   var dTop=div?div.getBoundingClientRect().top:cr.bottom;
   Array.prototype.forEach.call(heads, function(e){ var er=e.getBoundingClientRect(); if(er.top>=dTop) return; rg.selectNodeContents(e); var rs=rg.getClientRects(); for(var i=0;i<rs.length;i++){ if(rs[i].width<1) continue; if(rs[i].right>R) R=rs[i].right; }
     if(e.classList.contains('cc-title') && tT===null) tT=er.top; else if(e.classList.contains('cc-sub') && tT!==null && dB===null) dB=er.bottom; });
@@ -6117,7 +6168,7 @@ function _dstTipPlace(st, M){
 function _dstPhoneSpot(card, st, obs, W){
   var pl=st.querySelector('.dst-pill'), tp=st.querySelector('.dst-tip'), boxEl=st.querySelector('.dst-box'), M=6;   // [STICKER_PHONE_BIG] 화면 끝 6px
   var cr=card.getBoundingClientRect();
-  var div=card.querySelector(':scope > .visit-guide, :scope > .cc-actions, :scope > .cc-btn, :scope > .cc-btn-ghost, :scope > .cc-input');
+  var div=card.querySelector(':scope > .visit-guide, :scope > .acct-box, :scope > .cc-actions, :scope > .cc-btn, :scope > .cc-btn-ghost, :scope > .cc-input');   // [STICKER_ACCT_ABOVE_1205] 입금 계좌 칸(DEP_ACCT_PICKED_1205)도 구분선 — 스티커는 그 위 머리 줄 빈자리에만 · 복사 단추를 덮지 않는다
   var dTop=div?div.getBoundingClientRect().top:cr.bottom;
   var txt=obs.filter(function(o){ return o.k==='t' && o.top<dTop+8 && o.bottom>cr.top-32; }).map(function(o){ return o.it==null?o:{left:o.left, right:o.right, top:o.it, bottom:o.ib, k:'t'}; });   // 카드 위로 20px 올라가니 위 카드 글도 본다 · [STICKER_PHONE_INK] 글자 = 획
   var gap=function(a,r){ var dx=Math.max(r.left-a.right, a.left-r.right), dy=Math.max(r.top-a.bottom, a.top-r.bottom); if(dx<0 && dy<0) return -1; return Math.hypot(Math.max(dx,0), Math.max(dy,0)); };
@@ -6434,7 +6485,7 @@ function renderContractReqForm(ctx){
     if(note) note.textContent=(td.length>=_wedAvail.slots.length)?'이날은 예약이 모두 마감됐어요. 다른 날짜를 선택해 주세요.':'';
     row.querySelectorAll('.wed-slot:not(.taken)').forEach(function(b){ b.addEventListener('click',function(){ var h=$('mp_ciWedTime'); if(h) h.value=b.getAttribute('data-t'); row.querySelectorAll('.wed-slot').forEach(function(x){x.classList.remove('sel'); x.setAttribute('aria-pressed','false');}); b.classList.add('sel'); b.setAttribute('aria-pressed','true'); }); });   // [SEL_ONE] 고름은 눈과 귀에 같이
   }
-  initDatePicker({wrap:'mpcw_wrap',trigger:'mpcw_trigger',text:'mpcw_text',panel:'mpcw_panel',grid:'mpcw_grid',title:'mpcw_title',prev:'mpcw_prev',next:'mpcw_next',hidden:'mp_ciWed',onPick:_renderSlots});
+  initDatePicker({floor:true /* [CAL_FLOOR_ONE_1204] */, wrap:'mpcw_wrap',trigger:'mpcw_trigger',text:'mpcw_text',panel:'mpcw_panel',grid:'mpcw_grid',title:'mpcw_title',prev:'mpcw_prev',next:'mpcw_next',hidden:'mp_ciWed',onPick:_renderSlots});
   if(preWed) _renderSlots(preWed);
   _wedAvailLoad(function(r){ _wedAvail.taken=r.taken||{}; if(r.slots&&r.slots.length)_wedAvail.slots=r.slots; if(r.labels)_wedAvail.labels=r.labels; var dd=($('mp_ciWed')&&$('mp_ciWed').value)||preWed||''; if(dd)_renderSlots(dd); }, 'mp_ciAvErr');   // [ERR_CODE_MYPAGE] 실패를 «다 비어 있음»으로 삼키지 않는다
   function _wireAddr(base){ function op(){ openAddrSearch(base+'_road', base+'_jibun', base+'_detail'); } var f=$(base+'_find'); if(f) f.addEventListener('click',op); var rd=$(base+'_road'); if(rd) rd.addEventListener('click',op); }
@@ -6472,7 +6523,7 @@ function _softHint(el, test, msg){
 }
 function _fmtEmailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
 function _fmtPhoneOk(v){ var d=window.meTelDigits?meTelDigits(v):v.replace(/[^0-9]/g,''); return d.length>=9 && d.length<=11; }   // [PHONE_AUTOFILL_82] «+82 10-…» 도 맞는 번호다
-/* [PHONE_AUTOFILL_82] 계약서에 찍히는 연락처 — 자동완성 «+82 10-7349-7706» 을 «010-7349-7706» 으로. 국내 표기로 적은 값은 적은 그대로 둔다 */
+/* [PHONE_AUTOFILL_82] 계약서에 찍히는 연락처 — 자동완성 «+82 10-0000-0001» 을 «010-0000-0001» 으로. 국내 표기로 적은 값은 적은 그대로 둔다 */
 function _telClean(v){ var s=String(v||'').trim(); if(!/^(\+|00)/.test(s)||!window.meTelDigits) return s; var d=meTelDigits(s); return /^01[016789][0-9]{7,8}$/.test(d)?d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):s; }
 function _fmtAcctOk(v){ return /\d{6,}/.test(v.replace(/[^0-9]/g,'')); }
 function _wireCiHints(){
@@ -6628,7 +6679,7 @@ function renderContractPayment(c, p, ctx){
       var _rsJ = window.__ctResendJust, _rsDl = String((c && c.deadlineKst) || '');
       var _rsMine = (_rsJ && typeof _rsJ === 'object' && _rsJ.code === _mpAcct() && _rsJ.dl === _rsDl && (Date.now() - (+_rsJ.t || 0)) < 24 * 3600e3) ? String(_rsJ.at || '1') : '';
       var _rsAt = String((ctx && ctx.contractResendAt) || '') || _rsMine;
-      var _rsNote = '<div class="cc-mini" id="mp_ctResendNote" role="status" style="display:block;margin-top:8px">재발송을 요청했어요 · 24시간 안에 보내 드려요</div>';
+      var _rsNote = '<div class="cc-mini" id="mp_ctResendNote" role="status" style="display:block;margin-top:8px">재발송을 요청했어요 · 24시간 안에 보내드려요</div>';
       h += '<div class="cc-title">계약서 서명 기한이 지났어요</div><div class="cc-sub">아래 버튼으로 요청하시면 새 계약서를 보내드릴게요.</div>'
          + '<div class="cc-actions"><button type="button" class="cc-btn'+(_rsAt?' cc-btn-wait':'')+'" id="mp_ctResend"'+(_rsAt?' aria-disabled="true" aria-describedby="mp_ctResendNote"':'')+'>계약서 재발송 요청</button>'+link+'</div>'
          + (_rsAt?_rsNote:'') + '</div>';
@@ -6882,7 +6933,7 @@ function renderChangeWizard(ctx, host){
       _setSubmit(true);
     }).catch(function(e){ _resetQuote(); _err(_quoteErr(e)); _hintRetry(); });   // [CHG_HINT_RETRY] 통신 실패 · [ERR_CODE_MYPAGE] 늦음 C5 · 끊김 C6 · 깨진 답 C7
   }
-  initDatePicker({wrap:'mpchg_wrap',trigger:'mpchg_trigger',text:'mpchg_text',panel:'mpchg_panel',grid:'mpchg_grid',title:'mpchg_title',prev:'mpchg_prev',next:'mpchg_next',hidden:'mp_chgDate',onPick:_renderSlots});
+  initDatePicker({floor:true /* [CAL_FLOOR_ONE_1204] */, wrap:'mpchg_wrap',trigger:'mpchg_trigger',text:'mpchg_text',panel:'mpchg_panel',grid:'mpchg_grid',title:'mpchg_title',prev:'mpchg_prev',next:'mpchg_next',hidden:'mp_chgDate',onPick:_renderSlots});
   _wedAvailLoad(function(r){ _av.taken=r.taken||{}; if(r.slots&&r.slots.length)_av.slots=r.slots; if(r.labels)_av.labels=r.labels; var dd=($('mp_chgDate')&&$('mp_chgDate').value)||''; if(dd)_renderSlots(dd); }, 'mp_chgAvErr');   // [ERR_CODE_MYPAGE] 실패를 «다 비어 있음»으로 삼키지 않는다
   var bk=$('mp_chgBack'); if(bk) bk.addEventListener('click', function(){
     if(inline){ box.style.display='none'; box.innerHTML=''; var lo=$('mp_ledChgOpen'); if(lo) lo.textContent='예식일 변경'; }   // 패널만 닫고 내 내역 유지
@@ -6973,7 +7024,7 @@ function doSignContract(){
     _archiveSignedContract(sig, function(_html){   // 서명본 보관용 HTML 만든 뒤(베스트에포트) 서명
       _act({ p:{action:'signContract', token:getToken(), signature:sig, archiveHtml:_html||'', archiveName:(window._contractFill&&window._contractFill.docTitle)||''}, L:'C', base:'잠시 뒤 다시 눌러 주세요',   // [ERR_CODE_MYPAGE] F4 · 시간 초과 = 서명됐는지 확인
         done:function(st){ return !!(st.contract && st.contract.signed); },
-        ok:function(){ mpAlert({ title:'계약이 체결되었어요', body:'서명이 완료되었어요.\n모먼트에디트와 함께하게 되어 기뻐요.', confirmText:'확인' }).then(function(){ loadMyState(); }); },
+        ok:function(){ mpAlert({ title:'계약이 체결됐어요', body:'서명이 완료됐어요.\n모먼트에디트와 함께하게 되어 기뻐요.', confirmText:'확인' }).then(function(){ loadMyState(); }); },
         fail:function(line){ _errAlert('계약서 서명이 접수되지 않았어요', line); reset(); } });
     });
   });
@@ -7060,7 +7111,7 @@ function _finalGateHtml(hard){
     return '<div style="margin:12px 0 2px;padding:14px 15px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;text-align:center">'
       +'<div class="cc-sub" style="margin:0">인원을 먼저 확정해 주세요.<br>좌석과 음료가 정해져야 <b>당일 준비가 그대로 이어져요</b>.</div>'
       +'<button type="button" class="cc-btn cc-btn-seal" data-bal-final style="margin-top:11px">최종 인원 확정하기</button>'   // MPD_A1 ★'(1분)' 소요시간 약속 재추가 금지 — 수치 약속 금지 규칙(2026-07-15) · 2026-07-25 삭제
-      +'<div class="cc-note" style="margin:8px 0 0;color:var(--light)">확정한 인원 그대로 좌석을 배치해 드려요.</div></div>';
+      +'<div class="cc-note" style="margin:8px 0 0;color:var(--light)">확정한 인원 그대로 좌석을 배치해드려요.</div></div>';
   }
   // 소프트(폴백) — 확정 흐름 없을 때: 지금처럼 결제 허용(갇힘 방지)
   return '<div style="margin:12px 0 2px;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;text-align:left">'
@@ -7429,7 +7480,7 @@ var meCardPay = (function(){
         var _n=_errInfo(d,'P').n;
         if(_errSess(d)){ returnDone=false; _errGoLogin(d,'P'); return; }   // 로그인하면 주소의 결제 정보로 다시 확인한다(지우지 않았다 · 다시 그릴 때 handleReturn 이 한 번 더 돈다)
         if(_n===1||(_n>=5&&_n<=7)||_n===9){ _retry(_errLine(d,'P')); return; }   // 몰림 · 늦음 · 끊김 · 깨진 답 · 예상 못 한 오류 = 승인됐는지 모른다 → 주소를 두고 다시 확인(서버가 토스에 못 닿은 것도 같다)
-        var _pl=_errLine(d,'P','디렉터가 바로 확인해 드릴게요'), _tk=String((d&&d.tossCode)||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,40);
+        var _pl=_errLine(d,'P','디렉터가 바로 확인해드릴게요'), _tk=String((d&&d.tossCode)||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,40);
         if(_tk && _n===4) _pl=_pl.replace(/\(코드 P4\)$/, '(코드 P4 · '+_tk+')');   // [PAY_FAIL_KIND] 승인에서 토스가 거절(98_pay_card ecode P4 · tossCode) — failUrl 갈래와 같은 꼴로 토스 코드를 코드 옆에
         _errAlert('결제 확인에 실패했어요', _pl);
       }
@@ -7595,11 +7646,11 @@ function _myWorksHtml(p, inv){
   if((t.ritual||'')==='완료') rows.push(line('식순'));
   if(p.guideToken) rows.push(line('하객 안내', view(guideUrl(p.guideToken),'보기')));
   var _kn=_rfKeepNote(p.ritualDraft, p.base, p.voice);   // [POST_WED_READONLY] 두 분 목소리 내려받기도 예식 뒤 카드에
-  if(!rows.length && !_kn) return '';
-  var _sp=_spOf(p);   // [SCRIPT_PURGE_1130] 결과물 전달 뒤 — 맨 위 회색 한 줄(7일 전 · 지운 뒤) · 지운 뒤에는 아래 한 번 «그대로 있어요»
+  var _sp=_spOf(p);
+  if(!rows.length && !_kn && !_sp) return '';   // [SCRIPT_VIEW_1130] 끝난 것 · 내려받을 것이 없어도 원고 안내가 있으면 카드를 띄운다(7일 전 줄 · 원고 보기 길 · 부장 판정)   // [SCRIPT_PURGE_1130] 결과물 전달 뒤 — 맨 위 회색 한 줄(7일 전 · 지운 뒤) · 지운 뒤에는 아래 한 번 «그대로 있어요»
   return '<div class="consult-card"><div class="cc-eyebrow en-22">Production</div>'   // ★[MYWORKS_HEAD_CENTER 2026-11-30 J-1129-198 디자인 R1 #4] 머리는 다른 카드처럼 가운데 · 목록과 끝 안내는 왼쪽 그대로
     +'<div class="cc-title">내 완성물</div>'
-    +(_sp?'<p class="sp-top sp-top-mw">'+escapeHtml(_sp.gone?SP_TXT.gone:SP_TXT.soon(_sp.due))+'</p>':'')   // [MYWORKS_HEAD_CENTER] 머리 바로 아래 회색 한 줄도 머리와 같은 가운데(부장 11/30 · #1897 과 맞춤)
+    +(_sp?'<p class="sp-top sp-top-mw">'+escapeHtml(_sp.gone?SP_TXT.gone:SP_TXT.soon(_sp.due))+'</p>'+(_sp.due?_spBtns(p):''):'')   // [SCRIPT_VIEW_1130] 7일 전 · 회색 줄 바로 아래 받은 원고마다 글 단추   // [MYWORKS_HEAD_CENTER] 머리 바로 아래 회색 한 줄도 머리와 같은 가운데(부장 11/30 · #1897 과 맞춤)
     +_kn
     +(rows.length?'<div class="trk-list" style="text-align:left">'+rows.join('')+'</div>':'')
     +(_sp&&_sp.gone?'<p class="sp-top sp-keep">'+SP_TXT.keep+'</p>':'')
@@ -8337,7 +8388,10 @@ function initDatePicker(o){
   if(yearSel){ var ys=''; for(var yy=today.getFullYear(); yy>=1940; yy--){ ys+='<option value="'+yy+'">'+yy+'년</option>'; } yearSel.innerHTML=ys; }
   var selected=null, initV=(hidden&&hidden.value)?hidden.value:(o.value||'');
   if(/^\d{4}-\d{2}-\d{2}$/.test(initV)){ var pp=initV.split('-'); selected=new Date(+pp[0],+pp[1]-1,+pp[2]); selected.setHours(0,0,0,0); if(triggerText) triggerText.textContent=fmtKo(selected); trigger.classList.add('has-value'); }
-  var basis=selected||(allowPast?new Date(today.getFullYear()-28,0,1):today), viewY=basis.getFullYear(), viewM=basis.getMonth();
+  /* ★[CAL_FLOOR_ONE_1204] 예식일 칸(o.floor)만 바닥 — 바닥 앞 날은 회색이지만 누르면 «2027년 7월 1일부터 고를 수 있어요» 한 줄 · 저장된 날짜는 바닥 앞이어도 그대로 «고른 날» ·
+     달력은 고른 날(없으면 바닥 달)에서 열린다 · 앞 달로 넘겨 볼 수는 있다(바닥이 1일이라 바닥 달만 열면 알림이 뜰 날이 없다) · 생년월일은 그대로 */
+  var FL=(o.floor&&!allowPast&&window.ME_CAL_FLOOR)?ME_CAL_FLOOR.date():null;
+  var basis=selected||(allowPast?new Date(today.getFullYear()-28,0,1):(FL&&FL>today?FL:today)), viewY=basis.getFullYear(), viewM=basis.getMonth();
   function render(){
     if(title) title.textContent=yearSel?((viewM+1)+'월'):(viewY+'년 '+(viewM+1)+'월');
     if(yearSel) yearSel.value=String(viewY);
@@ -8351,6 +8405,7 @@ function initDatePicker(o){
       if(cur.getDay()===0||cur.getDay()===6) btn.classList.add('weekend');
       var blocked=allowPast?(cur>today):(cur<MIN);
       if(blocked){ btn.classList.add('past'); }
+      else if(FL&&cur<FL&&!(selected&&cur.getTime()===selected.getTime())){ btn.classList.add('floor'); btn.setAttribute('aria-disabled','true'); btn.addEventListener('click', function(e){ e.preventDefault(); _miniToast(ME_CAL_FLOOR.label()); }); }   // [CAL_FLOOR_ONE_1204]
       else { (function(c){ btn.addEventListener('click', function(){ selected=c; if(hidden) hidden.value=fmt(c); if(triggerText) triggerText.textContent=fmtKo(c); trigger.classList.add('has-value'); if(o.onPick) o.onPick(fmt(c)); close(); }); })(cur); }
       if(selected&&cur.getTime()===selected.getTime()) btn.classList.add('selected');
       grid.appendChild(btn);
@@ -8684,29 +8739,51 @@ function _ritPrepFold(rd, base, dd, asLink){
 /* ★[REC_KEEP 2026-09-27 코워크 «두 분 목소리» 3-7] 예식 뒤 7일부터 30일까지 — «두 분 목소리 파일은 ○월 ○일에 지워져요 · 간직하려면 내려받으세요» + [내려받기].
    파일은 두 분 계정으로만 받는다(ritualFileGet · 공개 주소 없음). 30일이 지나면(purgeRitualFiles) 이 줄도 사라진다. */
 var RF_KEEP_LAB={g0:'하객 입장 때',g1:'시작 10분 전',g2:'시작 5분 전',g3:'시작 1분 전',pv:'식전 영상 소개',entry:'입장 인사'};   // [PV_INTRO]
-function _rfKeepList(rd){ var up=(rd&&rd.S&&rd.S.up)||{}; return Object.keys(up).filter(function(k){ var v=up[k]; return v&&typeof v==='object'&&v.id&&!/^local:/.test(v.id); }).map(function(k){ return {key:k,id:up[k].id,n:up[k].n||''}; }); }
+function _rfKeepList(rd){ var up=(rd&&rd.S&&rd.S.up)||{}; return Object.keys(up).filter(function(k){ var v=up[k]; return v&&typeof v==='object'&&v.id&&!/^local:/.test(v.id); }).map(function(k){ return {key:k,id:up[k].id,n:up[k].n||'',src:up[k].src||''}; }); }
 /* ★★[VOICE_KEEP 2026-09-28 코워크 0928 8-6] 예식 뒤 7일부터 지울 때까지 — «두 분 목소리 파일은 ○월 ○일에 지워져요. 간직하려면 내려받으세요.» + [내려받기] [지금 지우기].
    ★내려받기는 서버가 attachment 로 돌려준다(api/voice-file.js) — 카톡 앱 안에서는 브라우저가 만든 파일(blob)을 못 내려받는다(종전 [REC_KEEP] 의 구멍).
      파일마다 폼 하나(POST · 토큰은 본문에만 · 주소에 싣지 않는다).
    ★AI 목소리를 만들었고 «지움» 기록이 있을 때만 한 줄 더: «AI 목소리와 읽은 녹음은 예식 다음 날 지웠어요.»
    ★[지금 지우기] = «목소리 파일 모두 지우기»(ritualFilePurgeMine) — 서버가 지운 날(voice.gone)을 돌려주면 이 줄이 사라진다 */
-function _rfKeepNote(rd, base, voice){ voice=voice||{}; var L=_rfKeepList(rd);
+/* ★[AI_DL_OFF_1204 J-1129-234 · CEO 11/30 22:26] AI로 만든 소리(src 'ai' · 두 분 목소리 복제 · 타입캐스트)는 내려받기에서 뺀다 — 두 분이 직접 녹음한 원본(rec · file)만 받는다 ·
+     AI 소리만 있는 예식은 받을 파일 칸 대신 한 줄 «예식 때 들은 소리는 ○월 ○일까지 여기서 들을 수 있어요» + 듣기 단추(AI_KEEP_LISTEN_1204) · 삭제 규칙(keepDays · 지금 지우기)은 그대로 · 서버(api/voice-file.js → GAS ritualFileGet dl)도 AI 파일을 내주지 않는다 · 되살리기 금지 */
+function _rfKeepNote(rd, base, voice){ voice=voice||{}; var ALL=_rfKeepList(rd), L=ALL.filter(function(x){ return x.src!=='ai'; }), aiN=ALL.length-L.length;   // [AI_DL_OFF_1204]
   /* ★[VC_PEND_STAY 2026-10-30 GPT 4차 점검 4-05 · VC_FIX4_1030] 파일을 지웠거나(gone) 내려받기 칸이 아닐 때도 AI 목소리가 아직 지우는 중(aiPend)이면 그 한 줄은 남긴다 — 종전엔 «모두 지우기» 뒤 다시 열면 안내가 통째로 사라져 다 지운 것처럼 보였다 */
   var pendP=(voice.aiPend&&!voice.aiGone)?'<p class="rf-keep" role="status" style="margin:10px 0 4px;font-size:14px;color:var(--sub);line-height:1.7">AI 목소리와 읽은 녹음은 지우는 중이에요 · 매일 다시 지워요.</p>':'';
-  if(voice.gone||!L.length) return pendP; var dl=null; try{ dl=_kstDdayOf(base&&base.weddingDate); }catch(e){} var kd=+voice.keepDays||30; if(dl==null||dl>-7||dl<-kd) return pendP;
+  if(voice.gone||!ALL.length) return pendP; var dl=null; try{ dl=_kstDdayOf(base&&base.weddingDate); }catch(e){} var kd=+voice.keepDays||30; if(dl==null||dl>-7||dl<-kd) return pendP;
   var m=String((base&&base.weddingDate)||'').match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m) return ''; var d=new Date(+m[1],+m[2]-1,+m[3]+kd);
+  var _dd=dl<=-kd?'곧 지워져요. 그 전까지':(d.getMonth()+1)+'월 '+d.getDate()+'일까지', A=ALL.filter(function(x){ return x.src==='ai'; });
+  /* ★[AI_KEEP_LISTEN_1204 J-1129-234 · 3-0 검토 ① ②] «여기서 들을 수 있어요»는 이 칸에 듣기 단추가 있어야 참이다 — AI 소리마다 «○○ 듣기»(RF_KEEP_LAB · ritualFileGet · dl 없이) ·
+       기간은 «30일 동안»이 아니라 날짜(이 칸은 예식 7일 뒤부터 보여 «30일»이 틀린 수였다 · 위 줄과 같은 날 d · 마지막 날이면 «곧») */
+  var aiP=aiN?'<p style="margin:'+(L.length?'12px':'0')+' 0 6px">'+(L.length?'AI로 만든 소리는 내려받기 없이 ':'예식 때 들은 소리는 ')+_dd+' 여기서 들을 수 있어요.</p>':'';   // [AI_DL_OFF_1204] AI 소리는 받기 없이 듣기만
+  var pl=A.map(function(it){ return '<button type="button" class="cc-btn-ghost rf-dl rf-pl" data-fk="rfplay:'+escapeHtml(it.key)+'" data-k="'+escapeHtml(it.key)+'" data-id="'+escapeHtml(it.id)+'" data-lab="'+escapeHtml((RF_KEEP_LAB[it.key]||it.key)+' 듣기')+'" aria-pressed="false" onclick="rfKeepPlay(this)">'+escapeHtml((RF_KEEP_LAB[it.key]||it.key)+' 듣기')+'</button>'; }).join(' ');   // [AI_KEEP_LISTEN_1204]
   var li=L.map(function(it){ var nm='두 분 목소리 '+(RF_KEEP_LAB[it.key]||it.key); return '<form method="post" action="/api/voice-file" style="display:block;margin:0;min-width:0" onsubmit="return rfKeepGo(this)"><input type="hidden" name="token" value=""><input type="hidden" name="id" value="'+escapeHtml(it.id)+'"><input type="hidden" name="name" value="'+escapeHtml(nm)+'"><button type="submit" class="cc-btn-ghost rf-dl" data-fk="rfkeep:'+escapeHtml(it.key)+'">'+escapeHtml(RF_KEEP_LAB[it.key]||it.key)+' 내려받기</button></form>'; }).join(' ');
   /* ★[RF_KEEP_TIDY 2026-11-30 J-1129-198 디자인 R3-2 · R3-3 · 부장 판정] 안내 · 아래 줄 왼쪽 정렬 · 내려받기 단추는 같은 폭 두 칸 · 단추 글이 테두리에 닿지 않게 안쪽 여백 ·
        되돌릴 수 없는 «지금 지우기»는 전폭 단추 대신 작은 회색 글 단추(이름 · 확인 창은 그대로 · 누르는 자리 44) */
-  return '<div class="rf-keep" style="margin:10px 0 4px;font-size:14px;color:var(--sub);line-height:1.7;text-align:left"><p style="margin:0 0 6px">두 분 목소리 파일은 '+(dl<=-kd?'곧':(d.getMonth()+1)+'월 '+d.getDate()+'일에')+' 지워져요. 간직하려면 내려받으세요.</p>'
+  return '<div class="rf-keep" style="margin:10px 0 4px;font-size:14px;color:var(--sub);line-height:1.7;text-align:left">'+(L.length?'<p style="margin:0 0 6px">두 분 목소리 파일은 '+(dl<=-kd?'곧':(d.getMonth()+1)+'월 '+d.getDate()+'일에')+' 지워져요. 간직하려면 내려받으세요.</p>':'')+(L.length?'<div class="rf-dls">'+li+'</div>':'')+aiP+(A.length?'<div class="rf-dls rf-pls">'+pl+'</div>':'')   /* [AI_KEEP_LISTEN_1204] 받는 단추 줄 · 듣는 단추 줄을 각자 안내 아래 */
     +(voice.aiGone?'<p style="margin:0 0 6px">AI 목소리와 읽은 녹음은 예식 다음 날 지웠어요.</p>':voice.aiPend?'<p style="margin:0 0 6px">AI 목소리와 읽은 녹음은 지우는 중이에요 · 매일 다시 지워요.</p>':'')   /* ★[VC_PURGE_TRUE 2026-10-30 GPT 2차 점검 4] «지웠어요»는 서버가 모두 지운 뒤에만(aiGone) · 아직 남았으면 aiPend · [VC_DEL_DAILY] «곧 끝나요» 대신 근거(매일 지우기가 다시 묻는다) */
-    +'<div class="rf-dls">'+li+'</div><button type="button" class="rf-purge" data-fk="rfpurge" onclick="rfPurgeMine(this)">지금 지우기</button></div>'; }
+    +'<button type="button" class="rf-purge" data-fk="rfpurge" onclick="rfPurgeMine(this)">지금 지우기</button></div>'; }
 /* ★[DL_GUARD 2026-10-30 GPT 13차 점검(고객) 13-05] 내려받기 폼은 _post 를 거치지 않는다 — 종전엔 그릴 때 토큰을 숨은 칸에 박아 두어, 공용 기기에서 다른 계정이 로그인한 뒤에도
      옛 창의 «내려받기»가 앞 계정 토큰으로 그 목소리 파일을 받아 갔다. 이제 칸은 비워 두고 누르는 그때 옛 창 · 차례를 보고([TAB_GUARD] · [AUTH_EPOCH]) 지금 이 창의 살아 있는 토큰만 싣는다 ·
      보낸 뒤에는 칸을 다시 비운다(화면에 토큰이 남지 않게) */
 window.rfKeepGo=function(f){ try{ if(typeof _tabStale=='function' && _tabStale()){ _tabStaleShow(); return false; }
   var t=getToken(); if(!t){ _errGoLogin({ok:false, reason:'no_token'}, 'L'); return false; }
   f.elements.token.value=t; setTimeout(function(){ try{ f.elements.token.value=''; }catch(e){} }, 1000); return true; }catch(e){ return false; } };
+/* ★[AI_KEEP_LISTEN_1204 J-1129-234 · 3-0 검토 ①] AI 소리 «○○ 듣기» — 두 분 계정으로 ritualFileGet(dl 없이 · 내려받기 길과 다른 길) → 이 창에서만 재생(파일로 남기지 않는다) ·
+     한 번에 하나 · 다시 누르면 멈춤 · 받은 소리는 이 창에 둔다(두 번째부터 바로) · 받는 사이 손짓이 끊겨 재생이 막히면(카톡 · 아이폰) «다시 눌러 들어 보세요» 한 번 */
+var _rfPl={a:null,btn:null,url:{}};
+function _rfPlReset(){ if(_rfPl.btn){ _rfPl.btn.textContent=_rfPl.btn.getAttribute('data-lab'); _rfPl.btn.setAttribute('aria-pressed','false'); } _rfPl.btn=null; }
+window.rfKeepPlay=function(btn){ var id=btn.getAttribute('data-id'), key=btn.getAttribute('data-k');
+  if(_rfPl.btn===btn&&_rfPl.a&&!_rfPl.a.paused){ _rfPl.a.pause(); _rfPlReset(); return; }
+  if(_rfPl.a){ try{ _rfPl.a.pause(); }catch(e){} } _rfPlReset();
+  var go=function(u){ var a=_rfPl.a||(_rfPl.a=new Audio()); a.onended=_rfPlReset; a.src=u; _rfPl.btn=btn; btn.textContent='멈추기'; btn.setAttribute('aria-pressed','true');
+    var p=a.play(); if(p&&p.catch) p.catch(function(){ _rfPlReset(); mpToast('다시 눌러 들어 보세요'); }); };
+  if(_rfPl.url[id]){ go(_rfPl.url[id]); return; }
+  if(btn.getAttribute('aria-busy')==='true') return; btn.setAttribute('aria-busy','true'); btn.textContent='불러오는 중…';
+  _post({action:'ritualFileGet', token:getToken(), key:key, id:id}, 60000).then(function(r){ btn.removeAttribute('aria-busy'); btn.textContent=btn.getAttribute('data-lab');
+    if(!(r&&r.ok&&r.data)){ mpToast(_relayFail(r,'L','소리를 불러오지 못했어요').error); return; }
+    try{ var b=atob(r.data), u8=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u8[i]=b.charCodeAt(i); _rfPl.url[id]=URL.createObjectURL(new Blob([u8],{type:r.mime||'audio/mpeg'})); }catch(e){ mpToast(_relayFail(e,'L','소리를 불러오지 못했어요').error); return; }
+    go(_rfPl.url[id]); }, function(e){ btn.removeAttribute('aria-busy'); btn.textContent=btn.getAttribute('data-lab'); mpToast(_relayFail(e,'L','소리를 불러오지 못했어요').error); }); };
 window.rfPurgeMine=function(btn){ mpConfirm({ title:'두 분 목소리 파일을 모두 지울까요?', body:'지우면 되돌릴 수 없어요.', yes:'모두 지우기' }).then(function(go){ if(!go) return; _rfPurgeGo(btn); }); };   // [VOICE_KEEP] 브라우저 confirm 대신 마이페이지 창
 /* ★[ERR_CODE_MYPAGE 2026-10-07] «모두 지우기» — 종전엔 시간 한도가 없었고(답이 안 오면 «지우는 중…»에 멈춤) 실패 알림은 1.6초 토스트라 읽기도 전에 사라졌다.
    이제 60초 한도 · 실패는 단추 아래 한 줄로 남긴다(원인 + D 코드). 서버가 «다 지우지 못했어요 (코드 D4)»를 돌려주면 «지웠어요»라고 하지 않는다.
@@ -8781,9 +8858,23 @@ function _prhList(p, snap){
   if(sp.gone){ rows.forEach(function(r){ if(r.req&&!r.got&&!r.closed&&r.status!=='part') L.left=Math.max(0,L.left-1); r.purged=SP_TXT.gone; r.got=true; r.closed=true; r.text=''; r.dueWord=''; r.word=''; });
     if(rows.length){ L.spKeep=true; L.send=L.send.filter(function(r){ return rows.indexOf(r)<0; }).concat(rows); }   // 끝난 줄은 아래로(send-list 규칙과 같다)
     if(L.nextDue&&!(L.send||[]).some(function(r){ return !r.got&&!r.closed&&r.dueYmd===L.nextDue; })){ L.nextDue=''; L.nextWord=''; } }
-  else { var t=rows.filter(function(r){ return r.got&&r.text; }); if(t.length) t[t.length-1].spNote=SP_TXT.note(sp.due); }
+  else { var t=rows.filter(function(r){ return r.got&&r.text; }); if(t.length) t[t.length-1].spNote=SP_TXT.note(sp.due); t.forEach(function(r){ r.spView=true; r.spDue=sp.due; }); }   // [SCRIPT_VIEW_1130] 예식 뒤라 원고 줄 단추가 닫혀 있다 — «원고 보기»(읽기 전용)로 복사해 둘 자리를 준다
   return L;
 }
+/* ★[SCRIPT_VIEW_1130 2026-11-30 3-1 지적 · 부장 판정] 7일 전 점 줄은 «그 전에 복사해 두세요»인데 예식 뒤라 원고 줄 단추(글 고치기)가 닫혀 글을 열어 볼 자리가 없었다.
+   7일 전 ~ 지우는 날 동안 받은 글이 있는 덕담 · 축사 원고 줄에 «원고 보기» 하나 — 받은 글을 그대로 보여 주는 알림 창(닫기 하나 · 고치기 · 복사 단추 없음 · 길게 눌러 복사는 기기대로).
+   같은 SCRIPT_PURGE_UI 스위치 뒤(꺼진 판은 그대로) · 검사 scripts/audit/script-purge-ui.mjs */
+function _spView(id){
+  var r=(PRHFLOW&&PRHFLOW.open&&_prhRowOf(id))||(window._spMW||{})[id]; if(!r||!r.spView||!r.text) return;
+  mpAlert({ title:r.name, bodyHtml:'<div class="sp-view">'+escapeHtml(r.text)+'</div>'+(r.spDue?'<p class="sp-vnote">'+escapeHtml(r.spDue)+'에 지워져요 · 글을 골라 복사하실 수 있어요</p>':''), confirmText:'닫기' });   // 부장 3-1 검토 ② 창 글 아래 회색 한 줄
+}
+/* «내 완성물»(예식 다음 날부터 · POST_WED_READONLY) — 7일 전 회색 줄 바로 아래 받은 원고마다 글 단추 «덕담 원고 보기» · «축사 원고 보기»(같은 _spView) */
+function _spBtns(p){
+  var L=null; try{ L=_prhList(p, false); }catch(e){} var rs=((L&&L.send)||[]).filter(function(r){ return r.spView&&r.text; });
+  window._spMW={}; rs.forEach(function(r){ window._spMW[r.id]={ id:r.id, name:r.name, text:r.text, spView:true, spDue:r.spDue }; });
+  return rs.length?'<p class="sp-views">'+rs.map(function(r){ return '<button type="button" class="sp-vbtn" data-spview="'+r.id+'">'+escapeHtml(r.name)+' 보기</button>'; }).join('')+'</p>':'';
+}
+try{ document.addEventListener('click', function(e){ var b=e.target&&e.target.closest?e.target.closest('#mp_production [data-spview]'):null; if(b){ e.preventDefault(); _spView(b.getAttribute('data-spview')); } }); }catch(e){}
 function _prhList0(p, snap){
   p=p||{}; var rd=p.ritualDraft, S=(rd&&rd._v===3&&rd.S)||{}, prod=(window._mpStateD||{}).product;
   var pvUse=!!(typeof PVC_ON!=='undefined'&&PVC_ON&&p.prevideo&&p.prevideo.up&&prod!=='웨딩스냅');
@@ -8846,6 +8937,7 @@ function _prhSendRow(r){
     +'<div class="prh-main"><div class="prh-nm">'+escapeHtml(r.name)+(r.word?' <span class="prh-w prh-w-'+escapeHtml(r.status||'')+'">'+escapeHtml(r.word)+'</span>':'')+'</div>'
     +'<button type="button" class="prh-src" data-prh="go" data-go="'+escapeHtml(r.go||'')+'">'+escapeHtml(r.src||'')+'</button>'
     +(meta?'<div class="prh-due'+(r.purged?' sp-gone':'')+(r.got&&r.file?' prh-file':'')+'"'+(r.got&&r.file?' title="'+escapeHtml(meta)+'"':'')+'>'+escapeHtml(meta)+'</div>':'')+'</div>'
+    +(!act&&r.spView?'<button type="button" class="cc-btn-ghost trk-act prh-act" data-prh="spview" data-id="'+r.id+'">원고 보기</button>':'')   /* [SCRIPT_VIEW_1130] */
     +(act?'<button type="button" class="cc-btn-ghost trk-act prh-act" data-prh="'+(r.act==='open'?'go':'panel')+'" data-id="'+r.id+'" data-go="'+escapeHtml(r.go||'')+'"'+(r.act==='open'?'':' aria-expanded="'+open+'" aria-controls="prh_p_'+r.id+'"')+(busy?' disabled':'')+'>'+(busy?'보내는 중':act)+'</button>':'')
     +'</div>';
   if(open&&(r.act==='upload'||r.act==='paste')&&!r.purged) h+=_prhPanel(r);
@@ -8888,6 +8980,7 @@ function _prhClick(e){
   var b=e.target&&e.target.closest?e.target.closest('[data-prh]'):null; if(!b||b.disabled) return;
   var k=b.getAttribute('data-prh'), id=b.getAttribute('data-id');
   if(k==='close'){ _prhClose(); return; }
+  if(k==='spview'){ _spView(id); return; }   // [SCRIPT_VIEW_1130] 읽기 전용 «원고 보기»
   if(k==='go'){ _prhGo(b.getAttribute('data-go')); return; }
   if(k==='pcband'){ _pcBand(b); return; }   // [PREPCHK_1129] 띠 «하나씩 보기»
   if(k==='pcone'){ _pcOne(id); return; }    // [PREPCHK_1129] 줄 «답하기» · 챙긴 것 줄 — 그 질문 하나
@@ -8959,8 +9052,9 @@ function _prhCheck(mk, on, el){
    ★기능 스위치 — PREPCHK_ON 이 false 면 지금 «준비할 것» 줄 · 화면이 한 글자도 안 바뀐다(scripts/audit/prep-hub.mjs).
      실화면 확인은 검사가 addInitScript 로 넣는 window.__PREPCHK_FORCE===true 일 때만 · URL 값으로 켜지 않는다(고객이 켤 수 없게).
      켜는 것은 부장 확인 뒤 한 줄 PR. */
-var PREPCHK_ON=false;   // [PREPCHK_1129] 준비 체크 단계 1
-function _pcOn(){ return !!((PREPCHK_ON || window.__PREPCHK_FORCE===true) && window.PrepCheck && window.SendList); }
+var PREPCHK_ON=true;   // [PREPCHK_1129] 준비 체크 단계 1 · ★[PREPCHK_T24_1204 2026-12-04 부장 J-1129-151 · T24 12/1 승인 · CEO «승인 날 바로 켬»] 켬
+function _pcOn(){ if (window.__PREPCHK_FORCE===false) return false;   /* [PREPCHK_T24_1204] 검사가 끈 판(옛 «준비할 것»)을 재는 길 · addInitScript 만 */
+  return !!((PREPCHK_ON || window.__PREPCHK_FORCE===true) && window.PrepCheck && window.SendList); }
 function _pcKeyOf(p){ return 'me_prepchk_'+String((p&&p.code)||((window._mpStateD||{}).code)||''); }
 function _pcRaw(p){ try{ var v=localStorage.getItem(_pcKeyOf(p)); return { raw:v?JSON.parse(v):null, store:true }; }catch(e){ return { raw:null, store:false }; } }   // 저장소를 못 쓰면 띠가 늘 질문을 보이고 자동으로 열지 않는다
 function _pcPut(p, rec){ try{ localStorage.setItem(_pcKeyOf(p), JSON.stringify({ b:rec.b||'', asked:rec.asked||[], auto:rec.auto?1:0 })); return true; }catch(e){ return false; } }
@@ -8979,8 +9073,9 @@ function _pcRender(inner, L){
   var h='<div class="prh-head"><h2 class="prh-h" id="prh_h" tabindex="-1">준비 체크</h2><button type="button" class="cc-btn-ghost prh-x" data-prh="close">닫기</button></div>';
   if(!L.any) h+='<p class="prh-empty">지금 고르신 순서로는 보내실 자료가 없어요</p>';
   else h+='<p class="pc-top" id="pc_top">'+escapeHtml(P.sub)+'</p>';
+  /* ★[PC_BAND_DUE_LINE 2026-12-04 0-D N2 · 3-1 바로잡기] 폰 390 에서 «· 12월 20일까지»가 «·» 뒤에서 꺾였다 → 마감은 아래 회색 줄 앞으로(«12월 20일까지 · 이번엔 세 가지만 여쭤볼게요») · 굵은 줄은 «지금 확인할 것 n개»만 */
   /* ★[PC_BAND_DUE 2026-11-30 J-1129-198 디자인 R1 #21] 띠에 그 묶음의 마감 한 마디(«12월 16일까지» · 오늘이면 «오늘까지») — 스위치 켠 판만 · 꺼진 판은 이 함수를 안 부른다 */
-  if(P.Q.length) h+='<div class="pc-band"><span class="pc-bt">지금 확인할 것 '+P.Q.length+'개'+(P.qDue?' · <span style="white-space:nowrap">'+(P.qDue===today?'오늘까지':escapeHtml(PrepCheck.md(P.qDue))+'까지')+'</span>':'')+'<small>이번엔 '+(PC_N[P.Q.length]||P.Q.length)+' 가지만 여쭤볼게요</small></span><button type="button" class="cc-btn-ghost trk-act pc-band-go" data-prh="pcband">하나씩 보기</button></div>';
+  if(P.Q.length) h+='<div class="pc-band"><span class="pc-bt">지금 확인할 것 '+P.Q.length+'개<small>'+(P.qDue?(P.qDue===today?'오늘까지':escapeHtml(PrepCheck.md(P.qDue))+'까지')+' · ':'')+'이번엔 '+(PC_N[P.Q.length]||P.Q.length)+' 가지만 여쭤볼게요</small></span><button type="button" class="cc-btn-ghost trk-act pc-band-go" data-prh="pcband">하나씩 보기</button></div>';
   if(P.rows.length) h+='<section class="prh-sec" aria-labelledby="prh_s0"><h3 class="prh-st" id="prh_s0">지금 남은 것</h3><p class="prh-ss">마감이 가까운 것부터예요</p>'+P.rows.map(function(x){ return _pcRow(x, today); }).join('')+'</section>';
   else if(L.any&&!L.left) h+='<section class="prh-sec"><h3 class="prh-st">지금 남은 것</h3><p class="prh-empty pc-empty">'+(P.nextAsk?'지금은 확인하실 것이 없어요<br><span class="pc-empty-s">'+escapeHtml(PrepCheck.md(P.nextAsk))+'에 이어서 여쭤볼게요</span>':'모두 챙기셨어요')+'</p></section>';
   if(L.send.length) h+='<section class="prh-sec" aria-labelledby="prh_s1"><h3 class="prh-st" id="prh_s1">스튜디오에 보낼 것</h3><p class="prh-ss">올리면 스튜디오에 바로 전달돼요</p>'+L.send.map(_prhSendRow).join('')+(L.spKeep?'<p class="prh-due sp-keep">'+SP_TXT.keep+'</p>':'')+'</section>';   // [SCRIPT_PURGE_1130] 지운 뒤 · 한 번
@@ -11126,7 +11221,7 @@ var PHOTO_WISH_EX=[
  {n:'앉은 줄 + 선 줄', c:'의자에 앉은 줄 뒤로 선 줄', need:'의자 몇 개 · 어르신 대기용으로 두는 그 의자를 그대로 써요'},
  {n:'V자로 어깨만 안쪽으로', c:'두 분 쪽으로 살짝 돌려 서요 · 한 마디면 돼요', need:''},
  {n:'잔 부딪히기', c:'옆 사람과 잔을 부딪히는 순간 · 시선이 서로에게 가요', need:'잔',
-  link:{when:'축배', on:'축배 때 든 잔 그대로 이어져요', off:'식순에 축배가 없어요 · 잔을 따로 챙겨 드려요'}},   /* ★[FLOW_FROM_TWO_1017] 새 코스 흐름은 ② 이름(«축배») · 옛 초안(10/17 전 저장 · 옛 코스)의 «축배 · 케이크»는 old 로 받는다 · when 을 «축배 · 케이크»로 되돌리지 말 것 */
+  link:{when:'축배', on:'축배 때 든 잔 그대로 이어져요', off:'식순에 축배가 없어요 · 잔을 따로 챙겨드려요'}},   /* ★[FLOW_FROM_TWO_1017] 새 코스 흐름은 ② 이름(«축배») · 옛 초안(10/17 전 저장 · 옛 코스)의 «축배 · 케이크»는 old 로 받는다 · when 을 «축배 · 케이크»로 되돌리지 말 것 */
  {n:'정렬 직전', c:'줄 서기 직전의 웃음과 매무새 고치는 순간', need:''},
  {n:'리액션 컷', c:'두 분의 한 동작에 하객분들이 반응하는 얼굴', need:''},
  {n:'하객 속 부부', c:'넓게 물러나 두 분을 사람들 한가운데 두고', need:'물러날 거리 · 공간을 보고 정해요'},
@@ -11272,7 +11367,7 @@ function photoMinNote(sel){
      이 화면 제목이 «가족 · 친구 스냅»이라 «단체 사진»만 쓰면 다른 것처럼 읽힌다. 시간을 말할 때의 이름(진행표와 같은 말)임을 보인다. */
 function photoCapNote(sel){
   var c=photoCapOf(PHOTOFLOW.rd, PHOTOFLOW.dig, photoWishN());
-  if(!c) return '식순을 정하시면 알맞은 수를 알려 드려요 · 가족 구도는 보통 2~5컷이에요.';   // [PHOTO_UNIT_ONE] 무엇이 2~5인지 적는다
+  if(!c) return '식순을 정하시면 알맞은 수를 알려드려요 · 가족 구도는 보통 2~5컷이에요.';   // [PHOTO_UNIT_ONE] 무엇이 2~5인지 적는다
   /* ★[PHOTO_FLOOR0 2026-10-08 · TABLE_GREET_1008] 본식이 40분을 넘는 판에 «약 -8~2분이에요»가 보였다 — 0 아래로 적지 않고, 위 값까지 0이면 모자란다고 말한다 */
   var _pa=Math.max(0,c.a), _pb=Math.max(0,c.b);
   if(_pb<=0) return '두 분 식순이면 본식이 길어 단체 사진 시간이 모자라요. 순간을 하나 덜면 여유가 생겨요.';   /* 책임질 수 없는 안심 금지 — 하나 덜어 모자람이 다 풀린다고 약속하지 않는다(빌더 알림과 같은 말) */
@@ -11473,7 +11568,7 @@ function renderPhoto(box){
     PHOTO_WISH_EX.forEach(function(c){ if(!c.link||!c.link.off) return;
       if(_flowHas(_flow,c.link)) return;   // [FLOW_FROM_TWO_1017] 옛 이름(축배 · 케이크)도 «있음»
       if(!wish.some(function(w){ return String(w.what||'').indexOf(c.n)>-1; })) return;
-      _lkNote.push('식순에 <b>'+escapeHtml(c.link.when)+'</b>가 없어요 · '+escapeHtml(c.need||'준비물')+'을 저희가 따로 챙겨 드려요'); });
+      _lkNote.push('식순에 <b>'+escapeHtml(c.link.when)+'</b>가 없어요 · '+escapeHtml(c.need||'준비물')+'을 저희가 따로 챙겨드려요'); });
     if(_lkNote.length) h+='<div class="cc-note" style="text-align:left;margin-top:8px">'+_lkNote.join('<br>')+'</div>';
   }
   /* [PHOTO_WISH] 예시 — **고르기가 아니라 쓰기의 출발점**이다. 누르면 입력칸에 문장이 들어가고,
@@ -11660,7 +11755,7 @@ function renderPhoto(box){
        그 안내가 여기 있으면 '우리가 받는데 남의 링크도 넣으라'는 두 말이 된다. 접힌 곳에 남아 있다. */
   if(!_psu){   // [PHOTO_LINK_FOLD] 우리가 받는 때만 — 링크가 있으면 사진은 그 링크로 가서 이 두 줄은 거짓이 된다
     h+='<div class="cc-note" style="text-align:left;margin-top:8px">하객분들이 <b>안내 페이지에서 바로</b> 사진을 올려요 · 두 분이 준비하실 건 없어요.</div>';
-    h+='<div class="cc-note" style="text-align:left;margin-top:6px"><span class="ln-bal">모인 사진은 <b>결과물과 함께</b> 전해 드려요.</span><span class="ln-bal">하객분들은 가입도 이름 입력도 하지 않아요.</span></div>';   // [PH_DOT_SPLIT] 320 · 360 · 390 모두 «전해 드려요 ·»가 줄 끝에 매달렸다 — 마침표로 끊어 한 문장씩
+    h+='<div class="cc-note" style="text-align:left;margin-top:6px"><span class="ln-bal">모인 사진은 <b>결과물과 함께</b> 전해드려요.</span><span class="ln-bal">하객분들은 가입도 이름 입력도 하지 않아요.</span></div>';   // [PH_DOT_SPLIT] 320 · 360 · 390 모두 «전해 드려요 ·»가 줄 끝에 매달렸다 — 마침표로 끊어 한 문장씩
   }
   /* [GUEST_PHOTO_IN] 지금까지 몇 장 왔는지 — 예식 뒤에 부부가 가장 궁금해하는 한 가지다.
      ★폴더 링크는 주지 않는다. 스튜디오 드라이브라 링크를 열려면 폴더를 공유 상태로 바꿔야 하고,
@@ -12813,7 +12908,7 @@ function _pvcCpnHtml(){ var F=PVCFLOW, c=F.cpn||{st:'none'};
   if(c.st==='issued'){ var v=c.code||'';
     return '<p class="pvc-cpn">'+(v?('<span class="pvc-cpn-k">쿠폰 코드</span><b class="pvc-cpn-v">'+escapeHtml(v)+'</b><button type="button" class="pvc-lk pvc-cpn-cp" data-pvccpncopy>복사</button>'):('<a class="pvc-a pvc-cpn-go" href="'+escapeHtml(c.link||'')+'" target="_blank" rel="noopener">쿠폰 받기</a>'))+'</p>'
       +'<p class="pvc-way-t">필메이커에서 템플릿을 고른 뒤 결제 화면 쿠폰 칸에 넣어 주세요.</p>'; }
-  if(c.st==='req') return '<p class="pvc-way-t pvc-cpn-req">요청했어요 · 디렉터가 쿠폰을 보내 드려요</p>';
+  if(c.st==='req') return '<p class="pvc-way-t pvc-cpn-req">요청했어요 · 디렉터가 쿠폰을 보내드려요</p>';
   if(c.st==='used') return '<p class="pvc-way-t pvc-cpn-used">쿠폰은 이미 한 번 받으셨어요 · 영상 한 편에 한 장이에요</p>';   // [COUPON_GATE_1116] 회수 뒤 — 다시 요청하지 못한다
   if(!_pvcCpnOpen()) return '<button type="button" class="cc-btn-ghost pvc-cpn-btn" data-pvccpn="wait" aria-disabled="true" aria-describedby="mp_pvcCpnWait">쿠폰 요청하기</button><p class="pvc-way-t" id="mp_pvcCpnWait">'+PVC_CPN_WAIT+'</p>';
   if(F._cpnAsk) return '<div class="pvc-cpn-ask" role="group" aria-labelledby="mp_pvcCpnAsk"><p class="pvc-way-t" id="mp_pvcCpnAsk">쿠폰은 영상 한 편에 한 장이에요 · 받은 뒤 진행하지 않아도 다시 드리지 않아요</p>'
@@ -13001,7 +13096,7 @@ function _pvcFeel(){   // [PV_FEEL_1106] 필메이커 안내 — 네 걸음 · �
     +'<li><b>템플릿 고르기</b><span>필메이커 «식전영상»에서 마음에 드는 템플릿을 골라요. 사진 장수 · 길이는 템플릿마다 달라요.</span>'
       +(PVC_FEEL_PICKS.length?'<span class="pvc-feel-picks">'+PVC_FEEL_PICKS.map(function(p){ return '<a class="pvc-a" href="'+escapeHtml(p.u)+'" target="_blank" rel="noopener">'+escapeHtml(p.n)+'</a>'; }).join(' · ')+'</span>':'')
       +'<a class="pvc-a pvc-feel-go" href="'+escapeHtml(PVC_FEEL_URL)+'" target="_blank" rel="noopener">필메이커 열기</a></li>'
-    +'<li><b>쿠폰 넣기</b><span>쿠폰은 템플릿 이용에 적용돼요. 제작 대행 · USB 배송은 두 분 부담이에요. 앞 화면에서 «쿠폰 요청하기»를 누르시면 디렉터가 보내 드려요.</span></li>'   /* [FM_COUPON_1116] 쿠폰은 요청한 분께만 */   // [PV_STATE_1106 M21] 표 원문
+    +'<li><b>쿠폰 넣기</b><span>쿠폰은 템플릿 이용에 적용돼요. 제작 대행 · USB 배송은 두 분 부담이에요. 앞 화면에서 «쿠폰 요청하기»를 누르시면 디렉터가 보내드려요.</span></li>'   /* [FM_COUPON_1116] 쿠폰은 요청한 분께만 */   // [PV_STATE_1106 M21] 표 원문
     +'<li><b>만들고 내려받기</b><span>사진과 문구를 넣어 완성한 뒤 영상 파일을 내려받아요.</span></li>'
     +'<li><b>여기로 보내기</b><span>«영상 올리기»에 링크로 보내 주시면 상영을 준비해요.</span></li></ol>';   // [PV_ONE_WAY_1107] 첫 화면 단추 이름과 같게
   h+='<div class="pvc-foot">'+_pvcDots(['만드는 방법은 필메이커 고객센터에서 안내해요.', _pvcDueLine('')])+'</div>';   // [PV_STATE_1106 M21] «별도» 줄은 쿠폰 걸음에 한 번만(BOSS 3 · 중복 빼기)
@@ -13015,7 +13110,7 @@ function _mvcFeel(){
   h+='<ol class="pvc-feel">'
     +'<li><b>템플릿 고르기</b><span>식순에 정한 길이('+n+'분)에 맞는 템플릿을 골라요. 사진 장수 · 길이는 템플릿마다 달라요.</span>'
       +'<a class="pvc-a pvc-feel-go" href="'+escapeHtml(PVC_FEEL_URL)+'" target="_blank" rel="noopener">필메이커 열기</a></li>'
-    +'<li><b>쿠폰 넣기</b><span>쿠폰은 템플릿 이용에 적용돼요. 제작 대행 · USB 배송은 두 분 부담이에요. 앞 화면에서 «쿠폰 요청하기»를 누르시면 디렉터가 보내 드려요.</span></li>'   /* ★[FM_COUPON_1116 · RULES_SLIM ⑧] 옛 «비용 확인 · 템플릿 비용은 두 분 부담 · 쿠폰은 식전 영상에만» */
+    +'<li><b>쿠폰 넣기</b><span>쿠폰은 템플릿 이용에 적용돼요. 제작 대행 · USB 배송은 두 분 부담이에요. 앞 화면에서 «쿠폰 요청하기»를 누르시면 디렉터가 보내드려요.</span></li>'   /* ★[FM_COUPON_1116 · RULES_SLIM ⑧] 옛 «비용 확인 · 템플릿 비용은 두 분 부담 · 쿠폰은 식전 영상에만» */
     +'<li><b>만들고 내려받기</b><span>사진과 문구를 넣어 완성한 뒤 영상 파일을 내려받아요.</span></li>'
     +'<li><b>여기로 보내기</b><span>«영상 올리기»에 링크로 보내 주시면 상영을 준비해요.</span></li></ol>';   // [PV_ONE_WAY_1107] 첫 화면 단추 이름과 같게
   h+='<div class="pvc-foot">'+_pvcDots(['만드는 방법은 필메이커 고객센터에서 안내해요.', _pvcDueLine('')])+'</div>';
@@ -13508,7 +13603,7 @@ function prodConfirmHtml(p, inv){
        표시(`_fLive`)로 게이트를 열면 [CF_GATE_ONE]이 없앤 죽은 버튼이 그대로 되살아난다 —
        시뮬레이션으로 확인했다: `_fLive`면 버튼이 서는데 서버는 「식순과 최종 확정을 완료한 뒤…」로 거절.
        ★[FIN_DRINK_FILL]이 들어간 뒤로는 파생 저장이 실제로 통과하므로 `_fDone`이 정상적으로 선다.
-         그래도 두 가지 창은 남는다 — ①치유 저장이 오가는 몇 초 ②30명 초과(서버가 정말로 거절).
+         그래도 두 가지 창은 남는다 — ①치유 저장이 오가는 몇 초 ②35명 초과(서버가 정말로 거절).
          그 둘은 아래에서 **다른 말로** 안내한다. 「좌석·음료를 마치세요」는 그 경우 거짓말이다. */
     /* ★[CF_HEADS_MISSING] `_fHas` 로 본다 — 트랙 딱지(_fDone)만이 아니라 **저장된 인원이 실제로 있는가**.
        서버는 이 상태에서도 확정을 통과시키고 core 를 빈 채로 남긴다(샌드박스 실측) — 화면이 먼저 막는다. */
@@ -13548,7 +13643,7 @@ function _seatFinHeal(p){
     if((t.seat||'')!=='완료') return;
     var n=_seatPlacedCount(sd.tables); if(!n) return;
     if((t.final||'')==='완료' && fd.headcount) return;
-    if(n>MP_FINAL_POLICY.max) return;   // 30명 초과는 서버가 거절한다(디렉터 조정이 먼저) — 두드려도 안 열린다
+    if(n>MP_FINAL_POLICY.max) return;   // 35명 초과는 서버가 거절한다(디렉터 조정이 먼저) — 두드려도 안 열린다
     _finHealed=true;
     var P=MP_FINAL_POLICY, st=Math.max(0,n-P.seats), nf={};
     for(var k in fd){ if(Object.prototype.hasOwnProperty.call(fd,k)) nf[k]=fd[k]; }
@@ -13843,7 +13938,7 @@ function renderSeat(box){
      자리 창은 한 자리만 말한다 — 행사 전체의 약속은 전체를 보여 주는 카드에 있어야 바꾸기도 쉽다. */
   var _alc=_seatAlc(), _mix=_seatAlcMixed(), alcLine='';
   if(false){   // [DRINK_TWO] 알코올은 샴페인 하나 — «무엇으로 정해져 있나» 줄 · 바꾸기 단추가 가리킬 것이 없다
-    alcLine='<div class="ss-alc ss-alc-mix"><span>알코올은 한 종류만 준비해 드려요 · 지금 두 종류가 섞여 있어요</span>'
+    alcLine='<div class="ss-alc ss-alc-mix"><span>알코올은 한 종류만 준비해드려요 · 지금 두 종류가 섞여 있어요</span>'
       +'<span class="ss-alc-btns"><button type="button" class="ss-alc-b" data-alc-all="C">샴페인으로 통일</button>'
       +'<button type="button" class="ss-alc-b" data-alc-all="R">레드와인으로 통일</button></span></div>';
   } else if(false){
@@ -14848,7 +14943,7 @@ function renderDining(box){
 // ── 최종 확정 위저드 — 인원(초과 스탠딩 요금 자동계산)·음료(논알콜 포함)·특이사항. 기한: 예식 9일 전(잔금과 동일) ──
 function _finCalcHtml(n){
   var P=MP_FINAL_POLICY;
-  if(!n) return '<span class="cc-mini" style="color:var(--label-soft)">인원을 입력하면 좌석을 바로 계산해 드려요.</span>';
+  if(!n) return '<span class="cc-mini" style="color:var(--label-soft)">인원을 입력하면 좌석을 바로 계산해드려요.</span>';
   if(n>P.max) return '<span style="color:var(--seal)">최대 '+P.max+'명까지 모실 수 있어요. 조정이 어려우시면 디렉터에게 문의해 주세요.</span>';
   if(n>P.seats){ var _ef=(n-P.seats)*P.unit;
     return '착석 '+P.seats+'명 + 스탠딩 '+(n-P.seats)+'명 · '+(_ef>0?('추가 요금 <b>'+_ef.toLocaleString()+'원</b> (잔금과 함께 안내드려요)'):'<b>추가 요금 없이</b> 모십니다'); }

@@ -144,6 +144,28 @@ const CONVO = [{ role: 'user', content: '환불 규정이 복잡해서 사람과
   r = await callApi('handoff.js', { messages: CONVO, page: '메인' }, { ANTHROPIC_API_KEY: 'k', HANDOFF_WEBHOOK_URL: HOOK },
     (u, b) => (u.startsWith(HOOK) ? (b.action === 'aiHandoff' ? J({ ok: false, error: 'busy' }) : J({ ok: true })) : J({ content: [{ type: 'text', text: JSON.stringify({ category: '환불', summary: '요약', suggestedReply: '답', rationale: '근거', confidence: '보통' }) }], usage: {} })));
   ok('② handoff — GAS 가 거절하면 delivered:false · why(gas_busy) — 화면이 «자동 전달이 안 됐어요 (코드 A4)»로 말한다', r.status === 200 && r.j && r.j.delivered === false && r.j.why === 'gas_busy', r.j);
+  /* ★[HANDOFF_CUT_1204 2026-12-04 J-1204-03] 답이 한도에서 끊겨(stop_reason max_tokens · 생각 블록만) JSON 이 없을 때 —
+     관리자 시험은 502 + why 'cut'(안전점검이 계속 잡게) · 실제 인계는 원문을 GAS 로 · 로그엔 끝난 까닭 · 출력 토큰 · 블록 종류만(고객 글 없음) */
+  {
+    const CUT = { content: [{ type: 'thinking', thinking: '' }], stop_reason: 'max_tokens', usage: { output_tokens: 2500 } };
+    const errs = [], e0 = console.error, w0 = console.warn; console.error = (...a) => errs.push(a.map(String).join(' ')); console.warn = () => {};
+    try {
+      r = await callApi('handoff.js', { messages: CONVO, page: '메인', test: true }, { ANTHROPIC_API_KEY: 'k', HANDOFF_WEBHOOK_URL: HOOK }, (u, b) => gasRoute(u, b) || (u === ANT ? J(CUT) : J({})));
+      ok('② handoff [HANDOFF_CUT_1204] — 끊긴 답 · 관리자 시험은 502 + why cut(GAS 로 안 보냄)', r.status === 502 && r.j && r.j.why === 'cut' && !r.calls.some((c) => c.b.action === 'aiHandoff'), { status: r.status, j: r.j });
+      const req = r.calls.find((c) => c.u === ANT);
+      ok('② handoff [HANDOFF_CUT_1204] — 요청 한도 2500 · effort low · json_schema 그대로', !!req && req.b.max_tokens === 2500 && req.b.output_config && req.b.output_config.effort === 'low' && req.b.output_config.format && req.b.output_config.format.type === 'json_schema', req && { max_tokens: req.b.max_tokens, oc: req.b.output_config && req.b.output_config.effort });
+      r = await callApi('handoff.js', { messages: CONVO, page: '메인' }, { ANTHROPIC_API_KEY: 'k', HANDOFF_WEBHOOK_URL: HOOK }, (u, b) => gasRoute(u, b) || (u === ANT ? J(CUT) : J({})));
+      const fw = r.calls.find((c) => c.b.action === 'aiHandoff');
+      ok('② handoff [HANDOFF_CUT_1204] — 끊긴 답이어도 실제 인계는 GAS 로(요약 실패 · why cut · HANDOFF_RAW)', r.status === 200 && r.j && r.j.delivered === true && r.j.briefWhy === 'cut' && !!fw && /요약 실패/.test(fw.b.brief && fw.b.brief.category), r.j);
+      const lg = errs.filter((x) => /handoff_parse_fail/.test(x));
+      ok('② handoff [HANDOFF_CUT_1204] — 실패 로그는 stop_reason · output_tokens · 블록 종류만(고객 글 없음)', lg.length >= 1 && lg.every((x) => /"stop_reason":"max_tokens"/.test(x) && /"output_tokens":2500/.test(x) && /"blocks":\["thinking"\]/.test(x) && !/환불 규정/.test(x)), lg);
+      const good = { category: '환불', summary: '요약', suggestedReply: '답', rationale: '근거', confidence: '보통' };
+      r = await callApi('handoff.js', { messages: CONVO, page: '메인', test: true }, { ANTHROPIC_API_KEY: 'k', HANDOFF_WEBHOOK_URL: HOOK }, (u, b) => gasRoute(u, b) || (u === ANT ? J({ content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: '```json\n' + JSON.stringify(good) + '\n```' }], stop_reason: 'end_turn', usage: {} }) : J({})));
+      ok('② handoff [HANDOFF_CUT_1204] — 생각 블록 + 코드펜스로 감싼 JSON 도 읽는다(관리자 시험 ok)', r.status === 200 && r.j && r.j.ok === true, { status: r.status, j: r.j });
+      r = await callApi('handoff.js', { messages: CONVO, page: '메인', test: true }, { ANTHROPIC_API_KEY: 'k', HANDOFF_WEBHOOK_URL: HOOK }, (u, b) => gasRoute(u, b) || (u === ANT ? J({ content: [], stop_reason: 'refusal', usage: { output_tokens: 3 } }) : J({})));
+      ok('② handoff [HANDOFF_CUT_1204] — 거절(refusal)은 why refusal 로 따로', r.status === 502 && r.j && r.j.why === 'refusal', r.j);
+    } finally { console.error = e0; console.warn = w0; }
+  }
   r = await callApi('advisor.js', { messages: [{ role: 'user', content: '식사는 어떻게 되나요?' }], page: '메인' }, { ANTHROPIC_API_KEY: 'k', HANDOFF_WEBHOOK_URL: HOOK },
     (u, b) => (u.startsWith(HOOK) ? J({ ok: true, facts: '' }) : J({ type: 'error' }, 529)));
   const lg = r.calls.find((c) => c.b.action === 'advisorLog');

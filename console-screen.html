@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="/shared/preview-guard.js"></script><!-- [PREVIEW_GUARD] 콘솔과 같은 줄 — 이 창은 GAS 를 부르지 않지만 운영 주소가 아니면 서버 연결을 막는다(6-0 PR 점검 ①) -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>영상 화면 — Moment Edit</title>
+<!-- ★★[SCREEN_VIDEO_1130 2026-11-30 6-0 명세 J-1129-126 ③-2b] 당일 콘솔의 영상 창(프로젝터 · HDMI 확장 화면) — 콘솔(console.html?pjv=1)이 열고 BroadcastChannel 로만 움직인다.
+     ① 영상이 없는 동안 검은 화면(벽에 하얀 빛이 새지 않게 · 글자 · 단추 · 커서 없음) ② 16:9 · 화면에 맞춰 담기(자르지 않음) ③ 시작 · 끝에 화면 페이드(0.8초)
+     ④ 파일은 콘솔이 이 기기에서 고른 것(blob 주소 · 망이 끊겨도 됨 · 서버로 보내지 않음) ⑤ 소리는 맥북 → 스피커 한 길(출력 장치를 따로 고르지 않는다) · 크기는 콘솔이 잰 이득(−16 LUFS)
+     ⑥ 전체 화면 — 콘솔이 창 관리(Window Management) 권한으로 외부 화면에 열면 그 화면 크기로 · 아니면 이 창을 끌어다 놓고 한 번 누르면 전체 화면(그 누름이 소리 재생 허락도 된다)
+     검사 scripts/audit/console-screen-1130.mjs -->
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
+body{display:flex;align-items:center;justify-content:center}
+.fr{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .8s ease}
+.fr.on{opacity:1}
+video{width:100%;height:100%;object-fit:contain;background:#000}
+.hint{position:fixed;left:0;right:0;bottom:24px;text-align:center;color:#3a3734;font:500 13px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:.02em;pointer-events:none}
+.hint[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="fr" id="fr"><video id="v" playsinline preload="auto"></video></div>
+<p class="hint" id="hint">한 번 누르면 전체 화면</p>
+<script>
+(function(){
+'use strict';
+var V = document.getElementById('v'), FR = document.getElementById('fr'), HINT = document.getElementById('hint');
+var CH = ('BroadcastChannel' in window) ? new BroadcastChannel('me-screen') : null;
+var GAIN = 1, KIND = '', FADE_MS = 800, stopT = null;
+function say(ev, x){ if (!CH) return; var m = { to: 'console', ev: ev, kind: KIND, t: Math.round((V.currentTime || 0) * 100) / 100, dur: isFinite(V.duration) ? Math.round(V.duration * 100) / 100 : 0 }; if (x) for (var k in x) m[k] = x[k]; try { CH.postMessage(m); } catch (e) {} }
+var SEEN = false;   // 한 번이라도 틀었거나 누른 뒤에는 안내를 다시 띄우지 않는다(영상이 끝난 검은 화면에 글이 다시 뜨지 않게 · 손님이 보는 화면)
+function hintSync(){ if (!V.paused) SEEN = true; HINT.hidden = SEEN || !!document.fullscreenElement; }
+/* 이득 — ★[GAIN_DOWN_ONLY_1201 1-0 확정] 1 이하만(내리기만 · 키우기 X) · 재생기 볼륨 하나로(Web Audio 키움 갈래는 걷었다) */
+function gainApply(){ V.volume = Math.max(0, Math.min(1, GAIN)); }
+function load(url, gain, kind){ clearTimeout(stopT); FR.classList.remove('on'); try { V.pause(); } catch (e) {} KIND = kind || ''; GAIN = (+gain > 0) ? +gain : 1;
+  if (V.getAttribute('src') !== url) { V.src = url; V.load(); } else { try { V.currentTime = 0; } catch (e) {} } gainApply(); }
+function play(){ clearTimeout(stopT); try { V.currentTime = 0; } catch (e) {} gainApply();
+  var p = V.play(); FR.classList.add('on');
+  if (p && p.catch) p.catch(function(e){ FR.classList.remove('on'); say(e && e.name === 'NotAllowedError' ? 'blocked' : 'error', { why: String(e && e.name || e) }); }); }
+function pause(){ try { V.pause(); } catch (e) {} say('paused'); }
+function resume(){ var p = V.play(); FR.classList.add('on'); if (p && p.catch) p.catch(function(e){ say('blocked', { why: String(e && e.name || e) }); }); }
+function stop(){ FR.classList.remove('on'); clearTimeout(stopT); stopT = setTimeout(function(){ try { V.pause(); V.currentTime = 0; } catch (e) {} say('stopped'); }, FADE_MS); }
+V.addEventListener('playing', function(){ hintSync(); say('playing'); });
+V.addEventListener('pause', hintSync);
+V.addEventListener('ended', function(){ FR.classList.remove('on'); say('ended'); });   /* 끝 = 검은 화면으로 페이드 */
+V.addEventListener('error', function(){ say('error', { why: 'media' }); });
+V.addEventListener('loadedmetadata', function(){ say('ready'); });
+if (CH) CH.onmessage = function(e){ var m = e.data || {}; if (m.to !== 'screen') return;
+  if (m.cmd === 'load') load(m.url, m.gain, m.kind); else if (m.cmd === 'play') play(); else if (m.cmd === 'pause') pause(); else if (m.cmd === 'resume') resume(); else if (m.cmd === 'stop') stop(); else if (m.cmd === 'ping') say('hello'); };
+/* 한 번 누르면 전체 화면 — 그 누름이 이 창의 소리 재생 허락(사용자 동작)도 된다 */
+document.addEventListener('click', function(){ if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){}); SEEN = true; hintSync(); say('tap'); });
+document.addEventListener('fullscreenchange', hintSync);
+window.addEventListener('beforeunload', function(){ say('bye'); });
+window.__screen = function(){ return { kind: KIND, src: V.getAttribute('src') || '', paused: V.paused, t: V.currentTime, on: FR.classList.contains('on'), gain: GAIN, vol: V.volume, hint: !HINT.hidden }; };   // 읽기 전용 · 검사가 본다
+say('hello');
+})();
+</script>
+</body>
+</html>
