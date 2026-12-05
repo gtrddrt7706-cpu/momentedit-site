@@ -2235,6 +2235,50 @@ section:not(#rsvp) > *:last-child {
   border-color: var(--gold);
   box-shadow: 0 16px 40px rgba(184, 154, 117, 0.14);
 }
+/* ★[HONOR_EARLY_1205 CEO 16:01/16:03 · 0-D 통과 · 부장 16:11 · 시안 9HciRKgQ8Y8D1CuBYT9Jhs «A안(고침 2)»] 히어로 바로 뒤 사전 예약 혜택 카드(새 칸 하나)
+   흰 카드(테두리 --border · 모서리 4) · 머리표 = 홈 .sec-label + .ll-ko · 제목만 명조 · 나머지 고딕 · 단추 = .cta-btn 하나 · 폰 한 단(세 가지는 3칸 격자) · PC(681~) 세 칸 · 위 맞춤 */
+#honor-early { max-width: 1072px; padding: 48px 16px 0; }   /* 카드 폭 = 1072 - 16×2 = PC 1040 · 폰 좌우 16 */
+#honor-early .he-card { background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 32px 20px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; word-break: keep-all; }
+#honor-early .he-c1 { display: flex; flex-direction: column; align-items: center; order: 1; }
+#honor-early .he-c2, #honor-early .he-c3 { display: contents; }
+#honor-early .sec-label { margin: 0; }
+#honor-early .he-title { margin: 12px 0 0; font-family: var(--serif-ko); font-weight: 500; font-size: 20px; line-height: 1.5; color: var(--text); }
+#honor-early .he-lead { margin: 8px 0 0; font-size: 13px; color: var(--sub); }
+#honor-early .he-three { order: 2; list-style: none; margin: 22px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+#honor-early .he-three li { padding: 16px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#honor-early .he-three li + li { border-left: 1px solid var(--border); }
+#honor-early .he-big { font-size: 17px; font-weight: 500; color: var(--accent); }
+#honor-early .he-name { font-size: 13px; color: var(--text); }
+#honor-early .he-sub { font-size: 12px; color: var(--sub); }
+#honor-early .he-worth { order: 3; margin: 20px 0 0; font-size: 15px; font-weight: 500; color: var(--accent); }
+#honor-early .he-basis { order: 4; margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--sub); }
+#honor-early .he-cond { order: 5; margin: 14px 0 0; font-size: 13px; line-height: 1.75; color: var(--sub); }
+#honor-early .he-btn { order: 6; display: block; width: 100%; box-sizing: border-box; margin-top: 22px; padding-left: 16px; padding-right: 16px; }   /* 높이는 홈 상담 단추(.cta-btn 58px) 그대로 · 시안 52 는 같은 단추 높이 맞춤(btn-tier)으로 58 */
+#honor-early .he-pc { display: none; }
+#honor-early .he-card { max-width: 560px; margin: 0 auto; }   /* 681~1071 은 세 칸이 비좁아(681 에서 첫 칸 155px · 머리표 268px) 한 단 그대로 · 폭만 묶음 */
+@media (min-width: 681px) { #honor-early { padding-top: 64px; } }
+@media (min-width: 1072px) {   /* 카드 1040 이 다 나오는 폭부터 세 칸 */
+  #honor-early .he-card { max-width: none; }
+  #honor-early .he-card { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 40px; align-items: start; padding: 40px 44px; }
+  #honor-early .he-c1 { order: 0; align-items: flex-start; text-align: left; gap: 10px; }   /* 폰용 order 를 풀어 PC 는 제목 | 세 가지 · 조건 | 금액 · 단추 */
+  #honor-early .he-c2, #honor-early .he-c3 { display: flex; flex-direction: column; }
+  #honor-early .he-c2 { gap: 14px; }
+  #honor-early .he-c3 { gap: 4px; }
+  #honor-early .sec-label { white-space: nowrap; letter-spacing: 0.18em; }   /* 시안 PC 값 · 첫 칸 폭(약 280px) 안에 한 줄 */
+  #honor-early .he-title { margin: 0; font-size: 21px; text-wrap: balance; }
+  #honor-early .he-lead { margin: 0; }
+  #honor-early .he-three { margin: 0; }
+  #honor-early .he-three li { padding: 16px 8px; }
+  #honor-early .he-big { font-size: 18px; }
+  #honor-early .he-name { font-size: 14px; }
+  #honor-early .he-worth { margin: 0; }
+  #honor-early .he-worth .he-same { display: block; font-size: 13px; font-weight: 400; }
+  #honor-early .he-mo { display: none; }
+  #honor-early .he-pc { display: inline; }
+  #honor-early .he-basis { margin: 0 0 14px; }
+  #honor-early .he-cond { margin: 0; }
+  #honor-early .he-btn { margin-top: 0; min-width: 0; }
+}
 .honor-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 16px; text-align: center; word-break: keep-all; }  /* [HONOR_A_1130] 사전 예약 · 오픈 후 두 줄 */
 .honor-when { font-size: 11px; letter-spacing: 0.04em; color: var(--gold-text); }
 .honor-what { font-size: 14px; color: var(--accent); font-weight: 400; line-height: 1.7; }
@@ -6040,6 +6084,31 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
   <picture><source type="image/webp" srcset="/assets/home/hero.webp"><img class="ph-img" src="/assets/home/hero.jpg" alt="모먼트에디트 프라이빗 스몰웨딩 스튜디오 메인 이미지" loading="eager" fetchpriority="high" decoding="async" onerror="this.style.display='none'"></picture>
 </div>
 <script>(function(){var ph=document.querySelector('.hero-photo');if(!ph)return;var img=ph.querySelector('.ph-img');var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;if(rm||!img){ph.classList.add('revealed');return;}var t=false;function u(){t=false;var r=ph.getBoundingClientRect(),vh=window.innerHeight||1;var p=(vh-r.top)/(vh*0.85);p=Math.max(0,Math.min(1,p));var sc=(1.08-0.08*p).toFixed(4);img.style.transform='scale('+sc+')';img.style.opacity=(0.35+0.65*p).toFixed(3);}window.addEventListener('scroll',function(){if(!t){requestAnimationFrame(u);t=true;}},{passive:true});window.addEventListener('resize',u,{passive:true});u();})();</script>
+<!-- ★[HONOR_EARLY_1205 CEO 16:01/16:03 · 0-D 통과 · 부장 16:11] 사전 예약 혜택 카드 — 히어로(사진) 바로 뒤 · #reality 앞 · 글은 0-S 확정판 글자 그대로.
+     자리: 첫 화면 · 이음 문구 · 히어로 사진(진사 커튼 · 베일이 스크롤로 움직이는 구간) 뒤에 둔다 — 그 사이에 끼우면 커튼 · 베일 흐름이 끊긴다.
+     아래 가격 칸 Investment 혜택 카드(HONOR_A_1130) 낱말은 3-0 고칠 곳 목록 PR 몫 · 이 칸과 다른 줄. -->
+<section id="honor-early" aria-labelledby="he-title">
+<div class="he-card">
+  <div class="he-c1">
+    <div class="sec-label">ARCHIVE OPENING HONOR ·<span class="ll-ko"> 사전 예약 혜택</span></div>
+    <h2 class="he-title" id="he-title">브랜드의 시작을 함께해 주시는<br class="he-mo"> 부부께 드리는 예우</h2>
+    <p class="he-lead">나중에 붙을 비용을 미리 덜어 드려요.</p>
+  </div>
+  <div class="he-c2">
+    <ul class="he-three">
+      <li><span class="he-big">1벌 더</span><span class="he-name">드레스 시착</span><span class="he-sub">2 → 3벌</span></li>
+      <li><span class="he-big">1벌</span><span class="he-name">신부 2부 드레스</span><span class="he-sub">식당 인사 때</span></li>
+      <li><span class="he-big">10장 더</span><span class="he-name">보정 사진</span><span class="he-sub">10 → 20장</span></li>
+    </ul>
+    <p class="he-cond">정식 오픈 전에 계약하시면 드려요<br>오픈 뒤 6개월 안 계약은 보정 사진 10장 더<br>계약하신 때에 따라 둘 중 하나만 적용돼요</p>
+  </div>
+  <div class="he-c3">
+    <p class="he-worth"><span>약 35만 원 상당</span><span class="he-mo"> · </span><span class="he-same">가격은 그대로예요</span></p>
+    <p class="he-basis">추가 시착 5만 · 2부 드레스 10만<span class="he-mo"> ·</span><br class="he-pc"> 추가 보정 20만 원 기준</p>
+    <a href="#rsvp" class="cta-btn he-btn">상담 신청하기</a>
+  </div>
+</div>
+</section>
 <!-- REALITY · 문제 공감(손실 회피) — '두려움 → 우리의 답(ABOUT)'으로 연결 -->
 <section id="reality" style="padding-top:var(--gap)">
 <div class="reveal">
