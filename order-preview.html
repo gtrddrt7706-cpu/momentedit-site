@@ -11852,6 +11852,9 @@ function doSave(){
     render(); return; }
   /* ★[DONE_AFTER_BAKE 2026-10-09 A~Z 점검 2라운드 A2-8] ④ «이대로 저장하기»도 머리 «저장»(SAVE_AFTER_BAKE)과 같은 길 — 구울 줄이 있으면 다 구운 뒤에 완성 저장을 보낸다(«저장 중…» · 최대 40초).
      종전엔 바로 보내 서버에 «완성 + 옛 글 소리»가 갔고, 10여 초 뒤 새 소리가 올라오며 완성이 풀려 ④ 가 «이대로 저장하기»로 되돌아갔다(머리는 «저장됨» · 한 화면에 두 말) */
+  /* ★[SAVE_THROW_FIRST 2026-11-30 J-1129-185 · 0-2 오류코드 검사] 꾸러미를 못 지으면 굽기를 기다리기 전에 바로 S9(SAVE_THROW_SAY) — 굽는 길(DONE_AFTER_BAKE)이 먼저 잡아
+     «저장 중…»에 머물렀고, 굽는 표시가 남아 나가기 판도 늦게 떴다(err-builder ⑪ 둘) · 지은 꾸러미는 버린다(보낼 때 다시 짓는다) */
+  try{ _ordPayload(true); }catch(eP){ _saveDone(false,_ecWord('S',9)); return; }
   if(!window._doneBakeOk){ var _bk=[]; try{ _bk=_vcOn()?_vtAllKeys().filter(function(k){ return _vtNeed(k)||!!VC_MKP[k]; }):[]; }catch(e){ _bk=[]; }
     if(_bk.length){ _saving=true; _saveErr=''; window._saveBaking=1; render(); try{ _autoPaint(); }catch(e){}
       var _fired=false, _go=function(){ if(_fired) return; _fired=true; window._saveBaking=0; _saving=false; _vtStaleDrop();   /* [BAKE_FAIL_DROP] */ window._doneBakeOk=1; try{ doSave(); }finally{ window._doneBakeOk=0; } };
