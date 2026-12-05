@@ -25852,3 +25852,11 @@ chk 'GV_NAV_BESIDE_1205' invitation-gallery.html 1
 # ★[GV_CUE_INSIDE_1205] live 카드 자체 큐가 틀 아래로 삐져나오면 갤러리 안에서만 숨기고 갤러리 큐(알약 · 80px)를 얹는다 · 틀 안으로 올리면 본문과 겹침(실측)
 chk 'GV_CUE_INSIDE_1205' invitation-gallery.html 1
 chk "hs.style.display = 'none';" invitation-gallery.html 1
+# ★★[CI_LIGHT_1205 2026-12-05 대표님 17:25 «불필요한 거 전부 없애» · 17:26 «나중에 한 번에»] PR 마다 = guard 한 칸(가벼운 필수 · 3 ~ 4분) ·
+#   브라우저 소리 칸(bgm-sound a ~ i)은 야간 묶음(한국 02:30)과 손 실행에서만 · docs · .md · 소리 파일만 바꾼 PR 은 비밀값 검사만 · 전수 표 docs/rules/배포.md
+chk 'CI_LIGHT_1205' .github/workflows/merge-guard.yml 5
+chk "cron: '30 17" .github/workflows/merge-guard.yml 1
+chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'" .github/workflows/merge-guard.yml 4   # 칸마다 checkout · node · 브라우저 · 검사 넷 다(칸 이름은 필수 칸이라 job 에 if 를 걸지 않는다)
+chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
+chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
+chk 'CI_LIGHT_1205' docs/rules/배포.md 1
