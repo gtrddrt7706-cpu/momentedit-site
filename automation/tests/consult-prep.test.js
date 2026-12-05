@@ -3,7 +3,7 @@
  *   (2026-12-05 3-0 · CEO 15:45 승인) 신청서에서 빠진 칸을 서버가 받는 길:
  *   ① 희망 요일 = 날짜 고정이면 서버가 채움(주말 · 공휴일 · 평일 + 요일) · 범위 날짜 · 옛 값은 그대로
  *   ② 마이페이지 «상담 준비» 저장(saveConsultPrep) — 기존 세 열에 덮어쓰기 · 새 열 없음 · 단계 · 취소 · 횟수 · 값 다듬기 · 읽기(consult.prep)
- *   ③ 신청 완료 화면 «알게 된 경로»(saveReferral) — 비었을 때만 · 다섯 갈래 · 기타 글 80자
+ *   ③ 신청 완료 화면 «알게 된 경로»(saveReferral) — 개인코드 · 신청 1시간 안 · 비었을 때만 · 다섯 갈래 · 기타 글 80자 · 코드당 시간 5번
  *   ④ 내일 상담 · 상담 준비 비어 있음 — 아침 보고(코드 · 시각만) · 스튜디오 브리핑 한 줄
  * 실행: node automation/tests/consult-prep.test.js
  */
@@ -24,7 +24,7 @@ const fresh = (o) => {
   o = o || {};
   SH = { H: HEAD.slice(), R: {} };
   const base = { '상태': o.status || '확정', '선택날짜': ymd(3), '선택시간': '14:50', '개인코드': 'C1', '성함(신랑)': '모의', '성함(신부)': '시험', '이메일': 'a@b.c', '토큰': 'tk',
-    '분위기·스냅': o.mood != null ? o.mood : '미입력', '중요하게여김': o.prio != null ? o.prio : '미입력', '참고링크': o.links != null ? o.links : '미입력', '경로': o.ref != null ? o.ref : '' };
+    '분위기·스냅': o.mood != null ? o.mood : '미입력', '중요하게여김': o.prio != null ? o.prio : '미입력', '참고링크': o.links != null ? o.links : '미입력', '경로': o.ref != null ? o.ref : '', '신청일시': o.applied !== undefined ? o.applied : new Date(Date.now() - 5 * 60000) };
   SH.R[2] = SH.H.map((h) => (base[h] !== undefined ? base[h] : ''));
   if (o.dropCol) { const i = SH.H.indexOf(o.dropCol); SH.H.splice(i, 1); SH.R[2].splice(i, 1); }
   CUST = { '개인코드': 'C1', '상품타입': o.product || '시그니처', '현재단계': o.stage || '신청접수' };
@@ -51,7 +51,7 @@ sb.Utilities = Object.assign({}, sb.Utilities, {
 });
 const cellOf = (h, r) => { const c = SH.H.indexOf(h); return c < 0 ? undefined : ((SH.R[r || 2] || [])[c]); };
 const prep = (o) => sb.handleSaveConsultPrep(Object.assign({ token: 't1', mood: '자연광 · 차분하게', prio: ['프라이빗한 분위기', '투명한 단일 가격'], links: ['https://example.com/a', 'http://example.com/b'] }, o || {}));
-const ref = (o) => sb.handleSaveReferral(Object.assign({ token: 't1', pick: 'Instagram' }, o || {}));
+const ref = (o) => sb.handleSaveReferral(Object.assign({ code: 'ab12cd', pick: 'Instagram' }, o || {}));
 
 console.log('── ① 희망 요일 = 날짜로 [WEEKDAY_AUTO_1205] ──');
 ok(sb._weekdayOfDetail_('날짜 고정 · 2027-10-16') === '주말 토요일', '1-1 토요일 = «주말 토요일»', sb._weekdayOfDetail_('날짜 고정 · 2027-10-16'));
@@ -128,9 +128,20 @@ fresh({ ref: '' });
 r = ref({ pick: '유튜브' });
 ok(r.ok === false && cellOf('경로') === '', '3-6 다섯 갈래 밖은 거절', r);
 ok(vm.runInContext('REFERRAL_PICKS', sb).every((p) => fs.readFileSync(new URL('../../inquiry.html', import.meta.url), 'utf8').indexOf('name="referral" value="' + p + '"') > -1), '3-7 다섯 갈래 = 신청서(inquiry.html) referral 값과 같다');
+fresh({ ref: '', applied: new Date(Date.now() - 61 * 60000) });
+r = ref();
+ok(r.ok === false && cellOf('경로') === '', '3-8 신청한 지 1시간이 지나면 거절(완료 화면에는 로그인이 없어 개인코드로 받는다 · 문을 좁힌다)', r);
+fresh({ ref: '', applied: '날짜 아님' });
+ok(ref().ok === false && cellOf('경로') === '', '3-9 신청 시각을 못 읽으면 거절');
 fresh({ ref: '' });
-r = sb.handleSaveReferral({ token: 'bad', pick: 'Instagram' });
-ok(r.ok === false && cellOf('경로') === '', '3-8 세션이 없으면 거절');
+const _fr = sb.findRowByPersonalCode; sb.findRowByPersonalCode = () => null;
+const r404 = ref(); sb.findRowByPersonalCode = _fr;
+const rBad = ref({ code: '<x>' });
+ok(r404.ok === false && rBad.ok === false && r404.error === rBad.error && cellOf('경로') === '', '3-10 없는 코드 · 이상한 코드 = 같은 한 줄로 거절', [r404, rBad]);
+fresh({ ref: '' });
+for (let i = 0; i < 5; i++) ref();
+r = ref();
+ok(r.ok === false && r.error === '잠시 후 다시 시도해 주세요.', '3-11 코드 하나 한 시간 5번까지', r);
 
 console.log('── ④ 내일 상담 · 상담 준비 비어 있음 ──');
 const _ah = sb.adminHome;

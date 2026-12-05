@@ -2701,23 +2701,33 @@ function handleSaveConsultPrep(body) { _gsr_();
 }
 
 /* ★[REFERRAL_TAP_1205 2026-12-05 3-0 · CEO 15:45] «알게 된 경로»는 신청서에서 빠지고 신청 완료 화면에서 한 번 누르기(선택)로 받는다.
-   신청 직후 받은 세션 토큰 → 상담 행 «경로» 칸이 비었거나 «미입력»일 때만 한 번 쓴다(이미 있으면 덮지 않고 kept) · 값은 신청서 다섯 갈래만 ·
-   기타 · 웨딩 플랫폼만 글 80자(«기타 · 글» 꼴 = 신청서가 적던 모양 그대로) */
+   완료 화면에는 로그인 세션이 없다(가입 답은 개인코드만 · 토큰은 메일로만) → 개인코드로 받되 문을 좁힌다:
+   신청한 지 1시간 안 · 상담 행 «경로» 칸이 비었거나 «미입력»일 때만 한 번(이미 있으면 덮지 않고 kept) · 코드 하나 한 시간 5번 ·
+   값은 신청서 다섯 갈래만 · 기타 · 웨딩 플랫폼만 글 80자(«기타 · 글» 꼴 = 신청서가 적던 모양 그대로) · 없는 코드 · 지난 신청은 같은 한 줄로 거절 */
 var REFERRAL_PICKS = ['Instagram', '지인 추천', '네이버·검색', '웨딩 플랫폼', '기타'];
+var REFERRAL_TAP = { windowMin: 60, capHour: 5 };
 function handleSaveReferral(body) { _gsr_();   // [REFERRAL_TAP_1205]
   body = body || {};
   var pick = String(body.pick == null ? '' : body.pick).trim();
   if (REFERRAL_PICKS.indexOf(pick) < 0) return { ok: false, error: '고를 수 있는 값이 아니에요' };
-  var a = _sessionToConsult(String(body.token || '').trim());
-  if (!a.ok) return { ok: false, reason: a.reason, error: a.error };
-  if (!a.consult) return { ok: false, error: '상담 예약을 찾지 못했어요' };
+  var code = String(body.code == null ? '' : body.code).trim().toUpperCase();
+  var NO = { ok: false, error: '지금은 저장할 수 없어요' };
+  if (!/^[A-Z0-9-]{4,24}$/.test(code)) return NO;
+  try {
+    var _cc = CacheService.getScriptCache(), _ck = 'REFCAP_' + code + '_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMddHH'), _cn = +(_cc.get(_ck) || 0);
+    if (_cn >= REFERRAL_TAP.capHour) return { ok: false, error: '잠시 후 다시 시도해 주세요.' };
+    _cc.put(_ck, String(_cn + 1), 3600);
+  } catch (eCap) {}
   var text = (pick === '기타' || pick === '웨딩 플랫폼') ? String(body.text == null ? '' : body.text).replace(/[\r\n\t]+/g, ' ').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80) : '';
-  if (_prepCap_('REFCAP', a.code)) return { ok: false, error: '잠시 후 다시 시도해 주세요.' };
   var lock = LockService.getScriptLock();
   try { lock.waitLock(15000); } catch (eL) { try { lockBusySignal('saveReferral'); } catch (_b) {} return { ok: false, error: '잠시 후 다시 시도해 주세요.' }; }
   try {
+    var c = findRowByPersonalCode(code);
+    if (!c) return NO;
+    var ap = c.get('신청일시'), t = (ap instanceof Date) ? ap.getTime() : new Date(ap).getTime();
+    if (isNaN(t) || Date.now() - t > REFERRAL_TAP.windowMin * 60000 || Date.now() - t < -60000) return NO;   // 신청 직후 한 시간만
     var sheet = getSheet(), colOf = buildHeaderIndex(sheet);
-    var r = row(sheet, colOf, a.consult.num);
+    var r = row(sheet, colOf, c.num);
     if (_prepCell_(r.get('경로'))) return { ok: true, kept: true };
     if (!colOf['경로']) return { ok: false, error: '저장하지 못했어요', _why: 'no column' };
     var val = text ? (pick + ' · ' + text) : pick;
@@ -2873,7 +2883,7 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       case 'acceptProposal':    return jsonOut(handleAcceptProposal(body));
       case 'saveDressPick':     return jsonOut(handleSaveDressPick(body));   // [DRESS_PICK] 시착 준비 «입어 볼 두 벌»(세션 인증 · 상담 확정 뒤 · 상담일 −2일까지)
       case 'saveConsultPrep':   return jsonOut(handleSaveConsultPrep(body));   // [CONSULT_PREP_1205] 상담 준비 카드(분위기 · 중요하게 생각하는 것 · 참고 링크 · 세션)
-      case 'saveReferral':      return jsonOut(handleSaveReferral(body));      // [REFERRAL_TAP_1205] 신청 완료 화면 «알게 된 경로» 한 번 누르기(비었을 때만)
+      case 'saveReferral':      return jsonOut(handleSaveReferral(body));      // [REFERRAL_TAP_1205] 신청 완료 화면 «알게 된 경로» 한 번 누르기(개인코드 · 신청 1시간 안 · 비었을 때만)
       // ── 02 여정(계약·입금) — 세션→Customers ──
       case 'weddingAvailability': return jsonOut(handleWeddingAvailability(body));
       case 'changeWeddingHold':   return jsonOut(handleChangeWeddingHold(body));
