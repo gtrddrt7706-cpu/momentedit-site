@@ -4590,6 +4590,24 @@
   },
   {
    "file": "80_production",
+   "fn": "_dnFmtBad_",
+   "mark": "DN_FMT_1205",
+   "why": "새 함수 — 이름판 조각 꼴 보기(PCM 16비트 모노만 · DN_FMT_1205) · 옛것이면 다른 꼴 본문 · 토막을 그대로 잇는다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_dnLufs_",
+   "mark": "DN_LOUD_1205",
+   "why": "새 함수 — 조각 통합 음량 재기(BS.1770 · DN_LOUD_1205) · 옛것이면 이름 토막과 본문 이음새 음량이 다를 수 있다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_dnLufsOf_",
+   "mark": "DN_LOUD_1205",
+   "why": "새 함수 — 본문 파일 음량 6시간 캐시(DN_LOUD_1205) · 옛것이면 음량 맞춤이 없다"
+  },
+  {
+   "file": "80_production",
    "fn": "_dnCfgState_",
    "mark": "DN_CFG_SET_1205",
    "why": "새 함수 — 허용 키 있음/없음 · 길이만(DN_CFG_SET_1205)"
@@ -4605,6 +4623,12 @@
    "fn": "adminHome",
    "mark": "HOME_NO_TEST_1205",
    "why": "관리 화면 홈에서 시험 고객 빼기 · testHidden(HOME_NO_TEST_1205) — 옛것이면 시험 고객이 처리할 일 · 오늘 상담에 섞인다"
+  },
+  {
+   "file": "60_mypage",
+   "fn": "buildConsultState",
+   "mark": "DEP_ACCT_PICKED_1205",
+   "why": "상담 카드 예약금 입금 전(시간선택완료) — 입금 계좌 · 예금주를 함께 싣는다 · 옛것이면 마이페이지에 계좌 칸이 안 보인다(일정 화면에만)"
   }
  ],
  "fns": {
@@ -5033,6 +5057,9 @@
    "_dnTts_",
    "_dnWav_",
    "_dnPeak_",
+   "_dnFmtBad_",
+   "_dnLufs_",
+   "_dnLufsOf_",
    "_dnJoin_",
    "_dnMake_",
    "dnConfigSetMe",
@@ -5933,7 +5960,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-05 11:35 · fc7eaa5",
+ "_생성": "2026-12-05 13:52 · a3bf80a",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6101,6 +6128,12 @@
    "key": "DN_LUFS",
    "kind": "tuning",
    "a": "토막 크기 목표(기본 -19)",
+   "b": ""
+  },
+  {
+   "key": "DN_LUFS_TOL",
+   "kind": "tuning",
+   "a": "이름판 조각 음량이 목표(DN_LUFS)보다 이만큼 넘게 작으면 실패(기본 2 LU · 키우지 않는다) [DN_LOUD_1205]",
    "b": ""
   },
   {
@@ -6675,5 +6708,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "1ba15f083d3b"
+ "_표식서명": "e9860121961d"
 }

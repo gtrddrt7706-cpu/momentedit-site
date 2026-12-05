@@ -6,7 +6,8 @@
      ③ 떠 있는 동안 단추가 밑으로 오면(스크롤) 바로 걷힌다
      ④ 글은 그대로 «드레스·소품·부케 / 여기서 언제든 다시 살펴보세요»
      ⑤ [FAB_TIP_SEEN_15] «봤음»은 1.5초 넘게 떠 있었을 때만 · 그 전에 단추가 밑에 와 걷히면 그 방문 안에서 다시 뜬다
-     ⑥ «내 내역» 첫 안내도 — 390 준비 줄 근처에선 덮지 않고 기다렸다가, 빈 자리(맨 위)로 가면 뜬다 · 1.5초 뒤 «봤음»
+     ⑥ «내 내역» 첫 안내도 — 390 준비 줄 근처에선 덮지 않고 기다렸다가, 빈 자리로 가면 뜬다 · 1.5초 뒤 «봤음»
+     ⑦ [FAB_TIP_NOW_TEXT_1205 R3-1] 입금완료 첫 화면 390 — 말풍선이 NOW 카드 글(제목 · 본문 줄)도 덮지 않는다 · 글이 나중에 채워져도 걷힌다
    MYPAGE=<파일> 로 다른 판(옛 판 깨 보기)을 잴 수 있다 · 종료 0 통과 · 1 실패 · 2 브라우저 없음 */
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -91,10 +92,22 @@ try {
   await pg.evaluate(() => { const b = document.getElementById('mp_prepHub'); if (b) b.scrollIntoView({ block: 'center' }); });
   let bad = null; for (let k = 0; k < 8; k++) { const c = await led(); if (c.tip && c.hit.length) bad = c; await wait(250); }
   await pg.evaluate(() => { const t = document.querySelector('.me-fab-tip2'); if (t) t.remove(); window.scrollTo(0, 0); });
-  let c = { tip: false }; for (let k = 0; k < 30 && !c.tip; k++) { await wait(250); c = await led(); }
+  let c = { tip: false }; for (const y of [0, 120, 200, 280, 360]) { await pg.evaluate((yy) => window.scrollTo(0, yy), y); for (let k = 0; k < 12 && !c.tip; k++) { await wait(250); c = await led(); } if (c.tip) break; }   // [FAB_TIP_NOW_TEXT_1205] 맨 위는 NOW 카드 글 자리라 기다릴 수 있다 · 조금 내려 빈 자리
   await wait(1700); const seen = await pg.evaluate(() => localStorage.getItem('me_ledtip_v1'));
   ok('⑥ «내 내역» 첫 안내 — 줄 단추를 안 덮고 기다렸다가 빈 자리에서 뜬다 · 1.5초 뒤 «봤음»', !bad && c.tip && c.hit.length === 0 && seen === 'o', { bad, c, seen });
   ok('⑥ 페이지 오류 0', errs.length === 0, errs); await ctx.close(); }
+{ /* ⑦ [FAB_TIP_NOW_TEXT_1205 R3-1] 입금완료 첫 화면 390 — 말풍선이 NOW 카드 글(제목 · 본문 줄)을 덮지 않는다(실사이트 S9: «아래 «예식 준비»…» · «청첩장…» 두 줄을 5초 덮었다) */
+  const { ctx, pg, errs } = await page(Object.assign(stOf(), { stage: '입금완료', stageIndex: 5, production: Object.assign(stOf().production, { entered: false }) }), 390, false);
+  const nowHit = () => pg.evaluate(() => { const t = document.querySelector('.me-fab-tip2'); const sub = document.getElementById('mp_nowSub'), head = document.getElementById('mp_nowHead');
+    const txt = [head, sub].filter((e) => e && e.offsetParent).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).join(' / ');
+    if (!t || getComputedStyle(t).visibility === 'hidden') return { tip: false, txt };
+    const r = t.getBoundingClientRect(), rg = document.createRange(), hit = [];
+    [head, sub].forEach((e) => { if (!e || !e.offsetParent) return; rg.selectNodeContents(e); [...rg.getClientRects()].forEach((q) => { if (!q.width || !q.height) return; if (q.right <= r.left || q.left >= r.right || q.bottom <= r.top || q.top >= r.bottom) return; hit.push(e.id); }); });
+    return { tip: true, txt, hit }; });
+  let bad = null, c = null; for (let k = 0; k < 24; k++) { c = await nowHit(); if (c.tip && c.hit.length) bad = c; await wait(250); }
+  console.log('     (⑦ NOW 글 «' + (c && c.txt || '').slice(0, 60) + '»)');
+  ok('⑦ 입금완료 첫 화면 390 — 말풍선이 NOW 카드 글을 덮지 않는다 [FAB_TIP_NOW_TEXT_1205]', !bad && !!(c && c.txt), bad || c);
+  ok('⑦ 페이지 오류 0', errs.length === 0, errs); await ctx.close(); }
 } catch (e) { ok('예외 없이 끝까지', false, String(e).slice(0, 200)); }
 await br.close(); srv.close();
 console.log(fail ? `━━ FAB_TIP_COVER 실패 ${fail}` : '━━ FAB_TIP_COVER OK [FAB_TIP_NO_COVER]'); process.exit(fail ? 1 : 0);
