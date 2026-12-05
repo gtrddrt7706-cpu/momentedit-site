@@ -102,6 +102,7 @@
 | `previewRitualFiles` | **80_production** | 위 지우기의 미리보기 — 아무것도 안 지우고 대상만 로그 |
 | `purgeTestRun` | **70_journey** | ★[PURGE_POLICY_1106] 자료 정리를 지금 **시험으로** 한 번 — 아무것도 안 지우고 종류별(하객 사진 · 목소리 파일 · 식전 영상 · 결과물 · 스냅 참고 · 백업 사본) «대상 · 지울 수 있음 · 실패» 건수를 «자료정리기록» 시트에 · 실패는 관리자 메일 |
 | `purgeLiveOn` · `purgeLiveOff` | **70_journey** | ★[PURGE_POLICY_1106] 자료 정리 **실제 삭제 켜기 · 끄기**(스크립트 속성 `PURGE_LIVE`). 켜기 전에는 매일 07시 정리도 시험 모드(목록 · 건수만). 켜면 처리방침 기간대로 **영구 삭제**(드라이브 API · 되돌릴 수 없음) — 시험 건수를 확인한 뒤에만 |
+| (스크립트 속성) `MC_NAME_PURGE_ON` | **70_journey** `_pgMc_` | ★[MC_FRIEND_1205] 하루 정리 «사회 대본» 칸 — 예식 + 30일 지난 «사회 대본 전달 확인» 기록(`MCACK_<코드>` · 날짜 하나)은 늘 지운다(`PURGE_LIVE` 일 때). 지인 사회자 이름(`S.mcName`)은 이 속성이 `Y` 일 때만 지운다 — 파기 목록에 넣는 것은 대표님 확인 몫이라 기본 꺼짐. 실행 함수는 없다(속성만 넣는다). |
 | `adminCountsOnly` | **admin** | ★[COUNT_ONLY_1130 2026-11-30 COO 승인 J-1129-188 · 157 · 181] **숫자만** 세어 로그에 — 자료 정리 실제 삭제 스위치(PURGE_LIVE) · «자료정리기록» 마지막 줄 모드 · 돈 낸 사전 예약(계약금 확인 · 시험 · 취소 · 환불 뺌) · 상담 예약금만 낸 수 · 예식일 2027-06-30(인자로 바꿈) 이전 임시고정 승인 · 서명완료 수. 읽기만 · 이름 · 연락처 · 코드 없음. 편집기에서 ▶ 실행 → 실행 로그의 `[COUNT_ONLY_1130]` 한 줄을 COO 에 |
 | `adminRitualFiles`·`adminRitualFileGet`·`adminRitualFileOk` | **80_production** | [REC_ADMIN] 관리 화면 «두 분 목소리» 목록 · 들어 보기 · 확인 ✓ / 당일 콘솔 미리 받기(adminCall) |
 | `_rfPrepPut`·`_rfPrepPub`·`_rfPrepGet`·`_rfPrepForget` | **80_production** | ★[PREP_HUB_1123 2026-11-23] 마이페이지 «준비할 것» 파일(열쇠 `RF_PREP` — mr 축가 반주 · fx 준비한 순서 파일 · bl 덕담 원고 · sp 축사 원고) — 받기는 `handleRitualFile`(action `ritualFile`) 안에서 · 받은 기록 스크립트 속성 `RFPREP_<코드>`(st = trim · ready 는 관리 화면 다음 단계) · 직접 실행할 함수는 없다 |

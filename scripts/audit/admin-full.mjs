@@ -305,6 +305,45 @@ await step('이름판 · 가족 · 지인이 읽는 예식 → 한 줄만(만들
   await page.waitForFunction(() => /가족 · 지인이 직접 읽음 · 이름판 없음/.test(document.getElementById('admRf').textContent), null, { timeout: 8000 });
   if (await page.$('#admRf [data-dnmk]')) throw new Error('가족 · 지인 예식에 만들기 단추');
 }, { fns: ['adminRitualFiles'] });
+/* ★[MC_FRIEND_1205 J-1205-03] 지인 사회자 — 처리할 일 «사회 대본 전달» → «확인했어요»(진짜 클릭 · 확인 창) → MCACK_ 날짜 하나 → 줄 사라짐 · 상세 «진행» · 사회자 대본 화면(mc-script.html)
+   MC_SHOT=<폴더> 면 390 · 1280 사진을 남긴다(MC_FRIEND_1205_{queue,modal,detail,script}_{390,1280}.png) */
+const MC_SHOT = process.env.MC_SHOT || '';
+const mcShot = async (pg, tag, fn) => { if (!MC_SHOT) return; fs.mkdirSync(MC_SHOT, { recursive: true }); for (const w of [390, 1280]) { await pg.setViewportSize({ width: w, height: w === 390 ? 844 : 900 }); await pg.waitForTimeout(300); if (fn) await fn(); await pg.screenshot({ path: path.join(MC_SHOT, 'MC_FRIEND_1205_' + tag + '_' + w + '.png') }); } await pg.setViewportSize({ width: 390, height: 844 }); };
+cuF('ME-T006', G.PROD_TRACK_COL.ritual, JSON.stringify({ _v: 3, mc: '지인 사회자', S: { on: { song: 1, bless: 1, declare: 1 }, declHow: 'narr', declPick: 'A', mcName: '모의사회' }, summary: { flow: ['하객 맞이', '입장', '서약', '성혼 선언', '닫는 인사'] } }));
+SP.deleteProperty('MCACK_ME-T006');
+await step('처리할 일 · 사회 대본 전달 → 확인했어요(확인 창) → 줄 사라짐 [MC_FRIEND_1205]', async () => {
+  await home(); await vis(q('mcAck', 'ME-T006'));
+  const chip = await page.evaluate(() => { const b = document.querySelector('#queueWrap .qbtn[data-act="mcAck"][data-code="ME-T006"]'); const r = b && b.closest('.qrow'); return r ? r.innerText : ''; });
+  if (!/사회 대본 전달/.test(chip) || !/D-5/.test(chip) || !/확인했어요/.test(chip)) throw new Error('줄 글 ' + chip);
+  await mcShot(page, 'queue', async () => { await page.evaluate(() => { const b = document.querySelector('#queueWrap .qbtn[data-act="mcAck"][data-code="ME-T006"]'); const r = b && b.closest('.qrow'); if (r) window.scrollTo(0, Math.max(0, r.getBoundingClientRect().top + window.scrollY - 260)); }); await page.waitForTimeout(300); });
+  await page.click(q('mcAck', 'ME-T006')); await vis('#confirmModal.show #cm_yes');
+  const mt = await page.evaluate(() => document.getElementById('confirmModal').innerText);
+  if (!/사회 대본 전달을 확인했나요/.test(mt)) throw new Error('확인 창 ' + mt);
+  await mcShot(page, 'modal');
+  await confirmYes(); await home();
+  if (await page.$(q('mcAck', 'ME-T006'))) throw new Error('누른 뒤에도 줄이 남음');
+}, { fns: ['adminMcAck', 'adminHome'], check: () => (/^\d{4}-\d{2}-\d{2}$/.test(String(SP.getProperty('MCACK_ME-T006') || '')) ? '' : 'MCACK_ = ' + SP.getProperty('MCACK_ME-T006')) });
+await step('상세 · 진행: 지인 사회자 · 이름 · 사회 대본 전달 확인함 [MC_FRIEND_1205]', async () => {
+  await openDet('ME-T006'); await page.click('#detailBody .mt[data-mt="tracks"]').catch(() => {});
+  await page.waitForFunction(() => /진행\s*지인 사회자 · 모의사회/.test(document.getElementById('detailBody').innerText), null, { timeout: 8000 });
+  const t = await page.evaluate(() => document.getElementById('detailBody').innerText);
+  if (!/사회 대본 전달\s*\d{2}\/\d{2} 확인함/.test(t)) throw new Error('확인 줄 없음');
+  await mcShot(page, 'detail', async () => { await page.evaluate(() => { const k = Array.from(document.querySelectorAll('#detailBody .kv .k')).find((x) => x.textContent === '진행'); if (k) window.scrollTo(0, Math.max(0, k.getBoundingClientRect().top + window.scrollY - 260)); }); await page.waitForTimeout(300); });
+}, { fns: ['adminDetail'] });
+await step('사회자 대본 화면(mc-script.html · 서명 열쇠 · 진짜 mcScriptView) [MC_FRIEND_1205]', async () => {
+  const wedT = cg('ME-T006', '예식일'), close = G._mcClosesAt_(G._ymdOf(wedT)), tok = G._mcToken_('ME-T006', close);
+  const p2 = (await eng.newPage({ port: PORT, viewport: { width: 390, height: 844 } })).page;
+  await p2.route('**script.google.com**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: serve(route.request().postData() || '{}') }));
+  await p2.goto(`http://localhost:${PORT}/mc-script.html?t=${tok}`, { waitUntil: 'domcontentloaded' });
+  await p2.waitForSelector('#doc:not([hidden])', { timeout: 8000 });
+  const t = await p2.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+  for (const w of ['사회 대본', '모의신랑 · 모의신부', '사회 · 모의사회', '하객 맞이', '닫는 인사', '장면별 글은 준비되는 대로']) if (t.indexOf(w) < 0) throw new Error('«' + w + '» 없음 · ' + t.slice(0, 300));
+  await mcShot(p2, 'script');
+  await p2.goto(`http://localhost:${PORT}/mc-script.html?t=${tok.slice(0, -1)}${tok.slice(-1) === 'A' ? 'B' : 'A'}`, { waitUntil: 'domcontentloaded' });
+  await p2.waitForFunction(() => /링크를 열 수 없어요/.test(document.getElementById('msg').textContent), null, { timeout: 8000 });
+  calls.filter((c) => c.action === 'mcScriptView' && !c.ok).forEach((c) => { c.expected = true; });   // 일부러 바꾼 서명
+  await p2.close();
+}, { fns: ['mcScriptView'], allowFail: /mcScriptView/ });
 await step('되돌아온 홈(처리 결과가 홈에 반영)', home, { fns: ['adminHome'] });
 
 /* 밖으로 나간 것 = 기록만 · 진짜 주소로 나간 요청 0 */

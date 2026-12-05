@@ -2805,6 +2805,8 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       case 'saveProductionTrack':return jsonOut(handleSaveProductionTrack(body));
       case 'seatView':           return jsonOut(handleSeatView(body));   // 좌석 배치도 공개 조회(무인증·토큰) — seat.html
       case 'guideView':          return jsonOut(handleGuideView(body));  // 하객 안내 허브 공개 조회(무인증·토큰) — guide.html
+      case 'mcScriptLink':       return jsonOut(handleMcScriptLink(body));   // [MC_FRIEND_1205] 지인 사회자 대본 링크 받기(로그인 토큰 · 그 부부 것만) — 80_production
+      case 'mcScriptView':       return jsonOut(handleMcScriptView(body));   // [MC_FRIEND_1205] 지인 사회자 대본 보기(무인증 · 서명 열쇠 · 예식 + 30일 닫힘) — mc-script.html
       case 'ritualFile':         return jsonOut(handleRitualFile(body));  // [RITUAL_FILE 2026-09-27] 식순 빌더 두 분 목소리 녹음 올리기(로그인 토큰) — 80_production
       case 'ritualFileGet':      return jsonOut(handleRitualFileGet(body));  // [REC_UPLOAD 2026-09-27] 올린 두 분 녹음을 두 분 계정으로만 다시 받기(공개 주소 없음) — 80_production
       case 'ritualFilePurgeMine': return jsonOut(handleRitualFilePurgeMine(body));  // [VOICE_KEEP 2026-09-28] 두 분이 먼저 «목소리 파일 모두 지우기» — 80_production

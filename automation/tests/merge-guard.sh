@@ -25813,3 +25813,28 @@ chk 'aria-label="혼주라는 이름, 주인공이라는 이름 낭독 듣기"' 
 chk 'aria-label="신혼여행 첫날, 가장 깨어있기 위하여 낭독 듣기"' index.html 1
 chk 'HOME_TWO_REVERT_1205' scripts/audit/section-rhythm.mjs 2
 chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
+# ★[MC_FRIEND_1205 2026-12-05 J-1205-03 · 7-0] 지인 사회자 — 값 한 곳 · 관리 할 일 · «확인했어요»(MCACK_ 날짜 하나) · 대본 링크(서명 · 예식 + 30일) · 보기 입구 · 30일 정리
+chk "var MC_FRIEND_VALUES = \['지인 사회자'\];" automation/platform/80_production.gs 1
+chk "  return !!rd && typeof rd === 'object' && MC_FRIEND_VALUES.indexOf(String(rd.mc == null ? '' : rd.mc).trim()) > -1;" automation/platform/80_production.gs 1
+nochk "rd.S.mc)" automation/platform/80_production.gs   # [MC_FRIEND_1205] S.mc 는 빌더 복원용 — 읽지 않는다
+chk "function handleMcScriptLink(body) { _gsr_();   // \[MC_FRIEND_1205\]" automation/platform/80_production.gs 1
+chk "function handleMcScriptView(body) { _gsr_();   // \[MC_FRIEND_1205\]" automation/platform/80_production.gs 1
+chk "function adminMcAck(code) { _requireAdmin();   // \[MC_FRIEND_1205\]" automation/platform/80_production.gs 1
+chk "    if (_mcSig_(code, closesAt) !== sig) continue;" automation/platform/80_production.gs 1
+chk "  if (_kstYmd(new Date()) > closesAt) return { ok: false, closed: true, ecode: 'G0', error: '링크가 닫혔어요' };   // 시트를 읽기 전에 닫는다" automation/platform/80_production.gs 1
+chk "  PropertiesService.getScriptProperties().setProperty('MCACK_' + code, today);" automation/platform/80_production.gs 1
+chk "&& !_mcAckOk_(_pmProps()\['MCACK_' + code\], _mcW))" automation/admin/admin.gs 1
+chk "      adminMcAck: adminMcAck,   // \[MC_FRIEND_1205\]" automation/admin/admin.gs 1
+chk "\['원고', _pgScripts_\], \['사회 대본', _pgMc_\]" automation/platform/70_journey.gs 1
+chk "  var nameOn = String(all.MC_NAME_PURGE_ON || '') === 'Y';   // \[MC_FRIEND_1205\]" automation/platform/70_journey.gs 1
+chk "      case 'mcScriptLink':       return jsonOut(handleMcScriptLink(body));" automation/consultation/consultation-booking.gs 1
+chk "      case 'mcScriptView':       return jsonOut(handleMcScriptView(body));" automation/consultation/consultation-booking.gs 1
+chk "'pvThumbs', 'mcScriptLink'\]," automation/platform/95_notify.gs 1
+chk "'getCouple', 'mcScriptView'\]," automation/platform/95_notify.gs 1
+chk "var inlineKinds={ '사회대본확인':'mcAck'," admin.html 1
+chk "runAct(\['adminMcAck',code\],code,'확인했어요');" admin.html 1
+chk "      +row('진행', (d&&d.mc&&d.mc.friend)?('지인 사회자'+(d.mc.name?(' · '+d.mc.name):'')):'')" admin.html 1
+chk '<meta name="robots" content="noindex, nofollow"><!-- \[MC_FRIEND_1205\]' mc-script.html 1
+chk '<meta name="referrer" content="no-referrer">' mc-script.html 1
+nochk "innerHTML" mc-script.html   # [MC_FRIEND_1205] 대본 글은 textContent 로만
+if command -v node >/dev/null 2>&1; then node scripts/audit/mc-friend-1205.mjs >/dev/null 2>&1; _mcf=$?; if [ "$_mcf" != 0 ]; then echo "FAIL mc-friend-1205: 지인 사회자 할 일 · 확인 · 대본 링크 · 보기 입구 · 30일 정리가 어긋났습니다 — node scripts/audit/mc-friend-1205.mjs [MC_FRIEND_1205]"; fail=1; else echo "ok mc-friend-1205 [MC_FRIEND_1205]"; fi; fi

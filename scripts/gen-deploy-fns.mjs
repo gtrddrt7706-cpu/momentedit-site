@@ -142,6 +142,7 @@ const PROPS = {
   REC_PUT_FID: ['state'],   /* [REC_PUT_1013] 서버가 추천 곡 파일을 받아 넣는 폴더(ME_추천곡) id — 처음 받을 때 찾거나 만든다 */
   REC_FID: ['state'],   /* [REC_SONG_1012] 입장 «추천 곡» 드라이브 폴더(ME_추천곡 · songs.json 이 든 것) id — 서버가 처음 찾을 때 적고, 폴더가 사라지면 다시 찾는다 */
   BED_FID: ['state'],   /* [BGM_PREVIEW_1024] 구간 음악 드라이브 폴더(ME_구간곡) id — 서버가 처음 찾을 때 적는다 · 사장님이 그 폴더에 곡 파일을 올린다 */
+  MCACK_: ['state'],   /* [MC_FRIEND_1205] 지인 사회자 «사회 대본 전달 확인» 날짜 하나(이름 · 연락처 없음 · 예식 + 30일 하루 정리에서 지움) */
   RFDN_: ['state'],   /* [DN_ADMIN_1204] 성혼 선언 이름판 기록(dn · dn2 · 만들 때 이름 원문 = 개인정보 · 30일 정리 · 고객 «모두 지우기» 때 지움) */
   RF_: ['state'], RFOK_: ['state'], RFGONE_: ['state'],   /* [RITUAL_FILE · REC_ADMIN · REC_PURGE] 두 분 목소리 — 코드별 드라이브 폴더 · 스튜디오 확인 ✓ · 30일 지운 날(코드가 뒤에 붙는 접두사) */
 
@@ -182,6 +183,7 @@ const PROPS = {
 
   /* option */
   ADMIN_ALERT_EMAIL: ['option', '관리자 경고 메일 수신처'],
+  MC_NAME_PURGE_ON: ['option', 'Y 이면 예식 + 30일 지난 지인 사회자 이름(S.mcName)을 하루 정리에서 지움(기본 = 꺼짐 · 대표님 확인 뒤) [MC_FRIEND_1205]'],
   ADMIN_LEGACY_ID_OK: ['option', 'N 이면 @ 없는 옛 관리자 아이디 로그인 끔(기본 = 받음 · 전환 기간) [ADMIN_LEGACY_ID_1205]'],
   ADMIN_PHONE: ['option', '관리자 테스트 문자 수신처 (관리자 알림은 메일 전용)'],
   ADMIN_OWNER_EMAILS: ['option', '편집기 소유자 메일(쉼표) — 비어도 소유자 본인 실행은 통과 · 값은 공개 글에 적지 않음 [OWNER_MAIL_PROP_1204]'],
