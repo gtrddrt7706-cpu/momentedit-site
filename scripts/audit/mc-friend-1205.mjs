@@ -198,9 +198,9 @@ ok('⑧-4 관리 화면 — 큐 단추(사회대본확인 → mcAck → adminMcA
 
 const CLINE = "if(String(rd.mc==null?'':rd.mc).trim()==='지인 사회자') _cS.mc='지인 사회자'; else delete _cS.mc;";
 const cons = (rd) => { const s3d = rd.S || {}; return vm.runInNewContext('(function(rd, s3d){ var _cS=JSON.parse(JSON.stringify(s3d)); ' + CLINE + ' return _cS; })', {})(rd, s3d); };
-const cF = cons({ mc: ' 지인 사회자 ', S: { mcName: '김사회', vow: 'Y' } }), cN = cons({ mc: '없음', S: { mc: '지인 사회자', mcName: '' } }), cK = cons({ S: { mc: '지인 사회자' } });
+const cF = cons({ mc: ' 지인 사회자 ', S: { mcName: '김사회', vow: 'Y' } }), cN = cons({ mc: '없음', S: { mc: '지인 사회자', mcName: '박사회' } }), cK = cons({ S: { mc: '지인 사회자' } });
 ok('⑧-7 당일 콘솔 링크 S — 지인 사회자면 mc 실림(이름은 S 복사로) · «없음» · 열쇠 없음이면 mc 안 실림(옛 S.mc 도 걷음) [MC_CONSOLE_1205]',
-  AHTML.includes('var _cS=JSON.parse(JSON.stringify(s3d)); ' + CLINE) && cF.mc === '지인 사회자' && cF.mcName === '김사회' && cF.vow === 'Y' && !('mc' in cN) && !('mc' in cK), [cF, cN, cK]);
+  AHTML.includes('var _cS=JSON.parse(JSON.stringify(s3d)); ' + CLINE) && cF.mc === '지인 사회자' && cF.mcName === '김사회' && cF.vow === 'Y' && !('mc' in cN) && cN.mcName === '박사회' && !('mc' in cK), [cF, cN, cK]);   // ③ «없음»이어도 S 에 남은 이름은 그대로 넘어감(콘솔이 mc 없으면 안 씀 · 30일 정리 길)
 const PRIV = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8');
 ok('⑧-5 mc-script.html — 새 꼴(r.cust · r.mcName · r.closesAt)을 읽고 옛 칸(r.names · r.scenes · r.wed)은 읽지 않는다 · 닫히는 날 전날까지 «열려요»',
   /r\.cust/.test(PAGE) && !/r\.names|r\.scenes|r\.wed\b|r\.src/.test(PAGE) && /md\(prev\(r\.closesAt\)\)/.test(PAGE));
