@@ -1,0 +1,76 @@
+# 맥미니 야간 점검 · 밤 백업 — [MACMINI_SETUP_1205] «바로 6» ③ · ⑤ (6-0 · 2026-12-05)
+#   ⑤ site 저장소 밤 백업: git bundle 하나(모든 가지 · 태그) · 맥미니 runner 홈에 7일치 · FileVault 로 디스크 암호화.
+#   ③ 야간 점검: 디스크 여유 · macOS 업데이트 있음 · 러너 판 · 백업 성공 — 문제가 있을 때만 이슈 «맥미니 야간 점검» 한 건.
+#      같은 문제가 이어지면 그 이슈 본문만 고친다(새 알림 없음). 다 괜찮아지면 스스로 닫는다.
+#      업데이트는 «알리기만» — 설치는 대표님이 정한 때(자동 설치는 install.sh 3단계에서 꺼 둠).
+# ★[MACMINI_GATE] 저장소 변수 MACMINI_ON == '1' 일 때만(공개인 동안 꺼 둠). 기본 GITHUB_TOKEN 만 쓴다.
+name: macmini 야간 점검 · 백업
+on:
+  schedule:
+    - cron: '41 18 * * *'   # UTC 18:41 = 한국 03:41 (nightly-screen 03:00 과 겹치지 않게)
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: macmini-nightly
+  cancel-in-progress: false
+jobs:
+  nightly:
+    if: vars.MACMINI_ON == '1'
+    runs-on: [self-hosted, macmini]
+    timeout-minutes: 30
+    env:
+      DISK_MIN_GB: '20'
+      KEEP_DAYS: '7'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0              # 모든 가지 · 태그 · 이력(백업이니 얕게 받지 않는다)
+          persist-credentials: false  # 토큰을 디스크의 .git/config 에 남기지 않는다
+      - name: 밤 백업(git bundle · 7일치)
+        id: backup
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          B="$HOME/backup"; mkdir -p "$B"; chmod 700 "$B"
+          f="$B/site-$(date +%Y%m%d).bundle"
+          git bundle create "$f.tmp" --all
+          git bundle verify "$f.tmp" > /dev/null
+          mv -f "$f.tmp" "$f"
+          ls -1t "$B"/site-*.bundle | tail -n +"$((KEEP_DAYS + 1))" | while IFS= read -r old; do rm -f "$old"; done
+          echo "백업 $(basename "$f") · $(du -h "$f" | cut -f1) · 보관 $(ls -1 "$B"/site-*.bundle | wc -l | tr -d ' ')개"
+      - name: 점검
+        id: check
+        shell: bash
+        env:
+          BACKUP_OK: ${{ steps.backup.outcome }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          P="$RUNNER_TEMP/problems.txt"; : > "$P"
+          free=$(df -k / | awk 'NR==2 {print int($4 / 1048576)}')
+          echo "디스크 여유 ${free}GB"
+          [ "$free" -lt "$DISK_MIN_GB" ] && echo "디스크 여유 ${free}GB (${DISK_MIN_GB}GB 아래) · 오래된 파일 정리 필요" >> "$P"
+          if su=$(softwareupdate -l 2>&1); then
+            ups=$(printf '%s\n' "$su" | sed -n 's/^\* Label: //p' | paste -sd ',' - | sed 's/,/ · /g')
+            echo "업데이트: ${ups:-없음}"
+            [ -n "$ups" ] && echo "macOS 업데이트 있음: $ups · 설치는 대표님이 정한 때(설치 뒤 로그인 한 번)" >> "$P"
+          else
+            echo "업데이트 확인이 돌지 못했어요: $(printf '%s' "$su" | tail -n 1)" >> "$P"
+          fi
+          cur=$("$HOME/actions-runner-1/bin/Runner.Listener" --version 2>/dev/null | head -n 1 || true)
+          new=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/actions/runner/releases/latest | sed -n 's/.*"tag_name": *"v\([0-9.]*\)".*/\1/p' | head -n 1 || true)
+          echo "러너 ${cur:-?} · 최신 ${new:-?}"
+          [ -n "$cur" ] && [ -n "$new" ] && [ "$cur" != "$new" ] && echo "러너 판 $cur → 최신 $new (보통 다음 검사 때 스스로 올라감 · 이틀 넘게 이어지면 확인)" >> "$P"
+          [ "$BACKUP_OK" = "success" ] || echo "밤 백업 실패 · 이 실행의 «밤 백업» 칸 로그 확인" >> "$P"
+          echo "문제 $(grep -c . "$P" || true)건"
+      - name: 알림(문제 있을 때만 · 같은 이슈 다시 씀)
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = require(`${process.env.GITHUB_WORKSPACE}/scripts/macmini/issue.cjs`);
+            const problems = fs.readFileSync(`${process.env.RUNNER_TEMP}/problems.txt`, 'utf8').split('\n');
+            await report({ github, context, core }, { title: '맥미니 야간 점검', problems,
+              footer: `실행 기록: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}` });
