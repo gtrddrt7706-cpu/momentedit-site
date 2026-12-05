@@ -55,11 +55,13 @@ const RETIRED_SLOT = (() => {
   return out;
 })();
 
-const ghost = [], gone = [], stale = [], retired = [];
+const KEEP_SLOT = (() => { try { return new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/plans/식순연구/창고보관_1205.json'), 'utf8')).clips); } catch (e) { return new Set(); } })();   // ★[KEEP_SLOT_1205 · CEO 23:37 원칙 ④]
+const ghost = [], gone = [], stale = [], retired = [], kept = [];
 for (const [id, e] of Object.entries(idx.slots || {})) {
   if (!slot.has(id)) {
     const f = id.split('#')[0].replace(/^\d+_/, '');
     if (RETIRED_SLOT.has(f)) { retired.push(id); continue; }   // [RETIRED_SLOT]
+    if (KEEP_SLOT.has(id.split('#')[0])) { kept.push(id); continue; }   // ★[KEEP_SLOT_1205] 보관 클립(지우지 않는다)
     ghost.push(id); continue;
   }
   const f = path.join(LIB, id.split('#')[0], id.split('#')[1] + '.flac');
@@ -70,6 +72,7 @@ const have = Object.keys(idx.slots || {}).length - ghost.length - gone.length;
 console.log(`[SENT_LIB_CHECK] 대장 ${slot.size}자리 · 창고 ${Object.keys(idx.slots || {}).length}자리 · 쓸 수 있는 것 ${have - stale.length}`);
 if (stale.length) console.log(`   · 글이 바뀌어 낡은 자리 ${stale.length}개 — 다시 받으면 됩니다(빨강 아님)`);
 if (retired.length) console.log(`   · 폐지한 클립의 자리 ${retired.length}개 — 봐줍니다 [RETIRED_SLOT]: ${[...new Set(retired.map((x) => x.split('#')[0]))].join(' · ')}`);
+if (kept.length) console.log(`   · 보관 클립의 옛 자리 ${kept.length}개 — 지우지 않습니다 [KEEP_SLOT_1205]: ${[...new Set(kept.map((x) => x.split('#')[0]))].join(' · ')}`);
 if (ghost.length || gone.length) {
   if (ghost.length) { console.log(`\n✗ 대장에 «없는» 자리가 창고에 ${ghost.length}개 — 문안이 줄었는데 창고가 안 따라왔습니다:`); ghost.slice(0, 8).forEach((x) => console.log('    ' + x)); }
   if (gone.length) { console.log(`\n✗ 창고 대장이 가리키는 «파일이 없는» 자리 ${gone.length}개:`); gone.slice(0, 8).forEach((x) => console.log('    ' + x)); }
