@@ -4629,6 +4629,24 @@
    "fn": "buildConsultState",
    "mark": "DEP_ACCT_PICKED_1205",
    "why": "상담 카드 예약금 입금 전(시간선택완료) — 입금 계좌 · 예금주를 함께 싣는다 · 옛것이면 마이페이지에 계좌 칸이 안 보인다(일정 화면에만)"
+  },
+  {
+   "file": "admin",
+   "fn": "adminLogin",
+   "mark": "ADMIN_EMAIL_LOGIN_1205",
+   "why": "틀림 문구 «이메일 또는 비밀번호가 올바르지 않습니다»(ADMIN_EMAIL_LOGIN_1205) · 옛것이면 «아이디 또는 …» 이 이메일 화면에 뜬다"
+  },
+  {
+   "file": "admin",
+   "fn": "adminAccountsShape",
+   "mark": "ADMIN_EMAIL_LOGIN_1205",
+   "why": "새 함수 — 관리자 계정 꼴 세기(ADMIN_EMAIL_LOGIN_1205) · 옛것이면 편집기 목록에 없다"
+  },
+  {
+   "file": "admin",
+   "fn": "removeAdminAccount",
+   "mark": "ADMIN_EMAIL_LOGIN_1205",
+   "why": "새 함수 — 관리자 계정 지우기 · 마지막 계정 거절(ADMIN_EMAIL_LOGIN_1205) · 옛것이면 편집기 목록에 없다"
   }
  ],
  "fns": {

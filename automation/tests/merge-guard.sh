@@ -25741,3 +25741,22 @@ chk "디렉터가 확인 후 확정해드려요.'" mypage.html 1
 # 예외(부장 13:40): 애프터 웨딩 제목 «예식 후의 시간, 안내해 드릴게요»는 사장님 확정 글(DN_INTRO_SHORT_1102)이라 띄어쓰기도 그대로 — «해 드려» 검사엔 «드릴»이라 걸리지 않는다 · 그대로인지는 아래 한 줄이 지킨다
 chk "trkShell(1,'예식 후의 시간, 안내해 드릴게요'," mypage.html 1
 chk "_errLine(d,'P','디렉터가 바로 확인해드릴게요')" mypage.html 1
+# ── 2026-12-05 7-8 · J-1205-05 (대표님 13:31 · 7-0) — 관리자 로그인은 이메일 꼴 [ADMIN_EMAIL_LOGIN_1205]
+chk '<label for="lgId">이메일</label><input type="email" id="lgId" inputmode="email" autocomplete="username"' admin.html 1
+chk "var id=\$('lgId').value.trim().toLowerCase(), pw=\$('lgPw').value;" admin.html 1
+chk "\$('lgErr').textContent='이메일 주소 전체를 넣어 주세요.'; return; }" admin.html 1   # @ 없는 옛 아이디는 서버를 부르지 않는다
+nochk "아이디·비밀번호를 입력해 주세요" admin.html
+chk "error: '이메일 또는 비밀번호가 올바르지 않습니다.' };" automation/admin/admin.gs 1
+chk 'function adminAccountsShape() { _requireAdmin();' automation/admin/admin.gs 1
+chk 'function removeAdminAccount(id) { _requireAdmin();' automation/admin/admin.gs 1
+chk 'if (n <= 1) {' automation/admin/admin.gs 1   # 마지막 계정은 못 지운다
+nochk 'adminAccountsShape:' automation/admin/admin.gs   # 편집기만(adminCall 에 두지 않는다)
+nochk 'removeAdminAccount:' automation/admin/admin.gs
+chk 'adminAccountsShape' docs/rules/gas.md 1
+chk 'removeAdminAccount' docs/rules/gas.md 1
+chk 'ADMIN_EMAIL_LOGIN_1205' scripts/audit/admin-full.mjs 1
+# ── 2026-12-05 7-8 · 대표님 13:33 · 7-0 — 관리 화면 창 안 체크칸은 작은 네모(빈 큰 네모 · 체크 안 보임 고침) [MODAL_CHECKBOX_1205]
+chk '.modal input\[type=checkbox\],.modal input\[type=radio\]{width:20px;min-width:20px;height:20px;min-height:20px;flex:0 0 auto;margin:0;padding:0;border-radius:4px;-webkit-appearance:auto;appearance:auto;' admin.html 1
+nochk 'color:#b3261e"><input type="checkbox" id="rqBossOk">' admin.html   # 확정 체크 글은 보통 글색(빨강은 오류처럼 보인다)
+nochk 'id="fSlotOpen" style="margin-top:3px;flex-shrink:0;width:16px' admin.html   # 창 공통 체크칸 크기
+if command -v node >/dev/null 2>&1; then node scripts/audit/admin-email-login.mjs >/dev/null 2>&1; _ael=$?; if [ "$_ael" != 0 ]; then echo "FAIL admin-email-login: 관리자 이메일 로그인 · 계정 꼴 세기 · 마지막 계정 지움 거절이 어긋났습니다 — node scripts/audit/admin-email-login.mjs [ADMIN_EMAIL_LOGIN_1205]"; fail=1; else echo "ok admin-email-login [ADMIN_EMAIL_LOGIN_1205]"; fi; fi
