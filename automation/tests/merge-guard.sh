@@ -21035,7 +21035,7 @@ chk "filter(function(v){ return !(S.course==='record'&&v==='E'); })" order-previ
 chk '오늘의 두 주인공을 만나 뵙기 전에 먼저 영상으로 함께하겠습니다.' assets/ritual-open.js 1   # 128 = NN
 chk '양가 어머님께서 화촉에 불을 밝히실 때, 내빈 여러분들도 같은 마음으로 행복을 빌어 주시면 대단히 감사하겠습니다.' assets/ritual-open.js 1   # 91 = WW5
 chk '묵묵히 가지를 뻗어주신 우리들의 아버지입니다.' assets/ritual-open.js 1   # 191 = SS 41
-chk "이제 두 분께서는 자리에 착석해 주시기 바랍니다.'" assets/ritual-open.js 1   # 한 줄에 셋   # 138 · 146 · 147 = U1 79
+chk '자리로 돌아가셔도 좋습니다.' assets/ritual-open.js 3   # [NARR_138_1206] 138 · 146 · 147 끝 줄 = 대표님 고른 판 녹음 대본(146 · 147 은 #2017 NARR_PR1_TEXT_1205 · 138 은 12/06) · 옛 U1 79 «이제 두 분께서는 자리에 착석해 주시기 바랍니다.» 핀을 바꿈
 nochk '불을 밝혀 주신 두 분은, 이제 자리로 돌아가 예식을 지켜봐 주십시오.' assets/ritual-open.js   # G2 AI 글 걷음
 chk '곧바로 순서를 시작하겠습니다. 자리에 착석해 주시길 바랍니다. 원활한 진행을 위해 주머니 속' order-preview.html 1   # 두 분 유쾌 g3 = 122 글
 chk 'PASTE_ORDER_VOICE_1023' scripts/check-paste-format.mjs 1   # [REVIEW28_1023] 같은 글 · 다른 화자 = 다른 녹음(못 잰 줄)
@@ -25865,6 +25865,7 @@ chk 'CI_LIGHT_1205' docs/rules/배포.md 1
 chk '하객석은 지정석' api/_kb.js 1   # [SEAT_ASSIGNED_1205] 1-0 결정 · 챗봇이 «아무 데나 앉아도 되나요?»에 지정석이라고 답한다
 # ★★[NARR_KEEP_1205] 나레이션 소리 지우기 0 · 덮을 땐 옛 판을 _src/picks/<번호_슬러그>/past/ 에 — PR 마다 CI 가 base 와 대어 본다(가벼운 판에서도) · 여기서는 깨 보기만
 chk 'NARR_KEEP_1205' scripts/audit/narr-keep.mjs 1
+chk 'core.quotepath=false' scripts/audit/narr-keep.mjs 1   # [NARR_138_1206] 한글 옛 판 이름(«…_1206전_…» · «…_1204전_…») 을 past 에서 찾게
 # ★★[KEEP_SLOT_1205 · CEO 23:37 «하나라도 잃지 않게» ④] 반영 PR1 로 문장 수가 바뀐 27클립 — 문장 창고 옛 자리는 지우지(--prune) · 옮겨 덮지(--rebind) 않는다 · 목록 docs/plans/식순연구/창고보관_1205.json
 chk 'KEEP_SLOT_1205' scripts/sent-lib.mjs 3
 chk 'KEEP_SLOT_1205' scripts/audit/sent-lib-check.mjs 2
