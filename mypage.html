@@ -2578,8 +2578,9 @@ function contractSrc(product, docVersion){
   if(/스냅|snap/i.test(String(product||''))){
     if(v==='snap-v1.0') return '/contract/archive/snap-v1-0.html';
     if(v==='snap-v1.1') return '/contract/archive/snap-v1-1.html';
+    if(v==='snap-v1.3') return '/contract/archive/snap-v1-3.html';   // [CONTRACT_SNAP_V14 · SNAP_NO_DISC_1205] Snap v1.3 서명자는 600,000원 판 보존본
     if(v==='snap-v1.2') return '/contract/archive/snap-v1-2.html';   // [CONTRACT_SNAP_V13 · DRESS_WORD_1204] Snap v1.2 서명자는 «의상 시착 2벌»이 적힌 보존본을 연다(v1.3 은 «드레스 시착»)
-    return '/contract/snap-v1-0.html';   // 현행(snap-v1.3)
+    return '/contract/snap-v1-0.html';   // 현행(snap-v1.4)
   }
   if(v==='v1.1') return '/contract/archive/v1-1.html';
   if(v==='v1.2') return '/contract/archive/v1-2.html';
@@ -2599,9 +2600,10 @@ function contractSrc(product, docVersion){
   if(v==='v1.9') return '/contract/archive/v1-9.html';   // [CONTRACT_V110] v1.9 서명자는 그 판 보존본으로
   if(v==='v1.18') return '/contract/archive/v1-18.html';   // [CONTRACT_V119] v1.18 서명자는 예우 한 줄(13조④ 보정 +10) · 4조 금품 항 없는 보존본을 연다
   if(v==='v1.17') return '/contract/archive/v1-17.html';   // [CONTRACT_V118] v1.17 서명자는 결제 «계좌이체만»이 적힌 보존본을 연다(v1.18 은 카드 또는 계좌이체)
+  if(v==='v1.21') return '/contract/archive/v1-21.html';   // [CONTRACT_V122 · SNAP_NO_DISC_1205] v1.21 서명자는 웨딩스냅 «600,000원(정가 · 운영 초기 한정)» 줄이 적힌 보존본을 연다
   if(v==='v1.20') return '/contract/archive/v1-20.html';   // [CONTRACT_V121 · HONOR_TEN_1205] v1.20 서명자는 사전 예약 보정 셀렉트 8장(종전 판 10장 단서)이 적힌 보존본을 연다
   if(v==='v1.19') return '/contract/archive/v1-19.html';   // [CONTRACT_V120 · DRESS_WORD_1204] v1.19 서명자는 «의상 시착» · 신랑 예복 확인 줄 없는 보존본을 연다
-  return '/contract/v1-1.html';   // 현행(v1.21) — ★인상 때 이 주석도 같이 고칠 것. 낡은 채로 두면 다음 사람이 보존본 분기를 잘못 읽는다
+  return '/contract/v1-1.html';   // 현행(v1.22) — ★인상 때 이 주석도 같이 고칠 것. 낡은 채로 두면 다음 사람이 보존본 분기를 잘못 읽는다
 }
 
 // [02-3 Phase2] 본계약서 인뷰어 — 인증된 마이페이지 안에서 v1-1 계약서를 고객 정보로 채워 전체화면으로 띄운다.
@@ -5014,7 +5016,7 @@ function _payWord(d){ return (((d||window._mpStateD||{}).product)==='웨딩스�
 /* ★[BAL_MINI_ONE 2026-09-26 · pay-4 · snap-5] 잔금 카드가 **메인에 뜨는가**를 한 곳에서 판정한다.
    renderBalance 는 마감 D-30 부터 한 줄 카드(그 전엔 숨김) · 입금 신고 뒤엔 «확인 중» 카드를 띄우는데,
    NEXT 로드맵은 «서버가 balance 를 줬는가»만 보고 «잔금» 줄을 뺐다. 서버는 시그니처 중도금 확인 뒤 · 스냅 입금완료부터
-   날짜와 상관없이 balance 를 주므로, 그 뒤 ~ D-31 동안 잔금(165만 원 · 스냅 48만 원)이 메인 어디에도 없었다(약 4개월).
+   날짜와 상관없이 balance 를 주므로, 그 뒤 ~ D-31 동안 잔금(165만 원 · 스냅 64만 원 · 옛 60만 판 48만 원)이 메인 어디에도 없었다(약 4개월).
    ★카드와 줄이 같은 값을 봐야 «카드도 줄도 없는» 구간이 안 생긴다 — D-30 은 이 상수 하나다. */
 var BAL_MINI_DAYS = 30;
 function _balOnMain(b){ return !!(b && !b.confirmed && (b.status==='완료신호' || (b.dday!=null && b.dday<=BAL_MINI_DAYS))); }

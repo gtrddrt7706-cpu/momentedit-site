@@ -1931,7 +1931,7 @@ chk 'AI 음성으로 미리 제작되며' mypage.html 1                  # 판�
 chk 'AI 음성으로 미리 제작되며' contract/v1-1.html 1
 chk 'CONTRACT_V16' mypage.html 2                              # v1.5→보존본 매핑 + 넷째 줄 주석
 chk "archive/v1-5" mypage.html 1                              # 옛 서명자 열람 경로
-chk "docVersion: 'v1.21'" automation/platform/70_journey.gs 1  # 서명 스냅샷 버전(GAS 재배포 필요) — v1.7=금액 인상[PRICE_2026_08]
+chk "docVersion: 'v1.22'" automation/platform/70_journey.gs 1  # 서명 스냅샷 버전(GAS 재배포 필요) — v1.7=금액 인상[PRICE_2026_08]
 chk '정성껏 고른 목소리로 진행됩니다' assets/ritual-data.js 2   # ★[REVIEW31_1023 검토 157-1] 01 · 02 = G4 표 2 «다정» 판 · ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «미리 준비한 안내 음성으로 진행…» · 옛 주석 ①하객 맞이 음성(완곡)
 chk 'AI 음성 안내로 진행합니다' admin.html 1                   # ②식순지 인쇄물(명시)
 nochk '식순지엔 AI 음성 안내로 적혀요' order-preview.html      # 빌더 화면에서는 뺀 줄
@@ -2626,7 +2626,7 @@ chk 'archive/v1-4.html' mypage.html 1
 # [CONTRACT_V16 2026-08-13] 계약서 v1.6(AI 음성 안내 확인 줄) · v1.5 서명자는 보존본으로 열람
 chk 'archive/v1-5.html' admin.html 1
 chk 'archive/v1-5.html' mypage.html 1
-chk "docVersion: 'v1.21'" automation/platform/70_journey.gs 1
+chk "docVersion: 'v1.22'" automation/platform/70_journey.gs 1
 
 # [FILE_NO_SOURCE] mp3 번호는 엔진(RitualCue.fileOf = FILES 인덱스+1)에서만 온다.
 #   ★대본 생성기가 1부터 세어 붙이던 시절, 폐지 클립(53 narr-ringwarm-out)이 FILES 에 자리로
@@ -4201,7 +4201,7 @@ fi
 chk "'시그니처': { 평일: 2500000, 주말: 3300000 }" automation/platform/70_journey.gs 1
 chk 'value="2400000">평일 · 240만 (8/15 인상 전)' admin.html 1
 chk 'v1\.20' contract/v1-1.html 6   # [CONTRACT_V120 2026-12-04 드레스 시착 · 신랑 예복 · 메타 · hero · 예시 · 서명 줄 · 꼬리 · 머리 주석] [CONTRACT_V119 2026-11-30 금품 · 예우 두 단계 · 메타 · hero · 예시 · 서명 줄 · 꼬리 · 머리 주석] [CONTRACT_V118 2026-11-22 결제 수단 · 메타 · hero · 예시 · 서명 줄 · 꼬리 · 머리 주석] [CONTRACT_V117 2026-11-22 하객 35명 · 메타 · hero · 예시 · 서명 줄 · 꼬리 · 머리 주석] [CONTRACT_V116 · 머리 주석 포함] [CONTRACT_V115] [CONTRACT_V114] [CONTRACT_V113] [CONTRACT_V111] [CONTRACT_V110] [CONTRACT_VER] hero-meta 포함 다섯 자리 — 2026-09-19 전수조사에서 hero 만 v1.3 으로 남아 있었다
-chk "docVersion: 'v1.21'" automation/platform/70_journey.gs 1
+chk "docVersion: 'v1.22'" automation/platform/70_journey.gs 1
 chk "v1-6.html" mypage.html 1
 chk "v1-7.html" mypage.html 1
 # 평일 240만이 적힌 보존본 — 8/14~8/15 이틀 창의 서명자가 여는 문서다
@@ -12160,7 +12160,7 @@ chk '\.consent-details summary:focus-visible{outline:2px solid var(--seal)' inqu
 # ★★[KO_TRACK_SPLIT 2026-09-25 코워크 3편 ④] 한글에 영문 자간(0.14~0.32em)이 걸려 낱글자로 흩어지던 여섯 자리 → 한글 부분만 0.08em.
 chk 'Guest Access ·<span class="ll-ko"> 하객이 만나는 화면' index.html 1
 chk 'Delivered ·<span class="ll-ko"> 두 분의 받은편지함으로' index.html 1
-chk 'Opening Honor ·<span class="ll-ko"> 운영 초기 한정' index.html 1
+nochk 'Opening Honor ·<span class="ll-ko"> 운영 초기 한정' index.html   # [SNAP_NO_DISC_1205] 스냅 할인이 없어 그 배지를 걷었다(12-05 대표님)
 chk 'KO_TRACK_SPLIT' index.html 2
 chk 'KO_TRACK_SPLIT' mypage.html 1
 nochk '\.btn{[^}]*letter-spacing:\.16em' mypage.html
@@ -13454,7 +13454,7 @@ if command -v node >/dev/null 2>&1; then
 fi
 chk 'CONTRACT_VER_ONE' scripts/audit/contract-version.mjs 1
 chk 'CONTRACT_VER_ONE' automation/tests/merge-guard.sh 3
-chk 'Version v1.21' contract/v1-1.html 1   # [CONTRACT_V119 → CONTRACT_V120 2026-12-04 드레스 시착 · 신랑 예복]
+chk 'Version v1.22' contract/v1-1.html 1   # [CONTRACT_V119 → CONTRACT_V120 2026-12-04 드레스 시착 · 신랑 예복]
 chk 'Version v1.17' contract/archive/v1-17.html 1   # [CONTRACT_V118] v1.17 보존본(결제 계좌이체만)
 chk 'Version v1.16' contract/archive/v1-16.html 1   # [CONTRACT_V117] v1.16 보존본(하객 최대 30명)
 chk 'CONTRACT_V117' contract/v1-1.html 1
@@ -23818,7 +23818,7 @@ chk '덕담 원고는 예식 7일 전까지 준비해 주세요' api/_kb.js 1   
 chk 'name="product" value="웨딩스냅"' inquiry.html 1
 chk "product: snapProd ? '웨딩스냅' : '시그니처'" inquiry.html 1                 # 40_signup.gs 상품타입으로 저장(되돌리면 스냅 신청이 시그니처로 저장)
 chk 'id="snapTime" name="희망 촬영 시간"' inquiry.html 1
-chk '평일 웨딩스냅 · 운영 초기' inquiry.html 1
+chk '<span class="is-price-key">평일 웨딩스냅</span>' inquiry.html 1   # [SNAP_NO_DISC_1205] «운영 초기» 걷음
 chk 'class="field-group wed-only"' inquiry.html 3                               # 요일 · 하객 · 디지털 참석
 chk 'ref-header-cell">전체 일정 종료' inquiry.html 1                            # [H4_03] 상담 표 열 이름
 # ★★[H4_AI 2026-11-06 AI 상담 Q33 · Q34 · Q35 · 식전 영상 · 사장님 결정 6(AI 인계)] — 되돌리면 빨강
@@ -25616,7 +25616,7 @@ chk '<td>추가 드레스 시착 · 50,000원/벌(3벌째부터)</td>' contract/
 chk '<tr><td>드레스 시착 2벌(디렉터 큐레이션)</td>' contract/v1-1.html 1
 chk '본식 진행, 드레스 시착 및 신랑 예복 사이즈 확인 진행, 식전 영상 상영' contract/v1-1.html 1
 chk '· 드레스 시착 2벌+착용 1벌' contract/snap-v1-0.html 1
-chk 'Snap v1.3' contract/snap-v1-0.html 3
+chk 'Snap v1.4' contract/snap-v1-0.html 3
 nochk 'Snap v1.2' contract/snap-v1-0.html
 nochk 'Version v1.19' contract/v1-1.html
 nochk '의상 시착 진행' contract/v1-1.html 1   # 머리 주석의 «옛 → 새» 한 줄만
@@ -25626,9 +25626,9 @@ nochk '의상 시착 2벌+착용 1벌' contract/snap-v1-0.html
 nochk '의상 시착 +1벌' index.html
 nochk '의상 시착 +1벌' api/_kb.js
 nochk '의상 시착 +1벌' assets/advisor-kb.js
-chk "snapDocVersion: 'snap-v1.3'" automation/platform/70_journey.gs 1
+chk "snapDocVersion: 'snap-v1.4'" automation/platform/70_journey.gs 1
 chk "snap: \['snap-v1.1', 'snap-v1.2'\]" automation/platform/70_journey.gs 1   # 환불 조항 그대로 — refund-terms-same 이 보존본과 대조
-chk "'v1.19', 'v1.20'\]" automation/platform/70_journey.gs 1
+chk "'v1.19', 'v1.20', 'v1.21'\], snap: \[\]" automation/platform/70_journey.gs 1
 chk 'Version v1.20' contract/archive/v1-20.html 1   # [CONTRACT_V121] v1.20 보존본
 chk 'Version v1.19' contract/archive/v1-19.html 1                       # 보존본 = 바꾸기 전 라이브 그대로(서명한 판을 그대로 연다)
 chk 'Snap v1.2' contract/archive/snap-v1-2.html 1
@@ -25889,3 +25889,44 @@ nochk '<span class="honor-worth">약 30만 원 상당</span>' index.html
 nochk '약 30만 원 상당' api/_kb.js
 nochk '약 30만 원 상당' assets/advisor-kb.js
 chk '<span class="honor-worth">약 35만 원 상당</span>' index.html 1
+
+# ── 2026-12-05 3-10 · 부장 16:22 · 대표님 16:20 «웨딩스냅은 할인하지 말자» · 16:22 «실계약 0 · 오픈 전»(옛 서명자 따로 처리 없음 · 늘 하던 판 올림)
+# [SNAP_NO_DISC_1205 · CONTRACT_SNAP_V14 · CONTRACT_V122] 평일 웨딩스냅 = 800,000원 하나 · «정가 80만 → 60만 · 운영 초기 한정 · 오프닝 예우» 걷음 · 되살리지 않는다
+chk "'웨딩스냅': 800000" automation/platform/70_journey.gs 1
+nochk "'웨딩스냅': 600000" automation/platform/70_journey.gs
+chk '&#8361;800,000</div>' index.html 1
+nochk '&#8361;600,000' index.html
+nochk '정가 80만 원 → 60만 원' index.html
+nochk '운영 초기 한정으로 60만 원' index.html
+chk '평일 웨딩스냅만 원하시는 경우 80만 원에 진행하고 있습니다.' index.html 2
+chk '비용은 80만 원(VAT 포함)입니다.' index.html 2
+chk '<span class="is-price-val">80만 원</span>' inquiry.html 1
+nochk '(정가 80만 원)' inquiry.html
+chk "(snap(d.product)?'800000':'3300000')" admin.html 1
+chk '<option value="800000">스냅 · 80만</option>' admin.html 1
+nochk '<option value="600000">' admin.html
+chk '평일 웨딩스냅(촬영만): 80만원(할인 없음)' api/_kb.js 1
+nochk '운영 초기 한정 60만원' api/_kb.js
+nochk '운영 초기 한정 60만원' assets/advisor-kb.js
+nochk '정가 80만원 → 60만원' assets/advisor-kb.js
+nochk '정가 80만원이며' assets/advisor-kb.js
+# 시그니처 v1.22 · 스냅 v1.4 판 올림 · 보존본 · 판별
+chk 'CONTRACT_V122' contract/v1-1.html 1
+chk '<p>별도 상품인 Weekday Editorial Snap은 <strong>800,000원</strong>으로 한다.</p>' contract/v1-1.html 1
+nochk 'Snap은 <strong>600,000원</strong>' contract/v1-1.html
+chk "amt===800000||amt===600000" contract/v1-1.html 1
+chk 'Version v1.21' contract/archive/v1-21.html 1
+chk 'Snap은 <strong>600,000원</strong>(정가 800,000원, 운영 초기 한정)' contract/archive/v1-21.html 1
+chk "if(v==='v1.21') return '/contract/archive/v1-21.html';" mypage.html 1
+chk "if(v==='v1.21') return '/contract/archive/v1-21.html';" admin.html 1
+chk 'CONTRACT_SNAP_V14' contract/snap-v1-0.html 1
+chk '<b>800,000원</b> (VAT 포함). 계약금 20%(160,000원·계약 시) → 잔금 80%(640,000원·촬영 7일 전).' contract/snap-v1-0.html 1
+chk '본 서비스의 총 대금은 <strong>800,000원</strong>으로 하며' contract/snap-v1-0.html 1
+chk '<th>80만원 기준</th>' contract/snap-v1-0.html 1
+chk '<td data-label="80만원 기준">560,000원</td>' contract/snap-v1-0.html 2
+nochk '60만원 기준' contract/snap-v1-0.html
+nochk '운영 초기 한정' contract/snap-v1-0.html
+chk 'Version Snap v1.3' contract/archive/snap-v1-3.html 1
+chk '<b>600,000원</b> (정가 800,000원·운영 초기 한정, VAT 포함)' contract/archive/snap-v1-3.html 1
+chk "if(v==='snap-v1.3') return '/contract/archive/snap-v1-3.html';" mypage.html 1
+chk "if(v==='snap-v1.3') return '/contract/archive/snap-v1-3.html';" admin.html 1
