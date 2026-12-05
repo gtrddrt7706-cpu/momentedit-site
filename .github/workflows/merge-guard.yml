@@ -14,12 +14,18 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # ★★[CI_LIGHT_1205 2026-12-05 대표님 17:25 · 17:26 «불필요한 거 전부 없애» · «나중에 한 번에 하면 효율적»]
+  #   PR 마다 = 가벼운 필수(guard 한 칸 · 3 ~ 4분) → 초록이면 바로 병합 · 무거운 브라우저 소리 칸(bgm-sound a ~ i · 칸마다 1 ~ 22분)은
+  #   하루 한 번 모아서(아래 cron · 한국 02:30) · 손으로는 Actions → Merge Guard → Run workflow.
+  #   빨강이면 그날 병합 목록에서 원인을 찾아 다음 날 아침 고침 PR. 전 22 ~ 44분 → 후 약 4분(PR #1993 의 CI 실측 표 · docs/rules/배포.md).
+  schedule:
+    - cron: '30 17 * * *'   # UTC 17:30 = 한국 02:30 (nightly-screen 03:00 보다 앞)
 # ★[CI_CONCURRENCY_1130 2026-11-30 4-1] 같은 PR(또는 main)에 새 실행이 오면 옛 실행은 취소한다.
 #   왜 — 가지에 몇 번 연달아 푸시하면 옛 헤드 실행이 줄에 남아 러너를 차지했다(11/30 실측: 한 가지 5벌 · main 5벌 ·
 #   대표님이 기다리는 PR 이 1시간 넘게 queued). 필수 칸은 «지금 헤드»의 결과만 보므로 옛 실행은 쓸모가 없다.
 #   main 은 새 push 가 옛 push 를 품으니(전부 포함) 마지막 것만 돌아도 사후 감지가 빠지지 않는다.
 concurrency:
-  group: merge-guard-${{ github.event.pull_request.number || github.ref }}
+  group: merge-guard-${{ github.event_name == 'schedule' && 'nightly' || github.event.pull_request.number || github.ref }}   # [CI_LIGHT_1205] 야간 묶음은 main push 가 취소하지 않게 따로
   cancel-in-progress: true
 jobs:
   guard:
@@ -40,11 +46,36 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      # ★[CI_LIGHT_1205] 바뀐 파일 보기 — PR 이 docs · 글(.md) · 소리 파일(mp3 · wav · m4a)만 바꿨으면 가벼운 판(비밀값만 · 1분 안).
+      #   clip-status.json 같은 소리 «목록»은 표식이 걸려 있어 가벼운 판이 아니다. 무엇이든 야간 묶음에서 전체가 한 번 더 돈다.
+      - name: 바뀐 파일 보기
+        id: scope
+        shell: bash
+        run: |
+          light=false
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git diff --name-only "${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}" > "$RUNNER_TEMP/changed.txt"
+            echo "바뀐 파일 $(wc -l < "$RUNNER_TEMP/changed.txt")개"
+            if [ -s "$RUNNER_TEMP/changed.txt" ] && ! grep -vqE '^docs/|\.md$|^assets/audio/.*\.(mp3|wav|m4a)$' "$RUNNER_TEMP/changed.txt"; then light=true; fi
+          fi
+          echo "light=$light" >> "$GITHUB_OUTPUT"; echo "가벼운 판: $light"
+      # ★[CI_LIGHT_1205] 비밀값 노출 — PR 이 새로 넣은 줄에 키 · 토큰 모양이 있으면 빨강(손님 정보 · 돈에 닿는 것 · 늘 돈다).
+      - name: 비밀값 노출 검사 (새로 넣은 줄)
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          git diff -U0 "${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}" -- . ':(exclude)*.mp3' ':(exclude)*.wav' ':(exclude)*.m4a' ':(exclude)*.webp' ':(exclude)*.png' ':(exclude)*.jpg' \
+            | grep -E '^\+' | grep -v '^+++' \
+            | grep -nE 'sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj-)?[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[abpr]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|live_(sk|gsk)_[A-Za-z0-9]{16,}' \
+            | wc -l > "$RUNNER_TEMP/secret.txt" || true
+          n=$(cat "$RUNNER_TEMP/secret.txt"); if [ "$n" -gt 0 ]; then echo "✗ 새로 넣은 줄에 비밀값 모양 ${n}건(값은 로그에 안 찍는다) — 값을 지우고 키를 바꿀 것"; exit 1; fi
+          echo "ok 비밀값 모양 0"
       # ★★[GUARD_FAIL_TAIL 2026-10-12] 출력을 파일로도 받아 두고, 빨개지면 다음 단계가 실패 줄을 끝에 모아 다시 찍는다.
       #   왜 — 게이트 출력이 만 줄을 넘는다. 로그를 «끝에서 몇천 줄»만 주는 도구로는 앞쪽의 빨간 줄이 안 보여
       #   PR #1205 에서 원인을 찾느라 로컬에서 게이트를 통째로 다시 돌렸다(15분 넘게). 끝에 모아 두면 꼬리 몇 줄로 끝난다.
       #   ★pipefail 이 없으면 tee 의 종료코드(0)가 판정이 된다 — 게이트가 빨개도 초록으로 지는 길이니 지우지 말 것.
       - name: Run merge-guard (마커 생존 + 식순 문안 단일 원천 정합)
+        if: steps.scope.outputs.light != 'true'   # [CI_LIGHT_1205] docs · 글 · 소리 파일만 바꾼 PR 은 건너뛴다(야간 묶음에서 돈다)
         shell: bash
         run: |
           set -o pipefail
@@ -84,14 +115,23 @@ jobs:
           - { name: h, tests: 'entry-mr-console' }   # [MR_CONSOLE_1129] 당일 콘솔 입장 곡 멘트 아래 · 원곡 그대로 · 가사 빼고 · 잔잔하게 · 대체 · H − 0.3 크로스페이드(약 2분 · 다른 칸 고정 목록을 건드리지 않게 새 칸)
           - { name: i, tests: 'console-next-1130 console-smr-1130 console-screen-1130 rf-dn admin-full' }   # [RF_DN_1204] 당일 콘솔 성혼 선언 이름판 줄(약 1분) · [SCREEN_VIDEO_1130] 당일 콘솔 영상 창(약 1분) · [SONG_MR_1130] 당일 콘솔 축가 반주(약 1분) · [CONSOLE_NEXT_TEXT_1130] 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상(약 1분 · 6부 몫 새 칸 · 다른 칸 목록을 건드리지 않게)   # [ADMIN_FULL_CI_1130 · J-1129-223] 관리자 전 기능 점검(브라우저 · 약 30초) — guard 칸엔 브라우저가 없어 늘 skip 이던 것
     name: bgm-sound (${{ matrix.part.name }})
+    # ★[CI_LIGHT_1205] 칸 이름(a ~ d)이 필수 칸이라 칸은 그대로 서고, 무거운 걸음만 야간 묶음 · 손 실행에서 돈다.
+    #   job 전체에 if 를 걸면 matrix 가 안 펼쳐져 «bgm-sound (a)»가 안 생기고 필수 칸이 영영 기다린다 — 그래서 걸음마다 건다.
     steps:
+      - name: PR · main push 에서는 건너뜀
+        if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+        run: echo "브라우저 소리 검사는 하루 한 번 모아서 돈다(한국 02:30 · CI_LIGHT_1205) — 이 칸은 건너뜀"
       - uses: actions/checkout@v4
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
       - uses: actions/setup-node@v4
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         with:
           node-version: '22'
       - name: 브라우저 준비
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: npm i --no-save --no-package-lock playwright@1.56.1 && npx --yes playwright install --with-deps chromium
       - name: 구간 음악 소리 검사 (${{ matrix.part.tests }})   # [MUSIC_FOLD_1031] 곡 목록 접기도 브라우저로 · [BGM_SOUND_SPLIT_1101]
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set +e
