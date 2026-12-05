@@ -5118,6 +5118,12 @@ function _lSteps0(g,ks){
         /* [G5 TOAST_TALK_GLASS] 케이크 · 축배의 «위하여» 줄은 잔 드는 큐 뒤 — 종전엔 줄의 첫 사람 순간(케이크 커팅)에 붙어 붓기 앞에 나왔다 */
         if(k==='toast'&&LS_GLASS[c.slug]&&!talked){ var tt=R.talkOf(k,S); if(tt){ talked=true; out.push({k:k,lab:'사람이 말하는 자리',txt:'여기서 '+_lpNoT(tt),talk:true,ms:3000,of:c.slug||'',ldk:c.live?c.live.duck:undefined,cheer:!!(c.live&&c.live.cheer),est:tEst(c.slug||'')}); } }   /* [BGM_R3_1023] of = 잔 드는 큐 · [BGM_PREVIEW_1024] ldk = 사람 구간 음악 크기 · cheer = «위하여» 뒤 축배 크기로 */
       }
+      else if(c.src&&c.slug==='narr-declare-pick'&&window.ME_DECL_NAR){   /* ★★[DECL_BUILDER_LINE_1205 1-11 · 1-0 15:33] 성혼 선언 «나레이션으로» — 엔진 큐는 c.file 없이 c.src(/assets/audio/declare/narr-{안}.mp3 · DECL_ENGINE_1205)만 들고 와,
+           위 c.file 줄만 세던 ③ 연습 · ④ 처음부터 끝까지 보기에서 선언이 빠지고 57 «큰 박수로…»부터 시작했다 → c.src 큐도 한 줄로(콘솔 srcOf 가 c.src 를 먼저 읽는 것과 같은 소리) ·
+           이름판(dn)은 스튜디오 관리 목록(adminRitualFiles)에만 있어 고객 빌더는 받을 길이 없다 → 설계서 #216 7부 ⑦ «✓ 없으면 이름 없는 판» 그대로(이름판 연결은 고객 쪽 GAS 길이 생기면) */
+        var _dN=ME_DECL_NAR, _dP=_dN.pickOf(c.declPick||S.declPick)||'A', _dU=_dN.audioOf(_dP);
+        out.push({k:k,lab:_dN.flowOf(_dP),slab:c.name||'',txt:c.text||'',src:_dU?c.src:null,pending:!_dU,slug:c.slug,file:'',gm:c.gapMs||0,gn:!!c.gapNone,am:_tgAm(c),alt:null,ms:Math.max(2400,Math.round((+(_dN.PICKS[_dP]||{}).sec||0)*1000)),dk:c.duck,lvd:(c.live&&c.live.duck!=null)?c.live.duck:c.liveDuck,fm:c.fadeMs||0,gl:c.goLeadMs||0});
+      }
       /* ★[B2_NA_14 2026-11-06 BATCH2 나14] 고른 편지 멘트가 방향을 말하지 않으면(예시 2 ~ 4) 화면 줄로 — 소리는 그대로 */
       if(k==='letter'&&/^letter-(each|parent)/.test(c.slug||'')&&!out.some(function(y){ return y.aid==='letter:face'; })){ var _lp=/^letter-parent/.test(c.slug||''); if(!(_lp?/바라보/:/마주/).test(c.text||'')) out.push({k:k,lab:'말없이 흐르는 자리',txt:_lp?'두 분이 앞쪽 중앙에서 부모님 쪽을 바라보며 편지를 읽어요.':'두 분이 서로 마주 선 뒤 편지를 읽어요.',quiet:true,aid:'letter:face',who2:'couple',ms:0,of:c.slug||'',est:0}); }
       /* [G5] 말 없는 사람 순간도 옅은 줄로(소리 없음 · 재생 목록에는 안 들어간다) */
@@ -8236,7 +8242,7 @@ function _fgFlow(rows){ var g=[]; rows.forEach(function(k){ var p=_fgPos(k), l=g
 /* ★_fgFlowChips(첫 화면 «오늘 흐름» 차례) 금지 — 2026-11-24 사용자 지시로 삭제 [PR_SIMPLE_1124] · 오른쪽 «골라서 연습하기»와 중복 */
 function _prTag(o){ if(!o||o.v!=='live') return ''; var l=String(o.lab||''), m=l.match(/·\s*(.+)$/); return m?m[1]:(l==='당일 노래'?'축가 부르실 분':'두 분 차례'); }   /* [PR_CLEAR_1124 8] */
 function _fgMinRow(k){ return _fgMin(k).replace(/^당일 /,''); }   /* ★[PR_PLAY_1124] 목록 줄마다 «당일 약 n분»(13번)을 «약 n분»으로 · «당일»은 목록 머리 한 번(연습 목록 덧말 · 크게 보기 오른쪽 목록 머리) */
-function _fgMin(k){ var R=RitualOpen; if(k==='guest') return ''; var fs=null; try{ fs=_flowSec(k); }catch(e){} if(!fs) return ''; var sec=Math.round((fs.lo+fs.hi)/2); return sec>20?'당일 '+(k==='table'?'+ ':'')+R.secTxt(sec):''; }   /* ★[B2_FIX_GEUL_30 2026-11-06 재검증 재수정] ③ 오늘 흐름 · 목록 시간 = ② 순간 머리와 같은 자(_flowSec 가운데 값 · LEN_ONE) — 종전엔 넉넉 합(hi)만 써서 덕담 ② «약 3분» · ③ «당일 약 4분»으로 갈렸다 */   /* [TABLE_PLUS_192] 테이블 인사는 «당일 + 약 n분»(본식에 더하는 몫) */   /* [EVENT_COUNT_CAP] 테이블 인사는 맞춘 값 그대로(partsOf) · [PRACTICE_WALK_R2 7] «당일» — 연습에서 넘기는 순간(축사 · 축가)이 «4분 연습»으로 읽혔다 */
+function _fgMin(k){ var R=RitualOpen; if(k==='guest') return ''; if(k==='declare'&&_dnNarr()&&ME_DECL_NAR.spanOf(S.declPick)) return '당일 약 '+ME_DECL_NAR.spanOf(S.declPick)+'초';   /* ★[DECL_BUILDER_LINE_1205 ②] 나레이션 선언 = 고른 안 길이(② 머리 «약 27초»와 같은 값 · spanOf) — 사람 판 «약 50초»가 연습 목록에 남았다 */ var fs=null; try{ fs=_flowSec(k); }catch(e){} if(!fs) return ''; var sec=Math.round((fs.lo+fs.hi)/2); return sec>20?'당일 '+(k==='table'?'+ ':'')+R.secTxt(sec):''; }   /* ★[B2_FIX_GEUL_30 2026-11-06 재검증 재수정] ③ 오늘 흐름 · 목록 시간 = ② 순간 머리와 같은 자(_flowSec 가운데 값 · LEN_ONE) — 종전엔 넉넉 합(hi)만 써서 덕담 ② «약 3분» · ③ «당일 약 4분»으로 갈렸다 */   /* [TABLE_PLUS_192] 테이블 인사는 «당일 + 약 n분»(본식에 더하는 몫) */   /* [EVENT_COUNT_CAP] 테이블 인사는 맞춘 값 그대로(partsOf) · [PRACTICE_WALK_R2 7] «당일» — 연습에서 넘기는 순간(축사 · 축가)이 «4분 연습»으로 읽혔다 */
 function renderPractice(){ var R=RitualOpen;
   _upWarm();   // [PLAY_WAIT_FILE]
   if(ENG) setTimeout(_ptPrep,0);   // [PT_PREP] ③ 에 들어오면 AI 로 먼저 판은 바로 준비를 시작한다
