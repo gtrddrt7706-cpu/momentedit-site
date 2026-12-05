@@ -93,8 +93,8 @@ ok('①-1 rd.mc «지인 사회자»(앞뒤 빈칸 허용)만 · «없음» · �
 const gsAll = ['80_production.gs', '85_invitation.gs', '70_journey.gs'].map((f) => fs.readFileSync(path.join(ROOT, 'automation/platform', f), 'utf8')).join('\n') + ADM;
 ok('①-2 MC_FRIEND_VALUES 는 정의 한 줄 + _mcFriendOf_ 한 곳에서만 읽는다 · 관리 서버에 «지인 사회자» 글자 비교 없음',
   (gsAll.match(/MC_FRIEND_VALUES(\.| =)/g) || []).length === 2 && /function _mcFriendOf_[\s\S]{0,200}MC_FRIEND_VALUES\.indexOf/.test(PROD) && !/'지인 사회자'/.test(ADM));
-ok('①-3 관리 화면은 서버가 준 d.mc 만 읽는다(새 «지인 사회자» 비교 없음 · 옛 admMcLabel 한 줄만)',
-  /row\('진행', \(d&&d\.mc&&d\.mc\.friend\)/.test(AHTML) && (AHTML.match(/==='지인 사회자'/g) || []).length === 1);
+ok('①-3 관리 상세는 서버가 준 d.mc 만 읽는다 · 화면의 «지인 사회자» 비교는 옛 admMcLabel 한 줄 + 당일 콘솔 S.mc 한 줄뿐',
+  /row\('진행', \(d&&d\.mc&&d\.mc\.friend\)/.test(AHTML) && (AHTML.match(/==='지인 사회자'/g) || []).length === 2 && AHTML.includes("if(String(rd.mc==null?'':rd.mc).trim()==='지인 사회자') _cS.mc='지인 사회자'; else delete _cS.mc;"));   // 옛 admMcLabel 한 줄 + 당일 콘솔 한 줄(MC_CONSOLE_1205)
 
 // ② 관리 할 일
 PR.setProperty('MCACK_ME-FA', D(-1));
@@ -196,6 +196,11 @@ ok('⑧-3 mc-script.html — noindex · 주소 안 샘(no-referrer) · 미리보
 ok('⑧-4 관리 화면 — 큐 단추(사회대본확인 → mcAck → adminMcAck) · 칩 이름 · 상세 «진행» · «사회 대본 전달»',
   /'사회대본확인':'mcAck'/.test(AHTML) && /'사회대본확인':'확인했어요'/.test(AHTML) && /'사회대본확인':'사회 대본 전달'/.test(AHTML) && /runAct\(\['adminMcAck',code\]/.test(AHTML) && /row\('사회 대본 전달'/.test(AHTML));
 
+const CLINE = "if(String(rd.mc==null?'':rd.mc).trim()==='지인 사회자') _cS.mc='지인 사회자'; else delete _cS.mc;";
+const cons = (rd) => { const s3d = rd.S || {}; return vm.runInNewContext('(function(rd, s3d){ var _cS=JSON.parse(JSON.stringify(s3d)); ' + CLINE + ' return _cS; })', {})(rd, s3d); };
+const cF = cons({ mc: ' 지인 사회자 ', S: { mcName: '김사회', vow: 'Y' } }), cN = cons({ mc: '없음', S: { mc: '지인 사회자', mcName: '' } }), cK = cons({ S: { mc: '지인 사회자' } });
+ok('⑧-7 당일 콘솔 링크 S — 지인 사회자면 mc 실림(이름은 S 복사로) · «없음» · 열쇠 없음이면 mc 안 실림(옛 S.mc 도 걷음) [MC_CONSOLE_1205]',
+  AHTML.includes('var _cS=JSON.parse(JSON.stringify(s3d)); ' + CLINE) && cF.mc === '지인 사회자' && cF.mcName === '김사회' && cF.vow === 'Y' && !('mc' in cN) && !('mc' in cK), [cF, cN, cK]);
 const PRIV = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8');
 ok('⑧-5 mc-script.html — 새 꼴(r.cust · r.mcName · r.closesAt)을 읽고 옛 칸(r.names · r.scenes · r.wed)은 읽지 않는다 · 닫히는 날 전날까지 «열려요»',
   /r\.cust/.test(PAGE) && !/r\.names|r\.scenes|r\.wed\b|r\.src/.test(PAGE) && /md\(prev\(r\.closesAt\)\)/.test(PAGE));
