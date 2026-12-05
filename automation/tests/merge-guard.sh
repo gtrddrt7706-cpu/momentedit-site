@@ -15939,7 +15939,7 @@ chk 'B11_OFF_1018' scripts/build-dubbing-script.mjs 1
 chk "    'bridge-b11-song-light': 1 };" assets/ritual-cue.js 1   # RETIRED — 녹음 전에 걷었다(번호 보존)
 nochk "_more.push('bridge-b11-song-light')" assets/ritual-cue.js
 nochk "\['N21-i', '이음말 · 엄숙한 순간 → 축가'" scripts/build-dubbing-script.mjs
-chk "if (slugB === 'bridge-b3-clap-thanks' && !_declStay) { _more.push('bridge-b9-declare-seat-end');" assets/ritual-cue.js 1   # ★[DECL_TITLE_1031] 글자 추측(아버 · 어머) 대신 «첫 덕담도 이어서» 답 · 안 고름은 자리로 + GO   # [COMBO_171_1030 C02] 다음이 덕담이어도 다른 분이 선언했으면 255
+chk "if (slugB === 'bridge-b3-clap-thanks' && !_declStay && !declNarr(S)) { _more.push('bridge-b9-declare-seat-end');" assets/ritual-cue.js 1   # [DECL_ENGINE_1205] 나레이션 판은 자리로 없음 · ★[DECL_TITLE_1031] 글자 추측(아버 · 어머) 대신 «첫 덕담도 이어서» 답 · 안 고름은 자리로 + GO   # [COMBO_171_1030 C02] 다음이 덕담이어도 다른 분이 선언했으면 255
 chk "=== 'narr-welcome-in-ex2')) _more.push('bridge-b8-face-guests');" assets/ritual-cue.js 1   # ★[REVIEW26_1023 검토 150] «향해 서» 있으면 244 빼기 · [SEAM_WORD_1107 b] 208 도 뺀다
 chk "if (bc.k === 'song' && bn.k === 'tribute' && !BRIDGE_OPEN.test(_nxT) && !(O.narExCue && bn.slug && O.narExCue(S, bn.slug) === 'narr-tribute-name-ex6')) _more.push('bridge-b12-tribute-calm');" assets/ritual-cue.js 1   # ★[REVIEW26_1023 검토 150] 옛 핀 «!BRIDGE_OPEN.test(_nxT)) _more.push('bri»
 chk "&& (bn.k === 'song' || !CLAP_ASK.test(_nxT))) _more.push('bridge-b10-speech-clap');" assets/ritual-cue.js 1   # [B2_FIX_NA_35 2026-11-06] 축사 → 축가는 여는 말이 박수를 청해도 246 · 그 밖은 종전 ⑤
@@ -25512,6 +25512,13 @@ nochk 'live: [0-9]\|prepNote: \|flowTail: \|var CUE = \|prepNoteOf' assets/decl-
 nochk "\[박수\] 고맙\|! \[하객 한마디\]'\|«하나, 둘, 셋» 하면" assets/decl-nar.js 0
 nochk 'narr-C-[12]' assets/decl-nar.js 0                                        # 소리 한 파일
 nochk "mk-dnnote\"\|ME_DECL_NAR.prepNoteOf\|class=\\\"dn-cue\\\"" order-preview.html 0
+# ★★[DECL_ENGINE_1205 2026-12-05 J-1129-201 · 1-0 10:07 · 10:09(6-0 큐 꼴) · 10:10] 성혼 선언 «나레이션으로» 엔진 연결 — S.declHow 'narr' + 스위치 ME_DECL_NAR.ON 켜짐이면
+#   선언 큐 하나 slug 'narr-declare-pick' · c.src /assets/audio/declare/narr-{안}.mp3(안 = A · B · D · E · F · 그 밖은 A) → 마무리 57 · 사람 판 여는 말(136 · 호칭 판) · 자리로(255 · 283 ~ 286) 뺌 · 스위치 꺼짐 = 지금 사람 판 그대로
+chk 'DECL_ENGINE_1205' assets/ritual-cue.js 4
+chk "function declNarr(S) { var N = dnNar(); return !!(S && S.declHow === 'narr' && N && N.on && N.on()); }" assets/ritual-cue.js 1
+chk "slug: 'narr-declare-pick'" assets/ritual-cue.js 1
+chk 'DECL_ENGINE_1205' scripts/audit/decl-engine.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/decl-engine.mjs >/dev/null 2>&1; _dne=$?; if [ "$_dne" = 1 ]; then echo 'FAIL decl-engine: 성혼 선언 나레이션 엔진 연결이 어긋남 — node scripts/audit/decl-engine.mjs [DECL_ENGINE_1205]'; fail=1; fi; fi
 nochk '^\.dn-v \.q-say' order-preview.html 0
 # [DECL_D_CLOSE_1204] D 만 다른 맺음(«…기록합니다.») · close 덮어쓰기 칸 은퇴 — 대표님 12/4 23:36 D 는 «…선언합니다.»에서 끝(아래 DECL_FIVE_1204)
 # ★★[DECL_FIVE_1204 2026-12-04 대표님 23:36 · 부장 23:37 · 23:38 · 7-0 안] C 통째로 뺌 — 안 다섯(A · B · D · E · F) · D 는 «…선언합니다.»에서 끝(맺음 · 날짜 없음) ·
@@ -25636,7 +25643,7 @@ chk "else if (g.af !== f.af || g.ch !== f.ch || g.sr !== f.sr || g.bits !== f.bi
 chk "parts.push({ gap: c.gap }); }" automation/platform/80_production.gs 1   # 이름 토막 뒤 무음(DN_GAP 0.16초)
 chk "var M = mo === 6 ? '유월' : mo === 10 ? '시월'" automation/platform/80_production.gs 1   # 날짜 읽는 법
 nochk "setProperty('TYPECAST_API_KEY', '" automation/platform/80_production.gs   # 열쇠 값을 코드에 두지 않는다(넣기는 dnConfigSetMe 가 시트 값으로만 · DN_CFG_SET_1205)
-if command -v node >/dev/null 2>&1; then node scripts/audit/dn-name-1201.mjs >/dev/null 2>&1; _dnn=$?; if [ "$_dnn" != 0 ]; then echo "FAIL dn-name-1201: 이름판 만들기(토막 글 · wav 꼴 · 이은 길이 · 무음 0.16초 · 다시 안 만듦 · 실패 시 파일 0 · 실제 발송 0)가 어긋났습니다 — node scripts/audit/dn-name-1201.mjs [DN_NAME_1201]"; fail=1; else echo "ok dn-name-1201 [DN_NAME_1201]"; fi; fi
+if command -v node >/dev/null 2>&1; then node scripts/audit/dn-name-1201.mjs >/dev/null 2>&1; _dnn=$?; if [ "$_dnn" != 0 ]; then echo "FAIL dn-name-1201: 이름판 만들기(토막 글 · wav 꼴 · 이은 길이 · 무음 0.16초 · 다시 안 만듦 · 실패 시 파일 0 · 실제 발송 0 · 16비트 모노 · 음량 맞춤)가 어긋났습니다 — node scripts/audit/dn-name-1201.mjs [DN_NAME_1201]"; fail=1; else echo "ok dn-name-1201 [DN_NAME_1201]"; fi; fi
 chk 'DN_DAY_MAX_1205' automation/platform/80_production.gs 3   # [DN_DAY_MAX_1205] 이름판 만들기 하루 상한(전체 · 부부당 · V1)
 chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };" automation/platform/80_production.gs 1
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-name-1201.mjs 1
@@ -25644,8 +25651,9 @@ chk "if (res.ecode === 'V1') { if (r && Object.keys(r).length) rec\[key\] = r; e
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-admin.mjs 1
 # ── 2026-12-05 7-8 · 7-0 · 4-1 검토 뒤 #1967 다음 — 이름 · 날짜 토막 꼭대기 0.89 넘으면 실패 [DN_PEAK_1205] · 설정 넣기 편집기 함수 [DN_CFG_SET_1205]
 chk 'DN_PEAK_1205' automation/platform/80_production.gs 3
-chk "pk = _dnPeak_(w); if (pk > c.peakMax) return { ok: false, error: '이름 토막 소리가 너무 커요" automation/platform/80_production.gs 1
-chk "pk = _dnPeak_(w); if (pk > c.peakMax) return { ok: false, error: '날짜 토막 소리가 너무 커요" automation/platform/80_production.gs 1
+chk "var q = _dnPeak_(x); if (q > c.peakMax) throw new Error(what + ' 토막 소리가 너무 커요" automation/platform/80_production.gs 1   # [DN_LOUD_1205 뒤] 이름 · 날짜 토막이 piece 한 곳을 지난다
+chk "parts.push(piece(nameT\[k\], '이름'))" automation/platform/80_production.gs 1
+chk "parts.push(piece(dt, '날짜'))" automation/platform/80_production.gs 1
 chk 'DN_CFG_SET_1205' automation/platform/80_production.gs 4
 chk 'function dnConfigSetMe() { _requireAdmin();' automation/platform/80_production.gs 1   # 편집기 · 인자 없음 · 관리자만
 chk 'if (DN_CFG_KEYS.indexOf(k) < 0) {' automation/platform/80_production.gs 1   # 허용 키만
@@ -25660,3 +25668,21 @@ chk "sh.getRange('A:B').setNumberFormat('@');" automation/platform/80_production
 chk ".getDisplayValues();   // \[DN_CFG_SET_1205 7-0 ②\]" automation/platform/80_production.gs 1   # 적은 그대로 읽기
 chk "skip.push({ row: row, why: 'notAllowed' });" automation/platform/80_production.gs 1   # [DN_CFG_SET_1205 7-0 ①] 허용 밖 키 이름은 반환에 안 싣는다
 nochk "skip.push({ key: k.slice(0, 40), why: 'notAllowed' });" automation/platform/80_production.gs
+# ── 2026-12-05 7-8 · J-201 C (대표님 10:28 · 7-0) — 이름판 wav 16비트 모노 PCM 만 [DN_FMT_1205] · 조각 음량을 가장 작은 조각(목표 −19 이하)에 맞춰 낮추기만 [DN_LOUD_1205]
+chk 'DN_FMT_1205' automation/platform/80_production.gs 5
+chk 'DN_LOUD_1205' automation/platform/80_production.gs 7
+chk "return (f.af === 1 && f.ch === 1 && f.bits === 16) ? '' :" automation/platform/80_production.gs 1   # 16비트 모노 PCM 만
+chk "bad = _dnFmtBad_(w); if (bad) return { ok: false, error: '안 ' + pick + ' 본문 파일 꼴이 PCM 16비트 모노가 아니에요(" automation/platform/80_production.gs 1   # 본문 먼저(크레딧 쓰기 전)
+chk "var bd = _dnFmtBad_(x); if (bd) throw new Error(what + ' 토막 꼴이 PCM 16비트 모노가 아니에요(" automation/platform/80_production.gs 1
+chk "if (Li < T) { T = Li; lo = parts\[i\]; }" automation/platform/80_production.gs 1   # T = 가장 작은 조각(목표 이하) · 키우지 않는다
+chk "if (Math.round(T \* 10) / 10 < c.lufs - c.lufsTol) return { ok: false, error: lo.what + ' 소리가 너무 작아요(" automation/platform/80_production.gs 1
+chk "parts\[i\].g = d < -0.01 ? Math.pow(10, d / 20) : 1;" automation/platform/80_production.gs 1   # 이득 ≤ 1 · 0.01 LU 안은 바이트 그대로
+chk "lufsTol: num('DN_LUFS_TOL', 2, 0, 12)" automation/platform/80_production.gs 1
+chk "'DN_PEAK_MAX', 'DN_LUFS_TOL'\];" automation/platform/80_production.gs 1   # 설정 넣기 허용 키
+chk 'c.lufs, c.lufsTol, c.mode,' automation/platform/80_production.gs 1   # 다시 안 만드는 판 sig 에 허용폭
+chk 'DN_FMT_1205' scripts/audit/dn-name-1201.mjs 3
+chk 'DN_LOUD_1205' scripts/audit/dn-name-1201.mjs 5
+chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };   // \[DN_DAY_MAX_1205\] 다시 안 만드는 판(위) · 본문이 틀린 판(위)은 셈하지 않는다" automation/platform/80_production.gs 1   # [7-0 12/5] 본문 꼴 · 음량은 셈 앞
+chk "'capfirst'\|capfirst:" scripts/audit/dn-name-1201.mjs 1
+chk "'ebur128'" scripts/audit/dn-name-1201.mjs 1   # ffmpeg 대조(있을 때)
+chk 'DECL_PREVIEW_KEYS_1205' assets/ritual-preview-link.js 3   # 미리듣기가 성혼선언 declHow · declPick 을 옮긴다(STORY_COVER)
