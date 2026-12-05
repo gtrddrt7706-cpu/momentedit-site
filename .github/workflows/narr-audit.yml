@@ -1,0 +1,86 @@
+# 나레이션 소리 전부 받아쓰기 대조 [NARR_AUDIT_1205] (J-1205-05 ③ · 1-0 설계 docs PR #240)
+#   대상: assets/audio/narration/*.mp3 · assets/audio/declare/*.mp3 · assets/audio/_src/**/*.flac
+#   faster-whisper small(cpu · int8 · 한국어 · beam 5) → 엔진 화면 글 · 자리 글 · _recorded 글과 비슷함(0.85 밑 = 다름)
+#   결과: 가지 narr-audit-results 의 <날짜>/ (받아쓰기 tsv · 요약 md · 지문 표 tsv) → docs operations/점검/ 로 옮긴다
+#   ★막지 않는다 — PR 검사가 아니다. main 의 merge-guard · 필수 칸과 상관없다(CI_LIGHT_1205 의 야간 묶음과 같은 성격).
+name: Narration Audit
+on:
+  schedule:
+    - cron: '0 19 * * *'   # UTC 19:00 = 한국 04:00
+  workflow_dispatch:
+  push:
+    branches: [claude/narr-audit-1205]   # 첫 실행(12/05 밤) — main 에 들어간 뒤엔 위 두 길만 쓴다
+    paths: ['scripts/narr-audit.py', 'scripts/narr-audit-map.mjs', '.github/workflows/narr-audit.yml']
+permissions:
+  contents: write
+concurrency:
+  group: narr-audit
+  cancel-in-progress: false
+jobs:
+  map:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: 파일 → 엔진 화면 글 · _recorded 글 표
+        run: mkdir -p _asr && node scripts/narr-audit-map.mjs > _asr/map.json
+      - name: 지문 표(경로 · 번호 · 슬러그 · sha256 · 길이초 · 마지막 커밋 · 날짜)
+        run: |
+          command -v ffprobe >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          python3 scripts/narr-audit.py print --out _asr/fingerprint.tsv
+      - uses: actions/upload-artifact@v4
+        with: { name: map, path: _asr/ }
+  hear:
+    needs: map
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small-v1
+      - run: pip install -q faster-whisper==1.2.1
+      - uses: actions/download-artifact@v4
+        with: { name: map, path: _asr }
+      - name: 받아쓰기 (${{ matrix.shard }}/16)
+        run: python3 scripts/narr-audit.py hear --shard ${{ matrix.shard }}/16 --map _asr/map.json --out _asr/part-${{ matrix.shard }}.tsv
+      - uses: actions/upload-artifact@v4
+        with: { name: 'part-${{ matrix.shard }}', path: '_asr/part-${{ matrix.shard }}.tsv' }
+  join:
+    needs: hear
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: _in }
+      - name: 합치기 · 요약
+        id: j
+        run: |
+          D=$(TZ=Asia/Seoul date +%Y%m%d); C=$(git rev-parse --short HEAD); echo "d=$D" >> "$GITHUB_OUTPUT"
+          mkdir -p out/$D
+          n=$(ls _in/part-*/part-*.tsv 2>/dev/null | wc -l); echo "받은 조각 $n / 16"
+          python3 scripts/narr-audit.py join _in/part-*/part-*.tsv --out "out/$D/나레이션_받아쓰기_$D.tsv" --md "out/$D/나레이션_받아쓰기_$D.md" --date "$D" --commit "$C" | tee -a "$GITHUB_STEP_SUMMARY"
+          cp _in/map/fingerprint.tsv "out/$D/나레이션_지문표_$D.tsv"
+          [ "$n" -eq 16 ] || echo "★ 조각 $n / 16 — 빠진 조각이 있다(통과가 아니다)" | tee -a "$GITHUB_STEP_SUMMARY" "out/$D/나레이션_받아쓰기_$D.md"
+          cat "out/$D/나레이션_받아쓰기_$D.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: 결과 가지(narr-audit-results)에 올림
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          D=${{ steps.j.outputs.d }}; mkdir r && cd r && git init -q
+          git config user.name 'narr-audit'; git config user.email 'narr-audit@users.noreply.github.com'
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}"
+          if git fetch -q origin narr-audit-results; then git checkout -q -b narr-audit-results FETCH_HEAD; else git checkout -q --orphan narr-audit-results; fi
+          rm -rf "$D" && cp -r "../out/$D" . && git add -A && git commit -q -m "나레이션 받아쓰기 $D (${GITHUB_SHA::7})" && git push -q origin narr-audit-results
+          echo "올림: narr-audit-results/$D"
