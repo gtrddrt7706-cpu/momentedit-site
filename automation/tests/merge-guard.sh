@@ -8262,6 +8262,7 @@ chk 'GW309_NEW_1201' assets/ritual-cue.js 1
 chk "guest-w-10m-n20'\] = \[gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.')" assets/ritual-cue.js 1
 chk 'GW309_NEW_1201' scripts/audit/narr-words.mjs 1
 chk 'J177_309_SEAT_1201' scripts/audit/narr-words.mjs 1   # 309 W2 허용 한 줄(지정석 안내 · 대표님 확정 12/1 00:45)
+chk '앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다.' assets/audio/narration/_recorded.json 3   # 151 · 91 · 94 «앞으로 나오셔서»(CANDLE4_1205 · «단상 위로» 뺀 판)
 chk 'GW10M_MEAL_1205' assets/ritual-cue.js 3   # ★346 · 347 · 348 10분 전 안내 최종 확인 판(대표님 12/05) — 옛 «약 N 분간 진행» · «식사는 단체 사진 뒤에 안내해 드립니다»(346 · 347) 되살리기 금지
 chk 'GW10M_MEAL_1205' scripts/audit/narr-words.mjs 1   # 346 ~ 348 W2 «자리에 앉아» 허용 한 줄
 chk 'GW10M_MEAL_1205' scripts/audit/open-course.mjs 1
