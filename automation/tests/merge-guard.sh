@@ -1413,7 +1413,8 @@ nochk '>2027 상반기 계약 한정<' index.html
 chk '드레스 시착 +1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>신부 2부 드레스 1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>보정 셀렉트 +10장' index.html 1   # [HOME_DETAIL_R2_1130 #3] 글자 그대로 · «·»만 감싸 폰에서 숨김
 chk '오픈 뒤 6개월 안 계약' index.html 1
 chk '드레스 시착 +1벌 · 신부 2부 드레스 1벌 · 보정 셀렉트 +10장 (약 35만 원 상당)' api/_kb.js 1
-chk '드레스 시착 +1벌 · 신부 2부 드레스 1벌 · 보정 셀렉트 +10장(약 35만 원 상당)' assets/advisor-kb.js 1
+chk '드레스 시착 1벌 더 · 신부 2부 드레스 1벌 · 보정 사진 10장 더(약 35만 원 상당), 오픈 뒤 6개월 안 계약은 보정 사진 10장 더(20만 원 상당)' assets/advisor-kb.js 1   # [CHIP_PLAIN_1205] 상담 칩은 «1벌 더 · 10장 더»(2-0 12-05)
+nochk '보정 셀렉트 +10장(약 35만 원 상당)' assets/advisor-kb.js
 # DAYWEAR_HOLD_1205 (CEO 15:59 · 대표님 정하기 전 임시): AI 상담은 당일 드레스 벌 수 · 추가 비용을 숫자로 말하지 않는다 · 시착과 섞지 않는다
 chk 'DAYWEAR_HOLD_1205' api/_kb.js 1
 chk '당일 드레스 벌 수 · 추가 비용은 상담에서 자세히 안내드려요(사전 예약 혜택: 신부 2부 드레스 1벌 포함).' api/_kb.js 1
