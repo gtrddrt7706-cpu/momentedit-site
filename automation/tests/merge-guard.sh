@@ -25660,3 +25660,18 @@ chk "sh.getRange('A:B').setNumberFormat('@');" automation/platform/80_production
 chk ".getDisplayValues();   // \[DN_CFG_SET_1205 7-0 ②\]" automation/platform/80_production.gs 1   # 적은 그대로 읽기
 chk "skip.push({ row: row, why: 'notAllowed' });" automation/platform/80_production.gs 1   # [DN_CFG_SET_1205 7-0 ①] 허용 밖 키 이름은 반환에 안 싣는다
 nochk "skip.push({ key: k.slice(0, 40), why: 'notAllowed' });" automation/platform/80_production.gs
+# ── 2026-12-05 7-8 · J-1205-05 (대표님 13:31 · 7-0) — 관리자 로그인은 이메일 꼴 [ADMIN_EMAIL_LOGIN_1205]
+chk '<label for="lgId">이메일</label><input type="email" id="lgId" inputmode="email" autocomplete="username"' admin.html 1
+chk "var id=\$('lgId').value.trim().toLowerCase(), pw=\$('lgPw').value;" admin.html 1
+chk "\$('lgErr').textContent='이메일 주소 전체를 넣어 주세요.'; return; }" admin.html 1   # @ 없는 옛 아이디는 서버를 부르지 않는다
+nochk "아이디·비밀번호를 입력해 주세요" admin.html
+chk "error: '이메일 또는 비밀번호가 올바르지 않습니다.' };" automation/admin/admin.gs 1
+chk 'function adminAccountsShape() { _requireAdmin();' automation/admin/admin.gs 1
+chk 'function removeAdminAccount(id) { _requireAdmin();' automation/admin/admin.gs 1
+chk 'if (n <= 1) {' automation/admin/admin.gs 1   # 마지막 계정은 못 지운다
+nochk 'adminAccountsShape:' automation/admin/admin.gs   # 편집기만(adminCall 에 두지 않는다)
+nochk 'removeAdminAccount:' automation/admin/admin.gs
+chk 'adminAccountsShape' docs/rules/gas.md 1
+chk 'removeAdminAccount' docs/rules/gas.md 1
+chk 'ADMIN_EMAIL_LOGIN_1205' scripts/audit/admin-full.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/admin-email-login.mjs >/dev/null 2>&1; _ael=$?; if [ "$_ael" != 0 ]; then echo "FAIL admin-email-login: 관리자 이메일 로그인 · 계정 꼴 세기 · 마지막 계정 지움 거절이 어긋났습니다 — node scripts/audit/admin-email-login.mjs [ADMIN_EMAIL_LOGIN_1205]"; fail=1; else echo "ok admin-email-login [ADMIN_EMAIL_LOGIN_1205]"; fi; fi

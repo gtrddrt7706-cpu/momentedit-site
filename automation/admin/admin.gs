@@ -111,7 +111,7 @@ function adminLogin(id, pw) { _gsr_();
   if (!r || !verifyPassword(pw, r.get('비번해시'))) {
     var _ln = _lt ? _loginFailed_('a', id) : 0;
     if (_ln === 10) { try { notifyStudio('[관리자] ⚠️오류 · 관리자 로그인 실패가 많아요', '아이디 ' + String(id).charAt(0) + '…(' + String(id).length + '자) · 15분에 10번 틀려 그 아이디 로그인을 15분 막았어요\n본인이 아니면 관리자 비밀번호를 바꿔 주세요'); } catch (eN) {} }
-    return { ok: false, error: '아이디 또는 비밀번호가 올바르지 않습니다.' };
+    return { ok: false, error: '이메일 또는 비밀번호가 올바르지 않습니다.' };   // [ADMIN_EMAIL_LOGIN_1205] 셈 · 잠김은 그대로
   }
   if (_lt && typeof _loginPassed_ === 'function') _loginPassed_('a', id);
   var sh = _adminSheet(), colOf = buildHeaderIndex(sh);
@@ -124,6 +124,28 @@ function adminLogin(id, pw) { _gsr_();
   sh.getRange(r.num, colOf['토큰만료']).setValue(expiry);   // 표시용(가장 최근 만료)
   return { ok: true, token: token, name: String(r.get('이름') || id) };
 }
+
+/* ★[ADMIN_EMAIL_LOGIN_1205 CEO 12/5 13:31 · 7-0] 관리자 로그인은 이메일 꼴 — 편집기 함수 둘(adminCall 에 넣지 않는다 · 주소 · 이름 · 토큰은 로그 · 반환에 안 싣는다)
+   adminAccountsShape(): Admins 계정 꼴만 센다(이메일 꼴 · 아닌 것 · 회사 도메인 · 그 밖) — 화면 병합 전에 «아닌 것»이 0인지 본다
+   removeAdminAccount(id): 그 계정 줄을 지운다(로그인 토큰도 함께 끝남) · 남는 계정이 0이면 거절 */
+var ADMIN_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/, ADMIN_COMPANY_DOMAIN = 'momentedit.kr';
+function adminAccountsShape() { _requireAdmin();   // [ADMIN_EMAIL_LOGIN_1205] 편집기 · 인자 없음
+  var sh = _adminSheet(), out = { ok: true, rows: 0, email: 0, notEmail: 0, company: 0, other: 0 };
+  if (!sh) return { ok: false, error: 'Admins 시트가 없습니다' };
+  var colOf = buildHeaderIndex(sh), c = colOf['아이디'], last = sh.getLastRow();
+  if (c && last >= 2) sh.getRange(2, c, last - 1, 1).getValues().forEach(function (r) { var v = String(r[0] || '').trim().toLowerCase(); if (!v) return;
+    out.rows++; if (!ADMIN_EMAIL_RE.test(v)) { out.notEmail++; return; } out.email++; if (v.split('@')[1] === ADMIN_COMPANY_DOMAIN) out.company++; else out.other++; });
+  Logger.log('[ADMIN_EMAIL_LOGIN_1205] 관리자 계정 ' + out.rows + '개 · 이메일 꼴 ' + out.email + ' (회사 ' + out.company + ' · 그 밖 ' + out.other + ') · 아닌 것 ' + out.notEmail + (out.notEmail ? ' — 그 계정에 이메일 아이디를 만든 뒤 화면을 바꾼다' : ''));
+  return out; }
+function removeAdminAccount(id) { _requireAdmin();   // [ADMIN_EMAIL_LOGIN_1205] 편집기 · 마지막 계정은 못 지운다
+  var sh = _adminSheet(); if (!sh) return 'Admins 시트가 없습니다';
+  var r = _findAdminRow('아이디', String(id || ''), true); if (!String(id || '').trim() || !r) return '그 계정이 없습니다';
+  var colOf = buildHeaderIndex(sh), last = sh.getLastRow(), n = 0;
+  if (last >= 2) sh.getRange(2, colOf['아이디'], last - 1, 1).getValues().forEach(function (x) { if (String(x[0] || '').trim()) n++; });
+  if (n <= 1) { Logger.log('[ADMIN_EMAIL_LOGIN_1205] 마지막 관리자 계정은 지우지 않습니다'); return '마지막 계정이라 지우지 않았습니다 · 남은 ' + n + '개'; }
+  sh.deleteRow(r.num);
+  Logger.log('[ADMIN_EMAIL_LOGIN_1205] 관리자 계정 하나 지움 · 남은 ' + (n - 1) + '개');
+  return '지움 · 남은 ' + (n - 1) + '개'; }
 
 function adminLogout(token) { _gsr_();
   token = String(token || '').trim();

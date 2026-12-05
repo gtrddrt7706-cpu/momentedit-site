@@ -108,7 +108,7 @@ SEED.forEach((s, i) => {
 });
 G._SRV = true;
 const PW = 'sim-pass-1130';
-as.rows.push(G.ADMIN_HEADERS.map((h) => ({ 아이디: 'sim', 비번해시: G.hashPassword(PW), 이름: '시험관리자', 역할: 'owner' }[h] || '')));
+as.rows.push(G.ADMIN_HEADERS.map((h) => ({ 아이디: 'sim@momentedit.kr', 비번해시: G.hashPassword(PW), 이름: '시험관리자', 역할: 'owner' }[h] || '')));
 const codes = SEED.map((_, i) => 'ME-T00' + (i + 1));
 mkFile('F6MR', '축가 반주 · 반주.mp3'); mkFolder('FOLD6', ['F6MR']);
 const SP = G.PropertiesService.getScriptProperties();
@@ -175,8 +175,15 @@ async function openDet(code) { await closeAny(); await page.evaluate((c) => open
 
 /* ── 4. 칸 ──────────────────────────────────────────────── */
 await page.goto(`http://localhost:${PORT}/admin.html`, { waitUntil: 'domcontentloaded' });
-await step('로그인 화면 · 로그인', async () => {
-  await vis('#lgId'); await page.fill('#lgId', 'sim'); await page.fill('#lgPw', PW);
+await step('로그인 화면 · @ 없는 값은 서버 안 부름 [ADMIN_EMAIL_LOGIN_1205]', async () => {
+  await vis('#lgId'); const t = await page.evaluate(() => { const x = document.getElementById('lgId'); return [document.querySelector('label[for=lgId]').textContent, x.type, x.inputMode, x.autocomplete].join('|'); });
+  if (t !== '이메일|email|email|username') throw new Error('칸 꼴 ' + t);
+  const c0 = calls.length; await page.fill('#lgId', 'sim'); await page.fill('#lgPw', PW); await page.click('#lgBtn'); await page.waitForTimeout(300);
+  const er = await page.textContent('#lgErr'); if (er !== '이메일 주소 전체를 넣어 주세요.' || calls.length !== c0) throw new Error('막힘 ' + er + ' · 부름 ' + (calls.length - c0));
+  await page.fill('#lgId', ''); await page.click('#lgBtn'); await page.waitForTimeout(200); const e2 = await page.textContent('#lgErr'); if (e2 !== '이메일·비밀번호를 입력해 주세요.' || calls.length !== c0) throw new Error('빈칸 ' + e2);
+}, {});
+await step('로그인 화면 · 로그인(대문자 · 앞뒤 빈칸 이메일)', async () => {
+  await vis('#lgId'); await page.fill('#lgId', '  Sim@MomentEdit.KR '); await page.fill('#lgPw', PW);
   await page.click('#lgBtn');
   await page.waitForFunction(() => /처리할 일/.test(document.body.innerText), null, { timeout: 10000 });
 }, { fns: ['adminLogin', 'adminHome'] });
