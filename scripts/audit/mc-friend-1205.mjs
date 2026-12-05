@@ -93,8 +93,8 @@ ok('①-1 rd.mc «지인 사회자»(앞뒤 빈칸 허용)만 · «없음» · �
 const gsAll = ['80_production.gs', '85_invitation.gs', '70_journey.gs'].map((f) => fs.readFileSync(path.join(ROOT, 'automation/platform', f), 'utf8')).join('\n') + ADM;
 ok('①-2 MC_FRIEND_VALUES 는 정의 한 줄 + _mcFriendOf_ 한 곳에서만 읽는다 · 관리 서버에 «지인 사회자» 글자 비교 없음',
   (gsAll.match(/MC_FRIEND_VALUES(\.| =)/g) || []).length === 2 && /function _mcFriendOf_[\s\S]{0,200}MC_FRIEND_VALUES\.indexOf/.test(PROD) && !/'지인 사회자'/.test(ADM));
-ok('①-3 관리 상세는 서버가 준 d.mc 만 읽는다 · 화면의 «지인 사회자» 비교는 옛 admMcLabel 한 줄 + 당일 콘솔 S.mc 한 줄뿐',
-  /row\('진행', \(d&&d\.mc&&d\.mc\.friend\)/.test(AHTML) && (AHTML.match(/==='지인 사회자'/g) || []).length === 2 && AHTML.includes("if(String(rd.mc==null?'':rd.mc).trim()==='지인 사회자') _cS.mc='지인 사회자'; else delete _cS.mc;"));   // 옛 admMcLabel 한 줄 + 당일 콘솔 한 줄(MC_CONSOLE_1205)
+ok('①-3 관리 상세는 서버가 준 d.mc 만 읽는다 · 화면의 «지인 사회자» 비교는 옛 admMcLabel 한 줄 + 하객 안내문(MC_OPTION_1205) 한 줄 + 당일 콘솔 S.mc 한 줄뿐',
+  /row\('진행', \(d&&d\.mc&&d\.mc\.friend\)/.test(AHTML) && (AHTML.match(/==='지인 사회자'/g) || []).length === 3 && AHTML.includes("admMcLabel(rd.mc)==='지인 사회자')   /* [MC_OPTION_1205") && AHTML.includes("if(String(rd.mc==null?'':rd.mc).trim()==='지인 사회자') _cS.mc='지인 사회자'; else delete _cS.mc;"));   // 옛 admMcLabel 한 줄 + 하객 안내문 한 줄(#1990) + 당일 콘솔 한 줄(MC_CONSOLE_1205)
 
 // ② 관리 할 일
 PR.setProperty('MCACK_ME-FA', D(-1));

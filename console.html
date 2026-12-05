@@ -52,6 +52,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 #setup{padding:28px 0 60px}
 #setup h1{font-family:var(--serif-ko);font-size:26px;font-weight:600;margin:0 0 4px;letter-spacing:-.02em}
 #setup .lede{color:var(--sub);font-size:14px;margin:0 0 28px;line-height:1.7}
+#mcSet{margin:6px 0 8px;font-size:15px;font-weight:600;color:var(--gold-text);overflow-wrap:anywhere}   /* [MC_LINE_1205] 설정 화면 맨 위(제목 바로 아래) */
 .sec{border-top:1px solid var(--line);padding:20px 0 4px}
 .sec>h2{font-size:13px;font-weight:700;color:var(--gold-text);margin:0 0 14px;letter-spacing:.06em}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -98,6 +99,9 @@ select,input[type=time],input[type=text]{
 .bar .sp{flex:1}
 .bar button{padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--sub)}
 .bar .clk{font-variant-numeric:tabular-nums;color:var(--sub)}
+/* ★[MC_LINE_1205 6-0 J-1205-03] 지인 사회자 판 — 진행 화면 머리 줄 바로 아래 한 줄(진행자만 · 한 줄 말줄임 · 높이 고정) */
+#mcRun{flex:0 0 auto;padding:7px 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;line-height:1.5;color:var(--gold-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mcRun[hidden]{display:none}
 
 .stage{flex:1 1 auto;overflow-y:auto;padding:18px 16px 6px;min-height:0}
 .now{
@@ -587,6 +591,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 <!-- ══ 설정 ══════════════════════════════════════════ -->
 <section id="setup" class="wrap">
   <h1>진행 콘솔</h1>
+  <p id="mcSet" hidden></p><!-- ★[MC_LINE_1205 6-0 J-1205-03] 지인 사회자 판이면 «진행: 지인 사회자 · 이름» 한 줄 · 안내 목소리 판이면 비어 숨는다 -->
   <p class="lede">
     예식 순서를 큐로 만들어 하나씩 내보냅니다.<br>
     소리 파일이 아직 없어도 <b>문안 카드</b>로 처음부터 끝까지 진행됩니다.
@@ -736,6 +741,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     <button id="bSheet">≡ 큐 목록</button>
     <button id="bExit">나가기</button>
   </div>
+  <div id="mcRun" hidden></div><!-- [MC_LINE_1205] 진행 화면 머리 · 같은 한 줄 -->
 
   <!-- ★PREVIEW_BED — 고객 화면에서만 · 음악이 실제로 흐를 때만 선다(aBgm playing) -->
   <div id="gBed">두 분이 고른 곡으로 흘러요 · 고르지 않은 칸은 저희가 정한 곡이에요</div><!-- [PREVIEW_LINK_SONGS_1101] 고지 줄 · 곡을 못 받은 구간은 bedNote 가 «곡을 불러오지 못해 예시 음악이 흘러요»로 바꾼다 -->
@@ -834,6 +840,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 <script src="/assets/ritual-data.js"></script>
 <script src="/assets/ritual-open.js"></script><!-- [OPEN_COURSE] 엔진보다 먼저 -->
 <script src="/assets/ritual-cue.js"></script>
+<script src="/assets/decl-nar.js?v=1205on"></script><!-- ★★[DECL_CONSOLE_LOAD_1205] 성혼 선언 «나레이션으로» 스위치 · 소리 자리(ME_DECL_NAR) — 엔진(ritual-cue dnNar)은 브라우저에서 window.ME_DECL_NAR 로만 읽는다 · 이 줄이 없으면 콘솔이 고른 안을 안 틀고 사람 판(136 여는 말 · 지인 낭독 · 255)으로 진행했다(1-11 · 12/05) · 지우지 말 것 -->
 <script src="/assets/narration-pad.js"></script><!-- [KNOBS_1031] 나레이션 앞뒤 무음 표(쉼 = 말끝 → 말머리) -->
 <script src="/assets/ritual-story.js"></script>
 <script src="/assets/bgm-picks.js"></script><!-- [BGM_PICKS_1023] 구간 음악 추천 곡(콘솔만 싣는다 · 고객 화면은 싣지 않는다) -->
@@ -913,6 +920,15 @@ var OPT = {
   rResv:   ['resv',[[false,'없음'],[true,'있음']]],
   rGuide:  ['guide',[[false,'없음'],[true,'있음']]]
 };
+
+/* ★★[MC_LINE_1205 2026-12-05 6-0 J-1205-03 · 1-0 와 정한 꼴 15:48] 지인 사회자 판 — 콘솔 몫은 표시 한 줄뿐
+   - 판정: 식순 값 S.mc 가 «지인» · «개인 섭외» · «지인 사회자» 중 하나(관리 화면 admMcLabel 과 같은 셋) · 이름 = S.mcName(빌더 새 칸 · 비어 있을 수 있음)
+   - 줄: «진행: 지인 사회자 · {이름}» / 이름이 비면 «진행: 지인 사회자» · 설정 화면 맨 위(#mcSet) · 진행 화면 머리(#mcRun) · 진행자만(고객 미리 듣기에는 없다)
+   - 안내 목소리 판(값 없음 · '없음' · 그 밖)이면 아무것도 바꾸지 않는다 · 큐(287 사람 구간 → 324 · 식사 없으면 317)는 엔진(1-8)이 거른다 · 콘솔에 새 규칙 없음 */
+var MC_SET = { '지인': 1, '개인 섭외': 1, '지인 사회자': 1 };
+function mcOn(){ return !!(S && MC_SET[String(S.mc || '').trim()]); }
+function mcLine(){ if (!mcOn()) return ''; var n = String(S.mcName || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20); return '진행: 지인 사회자' + (n ? ' · ' + n : ''); }
+function mcPaint(){ var t = GUEST ? '' : mcLine(); ['#mcSet', '#mcRun'].forEach(function(id){ var e = $(id); if (!e) return; e.textContent = t; e.hidden = !t; }); }
 
 function paint(){
   Object.keys(OPT).forEach(function(id){
@@ -3294,10 +3310,12 @@ if (RPK_ON) { try { rpkWrap(); } catch (e) {}
   setInterval(function(){ if (cur >= 0 || RPK.busy) return; var sg = ''; try { sg = MODE + '|' + RitePack.sHash(S) + '|' + JSON.stringify(RF_ST) + '|' + ESD.st + '|' + (ESD.mr ? ESD.mr.st : '') + '|' + (typeof SMR !== 'undefined' && SMR ? SMR.st : '') + '|' + Object.keys(SEGF).length; } catch (e) {} if (sg === RPK.sig) return; RPK.sig = sg; rpkPaint(); }, 1500); }   // [RPK_LIGHT_1130] 바뀐 것이 있을 때만 다시 그린다   // 시작 전에만 다시 센다(받는 줄의 상태가 바뀌면 따라가게)
 window.__rpk = function(){ return { on: RPK_ON, m: RPK.m, miss: RPK.miss || [], busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
 paint();
+try { mcPaint(); } catch (e) {}   // [MC_LINE_1205]
 try { rehPaint(); } catch (e) {}   // [REHEARSAL]
 try { rfPrefetch(); } catch (e) {}   // [REC_ADMIN] 두 분 목소리 — 시작 전에 받아 둔다
 try { if (!GUEST) { rfOwnSweep(); rfOwnTxtLoad(); } } catch (e) {}   // [VC_DEC_1030_8] 예식 다음 날이 지난 받아 둔 소리 지우기 · [VC_DEC_1030_9] 두 분이 고친 글
 window.__rfDn = { s: function(sl){ return { own: !!RF_OWN[sl], blob: /^blob:/.test(String(CLIPS[sl] || '')), txt: ownTxtFor({ slug: sl }), keys: rfKeys().join(','), dn: RF_DN ? JSON.stringify(RF_DN) : '' }; }, again: function(){ rfAgainRun(); }, src: function(sl){ var cs = (R && R.cues) || []; if (!cs.length) { try { cs = RitualCue.build(S, { mode: MODE }).cues || []; } catch (e) {} } var c = cs.filter(function(q){ return q.slug === sl; })[0]; return c ? { src: srcOf(c), cs: String(c.src || ''), nar: narOf(c), rec: recOk(c) } : null; } };   // [DECL_SRC_1205] src = 그 큐가 실제로 낼 주소(srcOf)   // [RF_DN_1204] 점검용 — 검사(rf-dn)가 본다 · again = 설정 화면 «다시 받기»와 같은 길
+window.__mc = { line: function(){ return mcLine(); }, cues: function(){ var cs = (R && R.cues) || []; if (!cs.length) { try { cs = RitualCue.build(S, { mode: MODE }).cues || []; } catch (e) {} } return cs.map(function(c){ return { no: String(c.no || ''), slug: c.slug || '', mr: c.mcRead || '', snd: !!(!c.act && srcOf(c)) }; }); } };   /* [MC_LINE_1205 6-0 17:19] mr = 사회자 읽음 큐가 원래 틀던 소리(엔진 #2002 mcRead) */   // [MC_LINE_1205] 점검용(읽기만) — 검사(mc-line)가 본다 · snd = playClip 과 같은 판정(동작 큐 아님 · 소리 주소 있음)
 window.__rfState = function(){ return { st: JSON.stringify(RF_ST), clip: String(CLIPS['guest-1-arrival'] || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rec-upload)가 본다
 /* [ENTRY_SCENE_DAY] 읽기 전용 + 점검용 GO(fire) — entry-scene-day 점검이 본다 */
 /* [EAR_D_1106] 검사 창구 — 입장 곡 크기(e) · 배경음 크기(b · 들리는 재생기 합) · 지금 큐 · 나레이션이 소리 내는 중인가 */

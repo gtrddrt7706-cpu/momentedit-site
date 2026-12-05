@@ -98,6 +98,7 @@
 1. `git fetch origin main` → 최신 main 에서 가지를 세우거나 `git merge origin/main`(rebase 아님 · 남의 역사를 다시 쓰지 않는다). 충돌은 날짜가 늦은 결정이 이긴다 · 자동으로 합쳐진 줄도 주석과 코드가 맞는지 본다.
 2. 로컬 확인은 **바꾼 자리의 점검 스크립트 1 ~ 2개 + 문법 검사 + 폰 화면 한 장**만. merge-guard 전체 · `sh scripts/gate.sh`(15 ~ 20분)는 PR 마다 로컬에서 돌리지 않는다 — merge-guard 는 CI `guard` 가 돈다. 전체 게이트는 요청 몇 개를 모아서, 또는 사장님이 «검사»라고 할 때 한 번.
 3. `git push -u origin <가지>` → PR → CI 필수 칸 초록 → **그 턴 안에 내가 직접 병합**(squash · `expectedHeadSha` 40자). auto-merge 는 이 저장소(Ruleset `protect-main`)에서 안 걸린다 [AUTOMERGE_WINDOW] — 걸려고 하지 않는다.
+3-1. ★[CI_LIGHT_1205 2026-12-05 대표님 «불필요한 거 전부 없애» · «나중에 한 번에»] PR 필수 = `guard`(3 ~ 4분 · 결제 · 계약 · 로그인 · 예약 · 비밀값) · 브라우저 소리 칸 `bgm-sound` 은 야간 02:30 묶음 → 빨강이면 다음 날 아침 고침 PR · docs · `.md` · 소리 파일만 바꾼 PR 은 1분 안(전수 표 · 되살리는 법 → `docs/rules/배포.md`).
 4. CI 를 기다리는 것은 내 일이다(백그라운드 대기 하나 · [STALE_WAIT]). 그 턴에 못 끝내면 `send_later` 로 내가 마무리한다 — «초록이면 병합하겠습니다»로 턴을 끝내지 않는다.
 5. 병합 뒤 Vercel 배포 상태를 확인하고 `origin/main` 해시로 «올라갔다»를 말한다. 병합 뒤 10분 넘게 배포 기록이 없으면 사장님께 «Vercel → Deployments → Create Deployment → `main`» 한 줄 [BRANCH_DEPLOY_OFF].
 6. 병합 직후 로컬에서 merge-guard 를 다시 돌리는 것은 **충돌을 손으로 푼 때만**(마커 역전 확인 · 역전이면 되돌린 커밋을 찾아 `git show <sha> -- 파일 | git apply -3` 로 복원).
