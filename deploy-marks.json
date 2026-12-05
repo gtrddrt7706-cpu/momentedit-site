@@ -4653,6 +4653,24 @@
    "fn": "_adminLegacyOn_",
    "mark": "ADMIN_LEGACY_ID_1205",
    "why": "새 함수 — 옛 관리자 아이디(@ 없음) 받기 여부(ADMIN_LEGACY_ID_OK · 기본 받음 · ADMIN_LEGACY_ID_1205) · 옛것이면 끌 수 없다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_retouchIncl",
+   "mark": "RETOUCH_HONOR_1205",
+   "why": "새 함수 — 보정 셀렉트 한도(시그니처 · 계약서 서명 · 서명일이 HONOR.until 전 = 10 + 10 · 13조④) · 없으면 결과물 카드 · 갤러리가 멈춘다"
+  },
+  {
+   "file": "80_production",
+   "fn": "buildResultState",
+   "mark": "RETOUCH_HONOR_1205",
+   "why": "결과물 카드 포함컷 = _retouchIncl(r) — 옛것이면 예우 고객도 10장으로 보여 11 ~ 20장째가 추가 보정 견적에 붙는다"
+  },
+  {
+   "file": "80_production",
+   "fn": "handleGetResultGallery",
+   "mark": "RETOUCH_HONOR_1205",
+   "why": "갤러리 included = _retouchIncl(r) — 옛것이면 고르기 화면이 10장 넘으면 초과로 센다"
   }
  ],
  "fns": {
@@ -5060,6 +5078,7 @@
    "purgeSnapRefs",
    "previewSnapRefs",
    "buildProductionState",
+   "_retouchIncl",
    "_resAcct",
    "buildResultState",
    "handleGetResultGallery",
@@ -5771,6 +5790,7 @@
    "SNAP_CONSENT_MSG",
    "RESULT_STAGES",
    "RESULT",
+   "HONOR",
    "PICK_MAX",
    "PICK_NAME_CAP",
    "PICK_TEXT_CAP",
@@ -5988,7 +6008,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-05 18:16 · 248ab51",
+ "_생성": "2026-12-05 18:31 · 5b105343",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6742,5 +6762,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "c763424a7c4b"
+ "_표식서명": "5bc7df1f9b48"
 }

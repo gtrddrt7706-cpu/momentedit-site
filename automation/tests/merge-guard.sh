@@ -25861,3 +25861,11 @@ chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispa
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
 chk 'CI_LIGHT_1205' docs/rules/배포.md 1
+
+# ── 2026-12-05 7-0 · 대표님 16:00 «보정 사진 10장 더 이건 똑같이 가자» · 3-0 18:19 — 보정 셀렉트 한도 = 10 + 예우 10(시그니처 계약서 13조④ · 서명일 < HONOR.until · 비면 서명한 시그니처 전부) [RETOUCH_HONOR_1205]
+chk 'function _retouchIncl(r) { _gsr_();' automation/platform/80_production.gs 1
+chk "var HONOR = { 보정추가: 10, until: '' };" automation/platform/80_production.gs 1   # 오픈일이 정해지면 until 에 «오픈일 + 6개월» · 이 줄의 기대도 함께
+chk '    포함컷: _retouchIncl(r),' automation/platform/80_production.gs 1
+chk 'included: _retouchIncl(r) };' automation/platform/80_production.gs 1
+nochk '포함컷: RESULT.포함보정컷' automation/platform/80_production.gs   # 고객 값은 _retouchIncl 하나로만
+if command -v node >/dev/null 2>&1; then node scripts/audit/retouch-honor.mjs >/dev/null 2>&1; _rth=$?; if [ "$_rth" != 0 ]; then echo 'FAIL retouch-honor: 보정 셀렉트 한도(시그니처 예우 20 · 웨딩스냅 · 서명 안 함 10 · until 경계) — node scripts/audit/retouch-honor.mjs'; fail=1; fi; fi
