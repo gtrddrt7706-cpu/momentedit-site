@@ -5978,7 +5978,7 @@
     "SIG_NODE",
     "NAME_NODE"
    ],
-   "bytes": 102113
+   "bytes": 102286
   },
   {
    "file": "ScreenC_change",
@@ -5988,7 +5988,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-05 15:01 · 8863f3b",
+ "_생성": "2026-12-05 16:10 · db8ffcd79",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",

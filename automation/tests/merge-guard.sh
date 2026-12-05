@@ -1535,7 +1535,7 @@ nochk 'var OPEN = new Date(2027, 3, 29);' inquiry.html
 chk 'SLOT_SUB_ARRIVE' assets/sequence-modal.js 1 # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 시간표 탭 아랫줄은 «도착» 시각
 chk 'KAKAO_LINK_INQ' inquiry.html 4             # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] «카카오톡으로 문의» 자리에 채널 링크 · 없는 전화 안내 걷음
 chk 'MID_META_PAY' index.html 1               # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 가격표 식중 영상 덧말 «추가는 두 분 부담»
-chk 'DRESS_WEAR_WORD' inquiry.html 1            # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 대여 벌 수는 «예식 착용» · 시착과 따로
+nochk 'attire_count' inquiry.html               # [INQ_TRIM_1205] 대여 벌 수 칸은 뺐다(벌 수는 마이페이지 드레스 미리 고르기 한 곳) · 옛 DRESS_WEAR_WORD 는 그 칸과 함께 걷힘
 chk 'LEDE_SPACE_KO' index.html 1               # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 가격 카드 윗줄 «디지털 참석 · 단체 사진» 띄어 쓰기
 chk 'ABOUT_WEEKDAY_SPACE' index.html 1         # [2026-11-19 NIGHT20 #13 R3 · 대표님 결정 대기] 소개 글 «평일 결혼식» 띄어 쓰기
 chk 'PRICE_LABEL_NOWRAP' index.html 2           # [2026-11-18 NIGHT20 #13] 가격표 항목 이름 한 줄 · 긴 덧말이 접힌다(390 «식중 / 영상» 쪼개짐)
@@ -1550,7 +1550,7 @@ chk 'INQ_LABEL_ALIGN' inquiry.html 1           # 필드 아이콘 복원 금지 
 chk 'INQ_TAP40B' inquiry.html 1                # 상품 탭·동의 상세 40px + 네비/동의/푸터로고 ::before 히트영역
 chk 'INQ_NOTE_ONE' inquiry.html 1              # 보조 안내 표기 5종 → 인라인 이탤릭 1종·10.5px. 테두리 박스 Note 복원 금지
 chk 'INQ_KO_TRACK' inquiry.html 1              # 영문 자간이 한글 '필수'에 걸려 벌어지던 것 — 홈 LABEL_KO_TRACK과 같은 처방
-chk 'll-ko' inquiry.html 7                     # 한글 꼬리 span 6 + CSS 1
+chk 'll-ko' inquiry.html 4                     # 한글 꼬리 span + CSS 1 · [INQ_TRIM_1205] 뺀 칸의 꼬리 셋이 함께 빠짐
 chk '적어 주세요' inquiry.html 2               # 보조용언 띄어쓰기 통일(붙여쓴 12건 → 띄어쓰기) · '부탁드립니다·안내드립니다'는 명사+겸양이라 붙임 유지
 chk 'gold-text' inquiry.html 14                # 읽는 골드 텍스트 24건 → 2건(대비 2.54→5.71)
 # ── 2026-07-26 live.html 1라운드(하객이 예식 당일 여는 화면)
@@ -2845,7 +2845,7 @@ chk '시착 전 → 전액 환불' automation/consultation/consultation-booking.
 #   ★처음엔 이것을 «대표 결정 대기»로 올렸는데, 코드가 이미 답을 갖고 있었다(KB_SETTLED 와 같은 모양).
 #     묻기 전에 원천을 먼저 세어 본다.
 chk 'FITTING_PRECOND' automation/consultation/ScreenB_schedule.html 1
-chk '드레스 시착도 상담 당일 진행하실 수 있고' automation/consultation/ScreenB_schedule.html 1
+chk '드레스 시착은 상담 날 동의서로 비용을 먼저 안내드려요.</span> 시착 전에 취소하시면 예약금은 전액 돌려드려요.' automation/consultation/ScreenB_schedule.html 1   # ★[FIT_ONE_LINE_1205 · RULES_SLIM ⑧] 옛 핀 «드레스 시착도 상담 당일 진행하실 수 있고» → 0-S ⑨ 같은 문장(시착이 계약 전이라는 뜻은 그대로)
 chk '드레스 시착 후 계약을 진행하지 않으시면' automation/platform/70_journey.gs 1
 chk '드레스 시착 후, 계약서를 24시간 내에' automation/platform/70_journey.gs 1
 
@@ -3300,7 +3300,7 @@ chk 'ROWGAP_SPLIT' inquiry.html 1
 #   ★«필수 5종»(referral·attire·priority·hesitation·stage)은 HTML required 가 아니라
 #     validateForm() 이 막는다. FILL 에서 이 다섯을 빼면 모달까지 못 가고 검사가 통째로 헛돈다.
 chk 'INQ_SUBMIT_SIM' scripts/audit/inquiry-submit-sim.mjs 1
-chk 'JS 로만 강제되는 필수 5종' scripts/audit/inquiry-submit-sim.mjs 1
+chk 'INQ_TRIM_1205' scripts/audit/inquiry-submit-sim.mjs 2   # 옛 «JS 로만 강제되는 필수 5종»은 걷었다(신청서 줄이기 12-05)
 chk 'successScreen' scripts/audit/inquiry-submit-sim.mjs 1   # 성공 판정을 성공 화면 하나로 좁힌 자리
 chk 'TAP44_COMPACT' inquiry.html 1
 # ★★[JS_REQUIRED_REACH 2026-09-06 라운드 2 1~2 코워크 판정]
@@ -3309,7 +3309,7 @@ chk 'TAP44_COMPACT' inquiry.html 1
 #   화면낭독기에는 아무 일도 안 일어났다(실측: 포커스 body · aria-invalid 0).
 #   required 쪽과 같은 처방 — 포커스를 옮기고 aria-invalid 를 건다. 고르면 즉시 거둔다.
 #   ★focus({preventScroll:true}) 를 지우지 말 것 — meFlashTo 가 이미 스크롤한다. 빼면 두 번 움직인다.
-chk 'JS_REQUIRED_REACH' inquiry.html 3
+chk 'JS_REQUIRED_REACH' inquiry.html 2   # [INQ_TRIM_1205] JS 전용 필수 다섯 블록은 걷었다 · 흔적 지우기 · 즉시 거두기 둘은 남음
 # ★★[GROUP_ERR_MSG · GOLD_MARKER_AA · FAQ_ARIA · TYPO_HALFPX 2026-09-06 사용자 승인]
 #   ① 필수 그룹 실패 시 «문장»이 그룹 옆에 뜬다(role=alert · aria-describedby).
 #      상단 요약이 아닌 이유 — validateForm 은 첫 실패에서 return 하므로 한 번에 한 곳만 걸린다.
@@ -3353,9 +3353,9 @@ chk 'ADV_FOCUS_ENTER' index.html 2
 chk 'visibility:hidden' assets/advisor-widget.js 1
 chk 'visibility: hidden' index.html 1
 chk "aria-invalid', 'true'" inquiry.html 1
-chk 'preventScroll: true' inquiry.html 1
+chk 'preventScroll:true' inquiry.html 5   # [INQ_TRIM_1205] JS 전용 필수 블록(띄어 쓴 꼴)은 걷었다 · 남은 칸 포커스는 스크롤 없이
 chk 'row-gap:14px' inquiry.html 2          # 두 .compact-options 규칙 모두
-chk 'column-gap:2' inquiry.html 3          # 인라인 3곳(24·26·22) — gap 으로 되돌리면 위가 무효
+chk 'column-gap:2' inquiry.html 2          # 인라인 2곳 — gap 으로 되돌리면 위가 무효 · [INQ_TRIM_1205] 요일(24) · 벌 수(22) 칸은 뺐다
 nochk 'padding:8px 2px;min-height:40px' inquiry.html
 chk 'TAP44_FOOT_OFF' parents.html 1
 nochk 'footer a\[href\$="mypage.html"\]' index.html
