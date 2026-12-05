@@ -6120,7 +6120,7 @@ function _dstHeadSpot(card, st){
   var bh=S+E0+E1;
   var cr=card.getBoundingClientRect(), cs=getComputedStyle(card), inR=cr.right-(parseFloat(cs.paddingRight)||0)-(card.clientLeft||0);
   var heads=card.querySelectorAll(':scope > .cc-eyebrow, :scope > .cc-title, :scope > .cc-sub'), R=-1e9, tT=null, dB=null, rg=document.createRange();
-  var div=card.querySelector(':scope > .visit-guide, :scope > .cc-actions, :scope > .cc-btn, :scope > .cc-btn-ghost, :scope > .cc-input');
+  var div=card.querySelector(':scope > .visit-guide, :scope > .acct-box, :scope > .cc-actions, :scope > .cc-btn, :scope > .cc-btn-ghost, :scope > .cc-input');   // [STICKER_ACCT_ABOVE_1205] 입금 계좌 칸(DEP_ACCT_PICKED_1205)도 구분선 — 스티커는 그 위 머리 줄 빈자리에만 · 복사 단추를 덮지 않는다
   var dTop=div?div.getBoundingClientRect().top:cr.bottom;
   Array.prototype.forEach.call(heads, function(e){ var er=e.getBoundingClientRect(); if(er.top>=dTop) return; rg.selectNodeContents(e); var rs=rg.getClientRects(); for(var i=0;i<rs.length;i++){ if(rs[i].width<1) continue; if(rs[i].right>R) R=rs[i].right; }
     if(e.classList.contains('cc-title') && tT===null) tT=er.top; else if(e.classList.contains('cc-sub') && tT!==null && dB===null) dB=er.bottom; });
@@ -6161,7 +6161,7 @@ function _dstTipPlace(st, M){
 function _dstPhoneSpot(card, st, obs, W){
   var pl=st.querySelector('.dst-pill'), tp=st.querySelector('.dst-tip'), boxEl=st.querySelector('.dst-box'), M=6;   // [STICKER_PHONE_BIG] 화면 끝 6px
   var cr=card.getBoundingClientRect();
-  var div=card.querySelector(':scope > .visit-guide, :scope > .cc-actions, :scope > .cc-btn, :scope > .cc-btn-ghost, :scope > .cc-input');
+  var div=card.querySelector(':scope > .visit-guide, :scope > .acct-box, :scope > .cc-actions, :scope > .cc-btn, :scope > .cc-btn-ghost, :scope > .cc-input');   // [STICKER_ACCT_ABOVE_1205] 입금 계좌 칸(DEP_ACCT_PICKED_1205)도 구분선 — 스티커는 그 위 머리 줄 빈자리에만 · 복사 단추를 덮지 않는다
   var dTop=div?div.getBoundingClientRect().top:cr.bottom;
   var txt=obs.filter(function(o){ return o.k==='t' && o.top<dTop+8 && o.bottom>cr.top-32; }).map(function(o){ return o.it==null?o:{left:o.left, right:o.right, top:o.it, bottom:o.ib, k:'t'}; });   // 카드 위로 20px 올라가니 위 카드 글도 본다 · [STICKER_PHONE_INK] 글자 = 획
   var gap=function(a,r){ var dx=Math.max(r.left-a.right, a.left-r.right), dy=Math.max(r.top-a.bottom, a.top-r.bottom); if(dx<0 && dy<0) return -1; return Math.hypot(Math.max(dx,0), Math.max(dy,0)); };

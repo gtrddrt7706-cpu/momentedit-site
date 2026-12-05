@@ -25653,3 +25653,6 @@ chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ec
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-name-1201.mjs 1
 chk "if (res.ecode === 'V1') { if (r && Object.keys(r).length) rec\[key\] = r; else delete rec\[key\];" automation/admin/admin.gs 1   # [DN_DAY_MAX_1205] 상한이면 관리 화면도 V1 · 기록 · 고침 셈 · ✓ 그대로
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-admin.mjs 1
+# [STICKER_ACCT_ABOVE_1205] 상담 카드 스티커 자리 찾기(폰 · PC) — 입금 계좌 칸도 구분선이라 그 위에만 앉는다(복사 단추를 덮지 않는다 · 부장 10:31)
+chk 'STICKER_ACCT_ABOVE_1205' mypage.html 2
+chk "var div=card.querySelector(':scope > .visit-guide, :scope > .acct-box, :scope > .cc-actions," mypage.html 2
