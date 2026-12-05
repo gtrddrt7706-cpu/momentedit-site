@@ -25813,3 +25813,9 @@ chk 'aria-label="혼주라는 이름, 주인공이라는 이름 낭독 듣기"' 
 chk 'aria-label="신혼여행 첫날, 가장 깨어있기 위하여 낭독 듣기"' index.html 1
 chk 'HOME_TWO_REVERT_1205' scripts/audit/section-rhythm.mjs 2
 chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
+# ★[HONOR_EARLY_1205 2026-12-05 CEO 16:01/16:03 · 0-D 통과 · 부장 16:11] 히어로 뒤 사전 예약 혜택 카드(새 칸 하나 · 글은 0-S 확정판 그대로)
+chk '<section id="honor-early" aria-labelledby="he-title">' index.html 1
+chk '브랜드의 시작을 함께해 주시는<br class="he-mo"> 부부께 드리는 예우</h2>' index.html 1
+chk '<span>약 35만 원 상당</span>' index.html 1
+chk '<a href="#rsvp" class="cta-btn he-btn">상담 신청하기</a>' index.html 1   # 홈 상담 단추 꼴 그대로 · 하나만
+chk 'HONOR_EARLY_1205' scripts/audit/btn-tier.mjs 1                          # 채움 상담 단추 3(혜택 카드 · 가격 끝 · RSVP)
