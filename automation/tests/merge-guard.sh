@@ -25821,12 +25821,16 @@ chk "function handleMcScriptLink(body) { _gsr_();   // \[MC_FRIEND_1205\]" autom
 chk "function handleMcScriptView(body) { _gsr_();   // \[MC_FRIEND_1205\]" automation/platform/80_production.gs 1
 chk "function adminMcAck(code) { _requireAdmin();   // \[MC_FRIEND_1205\]" automation/platform/80_production.gs 1
 chk "    if (_mcSig_(code, closesAt) !== sig) continue;" automation/platform/80_production.gs 1
-chk "  if (_kstYmd(new Date()) > closesAt) return { ok: false, closed: true, ecode: 'G0', error: '링크가 닫혔어요' };   // 시트를 읽기 전에 닫는다" automation/platform/80_production.gs 1
+chk "  if (_kstYmd(new Date()) >= closesAt) return { ok: false, closed: true, ecode: 'G0', error: '링크가 닫혔어요' };   // 시트를 읽기 전에 닫는다 · 닫히는 날 당일부터" automation/platform/80_production.gs 1
+chk "  MC_SCRIPT_S_KEYS.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(S, k) && S\[k\] !== undefined) out\[k\] = S\[k\]; });" automation/platform/80_production.gs 1   # [MC_FRIEND_1205] 공개 보기 입구는 허용 목록 열쇠만(S 통째 금지 · up · mk 뺌)
+nochk "S: rd.S" automation/platform/80_production.gs   # [MC_FRIEND_1205] 식순 초안 S 를 통째로 돌려주지 않는다
 chk "  PropertiesService.getScriptProperties().setProperty('MCACK_' + code, today);" automation/platform/80_production.gs 1
 chk "&& !_mcAckOk_(_pmProps()\['MCACK_' + code\], _mcW))" automation/admin/admin.gs 1
 chk "      adminMcAck: adminMcAck,   // \[MC_FRIEND_1205\]" automation/admin/admin.gs 1
 chk "\['원고', _pgScripts_\], \['사회 대본', _pgMc_\]" automation/platform/70_journey.gs 1
-chk "  var nameOn = String(all.MC_NAME_PURGE_ON || '') === 'Y';   // \[MC_FRIEND_1205\]" automation/platform/70_journey.gs 1
+chk "    var due = _mcClosesAt_(x.w); if (!due || today < due) return;" automation/platform/70_journey.gs 1   # [MC_FRIEND_1205] 사회자 이름은 닫히는 날 당일 비운다(대표님 확정 12/5)
+nochk "MC_NAME_PURGE_ON" automation/platform/70_journey.gs   # [MC_FRIEND_1205] 이름 정리 스위치 은퇴 — 켜진 채(CEO 12/5 15:38)
+chk '<div class="spec-row" id="mcname"><!-- ★\[PRIV_MC_NAME_1205' privacy.html 1   # [PRIV_MC_NAME_1205] 처리방침 «지인 사회자» 수집 · 보유 줄(2-0 문구) · 시험은 mc-friend-1205 ⑧-6
 chk "      case 'mcScriptLink':       return jsonOut(handleMcScriptLink(body));" automation/consultation/consultation-booking.gs 1
 chk "      case 'mcScriptView':       return jsonOut(handleMcScriptView(body));" automation/consultation/consultation-booking.gs 1
 chk "'pvThumbs', 'mcScriptLink'\]," automation/platform/95_notify.gs 1

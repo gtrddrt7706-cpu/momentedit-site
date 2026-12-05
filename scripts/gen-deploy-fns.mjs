@@ -183,7 +183,6 @@ const PROPS = {
 
   /* option */
   ADMIN_ALERT_EMAIL: ['option', '관리자 경고 메일 수신처'],
-  MC_NAME_PURGE_ON: ['option', 'Y 이면 예식 + 30일 지난 지인 사회자 이름(S.mcName)을 하루 정리에서 지움(기본 = 꺼짐 · 대표님 확인 뒤) [MC_FRIEND_1205]'],
   ADMIN_LEGACY_ID_OK: ['option', 'N 이면 @ 없는 옛 관리자 아이디 로그인 끔(기본 = 받음 · 전환 기간) [ADMIN_LEGACY_ID_1205]'],
   ADMIN_PHONE: ['option', '관리자 테스트 문자 수신처 (관리자 알림은 메일 전용)'],
   ADMIN_OWNER_EMAILS: ['option', '편집기 소유자 메일(쉼표) — 비어도 소유자 본인 실행은 통과 · 값은 공개 글에 적지 않음 [OWNER_MAIL_PROP_1204]'],

@@ -3743,7 +3743,7 @@ function _dnCfgState_() { _gsr_();   // [DN_CFG_SET_1205] 허용 키마다 있�
    관리 할 일(admin adminHome) · 관리 상세(adminDetail → d.mc) · 대본 링크(handleMcScriptLink) · 보기 입구(handleMcScriptView)가 모두 _mcFriendOf_ 를 읽는다 —
    값 이름이 바뀌면 MC_FRIEND_VALUES 한 줄만 바꾼다. 사회자 이름 = S.mcName(20자 · 선택). */
 var MC_FRIEND_VALUES = ['지인 사회자'];
-var MC_SCRIPT_DAYS = 30;        // 대본 링크 · «확인했음» 기록이 닫히는 날 = 예식일 + 30일
+var MC_SCRIPT_DAYS = 30;        // 대본 링크가 닫히는 날 = 예식일 + 30일(그날부터 닫힘) · 같은 날 사회자 이름 · «확인했음» 기록을 지운다(70_journey _pgMc_)
 var MC_LINK_CAP = 20;           // 부부 한 쌍 · 링크 받기 상한(CacheService 6시간 = 실제로 «6시간마다 20번»)
 var MC_VIEW_CAP = 60;           // 링크 하나 · 보기 상한(6시간)
 var MC_VIEW_BAD_CAP = 200;      // 맞지 않는 링크 · 한 시간 상한(시트를 읽는 길이라 막는다)
@@ -3778,23 +3778,13 @@ function _mcCapHit_(key, cap, ttl) { _gsr_();   // [MC_FRIEND_1205] 횟수 상�
   if (n >= cap) return true;
   cc.put(key, String(n + 1), ttl || 21600); return false;
 }
-function _mcScenes_(rd) { _gsr_();   // [MC_FRIEND_1205] 대본 골격 — 빌더가 실은 summary.mc([{n, lines:[{t, air}]}])를 먼저 · 없으면 summary.flow(장면 이름만)
-  var sm = (rd && rd.summary && typeof rd.summary === 'object') ? rd.summary : {}, out = [];
-  var str = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, n); };
-  if (Array.isArray(sm.mc) && sm.mc.length) {
-    sm.mc.slice(0, 40).forEach(function (x) {
-      if (!x || typeof x !== 'object') return; var n = str(x.n, 40); if (!n) return;
-      var lines = (Array.isArray(x.lines) ? x.lines : []).slice(0, 40).map(function (l) {
-        return (l && typeof l === 'object') ? { t: str(l.t, 600), air: String(l.air || '') === 'Y' ? 'Y' : 'N' } : null;
-      }).filter(function (l) { return l && l.t; });
-      out.push({ n: n, lines: lines });
-    });
-    return { src: 'mc', scenes: out };
-  }
-  (Array.isArray(sm.flow) ? sm.flow : []).slice(0, 40).forEach(function (v) {
-    var n = str(v, 40); if (n && !/^케이크/.test(n)) out.push({ n: n, lines: [] });   // [CAKE_OLD_OFF_1017] 옛 초안의 케이크는 싣지 않는다
-  });
-  return { src: 'flow', scenes: out };
+/* [MC_FRIEND_1205 · 7-0 12/5 · 3-9 실측 61개 − 2] 공개 보기 입구가 돌려주는 식순 초안 S 열쇠 — 대본 짜는 함수(빌더와 같은 브라우저 엔진)가 읽는 것만 · 공개 링크라 최소로
+   up(올린 녹음 파일 표시) · mk(녹음 상태)는 처음부터 뺀다 · S 를 통째로 주지 않는다 · 목록이 바뀌면 3-9 함수 빼기 PR 이 알려 준다 */
+var MC_SCRIPT_S_KEYS = ['bless', 'blessN', 'blessProxy', 'candleWho', 'course', 'ctSplit', 'declBless', 'declHow', 'declPick', 'declRef', 'declTitle', 'declare', 'declareWho', 'digital', 'entry', 'entryScene', 'entryVoice', 'extra', 'exv', 'flash', 'freeLen', 'freeWhat', 'growth', 'growthLink', 'guestVoice', 'letter', 'letterText', 'mClose', 'mPeak', 'meal', 'midLen', 'mkc', 'mood', 'narEx', 'off', 'on', 'ord', 'pvVoice', 'ring', 'ringwarm', 'song', 'tableN', 'toast', 'touched', 'tribHug', 'tribute', 'tributeSay', 'tributeText', 'tune', 'tx', 'txLn', 'valley', 'vow', 'vowHow', 'vowText', 'welcome', 'welcomeKind', 'welcomeText', 'wine'];
+function _mcPickS_(rd) { _gsr_();   // [MC_FRIEND_1205] 허용 목록 열쇠만 새 그릇에 옮긴다
+  var S = (rd && rd.S && typeof rd.S === 'object' && !Array.isArray(rd.S)) ? rd.S : {}, out = {};
+  MC_SCRIPT_S_KEYS.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(S, k) && S[k] !== undefined) out[k] = S[k]; });
+  return out;
 }
 /* 부부 → 대본 링크 받기(로그인 토큰 · 그 부부 것만 · 읽기만) — {ok, url, closesAt} · 지인 사회자가 아니면 거절 */
 function handleMcScriptLink(body) { _gsr_();   // [MC_FRIEND_1205]
@@ -3808,7 +3798,7 @@ function handleMcScriptLink(body) { _gsr_();   // [MC_FRIEND_1205]
   if (!_mcFriendOf_(rd)) return { ok: false, ecode: 'L0', error: '지인 사회자를 고른 식순에서 열 수 있어요' };
   var wed = _mcWedOf_(s.row, d), closesAt = _mcClosesAt_(wed);
   if (!closesAt) return { ok: false, ecode: 'L0', error: '예식 날짜가 정해지면 열 수 있어요' };
-  if (_kstYmd(new Date()) > closesAt) return { ok: false, ecode: 'L0', error: '링크가 닫혔어요' };
+  if (_kstYmd(new Date()) >= closesAt) return { ok: false, ecode: 'L0', error: '링크가 닫혔어요' };   // closesAt = 닫히는 날(그날부터 닫힘 · 이름도 그날 지움)
   return { ok: true, url: 'https://www.momentedit.kr/mc-script.html?t=' + _mcToken_(code, closesAt), closesAt: closesAt };
 }
 /* 사회자 → 대본 보기(로그인 없음 · 서명 확인 · 읽기만) — 닫힌 날 지나면 «링크가 닫혔어요» 한 줄 */
@@ -3818,7 +3808,7 @@ function handleMcScriptView(body) { _gsr_();   // [MC_FRIEND_1205]
   if (Number(CacheService.getScriptCache().get('mcVbad_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMddHH'))) >= MC_VIEW_BAD_CAP) return { ok: false, ecode: 'G1', error: '잠시 뒤 다시 열어 주세요' };
   if (!m) return bad();
   var closesAt = m[1] + '-' + m[2] + '-' + m[3], sig = m[4];
-  if (_kstYmd(new Date()) > closesAt) return { ok: false, closed: true, ecode: 'G0', error: '링크가 닫혔어요' };   // 시트를 읽기 전에 닫는다
+  if (_kstYmd(new Date()) >= closesAt) return { ok: false, closed: true, ecode: 'G0', error: '링크가 닫혔어요' };   // 시트를 읽기 전에 닫는다 · 닫히는 날 당일부터
   if (_mcCapHit_('mcV_' + sig, MC_VIEW_CAP)) return { ok: false, ecode: 'G1', error: '잠시 뒤 다시 열어 주세요' };
   var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet), last = sheet.getLastRow();
   if (last < P.DATA_START_ROW) return bad();
@@ -3832,8 +3822,8 @@ function handleMcScriptView(body) { _gsr_();   // [MC_FRIEND_1205]
     if (STAGE_EXCEPTIONS.indexOf(String(r.get('현재단계') || '').trim()) > -1) return { ok: false, closed: true, ecode: 'G0', error: '링크가 닫혔어요' };
     d = d || _prodLoad(r) || {}; var rd = d.ritualDraft;
     if (!_mcFriendOf_(rd)) return { ok: false, closed: true, ecode: 'G0', error: '링크가 닫혔어요' };   // 지인 사회자를 뺀 식순
-    var sc = _mcScenes_(rd), wed = _mcWedOf_(r, d);
-    return { ok: true, closesAt: closesAt, wed: wed, names: _names(r.get('신랑이름'), r.get('신부이름')), mcName: _mcNameOf_(rd), src: sc.src, scenes: sc.scenes };
+    var nm = function (v) { return String(v == null ? '' : v).trim(); };
+    return { ok: true, cust: { groom: nm(r.get('신랑이름')), bride: nm(r.get('신부이름')), weddingDate: _mcWedOf_(r, d) }, mcName: _mcNameOf_(rd), closesAt: closesAt, S: _mcPickS_(rd) };   // [MC_FRIEND_1205] 대본은 화면이 엔진으로 짠다(7-0 · 3-9)
   }
   return bad();
 }

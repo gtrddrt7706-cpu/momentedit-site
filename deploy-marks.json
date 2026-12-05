@@ -261,8 +261,8 @@
   },
   {
    "file": "80_production",
-   "fn": "_mcScenes_",
-   "why": "사회 대본 골격(summary.mc 먼저 · 없으면 flow)"
+   "fn": "_mcPickS_",
+   "why": "사회 대본 보기 입구가 돌려줄 S 열쇠를 허용 목록(MC_SCRIPT_S_KEYS)으로 고름"
   },
   {
    "file": "80_production",
@@ -272,7 +272,7 @@
   {
    "file": "80_production",
    "fn": "handleMcScriptView",
-   "why": "사회자 대본 보기(서명 · 닫힘 · 상한)"
+   "why": "사회자 대본 보기(서명 · 닫힘 · 상한 · cust · mcName · 허용 S)"
   },
   {
    "file": "80_production",
@@ -282,7 +282,7 @@
   {
    "file": "70_journey",
    "fn": "_pgMc_",
-   "why": "예식 + 30일 MCACK_ 정리 · S.mcName 은 MC_NAME_PURGE_ON 뒤"
+   "why": "닫히는 날(예식 + 30) MCACK_ 지움 · S.mcName 비움(대표님 확정 · 스위치 없음)"
   }
  ],
  "marks": [
@@ -4692,9 +4692,9 @@
   },
   {
    "file": "80_production",
-   "fn": "_mcScenes_",
+   "fn": "_mcPickS_",
    "mark": "MC_FRIEND_1205",
-   "why": "새 함수 — 사회 대본 골격(summary.mc 먼저 · 없으면 flow) · 옛것이면 보기 입구가 죽는다"
+   "why": "새 함수 — 보기 입구 S 허용 목록(up · mk 뺌) · 옛것이면 보기 입구가 죽는다"
   },
   {
    "file": "80_production",
@@ -4706,7 +4706,7 @@
    "file": "80_production",
    "fn": "handleMcScriptView",
    "mark": "MC_FRIEND_1205",
-   "why": "새 함수 — 사회자 대본 보기(서명 · 닫힘 · 상한) · 옛것이면 대본 화면이 열리지 않는다"
+   "why": "새 함수 — 사회자 대본 보기(서명 · 닫히는 날 당일부터 닫힘 · 상한 · 허용 S) · 옛것이면 대본 화면이 열리지 않는다"
   },
   {
    "file": "80_production",
@@ -4736,7 +4736,7 @@
    "file": "70_journey",
    "fn": "_pgMc_",
    "mark": "MC_FRIEND_1205",
-   "why": "새 함수 — 예식 + 30일 MCACK_ 정리 · S.mcName 은 MC_NAME_PURGE_ON 뒤 · 옛것이면 속성이 쌓인다"
+   "why": "새 함수 — 닫히는 날 MCACK_ 지움 · S.mcName 비움(스위치 없음) · 옛것이면 이름이 남는다"
   },
   {
    "file": "consultation-booking",
@@ -5194,7 +5194,7 @@
    "_mcToken_",
    "_mcAckOk_",
    "_mcCapHit_",
-   "_mcScenes_",
+   "_mcPickS_",
    "handleMcScriptLink",
    "handleMcScriptView",
    "adminMcAck"
@@ -5892,7 +5892,8 @@
    "MC_SCRIPT_DAYS",
    "MC_LINK_CAP",
    "MC_VIEW_CAP",
-   "MC_VIEW_BAD_CAP"
+   "MC_VIEW_BAD_CAP",
+   "MC_SCRIPT_S_KEYS"
   ],
   "85_invitation": [
    "INV"
@@ -6102,7 +6103,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-05 15:47 · db8ffcd",
+ "_생성": "2026-12-05 16:00 · afe0844",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6390,12 +6391,6 @@
    "key": "MCACK_",
    "kind": "state",
    "a": "",
-   "b": ""
-  },
-  {
-   "key": "MC_NAME_PURGE_ON",
-   "kind": "option",
-   "a": "Y 이면 예식 + 30일 지난 지인 사회자 이름(S.mcName)을 하루 정리에서 지움(기본 = 꺼짐 · 대표님 확인 뒤) [MC_FRIEND_1205]",
    "b": ""
   },
   {
@@ -6868,5 +6863,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "d71838addbda"
+ "_표식서명": "3b5cc098bbe6"
 }

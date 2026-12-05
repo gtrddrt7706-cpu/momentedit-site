@@ -69,6 +69,7 @@ const EXEC_URL = "https://script.google.com/macros/s/AKfycbyR3n9MrPJNQfBDPDocq4V
   var $=function(id){ return document.getElementById(id); };
   var say=function(t){ var m=$('msg'); m.textContent=t; m.hidden=false; $('doc').hidden=true; };
   var md=function(v){ var m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?((+m[2])+'월 '+(+m[3])+'일'):''; };
+  var prev=function(v){ var m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return ''; var t=new Date(Date.UTC(+m[1],+m[2]-1,+m[3])-86400000); return t.getUTCFullYear()+'-'+('0'+(t.getUTCMonth()+1)).slice(-2)+'-'+('0'+t.getUTCDate()).slice(-2); };   // closesAt = 닫히는 날 → 열린 마지막 날은 그 전날
   var ymd=function(v){ var m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?(m[1]+'년 '+(+m[2])+'월 '+(+m[3])+'일'):''; };
   var t=''; try{ t=new URLSearchParams(location.search).get('t')||''; }catch(e){ t=''; }
   if(!/^\d{8}\.[A-Za-z0-9_-]{24}$/.test(t)){ say('링크를 열 수 없어요 · 받은 주소를 다시 확인해 주세요'); return; }
@@ -79,26 +80,13 @@ const EXEC_URL = "https://script.google.com/macros/s/AKfycbyR3n9MrPJNQfBDPDocq4V
       if(tm) clearTimeout(tm);
       if(!r||typeof r!=='object'){ say('대본을 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요 (코드 G7)'); return; }
       if(!r.ok){ var e=String(r.error||'대본을 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요'); if(!/\(코드 [A-Z]\d/.test(e)&&r.ecode&&!/0$/.test(String(r.ecode))) e+=' (코드 '+r.ecode+')'; say(e); return; }
-      $('names').textContent=String(r.names||'');
-      $('meta').textContent=[ymd(r.wed), r.mcName?('사회 · '+String(r.mcName)):''].filter(Boolean).join(' · ');
-      var ol=$('scenes'); ol.textContent='';
-      (Array.isArray(r.scenes)?r.scenes:[]).forEach(function(s,i){
-        if(!s||typeof s!=='object') return;
-        var li=document.createElement('li'); li.className='scene';
-        var h=document.createElement('div'); h.className='scene-h';
-        var no=document.createElement('span'); no.className='scene-no'; no.textContent=String(i+1);
-        var n=document.createElement('span'); n.className='scene-n'; n.textContent=String(s.n||'');
-        h.appendChild(no); h.appendChild(n); li.appendChild(h);
-        (Array.isArray(s.lines)?s.lines:[]).forEach(function(l){
-          if(!l||typeof l!=='object'||!l.t) return;
-          var p=document.createElement('p'); p.className='line';
-          if(l.air==='Y'){ var a=document.createElement('span'); a.className='air'; a.textContent='방송'; p.appendChild(a); }
-          p.appendChild(document.createTextNode(String(l.t))); li.appendChild(p);
-        });
-        ol.appendChild(li);
-      });
-      $('note').hidden=(r.src!=='flow');
-      $('foot').textContent=r.closesAt?('이 링크는 '+md(r.closesAt)+'까지 열려요'):'';
+      var c=(r.cust&&typeof r.cust==='object')?r.cust:{};
+      $('names').textContent=[String(c.groom||''),String(c.bride||'')].filter(Boolean).join(' · ');
+      $('meta').textContent=[ymd(c.weddingDate), r.mcName?('사회 · '+String(r.mcName)):''].filter(Boolean).join(' · ');
+      /* [MC_FRIEND_1205 · 7-0 12/5] 장면별 대본은 이 화면이 빌더와 같은 브라우저 엔진(ritual-open · ritual-cue · decl-nar + 3-9 «대본 짜는 함수»)으로 r.S 에서 짠다 ·
+         그 함수는 3-9 함수 빼기 PR 뒤에 붙인다 — 그 전에는 머리 · 안내 한 줄 · 닫히는 날만 보인다 */
+      $('scenes').textContent=''; $('note').hidden=false;
+      $('foot').textContent=r.closesAt?('이 링크는 '+md(prev(r.closesAt))+'까지 열려요'):'';
       $('msg').hidden=true; $('doc').hidden=false;
     })
     .catch(function(x){ if(tm) clearTimeout(tm); var k=(x&&x.k)||6; say(k===5?'대본을 불러오는 데 오래 걸려요 · 잠시 뒤 다시 열어 주세요 (코드 G5)':k===7?'대본을 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요 (코드 G7)':'연결이 끊겼어요 · 잠시 뒤 다시 열어 주세요 (코드 G6)'); });

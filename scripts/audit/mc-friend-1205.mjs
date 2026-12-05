@@ -6,10 +6,11 @@
    ③ «확인했어요»(adminMcAck) — 확인한 날짜 하나만 · 창 밖 · 지인 사회자 아님은 거절 · 누른 뒤 줄 사라짐
    ④ 관리 상세 d.mc(진짜 adminDetail 의 그 줄)
    ⑤ 대본 링크(handleMcScriptLink) — 그 부부 것만 · 같은 주소 · 코드가 주소에 없음 · closesAt = 예식 + 30일 · 거절 코드 L0 · 상한 L1 · 로그인 풀림
-   ⑥ 보기 입구(handleMcScriptView) — 서명 · 날짜 바꿔치기 거절 · 닫힘은 시트를 읽기 전 · 지인 사회자를 뺀 식순 · 취소 · 상한 · 골격(summary.mc 먼저 · 없으면 flow · 케이크 뺌)
-   ⑦ 30일 정리(_pgMc_) — MCACK_ 지움(예식 + 30일 지남 · 고객 없음) · 시험 모드는 세기만 · S.mcName 은 MC_NAME_PURGE_ON='Y' 일 때만 · 하루 정리에 한 칸
-   ⑧ 입구 · 오류 자리 · 화면 글(mc-script.html · admin.html)
-   깨 보기(MUT=): svalue · noack · nowin · nosig · noclose · nocap · nopurge · nameon — 모두 빨강이어야 한다
+   ⑥ 보기 입구(handleMcScriptView) — 서명 · 날짜 바꿔치기 거절 · 닫힘은 시트를 읽기 전 · 닫히는 날(예식 + 30) 당일부터 닫힘 · 지인 사회자를 뺀 식순 · 취소 · 상한 ·
+      돌려주는 꼴 {ok, cust:{groom, bride, weddingDate}, mcName, closesAt, S} · S 는 허용 목록(MC_SCRIPT_S_KEYS 59)만 — up · mk · 임의 열쇠는 없다(7-0 · 3-9)
+   ⑦ 30일 정리(_pgMc_) — 닫히는 날 당일 MCACK_ 지움 · S.mcName 비움(대표님 확정 12/5 · 스위치 없음) · 하루 전은 그대로 · 시험 모드는 세기만 · 하루 정리에 한 칸
+   ⑧ 입구 · 오류 자리 · 화면 글(mc-script.html · admin.html · privacy.html 2-0 문구)
+   깨 보기(MUT=): svalue · noack · nowin · nosig · noclose · closeday · leak · nocap · nopurge · purgeday · nameoff — 모두 빨강이어야 한다
    종료 코드 0 통과 · 1 실패 */
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
 import { openWorld, kstAhead } from './_gasworld.mjs';
@@ -29,10 +30,13 @@ if (MUT === 'svalue') mut(PROD, '_mcFriendOf_', "String(rd.mc == null ? '' : rd.
 if (MUT === 'noack') mut(ADM, 'adminHome', "&& !_mcAckOk_(_pmProps()['MCACK_' + code], _mcW))", ')');
 if (MUT === 'nowin') mut(PROD, '_mcAckOk_', 'return dd != null && dd >= 0 && dd <= 7;', 'return !!a;');
 if (MUT === 'nosig') mut(PROD, 'handleMcScriptView', 'if (_mcSig_(code, closesAt) !== sig) continue;', '');
-if (MUT === 'noclose') mut(PROD, 'handleMcScriptView', "if (_kstYmd(new Date()) > closesAt) return { ok: false, closed: true, ecode: 'G0', error: '링크가 닫혔어요' };", '');
+if (MUT === 'noclose') mut(PROD, 'handleMcScriptView', 'if (_kstYmd(new Date()) >= closesAt) return { ok: false, closed: true,', 'if (false) return { ok: false, closed: true,');
+if (MUT === 'closeday') mut(PROD, 'handleMcScriptView', 'if (_kstYmd(new Date()) >= closesAt) return { ok: false, closed: true,', 'if (_kstYmd(new Date()) > closesAt) return { ok: false, closed: true,');
+if (MUT === 'leak') mut(PROD, '_mcPickS_', '  return out;', '  return S;');
 if (MUT === 'nocap') mut(PROD, 'handleMcScriptLink', "if (_mcCapHit_('mcL_' + code", "if (false && _mcCapHit_('mcL_' + code");
 if (MUT === 'nopurge') mut(JRN, '_pgMc_', 'if (live) { try { props.deleteProperty(k); }', 'if (false) { try { props.deleteProperty(k); }');
-if (MUT === 'nameon') mut(JRN, '_pgMc_', "var nameOn = String(all.MC_NAME_PURGE_ON || '') === 'Y';", 'var nameOn = true;');
+if (MUT === 'purgeday') mut(JRN, '_pgMc_', 'if (!due || today < due) return;', 'if (!due || today <= due) return;');
+if (MUT === 'nameoff') mut(JRN, '_pgMc_', '  if (!colOf[PROD_TRACK_COL.ritual]) return o;', '  return o;');
 
 const today = kstAhead(0), D = (n) => kstAhead(n);
 const add30 = (ymd) => { const [y, m, d] = ymd.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d) + 30 * 864e5); return t.toISOString().slice(0, 10); };
@@ -40,7 +44,7 @@ const FR = '지인 사회자';
 const rd = (mc, extra) => Object.assign({ _v: 3, S: { on: {} }, summary: { flow: ['하객 맞이', '입장', '케이크 커팅', '서약', '닫는 인사'] } }, mc === undefined ? {} : { mc }, extra || {});
 /* 고객 표 — 코드 · 이름 · 단계 · 예식일 · 식순 초안 */
 const CUST = [
-  ['ME-F5', '가람', '나래', '제작중', D(5), rd(FR, { S: { mcName: '김사회' } })],
+  ['ME-F5', '가람', '나래', '제작중', D(5), rd(FR, { S: { mcName: '김사회', vow: 'Y', letter: { who: 'b' }, ord: ['entry', 'vow'], up: { entry: 'file-id-1' }, mk: { vow: 'rec' }, zzz: 1 } })],   // 허용 셋 + 막을 셋(up · mk · 임의)
   ['ME-F1', '다온', '라온', '제작중', D(1), rd(FR)],
   ['ME-F7', '마루', '바다', '입금완료', D(7), rd(FR)],
   ['ME-FA', '사랑', '아라', '제작중', D(5), rd(FR)],             // 이번 창에 확인함
@@ -53,6 +57,8 @@ const CUST = [
   ['ME-S5', '소담', '오름', '제작중', D(5), rd(undefined, { S: { mc: FR } })],   // S.mc 만(빌더 복원용) — 읽지 않는다
   ['ME-X5', '조아', '초롱', '취소', D(5), rd(FR)],
   ['ME-OLD', '코코', '토토', '결과물전달', D(-31), rd(FR, { S: { mcName: '박사회' } })],   // 예식 + 30일 지남(닫힘)
+  ['ME-B30', '나무', '다솜', '결과물전달', D(-30), rd(FR, { S: { mcName: '최사회' } })],   // 오늘이 닫히는 날(예식 + 30) — 오늘부터 닫힘 · 오늘 지움
+  ['ME-B29', '라라', '마음', '결과물전달', D(-29), rd(FR, { S: { mcName: '정사회' } })],   // 내일 닫힘 — 오늘은 열림 · 그대로
   ['ME-ND', '포포', '호호', '제작중', '', rd(FR)],                // 예식일 없음
   ['ME-MC', '구름', '누리', '제작중', D(20), rd(FR, { summary: { flow: ['입장'], mc: [{ n: '입장', lines: [{ t: '신랑 신부 입장하겠습니다', air: 'N' }, { t: '입장 안내 나레이션', air: 'Y' }, { t: '', air: 'Y' }] }, { n: '', lines: [] }, 'x'] } })],
 ];
@@ -128,42 +134,57 @@ const ln = L('tME-N5'), lk = L('tME-K5'), ls = L('tME-S5'), lnd = L('tME-ND'), l
 ok('⑤-2 없음 · 열쇠 없음 · S.mc 만 · 예식일 없음 · 닫힘 · 취소 → L0 거절(코드 0 = 글이 까닭) · 로그인 풀림 → reason',
   [ln, lk, ls, lnd, lold, lx].every((r) => r.ok === false && r.ecode === 'L0' && r.error) && /예식 날짜/.test(lnd.error) && /닫혔/.test(lold.error) && lbad.ok === false && lbad.reason === 'expired', [ln, lnd, lold, lx, lbad]);
 let capRes = null; for (let i = 0; i < 25; i++) { const r = L('tME-F1'); if (!r.ok) { capRes = r; break; } }
+const lb30 = L('tME-B30'), lb29 = L('tME-B29');
+ok('⑤-4 닫히는 날(예식 + 30) 당일 → 닫힘 · 하루 전 → 열림', lb30.ok === false && lb30.ecode === 'L0' && /닫혔/.test(lb30.error) && lb29.ok === true && lb29.closesAt === add30(D(-29)), [lb30, lb29]);
 ok('⑤-3 상한 — MC_LINK_CAP 번 뒤 L1(몰림) · 남의 횟수는 안 씀', capRes && capRes.ecode === 'L1' && L('tME-F7').ok === true, capRes);
 
 // ⑥ 보기 입구
 const V = (t) => G.handleMcScriptView({ t });
 const tok5 = l1.url.split('?t=')[1], tokMC = lmc.url.split('?t=')[1];
 const v1 = V(tok5);
-ok('⑥-1 서명 맞음 → 이름 · 예식일 · 사회자 이름 · 골격(flow · 케이크 뺌) · 닫는 날', v1.ok && v1.names === '가람 · 나래' && v1.wed === D(5) && v1.mcName === '김사회' && v1.src === 'flow'
-  && JSON.stringify(v1.scenes.map((s) => s.n)) === JSON.stringify(['하객 맞이', '입장', '서약', '닫는 인사']) && v1.scenes.every((s) => Array.isArray(s.lines) && !s.lines.length) && v1.closesAt === add30(D(5)), v1);
-const vmc = V(tokMC);
-ok('⑥-2 빌더가 실은 summary.mc 먼저 — 장면 · 줄 · 방송(air Y/N) · 빈 줄 · 빈 장면 · 깨진 칸은 뺀다', vmc.ok && vmc.src === 'mc' && vmc.scenes.length === 1 && vmc.scenes[0].lines.length === 2 && vmc.scenes[0].lines[1].air === 'Y' && vmc.scenes[0].lines[0].air === 'N', vmc);
+ok('⑥-1 서명 맞음 → {ok, cust:{groom, bride, weddingDate}, mcName, closesAt, S} 꼴 그대로 · 옛 칸(names · scenes · src · wed) 없음',
+  v1.ok === true && v1.cust && v1.cust.groom === '가람' && v1.cust.bride === '나래' && v1.cust.weddingDate === D(5) && v1.mcName === '김사회' && v1.closesAt === add30(D(5))
+  && JSON.stringify(Object.keys(v1).sort()) === JSON.stringify(['S', 'closesAt', 'cust', 'mcName', 'ok']) && JSON.stringify(Object.keys(v1.cust).sort()) === JSON.stringify(['bride', 'groom', 'weddingDate']), v1);
+ok('⑥-2 S 는 허용 목록만 — vow · letter · ord 는 그대로 · up(올린 파일) · mk(녹음 상태) · 임의 열쇠 · mcName 은 없다',
+  v1.S && JSON.stringify(Object.keys(v1.S).sort()) === JSON.stringify(['letter', 'ord', 'vow']) && v1.S.letter.who === 'b' && !('up' in v1.S) && !('mk' in v1.S) && !('zzz' in v1.S) && !JSON.stringify(v1).includes('file-id-1'), v1.S);
+const KEYS = G.MC_SCRIPT_S_KEYS;
+ok('⑥-2b MC_SCRIPT_S_KEYS — 59개(3-9 실측 61 − up · mk) · 겹침 없음 · up · mk · mcName 없음 · 첫 줄 _gsr_',
+  Array.isArray(KEYS) && KEYS.length === 59 && new Set(KEYS).size === 59 && !KEYS.includes('up') && !KEYS.includes('mk') && !KEYS.includes('mcName') && /function _mcPickS_\(rd\) \{ _gsr_\(\);/.test(PROD), KEYS && KEYS.length);
 const flip = (s) => s.slice(0, -1) + (s.slice(-1) === 'A' ? 'B' : 'A');
 const vbad = V(flip(tok5)), vdate = V(add30(D(6)).replace(/-/g, '') + tok5.slice(8)), vjunk = V('../x'), vnone = V('');
-ok('⑥-3 서명 한 글자 · 날짜 바꿔치기 · 꼴 아님 · 빈 값 → G0 «링크를 열 수 없어요» · 이름 없음', [vbad, vdate, vjunk, vnone].every((r) => r.ok === false && r.ecode === 'G0' && /열 수 없어요/.test(r.error) && !r.names), [vbad, vdate]);
+ok('⑥-3 서명 한 글자 · 날짜 바꿔치기 · 꼴 아님 · 빈 값 → G0 «링크를 열 수 없어요» · 이름 없음', [vbad, vdate, vjunk, vnone].every((r) => r.ok === false && r.ecode === 'G0' && /열 수 없어요/.test(r.error) && !r.cust && !r.S), [vbad, vdate]);
 const oldClose = add30(D(-31)), tokOld = oldClose.replace(/-/g, '') + '.' + G._mcSig_('ME-OLD', oldClose);
 SHEET_READS = 0; const vold = V(tokOld);
 ok('⑥-4 예식 + 30일 지남 → «링크가 닫혔어요»(closed) · 시트를 읽지 않는다', vold.ok === false && vold.closed === true && vold.error === '링크가 닫혔어요' && SHEET_READS === 0, [vold, SHEET_READS]);
 const cX = add30(D(5)), tokX = cX.replace(/-/g, '') + '.' + G._mcSig_('ME-X5', cX), tokN = cX.replace(/-/g, '') + '.' + G._mcSig_('ME-N5', cX);
 const vX = V(tokX), vN = V(tokN);
-ok('⑥-5 취소된 쌍 · 지인 사회자를 뺀 식순 → 닫힘(이름 · 글 없음)', vX.ok === false && vX.closed && vN.ok === false && vN.closed && !vX.names && !vN.scenes, [vX, vN]);
+ok('⑥-5 취소된 쌍 · 지인 사회자를 뺀 식순 → 닫힘(이름 · 글 없음)', vX.ok === false && vX.closed && vN.ok === false && vN.closed && !vX.cust && !vN.S, [vX, vN]);
+const c30 = add30(D(-30)), c29 = add30(D(-29));
+SHEET_READS = 0; const v30 = V(c30.replace(/-/g, '') + '.' + G._mcSig_('ME-B30', c30)); const r30 = SHEET_READS;
+const v29 = V(c29.replace(/-/g, '') + '.' + G._mcSig_('ME-B29', c29));
+ok('⑥-4b 닫히는 날(예식 + 30) 당일 → 닫힘(시트 안 읽음) · 하루 전 → 열림', c30 === today && v30.ok === false && v30.closed === true && r30 === 0 && v29.ok === true && v29.mcName === '정사회', [c30, v30, v29.ok]);
 let vcap = null; for (let i = 0; i < 70; i++) { const r = V(tok5); if (!r.ok) { vcap = r; break; } }
 ok('⑥-6 링크 하나 보기 상한 → G1', vcap && vcap.ecode === 'G1', vcap);
 ok('⑥-7 보기 입구는 읽기만(제작 데이터 · 속성 쓰기 없음) · 코드를 돌려주지 않는다', !/ME-F5/.test(JSON.stringify(v1)) && !/setProperty|touchCustomer/.test(fnSrc(PROD, 'handleMcScriptView')));
 
-// ⑦ 30일 정리
+// ⑦ 30일 정리 — 닫히는 날 당일 · 확인 기록과 사회자 이름을 함께
 PR.setProperty('MCACK_ME-OLD', D(-35)); PR.setProperty('MCACK_ME-GONE', D(-3)); PR.setProperty('MCACK_ME-F1', today);
+PR.setProperty('MCACK_ME-B30', D(-31)); PR.setProperty('MCACK_ME-B29', D(-30));
 const keysAck = () => Object.keys(PR.getProperties()).filter((k) => k.startsWith('MCACK_')).sort();
+const nameOf = (c) => DB[c].d.ritualDraft.S.mcName;
 const before = keysAck();
 const dry = G._pgMc_(false, today);
-ok('⑦-1 시험 모드 — 셈만(지난 예식 · 없는 고객 = 2) · 지우지 않음', dry.target === 2 && JSON.stringify(keysAck()) === JSON.stringify(before) && dry.fail === 0, [dry, keysAck()]);
+ok('⑦-1 시험 모드 — 셈만(확인 기록 셋 OLD · GONE · B30 + 이름 둘 OLD · B30 = 5) · 아무것도 지우지 않음',
+  dry.target === 5 && dry.fail === 0 && JSON.stringify(keysAck()) === JSON.stringify(before) && nameOf('ME-OLD') === '박사회' && nameOf('ME-B30') === '최사회', [dry, keysAck()]);
 const live1 = G._pgMc_(true, today), after = keysAck();
-ok('⑦-2 실제 — 예식 + 30일 지난 MCACK_ · 고객 줄이 없는 MCACK_ 지움 · 다가오는 예식의 확인은 그대로', live1.done === 2 && !after.includes('MCACK_ME-OLD') && !after.includes('MCACK_ME-GONE') && after.includes('MCACK_ME-F5') && after.includes('MCACK_ME-F1'), [live1, after]);
-ok('⑦-3 스위치 꺼짐(기본) — 사회자 이름은 세지도 지우지도 않는다', DB['ME-OLD'].d.ritualDraft.S.mcName === '박사회' && live1.target === 2);
-PR.setProperty('MC_NAME_PURGE_ON', 'Y');
+ok('⑦-2 실제 — 지난 예식 · 고객 없음 · 닫히는 날 당일(B30)의 MCACK_ 지움 · 하루 전(B29) · 다가오는 예식의 확인은 그대로',
+  !after.includes('MCACK_ME-OLD') && !after.includes('MCACK_ME-GONE') && !after.includes('MCACK_ME-B30') && after.includes('MCACK_ME-B29') && after.includes('MCACK_ME-F5') && after.includes('MCACK_ME-F1'), [live1, after]);
+ok('⑦-3 사회자 이름 — 스위치 없이 켜진 채 · 닫히는 날 당일(B30) · 지난 예식(OLD)만 비움 · 하루 전(B29) · 다가오는 예식(F5)은 그대로 · 모두 5건',
+  live1.done === 5 && live1.fail === 0 && nameOf('ME-OLD') === '' && nameOf('ME-B30') === '' && nameOf('ME-B29') === '정사회' && nameOf('ME-F5') === '김사회', [live1, nameOf('ME-B29')]);
+ok('⑦-4 스위치 은퇴 — MC_NAME_PURGE_ON 을 읽지 않는다 · 정리 기록에 이름이 남지 않는다(지운 수만)',
+  !/MC_NAME_PURGE_ON/.test(JRN) && !/박사회|최사회/.test(JSON.stringify(live1)), live1);
 const live2 = G._pgMc_(true, today);
-ok('⑦-4 MC_NAME_PURGE_ON=Y — 예식 + 30일 지난 쌍의 S.mcName 만 지움 · 다가오는 예식의 이름은 그대로', live2.done === 1 && DB['ME-OLD'].d.ritualDraft.S.mcName === '' && DB['ME-F5'].d.ritualDraft.S.mcName === '김사회', [live2, DB['ME-OLD'].d.ritualDraft.S]);
-PR.deleteProperty('MC_NAME_PURGE_ON');
+ok('⑦-4b 다음 날 다시 돌아도 할 것 없음(이미 비운 이름 · 지운 기록)', live2.target === 0, live2);
 ok('⑦-5 하루 정리(_purgeDaily_)에 «사회 대본» 한 칸 · 첫 줄 규칙', /\['원고', _pgScripts_\], \['사회 대본', _pgMc_\]/.test(JRN));
 
 // ⑧ 입구 · 오류 자리 · 화면
@@ -175,5 +196,14 @@ ok('⑧-3 mc-script.html — noindex · 주소 안 샘(no-referrer) · 미리보
 ok('⑧-4 관리 화면 — 큐 단추(사회대본확인 → mcAck → adminMcAck) · 칩 이름 · 상세 «진행» · «사회 대본 전달»',
   /'사회대본확인':'mcAck'/.test(AHTML) && /'사회대본확인':'확인했어요'/.test(AHTML) && /'사회대본확인':'사회 대본 전달'/.test(AHTML) && /runAct\(\['adminMcAck',code\]/.test(AHTML) && /row\('사회 대본 전달'/.test(AHTML));
 
+const PRIV = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8');
+ok('⑧-5 mc-script.html — 새 꼴(r.cust · r.mcName · r.closesAt)을 읽고 옛 칸(r.names · r.scenes · r.wed)은 읽지 않는다 · 닫히는 날 전날까지 «열려요»',
+  /r\.cust/.test(PAGE) && !/r\.names|r\.scenes|r\.wed\b|r\.src/.test(PAGE) && /md\(prev\(r\.closesAt\)\)/.test(PAGE));
+ok('⑧-6 privacy.html — 2-0 문구 그대로(수집 · 보유 · 개정 이력) · 입장 곡 줄 바로 아래 · 전각 줄표 없음',
+  PRIV.includes('<span class="spec-key">지인 사회자</span>\n          <span class="spec-val">예식 진행을 지인 사회자로 고른 경우, 두 분이 적은 사회자 이름 (선택 · 적은 경우에만 · 사회자 연락처는 받지 않음)</span>')
+  && PRIV.includes('<span class="spec-val">사회자 이름은 예식 뒤 <strong>30일</strong>에 삭제 · 같은 날 사회 대본 링크도 닫음 · 그 전에도 식순 화면에서 바로 지울 수 있음</span>')
+  && PRIV.includes('(사회자 이름 항목 추가 · 선택 · 예식 뒤 30일 삭제 · 정보주체에게 불리하지 않은 변경이라 공고와 동시에 시행)')
+  && PRIV.indexOf('id="entrysong"') < PRIV.indexOf('id="mcname"') && PRIV.indexOf('id="mcname"') < PRIV.indexOf('id="prepfile"')
+  && !(PRIV.match(/<span class="spec-val">[^<]*사회자[^<]*<\/span>/g) || []).some((x) => x.includes('—')));   // 화면 글만(주석 제외)
 console.log(fail ? `✗ mc-friend-1205 실패 ${fail}` : '✓ mc-friend-1205 전부 통과');
 process.exit(fail ? 1 : 0);

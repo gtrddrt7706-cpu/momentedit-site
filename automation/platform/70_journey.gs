@@ -2537,13 +2537,11 @@ function _pgScripts_(live, today) {
 }
 /* ★[MC_FRIEND_1205 J-1205-03 · 7-0] 지인 사회자 — 예식 + 30일(대본 링크가 닫히는 날 · _mcClosesAt_)이 지나면 정리
    ① «확인했음» 기록 MCACK_<코드>(확인한 날짜 하나 · 이름 · 연락처 없음) — 스크립트 속성이 쌓이지 않게 지운다(고객 줄이 없어진 것도 · 예식일이 없으면 확인 뒤 60일)
-   ② 사회자 이름 S.mcName — 파기 목록에 넣는 것은 대표님 확인 몫(배포 규칙 7)이라 스크립트 속성 MC_NAME_PURGE_ON = 'Y' 일 때만(꺼져 있으면 세지도 않는다)
-   시험 모드(PG.LIVE 아님)는 세기만 한다 · 할 것이 없으면 시트를 읽지 않는다 */
+   ② 사회자 이름 S.mcName — 같은 날(링크가 닫히는 날) 비운다 · 대표님 확정(CEO 12/5 15:38 · 스위치 없이 켜진 채) · 정리 기록 시트는 지운 수만(이름 없음)
+   시험 모드(PG.LIVE 아님)는 세기만 한다 */
 function _pgMc_(live, today) {
   var o = _pgNew_('사회 대본'), props = PropertiesService.getScriptProperties(), all = props.getProperties();
-  var nameOn = String(all.MC_NAME_PURGE_ON || '') === 'Y';   // [MC_FRIEND_1205] 사회자 이름 정리 스위치(기본 꺼짐)
   var acks = Object.keys(all).filter(function (k) { return k.indexOf('MCACK_') === 0; });
-  if (!acks.length && !nameOn) return o;
   var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet), last = sheet.getLastRow(), wedOf = {}, rows = [];
   if (last >= P.DATA_START_ROW) {
     var vals = sheet.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sheet.getLastColumn()).getValues();
@@ -2555,14 +2553,14 @@ function _pgMc_(live, today) {
   }
   acks.forEach(function (k) {   // ① 확인 기록
     var code = k.slice(6), due = wedOf[code] ? _mcClosesAt_(wedOf[code]) : '', ack = _ymdOf(all[k]);
-    var gone = !(code in wedOf) || (due ? today > due : (!ack || _dayDiff(today, ack) > 60));
+    var gone = !(code in wedOf) || (due ? today >= due : (!ack || _dayDiff(today, ack) > 60));
     if (!gone) return;
     _pgHit_(o, 'ok', code);
     if (live) { try { props.deleteProperty(k); } catch (e) { o.done--; o.fail++; o.codes.push(code + '(fail:prop)'); } }
   });
-  if (!nameOn || !colOf[PROD_TRACK_COL.ritual]) return o;
-  rows.forEach(function (x) {   // ② 사회자 이름(스위치 뒤)
-    var due = _mcClosesAt_(x.w); if (!due || today <= due) return;
+  if (!colOf[PROD_TRACK_COL.ritual]) return o;
+  rows.forEach(function (x) {   // ② 사회자 이름 — 예식 + 30일 지남 · 켜진 채(대표님 확정 12/5) [MC_FRIEND_1205]
+    var due = _mcClosesAt_(x.w); if (!due || today < due) return;
     var raw = String(x.r.get(PROD_TRACK_COL.ritual) || ''); if (raw.indexOf('mcName') === -1) return;
     var rd0 = (_prodLoad(x.r) || {}).ritualDraft; if (!_mcNameOf_(rd0)) return;
     _pgHit_(o, 'ok', x.code);

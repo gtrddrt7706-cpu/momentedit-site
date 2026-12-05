@@ -309,7 +309,7 @@ await step('이름판 · 가족 · 지인이 읽는 예식 → 한 줄만(만들
    MC_SHOT=<폴더> 면 390 · 1280 사진을 남긴다(MC_FRIEND_1205_{queue,modal,detail,script}_{390,1280}.png) */
 const MC_SHOT = process.env.MC_SHOT || '';
 const mcShot = async (pg, tag, fn) => { if (!MC_SHOT) return; fs.mkdirSync(MC_SHOT, { recursive: true }); for (const w of [390, 1280]) { await pg.setViewportSize({ width: w, height: w === 390 ? 844 : 900 }); await pg.waitForTimeout(300); if (fn) await fn(); await pg.screenshot({ path: path.join(MC_SHOT, 'MC_FRIEND_1205_' + tag + '_' + w + '.png') }); } await pg.setViewportSize({ width: 390, height: 844 }); };
-cuF('ME-T006', G.PROD_TRACK_COL.ritual, JSON.stringify({ _v: 3, mc: '지인 사회자', S: { on: { song: 1, bless: 1, declare: 1 }, declHow: 'narr', declPick: 'A', mcName: '모의사회' }, summary: { flow: ['하객 맞이', '입장', '서약', '성혼 선언', '닫는 인사'] } }));
+cuF('ME-T006', G.PROD_TRACK_COL.ritual, JSON.stringify({ _v: 3, mc: '지인 사회자', S: { on: { song: 1, bless: 1, declare: 1 }, declHow: 'narr', declPick: 'A', mcName: '모의사회', up: { entry: 'file-up-1' }, mk: { vow: 'rec' } }, summary: { flow: ['하객 맞이', '입장', '서약', '성혼 선언', '닫는 인사'] } }));
 SP.deleteProperty('MCACK_ME-T006');
 await step('처리할 일 · 사회 대본 전달 → 확인했어요(확인 창) → 줄 사라짐 [MC_FRIEND_1205]', async () => {
   await home(); await vis(q('mcAck', 'ME-T006'));
@@ -333,11 +333,14 @@ await step('상세 · 진행: 지인 사회자 · 이름 · 사회 대본 전달
 await step('사회자 대본 화면(mc-script.html · 서명 열쇠 · 진짜 mcScriptView) [MC_FRIEND_1205]', async () => {
   const wedT = cg('ME-T006', '예식일'), close = G._mcClosesAt_(G._ymdOf(wedT)), tok = G._mcToken_('ME-T006', close);
   const p2 = (await eng.newPage({ port: PORT, viewport: { width: 390, height: 844 } })).page;
-  await p2.route('**script.google.com**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: serve(route.request().postData() || '{}') }));
+  let lastBody = '';
+  await p2.route('**script.google.com**', (route) => { lastBody = serve(route.request().postData() || '{}'); return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: lastBody }); });
   await p2.goto(`http://localhost:${PORT}/mc-script.html?t=${tok}`, { waitUntil: 'domcontentloaded' });
   await p2.waitForSelector('#doc:not([hidden])', { timeout: 8000 });
   const t = await p2.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-  for (const w of ['사회 대본', '모의신랑 · 모의신부', '사회 · 모의사회', '하객 맞이', '닫는 인사', '장면별 글은 준비되는 대로']) if (t.indexOf(w) < 0) throw new Error('«' + w + '» 없음 · ' + t.slice(0, 300));
+  for (const w of ['사회 대본', '모의신랑 · 모의신부', '사회 · 모의사회', '장면별 글은 준비되는 대로', '이 링크는 ']) if (t.indexOf(w) < 0) throw new Error('«' + w + '» 없음 · ' + t.slice(0, 300));
+  const rb = JSON.parse(lastBody || '{}');   // 진짜 mcScriptView 응답 — 허용 목록 열쇠만(up · mk 없음) · 이름은 cust 로
+  if (!(rb.ok && rb.cust && rb.S && rb.S.declPick === 'A' && !('up' in rb.S) && !('mk' in rb.S) && !('mcName' in rb.S) && !/file-up-1/.test(lastBody))) throw new Error('응답 꼴 ' + lastBody.slice(0, 300));
   await mcShot(p2, 'script');
   await p2.goto(`http://localhost:${PORT}/mc-script.html?t=${tok.slice(0, -1)}${tok.slice(-1) === 'A' ? 'B' : 'A'}`, { waitUntil: 'domcontentloaded' });
   await p2.waitForFunction(() => /링크를 열 수 없어요/.test(document.getElementById('msg').textContent), null, { timeout: 8000 });
