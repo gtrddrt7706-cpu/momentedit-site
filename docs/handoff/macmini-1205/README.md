@@ -72,14 +72,14 @@ curl -fsSLo /tmp/me-install.sh https://raw.githubusercontent.com/gtrddrt7706-cpu
 | 자리 | 판정 |
 |---|---|
 | `automation/archive/guest-letter-email.gs` 로고(`raw.githubusercontent.com/.../email-logo-gold.png`) | 안 바꿈 · 은퇴한 옛 레터 GAS([LETTER_GAS_IDLE]) · 다시 쓰면 `https://www.momentedit.kr/assets/preview/email-logo-gold.png` 로 |
-| `docs/handoff/insta-find.md` 자기 주소 · claude.ai 방들이 `docs/handoff/` 를 raw 로 읽는 길 | **바꿀 길이 필요(COO 결정)** · 비공개 뒤에는 저장소 밖 방이 못 읽는다 → 아티팩트 또는 공개 사이트 경로로 옮길지 |
+| `docs/handoff/insta-find.md` 자기 주소 · claude.ai 방들이 `docs/handoff/` 를 raw 로 읽는 길 | **정함(COO 12/05 15:53)** · 넘길 글은 아티팩트로 · 비공개 뒤 claude.ai 방은 docs/handoff 를 raw 로 읽지 않는다 |
 | `automation/consultation/조회기능_설계서.md` 로고 언급 | 문서 속 설명뿐 · 안 바꿈 |
 | GAS · 사이트 코드가 GitHub 을 읽는 곳 | 없음(`.gs` · `.js` · `.html` 전수 grep · 12/5) |
 | Vercel 배포 | GitHub 앱 연결이라 비공개여도 그대로(12/20 첫 병합 뒤 배포 기록으로 확인) |
 
 ## 맥 전용 줄 · 공식 문서 근거표 (12/5 첫 판 · 12/12 에 빈칸 채움)
 
-이 방에서 `support.apple.com` · `docs.github.com` 은 열리지 않았고, Apple 옛 man 페이지 주소는 404 였다. 확인한 것만 «확인»으로 적는다.
+이 방에서 `support.apple.com` · `docs.github.com` 은 열리지 않았고, Apple 옛 man 페이지 주소는 404 였다. 원문을 받아 인용한 것만 «확인», 못 단 칸은 «미확인»(COO 12/05 15:53).
 
 | 줄 | 근거 | 상태 |
 |---|---|---|
@@ -88,13 +88,13 @@ curl -fsSLo /tmp/me-install.sh https://raw.githubusercontent.com/gtrddrt7706-cpu
 | 토큰을 `ACTIONS_RUNNER_INPUT_TOKEN` 환경 변수로 | actions/runner `CommandSettings.cs`: `string envPrefix = "ACTIONS_RUNNER_INPUT_";` | 앞머리 확인 · `TOKEN` 이름 맞춤은 12/12(Constants 파일) |
 | 러너 묶음 SHA-256 | 공식 릴리스 본문 `<!-- BEGIN SHA osx-arm64 -->…<!-- END SHA osx-arm64 -->`(v2.338.2 · 2026-10-26) | 확인(12/5) |
 | `runsvc.sh` 가 러너 서비스 본체를 띄움 | actions/runner `src/Misc/layoutbin/runsvc.sh`(Node 24) | 확인(12/5) |
-| GitHub 기본 `svc.sh` 는 macOS 에서 LaunchAgent(로그인해야 돎) | GitHub Docs «Configuring the self-hosted runner application as a service»(macOS) | 12/12 |
-| 자체 러너는 비공개 저장소에만 권장 · 등록 토큰 약 1시간 | GitHub Docs «About self-hosted runners» · 러너 추가 화면 | 12/12 |
-| `pmset -a sleep 0 disksleep 0 autorestart 1` | pmset(1) — Apple man 페이지(맥에서 `man pmset`) | 12/12 |
-| `launchctl bootstrap / bootout / print system/…` | launchctl(1) — `man launchctl` | 12/12 |
-| `com.apple.SoftwareUpdate` 키 다섯 | Apple Device Management «SoftwareUpdate» 페이로드 · Apple Platform Deployment | 12/12 |
-| `sysadminctl -addUser / -deleteUser` · `createhomedir` · `dscl … IsHidden 1` | Apple Platform Deployment · support «Hide a user account» | 12/12 |
-| FileVault 켜짐 → 재부팅 뒤 잠금 화면에서 기다림(데몬은 잠금이 풀린 뒤 시작) | Apple Platform Security «FileVault» | 12/12 · 12/21 재부팅 시험으로도 확인 |
+| GitHub 기본 `svc.sh` 는 macOS 에서 LaunchAgent(로그인해야 돎) | GitHub Docs «Configuring the self-hosted runner application as a service»(macOS) | 미확인(12/12 다시) |
+| 자체 러너는 비공개 저장소에만 권장 · 등록 토큰 약 1시간 | GitHub Docs «About self-hosted runners» · 러너 추가 화면 | 미확인(12/12 다시) |
+| `pmset -a sleep 0 disksleep 0 autorestart 1` | pmset(1) — Apple man 페이지(맥에서 `man pmset`) | 미확인(12/12 다시) |
+| `launchctl bootstrap / bootout / print system/…` | launchctl(1) — `man launchctl` | 미확인(12/12 다시) |
+| `com.apple.SoftwareUpdate` 키 다섯 | Apple Device Management «SoftwareUpdate» 페이로드 · Apple Platform Deployment | 미확인(12/12 다시) |
+| `sysadminctl -addUser / -deleteUser` · `createhomedir` · `dscl … IsHidden 1` | Apple Platform Deployment · support «Hide a user account» | 미확인(12/12 다시) |
+| FileVault 켜짐 → 재부팅 뒤 잠금 화면에서 기다림(데몬은 잠금이 풀린 뒤 시작) | Apple Platform Security «FileVault» | 미확인(12/12 다시 · 12/21 재부팅 시험으로도 확인) |
 
 ## 시험 결과 (12/5 · 이 방)
 
@@ -106,5 +106,5 @@ curl -fsSLo /tmp/me-install.sh https://raw.githubusercontent.com/gtrddrt7706-cpu
 
 1. 근거표 빈칸(위 «12/12») — 열리는 길로 원문을 받아 인용.
 2. 맥 `/bin/bash` 3.2 로 문법 시험(지금은 bash 5 · 3.2 에 없는 문법은 쓰지 않음).
-3. raw · 다른 방 읽기 길 — COO 결정 받기.
+3. ~~raw · 다른 방 읽기 길~~ — 정함(COO 15:53 · 아티팩트로).
 4. PR(이 가지) → 4-1 검토 → 4-2 병합(스위치 둘 다 꺼진 채 · 공개 상태에서 바뀌는 것 없음).
