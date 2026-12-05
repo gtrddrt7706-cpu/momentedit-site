@@ -25862,3 +25862,7 @@ chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
 chk 'CI_LIGHT_1205' docs/rules/배포.md 1
 chk '하객석은 지정석' api/_kb.js 1   # [SEAT_ASSIGNED_1205] 1-0 결정 · 챗봇이 «아무 데나 앉아도 되나요?»에 지정석이라고 답한다
+# ★★[NARR_KEEP_1205] 나레이션 소리 지우기 0 · 덮을 땐 옛 판을 _src/picks/<번호_슬러그>/past/ 에 — PR 마다 CI 가 base 와 대어 본다(가벼운 판에서도) · 여기서는 깨 보기만
+chk 'NARR_KEEP_1205' scripts/audit/narr-keep.mjs 1
+chk 'node scripts/audit/narr-keep.mjs --base "${{ github.event.pull_request.base.sha }}"' .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/narr-keep.mjs --selftest >/dev/null 2>&1 || { echo 'FAIL narr-keep 깨 보기: 지움 · 이름 바꿈 · 옛 판 없는 덮어쓰기를 못 잡는다 — node scripts/audit/narr-keep.mjs --selftest'; fail=1; }; fi
