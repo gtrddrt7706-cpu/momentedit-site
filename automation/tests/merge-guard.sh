@@ -25624,6 +25624,10 @@ chk 'DECL_SRC_PACK_1205' scripts/audit/rite-pack.mjs 2
 chk 'DN_PICK_1205' scripts/audit/rf-dn.mjs 2
 chk "(c.src ? c.src : PARAM.clipDir + c.file + '.mp3'); }   // ★\[DECL_SRC_1205 6-0 #1969 검토 A\]" console.html 1   # 이름판 재생 실패 → narr-{안}.mp3(c.file 없음)
 chk "  if (c.src) return true;   // ★\[DECL_SRC_1205 6-0 #1969 검토 B\]" console.html 1   # 미리 듣기 recOk — c.src 큐는 녹음 있음
+# ★[HOME_NO_TEST_1205 2026-12-05 COO 승인 · 3-0 확인] 관리 화면 홈에서 시험 고객(이름 시험 · 테스트 · 낱말 test + TEST_SEND_CODE) 빼기 · 검색 · 상세 · 알림 · 고객 화면은 그대로
+chk 'custRows = custRows.filter(function (rv) {   // \[HOME_NO_TEST_1205\]' automation/admin/admin.gs 1
+chk 'testHidden: Object.keys(_tsCodes).length,' automation/admin/admin.gs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/home-no-test.mjs >/dev/null 2>&1; _hn=$?; if [ "$_hn" != 0 ]; then echo "FAIL home-no-test: 관리 화면 홈 시험 고객 빼기가 어긋났습니다 — node scripts/audit/home-no-test.mjs [HOME_NO_TEST_1205]"; fail=1; else echo "ok home-no-test [HOME_NO_TEST_1205]"; fi; fi
 # ── 2026-12-05 7-8 · 부장 7-0 · J-1129-201 성혼 선언 이름판 API 뼈대 초안(4-1 검토) — 이름 · 날짜 토막 TTS + 본문 wav 이어 붙이기 [DN_NAME_1201] [DN_JOIN_WAV_1201]
 chk 'DN_NAME_1201' automation/platform/80_production.gs 5
 chk 'DN_JOIN_WAV_1201' automation/platform/80_production.gs 2

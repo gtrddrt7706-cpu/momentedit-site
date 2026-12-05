@@ -3,7 +3,7 @@
    ① 서버: gas-lint 샌드박스(_gasworld 의 loadGas)에 «여러 행 시트»(Customers · 상담예약 · Admins …)를 메모리로 두고 진짜 doPost 로 답한다
       (adminLogin → 토큰 → adminCall 화이트리스트 → 각 관리 함수 · 시트 쓰기는 메모리 시트에 남는다 · 다음 화면이 그 결과를 읽는다).
    ② 화면: 브라우저가 script.google.com 요청을 가로채 ① 에 넘긴다 · 단추는 진짜로 누른다(확인 창의 «확인»까지).
-   ③ 시험 고객 8명 — 이름은 누가 봐도 가짜(«시험신랑일 · 시험신부일» …) · 번호 010-0000-000n · 메일 example.com.
+   ③ 시험 고객 8명 — 이름은 누가 봐도 가짜(«모의신랑일 · 모의신부일» … · «시험»은 홈에서 빠지는 이름이라 쓰지 않음 [HOME_NO_TEST_1205]) · 번호 010-0000-000n · 메일 example.com.
    ④ 밖으로 나가는 것은 없다: 메일(GmailApp · MailApp) · 카톡(UrlFetchApp) · 캘린더는 기록만(실발송 0 · 실사이트 로그인 0).
    칸마다 «서버 함수 실패 0 · 화면 오류 0»을 잰다.
    ADMIN_FULL_MUT=cancel | noshow 로 깨 보면 빨강이어야 한다. 종료 코드 0 통과 · 1 실패 · 2 브라우저 없음(건너뜀). ADMIN_FULL_SHOT=<폴더> 면 칸마다 390 화면을 남긴다. */
@@ -92,7 +92,7 @@ const SEED = [
   { st: '신청접수', bk: { 상태: '시간선택완료' } },                                         // 승인
   { st: '상담확정', bk: { 상태: '확정' } },                                                // 변경 제안 · 수락 · 취소 · 노쇼
   { st: '상담확정', bk: { 상태: '확정' } },                                                // 노쇼
-  { st: '계약완료', c: { 계약상태: '서명완료', 계약총액: 3300000, 입금상태: '완료신호', 입금완료신호: kst(-1), 입금자명: '시험신랑사' }, bk: { 상태: '확정', 입금확인: '확인' } },   // 입금 확인
+  { st: '계약완료', c: { 계약상태: '서명완료', 계약총액: 3300000, 입금상태: '완료신호', 입금완료신호: kst(-1), 입금자명: '모의신랑사' }, bk: { 상태: '확정', 입금확인: '확인' } },   // 입금 확인
   { st: '입금완료', c: { 계약상태: '서명완료', 계약총액: 3300000, 입금상태: '확인', [G.PROD_TRACK_COL.ritual]: ritualPerson }, bk: { 상태: '확정', 입금확인: '확인' } },                           // 현금영수증
   { st: '제작중', c: { 계약상태: '서명완료', 계약총액: 3300000, 입금상태: '확인', [G.PROD_TRACK_COL.ritual]: ritual }, bk: { 상태: '확정', 입금확인: '확인' }, wed: 5 },   // 받은 자료
   { st: '예식완료', c: { 계약상태: '서명완료', 계약총액: 3300000, 입금상태: '확인', 결과물상태: '보정중' }, bk: { 상태: '확정', 입금확인: '확인' }, wed: -3 },        // 결과물
@@ -101,9 +101,9 @@ const SEED = [
 const cs = addSheet('Customers', custH), bs = addSheet('상담예약', bookH), as = addSheet('Admins', G.ADMIN_HEADERS);
 SEED.forEach((s, i) => {
   const code = 'ME-T00' + (i + 1), n = N[i], wed = kst(s.wed != null ? s.wed : 40 + i);
-  const c = Object.assign({ 개인코드: code, 상품타입: '시그니처', 현재단계: s.st, 신랑이름: '시험신랑' + n, 신부이름: '시험신부' + n, 연락처: '010-0000-000' + (i + 1), 이메일: 'test' + (i + 1) + '@example.com', 생성일시: kst(-30), 예식일: s.st === '신청접수' || s.st === '상담확정' ? '' : wed }, s.c || {});
+  const c = Object.assign({ 개인코드: code, 상품타입: '시그니처', 현재단계: s.st, 신랑이름: '모의신랑' + n, 신부이름: '모의신부' + n, 연락처: '010-0000-000' + (i + 1), 이메일: 'test' + (i + 1) + '@example.com', 생성일시: kst(-30), 예식일: s.st === '신청접수' || s.st === '상담확정' ? '' : wed }, s.c || {});
   cs.rows.push(custH.map((h) => (h in c ? c[h] : '')));
-  const b = Object.assign({ 개인코드: code, '성함(신랑)': '시험신랑' + n, '성함(신부)': '시험신부' + n, 연락처: '010-0000-000' + (i + 1), 이메일: 'test' + (i + 1) + '@example.com', 선택날짜: kst(3 + i), 선택시간: '14:50', 예식일자: wed, 신청일시: kst(-20), 토큰: 'TK' + (i + 1) }, s.bk || {});
+  const b = Object.assign({ 개인코드: code, '성함(신랑)': '모의신랑' + n, '성함(신부)': '모의신부' + n, 연락처: '010-0000-000' + (i + 1), 이메일: 'test' + (i + 1) + '@example.com', 선택날짜: kst(3 + i), 선택시간: '14:50', 예식일자: wed, 신청일시: kst(-20), 토큰: 'TK' + (i + 1) }, s.bk || {});
   bs.rows.push(bookH.map((h) => (h in b ? b[h] : '')));
 });
 G._SRV = true;
@@ -192,8 +192,8 @@ async function detailAct(code, act) { await openDet(code); const sel = da(code, 
 const q = (act, code) => `#queueWrap .qbtn[data-act="${act}"][data-code="${code}"]`;
 async function queueAct(act, code) { await home(); await vis(q(act, code)); await page.click(q(act, code)); }
 
-await step('검색 · 이름', async () => { await home(); await page.fill('#q', '시험신랑삼'); await page.click('#btnSearch'); await page.waitForFunction(() => /ME-T003|시험신랑삼/.test(document.body.innerText), null, { timeout: 8000 }); }, { fns: ['adminSearch'] });
-await step('검색 · 번호', async () => { await home(); await page.fill('#q', '010-0000-0005'); await page.click('#btnSearch'); await page.waitForFunction(() => /시험신랑오/.test(document.body.innerText), null, { timeout: 8000 }); }, { fns: ['adminSearch'] });
+await step('검색 · 이름', async () => { await home(); await page.fill('#q', '모의신랑삼'); await page.click('#btnSearch'); await page.waitForFunction(() => /ME-T003|모의신랑삼/.test(document.body.innerText), null, { timeout: 8000 }); }, { fns: ['adminSearch'] });
+await step('검색 · 번호', async () => { await home(); await page.fill('#q', '010-0000-0005'); await page.click('#btnSearch'); await page.waitForFunction(() => /모의신랑오/.test(document.body.innerText), null, { timeout: 8000 }); }, { fns: ['adminSearch'] });
 for (const code of codes) await step('상세 · ' + code, () => openDet(code), { fns: ['adminDetail'] });
 
 await step('승인(처리할 일 · 신규 신청)', async () => { await queueAct('approve', 'ME-T001'); await confirmYes(); }, { fns: ['adminApprove'], check: () => ['승인완료', '확정'].includes(bg('ME-T001', '상태')) ? '' : '예약 상태 ' + bg('ME-T001', '상태') });
@@ -248,7 +248,7 @@ const dnText = () => page.evaluate(() => { const q = (sel) => ((document.querySe
 const cuF = (code, h, v) => { const H = cs.rows[0], ki = H.indexOf('개인코드'), ci = H.indexOf(h); cs.rows.slice(1).forEach((r) => { if (r[ki] === code) r[ci] = v; }); };
 const DN_HEAD = '성혼 선언 이름판 · 안 A 담백 · 약 27초';   // ★[DECL_FIVE_1204 부장 23:38] C 뺌 · 다섯 안 모두 한 파일(나뉜 안 없음 · DN_SPLIT {}) — 이름판 한 줄 · 날짜 토막 줄 없음
 await step('이름판 · 줄 머리 · 대체 «대체 중 · 이름 없는 판(안 A)»(실제 narr-A.mp3)', async () => {
-  cuF('ME-T006', '신랑이름', '시험신랑'); cuF('ME-T006', '신부이름', '시험신부');   // 이름판 이름은 한글 2~4자 — 누가 봐도 가짜인 넉 자
+  cuF('ME-T006', '신랑이름', '모의신랑'); cuF('ME-T006', '신부이름', '모의신부');   // 이름판 이름은 한글 2~4자 — 누가 봐도 가짜인 넉 자
   await openDet('ME-T006'); await page.click('#detailBody .mt[data-mt="tracks"]'); await dnLoad();
   const t = await dnText();
   for (const w of ['H[' + DN_HEAD + ']', 'DN[아직 없어요', 'DN2[]', 'FB[대체 중 · 이름 없는 판(안 A)]'])   // [DECL_SOUND5_1204] 다섯 안 소리가 사이트에 들어왔다 if (t.indexOf(w) < 0) throw new Error('«' + w + '» 없음 · ' + t.slice(0, 400));
@@ -260,14 +260,14 @@ await step('이름판 · 만들기(이름 · 날짜) · 확인 ✓ → 대체 �
   if (await page.$('#admDnFb')) throw new Error('이름판 ✓ 인데 대체 줄이 남았다');
 }, { fns: ['adminDnMake', 'adminRitualFileOk'], check: () => (G._dnOkNow_('ME-T006', 'dn') && !G._dnOkNow_('ME-T006', 'dn2') ? '' : 'okNow 가 어긋남(dn 참 · dn2 거짓이어야)') });
 await step('이름판 · 이름 바뀜 → «이름이 바뀌었어요» · ✓ 풀림 · 대체 줄', async () => {
-  cuF('ME-T006', '신랑이름', '시험새랑');
+  cuF('ME-T006', '신랑이름', '모의새랑');
   await page.route('**/assets/audio/declare/narr-A.mp3', (rt) => rt.fulfill({ status: 404, body: '' }));   // [DECL_SOUND5_1204] 파일이 없을 때 «준비 중» 길도 계속 잰다
   await dnLoad(); await page.unroute('**/assets/audio/declare/narr-A.mp3');
   const t = await dnText();
   if (t.indexOf('DN[이름이 바뀌었어요 · 다시 만들기') < 0 || t.indexOf('DN2[]') < 0 || t.indexOf('FB[이름 없는 판도 아직 준비 중]') < 0) throw new Error(t.slice(0, 400));
 }, { fns: ['adminRitualFiles'], check: () => (!G._dnOkNow_('ME-T006', 'dn') ? '' : '이름 바뀐 뒤 dn okNow 가 남았다') });
 await step('이름판 · 안 바뀜(A → E) → «문구가 바뀌었어요(A → E)» · 대체 «대체 중 · 이름 없는 판(안 E)»', async () => {
-  cuF('ME-T006', '신랑이름', '시험신랑');
+  cuF('ME-T006', '신랑이름', '모의신랑');
   cuF('ME-T006', G.PROD_TRACK_COL.ritual, JSON.stringify({ _v: 3, S: { on: { song: 1, bless: 1, declare: 1 }, declHow: 'narr', declPick: 'E' }, summary: {} }));
   await page.route('**/assets/audio/declare/narr-E.mp3', (rt) => rt.fulfill({ status: 200, contentType: 'audio/mpeg', body: '' }));   // 이름 없는 판(안 E · 나뉘지 않은 안)이 받아져 있다고
   await dnLoad();
