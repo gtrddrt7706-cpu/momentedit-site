@@ -366,7 +366,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 
 /* [GUIDE_FOCUS] .find input:focus가 outline:none으로 초점 링을 지우고 있었다.
    테두리 색만 바뀌어선 키보드·스위치 사용자에게 약하다. 페이지 전체에 초점 링을 준다. */
-:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius:3px}
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--seal);outline-offset:3px}:where(a:focus-visible,button:focus-visible,[tabindex]:focus-visible){border-radius:3px}/* ★[FOCUS_RADIUS_1205 2026-12-05 J-1205-07] 포커스 때 입력칸 모서리가 바뀌던 것 · 되돌리지 말 것 */
 .find input:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 
 /* [GUIDE_HEADING] h1·h2가 하나도 없어 화면낭독기에 구조가 없었다.
