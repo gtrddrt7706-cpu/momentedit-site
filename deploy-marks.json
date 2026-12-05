@@ -4653,6 +4653,102 @@
    "fn": "_adminLegacyOn_",
    "mark": "ADMIN_LEGACY_ID_1205",
    "why": "새 함수 — 옛 관리자 아이디(@ 없음) 받기 여부(ADMIN_LEGACY_ID_OK · 기본 받음 · ADMIN_LEGACY_ID_1205) · 옛것이면 끌 수 없다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "handleSaveConsultPrep",
+   "mark": "CONSULT_PREP_1205",
+   "why": "새 함수 — 마이페이지 «상담 준비» 저장(분위기 · 중요하게 생각하는 것 · 참고 링크 → 기존 열) · 옛것이면 카드 저장이 «알 수 없는 요청»"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "_consultPrepState_",
+   "mark": "CONSULT_PREP_1205",
+   "why": "새 함수 — 상담 준비 읽기(미입력 = 빈 값) · 옛것이면 카드가 비어 보인다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "doPost",
+   "mark": "CONSULT_PREP_1205",
+   "why": "입구 saveConsultPrep · saveReferral 두 줄 · 옛것이면 화면 저장이 실패"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "handleSaveReferral",
+   "mark": "REFERRAL_TAP_1205",
+   "why": "새 함수 — 신청 완료 화면 «알게 된 경로» 한 번 누르기(개인코드 · 신청 1시간 안 · 비었을 때만) · 옛것이면 저장 실패"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "submitApplication",
+   "mark": "WEEKDAY_AUTO_1205",
+   "why": "희망 요일을 안 받으면 날짜로 채움 · 옛것이면 요일 칸이 «미입력»"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "sendReminderStudio",
+   "mark": "CONSULT_PREP_1205",
+   "why": "내일 상담 브리핑에 «상담 준비 비어 있음» 한 줄"
+  },
+  {
+   "file": "60_mypage",
+   "fn": "buildConsultState",
+   "mark": "CONSULT_PREP_1205",
+   "why": "getMyState consult.prep(상담 준비 미리 채우기) · 옛것이면 카드가 비어 보인다"
+  },
+  {
+   "file": "admin",
+   "fn": "adminHome",
+   "mark": "CONSULT_PREP_1205",
+   "why": "prepEmptyUpcoming(확정 상담 중 상담 준비 빈 것) · 옛것이면 아침 보고 줄이 안 나온다"
+  },
+  {
+   "file": "admin",
+   "fn": "morningBriefData_",
+   "mark": "CONSULT_PREP_1205",
+   "why": "tomorrowPrepEmpty(코드 · 시각만)"
+  },
+  {
+   "file": "96_ai_cost",
+   "fn": "aiMorningReport",
+   "mark": "CONSULT_PREP_1205",
+   "why": "아침 보고 «내일 상담 · 상담 준비 비어 있음» 줄"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleSignContract",
+   "mark": "CONTRACT_V120",
+   "why": "계약서 v1.20 · 웨딩스냅 snap-v1.3(드레스 시착 · 신랑 예복 사이즈 확인 · DRESS_WORD_1204) — 이 파일이 옛것이면 새 문서 서명자가 v1.19 · snap-v1.2 로 찍혀 옛 보존본(의상 시착)을 본다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "sendConfirmEmail_",
+   "mark": "GROOM_JKT_1204",
+   "why": "상담 확정 메일 준비물 — 시그니처는 신랑 예복 차림 한 줄(마이페이지 상담 확정 카드와 같은 글) · 웨딩스냅은 그대로"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleSignContract",
+   "mark": "CONTRACT_V121",
+   "why": "계약서 v1.21(사전 예약 보정 셀렉트 10장 · HONOR_TEN_1205) — 이 파일이 옛것이면 새 문서 서명자가 v1.20 으로 찍혀 옛 보존본(8장)을 본다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleSignFittingConsent",
+   "mark": "FIT_HONOR_1205",
+   "why": "시착 동의서 v5(사전 예약 혜택 1벌 더) — 이 파일이 옛것이면 v5 문구를 보고 서명한 분이 시착동의-v4 로 찍힌다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleSignContract",
+   "mark": "CONTRACT_V122",
+   "why": "계약서 v1.22 · snap-v1.4(웨딩스냅 800,000원 하나 · SNAP_NO_DISC_1205) — 이 파일이 옛것이면 새 문서 서명자가 v1.21 · snap-v1.3 으로 찍혀 600,000원 판 보존본을 본다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "suggestContractTotal",
+   "mark": "SNAP_NO_DISC_1205",
+   "why": "웨딩스냅 제안 총액 800,000원(할인 없음) — 이 파일이 옛것이면 관리자 계약 발송 제안이 60만으로 나간다"
   }
  ],
  "fns": {
@@ -5547,6 +5643,7 @@
    "_notifyAdminCancel_",
    "doAdminCancel",
    "submitApplication",
+   "_weekdayOfDetail_",
    "_slotTaken",
    "_slotOverlap_",
    "submitSchedule",
@@ -5658,6 +5755,12 @@
    "_dressLive_",
    "_dressMailOk_",
    "handleSaveDressPick",
+   "_prepCell_",
+   "_consultPrepState_",
+   "_consultPrepEmpty_",
+   "_prepCap_",
+   "handleSaveConsultPrep",
+   "handleSaveReferral",
    "_consultDeposit",
    "_hhmmOf_",
    "_consultStatusOf_",
@@ -5867,6 +5970,9 @@
    "_LAST_INFO",
    "DRESS_PICK",
    "DRESS_ANS",
+   "CONSULT_PREP",
+   "REFERRAL_PICKS",
+   "REFERRAL_TAP",
    "__ERR_ON",
    "ON_HEAD",
    "ON_FROM"
@@ -5978,7 +6084,7 @@
     "SIG_NODE",
     "NAME_NODE"
    ],
-   "bytes": 102113
+   "bytes": 102286
   },
   {
    "file": "ScreenC_change",
@@ -5988,7 +6094,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-05 18:16 · 248ab51",
+ "_생성": "2026-12-05 18:38 · c005ddc",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6742,5 +6848,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "c763424a7c4b"
+ "_표식서명": "37df04b5d11e"
 }

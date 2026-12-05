@@ -137,7 +137,7 @@ for (const f of Object.keys(SUB)) {
     [`₩${DEPOSIT_STR}`, '[DEPOSIT_HERE] 상담 예약금 금액 · CONFIG.DEPOSIT 에서 온 값'],
     ['이후 카카오톡 문의', '[CONSULT_REFUND_TRUTH] 24시간은 «취소 창구»를 가른다'],
     ['전액 환불해 드립니다', '[CONSULT_REFUND_TRUTH] 시착 전 취소는 전액 환불'],
-    ['드레스 시착도 상담 당일', '[FITTING_PRECOND] 시착은 계약 전에 한다'],
+    ['드레스 시착은 상담 날 동의서로 비용을 먼저 안내드려요', '[FITTING_PRECOND · FIT_ONE_LINE_1205] 시착은 계약 전 · 금액은 동의서 한 곳'],
   ];
   const never = [
     ['반환 불가', '[CONSULT_REFUND_TRUTH] 시간 경과 몰취는 우리 규칙에 없다'],
