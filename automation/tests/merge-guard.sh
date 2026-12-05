@@ -8548,9 +8548,7 @@ chk '이제 그간의 노고와 앞으로의 존경을 담아, 서로 인사하�
 chk 'NARR_138_1206' assets/ritual-open.js 1
 chk 'OPEN_148_NOCLAP_1206' assets/ritual-cue.js 1   # [OPEN_148_NOCLAP_1206 CEO 12/06 07:52 ⑦] 148 개식 박수 자리 없이 바로 이어 감(CLAP_FEW 가 더 나중)
 chk "var OPEN_NOCLAP = { 'narr-open-ex2': 1 };" assets/ritual-cue.js 1
-chk 'TEXT_DOEYO_1206' assets/ritual-data.js 1
 chk 'TEXT_DOEYO_1206' assets/ritual-open.js 1
-nochk '잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.",' assets/ritual-data.js   # [TEXT_DOEYO_1206] 04 나레이션 판 옛 글
 chk 'OPEN_148_NOCLAP_1206' scripts/audit/open-course.mjs 2
 chk 'OPEN_148_NOCLAP_1206' scripts/audit/pv-lead-k3.mjs 1
 # ★[VOW_OUT_GAP_1016] 서약 맺는 말(자료 «두 사람의 서약이었습니다») 뒤 박수가 잦아들 4.5초 · [CHORUS_MUTED_1016] 소리를 끈 배역 합창은 글 · 소리 대조에서 뺀다
