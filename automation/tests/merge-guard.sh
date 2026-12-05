@@ -25710,3 +25710,10 @@ nochk 'color:#b3261e"><input type="checkbox" id="rqBossOk">' admin.html   # 확�
 nochk 'id="fSlotOpen" style="margin-top:3px;flex-shrink:0;width:16px' admin.html   # 창 공통 체크칸 크기
 if command -v node >/dev/null 2>&1; then node scripts/audit/admin-email-login.mjs >/dev/null 2>&1; _ael=$?; if [ "$_ael" != 0 ]; then echo "FAIL admin-email-login: 관리자 이메일 로그인 · 계정 꼴 세기 · 마지막 계정 지움 거절이 어긋났습니다 — node scripts/audit/admin-email-login.mjs [ADMIN_EMAIL_LOGIN_1205]"; fail=1; else echo "ok admin-email-login [ADMIN_EMAIL_LOGIN_1205]"; fi; fi
 chk 'DECL_PREVIEW_KEYS_1205' assets/ritual-preview-link.js 3   # 미리듣기가 성혼선언 declHow · declPick 을 옮긴다(STORY_COVER)
+# ── 2026-12-05 7-8 · J-1205-07 (7-0) — 포커스 때 입력칸 모서리가 2 ~ 4px 로 바뀌던 것 · 테두리선 규칙과 모서리 규칙을 나눔(모서리는 :where 로 specificity 0 · 입력칸 빼기) [FOCUS_RADIUS_1205]
+for _fr in inquiry.html invitation-gallery.html live.html privacy.html guide.html seat.html cancel.html automation/consultation/ScreenA_apply.html; do
+  chk 'FOCUS_RADIUS_1205' "$_fr" 1
+  chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' "$_fr" 1
+  nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' "$_fr"
+  nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' "$_fr"   # cancel 꼴
+done
