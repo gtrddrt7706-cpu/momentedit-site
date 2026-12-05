@@ -10312,11 +10312,11 @@ function invStepConfirm(box){
   _invJumpBind(box, null);   // [WZ_STEPS] 확인 걸음은 적는 칸이 없다 — «이전»처럼 곧바로
   $('iv_pub').addEventListener('click',function(){ doPublishInv(box); });
 }
-function _invDigitalSet(box, on, btn){   // [DIGITAL_ON_SET_1205] 디지털 참석 켜기 · 끄기 — 쓰는 길은 서버 setDigitalOn 하나(초안 저장 · 발행 · 캐시 지우기를 서버가 맡는다)
+function _invDigitalSet(box, on, btn){   // [DIGITAL_ON_SET_1205] 디지털 참석 켜기 · 끄기 — 쓰는 길은 서버 setDigitalOn 하나(초안의 열쇠 하나 · 판정 캐시 지우기를 서버가 맡는다)
   if(INVFLOW._dgBusy) return; INVFLOW._dgBusy=true;
   var _t=btn.textContent, er=$('iv_dgErr'); btn.disabled=true; btn.textContent='바꾸는 중…'; if(er) er.textContent='';
   function fail(msg){ INVFLOW._dgBusy=false; btn.disabled=false; btn.textContent=_t; if(er) er.textContent=msg; }
-  _post({action:'setDigitalOn', token:getToken(), on:on}, +window.__INV_PUB_MS||30000).then(function(r){   // 발행된 쌍은 서버가 다시 발행한다 — 발행과 같은 기다림
+  _post({action:'setDigitalOn', token:getToken(), on:on}, +window.__INV_PUB_MS||30000).then(function(r){   // 잠금을 기다릴 수 있어 발행과 같은 기다림
     if(!(r&&r.ok)){ fail(_errLine(r,'S','바꾸지 못했어요 · 다시 눌러 주세요')); if(_errSess(r)) _saveSessAsk(r); return; }   // [ERR_CODE_MYPAGE] 까닭 + 코드(서버가 붙인 코드는 두 번 안 붙음)
     INVFLOW._dgBusy=false; INVFLOW.draft.digitalOn=on?'Y':'N';
     if(r.urls){ INVFLOW.draft.invitationUrls=r.urls; INVFLOW.pub={eventId:INVFLOW.draft.eventId||'', urls:r.urls}; }
@@ -10550,7 +10550,8 @@ function invStepDone(box, r){
       ? _edLead+'<span class="ln-bal">이름을 바꾸면 새 QR이 생겨요.</span><span class="ln-bal">예식 날짜가 달라질 때도 마찬가지예요.</span>'   // [INV_DATE_LINK] 날짜도 주소를 바꾼다(eventId 에 MMDD)
       : _edLead+'<span class="ln-bal">글이나 계좌만 고치면 링크는 그대로이고, 디자인이나 이름을 바꾸면 새 링크가 생겨요.</span><span class="ln-bal">예식 날짜가 달라질 때도 마찬가지예요.</span>';
   /* ★[DIGITAL_ON_SET_1205 2026-12-05 7-0 (가) · 3-0 OK] 신청서 «디지털 참석 = 희망하지 않음» 쌍에만 한 줄 «디지털 참석: 안 함 · 바꾸기» — 모바일 참석 QR 이 생길 수 있는 구성(온라인 · 둘 다 · 개인 제작 + QR)만.
-     누르면 서버 setDigitalOn(85_invitation · 저장 · 발행 한 길)이 바로 라이브 주소를 만들거나 빼고, 이 화면을 다시 그려 QR 이 생기거나 사라진다(«다시 발행하세요» 같은 안내 없음). */
+     누르면 서버 setDigitalOn(85_invitation)이 초안의 digitalOn 열쇠 하나만 바꾸고(발행 · 확인서 · 반영 안 한 고침은 그대로 · 7-0) 발행본의 라이브 주소를 돌려준다 —
+     이 화면을 다시 그려 QR 이 생기거나 사라진다(«다시 발행하세요» 같은 안내 없음). 하객 쪽은 서버의 읽을 때 판정이 맞춘다. */
   var _dgM=String(_dr0.method||''), _dgOn=(_dr0.digitalOn==='Y');
   var _dgLine=(INVFLOW.wishOff && (_dgM==='online'||_dgM==='both'||_selfQR))
       ? '<div class="done-dg">디지털 참석: '+(_dgOn?'함':'안 함')+' · <button type="button" class="cc-btn-textlink" id="iv_dg">바꾸기</button></div><div class="done-dg-err" id="iv_dgErr" role="alert"></div>' : '';

@@ -25759,8 +25759,8 @@ chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
 chk "var DIGITAL_WISH_OFF = '희망하지 않음';" automation/platform/85_invitation.gs 1
 chk "  return String(v == null ? '' : v).trim() === DIGITAL_WISH_OFF;" automation/platform/85_invitation.gs 1   # 앞뒤 빈칸만 뺀 정확히 일치
 chk "if (live === 'Y' && base.digitalWishOff === true && !_invDigitalOnOf_(draft)) live = 'N';" automation/platform/85_invitation.gs 1   # 판정 한 곳
-chk "var fields = _invCouplesFields(_invBaseWish_(base, code), draft);" automation/platform/85_invitation.gs 2   # 발행 · 미리보기
-nochk "= _invCouplesFields(base, draft);" automation/platform/85_invitation.gs
+chk "var fields = _invCouplesFields(base, draft);   // \[DIGITAL_ON_SET_1205\]" automation/platform/85_invitation.gs 2   # 발행 · 미리보기는 구성대로 · 판정은 읽을 때(7-0 «다시 발행 길은 쓰지 않음»)
+nochk "function _invBaseWish_" automation/platform/85_invitation.gs
 chk "digitalWishOff: _wOff," automation/platform/85_invitation.gs 1
 chk "  if (_wOff && !_dOn) {" automation/platform/85_invitation.gs 1   # 옛 발행 라이브 주소를 화면에 안 냄(published · 초안 사본)
 chk "_d2.invitationUrls = _noLive(_dr.invitationUrls); _dr = _d2; }" automation/platform/85_invitation.gs 1
@@ -25777,9 +25777,10 @@ chk "    if (_invDigitalOffByEvent_(id)) return;" automation/platform/87_letter.
 chk "keys.push('dgoff_' + id);" automation/platform/87_letter.gs 1
 # [DIGITAL_ON_SET_1205] 디지털 참석 켜기 · 끄기 — 쓰기 한 길(setDigitalOn) · 읽기 한 함수 · 자동 저장이 값을 지우지 않음(digital-off-1205 ⑦)
 chk "function handleSetDigitalOn(body) { _gsr_();   // \[DIGITAL_ON_SET_1205\]" automation/platform/85_invitation.gs 1
-chk "  dr.digitalOn = on ? 'Y' : 'N';" automation/platform/85_invitation.gs 1
+chk "    d.invitationDraft.digitalOn = on ? 'Y' : 'N';" automation/platform/85_invitation.gs 1   # 이 열쇠 하나만 씀
 chk "_invKeepDigitalOn_((body && body.draft)" automation/platform/85_invitation.gs 3
-nochk "delete dr.digitalOn" automation/platform/85_invitation.gs
+nochk "var r = published ? handlePublishInvitation" automation/platform/85_invitation.gs   # 다시 발행 길 금지(반영 안 한 고침 · 확인서)
+chk "} else if (_dOn && _pu && _pu.live && _dr && _dr.invitationUrls" automation/platform/85_invitation.gs 1   # 켜면 사본에 발행본 라이브 주소를 다시 채움
 chk "case 'setDigitalOn':       return jsonOut(handleSetDigitalOn(body));" automation/consultation/consultation-booking.gs 1
 chk "'publishInvitation', 'setDigitalOn'" automation/platform/95_notify.gs 1
 chk "if (cn >= DIGITAL_ON_CAP) return { ok: false, ecode: 'S0'" automation/platform/85_invitation.gs 1

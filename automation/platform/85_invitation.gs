@@ -135,7 +135,9 @@ function _invDigitalWishOff_(code) { _gsr_();   // [DIGITAL_OFF_1205] 예약 시
   code = String(code || '').trim(); if (!code) return false;
   try { var cr = findRowByPersonalCode(code); return !!cr && _invWishOffOf_(cr.get('디지털참석')); } catch (e) { return false; }
 }
-/* ★[DIGITAL_OFF_READ_1205 2026-12-05 7-0 검토 1차] 읽을 때 판정 — 이 판정 전에 발행돼 Couples digitalAttendance 가 Y 로 남은 쌍도
+/* ★[DIGITAL_ON_SET_1205 2026-12-05 7-0 «다시 발행 길은 쓰지 않음»] 이제 발행은 Couples 에 구성대로만 적는다 — 신청서 «희망하지 않음» 판정은 이 함수(하객 getCouple · 영상 경고)와
+   마이페이지 상태(buildInvitationState)가 맡는다. 켜기 · 끄기(handleSetDigitalOn)는 초안 열쇠 하나와 이 캐시 지우기뿐.
+   ★[DIGITAL_OFF_READ_1205 2026-12-05 7-0 검토 1차] 읽을 때 판정 — 이 판정 전에 발행돼 Couples digitalAttendance 가 Y 로 남은 쌍도
    하객이 볼 때(getCouple) · 영상 경고 때 «꺼짐»이면 N 으로 읽는다(시트 쓰기 0 · 다시 발행 없이 배포 순간 맞춰짐).
    꺼짐 = 신청서 «희망하지 않음» + 초안 digitalOn !== 'Y'(위 live 줄과 같은 자). 못 읽으면 false(옛 동작) · 캐시하지 않는다.
    속도: eventId 별 CacheService 6시간 · 빗나가면 고객 시트 TextFinder 1 + 그 행 1줄 + 예약 시트 TextFinder 1 · 발행 · 미리보기 · 켜기가 _ltBustCouple 로 함께 지운다. */
@@ -161,10 +163,7 @@ function _invDigitalOffByEvent_(eventId) { _gsr_();   // [DIGITAL_OFF_READ_1205]
   try { if (cache) cache.put(key, off ? '1' : '0', DIGITAL_OFF_TTL); } catch (e) {}
   return off;
 }
-function _invBaseWish_(base, code) { _gsr_();   // [DIGITAL_OFF_1205] 저장되는 base 는 건드리지 않고 판정용 얕은 사본에만 싣는다
-  var b = {}; for (var k in (base || {})) if (Object.prototype.hasOwnProperty.call(base, k)) b[k] = base[k];
-  b.digitalWishOff = _invDigitalWishOff_(code); return b;
-}
+/* ★_invBaseWish_(발행 · 미리보기가 신청서 판정을 Couples 에 적던 사본) 되살리지 말 것 — 2026-12-05 7-0 «다시 발행 길은 쓰지 않음» · 판정은 읽을 때만(DIGITAL_ON_SET_1205) */
 
 // [LETTER_MAIL_A] 이메일 모양만 받는다(아니면 빈 값 → 다음 후보로)
 function _invMail_(v) {
@@ -286,7 +285,7 @@ function handlePublishInvitation(body) { _gsr_();
     var rv = _invResolveEventId(sheet, colOf, eid, base.groomKo || '', base.brideKo || '', String(d.eventId || cust.get('eventId') || ''), code);
     if (rv.conflict) return { ok: false, ecode: 'S0', error: '청첩장 연결을 확인하고 있어요. 상담으로 알려 주세요.' };   // [B2_MA_11]
     var eventId = rv.eventId, rowNum = rv.rowNum;
-    var fields = _invCouplesFields(_invBaseWish_(base, code), draft);   // [DIGITAL_OFF_1205]
+    var fields = _invCouplesFields(base, draft);   // [DIGITAL_ON_SET_1205] 발행은 구성대로(라이브 가능 여부)만 적는다 — 신청서 «희망하지 않음» 판정은 읽을 때(getCouple · 마이페이지 상태)가 맡아, 켜기 · 끄기가 Couples 를 다시 쓰지 않는다
     var urls = _invUrls(eventId, fields.designOnline, fields.designFamily, fields.digitalAttendance);
 
     /* ★[B2_MA_10 2026-11-06 2차 B2-마10] 공개 행(Couples)을 쓰기 «전»에 완성될 제작 데이터의 용량 · 필수값을 먼저 잰다 — 종전엔 공개 행을 한 칸씩 먼저 쓰고 뒤에서 용량 초과로 멈춰
@@ -365,7 +364,7 @@ function saveInvitationPreview(body) { _gsr_();
     var eventId = rv.eventId, rowNum = rv.rowNum;
 
     _couplesWrite(sheet, colOf, rowNum, 'eventId', eventId, true);
-    var fields = _invCouplesFields(_invBaseWish_(base, code), draft);   // [DIGITAL_OFF_1205]
+    var fields = _invCouplesFields(base, draft);   // [DIGITAL_ON_SET_1205] 미리보기도 발행과 같은 행 · 같은 링크를 쓴다 — 구성대로만 적고 판정은 읽을 때
     Object.keys(fields).forEach(function (k) { _couplesWrite(sheet, colOf, rowNum, k, fields[k], true); });
 
     var urls = _invUrls(eventId, fields.designOnline, fields.designFamily, fields.digitalAttendance);
@@ -388,8 +387,9 @@ function saveInvitationPreview(body) { _gsr_();
 /* ★[DIGITAL_ON_SET_1205 2026-12-05 7-0 · 3-0 OK] 디지털 참석 켜기 · 끄기 — 저장 · 읽기를 이 두 함수로 모은다(J-1205-06 «첫 열림» 질문도 같은 값 · 같은 동작).
    읽기 = _invDigitalOnOf_(초안) · 쓰기 = setDigitalOn 동작(handleSetDigitalOn) 하나. 값 이름은 digitalOn('Y' = 켬 · 'N' = 끔 · 열쇠 없음 = 신청서 값을 따름).
    초안 저장 · 발행 · 미리보기는 _invKeepDigitalOn_ 로 열쇠 없는 새 초안에 옛 값을 이어 준다 — 화면 자동 저장이 이 값을 지우지 않는다.
-   이미 발행된 쌍(초안에 살아 있는 링크)은 같은 초안으로 발행을 그대로 다시 부른다 — Couples digitalAttendance · 라이브 주소 · 캐시 지우기 · 되돌리기를 발행 한 길이 맡는다.
-   발행 전이면 초안 저장만(발행할 때 판정이 읽는다). */
+   쓰기는 고객 초안의 이 열쇠 하나뿐(7-0 12/5 «다시 발행 길은 쓰지 않음») — 발행 · 초안의 나머지 · 예식 확인서 · Couples 는 그대로다.
+   Couples digitalAttendance 는 발행 때 구성대로(라이브 가능 여부)만 적고, 신청서 판정은 읽을 때 맡는다 — 하객 getCouple · 영상 경고(_invDigitalOffByEvent_ · 캐시는 여기서 지움) ·
+   마이페이지 상태(buildInvitationState 가 라이브 주소를 빼거나 다시 채움) · 식순(_invDigital). */
 function _invDigitalOnOf_(draft) { _gsr_();   // [DIGITAL_ON_SET_1205] 부부가 켰나 — 읽는 곳은 여기 하나
   return !!draft && draft.digitalOn === 'Y';
 }
@@ -409,18 +409,29 @@ function handleSetDigitalOn(body) { _gsr_();   // [DIGITAL_ON_SET_1205]
   var cc = CacheService.getScriptCache(), ck = 'dgOnN_' + code + '_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd'), cn = Number(cc.get(ck)) || 0;
   if (cn >= DIGITAL_ON_CAP) return { ok: false, ecode: 'S0', error: '잠시 뒤 다시 눌러 주세요' };
   cc.put(ck, String(cn + 1), 21600);
-  var cust = findCustomerByCode(code);
-  if (!cust) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
-  var d = _prodLoad(cust);
-  var dr = JSON.parse(JSON.stringify(d.invitationDraft || {}));
-  dr.digitalOn = on ? 'Y' : 'N';   // 끔도 적어 둔다 — 열쇠가 없을 때만 옛 값을 이어받으므로(_invKeepDigitalOn_)
-  var pu = dr.invitationUrls || d.invitationUrls || {};
-  var published = !!(d.eventId && (d.tracks || {}).invitation === '완료' && (pu.online || pu.family || pu.live || (d.invitationUrls || {}).online || (d.invitationUrls || {}).family));
-  var tk = { token: body.token, draft: dr };
-  var r = published ? handlePublishInvitation(tk) : handleSaveInvitationDraft(tk);
-  if (!r || !r.ok) return r || { ok: false, error: '저장하지 못했어요.' };
-  if (!published && d.eventId) _ltBustCouple(d.eventId);
-  return { ok: true, digitalOn: on, digital: _invDigital(dr, _invDigitalWishOff_(code)), urls: r.urls || null };
+  var _nq = [];
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (e) { try { lockBusySignal(); } catch (_e) {} return { ok: false, error: '잠시 후 다시 시도해 주세요.' }; }
+  try {
+    var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet);
+    var cust = findCustomerByCode(code);
+    if (!cust) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+    if (PRODUCTION_STAGES.indexOf(String(cust.get('현재단계') || '').trim()) === -1) return { ok: false, error: '아직 제작 단계가 아닙니다.' };
+    var _cm = _prodColsMissingError(colOf, code, _nq); if (_cm) return _cm;
+    var _dl = _prodDraftLoadSafe(cust, code, _nq, 'invitation'); if (!_dl.ok) return _dl.res;   // 손상 셀 위에 쓰지 않는다
+    var d = _dl.d;
+    /* ★7-0 «다시 발행 길은 쓰지 않음» — 이 열쇠 하나만 쓴다. 발행 · 초안의 나머지 · 예식 확인서 · Couples 는 그대로
+       (반영하지 않은 고침이 하객에게 나가지 않고 확인서도 풀리지 않는다). 하객 쪽은 읽을 때 판정(_invDigitalOffByEvent_)이 맞춘다 */
+    d.invitationDraft = d.invitationDraft || {};
+    d.invitationDraft.digitalOn = on ? 'Y' : 'N';
+    var _sz = _prodSizeError(d, { track: 'invitation', cust: cust }); if (_sz) return { ok: false, error: _sz };
+    touchCustomer(sheet, colOf, cust.num, _prodStoreCols(d, {}, { track: 'invitation', cust: cust }));
+    var eid = d.eventId || String(cust.get('eventId') || '').trim();
+    if (eid) _ltBustCouple(eid);   // 판정 캐시(dgoff_) · 하객 조회 캐시를 지워 바로 맞춘다
+    var wOff = _invDigitalWishOff_(code), dig = _invDigital(d.invitationDraft, wOff), pu = d.invitationUrls || null;
+    var urls = pu ? { online: pu.online || '', family: pu.family || '', live: (wOff && !dig) ? '' : (pu.live || '') } : null;
+    return { ok: true, digitalOn: on, digital: dig, urls: urls };
+  } finally { try { lock.releaseLock(); } catch (e) {} _nq.forEach(function (f) { try { f(); } catch (e) {} }); }
 }
 
 // [04] 마이페이지 청첩장 트랙 상태 — draft(이어쓰기) + 발행 결과(eventId·URL). 제작 단계에만.
@@ -439,6 +450,11 @@ function buildInvitationState(r) { _gsr_();
     if (_pu && _pu.live) _pu = _noLive(_pu);
     /* 마이페이지는 초안 안의 invitationUrls 를 먼저 읽는다(INV_PUB_SAVE) — 돌려주는 사본에서도 라이브를 뺀다(저장 값은 그대로) */
     if (_dr && _dr.invitationUrls && _dr.invitationUrls.live) { var _d2 = {}; for (var _k2 in _dr) if (Object.prototype.hasOwnProperty.call(_dr, _k2)) _d2[_k2] = _dr[_k2]; _d2.invitationUrls = _noLive(_dr.invitationUrls); _dr = _d2; }
+  } else if (_dOn && _pu && _pu.live && _dr && _dr.invitationUrls && typeof _dr.invitationUrls === 'object' && !_dr.invitationUrls.live) {
+    /* [DIGITAL_ON_SET_1205] 꺼져 있던 동안 화면이 라이브를 뺀 사본을 저장했을 수 있다 — 켜면 발행본(d.invitationUrls)의 라이브 주소를 사본에 다시 채운다(저장 값은 그대로) */
+    var _d3 = {}; for (var _k3 in _dr) if (Object.prototype.hasOwnProperty.call(_dr, _k3)) _d3[_k3] = _dr[_k3];
+    var _u3 = {}; for (var _k4 in _dr.invitationUrls) if (Object.prototype.hasOwnProperty.call(_dr.invitationUrls, _k4)) _u3[_k4] = _dr.invitationUrls[_k4];
+    _u3.live = _pu.live; _d3.invitationUrls = _u3; _dr = _d3;
   }
   return {
     configured: _invConfigured(),
