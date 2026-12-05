@@ -34,7 +34,7 @@
       "dir": "assets/audio/narration",
       "clips": 74,
       "sents": 230,
-      "chars": 7188
+      "chars": 7186
     },
     {
       "file": "2_진행_전반.txt",
@@ -585,7 +585,7 @@
         },
         {
           "i": 1,
-          "text": "잠시 후 예식이 시작됩니다.",
+          "text": "잠시 후 예식이 시작돼요.",
           "before": 0,
           "after": 0.75
         },
@@ -785,7 +785,7 @@
       "sents": [
         {
           "i": 0,
-          "text": "잠시 후 예식이 시작됩니다.",
+          "text": "잠시 후 예식이 시작돼요.",
           "before": 0,
           "after": 0.75
         },

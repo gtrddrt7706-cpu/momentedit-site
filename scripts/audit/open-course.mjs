@@ -251,9 +251,9 @@ ok('[OPEN_CLAP_GO_1019 · MEANING_R1_1102 20] 박수 청하는 개식 뒤 식전
   const con = [0, 1, 2, 3, 4, 5].map((n) => { const [a, b] = at(n, 'console'); return (a.live && a.live.applause ? 'L' : '-') + b.fire[0] + (b.gapMs || 0); }).join();
   const pre = [0, 1, 2, 3, 4, 5].map((n) => { const [a, b] = at(n, 'preview'); return (a.live ? 'L' : '-') + b.fire[0] + (b.gapMs || 0); }).join();
   const [a0, b0] = at(0, 'console'), [c0, d0] = at(0, 'console', { candle: 1 });
-  return con === 'Lm4500,Lm4500,-c3000,-c3000,-c3000,-c3000' && pre === '-c4500,-c4500,-c3000,-c3000,-c3000,-c3000'   /* ★[NARR_PR1_TEXT_1205] 격식 있게(148) 글을 소리(J-177 녹음 대본 «따뜻한 눈빛과 박수로 … 축복해 주시기 바랍니다»)에 맞춤 → 박수를 청하는 칩이 둘(힘차게 · 격식 있게) */   /* ★[SRC_ALL_1023 검토 144-5] 담백하게(149 · T2) · 다정하게(150 · NN)가 실제 개식사로 바뀌어 박수를 청하지 않는다 — 박수 칩은 힘차게(137) 하나 */
+  return con === 'Lm4500,-c3000,-c3000,-c3000,-c3000,-c3000' && pre === '-c4500,-c3000,-c3000,-c3000,-c3000,-c3000'   /* ★[OPEN_148_NOCLAP_1206 CEO 07:52 ⑦] 148 은 글에 박수가 있어도 박수 자리 없이 3초 사슬(CLAP_FEW 가 더 나중 · 더 구체적) — 박수 칩은 다시 힘차게 하나 */   /* ★[NARR_PR1_TEXT_1205] 격식 있게(148) 글을 소리(J-177 녹음 대본 «따뜻한 눈빛과 박수로 … 축복해 주시기 바랍니다»)에 맞춤 → 박수를 청하는 칩이 둘(힘차게 · 격식 있게) */   /* ★[SRC_ALL_1023 검토 144-5] 담백하게(149 · T2) · 다정하게(150 · NN)가 실제 개식사로 바뀌어 박수를 청하지 않는다 — 박수 칩은 힘차게(137) 하나 */
     && b0.slug === 'narr-prevideo-in' && !!b0.hint && b0.fadeMs > 0 && !!(c0.live && c0.live.applause) && d0.fire === 'manual' && d0.gapMs === 4500 && !!d0.hint; })());
-ok('[OPEN_GAP_CHIP_1019] 개식 뒤 쉼 — 박수를 청하는 칩(힘차게) 4.5초 · 나머지(격식 있게 · 담백하게 · 다정하게 · 뭉클하게 · 차분하게) 3초', (() => { const g = (n) => { const r = C.build({ course: 'open', on: { prevideo: 1 }, narEx: { open: n } }, { mode: 'console' }); const s = r.cues.map((c) => c.slug); return r.cues[s.indexOf('narr-open') + 1].gapMs; }; return [0, 1, 2, 3, 4, 5].map(g).join() === '4500,4500,3000,3000,3000,3000'; })());   // [NARR_PR1_TEXT_1205] 148 녹음 대본이 박수를 청한다 → 4.5초   // [SRC_ALL_1023 검토 144-5] 박수를 청하는 칩은 힘차게 하나
+ok('[OPEN_GAP_CHIP_1019] 개식 뒤 쉼 — 박수를 청하는 칩(힘차게) 4.5초 · 나머지(격식 있게 · 담백하게 · 다정하게 · 뭉클하게 · 차분하게) 3초', (() => { const g = (n) => { const r = C.build({ course: 'open', on: { prevideo: 1 }, narEx: { open: n } }, { mode: 'console' }); const s = r.cues.map((c) => c.slug); return r.cues[s.indexOf('narr-open') + 1].gapMs; }; return [0, 1, 2, 3, 4, 5].map(g).join() === '4500,3000,3000,3000,3000,3000'; })());   // [OPEN_148_NOCLAP_1206] 148 은 박수 자리 없이 3초(CEO 07:52 ⑦) · [NARR_PR1_TEXT_1205] 148 녹음 대본이 박수를 청한다   // [SRC_ALL_1023 검토 144-5] 박수를 청하는 칩은 힘차게 하나
 ok('[CANDLE_NAME_1019 · PV_OUT_OFF_1122] 식전 영상 끝(GO) → 곡 6초 뜸 → 263 «먼저 오늘의 …» → 여는 말 사슬 1.2초 · 261(영상 받는 말) 없음 · 영상 없는 날은 화촉 멘트가 «이제 · 먼저 · 그럼»으로 열면 안 끼운다 · 옛 코스엔 없다', (() => {
   const r = C.build({ course: 'open', on: { prevideo: 1, candle: 1 }, narEx: { candle: 1 } /* [BASE_SWAP_1023] 뭉클 칩 */ }, { mode: 'console' }), s = r.cues.map((c) => c.slug), i = s.indexOf('bridge-b14-candle-name'), b = r.cues[i] || {}, n = r.cues[i + 1] || {};
   const skip = [0].every((n2) =>   /* [NARR_PR1_TEXT_1205] 152 글이 녹음 대본 «엄마도 엄마가 처음이었습니다 …»로 — «먼저»로 열지 않아 263 을 끼운다 */ C.build({ course: 'open', on: { candle: 1 }, narEx: { candle: n2 } }, { mode: 'console' }).cues.every((c) => c.slug !== 'bridge-b14-candle-name'));
@@ -585,7 +585,7 @@ ok('[REVIEW33_1023 검토 159-2] 01 · 02 · 116 · 119 · 122 · 124 · 264 = �
     && D.GUEST[0][2] === D.GUEST[0][1].replace('신랑 신부가', '저희가').replace(' 예식이 시작될 때까지 편안히 기다려 주세요.', '') && N.guestEx[0][0] !== D.GUEST[0][1]   /* [FINAL_APPLY_1115] 두 분 판은 cast 녹음 글 그대로(셋째 문장 없음) */
     && D.GUEST[1][1].indexOf('잠시 후 신랑 신부의 결혼식이 시작됩니다. ') === 0 && D.GUEST[1][2].indexOf('잠시 후 저희의 결혼식이 진행될 예정입니다. ') === 0 /* 두 분 판 cast 글 그대로 */
     && N.guestEx[0][1].indexOf('잠시 후 아름다운 두 사람의 시작을 함께하게 됩니다. ') === 0 && N.guestEx[1][0].indexOf('귀한 걸음 해 주신 여러분, 고맙습니다! ') === 0 /* [WEEKDAY_SAFE_1030] */
-    && N.guestEx[1][3] === '잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'   /* [YUKWAE_MODERN_1024] 122 다시 */
+    && N.guestEx[1][3] === '잠시 후 예식이 시작돼요. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'   /* [TEXT_DOEYO_1206 CEO 07:52 ④] 122 글 = 녹음 «시작돼요» */   /* [YUKWAE_MODERN_1024] 122 다시 */
     && N.guestEx[2][1].indexOf('잠시 후 신랑 신부의 예식이 시작될 예정입니다. ') === 0 && N.pvEx[2] === '예식에 앞서 두 사람이 준비한 영상을 함께 보겠습니다.' /* ★[FINAL_APPLY_1115] 130 대표님 FINAL2 새 글 · 옛 기대(«스크린에 주목해 주시기 바랍니다» 자료 G2 121) 은퇴 */
     && /'narr-photo-upload': '여러분이 받으신 모바일 청첩장의 하객 안내를 통해 오늘 찍으신 사진을 바로 올리실 수 있습니다\.'/.test(fs.readFileSync(P('assets/ritual-cue.js'), 'utf8')); })());
 ok('[REVIEW33_1023 검토 159-3 · 159-4] 두 분 예시(다정 g0 · 격식 g0 · 유쾌 g3 · 입장 E) · 축배 예시 다섯 = 새 글 · 옛 글은 _OLD 에', (() => {
@@ -614,7 +614,7 @@ ok('[YUKWAE_MODERN_1024 · QUALITY_REVIEW_1024] 유쾌 120 · 122 · 85 = 요즘
   const w = {}; new Function('window', fs.readFileSync(P('assets/ritual-ref.js'), 'utf8'))(w);
   const t = (id) => (w.RITUAL_REF.rows.filter((r) => r.id === id)[0] || {}).text || '';
   const old = /주시길 바랍니다|간혹 .*하는데|너무나도 좋을 것 같습니다|사랑의 이름으로|확인해 봐 주십시오/;
-  return N[1] === '십 분 뒤 예식이 시작됩니다. 오늘은 자연스러운 모습을 사진으로 남기니, 여러분도 곁에서 마음껏 담아 주세요.' && N[3] === '잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'   /* ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15] 안내 = 문정 · 대표님 FINAL2 11/14 확정 글 120 «사진으로» 뺌 · 85 · 48 새 글 */
+  return N[1] === '십 분 뒤 예식이 시작됩니다. 오늘은 자연스러운 모습을 사진으로 남기니, 여러분도 곁에서 마음껏 담아 주세요.' && N[3] === '잠시 후 예식이 시작돼요. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'   /* [TEXT_DOEYO_1206] 122 */   /* ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15] 안내 = 문정 · 대표님 FINAL2 11/14 확정 글 120 «사진으로» 뺌 · 85 · 48 새 글 */
     && /'narr-photo-send': '찍어 주신 사진은 모바일 청첩장의 하객 안내에서 사진 올리기로 보내 주시면, 신랑 신부에게 바로 전해져요\.'/.test(X) && /'online-3-welcome': '화면으로 함께해 주신 여러분, 반갑고 고맙습니다\.'/.test(X)
     && /\['유쾌하게',\["귀한 걸음 해 주신 여러분, 고맙습니다\. 오늘 모든 안내는 저희가 미리 준비한 목소리로 진행됩니다\.",\s*"십 분 뒤 저희의 결혼식이 시작됩니다\./.test(B)
     && ![N[0], N[1], N[3]].some((x) => old.test(x)) && /^각자의 길을 걸어온 저희가/.test(D.ENTRY.A.self) && t('717_toast-groom') === '멋지게 잘 살겠습니다!' /* [NO_FORCED_JOKE_1024] 163 의 717 바꾸기는 걷었다 */; })());

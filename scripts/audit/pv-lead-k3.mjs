@@ -35,7 +35,7 @@ function pvRows(C) {
 const waitMs = (x) => (x.fire === 'chain' ? x.gap : 0) + x.lead;
 /* ★[NARR_PR1_TEXT_1205] 개식 칩 2(148 · 대표님 11/30 고른 판 «따뜻한 눈빛과 박수로 … 축복해 주시기 바랍니다»)가 박수를 청한다 →
    박수 GO 판은 칩 1 · 2(n 0 · 1) · 박수 없는 개식은 칩 3 ~ 6(n 2 ~ 5) · 엔진이 고른 박수 칩이 이 둘과 다르면 빨강(조용히 넓어지지 않게) */
-const CLAP_CHIPS = new Set([0, 1]);
+const CLAP_CHIPS = new Set([0]);   /* ★[OPEN_148_NOCLAP_1206 CEO 07:52 ⑦] 칩 2(148)는 글에 박수가 있어도 박수 자리 없이 3초 사슬 — 박수 GO 판은 칩 1 하나(#2017 전과 같다) */
 function pvCheck(C, label) {
   const rows = pvRows(C), bad = [];
   rows.filter((x) => x.mode === 'console').forEach((x) => { if (x.clap !== CLAP_CHIPS.has(x.n)) bad.push(x.tag + ' 박수 칩이 ' + (x.clap ? '늘었다' : '줄었다')); });

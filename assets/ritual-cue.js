@@ -1031,6 +1031,11 @@
   function clapUp(l) { l.upMs = 1500; return l; }
   /* ★[B2_NA_14 2026-11-06 BATCH2 나14] 편지 멘트 예시 2 ~ 4 는 받는 쪽 방향(마주 서기 · 부모님 바라보기)을 말하지 않는다 — 소리는 그대로 두고 디렉터 준비 기준에 방향을 싣는다(새 이동 순서는 만들지 않는다) */
   function letterFaceHint(S) { var n = O.narExOf ? O.narExOf(S, S.letter === 'parent' ? 'letterParent' : 'letter') : 0; return !n ? '' : S.letter === 'parent' ? '두 분이 부모님 쪽을 바라보고 편지·마이크 준비가 끝나면' : '두 분이 서로 마주 서고 편지·마이크 준비가 끝나면'; }
+  /* ★[OPEN_148_NOCLAP_1206 CEO 12/06 07:52 ⑦ · 대표님 «저거 내가 왜 직접 들어야 해?» → CEO 가 규칙으로 정함] 개식 칩 2(148 narr-open-ex2)는 글에 «박수로 … 축복해 주시기 바랍니다»가 있어도
+       박수 사람 순간 · 4.5초를 두지 않고 바로 이어 간다 — «말로 청하는 박수는 입장 · 성혼 선언 · 닫는 인사 셋뿐»([CLAP_FEW])이 #2017(NARR_PR1_TEXT_1205)이 글을 바꾸며 생긴 박수 판보다 나중 · 더 구체적인 규칙이다.
+       #2017 전 동작(박수 칩 = 칩 1 하나 · 칩 2 는 3초 사슬)으로 돌아간다 · 글 · 소리는 그대로 */
+  var OPEN_NOCLAP = { 'narr-open-ex2': 1 };
+  function openAsksClap(S, t) { var k = O.narExCue ? O.narExCue(S, 'narr-open') : ''; return !(k && OPEN_NOCLAP[k]) && /박수/.test(t || ''); }
   function applause(t, est, hintNext, previewPost) {
     return { t: t, est: est, self: true, doing: 'move', duck: PARAM.duckMusic, applause: true, consoleOnly: true,
       hintNext: hintNext || '박수가 줄기 시작하면', previewPost: previewPost || [] };
@@ -1823,7 +1828,7 @@
         /* ★[OPEN_CLAP_GO_1019 검토 142-4] 박수를 청하는 개식 칩(힘차게 · 담백하게 · 다정하게) 뒤에 식전 영상 소개가 오면 — 4.5초 사슬 대신 하객 박수 사람 순간 → 디렉터 GO([CLAP_GO]).
              박수 · 함성은 보통 7 ~ 9초이고 날마다 달라(연구 B02 · D02) 4.5초면 함성 끝에 소개가 묻힌다 · 영상도 디렉터가 트는 자리 · 미리 듣기는 그대로 4.5초(consoleOnly · 아래 OPEN_GAP 이 사이를 둔다) ·
              박수를 청하지 않는 칩은 종전 사슬(OPEN_GAP_CHIP_1019) · ★[MEANING_R1_1102 20] 영상이 없는 날도 박수를 청하면 박수 사람 순간(정적 위 박수를 끝까지 받고 디렉터 GO) — 종전엔 영상 날만이라 4.5초 뒤 다음 이음말이 자동으로 나갔다 */
-        var _openClap = _openC && /박수/.test((O.narExCue && EXTRA[O.narExCue(S, 'narr-open')]) || EXTRA['narr-open'] || '');
+        var _openClap = _openC && openAsksClap(S, (O.narExCue && EXTRA[O.narExCue(S, 'narr-open')]) || EXTRA['narr-open'] || '');
         if (_openC) cues.push(cue({
           live: _openClap ? applause('하객 박수 · 예식 시작', PARAM.declare.applauseMs / 1000) : null,
           k: 'guest', blockN: '예식 시작', slug: 'narr-open', name: '개식 선언', text: EXTRA['narr-open'], duck: PARAM.duckSpeech,   // ★[OPEN_BLOCK_1014 라운드 3] 블록은 따로(자료 모두 개식을 한 순서로 둔다) — «하객 맞이»에 얹으면 콘솔이 하객 맞이 설명을 빌려 쓰고, 디지털 참석 날엔 식전 안내 뒤에 같은 설명 · 팁이 두 번 떴다
@@ -2207,7 +2212,7 @@
     for (var og = 0; og < cues.length - 1; og++) {
       /* ★[OPEN_GAP_CHIP_1019 검토 139-2] 4.5초는 박수를 청하는 칩(힘차게 · 담백하게 · 다정하게)에만 — 박수를 청하지 않는 칩(격식 있게 · 뭉클하게 · 차분하게)은 3초(OPEN_GAP_1014 값) ·
            뭉클하게 뒤 4.5초 정적이 영상 소개를 따로 떨어진 두 번째 안내로 들리게 했다 · 판정은 고른 예시 글에 «박수»가 있나 */
-      if (cues[og].slug === 'narr-open' && (cues[og + 1].fire === 'chain' || (cues[og].live && cues[og].live.applause)) && !cues[og + 1].gapMs) cues[og + 1].gapMs = /박수/.test((O.narExCue && EXTRA[O.narExCue(S, 'narr-open')]) || cues[og].text || EXTRA['narr-open'] || '') ? 4500 : 3000;   /* ★[SOURCE_FIRST_1016] 개식이 자료 BB 3 «여러분의 박수와 함성으로 시작하겠습니다!»로 박수를 청한다 — 박수가 잦아들 만큼(자료 G2 5-3 «4 ~ 5초») 3 → 4.5초 */
+      if (cues[og].slug === 'narr-open' && (cues[og + 1].fire === 'chain' || (cues[og].live && cues[og].live.applause)) && !cues[og + 1].gapMs) cues[og + 1].gapMs = openAsksClap(S, (O.narExCue && EXTRA[O.narExCue(S, 'narr-open')]) || cues[og].text || EXTRA['narr-open'] || '') ? 4500 : 3000;   /* ★[SOURCE_FIRST_1016] 개식이 자료 BB 3 «여러분의 박수와 함성으로 시작하겠습니다!»로 박수를 청한다 — 박수가 잦아들 만큼(자료 G2 5-3 «4 ~ 5초») 3 → 4.5초 */
     }
     /* [OPEN_CLAP_GO_1019] 영상 소개는 BUILD.prevideo 가 새 코스에서 'chain' 을 박아 둔다 — 개식 줄에 박수 사람 순간이 있으면 여기서 디렉터 GO 로(힌트 · 음악 내림 fadeMs 는 위 [CLAP_GO] 고리가 이미 싣는다) · 미리 듣기는 아래에서 사슬(위 4.5초)로 돌아간다 */
     for (var oc = 0; oc < cues.length - 1; oc++) {
