@@ -109,7 +109,7 @@ def cmd_hear(a):
             o.write('\t'.join([p, one(heard), one(screen), one(rec), one(slot), base, f'{sc:.3f}', mark]) + '\n'); o.flush()
             print(f'[{i}/{len(todo)}] {p} {base} {sc:.2f} {mark} · {one(heard)[:80]}', flush=True)
 
-HEAD = ['경로', '들린 말', '엔진 화면 글', '_recorded 글', '자리 글(_src 색인)', '기준', '비슷함', '다름']
+HEAD = ['경로', '들린 말', '엔진 화면 글', '_recorded 글', '자리 글(_src 색인)', '기준', '비슷함', '다름', '한 글자']
 def cmd_join(a):
     rows = []
     for f in a.parts:
@@ -118,6 +118,13 @@ def cmd_join(a):
     rows.sort(key=lambda r: (r[7] != '다름', order.get(r[0], 1e9)))
     with open(a.out, 'w', encoding='utf-8') as o:
         o.write('\t'.join(HEAD) + '\n'); [o.write('\t'.join(r) + '\n') for r in rows]
+    # ★[ONE_CHAR_1205 1-0 수습 방법 12/05 21:26 «받아쓰기는 한 글자 기준 보조»] 정리한 글(한글 · 숫자 한글 읽기)이 한 글자라도 다르면 다름 — 비율 선(0.85)은 짧은 문장의 낱말 하나를 놓쳤다(90 · 0.87)
+    def strict(r):
+        bases = (r[2].split(' / ') if r[5] == '화면' else [r[4]] if r[5] == '자리' else [r[3]] if r[5] == '_recorded' else [])
+        return '' if not bases else ('같음' if any(norm(x) and norm(x) == norm(r[1]) for x in bases) else '다름')
+    for r in rows: r.append(strict(r))
+    # 산출물 내려받기가 막힌 세션도 전 줄을 읽도록 로그에 한 줄씩(들린 말 · 기준 글 자르지 않음)
+    for r in rows: print('ROW\t' + '\t'.join(r))
     bad = [r for r in rows if r[7] == '다름']
     if a.md:
         L = [f'# 나레이션 받아쓰기 대조 {a.date}', '',
@@ -130,7 +137,7 @@ def cmd_join(a):
             L.append(f'| {r[0]} | {r[5]} | {r[6]} | {r[1][:160]} | {want[:160]} |'.replace('|  |', '| |'))
         open(a.md, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     fail = [r for r in rows if r[1].startswith('(받아쓰기 실패')]
-    print(f'줄 {len(rows)} · 다름 {len(bad)} · 받아쓰기 실패 {len(fail)}')
+    print(f'줄 {len(rows)} · 다름 {len(bad)} · 한 글자 다름 {sum(1 for r in rows if r[8] == "다름")} · 받아쓰기 실패 {len(fail)}')
     # ★[ASR_FAIL_LOUD 2026-12-05] 첫 판(run 47505321105)은 PyAV 19 가 faster-whisper 1.2.1 의 av.open(metadata_errors=) 를
     #   거절해 1931 줄 전부가 «받아쓰기 실패»였는데 일은 초록으로 끝났다(다름 1337 = 소리를 안 들은 숫자).
     #   실패가 한 줄이라도 있으면 빨강 — 듣지 않은 대조를 «결과»로 내지 않는다.
