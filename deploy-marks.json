@@ -4629,6 +4629,30 @@
    "fn": "buildConsultState",
    "mark": "DEP_ACCT_PICKED_1205",
    "why": "상담 카드 예약금 입금 전(시간선택완료) — 입금 계좌 · 예금주를 함께 싣는다 · 옛것이면 마이페이지에 계좌 칸이 안 보인다(일정 화면에만)"
+  },
+  {
+   "file": "admin",
+   "fn": "adminLogin",
+   "mark": "ADMIN_EMAIL_LOGIN_1205",
+   "why": "틀림 문구 «이메일 또는 비밀번호가 올바르지 않습니다»(ADMIN_EMAIL_LOGIN_1205) · 옛것이면 «아이디 또는 …» 이 이메일 화면에 뜬다"
+  },
+  {
+   "file": "admin",
+   "fn": "adminAccountsShape",
+   "mark": "ADMIN_EMAIL_LOGIN_1205",
+   "why": "새 함수 — 관리자 계정 꼴 세기(ADMIN_EMAIL_LOGIN_1205) · 옛것이면 편집기 목록에 없다"
+  },
+  {
+   "file": "admin",
+   "fn": "removeAdminAccount",
+   "mark": "ADMIN_EMAIL_LOGIN_1205",
+   "why": "새 함수 — 관리자 계정 지우기 · 마지막 계정 거절(ADMIN_EMAIL_LOGIN_1205) · 옛것이면 편집기 목록에 없다"
+  },
+  {
+   "file": "admin",
+   "fn": "_adminLegacyOn_",
+   "mark": "ADMIN_LEGACY_ID_1205",
+   "why": "새 함수 — 옛 관리자 아이디(@ 없음) 받기 여부(ADMIN_LEGACY_ID_OK · 기본 받음 · ADMIN_LEGACY_ID_1205) · 옛것이면 끌 수 없다"
   }
  ],
  "fns": {
@@ -5373,6 +5397,9 @@
    "_parseTokens",
    "_liveTokens",
    "adminLogin",
+   "_adminLegacyOn_",
+   "adminAccountsShape",
+   "removeAdminAccount",
    "adminLogout",
    "_resolveAdmin_",
    "_requireAdmin",
@@ -5817,6 +5844,7 @@
    "_CURRENT_ADMIN",
    "_SRV",
    "_TRUST",
+   "ADMIN_EMAIL_RE",
    "_ACTIVE_EMAIL",
    "_EFFECTIVE_EMAIL",
    "_OWNER_RUN",
@@ -5940,7 +5968,7 @@
     "LOADING_ONE",
     "PHONE_AUTOFILL_82"
    ],
-   "bytes": 143076
+   "bytes": 143225
   },
   {
    "file": "ScreenB_schedule",
@@ -5960,12 +5988,18 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-05 14:36 · 9c766a4",
+ "_생성": "2026-12-05 15:01 · 8863f3b",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
    "kind": "option",
    "a": "관리자 경고 메일 수신처",
+   "b": ""
+  },
+  {
+   "key": "ADMIN_LEGACY_ID_OK",
+   "kind": "option",
+   "a": "N 이면 @ 없는 옛 관리자 아이디 로그인 끔(기본 = 받음 · 전환 기간) [ADMIN_LEGACY_ID_1205]",
    "b": ""
   },
   {
@@ -6708,5 +6742,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "e9860121961d"
+ "_표식서명": "c763424a7c4b"
 }

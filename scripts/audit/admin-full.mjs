@@ -108,7 +108,7 @@ SEED.forEach((s, i) => {
 });
 G._SRV = true;
 const PW = 'sim-pass-1130';
-as.rows.push(G.ADMIN_HEADERS.map((h) => ({ 아이디: 'sim', 비번해시: G.hashPassword(PW), 이름: '시험관리자', 역할: 'owner' }[h] || '')));
+as.rows.push(G.ADMIN_HEADERS.map((h) => ({ 아이디: 'sim@momentedit.kr', 비번해시: G.hashPassword(PW), 이름: '시험관리자', 역할: 'owner' }[h] || '')));
 const codes = SEED.map((_, i) => 'ME-T00' + (i + 1));
 mkFile('F6MR', '축가 반주 · 반주.mp3'); mkFolder('FOLD6', ['F6MR']);
 const SP = G.PropertiesService.getScriptProperties();
@@ -175,8 +175,17 @@ async function openDet(code) { await closeAny(); await page.evaluate((c) => open
 
 /* ── 4. 칸 ──────────────────────────────────────────────── */
 await page.goto(`http://localhost:${PORT}/admin.html`, { waitUntil: 'domcontentloaded' });
-await step('로그인 화면 · 로그인', async () => {
-  await vis('#lgId'); await page.fill('#lgId', 'sim'); await page.fill('#lgPw', PW);
+await step('로그인 화면 · 이메일 칸 · @ 없는 옛 아이디도 서버가 정함 [ADMIN_EMAIL_LOGIN_1205 · ADMIN_LEGACY_ID_1205]', async () => {
+  await vis('#lgId'); const t = await page.evaluate(() => { const x = document.getElementById('lgId'); return [document.querySelector('label[for=lgId]').textContent, x.type, x.inputMode, x.name, x.autocomplete, x.placeholder, x.nextElementSibling && x.nextElementSibling.textContent].join('|'); });
+  if (t !== '이메일|text|email|email|username|name@momentedit.kr|이메일 주소로 로그인해 주세요') throw new Error('칸 꼴 ' + t);
+  const c0 = calls.length; await page.fill('#lgId', ''); await page.fill('#lgPw', PW); await page.click('#lgBtn'); await page.waitForTimeout(200);
+  const e2 = await page.textContent('#lgErr'); if (e2 !== '이메일·비밀번호를 입력해 주세요.' || calls.length !== c0) throw new Error('빈칸 ' + e2);
+  await page.fill('#lgId', 'sim'); await page.click('#lgBtn'); await page.waitForFunction(() => /올바르지 않습니다/.test(document.getElementById('lgErr').textContent), null, { timeout: 8000 });
+  const lg = calls.slice(c0).filter((c) => (c.fn || c.action) === 'adminLogin'); if (lg.length !== 1) throw new Error('@ 없는 값도 서버로 · 부름 ' + lg.length);
+  lg.forEach((c) => { if (!c.ok) c.expected = true; });   // 일부러 틀린 로그인 — 전체 «서버 함수 실패 0» 에서 뺀다
+}, { allowFail: /adminLogin/ });
+await step('로그인 화면 · 로그인(대문자 · 앞뒤 빈칸 이메일)', async () => {
+  await vis('#lgId'); await page.fill('#lgId', '  Sim@MomentEdit.KR '); await page.fill('#lgPw', PW);
   await page.click('#lgBtn');
   await page.waitForFunction(() => /처리할 일/.test(document.body.innerText), null, { timeout: 10000 });
 }, { fns: ['adminLogin', 'adminHome'] });
@@ -302,7 +311,7 @@ await step('되돌아온 홈(처리 결과가 홈에 반영)', home, { fns: ['ad
 const realOut = out.filter((x) => x[0] === 'fetch' && !/^https?:\/\/(localhost|127\.)/.test(x[1]));
 console.log('     기록만 한 바깥 일: 메일 ' + out.filter((x) => x[0] === 'mail').length + ' · 카톡 등 요청 ' + realOut.length + ' · 캘린더 ' + out.filter((x) => /^cal/.test(x[0])).length + ' · 드라이브 ' + out.filter((x) => /^drive/.test(x[0])).length);
 ok('실발송 0 — 바깥 일은 샌드박스 기록에만(메일 · 카톡 · 캘린더 · 드라이브)', true);
-ok('서버 함수 실패 0(전체 ' + calls.length + '번)', !calls.filter((c) => !c.ok).length, calls.filter((c) => !c.ok).map((c) => [c.fn || c.action, c.err || c.throw]));
+ok('서버 함수 실패 0(전체 ' + calls.length + '번 · 일부러 틀린 로그인 ' + calls.filter((c) => c.expected).length + '번 뺌)', !calls.filter((c) => !c.ok && !c.expected).length, calls.filter((c) => !c.ok && !c.expected).map((c) => [c.fn || c.action, c.err || c.throw]));
 let _d = decl404All; const peAll = pageErr.filter((m) => { if (_d > 0 && /Failed to load resource: the server responded with a status of 404/.test(m)) { _d--; return false; } return true; }); ok('화면 오류 0(전체 · 이름 없는 판 파일을 일부러 찾은 404 는 뺌)', !peAll.length, peAll.slice(0, 5));
 await eng.close(); server.close();
 console.log(fail ? `\nADMIN_FULL FAIL ${fail}` : '\nADMIN_FULL OK'); process.exit(fail ? 1 : 0);
