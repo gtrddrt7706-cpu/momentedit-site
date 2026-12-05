@@ -25520,6 +25520,11 @@ nochk 'narr-C-[12]' assets/decl-nar.js 0                                        
 nochk "mk-dnnote\"\|ME_DECL_NAR.prepNoteOf\|class=\\\"dn-cue\\\"" order-preview.html 0
 # ★★[DECL_ENGINE_1205 2026-12-05 J-1129-201 · 1-0 10:07 · 10:09(6-0 큐 꼴) · 10:10] 성혼 선언 «나레이션으로» 엔진 연결 — S.declHow 'narr' + 스위치 ME_DECL_NAR.ON 켜짐이면
 #   선언 큐 하나 slug 'narr-declare-pick' · c.src /assets/audio/declare/narr-{안}.mp3(안 = A · B · D · E · F · 그 밖은 A) → 마무리 57 · 사람 판 여는 말(136 · 호칭 판) · 자리로(255 · 283 ~ 286) 뺌 · 스위치 꺼짐 = 지금 사람 판 그대로
+# ★★[DECL_CONSOLE_LOAD_1205 · DECL_BUILDER_LINE_1205 1-11 · 1-0 12/05 15:33] 성혼 선언 «나레이션으로» — 콘솔이 decl-nar.js 를 안 불러 엔진이 사람 판으로 진행했다 · 빌더 ③ · ④ 가 c.src 큐를 줄로 안 만들어 선언이 빠졌다
+chk 'src="/assets/decl-nar.js' console.html 1
+chk 'DECL_CONSOLE_LOAD_1205' console.html 1
+chk "else if(c.src&&c.slug==='narr-declare-pick'&&window.ME_DECL_NAR){" order-preview.html 1
+chk "if(k==='declare'&&_dnNarr()&&ME_DECL_NAR.spanOf(S.declPick)) return '당일 약 '+ME_DECL_NAR.spanOf(S.declPick)+'초';" order-preview.html 1
 chk 'DECL_ENGINE_1205' assets/ritual-cue.js 4
 chk "function declNarr(S) { var N = dnNar(); return !!(S && S.declHow === 'narr' && N && N.on && N.on()); }" assets/ritual-cue.js 1
 chk "slug: 'narr-declare-pick'" assets/ritual-cue.js 1
