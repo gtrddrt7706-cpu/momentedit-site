@@ -4623,6 +4623,12 @@
    "fn": "adminHome",
    "mark": "HOME_NO_TEST_1205",
    "why": "관리 화면 홈에서 시험 고객 빼기 · testHidden(HOME_NO_TEST_1205) — 옛것이면 시험 고객이 처리할 일 · 오늘 상담에 섞인다"
+  },
+  {
+   "file": "60_mypage",
+   "fn": "buildConsultState",
+   "mark": "DEP_ACCT_PICKED_1205",
+   "why": "상담 카드 예약금 입금 전(시간선택완료) — 입금 계좌 · 예금주를 함께 싣는다 · 옛것이면 마이페이지에 계좌 칸이 안 보인다(일정 화면에만)"
   }
  ],
  "fns": {
