@@ -338,6 +338,7 @@ printf 'installed_at=%s\nrunners=%s\nsvc=%s\n' "$(date '+%Y-%m-%d %H:%M')" "$RUN
 
 say ""
 say "끝났어요 · 9단계 모두 통과${RV:+ · 러너 $RV}"
-say "다음 · 조직이 «macmini 시험» 검사를 한 번 돌려 첫 초록을 확인합니다(대표님은 기다리시면 돼요)."
+say "다음 · 조직이 «macmini 심장박동 · 시험»을 수동 실행 한 건으로 첫 초록을 봅니다(대표님은 기다리시면 돼요)."
+say "      첫 초록 뒤 몇 분 안에 대표님 비공개 클릭 → 그다음에 조직이 검사를 맥미니로 돌립니다(공개 동안은 클라우드 그대로)."
 say "되돌리기 · bash /tmp/me-install.sh 대신 uninstall.sh 를 같은 방법으로 붙여 넣기"
 exit 0

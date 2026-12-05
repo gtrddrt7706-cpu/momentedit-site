@@ -40,7 +40,15 @@ curl -fsSLo /tmp/me-install.sh https://raw.githubusercontent.com/gtrddrt7706-cpu
 - Claude 앱(맥미니 방)이 대신 실행하지 않는다 — 토큰이 대화에 들어가지 않게 대표님이 터미널에 직접 붙여 넣는다(스크립트도 터미널 입력 창이 없으면 1단계에서 멈춘다).
 - 중간에 멈추면 같은 줄을 다시 붙여 넣는다 · 이미 된 단계는 건너뛴다(토큰이 1시간 지났으면 새 토큰).
 - 시간: Homebrew · ffmpeg 설치가 대부분(어림 10 ~ 20분 · 인터넷 속도).
-- 순서: 저장소가 아직 공개일 때 실행한다(위 주소가 공개일 때만 열림) → 첫 초록 → 비공개 클릭.
+
+### 12/20 순서 — 공개 창 동안 검사를 맥미니로 보내지 않는다(0-S 결정 2 · 3 · 0-S 12/05 16:43 ㉠㉡㉢)
+
+1. (저장소 공개 · 위 주소가 공개일 때만 열림) 대표님이 위 한 줄을 붙여 넣는다 → 9단계 끝.
+2. ㉠ 공개 창 동안 저장소 변수 `CI_RUNNER` · `MACMINI_ON` 은 **만들지 않는다**(클라우드 그대로). PR · push 검사는 하나도 맥미니로 가지 않는다.
+3. ㉡ 첫 초록은 조직이 «macmini 심장박동 · 시험»을 **수동 실행(workflow_dispatch) 한 건**으로만 본다. 수동 실행은 협업자만 누를 수 있어 바깥 사람 PR 은 이걸 켜지 못한다.
+4. ㉢ 첫 초록 → **같은 자리에서 몇 분 안에** 대표님 비공개 클릭(Settings → General → 맨 아래 Change visibility → Private).
+5. 그다음에야 조직이 `MACMINI_ON=1` · `CI_RUNNER=macmini` 를 만든다(4-2 검사 옮김 PR 과 같은 때).
+- 확인 한 줄(대표님 · 1분): Settings → Actions → General → «Approval for running fork pull request workflows from contributors» 가 «Require approval for all external contributors»(바깥 기여자는 모두 승인 뒤 실행)인지 본다. 화면 이름은 그날 GitHub 화면으로 다시 확인(이 방에서 GitHub 문서가 열리지 않아 원문 대조 전).
 
 ## 1단계 · 검사 목록(잡마다 맥에서 그대로 / 고쳐야 함 / GitHub 에 남김)
 
