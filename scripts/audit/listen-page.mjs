@@ -827,9 +827,9 @@ for (const w of [390, 1280]) {
   ok(`NF-5 ${w} ② 에 다시 들어오면(④ 에서 와도) 접힌 채`, e.hidden && e.ex === 'false', JSON.stringify(e));
   /* 미완료 — 지나온 미완료 순간이 있으면 접힌 줄에 «빠뜨린 순간 n»([PROG_COUNT_1031] 옛 «미완료 순간 n»)(진사 글자 · 점 없음) · 줄의 진사 칸 수와 같다 */
   const t = await pg.evaluate(() => { if (_mkState().at === 'vow') mkGo('declare');   /* [NF_PICK_DECLARE] */ S.on.vow = 1; opSync(); S.tx = S.tx || {}; delete S.tx['vow.g']; delete S.tx['vow.b']; _mkState().seen.vow = 1; render();   /* 혼인 서약을 지나왔고 비어 있다 → 미완료 하나는 반드시 있다 */
-    const n = document.querySelectorAll('#mkStrip .mk-it.todo').length, el = document.querySelector('#mkStat .mk-left'), m = el ? el.textContent.match(/빠뜨린 (\d+)/) : null;   /* [MK_HEAD_D] 화면은 «빠뜨린 n»(읽는 이름은 «확인할 항목이 남은 순간 n곳») */
-    return { n, shown: m ? +m[1] : 0, col: el ? getComputedStyle(el).color : '', dot: el ? getComputedStyle(el, '::after').content : '' }; });
-  ok(`NF-6 ${w} 미완료 수 = 줄의 진사 칸 수(1 이상으로 만들어 잰다) · 진사 글자 · 점 없음 [TODO_NODOT]`, t.n >= 1 && t.shown === t.n && ((/rgb\(107, 42, 36\)/.test(t.col) && /none|normal/.test(t.dot))), JSON.stringify(t));
+    const n = _mkTodoN(function (k) { return _mkStat(k) === 'todo'; }), cells = document.querySelectorAll('#mkStrip .mk-it.todo').length, el = document.querySelector('#mkStat .mk-left'), m = el ? el.textContent.match(/남은 (\d+)/) : null;   /* [R1_POLISH_1130 #5] «빠뜨린» → «남은» */   /* ★[R1_POLISH_1130 #6 ONE_COUNT] 알약 수 = 지나온 미완료 순간의 할 일 수(한눈에 보기 «남은 할 일»과 같은 셈 · 순간 수 아님) */   /* [MK_HEAD_D] 화면은 «빠뜨린 n»(읽는 이름은 «확인할 항목이 남은 순간 n곳») */
+    return { n, cells, shown: m ? +m[1] : 0, col: el ? getComputedStyle(el).color : '', dot: el ? getComputedStyle(el, '::after').content : '' }; });
+  ok(`NF-6 ${w} 미완료 수 = 지나온 순간의 할 일 수(R1_POLISH_1130 ONE_COUNT · 1 이상으로 만들어 잰다) · 진사 칸이 있으면 수도 있다 · 진사 글자 · 점 없음 [TODO_NODOT]`, t.n >= 1 && t.shown === t.n && t.cells >= 1 && t.n >= t.cells && ((/rgb\(107, 42, 36\)/.test(t.col) && /none|normal/.test(t.dot))), JSON.stringify(t));
   ok(`NF ${w} pageerror 0`, errs.length === 0, errs.join(' | '));
   await pg.screenshot({ path: path.join(os.tmpdir(), `navfold-${w}.png`) });
   await ctx.close();

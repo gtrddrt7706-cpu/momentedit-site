@@ -12,14 +12,14 @@
    7 드라이브에 곡이 없는 구간(테이블 인사) — 나레이션만 · 단추 이름 그대로 · 오류 없음
    8 한눈에 보기 «음악» — «화촉 · ‹고른 곡›» · «감사 인사 · 고르지 않으시면 ‹1순위›» · «축사 · 음악과 함께 · ‹곡›»
    9 당일 콘솔 — 이 기기에서 안 골랐으면 고객이 고른 곡이 그 구간 기본(«두 분이 고른 곡» 표시)
-   B 마이페이지 밖(공개 미리보기 · 390) — 곡 이름 · 한 줄만 · ▶ 없음 · «마이페이지에서 들어 볼 수 있어요» · 곡 줄이 없는 쪽은 듣기 아래 «음악은 마이페이지에서 함께 들어 볼 수 있어요» · 단추에 «음악과 함께» 없음
+   B 마이페이지 밖(공개 미리보기 · 390) — 곡 이름 · 한 줄만 · ▶ 없음 · ★[R1_POLISH_1130 #8 PUB_NOTE_ONCE] «마이페이지에서 들어 볼 수 있어요»는 첫 음악 칸(하객 맞이) 한 곳뿐 · 화촉 · 혼인 서약엔 그 줄 없음(옛 기대 «순간마다»는 이 결정으로 바꿨다) · 단추에 «음악과 함께» 없음
    C 쪽 오류 없음 · 가로 넘침 없음
    ★★[BGM_FIX_1030 2026-10-30] 곡 번호 = 곡마다 하나(B01 …) · 새 목록(10/30 표) — 더 잰다:
    D1 옛 번호(S.bgm.M2 = { k:'M2_1' })는 «고르지 않음» — 안 눌린 모양 · «고르지 않으시면 ‹1순위›» · 저장 꼴이 버린다 · 1순위가 깔린다
    D2 한 파일 — B13 을 하객 맞이 곡 카드로 받은 뒤 축사 «음악과 함께» 곡 카드 B13 은 다시 묻지 않는다(key bed 한 번)
    D3 보컬 곡 — 곡 이름 옆 «노래»(보컬 넷만) · 고르면 아래 «가사가 있는 곡이라 안내 말씀 때는 더 작게 깔려요» · 깔리면 나레이션 −6 더(−22)
    D4 [GPT③ R1-1] 초안이 통째로 바뀌면 이 탭에서 누른 축사 칩 기억도 비운다(저장에 없는 «음악과 함께»가 눌린 모양으로 남지 않는다)
-   D5 [GPT③ R1-7] 두 분이 올린 입장 곡을 스튜디오로 못 보냈으면 ④ 음악 첫 줄 «입장 곡 · 스튜디오로 보내지 못했어요» + «이동하기»
+   D5 [GPT③ R1-7] 두 분이 올린 입장 곡을 스튜디오로 못 보냈으면 ④ 음악 첫 줄 «입장 곡 · 스튜디오로 보내지 못했어요» + «고치기»(R1_POLISH_1130 #7 옛 «이동하기»)
    D6 축배 — «위하여» 전 축배 나레이션은 테이블 인사 곡 · 없으면 축배 바로 앞 순간 곡([BGM_TIMING_1101] · 종전 닫는 인사 곡 M6) · 뒤에 축배 곡(M7 · B28) · ★[CHEER_TAIL_1030] «위하여»가 순간의 마지막 줄이어도(END_FLOW_1030) 꼬리 4초에 축배 곡
    E [덧붙임 4] 1 연주자는 한국 고객이 읽는 이름(久石譲 → 히사이시 조) 2 곡 이름에 «(Instrumental)» 꼬리 없음 3 곡 이름이 한 줄(390 · 하객 맞이 «바다가 보이는 마을»)
      4 아는 영화 · 드라마 곡은 아랫줄 맨 앞에 출처(«하울의 움직이는 성 · 히사이시 조 · …») 5 여러 곡을 이어 트는 구간(하객 맞이 · 테이블 인사)은 «‹곡›부터 이어서 틀어요»
@@ -211,7 +211,7 @@ try {
     const d5 = await f.evaluate(() => { const mu0 = S.mu; S.mu = { src: 'up', t: '시험 곡', name: 'a.mp3', sid: 'x1' }; const d = document.createElement('div'); d.innerHTML = BgmForm.sumHtml();
       const li = d.querySelector('.bgm-sl'); S.mu = Object.assign({}, S.mu, { fid: 'F1' }); const d2 = document.createElement('div'); d2.innerHTML = BgmForm.sumHtml(); const li2 = d2.querySelector('.bgm-sl'); if (mu0 === undefined) delete S.mu; else S.mu = mu0;
       return { t: li ? li.querySelector('.mk-vn').textContent.trim() : '', b: li ? ((li.querySelector('.mk-vb') || {}).textContent || '') : '', t2: li2 ? li2.querySelector('.mk-vn').textContent.trim() : '', b2: li2 ? !!li2.querySelector('.mk-vb') : null }; });
-    ok(`${W} D5 [R1-7] 올린 곡을 스튜디오로 못 보냈으면 «입장 곡 · 스튜디오로 보내지 못했어요» + «이동하기» · 보냈으면 곡 이름 · 단추 없음`, d5.t === '입장 곡 · 스튜디오로 보내지 못했어요' && d5.b === '이동하기' && d5.t2 === '입장 곡 · ‹시험 곡›' && d5.b2 === false, d5);
+    ok(`${W} D5 [R1-7] 올린 곡을 스튜디오로 못 보냈으면 «입장 곡 · 스튜디오로 보내지 못했어요» + «고치기»(R1_POLISH_1130 #7 옛 «이동하기») · 보냈으면 곡 이름 · 단추 없음`, d5.t === '입장 곡 · 스튜디오로 보내지 못했어요' && d5.b === '고치기' && d5.t2 === '입장 곡 · ‹시험 곡›' && d5.b2 === false, d5);
     ok(`${W} C 오류 없음 · 가로 넘침 없음`, !errs.length && !(await f.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), errs);
     /* 9 당일 콘솔 */
     if (W === 390) {
@@ -229,9 +229,11 @@ try {
   /* B 공개 미리보기 */
   { const { ctx, pg, f, errs } = await open(390, false);
     await go(f, 'candle'); const r = await row(f, 'M2'); const l = await lab(f, 'candle');
-    ok('B 공개 — «화촉 음악» 곡 이름 · 한 줄만 · ▶ 없음 · 아래 한 줄 «마이페이지에서 들어 볼 수 있어요»뿐 · 단추에 «음악과 함께» 없음', r && r.n === 3 && r.pl === 0 && r.note === '마이페이지에서 들어 볼 수 있어요' && !/음악과 함께/.test(l), { r, l });
+    ok('B 공개 — «화촉 음악» 곡 이름 · 한 줄만 · ▶ 없음 · 아래 안내 줄 없음(첫 음악 칸에만 · R1_POLISH_1130 #8) · 단추에 «음악과 함께» 없음', r && r.n === 3 && r.pl === 0 && r.note === '' && !/음악과 함께/.test(l), { r, l });
+    await go(f, 'guest'); const gn = await f.evaluate(() => [...document.querySelectorAll('.bed-note,.bed-pub')].filter((e) => e.offsetParent).map((e) => e.textContent.trim()));
+    ok('B 공개 — 첫 음악 칸(하객 맞이)에만 «마이페이지에서 들어 볼 수 있어요» 한 줄 [R1_POLISH_1130 #8 PUB_NOTE_ONCE]', gn.length === 1 && gn[0] === '마이페이지에서 들어 볼 수 있어요', gn);
     await go(f, 'vow'); const pub = await f.evaluate(() => ((document.querySelector('.bed-pub') || {}).textContent || '').trim());
-    ok('B 공개 — 곡 줄이 없는 쪽(혼인 서약)은 듣기 아래 «음악은 마이페이지에서 함께 들어 볼 수 있어요»', pub === '음악은 마이페이지에서 함께 들어 볼 수 있어요', pub);
+    ok('B 공개 — 곡 줄이 없는 쪽(혼인 서약)도 그 줄 없음(첫 음악 칸 한 번 · R1_POLISH_1130 #8)', pub === '', pub);
     await go(f, 'candle'); const pub2 = await f.evaluate(() => !!document.querySelector('.bed-pub'));
     ok('B 공개 — 곡 줄이 있는 쪽(화촉)은 그 한 줄을 다시 두지 않는다', !pub2);
     ok('B 공개 — 곡을 받지 않는다(key bed 묻지 않음)', !(await f.evaluate(() => Object.keys(BgmBed._t.BUF).length)) && (await f.evaluate(() => BgmBed._t.AV.st)) === '');

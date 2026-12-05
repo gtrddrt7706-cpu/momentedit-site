@@ -906,6 +906,18 @@ h3.sec-l.wr-top{margin:26px 0 0;font-size:16px;line-height:1.3;letter-spacing:0;
 .lv video,.mk-vu-img video{position:relative;transition:opacity .3s ease-out}
 .lv video.rest,.mk-vu-img video.rest{opacity:0;transition-duration:.7s}
 @media (prefers-reduced-motion:reduce){.lv video,.mk-vu-img video{transition:none}}
+/* ★★[SCENE_ONE_LAYER_1130 J-1129-204 · 대표님 15:05 «모바일에서 끌어내리면 문자가 겹치는데 개선해 봐»] 장면 칸은 밑 그림(.lv-still · .pv-still)과 영상이 같은 자리에 겹친다 —
+   그림 · 영상 안에 구워진 자막(«Before We Begin» 등)이 둘 다 있어, 아이폰이 끌어내릴 때(튕김) 따로 그려지는 영상 층이 그림 층과 어긋나 자막 두 벌이 겹쳐 보였다.
+   ① 영상이 보이는 동안(돌기 전 poster · 도는 중 = .rest 아님 · ① 창은 .on)은 밑 그림을 숨긴다(visibility · 영상이 0.3초에 걸쳐 나타나는 동안은 남겨 두고 그 뒤에 숨김) ·
+     멈춤 · 끝(.rest · ① 창 .on 빠짐)이면 곧바로 다시 보인다(VID_REST_THUMB 그대로) · 영상이 없는 칸(본식 뒤 · 그림만)은 늘 보인다 · :has 를 모르는 옛 기기는 종전 그대로
+   ② 칸을 한 덩어리로 그린다(isolation) · 자동 재생을 막는 기기(저전력)는 영상이 poster 를 보이고 밑 그림은 숨은 채 — 한 벌만 보인다 */
+.lv,.mk-vu-img,.pv-media{isolation:isolate}
+.lv:has(>video:not(.rest))>.lv-still,.mk-vu-img:has(>video:not(.rest))>.lv-still,.pv-media:has(>video.pv-v.on)>.pv-still{visibility:hidden;transition:visibility 0s linear .3s}
+/* ★[R1_POLISH_1130 #1 SCENE_SHADE] 장면 그림 아래쪽에 구워진 글(금빛 영어 제목 + 흰 한글 부제)이 복잡한 그림과 겹쳐 잘 안 읽혔다(디자인 점검 1라운드 · PC 에서 더 작다) —
+   그림 아래쪽에만 옅은 먹빛(--text 28,27,25) 그라데이션 · 글 · 그림 · 자리는 그대로 · 흐림(blur) 없음 · 누르기를 막지 않는다(pointer-events none).
+   같은 그림이 서는 곳 전부(COURSE_WIDE) — 순간 카드(.lv) · 미리 보기 창(.pv-media) · 목소리 창(.mk-vu-img) · 연습 목록(.pr-hm) · ① 칸(.pk-media · ▶ 원은 그 위) · 그림 없는 칸(.none · .art · .mini · 그림 글 svg)은 그대로 */
+.lv:not(.none):not(.art):not(.mini)::after,.pv-media:has(.pv-still,video)::after,.mk-vu-img:has(img)::after,.pr-hm:has(img)::after,.pk-media:has(img)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(to top,rgba(28,27,25,.5),rgba(28,27,25,.24) 45%,rgba(28,27,25,0));pointer-events:none}
+.pk-media .pk-play{z-index:1}
 /* ★장면 그림 · 영상 위 AI 표시 일체 되살리기 금지 — 2026-10-03 사용자 지시로 삭제 [AI_LABEL_OFF 2026-10-03 사장님 «굳이 없어도 될 거 같아 · 그림이니까» · «ai 그 문구도 지워»]:
    그림 위 «AI로 만든 장면(이에요 · 사람과 옷은 실제와 달라요)»(.lv-ai · .pv-ai) · ① 칸 구석 «AI»(.pk-ai) · 칸 아래 한 줄(.pk-ainote). ★AI 목소리 고지(미리 준비한 안내 음성 · AI 목소리 카드)는 따로라 그대로 둔다 */
 /* ★장면 영상의 누르는 모양(손가락 커서 · 초점 테) 금지 — 2026-10-03 사용자 지시로 삭제 [VID_AUTO_ONLY 2026-10-03 사장님 «영상 속 커서 대면 누를 수 있게 정지/재생 뜨는데 그 기능도 삭제 · 자동 재생되고 1회 재생되면 끝인 걸로»] */
@@ -2589,8 +2601,9 @@ html.tap-mode .mk-pl:focus-visible::before{outline:none!important}
   <!-- [RIT_RESTART_LOW] ④ 의 «처음부터 다시 만들기» — 아래 단추 줄보다 아래(화면 맨 끝) -->
   <div class="op-reset op-reset-low" id="opResetLow" hidden><button type="button" class="prog-reset" data-fk="opresetlow" onclick="resetAll()">처음부터 다시 만들기</button></div>
 </div>
-<script src="/assets/ritual-open.js?v=1205de"></script><script src="/assets/decl-nar.js?v=1205on"></script><!-- [DECL_NAR_PICK_1204] 성혼 선언 «문구 고르기» 글 · 길이 한 곳 --><script src="/assets/rec-process.js?v=1030a"></script><script src="/assets/entry-scene.js?v=1201b3"></script><!-- [ENTRY_SCENE_ENGINE] 입장 «음악과 함께» 계산 한 곳(당일 콘솔과 같은 식) --><script src="/assets/entry-music.js?v=1130mo"></script><!-- [ENTRY_MUSIC_1012] 입장 음악(두 분이 고른 곡 · 크게 올라오는 자리) --><script src="/assets/bgm-slots.js?v=1123r3"></script><script src="/assets/bgm-picks.js?v=1122pf"></script><script src="/assets/narration-pad.js?v=1204on3"></script><!-- [KNOBS_1031] 나레이션 앞뒤 무음 표 --><script src="/assets/bgm-bed.js?v=1125pm"></script><script src="/assets/bgm-form.js?v=1123r3"></script><!-- [BGM_FORM_1023] 순간마다 «음악» 칸(슬롯 10 · 폼만 · 곡은 나중) --><!-- [REC_SHARED] 두 분 목소리 다듬기 한 원천 --><script src="/assets/ritual-ref.js"></script><!-- [REF_TABLE] 참고 예시 표(자동 생성) --><!-- [OPEN_COURSE] 새 코스의 순간·판·시간·알림 단일 원천(엔진·AI 상담과 같은 파일) -->
+<script src="/assets/ritual-open.js?v=1205de"></script><script src="/assets/decl-nar.js?v=1205on"></script><!-- [DECL_NAR_PICK_1204] 성혼 선언 «문구 고르기» 글 · 길이 한 곳 --><script src="/assets/rec-process.js?v=1030a"></script><script src="/assets/entry-scene.js?v=1201b3"></script><!-- [ENTRY_SCENE_ENGINE] 입장 «음악과 함께» 계산 한 곳(당일 콘솔과 같은 식) --><script src="/assets/entry-music.js?v=1130mo"></script><!-- [ENTRY_MUSIC_1012] 입장 음악(두 분이 고른 곡 · 크게 올라오는 자리) --><script src="/assets/bgm-slots.js?v=1123r3"></script><script src="/assets/bgm-picks.js?v=1122pf"></script><script src="/assets/narration-pad.js?v=1204on3"></script><!-- [KNOBS_1031] 나레이션 앞뒤 무음 표 --><script src="/assets/bgm-bed.js?v=1130r1"></script><script src="/assets/bgm-form.js?v=1130r1"></script><!-- [BGM_FORM_1023] 순간마다 «음악» 칸(슬롯 10 · 폼만 · 곡은 나중) --><!-- [REC_SHARED] 두 분 목소리 다듬기 한 원천 --><script src="/assets/ritual-ref.js"></script><!-- [REF_TABLE] 참고 예시 표(자동 생성) --><!-- [OPEN_COURSE] 새 코스의 순간·판·시간·알림 단일 원천(엔진·AI 상담과 같은 파일) -->
 <script>
+/* ★[OPEN_DEF_KEEP_1130] 하객 맞이 «예식 시작 안내» 처음 말투를 «담백하게»로 바꾸는 값(narEx.open 처음 값 · ritual-open OPEN_DEF_EX) 되살리기 금지 — 11/30 18:22 대표님 ②: 처음 말투 힘차게 유지 · 박수 8초 · 온라인 개식 385 그대로(J-1129-198 #3 · 칩 차례 TONE_ORDER 만 맞춤) */
 var S={course:'open',exv:2,on:{},wine:'none',tributeSay:'long',candleWho:'mothers',freeWhat:'speech',freeLen:'3',entryScene:'look',off:{},entry:'A',welcome:'self',vow:'ok',ring:'off',declare:'1',valley:'none',letter:'each',bless:'off',
        ringwarm:'family',tribute:'flower',toast:'toast',song:'family',flash:false,   /* [CAKE_OLD_OFF_1017] 기본 판 «축배»(종전 both = 케이크와 축배) */
        welcomeText:'',vowText:'',letterText:'',mPeak:'',mClose:'',
@@ -5178,7 +5191,7 @@ function _lQuiet(k,c){
   /* ★[STAGE_LINES 2026-10-06 사장님 «성혼 선언을 한 것인가? 의문이 들 수 있어 · 화면에 액션 내용이 없으니 헷갈려»] 나레이션 두 줄 사이에는 그 사이에 하는 일을 한 줄로.
      선언은 나레이션 문장 «자체»가 선언이다 — 종전 «하객 박수 · 두 분이 부부가 돼요»는 박수 뒤에 부부가 되는 것처럼 읽혔다(박수는 선언을 «축하»하는 것). 박수판은 청한 박수가 «증인의 대답» */
   if(k==='declare'&&sl==='narr-declare-family-out') return '하객이 박수로 축하해요';   /* [DECLARE_BY_PERSON] 박수 판(«증인이 되어 주는 박수») · 나레이션 선언 줄은 걷었다 */
-  if(k==='tribute'&&/^tribute-in/.test(sl)&&_inPr()) return RitualOpen.crossTribute(S)?'신랑은 신부 부모님 앞으로 · 신부는 신랑 부모님 앞으로 가요':'두 분이 함께 양가 부모님 앞으로 가요 · 당일 이동 순서는 리허설 때 정해요';   /* [PRACTICE_WALK_R2 4] 어느 쪽부터는 리허설 · 인사는 양가 모두(아래 줄) */   /* [PRACTICE_WALK_1101 11] 누구 앞으로 · 어떤 순서로 */
+  if(k==='tribute'&&/^tribute-in/.test(sl)&&_inPr()) return RitualOpen.crossTribute(S)?'신랑은 신부 부모님 앞으로 · 신부는 신랑 부모님 앞으로 가요':'두 분이 함께 양가 부모님 앞으로 가요 · 당일 이동 순서는 예식 전에 디렉터가 알려 드려요';   /* [PRACTICE_WALK_R2 4] 인사는 양가 모두(아래 줄) · ★[R1_POLISH_1130 #13 NO_REH_WORD 대표님 «추천대로»] «리허설 때 정해요»는 NO_REHEARSAL_1013(따로 예행연습 없음)과 어긋나 «예식 전에 디렉터가 알려 드려요»로 · 되살리지 말 것 */   /* [PRACTICE_WALK_1101 11] 누구 앞으로 · 어떤 순서로 */
   if(k==='tribute'&&/^tribute-in/.test(sl)) return (isOpen()||RitualOpen.chipOf('tribute',S)!=='none')?'두 분이 부모님 쪽으로 돌아서 앞으로 가요':'두 분이 부모님 앞으로 가 인사하고 안아 드려요 · 말없이';   /* ★[TRIB_CALL_1014] 새 코스는 구호 줄 뒤에 인사 · 포옹(아래 줄) */
   if(k==='tribute'&&/^tribute-call/.test(sl)&&_inPr()&&!RitualOpen.crossTribute(S)) return '양가 부모님 모두께 인사해요 · 집에서는 양쪽 방향을 정해 두 번 다 해 보세요'+(RitualOpen.chipOf('tribute',S)==='none'?' · 말없이':'');   /* ★[PRACTICE_WALK_R2 4] «어느 쪽부터»가 미정이라 한쪽만 하고 끝내는 걸로 익힐 수 있었다 */
   if(k==='tribute'&&/^tribute-call/.test(sl)) return '두 분이 부모님께 인사해요'+(RitualOpen.chipOf('tribute',S)==='none'?' · 말없이':'');   /* ★[TRIB_HUG_LINE_1018 검토 131-4] 구호 뒤는 인사만 · 포옹은 256(«양가 부모님께서는, 두 사람을 꼭 안아 …») 뒤 줄 — 종전 «인사하고 안아 드려요»는 256 과 포옹이 두 번 · 방향이 반대였다 */
@@ -5368,7 +5381,7 @@ function _mkUnwritten(){ var n=0, c=_mkChk(); _mkPages().forEach(function(k){ if
 function _mkTodoAll(){ var out=[]; _mkPages().forEach(function(k){ if(k==='_sum'||k==='_voice'||_mkOff(k)) return; _mkTasks(k).forEach(function(x){ if(!x.done) out.push({k:k,t:x}); }); }); return out; }
 /* ★[TODO_ROWS 2026-09-27 점검 시뮬] «미완료 N»은 한눈에 보기에 보이는 «줄» 수로 센다 — 한 순간의 신랑 · 신부 칸은 한 줄(«신랑 · 신부 칸이 비어 있어요»),
    한 순간의 두 분 목소리 녹음 여러 개도 한 줄이다. 종전엔 칸 수로 세어 머리는 «미완료 9»인데 아래 줄은 7개였다(390 실렌더). */
-function _mkTodoN(){ var g={}, n=0; _mkTodoAll().forEach(function(x){ var key=x.t.kind==='tx'?'tx:'+x.k:(x.t.q&&x.t.q.up)?'up:'+x.k:'';
+function _mkTodoN(only){ var g={}, n=0; _mkTodoAll().forEach(function(x){ if(only&&!only(x.k)) return;   /* [R1_POLISH_1130 #6 ONE_COUNT] only = 셀 순간(위 알약 · 지나온 순간만) — 셈 단위는 하나 */ var key=x.t.kind==='tx'?'tx:'+x.k:(x.t.q&&x.t.q.up)?'up:'+x.k:'';
     if(!key){ n++; return; } if(!g[key]){ g[key]=1; n++; } }); return n; }
 window.mkUndone=function(){ return _mkTodoN(); };   // ④ · 마이페이지가 읽는다(stage 2)
 /* 진행 순서 줄 — 채운 칸(지금) · 체크(다 됨) · 빈 동그라미(미완료) · 흐리게+줄(뺀 순간) · 표시 없음(아직 안 봄). 색만으로 말하지 않는다 */
@@ -5388,27 +5401,28 @@ function _mkStrip(cur){ var ps=_mkPages(), m=_mkRO();
   h+='<button type="button" class="mk-it mk-add" data-fk="mkadd" onclick="opGoStep(\'pick\')">+ 순간 더하기</button>';
   h+='<button type="button" class="mk-it mk-vi" data-fk="mkvi" aria-label="예식 흐름 다시 보기" onclick="mkVoiceInfo()"><span aria-hidden="true">ⓘ</span></button>';   // [VOICE_MAP] 다시 보기
   return h+'</nav></div>'; }
+/* ★[R1_POLISH_1130 #5 LEFT_WORD 2026-11-30 대표님 «추천대로»] 알약 «빠뜨린 n» → «남은 n»(두 분을 꾸짖는 말처럼 들렸다 · 한눈에 보기 · 완성 «남은 할 일»과 한 낱말) · «빠뜨린»으로 되돌리지 말 것 */
 /* ★[MK_HEAD_D 1101] ② 순간 쪽 상태 단추 — 자리(본식 n/N · 식전 · 한눈에 보기 · 두 분 목소리 · 뺀 순간)와 빠뜨린 수. 종전 접힌 줄(_mkStrip 안)의 셈을 그대로 옮겼다(새 판정 없음) */
 function _mkStatInfo(cur){
   /* [NAV_FOLD] 접힌 한 줄 — 순간 수는 담은 순간만(고른 순서 쪽 · 한눈에 보기 · 뺀 순간 제외) · 미완료 = 줄에서 진사로 칠해지는 «지나온 미완료» 순간 수(_mkStat 그대로 · 새 판정 없음) */
-  var ps=_mkPages(), _mo=ps.filter(function(k){ return k!=='_intro'&&k!=='_sum'&&k!=='_voice'&&!_mkOff(k); }), _mi=_mo.indexOf(cur), _left=_mo.filter(function(k){ return _mkStat(k)==='todo'; }).length;
+  var ps=_mkPages(), _mo=ps.filter(function(k){ return k!=='_intro'&&k!=='_sum'&&k!=='_voice'&&!_mkOff(k); }), _mi=_mo.indexOf(cur), _left=_mkTodoN(function(k){ return _mo.indexOf(k)>-1&&_mkStat(k)==='todo'; });   /* ★★[R1_POLISH_1130 #6 ONE_COUNT] 위 알약 «빠뜨린 n»도 «남은 할 일 n가지»(한눈에 보기 · 완성)와 같은 셈(_mkTodoN · 한눈에 보기 줄 수) — 종전엔 순간 수라 본식 뒤 «빠뜨린 4» · 한눈에 보기 «남은 할 일 5가지»가 갈렸다(한 순간에 할 일 둘). 지나온 순간만 세는 것([MK_TODO_PASSED])은 그대로 · 이름(«빠뜨린»)은 대표님 결정 대기 */
   /* 번호는 쪽 제목(«6 · 반지 교환») · 아래 단추(«다음 · 7 성혼 선언»)와 같은 셈 — 본식은 bodySeq 차례(닫는 인사까지) · 식전은 식전끼리. 한 화면에 두 번호가 다르면 안 된다 */
   var _no=_mkNo(cur), _pre=_mo.filter(function(k){ return _mkNo(k)==='식전'; }), _bN=RitualOpen.bodySeq(S).length;   /* ★[PROG_COUNT_1031 식순 걷기 1라운드 GPT 4] 쪽 제목 번호(_mkNo = bodySeq 차례 · 테이블 인사 포함)와 같은 셈 — 테이블 인사를 빼고 세어 «본식 9 / 8»이 났다 */   /* [TABLE_APART] 본식 n / N 의 N 에서 테이블 인사를 뺀다 · [TOAST_LAST_1013] 축배는 닫는 인사 뒤여도 본식 안(APART) */
   var _pos=cur==='_sum'?'<b>한눈에 보기</b>':cur==='_voice'?'<b>두 분 목소리</b>':cur==='_after'?'<b>본식 뒤</b>':_mi<0?'<b>뺀 순간</b> · '+esc(_mkName(cur)):_no==='식전'?'<span class="mk-pre">식전 </span><span class="mk-num"><b>'+(_pre.indexOf(cur)+1)+'</b>/'+_pre.length+'</span>':'<span class="mk-pre">본식 </span><span class="mk-num"><b>'+_no+'</b>/'+_bN+'</span>';   /* [MK_HEAD_ONE_1102] 앞말(본식 · 식전)은 자리가 모자라면 뺀다 · 숫자는 한 덩이(mk-num)로 글 줄에 맞춘다 */   /* [MK_HEAD_D] 화면은 «본식 6/9»로 줄인다 */
   var _say=cur==='_sum'?'한눈에 보기':cur==='_voice'?'두 분 목소리':cur==='_after'?'본식 뒤 · 촬영 후 안내':_mi<0?'뺀 순간 · '+_mkName(cur):_no==='식전'?'식전 '+_pre.length+'개 순간 중 '+(_pre.indexOf(cur)+1)+'번째':'본식 '+_bN+'개 순간 중 '+_no+'번째';   /* [PROG_COUNT_1031] 테이블 인사도 «본식 7 / 9» — 그 뒤에 축배 · 닫는 인사가 오는데 «본식 뒤»라 끝난 줄 알았다 */   /* [TABLE_APART] · [TOAST_LAST_1013] APART */
   return { cur:cur, wr:_mi<0&&cur!=='_sum'&&cur!=='_voice', pos:_pos, left:cur==='_sum'?0:_left, say:_say };   /* ★[SUM_NO_LEFT_1125] 한눈에 보기에서는 «빠뜨린 n»(순간 수)을 떼어 둔다 — 바로 아래 «남은 할 일 n가지»(항목 수)와 숫자가 달라(4 · 5) 고객이 어느 쪽이 맞는지 헷갈렸다 · 그 쪽 자체가 남은 것 목록이다 */
 }
-function _mkStatLab(i,open){ return '하나씩 만들기. '+i.say+'.'+(i.left?' 이미 살펴본 순간 중 확인할 항목이 남은 순간 '+i.left+'곳.':'')+' '+(open?'모든 순간 접기':'모든 순간 보기'); }
+function _mkStatLab(i,open){ return '하나씩 만들기. '+i.say+'.'+(i.left?' 이미 살펴본 순간에서 남은 할 일 '+i.left+'가지.':'')+' '+(open?'모든 순간 접기':'모든 순간 보기'); }
 function _mkStatPaint(){ var b=document.getElementById('mkStat'); if(!b) return; var on=!!document.getElementById('mkStrip'); document.body.classList.toggle('mkd',on); b.hidden=!on; if(!on){ MK.statI=null; if(b._v){ b.innerHTML=''; b._v=''; b.classList.remove('one','nn','np','el'); } return; }   /* [CLEAR_HEAD_1102] ② 밖에서는 지난 순간 위치 글을 남기지 않는다 */
   var i=_mkStatInfo(_mkPages()[_mkIdx()]), open=!!MK.navOpen; MK.statI=i;
-  var v='<span class="mk-sh" aria-hidden="true">하나씩 만들기</span><i class="mk-chev" aria-hidden="true"></i><span class="mk-sd" aria-hidden="true"><span class="mk-at'+(i.wr?' wr':'')+'">'+i.pos+'</span>'+(i.left?'<span class="mk-left">&nbsp;· 빠뜨린 <b class="mk-num">'+i.left+'</b></span>':'')+'</span>';
+  var v='<span class="mk-sh" aria-hidden="true">하나씩 만들기</span><i class="mk-chev" aria-hidden="true"></i><span class="mk-sd" aria-hidden="true"><span class="mk-at'+(i.wr?' wr':'')+'">'+i.pos+'</span>'+(i.left?'<span class="mk-left">&nbsp;· 남은 <b class="mk-num">'+i.left+'</b></span>':'')+'</span>';
   if(b._v!==v){ b.innerHTML=v; b._v=v; } b.setAttribute('aria-expanded',String(open)); b.setAttribute('aria-label',_mkStatLab(i,open)); _mkStatFit(); }
 /* [MK_HEAD_PILL] 늘 한 줄(1102 부터 두 층 없음) — 넘치면 덜 중요한 글부터 뺀다 */
 /* ★★[MK_HEAD_ONE_1102 2026-11-02 사장님 «두 줄은 절대 하지 말고 한 줄로만 · 숫자랑 너무 끼어 있으니까»] 상태 단추는 늘 한 줄 — 모자라면 두 층이 아니라 덜 중요한 글부터 뺀다:
    ① «하나씩 만들기 · 본식 9/9 · 빠뜨린 6» → ② «본식 9/9 · 빠뜨린 6»(걸음 이름은 아래 걸음 막대가 말한다) → ③ «9/9 · 빠뜨린 6». 화면 읽기(aria-label)는 늘 온 뜻 · 두 층(.one 을 떼는 것) 금지 */
 function _mkStatFit(){ try{ var b=document.getElementById('mkStat'); if(!b||b.hidden) return; b.classList.add('one'); b.classList.remove('nn','np','el');
   /* 순간을 옮길 때마다 걸음 이름이 보였다 사라졌다 하지 않게 — «빠뜨린 n»이 붙은 꼴로 잰다(화면이 흔들리지 않게) */
-  var sd=b.querySelector('.mk-sd'), pr=null; if(sd&&!sd.querySelector('.mk-left')){ pr=document.createElement('span'); pr.className='mk-left'; pr.innerHTML='&nbsp;· 빠뜨린 <b class="mk-num">0</b>'; sd.appendChild(pr); }
+  var sd=b.querySelector('.mk-sd'), pr=null; if(sd&&!sd.querySelector('.mk-left')){ pr=document.createElement('span'); pr.className='mk-left'; pr.innerHTML='&nbsp;· 남은 <b class="mk-num">0</b>'; sd.appendChild(pr); }
   var over=function(){ return b.scrollWidth>b.clientWidth+1; };
   b.classList.remove('el'); if(over()) b.classList.add('nn'); if(over()) b.classList.add('np'); if(pr) pr.remove(); if(over()) b.classList.add('el'); }catch(e){} }   /* 그래도 넘치면(뺀 순간 · 긴 이름) 이름 끝을 «…»로 — 줄바꿈은 하지 않는다 */
 window.addEventListener('resize',function(){ _mkStatFit(); });
@@ -5787,8 +5801,8 @@ function _mkPrep(k){ var R=RitualOpen, items=_mkItems(k), wed=(CUST&&CUST.weddin
         :cat==='send'?(q.k==='prevideo'?'<span class="mk-tg on auto" id="mkPvOk"'+(_linkOk(S.growthLink)?'':' style="display:none"')+'><span class="mk-mk" aria-hidden="true">'+ICO_CHECK+'</span>링크 받았어요</span>':_mkTg(q.id,!!c[q.id],'보냈어요')):'';   // [PREVIDEO_FREE] 식전 영상은 링크 칸 하나 — «보냈어요» 손 표시 없음
       var wt=String(q.what), tl=wt.split(' · ').slice(1).join(' · '); if(cat==='bring'&&tl&&gn.indexOf(tl)>-1) wt=wt.split(' · ')[0];   // [MK_MIN] «케이크 · 크기 · 도착 시각은 상담 때…» — 칩 아래 안내가 이미 말한다
       if(!_bSiteRow) h+='<li class="mk-vr'+(cat!=='bring'&&done?' ok':'')+'"><span class="mk-vt"><span class="mk-vn">'+esc(_ndd(wt))+'</span>'+(due?'<span class="mk-vs">'+esc(_ndd(due))+'</span>':'')+'</span>'+tg+'</li>';   /* [R7-02] */
-      if(cat==='send'&&_mrHub(q)&&!done) h+='<li class="mk-vsend"><div class="send-how"><p>반주 파일은 마이페이지 «준비할 것»에서 올려 주세요.</p><span class="send-b"><button type="button" class="rowbtn" data-fk="mksongprep" onclick="clGo(\'prep\')">준비할 것 열기</button></span></div></li>';   /* ★[MR_TO_PREP_1123] 저장하고 나가 마이페이지 «준비할 것»을 연다(orderGoTo prep) */
-      else if(cat==='send'&&q.k==='song'&&!EMBED&&!done) h+='<li class="mk-vsend"><div class="send-how"><p>반주 파일과 곡 이름은 카톡이나 메일로 보내 주세요.</p><span class="send-b"><a class="rowbtn" data-fk="mksongkakao" href="'+SEND_KAKAO+'" target="_blank" rel="noopener">카톡으로 보내기</a><a class="rowbtn" data-fk="mksongmail" href="mailto:'+SEND_MAIL+'?subject='+encodeURIComponent('[예식 파일] 축가 반주(MR)')+'">메일로 보내기</a></span></div></li>';   /* ★[B2_GEUL_13] 축가 «보낼 것»에 보낼 곳이 없었다 — MR 줄 아래 한 줄 + 연락 길(SEND_KAKAO · SEND_MAIL 그대로) · 마감(3일 전)은 위 줄 · «보냈어요»는 두 분 표시(파일 접수 완료 아님) · 보냈어요를 누르면 숨김 */
+      if(cat==='send'&&q.k==='song'&&!done) h+=_mrPrepLi();   /* ★★[R1_POLISH_1130 #10 MR_PREP_ONE 2026-11-30 6-0 · 11/22 대표님 결정(«보낼 것»의 카톡 · 메일 단추 빼고 그 칸에서 바로 올리기)] 축가 «보낼 것» = 한 줄 + 단추 하나(«준비할 것에서 올리기») —
+         마이페이지 안 · 밖 같은 글 · 옛 «카톡 · 메일로 보내 주세요» 한 줄 + 카톡 · 메일 단추(B2_GEUL_13)와 «준비할 것 열기»(MR_TO_PREP_1123)를 하나로 · 카톡 · 메일 단추를 되살리지 말 것 */
       /* ★흐름 밖 «원고 없이 …» 체크 + «받은 원고를 여기에 붙여 주세요» 글칸 + 글자 수(li.mk-vx · .mk-txh.mk-bsh · .mk-fl) 따로 덩어리 금지 — 2026-11-23 사용자 지시로 삭제 · 되살리지 말 것 [SAY_INLINE_VIEW_1123]
          흐름의 «말씀하실 차례» 줄 아래로 옮겼다(_mkViewLi · _mkScrTa) — 저장 칸(S.tx[_sp.id]) · 체크(S.mkc 'site') · 끝 신호(_cueBox) · 대본 안내(R4-02)는 그대로 · [BLESS_CK_TOP] 체크는 차례 줄 오른쪽 끝 · [QA_BLESS_CNT] 글자 수 · 초는 글칸 아래 회색 한 줄 */
       if(cat==='send'&&q.k==='prevideo'){
@@ -7913,7 +7927,9 @@ function _mkRef(k){ if(!ENG) return ''; var st=_lSteps(ENG,[k]); if(!st.some(fun
   var _fill=!!_mkKinds(k)[0], _onN=-1; if(_fill) sets.forEach(function(x,n){ var P=_mkRefPairs(k,n); if(_onN<0&&P.length&&P.every(function(p){ return String((S.tx||{})[p.id]||'').trim()===p.txt; })) _onN=n; });   /* [CUE_FORM] 칸에 들어간 예시가 골라진 카드 */
   var _picked=_fill?_onN>=0:true;   /* [EX_ROW] 칸을 채우는 예시는 칸에 들어간 것만 눌린 모양 · 보기만 하는 예시(덕담 · 축배 …)는 아래 펼친 글이 곧 고른 것이라 눌린 모양 */
   var _card=function(set,n,lo){ var on=_picked&&(_fill?n===_onN:n===cur); return '<button type="button" class="op-chip mk-exc'+(on?' on':'')+'" role="radio" aria-checked="'+(on?'true':'false')+'" tabindex="'+((on||(!_picked&&n===lo))?'0':'-1')+'" data-fk="mkrc:'+k+':'+n+'" aria-label="'+esc(_refName(set,n)+' · '+(_tt[n]||_pv[n]))+'" onclick="mkRefPick(\''+k+'\','+n+',1)">'+_chipT(_tt[n]||_pv[n])+'</button>'; };   /* [EX_ROW] 칩 글 = 느낌 이름(«예시 N»은 화면 읽기에만) · [QA_RC_ROVE] 고른 칩만 tabindex 0 */   /* [QA_RC_ROVE] 고른 카드만 tabindex 0 · [REF_TITLE] */
-  h+=sets.map(function(set,n){ return _card(set,n,0); }).join('')+'</span></div>';   /* ★참고 예시 카드 줄 아래 머리말(«고르면 아래 칸에 들어가요 · 고쳐 써도 돼요 · 예시 속 이름은 가상 인물이에요» 등) 금지 — 2026-10-08 사용자 지시로 삭제 [NOTE_TOAST] · 카드를 누를 때 아래 알림(_refToast) */
+  var _tk=function(n){ return String(_tt[n]||_pv[n]||'').split(' · ')[0]; }, _ord=sets.map(function(x,n){ return n; });   /* ★[R1_POLISH_1130 #2 TONE_ORDER] 참고 예시 칩도 «○○ 멘트» 줄과 같은 차례(TONE_ORDER 한 표) — 그리는 차례만 · 카드 번호 n · 고른 예시는 그대로 · 이름이 표 밖이면(«신랑 아버지가 읽어요») 원래 차례 */
+  if(_ord.length>1&&_ord.every(function(n){ return TONE_ORDER.indexOf(_tk(n))>-1; })) _ord.sort(function(a,b){ return (TONE_ORDER.indexOf(_tk(a))-TONE_ORDER.indexOf(_tk(b)))||(a-b); });
+  h+=_ord.map(function(n){ return _card(sets[n],n,_ord[0]); }).join('')+'</span></div>';   /* ★참고 예시 카드 줄 아래 머리말(«고르면 아래 칸에 들어가요 · 고쳐 써도 돼요 · 예시 속 이름은 가상 인물이에요» 등) 금지 — 2026-10-08 사용자 지시로 삭제 [NOTE_TOAST] · 카드를 누를 때 아래 알림(_refToast) */
   if(!_fill) return h+'</section>';   /* ★[SAY_INLINE_VIEW_1123] 보기만 하는 예시(성혼 선언 · 덕담 · 축사)는 칩 줄만 — 고른 예시 글은 흐름의 그분 차례 줄 아래(_mkRefBody) · 흐름 밖 .mk-rsel 덩어리 금지(2026-11-23 사용자 지시로 삭제) */
   var set=sets[cur], who='';
   h+='<div class="mk-rsel'+(_fill&&_mkRefFillable(k,cur)?' mk-rsel0':'')+'">'+(function(){ var sn=_fill?_onN:cur; return sn>=0&&sets[sn]?'<p class="sr-only">참고 '+esc(_refName(sets[sn],sn))+'</p>':''; })();   /* [B2_NA_70] 화면 읽기 문단 = 라디오와 같은 번호(칸에 든 예시) · 고른 예시가 없으면 읽지 않는다 */   /* [R8-14 REF_PILL_OFF] 바로 위 칸에서 «예시 N»이 골라진 모양인데 «참고 예시 N» 알약이 또 붙어(고르는 칩과 같은 꼴) 누르는 것처럼 보였다 — 보이는 알약을 걷고 화면 읽기에는 남긴다 · ③ 연습 카드의 lf-refb 는 그대로 */
@@ -8144,8 +8160,10 @@ function _mkIntro(){ var R=RitualOpen, sp=R.span(S);
   /* ★[MK_BACK1_OFF] «순간을 더하거나 빼려면 ① 고르기로» 링크 금지 — 2026-09-28 사용자 지시로 삭제(위 걸음 표시 «① 고르기» · 진행 줄 «+ 순간 더하기»가 같은 일을 한다). 되살리지 말 것 */
   return h+'</section>'; }
 /* 한눈에 보기 — ② 마지막 장(옛 ③ 준비하기가 하던 모아 보기) */
-/* [B2_NA_72] 화면 글은 «이동하기» 그대로 · 단추만 훑는 화면 읽기 목록에는 그 줄의 대상을 붙인다(«화촉 준비로 이동하기») */
-function _goLab(t){ t=String(t||'').trim(); if(!t) return '이동하기'; var j=_exBat(t); return t+(j&&j!==8?'으로':'로')+' 이동하기'; }
+/* [B2_NA_72] 단추만 훑는 화면 읽기 목록에는 그 줄의 대상을 붙인다(«화촉 채우기» · R1_POLISH_1130 #7 부터 «이동하기» 대신 «채우기 · 고치기») */
+/* ★[R1_POLISH_1130 #7 GO_VERB] 한눈에 보기 할 일 단추 «이동하기»(7번 넘게 되풀이 · 무엇을 하러 가는지 안 보였다) → 칸이 비면 «채우기» · 글은 있는데 고칠 것만 남으면(예시 속 이름) «고치기» — 완성 화면 «채우기 · 고치기 · 변경»(sr-c)과 같은 말 · 같은 갈림.
+   화면 읽기 이름은 «화촉 채우기»처럼 대상 + 그 말 · «이동하기»로 되돌리지 말 것 */
+function _goLab(t,v){ t=String(t||'').trim(); v=v||'채우기'; return t?t+' '+v:v; }
 function _mkSum(){ var R=RitualOpen, ps=_mkPages(), sp=R.span(S), wed=(CUST&&CUST.weddingDate)||'', c=_mkChk();
   var on=ps.filter(function(k){ return k!=='_sum'&&k!=='_voice'&&k!=='_intro'&&k!=='guest'&&!_mkOff(k)&&!R.PRE[k]&&k!=='_close'; }), dropped=ps.filter(function(k){ return _mkOff(k); });
   var h='<section class="mk-pg mk-sum" aria-labelledby="mkHead"><div class="mk-h"><h3 id="mkHead" tabindex="-1">한눈에 보기</h3></div>'+_cntLine('sum');   /* [EVENT_COUNT_CAP] */
@@ -8157,16 +8175,16 @@ function _mkSum(){ var R=RitualOpen, ps=_mkPages(), sp=R.span(S), wed=(CUST&&CUS
   var txTodo=todo.filter(function(x){ return x.t.kind==='tx'; }), txK=[], txW={};
   txTodo.forEach(function(x){ if(!txW[x.k]){ txW[x.k]=[]; txK.push(x.k); } txW[x.k].push(x.t); });   // [EX_NAME_TODO_1023] 칸째 모아 _txTodoWord 로 한 줄   // 순간마다 한 줄(신랑 · 신부 두 줄로 나누지 않는다)
   if(txK.length){ h+='<section class="mk-sec"><h4>두 분이 할 말</h4><ul class="mk-vlist">';
-    txK.forEach(function(k){ var no=_mkNo(k);
-      h+='<li class="mk-vr"><span class="mk-vt"><span class="mk-vn">'+esc((no&&no!=='식전'?no+' ':'')+_mkName(k))+'</span><span class="mk-vs">'+esc(_txTodoWord(txW[k]))+'</span></span><button type="button" class="rowbtn mk-vb" aria-label="'+esc(_goLab(_mkName(k)))+'" onclick="mkGo(\''+k+'\')">이동하기</button></li>'; });
+    txK.forEach(function(k){ var no=_mkNo(k), _gv=txW[k].every(function(t){ return t.exn; })?'고치기':'채우기';   /* [R1_POLISH_1130 #7] 완성 sr-c 와 같은 갈림(예시 속 이름만 남음 = 고치기) */
+      h+='<li class="mk-vr"><span class="mk-vt"><span class="mk-vn">'+esc((no&&no!=='식전'?no+' ':'')+_mkName(k))+'</span><span class="mk-vs">'+esc(_txTodoWord(txW[k]))+'</span></span><button type="button" class="rowbtn mk-vb" aria-label="'+esc(_goLab(_mkName(k),_gv))+'" onclick="mkGo(\''+k+'\')">'+_gv+'</button></li>'; });
     h+='</ul></section>'; }
   var site=[]; ps.forEach(function(k){ if(k==='_sum'||k==='_voice'||k==='_intro'||_mkOff(k)) return; _mkKinds(k).forEach(function(kind){ TX_WHO.forEach(function(w){ var id=kind+'.'+w[0]; if(_txSite(kind,c,id)) site.push((_mkNo(k)&&_mkNo(k)!=='식전'?_mkNo(k)+' ':'')+_mkName(k)+' · '+w[1]+(kind==='letter'?' · 따로 써서 가져와요':'')+(_cueGet(id)?' · 끝 신호 «'+_cueGet(id)+'»':_txIsLast(kind,w[0])?' · 끝 신호를 적어 주세요':''));   /* [CUE_SIG] · ★[REVIEW_166_1030 검토 166 B10] 끝 신호 칸은 마지막 분에게만 있다 — 칸이 없는 분에게는 적으라고 하지 않는다 */ }); }); _mkItems(k).forEach(function(q){ if(c[q.id]==='site') site.push((_mkNo(k)?_mkNo(k)+' ':'')+_mkName(k)+' · '+(k==='bless'?'부모님이 현장에서':k==='free'?'축사하실 분이 현장에서':'현장에서')); });   /* ★[REVIEW_166_1030 검토 166 B9] 축사는 «축사하실 분이» · 덕담만 «부모님이» */ });
   if(site.length) h+='<section class="mk-sec"><h4>현장에서 하기로 한 것 '+site.length+'</h4><ul class="mk-list">'+site.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul></section>';
   var asks=[], sends=[], brings=[]; ps.forEach(function(k){ if(k==='_sum'||k==='_voice'||k==='_intro'||_mkOff(k)) return; _mkItems(k).forEach(function(q){ if(q.cat==='ask'){ if(_mkChk()[q.id]!=='site') asks.push(q); else if(_askScript(q)&&!_cueGet(q.id)) asks.push({cueTodo:1,k:q.k,who:q.who,id:q.id,cat:'ask'}); }   /* [CUE_WORD_1101] 원고 없이 현장에서 + 끝 신호 빔 → «축사 끝 신호 · 끝 신호를 적어 주세요» + 이동하기 */   /* ★[SUM_ASK_ALL 2026-10-07 점검] 두 분이 부탁하는 줄(축사하실 분 · 화촉 다른 두 분)도 — 머리 «미완료 9가지»인데 목록은 8줄이었다(_mkTasks 는 세고 여기는 부모님 것만 그렸다) */   /* [R7-02] «원고 없이»는 «현장에서 하기로 한 것»에만 한 번 — «부탁드릴 것 · ✓ 다 됐어요»로 또 나와 원고가 온 것처럼 읽혔다 */ else if(q.cat==='send') sends.push(q); else if(q.cat==='bring') brings.push(q); }); });
   function li(q){ var due=(q.cat==='bring'&&q.due===0)?'':R.dueWord(q,wed); return '<li>'+esc(_ndd(q.what))+(due?NBS+'<span class="wr-due">·'+NBS+esc(_ndd(due))+'</span>':'')+'</li>'; }   /* [R1-30] 머리가 «당일 챙길 것»이라 당일 마감 글은 그리지 않는다(dueWord 는 마이페이지용 그대로) */
   /* 할 일 줄 — 왼쪽 할 것 · 언제까지 / 오른쪽 ✓(다 됨) 또는 «가기»(그 순간 쪽으로) */
-  function row(nm,due,done,k){ return '<li class="mk-vr'+(done?' ok':'')+'"><span class="mk-vt"><span class="mk-vn">'+esc(_ndd(nm))+'</span>'+(due?'<span class="mk-vs">'+esc(_ndd(due))+'</span>':'')+'</span>'
-      +(done?'<span class="mk-tg on auto"><span class="mk-mk" aria-hidden="true">'+ICO_CHECK+'</span>다 됐어요</span>':'<button type="button" class="rowbtn mk-vb" aria-label="'+esc(_goLab(String(nm).split(' · ')[0]))+'" onclick="mkGo(\''+k+'\')">이동하기</button>')+'</li>'; }
+  function row(nm,due,done,k,nb){ return '<li class="mk-vr'+(done?' ok':'')+'"><span class="mk-vt"><span class="mk-vn">'+esc(_ndd(nm))+'</span>'+(due?'<span class="mk-vs">'+esc(_ndd(due))+'</span>':'')+'</span>'
+      +(nb?'':done?'<span class="mk-tg on auto"><span class="mk-mk" aria-hidden="true">'+ICO_CHECK+'</span>다 됐어요</span>':'<button type="button" class="rowbtn mk-vb" aria-label="'+esc(_goLab(String(nm).split(' · ')[0]))+'" onclick="mkGo(\''+k+'\')">채우기</button>')+'</li>'; }   /* [R1_POLISH_1130 #7] 부탁 · 보낼 것 · 끝 신호 = 아직 안 한 일(빈 칸) → «채우기» */
   /* ★[PAR_TELL_1019 검토 133-2] «부모님께 미리 전해 드리기» — 할 일로 세지 않는 한 줄 + 복사(두 분이 문자로 보내도록) · 부모님이 그날 처음 듣는 말이 없게(256 포옹 · 정면 첫 줄 · 가족사진)
      후기: 혼주가 멈출 곳 · 인사 지점을 헷갈렸다 · 혼주석에 어머니 대신 동생 · 할머니가 앉았다 → 글 안에 «부모님»을 쓰지 않는다(받는 분이 누구든 맞게) */
   var parRow='<li class="mk-vr"><span class="mk-vt"><span class="mk-vn">부모님께 미리 전해 드리기</span><span class="mk-vs">앉으실 자리 · 인사 · 가족사진</span></span><button type="button" class="rowbtn mk-vb" data-fk="parcopy" onclick="mkParCopy()">글 복사하기</button></li>';
@@ -8176,6 +8194,7 @@ function _mkSum(){ var R=RitualOpen, ps=_mkPages(), sp=R.span(S), wed=(CUST&&CUS
       var _ai=_vpCur(q.k)==='ai';   /* [R1-28] AI 판은 «AI 두 분 목소리 4줄» */
       if(_ai){ var _nm=qs.length>1?_mkName(q.k):_mkUpLab(qs[0]); aiRows.push(row(_nm+' · AI'+(n===qs.length?'':' '+n+'/'+qs.length+'줄'),'',n===qs.length,q.k)); return; }   /* [R8-11] 한 줄짜리는 줄 이름(«영상 앞 소개») · 다 된 묶음엔 «n/n줄» 없이 — «식전 영상 · AI 1/1줄 ✓ 다 됐어요»가 영상이 다 된 것처럼 읽혔다 */   /* [R2-10] AI 줄은 «보낼 것»(마감)이 아니라 «두 분 목소리» 묶음에 */
       sRows.push(row((qs.length>1?_mkName(q.k)+' · ':_mkUpLab(q)+' · ')+(_ai?'AI 두 분 목소리':'두 분 목소리 녹음')+(qs.length>1?' '+qs.length+(_ai?'줄':'개')+(n&&n<qs.length?' 중 '+n+(_ai?'줄 만듦':'개 보냄'):''):''),R.dueWord(q,wed),n===qs.length,q.k)); return; }
+    if(q.k==='song'&&!_mkItemDone(q)){ sRows.push(row(q.what,R.dueWord(q,wed),false,q.k,1)+_mrPrepLi()); return; }   /* [R1_POLISH_1130 #10 MR_PREP_ONE] 한눈에 보기 «보낼 것»의 축가 반주도 같은 한 줄 + 단추(«채우기» 대신) */
     sRows.push(row(q.what,R.dueWord(q,wed),_mkItemDone(q),q.k)); });
   if(aiRows.length) h+='<section class="mk-sec"><h4>두 분 목소리</h4><ul class="mk-vlist">'+aiRows.join('')+'</ul></section>';   /* [R2-10] */
   /* ★«보낼 것»의 음악 줄(«○○ 음악 · 우리가 고른 곡 파일») 금지 — 2026-10-23 사장님 지시로 삭제 [BGM_INFO_1023] */
@@ -8432,12 +8451,17 @@ window.lsBlessWho=function(r){ var R=RitualOpen, a=R.blessWhoOf(S), i=a.indexOf(
   var _bn0=+(S.blessN||2); if(a.length) S.blessWho=a.join(','); else delete S.blessWho; S.blessN=n; S.touched=S.touched||{}; S.touched.blessWho=1; if(_bn0!==S.blessN) _askReset('bless'); buildSteps(); _persist(); _fxNext='[data-fk="bwho:'+r+'"]'; render(); if(i<0&&a.length===1) _noteToast('누른 차례가 말씀 순서예요'); };   /* ★[BLESS_ORDER_SAY_1115 GPT 검토 1라운드] 처음 고를 때 한 번 · [NOTE_TOAST] 칩 아래 덧말 대신 · [TOAST_MIN] 13자 */
 window.lsMidLen=function(v){ var n=Math.round(+v); if(!(n>=1)) n=1; if(n>10) n=10; if(_capNo(function(t){ t.midLen=String(n); },false,'midvid')){ try{ render(); }catch(e){} return; }   /* [SPEECH_SONG_1115] [BODY_CAP_1030] 식중 영상 길이 */ S.midLen=String(n); S.touched=S.touched||{}; S.touched.midLen=1; buildSteps(); _persist(); _fxNext='[data-fk="midlen"]'; render(); };
 window.lsFreeLen=function(v){ var n=Math.round(+v); if(!(n>=1)) n=1; if(n>10) n=10; if(_capNo(function(t){ t.freeLen=String(n); },false,'free')){ try{ render(); }catch(e){} return; }   /* [BODY_CAP_1030] */ S.freeLen=String(n); S.touched=S.touched||{}; S.touched.freeLen=1; buildSteps(); _persist(); _fxNext='[data-fk="freelen"]'; render(); };
+/* ★★[R1_POLISH_1130 #2 TONE_ORDER] 멘트 말투 칩(«○○ 멘트» · 안내 · 소개 · 입장 멘트 · 참고 예시)은 모든 순간에서 같은 차례 — 디자인 점검 1라운드 «입장은 담백하게가 처음 · 맞절은 다섯째 · 손이 같은 자리로 가지 않는다».
+   차례 표는 여기 한 곳 · 그리는 차례만 바꾼다(칩 번호 c[0] · 고른 값 S.narEx 등 · 기본(예시 1) · 눌린 칩은 그대로 — 저장된 초안이 그대로 읽힌다) · 그 순간에 없는 말투는 원래대로 빠진다 ·
+   칩 이름이 하나라도 표 밖이면(서는 분 · 인사말 같은 고르기 줄) 차례를 바꾸지 않는다 · 새 말투를 더하면 이 표에도 넣는다(r1-polish.mjs 가 막는다) */
+var TONE_ORDER=['담백하게','다정하게','따뜻하게','섬세하게','솔직하게','격식 있게','엄숙하게','잔잔하게','차분하게','간결하게','짧게','뭉클하게','애틋하게','감사하게','설레게','산뜻하게','밝게','유쾌하게','힘차게'];
+function _toneSort(L){ if(!L||L.length<2||!L.every(function(c){ return TONE_ORDER.indexOf(String(c[1]))>-1; })) return L; return L.map(function(c,i){ return [c,i]; }).sort(function(a,b){ return (TONE_ORDER.indexOf(String(a[0][1]))-TONE_ORDER.indexOf(String(b[0][1])))||(a[1]-b[1]); }).map(function(x){ return x[0]; }); }
 function _lChipRow(g,opt){
   if(g.html) return '<div class="ls-cg fe-row"><span class="gl">'+esc(g.l)+'</span><span class="cg-c">'+g.html+(g.unote?'<span class="ls-gnote">'+esc(g.unote)+'</span>':'')+'</span></div>';   /* [FREE_ETC] 칩 대신 칸 · [DECLARE_ANYONE] 칸 아래 한 줄(비었을 때) */
   /* ★[RIT_CHIP_GRID 2026-09-27 4부 9] 라벨 칸 + 칩 칸 두 열 — 줄을 넘긴 칩이 첫 칩 시작선에 선다(종전 flex 한 줄은 넘친 칩이 라벨 밑으로 들어가 왼쪽 선이 들쭉날쭉) */
   var lm=g.key==='guestVoice'?'guest':g.key==='pvVoice'?'prevideo':'entry', lk=(opt&&opt.vsLink&&/^(guest|entry|pv)Voice$/.test(g.key))?(function(){ var a=_keepShutBtn(lm), b=_vsOk()?'<button type="button" class="pk-link cg-vsl" data-fk="mkvsopen" onclick="mkVsInfo(\''+lm+'\')">나레이션 자세히</button>':'';   /* [VS_INFO] 고르는 창이 아니라 설명 창 */
       return (a||b)?'<span class="cg-links">'+a+b+'</span>':''; })():'';   /* [KEEP_IN_ROW] 확정 안내 보기 · 나레이션 자세히 = 한 묶음(하나만 있어도 묶음 · [VS_LINK_TOP] 폰에선 질문 줄 오른쪽) */
-  return '<div class="ls-cg'+((/^(guest|entry|pv)Voice$/.test(g.key)||g.fn)?' cg-vp':'')+((/^(guest|entry|pv)Voice$/.test(g.key)&&_upLive())?' cg-vq':'')+(lk?' cg-hl':'')+'" role="radiogroup" aria-label="'+esc(g.l)+'"><span class="gl" aria-hidden="true">'+esc(g.l)+'</span><span class="cg-c">'+g.list.map(function(c,ci){ var on=(c[0]===g.cur)&&g.picked!==false;   // [CHIP_UNPICKED]
+  return '<div class="ls-cg'+((/^(guest|entry|pv)Voice$/.test(g.key)||g.fn)?' cg-vp':'')+((/^(guest|entry|pv)Voice$/.test(g.key)&&_upLive())?' cg-vq':'')+(lk?' cg-hl':'')+'" role="radiogroup" aria-label="'+esc(g.l)+'"><span class="gl" aria-hidden="true">'+esc(g.l)+'</span><span class="cg-c">'+_toneSort(g.list).map(function(c,ci){ var on=(c[0]===g.cur)&&g.picked!==false;   /* [R1_POLISH_1130 #2] 그리는 차례만 */   // [CHIP_UNPICKED]
     return '<button type="button" class="op-chip'+(g.fn?' mk-exc':'')+'" role="radio" aria-checked="'+(on?'true':'false')+'" tabindex="'+((on||(g.picked===false&&ci===0))?'0':'-1')+'" data-fk="'+(g.fk?g.fk+c[0]:'lsc:'+g.key+':'+c[0])+'" onclick="'+(g.fn?g.fn+'('+c[0]+')':'lsChip(\''+g.key+'\',\''+c[0]+'\')')+'">'+_chipT(c[1])+'</button>'; }).join('')   /* [EX_ROW] 예시 줄은 제 함수(g.fn)와 data-fk(g.fk)로 */
     +lk   /* [VS_LINK_IN_ROW] 같은 창 · VS_CHIP_ONCE 그대로 · 위에서 만든 한 묶음 */
     +((g.picked===false&&/^(guest|entry|pv)Voice$/.test(g.key))?''   /* ★안 고른 안내 목소리 칩 아래 한 줄(«아직 고르지 않았어요 · 고르지 않으면 스튜디오 나레이션으로 진행돼요» 등) 금지 — 2026-10-08 사용자 지시로 삭제 [VP_MUST] · 알리는 일은 «다음»을 누를 때 아래 알림 한 번 */:g.unote?'<span class="ls-gnote mk-vpask1">'+esc(g.unote)+'</span>'+(g.tipToo&&g.tip?'<span class="ls-gnote">'+esc(g.tip)+'</span>':''):g.tip?'<span class="ls-gnote">'+esc(g.tip)+'</span>':'')+'</span></div>';   /* ★칩 줄 아래 «누르면 생기는 일» 덧말(g.note · «두 분 목소리 대신 나레이터가 읽어요» 등) 금지 — 2026-10-08 사용자 지시로 삭제 [NOTE_TOAST] · 누른 그 순간 아래 알림 한 줄(_chipNote → _noteToast) · 누르기 전에 읽혀야 하는 줄(안 고른 줄 unote · 큰절 팁 tip)만 남는다 */   /* [VP_ASK_FIRST] 안 고른 안내 목소리엔 결과 설명 대신 한 줄 · [VP_ASK_ONE] 상자는 걷었다 */   /* [VP_ASK_FIRST] 안 고른 안내 목소리엔 «나레이터가 읽어요» 같은 결과 설명을 달지 않는다 */
@@ -9688,6 +9712,12 @@ function _opPad(){
    «파일 올리기 → ✓ 파일이름»만 남아 올렸다고 믿고 안 보내면 당일 두 분 목소리가 빠질 수 있었다.
    그래서 단추 · 상태 글을 사실대로 쓰고, 보낼 길(카톡 채널 · 메일)을 칸 안에 늘 보이게 둔다. 채널 주소는 상담 창과 같은 곳(advisor-kb). */
 var SEND_KAKAO='https://pf.kakao.com/_CfxcxlX/chat', SEND_MAIL='contact@momentedit.kr';
+/* ★[R1_POLISH_1130 #10 MR_PREP_ONE] 축가 반주 «보낼 것» 한 줄 + 단추 — 받는 곳은 마이페이지 «준비할 것»(PREP_HUB_1123 · #1823 라이브) ·
+   이름은 마이페이지의 준비 체크 스위치(#1862 PREPCHK_ON · mypage _pcOn)를 따라간다(켜지면 «준비 체크» · 꺼짐 = «준비할 것») — 마이페이지 안(EMBED)에서만 그 값을 읽는다 ·
+   단추: 마이페이지 안 = 저장하고 나가 그 화면을 연다(clGo prep · orderGoTo) / 밖(공개 미리보기) = 마이페이지를 연다(로그인 뒤 그 화면 · 바로 여는 주소는 아직 없다) */
+function _prepWord(){ try{ if(EMBED&&window.parent&&typeof window.parent._pcOn==='function'&&window.parent._pcOn()) return '준비 체크'; }catch(e){} return '준비할 것'; }
+function _mrPrepLi(){ var w=_prepWord(); return '<li class="mk-vsend"><div class="send-how"><p>반주 파일과 곡 이름 · 부르는 분은 마이페이지 «'+w+'»에서 올려 주세요 · 예식 3일 전까지</p><span class="send-b">'
+  +(EMBED?'<button type="button" class="rowbtn" data-fk="mksongprep" onclick="clGo(\'prep\')">'+w+'에서 올리기</button>':'<a class="rowbtn" data-fk="mksongprep" href="/mypage.html" target="_blank" rel="noopener">'+w+'에서 올리기</a>')+'</span></div></li>'; }
 function _sendHow(what,due){
   return '<div class="send-how"><p>'+esc(what)+' · 파일은 여기서 올라가지 않아요. '+(due===0?'':'예식 '+(due||7)+'일 전까지 ')+'카톡이나 메일로 보내 주세요.</p>'
     +'<span class="send-b"><a class="rowbtn" href="'+SEND_KAKAO+'" target="_blank" rel="noopener">카톡으로 보내기</a>'

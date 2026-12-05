@@ -22207,8 +22207,10 @@ nochk '→ 모여서 단체 사진' order-preview.html
 nochk '앞으로 돌아와 축배와 닫는 인사로' assets/ritual-open.js
 nochk '앞으로 돌아와 축배와 닫는 인사로' assets/ritual-story.js
 chk 'PROG_COUNT_1031' order-preview.html 2
-chk '빠뜨린 <b class="mk-num">' order-preview.html 1   # [MK_HEAD_D 1101] 화면은 «빠뜨린 4»로 줄였다 · 읽는 글은 «확인할 항목이 남은 순간 n곳»
-chk '이미 살펴본 순간 중 확인할 항목이 남은 순간' order-preview.html 1
+chk '남은 <b class="mk-num">' order-preview.html 2   # [MK_HEAD_D 1101] 화면은 짧게(«남은 5») · [R1_POLISH_1130 #5 LEFT_WORD 11/30 대표님] 옛 «빠뜨린» → «남은» · 숫자는 «남은 할 일»과 같은 셈
+nochk '빠뜨린 <b class="mk-num">' order-preview.html
+chk '이미 살펴본 순간에서 남은 할 일 ' order-preview.html 1   # [R1_POLISH_1130 #6 ONE_COUNT] 알약 수 = 할 일 수(순간 수 아님) · 옛 읽는 글 «확인할 항목이 남은 순간 n곳»
+nochk '확인할 항목이 남은 순간' order-preview.html
 chk 'BLESS_UNPICK_1031' order-preview.html 1
 
 # ★★[MK_HEAD_D 1101 사장님 «바꾸자»(GPT 3라운드 D안 · 코워크 수정 «선은 도구 줄 아래»)] ② 순간 쪽 머리
@@ -23089,8 +23091,8 @@ chk '신부 글만 바꿨어요 · 신랑은 그대로' order-preview.html 1   #
 chk 'function _refOne(sets,i)' order-preview.html 1
 chk "c===3?\['마이크를 열지 못했어요','연결과 앱을 확인해요','연결과 앱을 확인해요'\]" order-preview.html 1   # B2_GEUL_12 M3(까닭 단정 없음 · 360 한 줄)
 nochk ":c===3?\['다른 앱이 마이크를 써요'" order-preview.html 0
-chk "반주 파일과 곡 이름은 카톡이나 메일로 보내 주세요." order-preview.html 1   # B2_GEUL_13   # [MR_TO_PREP_1123] 마이페이지 밖 미리보기에만 남는다
-chk "data-fk=\\\"mksongkakao\\\"" order-preview.html 1
+nochk "반주 파일과 곡 이름은 카톡이나 메일로 보내 주세요." order-preview.html   # B2_GEUL_13 → [R1_POLISH_1130 #10 MR_PREP_ONE 11/22 대표님 결정] 카톡 · 메일 대신 마이페이지 «준비할 것»에서 올리기(안 · 밖 같은 줄)
+nochk "mksongkakao\|mksongmail" order-preview.html
 chk '흐름을 불러오는 데 오래 걸려요' order-preview.html 2   # B2_GEUL_14
 chk 'var ENG_TO_MS=40000;' order-preview.html 1
 chk 'var g={}, gen=++ENG_GEN, ac=null, tm=0;' order-preview.html 1   # [ENG_DECL_KEEP] 병합에서 이 줄이 빠지면 식순 화면이 «ac is not defined»로 멈춘다(2차 묶음 합치기 때 실제로 빠졌다)
@@ -24404,7 +24406,7 @@ chk 'var LPF44 = \[\[5.222889454946038e-09, 1.0445778909892076e-08, 5.2228894549
 chk 'MR_CONSOLE_1129' admin.html 2
 chk "gas('adminRitualFileUp', code, 'mumr'," admin.html 1   # 입장 반주는 다듬지 않고 그대로 올린다(목소리 다듬기 금지)
 chk 'MR_CONSOLE_1129' scripts/audit/entry-mr-console.mjs 1
-chk "{ name: h, tests: 'entry-mr-console' }" .github/workflows/merge-guard.yml 1
+chk "{ name: h, tests: 'entry-mr-console[ ']" .github/workflows/merge-guard.yml 1   # [R1_POLISH_1130] 칸 h 에 검사가 더 붙어도 entry-mr-console 은 남는다
 if command -v node >/dev/null 2>&1; then node scripts/audit/entry-mr-console.mjs >/dev/null 2>&1; _emr=$?; if [ "$_emr" = 1 ]; then echo 'FAIL entry-mr-console: 당일 콘솔 입장 곡 멘트 아래(원곡 그대로 · 가사 빼고 · 잔잔하게 · 대체 · H − 0.3 크로스페이드)가 깨졌습니다 — node scripts/audit/entry-mr-console.mjs'; fail=1; elif [ "$_emr" = 0 ]; then echo 'ok entry-mr-console: 당일 콘솔 입장 곡 멘트 아래'; else echo 'skip entry-mr-console: 브라우저가 없어 재지 못함(CI 칸 h 가 잰다)'; fi; fi
 # ★[TRIBUTE_DUCK_OWNER_1115 2026-11-15 대표님 «추천대로» · BGM 결정 카드 ③ A] 부모님께 인사 구호 · 포옹 청하는 줄 아래 음악 −12 그대로(일반 말 −15 로 맞추지 않는다)
 chk 'TRIBUTE_DUCK_OWNER_1115' assets/ritual-cue.js 1
@@ -25208,6 +25210,52 @@ chk "{ name: i, tests: 'console-next-1130 console-smr-1130[ ']" .github/workflow
 chk "{ name: i, tests: '[^']*admin-full'" .github/workflows/merge-guard.yml 1   # [ADMIN_FULL_CI_1130 · J-1129-223] 관리자 전 기능 점검은 브라우저 칸에서 돈다
 chk "{ name: i, tests: '[^']*console-screen-1130" .github/workflows/merge-guard.yml 1   # [SCREEN_VIDEO_1130] 칸 i 에 영상 창 검사(다른 검사가 더 붙어도)
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
+# ★★[R1_POLISH_1130 2026-11-30 J-1129-198 디자인 점검 1라운드 작은 고침] 식순 짓기 — #1 장면 그림 아래 옅은 그라데이션 · #2 멘트 말투 칩 한 차례(TONE_ORDER) ·
+#   #6 위 알약 «빠뜨린 n» = «남은 할 일 n가지»(같은 셈) · #7 한눈에 보기 «이동하기» → «채우기 / 고치기» · #8 «마이페이지에서 들어 볼 수 있어요»는 첫 음악 칸 한 번 ·
+#   #4(⊙ 뜻 한 줄)는 [FIX_LEG_OFF] 10/06 대표님 결정과 부딪혀 넣지 않았다(부장께 질문) · #11(연습 목록 회색 칸)은 캡처 탓(그림은 다 받아짐 · 훑어 내리면 보인다) · 실렌더 검사 r1-polish-1130.mjs(main 판이면 빨강)
+chk 'R1_POLISH_1130 #1 SCENE_SHADE' order-preview.html 1
+chk "\.lv:not(\.none):not(\.art):not(\.mini)::after,\.pv-media:has(\.pv-still,video)::after,\.mk-vu-img:has(img)::after,\.pr-hm:has(img)::after,\.pk-media:has(img)::after{content:'';position:absolute" order-preview.html 1
+chk '^var TONE_ORDER=\[' order-preview.html 1
+chk '+_toneSort(g\.list)\.map(function(c,ci){' order-preview.html 1
+chk "h+=_ord\.map(function(n){ return _card(sets\[n\],n,_ord\[0\]); })" order-preview.html 1
+nochk "h+=sets\.map(function(set,n){ return _card(set,n,0); })" order-preview.html
+chk "_left=_mkTodoN(function(k){ return _mo\.indexOf(k)>-1&&_mkStat(k)==='todo'; });" order-preview.html 1
+nochk "_left=_mo\.filter(function(k){ return _mkStat(k)==='todo'; })\.length" order-preview.html
+chk 'function _goLab(t,v){' order-preview.html 1
+nochk '>이동하기</button>' order-preview.html
+nochk '>이동하기</button>' assets/bgm-form.js
+chk 'R1_POLISH_1130 #8 PUB_NOTE_ONCE' assets/bgm-bed.js 2
+chk 'function pubNote(sg,k){ if(emb()||!k||k!==pubK()) return' assets/bgm-bed.js 1
+nochk "(emb()?'':'<p class=\"bgm-note bed-note\">'+PUB_NOTE+'</p>')" assets/bgm-bed.js
+chk 'bgm-bed\.js?v=1130r1' order-preview.html 1
+chk 'bgm-form\.js?v=1130r1' order-preview.html 1
+chk 'R1_POLISH_1130' scripts/audit/r1-polish-1130.mjs 1
+chk "{ name: h, tests: 'entry-mr-console scene-one-layer-1130 r1-polish-1130' }" .github/workflows/merge-guard.yml 1
+chk 'R1_POLISH_1130 #5 LEFT_WORD' order-preview.html 1
+# [OPEN_DEF_KEEP_1130 11/30 18:22 대표님 ②] 하객 맞이 처음 말투 = 힘차게 그대로(박수 8초 · 온라인 개식 385) — 담백하게로 바꾸는 처음 값 되살리기 금지
+chk 'OPEN_DEF_KEEP_1130' order-preview.html 1
+nochk "var S={course:'open',exv:2,narEx:{open:" order-preview.html
+nochk 'OPEN_DEF_EX' assets/ritual-open.js
+chk 'R1_POLISH_1130 #10 MR_PREP_ONE' order-preview.html 3
+chk "function _prepWord(){ try{ if(EMBED&&window.parent&&typeof window.parent._pcOn==='function'&&window.parent._pcOn()) return '준비 체크'; }catch(e){} return '준비할 것'; }" order-preview.html 1   # #1862 준비 체크 스위치를 따라간다
+chk "반주 파일과 곡 이름 · 부르는 분은 마이페이지 «'+w+'»에서 올려 주세요 · 예식 3일 전까지" order-preview.html 1
+chk "if(cat==='send'&&q.k==='song'&&!done) h+=_mrPrepLi();" order-preview.html 1
+chk "if(q.k==='song'&&!_mkItemDone(q)){ sRows.push(row(q.what,R.dueWord(q,wed),false,q.k,1)+_mrPrepLi()); return; }" order-preview.html 1
+chk 'function _pcOn(){' mypage.html 1
+chk '당일 이동 순서는 예식 전에 디렉터가 알려 드려요' order-preview.html 1   # [R1_POLISH_1130 #13 NO_REH_WORD] NO_REHEARSAL_1013 — 따로 예행연습 없음
+nochk '당일 이동 순서는 리허설 때 정해요' order-preview.html   # 빌더가 읽는 스위치 함수 이름(바꾸면 _prepWord 도)
+if command -v node >/dev/null 2>&1; then node scripts/audit/r1-polish-1130.mjs >/dev/null 2>&1; _r1=$?; if [ "$_r1" = 1 ]; then echo 'FAIL r1-polish-1130: 식순 짓기 작은 고침(칩 차례 · 안내 줄 한 번 · 남은 일 같은 셈 · 채우기 · 그라데이션)이 깨졌습니다 — node scripts/audit/r1-polish-1130.mjs'; fail=1; elif [ "$_r1" = 0 ]; then echo 'ok r1-polish-1130: 식순 짓기 작은 고침'; else echo 'skip r1-polish-1130: 브라우저가 없어 재지 못함(CI 칸 h 가 잰다)'; fi; fi
+# ★★[SCENE_ONE_LAYER_1130 2026-11-30 J-1129-204 · 대표님 15:05 «모바일에서 끌어내리면 문자가 겹치는데 개선해 봐»] 장면 칸 — 밑 그림과 영상(둘 다 자막이 구워짐)이 한 번에 한 벌만 보인다
+#   영상이 보이는 동안 밑 그림 숨김 · 멈춤 · 끝이면 곧바로 보임 · 영상 없는 칸은 그대로 · 칸 = 한 덩어리(isolation) · R1_POLISH_1130 #1 그라데이션 함께 · 실렌더 검사 scene-one-layer-1130.mjs(main 판이면 빨강 · WebKit 없음 = 튕김 자체는 실기기)
+chk 'SCENE_ONE_LAYER_1130' order-preview.html 1
+chk '^\.lv,\.mk-vu-img,\.pv-media{isolation:isolate}$' order-preview.html 1
+chk '\.lv:has(>video:not(\.rest))>\.lv-still,\.mk-vu-img:has(>video:not(\.rest))>\.lv-still,\.pv-media:has(>video\.pv-v\.on)>\.pv-still{visibility:hidden;transition:visibility 0s linear \.3s}' order-preview.html 1
+chk 'R1_POLISH_1130 #1 SCENE_SHADE' order-preview.html 1
+chk "\.lv:not(\.none):not(\.art):not(\.mini)::after,\.pv-media:has(\.pv-still,video)::after,\.mk-vu-img:has(img)::after,\.pr-hm:has(img)::after,\.pk-media:has(img)::after{content:'';position:absolute" order-preview.html 1
+chk 'SCENE_ONE_LAYER_1130' scripts/audit/scene-one-layer-1130.mjs 1
+chk 'SCENE_BEFORE_STATE_1201' scripts/audit/scene-one-layer-1130.mjs 1   # 들어온 직후는 영상 상태(.rest)를 따라 한 벌 — CI 브라우저는 영상이 실제로 돌다 멈춘다(#1907 칸 h)
+chk "{ name: h, tests: 'entry-mr-console scene-one-layer-1130 r1-polish-1130' }" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/scene-one-layer-1130.mjs >/dev/null 2>&1; _sl=$?; if [ "$_sl" = 1 ]; then echo 'FAIL scene-one-layer-1130: 장면 칸 밑 그림 · 영상 한 벌 · 그라데이션이 깨졌습니다 — node scripts/audit/scene-one-layer-1130.mjs'; fail=1; elif [ "$_sl" = 0 ]; then echo 'ok scene-one-layer-1130: 장면 칸 한 벌'; else echo 'skip scene-one-layer-1130: 브라우저가 없어 재지 못함(CI 칸 h 가 잰다)'; fi; fi
 # ★[J-1129-198 디자인 라운드 R1 2026-11-30 · 3-1 목록 docs #194 · 작음 A 묶음] 마이페이지 작은 것 — 되돌리면 R1 이 다시 잡는다
 chk "\['후기','결과물 받은 뒤 · 짧은 설문이에요','후기'\]" mypage.html 2
 nochk "결과물 받은 뒤 · 대부분 탭 한 번씩이에요" mypage.html 0
