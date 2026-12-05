@@ -294,6 +294,11 @@ function buildConsultState(code) { _gsr_(); /* [B19_LOCK 2026-10-09] 취소 링�
      ★옛 서버(이 칸 없음)면 화면이 줄을 안 그린다 — 재배포 전에도 깨지지 않는다. */
   var deposit = null;
   try { deposit = { amount: Number(PAYMENT.예약금) || 0, confirmed: String(cr.get('입금확인') || '').trim() === '확인' }; } catch (e) { deposit = null; }
+  /* ★[DEP_ACCT_PICKED_1205 2026-12-05 부장 판정 · 상담 · 계약 라운드 R1-6] 시간선택완료 · 입금 확인 전 · 카드 아님이면 입금 계좌를 함께 싣는다 —
+     계좌는 일정 화면(handleScheduleState · CONFIG.ACCOUNT · ACCOUNT_HOLDER)과 같은 값 · 자리 글('[…]')이면 싣지 않는다 · 마이페이지로만 들어온 분도 보낼 곳을 안다 */
+  try { if (deposit && !deposit.confirmed && !byCard && status === ST.PICKED) {
+    var _dpA = (CONFIG.ACCOUNT && String(CONFIG.ACCOUNT).charAt(0) !== '[') ? String(CONFIG.ACCOUNT) : '';
+    if (_dpA) { deposit.account = _dpA; deposit.holder = (CONFIG.ACCOUNT_HOLDER && String(CONFIG.ACCOUNT_HOLDER).charAt(0) !== '[') ? String(CONFIG.ACCOUNT_HOLDER) : ''; } } } catch (e) {}
 
   return {
     status: status,                                  // 신청접수·시간선택완료·승인완료·확정·변경제안·취소

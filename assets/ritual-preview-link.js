@@ -75,6 +75,7 @@
     /* ★[DECL_TITLE_1031 검토 174] 성혼 선언 읽어 주실 분의 호칭 코드('gdad'|'bdad'|'gmom'|'bmom'|'other') · 덕담 이어 하기 답('yes'|'no') · 그 답의 열쇠(코드뿐) — 여는 말 · 자리로 소리가 갈린다.
        ★«그 밖의 분» 칸 글(declareWho · 이름일 수 있다)은 여전히 싣지 않는다 */
     'declTitle', 'declBless', 'declBlessKey',
+    'declHow', 'declPick',                     // ★[DECL_PREVIEW_KEYS_1205] 성혼선언 «누가»('narr' · 'person')와 나레이션 판(A · B · D · E · F) — 엔진(DECL_ENGINE_1205)이 읽는다 · 판 이름뿐 글 아님
     'tribHug',                                 // ★[TRIB_NO_HUG_1030 검토 172] 'off' = 인사만(포옹 줄 256 을 건너뛴다) — 172 때 빠져 공유 미리 듣기가 늘 포옹 줄을 들려줬다
     'songBy',                                  // ★[SONG_BY_1018] 축가 부르는 분 'friend'|'self' — 맺는 말 소리가 갈린다(210 · 250)
     'letter',                                  // 편지 낭독 대상
@@ -155,6 +156,8 @@
     for (var i = 0; i < KEYS.length; i++) {
       var k = KEYS[i];
       if (k === 'bgm') { var bg = bgmOf(S.bgm); if (bg) o.bgm = bg; continue; }   /* [BGM_INFO_1023] 'bed' 만 · 옛 곡 이름 · 다른 값은 버린다 */
+      if (k === 'declHow') { if (S.declHow === 'narr' || S.declHow === 'person') o.declHow = S.declHow; continue; }   /* [DECL_PREVIEW_KEYS_1205] 두 값뿐 */
+      if (k === 'declPick') { if (/^[A-F]$/.test(String(S.declPick || ''))) o.declPick = S.declPick; continue; }   /* [DECL_PREVIEW_KEYS_1205] 판 글자 하나뿐 */
       if (k === 'declTitle') { var dt = declPick(S); if (dt) o.declTitle = dt; continue; }   /* [B2_NA_01] 호칭 코드만 */
       if (S[k] !== undefined && S[k] !== null) o[k] = (k === 'vowHow') ? (S[k] === 'each' ? 'each' : 'alt') : (k === 'vowFirst') ? (S[k] === 'b' ? 'b' : 'g') : (k === 'welcomeKind') ? (S[k] === 'thanks' ? 'thanks' : 'greet') : S[k];   /* [THANKS_SWAP_1122] 모르는 값은 감사 인사 */   /* [VOW_HOW] 판 이름 둘뿐 · 모르는 값은 'alt' */
     }

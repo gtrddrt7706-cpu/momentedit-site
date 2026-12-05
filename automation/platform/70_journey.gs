@@ -2323,7 +2323,7 @@ function _scriptPurgeState_(code, wed, rd, opts) { _gsr_();
      — 축가 반주 · 준비한 순서 · 원고 파일과 곡 이름 · 부르는 분 성함이 이날 함께 사라졌다 · 두 분 화면이 파일 줄을 «예식 뒤 30일이 지나 파일을 지웠어요»로 바꾼다 */
   var fg = String(props.getProperty('RFPERM_' + cd) || ''), fk = []; try { fk = JSON.parse(props.getProperty('RFPERMKEYS_' + cd) || '[]') || []; } catch (e) { fk = []; }
   /* files = { gone: 그날, keys: 그때 받아 둔 열쇠(mr · fx · bl · sp) } — 30일 정리가 PG.LIVE 로 실제로 지운 때만 · 없으면 null */
-  var files = fg ? { gone: fg, keys: fk.filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x); }) } : null;
+  var files = fg ? { gone: fg, keys: fk.filter(function (x) { return /^(mr|fx|bl|sp|dn|dn2)$/.test(x); }) } : null;   // [DN_ADMIN_1204] 이름판(dn · dn2)도 «지운 파일» 줄
   var pack = function (due, g) { var o = { due: due, gone: g, files: files }; if (admin) o.live = live; return o; };
   if (gone) return pack('', gone);
   var due = (wed && _scriptPurgeHas_(rd)) ? _scriptPurgeDue_(_ymdOf(wed), String(props.getProperty('SCRIPT_PURGE_FROM') || '')) : '';
@@ -2405,7 +2405,8 @@ function _pgVoiceFiles_(live, today) {
     if (!live || !okAll) return;
     if (!all['RFGONE_' + code]) { props.setProperty('RFGONE_' + code, today); props.setProperty('RFAIGONE_' + code, today); try { props.deleteProperty('RFSTUDIO_' + code); } catch (e) {} try { _vcPurge(code); } catch (e) {} }
     /* [SCRIPT_PURGE_FILES_GONE] 지우기 전에 «무엇을 받았었나» 열쇠만(mr · fx · bl · sp) 남긴다 — 두 분 화면이 그 줄에만 «파일을 지웠어요»를 붙이게 · 이름 · 곡 · 성함은 남기지 않는다 */
-    try { var _pk0 = {}; try { _pk0 = JSON.parse(all['RFPREP_' + code] || '{}') || {}; } catch (e) { _pk0 = {}; } var _ks = Object.keys(_pk0).filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x) && _pk0[x] && _pk0[x].id; }); props.setProperty('RFPERMKEYS_' + code, JSON.stringify(_ks)); } catch (e) {}
+    try { var _pk0 = {}; try { _pk0 = JSON.parse(all['RFPREP_' + code] || '{}') || {}; } catch (e) { _pk0 = {}; } var _ks = Object.keys(_pk0).filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x) && _pk0[x] && _pk0[x].id; }); try { var _dk = JSON.parse(all['RFDN_' + code] || '{}') || {}; ['dn', 'dn2'].forEach(function (x) { if (_dk[x] && _dk[x].id) _ks.push(x); }); } catch (e) {} props.setProperty('RFPERMKEYS_' + code, JSON.stringify(_ks)); } catch (e) {}   // [DN_ADMIN_1204] 이름판 열쇠도(이름 원문은 남기지 않는다)
+    try { props.deleteProperty('RFDN_' + code); } catch (e) {}   // ★[DN_ADMIN_1204] 이름판 기록(만들 때 이름 원문 = 개인정보 · 파일은 AI 폴더라 위에서 함께 지웠다)
     try { props.deleteProperty('RFPREP_' + code); } catch (e) {}   // ★[PREP_HUB_1123] «준비할 것» 받은 파일 기록(파일은 같은 폴더라 위에서 함께 지웠다)
     props.setProperty('RFPERM_' + code, today);
   });
@@ -2734,6 +2735,42 @@ function testSendCheckMe() { _requireAdmin();   // [TEST_PICK_1204] 보내지 �
   });
   var out = { ok: p.n > 0, n: p.n, why: p.why || '', rows: rows };
   Logger.log(JSON.stringify(out)); return out;
+}
+/* ★[TEST_WED_1204 2026-12-04 7-0 20:59 · COO 추천 +20 · J-1129-151] 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE · T24 남은 것 있는 첫 후보)의
+   Customers «예식일» 한 칸만 오늘 +20 으로 — 정기 발송(14 · 13 · 3 · 2일)에 걸리지 않고 testPrepCheckSendMe 로 한 통만 받게.
+   원래 값은 스크립트 속성 TEST_WED_PREV 에 두고 testWedRestoreMe 로 되돌린다(시험 끝나면 꼭) · 실고객 줄은 손대지 않는다(후보 = 시험 이름 + 대표님 번호뿐).
+   countSignedMe = 계약상태 «서명완료» 줄 수와 그중 시험 고객 수만 로그(이름 · 코드 · 번호 안 찍음 · 3-0 계약서 문구용). */
+function testWedSetMe() { _requireAdmin();   // [TEST_WED_1204] 시험 고객 예식일을 오늘 +20 으로
+  var pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty('TEST_WED_PREV')) throw new Error('이미 바꿔 둔 예식일이 있음 — 먼저 testWedRestoreMe');
+  var p = _testSendPick_(), code = '';
+  for (var i = 0; i < p.codes.length && !code; i++) { var cu = findCustomerByCode(p.codes[i]); try { if (cu && (_prepCheckItems_(cu).items || []).length) code = p.codes[i]; } catch (e) {} }
+  if (!code) throw new Error('T24 남은 것이 있는 시험 고객 없음(후보 ' + p.n + '개)');
+  var sh = getCustomersSheet(), col = buildHeaderIndex(sh), c = col['예식일']; if (!c) throw new Error('예식일 칸 없음');
+  var cust = findCustomerByCode(code), cell = sh.getRange(cust.num, c), v = cell.getValue();
+  var prev = (v instanceof Date) ? { d: Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd') } : { s: String(v == null ? '' : v) };
+  var to = _shiftYmd(Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), 20);
+  pr.setProperty('TEST_WED_PREV', JSON.stringify({ code: code, prev: prev }));
+  cell.setValue(to);
+  var out = { ok: true, code: code.slice(0, 2) + '***', to: to, t24Left: (_prepCheckItems_(findCustomerByCode(code)).items || []).length };
+  Logger.log(JSON.stringify(out)); return out;
+}
+function testWedRestoreMe() { _requireAdmin();   // [TEST_WED_1204] 바꿔 둔 예식일을 원래대로
+  var pr = PropertiesService.getScriptProperties(), raw = pr.getProperty('TEST_WED_PREV'); if (!raw) throw new Error('되돌릴 것 없음');
+  var o = JSON.parse(raw), cust = findCustomerByCode(o.code); if (!cust) throw new Error('그 시험 고객이 없음');
+  var sh = getCustomersSheet(), c = buildHeaderIndex(sh)['예식일'], cell = sh.getRange(cust.num, c);
+  if (o.prev && o.prev.d) { var a = o.prev.d.split('-'); cell.setValue(new Date(+a[0], +a[1] - 1, +a[2])); } else cell.setValue((o.prev && o.prev.s) || '');
+  pr.deleteProperty('TEST_WED_PREV');
+  Logger.log('되돌림 · ' + o.code.slice(0, 2) + '***'); return { ok: true };
+}
+function countSignedMe() { _requireAdmin();   // [TEST_WED_1204] 서명완료 줄 수 · 그중 시험 고객 수(개수만)
+  var sh = getCustomersSheet(), col = buildHeaderIndex(sh), last = sh.getLastRow(), n = 0, t = 0;
+  if (last >= P.DATA_START_ROW) sh.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sh.getLastColumn()).getValues().forEach(function (r) {
+    var g = function (h) { var k = col[h]; return k ? r[k - 1] : ''; };
+    if (!String(g('개인코드') || '').trim() || String(g('계약상태') || '').trim() !== '서명완료') return;
+    n++; if (/시험|테스트|test/i.test(String(g('신랑이름') || '') + ' ' + String(g('신부이름') || ''))) t++;
+  });
+  var out = { signed: n, test: t, real: n - t }; Logger.log(JSON.stringify(out)); return out;
 }
 /* ★[TEST_SEND_ME_1204 부장 · 4-1] GAS 편집기는 함수에 인자를 넣어 실행할 수 없다 — 시험 고객 개인코드는 스크립트 속성 TEST_SEND_CODE 에 두고,
    편집기 드롭다운에서 이 둘을 고른다. 본문은 testPrepCheckSend · testEveReminderSend(PREPCHK_T24_1204) 그대로 · 돌려준 값은 실행 로그에 */
