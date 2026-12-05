@@ -319,7 +319,9 @@ function buildConsultState(code) { _gsr_(); /* [B19_LOCK 2026-10-09] 취소 링�
     proposedTime: String(cr.get('변경제안시간') || '').trim(),
     proposedNote: String(cr.get('변경제안메모') || '').trim(),
     /* [DRESS_STATE_MP 2026-10-23] 시착 준비 카드 판정용 — 의상 · 상담일 · 마감(open) · 저장값. 읽기만(consultation-booking _dressState_) · 그 파일이 옛 판이면 null(카드가 숨는다) */
-    dress: (typeof _dressState_ === 'function') ? _dressState_(cr) : null
+    dress: (typeof _dressState_ === 'function') ? _dressState_(cr) : null,
+    /* [CONSULT_PREP_1205] 상담 준비 카드 미리 채우기 — {mood, prio[], links[]} · 읽기만(consultation-booking _consultPrepState_) · 그 파일이 옛 판이면 null */
+    prep: (typeof _consultPrepState_ === 'function') ? _consultPrepState_(cr) : null
   };
 }
 
