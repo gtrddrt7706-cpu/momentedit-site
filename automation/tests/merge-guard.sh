@@ -4911,7 +4911,7 @@ chk 'MID_VIDEO_1106' mypage.html 35
 chk 'MID_VIDEO_1106' automation/platform/89_prevideo.gs 19
 # ★[MID_FEEL_1107 2026-11-07 대본] 식중 영상의 필메이커 안내 — 쿠폰 걸음 대신 «비용 확인»(두 분 부담 · 쿠폰은 식전에만) · 길이는 식순 분 · 켜진 첫 화면에 «필메이커에서 만들기»
 chk 'MID_FEEL_1107' mypage.html 3
-chk 'USB 배송은 두 분 부담이에요. 앞 화면에서 «쿠폰 요청하기»를 누르시면 디렉터가 보내 드려요.' mypage.html 2   # ★[FM_COUPON_1116 · RULES_SLIM ⑧] 식전 · 식중 «만드는 법» 쿠폰 걸음 같은 말 — 옛 핀 «템플릿 비용은 두 분 부담이에요. 쿠폰은 식전 영상에만 적용돼요.»
+chk 'USB 배송은 두 분 부담이에요. 앞 화면에서 «쿠폰 요청하기»를 누르시면 디렉터가 보내드려요.' mypage.html 2   # ★[FM_COUPON_1116 · RULES_SLIM ⑧] 식전 · 식중 «만드는 법» 쿠폰 걸음 같은 말 — 옛 핀 «템플릿 비용은 두 분 부담이에요. 쿠폰은 식전 영상에만 적용돼요.»
 chk "if(PVCFLOW.kind==='mid') return _mvcFeel();" mypage.html 1
 chk 'MID_VIDEO_1106' admin.html 3
 chk 'MID_VIDEO_1106' automation/platform/80_production.gs 1
@@ -5034,7 +5034,7 @@ chk "if (cn >= PV_UP.cpnHour) return { ok: false, ecode: 'S0'" automation/platfo
 chk "out.cpn = _pvCpnPub_(row.m || {});" automation/platform/89_prevideo.gs 1
 chk "return '<button type=\"button\" class=\"cc-btn-ghost pvc-cpn-btn\" data-pvccpn=\"ask\">쿠폰 요청하기</button>'; }" mypage.html 1   # ★[COUPON_GATE_1116 · RULES_SLIM ⑧] 누르면 화면 안 확인 칸(옛 핀 data-pvccpn="req" 바로 요청)
 nochk "data-pvccpn=\"req\">쿠폰 요청하기<" mypage.html
-chk '요청했어요 · 디렉터가 쿠폰을 보내 드려요' mypage.html 1
+chk '요청했어요 · 디렉터가 쿠폰을 보내드려요' mypage.html 1
 chk '필메이커는 저희 협력사예요. 템플릿 이용 쿠폰은 무료예요. 제작 대행 · USB 같은 추가는 두 분 부담이에요.' mypage.html 1
 chk "'<span>쿠폰으로 기본 템플릿 무료</span><span>추가는 두 분 부담</span>'" mypage.html 1
 nochk "'쿠폰 · 기본 템플릿은 식전 영상에만'" mypage.html   # 옛 식중 말(꺼짐 점 줄)
@@ -13733,8 +13733,8 @@ nochk "sub = '최종본을 정리해 전달하고 카톡으로 알려드려요.'
 # [STAGE_SIGN_NOW][STAGE_NEXT_SKIP] 2026-09-26 사장님 결정 ③ ⑤ — 계약서가 와 있으면(상담완료 · 발송 · 서명 전 · 기한 안) 진행 머리 «계약서 서명 · 다음 · 계약금 입금» · 지금과 다음이 같은 말이면(입금완료·제작중 = «예식 준비») 한 칸 더 건너뛴다
 chk 'STAGE_SIGN_NOW' mypage.html 2
 chk "var _ctSend = (d.stage==='상담완료' && d.contract && !d.contract.signed && !d.contract.expired);" mypage.html 1
-chk "if (_ctSend) nowLabel='계약서 서명';" mypage.html 1
-chk "if (_ctSend) nextStage='계약금 결제';" mypage.html 1
+chk "if (_ctSend) nowLabel=STEP_SIGN;" mypage.html 1   # [STEP_ONE_NAME_1205] 서명 전 머리도 한 이름(옛 «계약서 서명»)
+nochk "if (_ctSend) nextStage='계약금 결제';" mypage.html   # [STEP_ONE_NAME_1205] 걷음 — 다음은 STAGE_NEXT_SKIP 이 한 칸 건너 «예식 · 촬영 준비»
 chk 'STAGE_NEXT_SKIP' mypage.html 1
 chk 'while (nextStage && nextStage === nowLabel && _nxAt + 1 < _dispList.length)' mypage.html 1
 # [NEXT_PAY_DATE] 2026-09-26 사장님 결정 ⑨ ③ — NEXT 결제 줄에 실제 날짜(fmtWedKo · 예식일 확정 뒤만) · «예식완료 · 예정일에 진행»은 날짜를 알면 날짜로 · 표시 라벨 «예식 완료»(셋째 칸 단계 키 «예식완료»는 그대로)
@@ -14356,7 +14356,7 @@ chk "PEAK_INK = '#6B2A24'" assets/ritual-open.js 1
 chk 'SIGN_NEXT_BUNDLE' mypage.html 3
 chk 'function _signBundleKeys(d){' mypage.html 1
 chk 'var _bdl=_signBundleKeys(ctx);' mypage.html 1
-chk "if (_ctSend){ var _sbk=_signBundleKeys(d); if (_sbk.length) nextStage='계약금·'+_sbk.join('·')+' 결제'; }" mypage.html 1
+nochk "nextStage='계약금·'+_sbk.join" mypage.html   # [STEP_ONE_NAME_1205] 머리 «다음» 묶음 이름은 걷음 · 묶음은 계약서 카드(_bdl)가 말한다
 nochk 'var _tdY=(function(){ var t=new Date(); return t.getFullYear()' mypage.html 0
 # [KST_TODAY] 2026-09-26 통합 점검 G1(L8) — 머리 D-day · NOW 당일/전날(MPD_D4) · NEXT 폴백 D-day · NEXT 지난 결제일 · 보관 만료(NOW·배너)를 한국 날짜로 — 기기 자정 셈으로 되돌리면 LA·UTC 기기에서 하루 어긋난다(renderBalance·renderMid·doSignContract 쪽 [KST_TODAY] 는 G1b)
 chk 'function _kstDdayOf(ymd){' mypage.html 1
@@ -14371,12 +14371,12 @@ nochk 'var _nt=new Date(); _nt.setHours(0,0,0,0);' mypage.html 0
 nochk 'var _tz=new Date(); _tz.setHours(0,0,0,0); _expDN' mypage.html 0
 # [PAY_SIG_LABEL] 2026-09-26 통합 점검 G1(L3) — 묶음 입금 신고 뒤(bundle 빔 · signaledBundle) 진행 머리 «계약금·중도금 입금» 유지 · NEXT 에 보낸 중도금·잔금 자물쇠 없음
 chk 'PAY_SIG_LABEL' mypage.html 2
-chk "var _pbL = (d.payment.bundle && d.payment.bundle.length) ? d.payment.bundle : ((d.payment.status==='완료신호' && d.payment.signaledBundle)" mypage.html 1
+nochk 'var _pbL = (d.payment.bundle' mypage.html   # [STEP_ONE_NAME_1205] 계약완료 머리는 한 이름 · 묶음 신고 뒤 이름은 카드 · NOW
 chk '_pbU = _pbU.concat(d.payment.signaledBundle);' mypage.html 1
 # [NOW_DEP_COVER] 2026-09-26 통합 점검 G1(L3 · B4) — 계약금이 예약금으로 충당(납부액 0)이면 NOW «계약금 입금은 없어요» · 진행 머리 «계약금 확인»(입금하라는 말 없음)
 chk 'NOW_DEP_COVER' mypage.html 2
 chk "if (_pa && Number(_pa.납부액) <= 0) { head = '계약금 결제는 없어요';" mypage.html 1
-chk "? '계약금 확인' : '계약금 결제')" mypage.html 1
+nochk "? '계약금 확인' : '계약금 결제')" mypage.html   # [STEP_ONE_NAME_1205] 충당 «계약금 확인»은 NOW «계약금 결제는 없어요»가 말한다
 # [SNAP_SIGN_NOW] 2026-09-26 통합 점검 G1(L3 · B1) — 스냅 촬영확정 + 계약서 발송(서명 전 · 기한 안)도 진행 머리 «계약서 서명 · 다음 · 계약금 입금»(시그니처 결정 ③과 같은 조건) · 시그니처 _ctSend 원문 줄은 그대로 둔다
 chk 'SNAP_SIGN_NOW' mypage.html 2
 chk "if (._ctSend && d.product==='웨딩스냅' && d.stage==='촬영확정' && d.contract && .d.contract.signed && .d.contract.expired) _ctSend = true;" mypage.html 1
@@ -14421,7 +14421,7 @@ chk '보내 주시면, 확인\\u00a0후 촬영 준비가 마무리돼요.' mypag
 # [SIGN_DEP_COVER][NOW_DEP_COVER][KEEP_SAY_ONCE][NOW_SUB_BAL] 2026-09-26 통합 점검 G1 검토 — 충당 판정 한 곳(_signDepCover · 카드와 진행 머리 «다음 · 계약금 확인») · 충당 NOW 부제는 인사 한 줄(카드 «디렉터가 확인하면…»과 겹침 금지) · 전달일 없는 보관 줄도 _calm · «이 화면»은 한 덩어리
 chk 'function _signDepCover(d){' mypage.html 1
 chk 'var _cdCover=_signDepCover(ctx);' mypage.html 1
-chk "if (_ctSend && ._signBundleKeys(d).length && _signDepCover(d)) nextStage='계약금 확인';" mypage.html 1
+nochk "_signDepCover(d)) nextStage='계약금 확인'" mypage.html   # [STEP_ONE_NAME_1205] 걷음
 chk "head = '계약금 결제는 없어요'; sub = '함께하기로 해 주셔서 고마워요.'; }" mypage.html 1
 nochk "디렉터가 확인하면 ' + _prep + '가 시작돼요" mypage.html 0
 chk "보관해요(만료 7일 전 안내).'+_calm+'</div>'" mypage.html 2
@@ -14562,9 +14562,9 @@ chk "#mp_photoBody details.cc-more>summary::after{content:''" mypage.html 1
 # [PH_DOT_SPLIT] 가족 · 친구 스냅 안내 — « · »로 잇던 두 마디를 마침표로(«전해 드려요 ·» 줄 끝 · «· 안 적으셔도» 줄 머리)
 chk 'PH_DOT_SPLIT' mypage.html 6
 chk '<span class="ln-bal">가족 구도 말고 더 남기고 싶은 사진만 적어 주세요.</span><span class="ln-bal"><b>안 적으셔도 괜찮아요</b>.</span>' mypage.html 1   # [PHOTO_SHOOT_ORDER 2026-09-27] 옛 «위에 없는 사진만» — 요청 칸이 맨 위 차례로 올라왔다
-chk '<span class="ln-bal">모인 사진은 <b>결과물과 함께</b> 전해 드려요.</span><span class="ln-bal">하객분들은 가입도 이름 입력도 하지 않아요.</span>' mypage.html 1
+chk '<span class="ln-bal">모인 사진은 <b>결과물과 함께</b> 전해드려요.</span><span class="ln-bal">하객분들은 가입도 이름 입력도 하지 않아요.</span>' mypage.html 1
 nochk '위에 없는 사진만 적어 주세요 · ' mypage.html
-nochk '전해 드려요 · 하객분들은' mypage.html
+nochk '전해드려요 · 하객분들은' mypage.html
 nochk '고치시면 돼요 · 안 적으셔도' mypage.html
 nochk '들어갈 수 있어요 · <b>예식 뒤 정리하시면' mypage.html
 nochk "+' · QR은 테이블 카드용이에요." mypage.html
@@ -25487,13 +25487,15 @@ fi
 #   ★스위치 ME_DECL_NAR.ON 은 꺼진 채 들어갔다 — 엔진(1부 ritual-cue)이 고른 안을 트는 PR 과 같은 날 켠다. 켜는 PR 이 아래 «ON = false» 줄을 «true» 로 바꾼다(검사 은퇴 길).
 chk 'DECL_NAR_PICK_1204' assets/decl-nar.js 1
 chk 'DECL_NAR_PICK_1204' order-preview.html 12
-chk 'var ON = false;   /\* \[DECL_NAR_ON\] \*/' assets/decl-nar.js 1
+# [DECL_NAR_ON_1205] «ON = false» 칸 은퇴(위 주석의 검사 은퇴 길) — 켠 판이 기본값 · 꺼진 판은 decl-nar-pick ⓪ 이 소스를 바꿔 계속 잰다
+chk 'var ON = true;   /\* \[DECL_NAR_ON\] ★\[DECL_NAR_ON_1205' assets/decl-nar.js 1
 chk "var CLOSE = ', 모먼트 에디트가 하객 여러분과 함께.';" assets/decl-nar.js 1
 chk "L('declHow','읽는 길',\[\['narr','나레이션으로'\],\['person','가족 · 지인이 직접 읽음'\]\],_dnHow(),false)" order-preview.html 1   # 칩 둘 · 빼기 없음(판정 4)
 nochk "\['person','가족 · 지인이 직접 읽음'\],\[" order-preview.html 0   # 셋째 칩(빼기 등) 되살리지 않기
 chk '<script src="/assets/decl-nar.js?v=' order-preview.html 1
 chk "_noteToast('아직 들어 볼 소리를 준비 중이에요')" order-preview.html 1   # 판정 2 · [AI_PLAY_READY] 꼴
 chk 'DECL_NAR_PICK_1204' scripts/audit/decl-nar-pick.mjs 1
+chk 'DECL_NAR_ON_1205' scripts/audit/decl-nar-pick.mjs 3
 if command -v node >/dev/null 2>&1; then node scripts/audit/decl-nar-pick.mjs >/dev/null 2>&1; _dnp=$?; if [ "$_dnp" = 1 ]; then echo 'FAIL decl-nar-pick: 성혼 선언 «문구 고르기»(칩 둘 · 6안 · 길이 · 이름 · 날짜 · 맺음 자리 · 들어 보기) — node scripts/audit/decl-nar-pick.mjs'; fail=1; fi; fi
 # ★[DECL_NAR_TEXT3_1204 2026-12-04 부장 12:52 판정 · 1-0 설계서 ae3a734 «나레이션으로일 때 빌더 글 셋» · 부장 12:55] 스위치 뒤 미리 넣은 글 셋 + 외칠 말 굵게
 #   ① 머리 설명 «나레이션이 두 분의 이름과 예식일을 넣어 성혼을 선언해요» · C «나레이션이 선언하고, 하객이 박수와 한마디로 함께해요» · 길이 = 고른 안(C 36 + 사람 구간 14 = 50)
@@ -25622,6 +25624,31 @@ chk 'LP_STALE_1204' scripts/audit/listen-page.mjs 32
 chk 'SCENE_FREE_1204' order-preview.html 1
 chk 'SCENE_FREE_1204' scripts/audit/listen-page.mjs 1
 chk "if(st.k==='free'||st.k==='midvid'){ var _vk=RitualOpen.videoKeys(st.k,S);" order-preview.html 1
+
+# ── 2026-12-05 3-10 · 부장 판정 10:18 · 상담 · 계약 라운드 R1(docs #220) — R1-1 · R1-2 · R1-3 · R1-6 · R1-8
+# [STEP_ONE_NAME_1205] 서명 + 계약금 한 단계 = 한 이름 «계약서 서명 · 계약금»(진행 머리 · «다음» · NEXT) · 서명 전/계약금 전 · 묶음 · 충당은 NOW · 카드가 나눈다
+chk 'STEP_ONE_NAME_1205' mypage.html 5
+chk "var STEP_SIGN = '계약서 서명 · 계약금';" mypage.html 1
+chk "'계약완료':STEP_SIGN," mypage.html 1
+chk "\[STEP_SIGN,'서명하고 계약금까지 한 번에','계약완료'\]" mypage.html 1
+chk "\[STEP_SIGN,'서명하고 계약금까지 한 번에','입금완료'\]" mypage.html 1
+chk "return it\[0\] !== STEP_SIGN;" mypage.html 1
+nochk "'본 계약 · 계약금'," mypage.html
+nochk "'계약완료':'계약서 서명'," mypage.html
+# [PLACE_SUB_BLOCK_1205] 상담 장소 덧줄(교통 · 위치)은 주소 아래 줄 — 1280 에서 주소 옆에 붙지 않게
+chk 'PLACE_SUB_BLOCK_1205' mypage.html 2
+chk '.vg-sub-line{display:block}' mypage.html 1
+chk 'var PLACE_SUB = .<span class="vg-sub vg-sub-line">' mypage.html 1
+# [DEP_ACCT_PICKED_1205] 시간선택완료 · 입금 확인 전 상담 카드 = 입금 계좌 칸(계약금 카드와 같은 _acctBox) · 계좌는 서버(일정 화면과 같은 CONFIG.ACCOUNT)
+chk 'DEP_ACCT_PICKED_1205' mypage.html 1
+chk "_dep.account) ? _acctBox(_dep.account, _dep.holder, '입금 계좌', '') : '');" mypage.html 1
+chk 'DEP_ACCT_PICKED_1205' automation/platform/60_mypage.gs 1
+chk "if (deposit && !deposit.confirmed && !byCard && status === ST.PICKED) {" automation/platform/60_mypage.gs 1
+# [STEP_RAIL_ROOM_1205] 폰 진행 머리 오른쪽 여백 — 레일(RAIL_LOCKED)은 그대로 · 비켜서는 쪽은 줄
+chk '@media (max-width:680px){.progress .pg-top{padding-right:40px}}' mypage.html 1
+# [CHANGE_CANCEL_WORD_1205 R1-8] 신청 화면 약속 말 = 일정 · 확정 카드와 같은 «변경 · 취소»
+chk '상담 <em>24시간 전</em>까지 변경 · 취소 가능하며,' inquiry.html 1
+nochk '상담 <em>24시간 전</em>까지 변경 가능하며,' inquiry.html
 # ★[DN_PICK_1205 2026-12-05 6-0 · 1-0 10:09 확정 · 7-8 #1964] 성혼 선언 큐 하나(narr-declare-pick · c.src = /assets/audio/declare/narr-{안}.mp3) — 콘솔 소리 차례 · 예식 팩 · 문구 안 고름
 chk "  if (CLIPS\[c.slug\]) return CLIPS\[c.slug\];" console.html 1
 chk "  if (c.src) return c.src;   // ★\[DECL_SRC_1205" console.html 1   # [DECL_SRC_1205] c.src 는 CLIPS(예식 팩 · 이름판 blob) 다음 · 나레이션 폴더 앞
@@ -25649,6 +25676,9 @@ chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ec
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-name-1201.mjs 1
 chk "if (res.ecode === 'V1') { if (r && Object.keys(r).length) rec\[key\] = r; else delete rec\[key\];" automation/admin/admin.gs 1   # [DN_DAY_MAX_1205] 상한이면 관리 화면도 V1 · 기록 · 고침 셈 · ✓ 그대로
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-admin.mjs 1
+# [STICKER_ACCT_ABOVE_1205] 상담 카드 스티커 자리 찾기(폰 · PC) — 입금 계좌 칸도 구분선이라 그 위에만 앉는다(복사 단추를 덮지 않는다 · 부장 10:31)
+chk 'STICKER_ACCT_ABOVE_1205' mypage.html 2
+chk "var div=card.querySelector(':scope > .visit-guide, :scope > .acct-box, :scope > .cc-actions," mypage.html 2
 # ── 2026-12-05 7-8 · 7-0 · 4-1 검토 뒤 #1967 다음 — 이름 · 날짜 토막 꼭대기 0.89 넘으면 실패 [DN_PEAK_1205] · 설정 넣기 편집기 함수 [DN_CFG_SET_1205]
 chk 'DN_PEAK_1205' automation/platform/80_production.gs 3
 chk "var q = _dnPeak_(x); if (q > c.peakMax) throw new Error(what + ' 토막 소리가 너무 커요" automation/platform/80_production.gs 1   # [DN_LOUD_1205 뒤] 이름 · 날짜 토막이 piece 한 곳을 지난다
@@ -25717,3 +25747,28 @@ for _fr in inquiry.html invitation-gallery.html live.html privacy.html guide.htm
   nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' "$_fr"
   nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' "$_fr"   # cancel 꼴
 done
+
+# [GIVE_JOIN_1205 R2-4] 마이페이지 화면 글 «-아/어 드리다»는 붙여 쓴다(많은 쪽 · 3-1 R2-4 · 부장 13:22) — 알려 · 보내 · 올려 · 전해 · 찾아 · 챙겨 · «안내 · 부탁 · 축하드려요»는 원래 한 낱말
+nochk "보정본을 다시 올려 드리면" mypage.html
+nochk "24시간 안에 보내 드려요</div>" mypage.html
+nochk "잔을 따로 챙겨 드려요'" mypage.html
+nochk "알맞은 수를 알려 드려요" mypage.html
+nochk "저희가 따로 챙겨 드려요'" mypage.html
+nochk "</b> 전해 드려요.</span>" mypage.html
+nochk "쿠폰을 보내 드려요</p>" mypage.html
+nochk "누르시면 디렉터가 보내 드려요." mypage.html
+# [DOEN_SHORT_1205 R2-4] 마이페이지 «되었어요» → «됐어요»(확정 · 체결 · 완료 · 나머지와 같게)
+nochk '되었어요' mypage.html
+chk "' 예약이 확정됐어요</div>" mypage.html 1
+chk "title:'계약이 체결됐어요', body:'서명이 완료됐어요." mypage.html 1
+# [FAB_TIP_NOW_TEXT_1205 R3-1] 1회 말풍선은 NOW 카드 글(제목 · 본문 줄)도 피한다 · 글이 나중에 채워져도 걷힌다(부장 13:24 · 실사이트 S9 390 두 줄 5초 덮음)
+chk 'FAB_TIP_NOW_TEXT_1205' mypage.html 2
+chk "var nw=document.querySelectorAll('.now .now-head, .now .now-sub'), rg=document.createRange();" mypage.html 1
+chk "iv=setInterval(chk, 300);" mypage.html 1
+chk 'FAB_TIP_NOW_TEXT_1205' scripts/audit/fab-tip-cover.mjs 3
+# [GIVE_JOIN_1205 R2-4 · 부장 13:36] «-해 드리다»도 붙임(확정해 · 발급해 · 취소해 · 송금해 · 환불해 · 배치해 · 확인해 · 준비해 · 계산해드려요) — 마이페이지 화면 글에 «해 드려» 0(주석 속 «…해 드려요» 인용은 뺀다)
+_hd=$(grep -n '해 드려' mypage.html | grep -v -E '해 드려요( ·)?»' | wc -l); if [ "$_hd" -gt 0 ]; then echo "REVERT? mypage.html: 화면 글에 «해 드려» $_hd 줄 — «-해 드리다»는 붙여 쓴다 [GIVE_JOIN_1205]"; grep -n '해 드려' mypage.html | grep -v -E '해 드려요( ·)?»' | cut -c1-120 | sed 's/^/    /'; fail=1; else echo "ok mypage.html: 화면 글 «해 드려» 0 [GIVE_JOIN_1205]"; fi
+chk "디렉터가 확인 후 확정해드려요.'" mypage.html 1
+# 예외(부장 13:40): 애프터 웨딩 제목 «예식 후의 시간, 안내해 드릴게요»는 사장님 확정 글(DN_INTRO_SHORT_1102)이라 띄어쓰기도 그대로 — «해 드려» 검사엔 «드릴»이라 걸리지 않는다 · 그대로인지는 아래 한 줄이 지킨다
+chk "trkShell(1,'예식 후의 시간, 안내해 드릴게요'," mypage.html 1
+chk "_errLine(d,'P','디렉터가 바로 확인해드릴게요')" mypage.html 1
