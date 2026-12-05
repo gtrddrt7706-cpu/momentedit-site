@@ -25628,3 +25628,7 @@ chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ec
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-name-1201.mjs 1
 chk "if (res.ecode === 'V1') { if (r && Object.keys(r).length) rec\[key\] = r; else delete rec\[key\];" automation/admin/admin.gs 1   # [DN_DAY_MAX_1205] 상한이면 관리 화면도 V1 · 기록 · 고침 셈 · ✓ 그대로
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-admin.mjs 1
+# ★[HOME_NO_TEST_1205 2026-12-05 COO 승인 · 3-0 확인] 관리 화면 홈에서 시험 고객(이름 시험 · 테스트 · 낱말 test + TEST_SEND_CODE) 빼기 · 검색 · 상세 · 알림 · 고객 화면은 그대로
+chk 'custRows = custRows.filter(function (rv) {   // \[HOME_NO_TEST_1205\]' automation/admin/admin.gs 1
+chk 'testHidden: Object.keys(_tsCodes).length,' automation/admin/admin.gs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/home-no-test.mjs >/dev/null 2>&1; _hn=$?; if [ "$_hn" != 0 ]; then echo "FAIL home-no-test: 관리 화면 홈 시험 고객 빼기가 어긋났습니다 — node scripts/audit/home-no-test.mjs [HOME_NO_TEST_1205]"; fail=1; else echo "ok home-no-test [HOME_NO_TEST_1205]"; fi; fi

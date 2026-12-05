@@ -4581,6 +4581,12 @@
    "fn": "adminDnMake",
    "mark": "DN_DAY_MAX_1205",
    "why": "이름판 하루 상한에 걸리면 V1 · 판 · 고침 셈 · ✓ 그대로(DN_DAY_MAX_1205) · 옛것이면 상한이 V4 «만들지 못했어요»로 보이고 고침 한 판을 먹는다"
+  },
+  {
+   "file": "admin",
+   "fn": "adminHome",
+   "mark": "HOME_NO_TEST_1205",
+   "why": "관리 화면 홈에서 시험 고객 빼기 · testHidden(HOME_NO_TEST_1205) — 옛것이면 시험 고객이 처리할 일 · 오늘 상담에 섞인다"
   }
  ],
  "fns": {
