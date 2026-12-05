@@ -25813,3 +25813,27 @@ chk 'aria-label="혼주라는 이름, 주인공이라는 이름 낭독 듣기"' 
 chk 'aria-label="신혼여행 첫날, 가장 깨어있기 위하여 낭독 듣기"' index.html 1
 chk 'HOME_TWO_REVERT_1205' scripts/audit/section-rhythm.mjs 2
 chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
+
+# ── 2026-12-05 3-10 · 부장 15:46 · CEO 15:45 승인(0-S ⑧ ⑨) · 신청서 줄이기 묶음
+# [INQ_TRIM_1205] 신청서 = 필수 10 + 접힌 선택 3(망설이는 점 · 의상 · 기타) · 뺀 칸(경로 · 중요한 것 · 준비 단계 · 요일 · 디지털 참석 · 벌 수)은 되살리지 않는다
+chk 'INQ_TRIM_1205' inquiry.html 8
+nochk 'name="referral"' inquiry.html
+nochk 'name="priority"' inquiry.html
+nochk 'name="stage"' inquiry.html
+nochk 'name="weekday"' inquiry.html
+nochk 'name="streaming"' inquiry.html
+# [REFERRAL_TAP_1205] 경로는 신청 완료 화면에서 한 번 누르기 · 갈래 다섯은 서버 REFERRAL_PICKS 와 같은 값
+chk 'REFERRAL_TAP_1205' inquiry.html 2
+chk "action: 'saveReferral', code: code" inquiry.html 1
+chk 'data-ref="Instagram"' inquiry.html 1
+chk 'data-ref="네이버·검색"' inquiry.html 1
+chk 'data-ref="웨딩 플랫폼"' inquiry.html 1
+# [CONSULT_PREP_CARD_1205] 마이페이지 «상담 준비» — 중요한 것 여덟은 서버 CONSULT_PREP.prio 와 한 글자도 같게(다르면 서버가 버린다)
+chk 'CONSULT_PREP_CARD_1205' mypage.html 3
+chk "var PREP_PRIO=\\['기록의 완성도 (스냅·영상)','하나로 통합된 준비','투명한 단일 가격','프라이빗한 분위기','가족·어른을 위한 예우','군더더기 없는 본질적인 예식','멀리 계신 분과의 연결 (디지털 참석)','감각적인 공간·연출'\\]" mypage.html 1
+chk "saveConsultPrep:'S'" mypage.html 1
+# [FIT_ONE_LINE_1205] 시착 안내는 일정 화면 · 확정 화면 같은 한 문장 · 금액은 동의서 한 곳(«기본 2벌»을 여기 쓰지 않는다)
+chk 'FIT_ONE_LINE_1205' schedule.html 1
+chk 'FIT_ONE_LINE_1205' automation/consultation/ScreenB_schedule.html 1
+chk '드레스 시착은 상담 날 동의서로 비용을 먼저 안내드려요.</span> 시착 전에 취소하시면 예약금은 전액 돌려드려요.' schedule.html 1
+nochk '진행됩니다 (기본 2벌)' schedule.html
