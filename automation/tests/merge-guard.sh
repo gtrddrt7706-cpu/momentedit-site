@@ -25487,13 +25487,15 @@ fi
 #   ★스위치 ME_DECL_NAR.ON 은 꺼진 채 들어갔다 — 엔진(1부 ritual-cue)이 고른 안을 트는 PR 과 같은 날 켠다. 켜는 PR 이 아래 «ON = false» 줄을 «true» 로 바꾼다(검사 은퇴 길).
 chk 'DECL_NAR_PICK_1204' assets/decl-nar.js 1
 chk 'DECL_NAR_PICK_1204' order-preview.html 12
-chk 'var ON = false;   /\* \[DECL_NAR_ON\] \*/' assets/decl-nar.js 1
+# [DECL_NAR_ON_1205] «ON = false» 칸 은퇴(위 주석의 검사 은퇴 길) — 켠 판이 기본값 · 꺼진 판은 decl-nar-pick ⓪ 이 소스를 바꿔 계속 잰다
+chk 'var ON = true;   /\* \[DECL_NAR_ON\] ★\[DECL_NAR_ON_1205' assets/decl-nar.js 1
 chk "var CLOSE = ', 모먼트 에디트가 하객 여러분과 함께.';" assets/decl-nar.js 1
 chk "L('declHow','읽는 길',\[\['narr','나레이션으로'\],\['person','가족 · 지인이 직접 읽음'\]\],_dnHow(),false)" order-preview.html 1   # 칩 둘 · 빼기 없음(판정 4)
 nochk "\['person','가족 · 지인이 직접 읽음'\],\[" order-preview.html 0   # 셋째 칩(빼기 등) 되살리지 않기
 chk '<script src="/assets/decl-nar.js?v=' order-preview.html 1
 chk "_noteToast('아직 들어 볼 소리를 준비 중이에요')" order-preview.html 1   # 판정 2 · [AI_PLAY_READY] 꼴
 chk 'DECL_NAR_PICK_1204' scripts/audit/decl-nar-pick.mjs 1
+chk 'DECL_NAR_ON_1205' scripts/audit/decl-nar-pick.mjs 3
 if command -v node >/dev/null 2>&1; then node scripts/audit/decl-nar-pick.mjs >/dev/null 2>&1; _dnp=$?; if [ "$_dnp" = 1 ]; then echo 'FAIL decl-nar-pick: 성혼 선언 «문구 고르기»(칩 둘 · 6안 · 길이 · 이름 · 날짜 · 맺음 자리 · 들어 보기) — node scripts/audit/decl-nar-pick.mjs'; fail=1; fi; fi
 # ★[DECL_NAR_TEXT3_1204 2026-12-04 부장 12:52 판정 · 1-0 설계서 ae3a734 «나레이션으로일 때 빌더 글 셋» · 부장 12:55] 스위치 뒤 미리 넣은 글 셋 + 외칠 말 굵게
 #   ① 머리 설명 «나레이션이 두 분의 이름과 예식일을 넣어 성혼을 선언해요» · C «나레이션이 선언하고, 하객이 박수와 한마디로 함께해요» · 길이 = 고른 안(C 36 + 사람 구간 14 = 50)
