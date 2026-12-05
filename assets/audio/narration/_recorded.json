@@ -1787,6 +1787,12 @@
    "voice": "우성",
    "layer": 6,
    "splice": "CLOSE_C_GO_1122 · 187 구령 앞에 CLOSE_C_TUNE r1 · 구령 앞 1.2초"
+  },
+  "390_guest-w-arrival-host": {
+   "text": "귀한 걸음 해 주신 하객 여러분, 고맙습니다. 사진은 편하게, 마음껏 담아 주세요.",
+   "voice": "문정",
+   "layer": 1,
+   "note": "HOST_ARRIVAL_1205 · 대표님 4판(1-1 새 녹음 · 1-0 17:00) · 지인 사회자 날 하객 입장 때"
   }
  }
 }
