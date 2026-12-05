@@ -4557,6 +4557,36 @@
    "fn": "buildConsultState",
    "mark": "DEP_ACCT_PICKED_1205",
    "why": "상담 카드 예약금 입금 전(시간선택완료) — 입금 계좌 · 예금주를 함께 싣는다 · 옛것이면 마이페이지에 계좌 칸이 안 보인다(일정 화면에만)"
+  },
+  {
+   "file": "80_production",
+   "fn": "_dnMake_",
+   "mark": "DN_NAME_1201",
+   "why": "새 함수 — 성혼 선언 이름판 만들기 본체(이름 · 날짜 토막 TTS + 본문 wav 이어 붙이기 · DN_NAME_1201) · 옛것이면 관리 화면 «만들기»가 «준비 중»"
+  },
+  {
+   "file": "80_production",
+   "fn": "_dnJoin_",
+   "mark": "DN_JOIN_WAV_1201",
+   "why": "새 함수 — wav 이어 붙이기(꼴이 같을 때만 · 무음 · DN_JOIN_WAV_1201) · 옛것이면 이름판을 못 만든다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_dnDateKo_",
+   "mark": "DN_NAME_1201",
+   "why": "새 함수 — 예식일 한글 읽기(유월 · 시월 · DN_NAME_1201) · 옛것이면 날짜 토막을 못 만든다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_dnDayTake_",
+   "mark": "DN_DAY_MAX_1205",
+   "why": "새 함수 — 이름판 만들기 하루 상한(전체 DN_DAY_MAX · 부부당 DN_CODE_DAY_MAX · 넘으면 V1 · DN_DAY_MAX_1205) · 옛것이면 상한 없이 크레딧을 쓴다"
+  },
+  {
+   "file": "admin",
+   "fn": "adminDnMake",
+   "mark": "DN_DAY_MAX_1205",
+   "why": "이름판 하루 상한에 걸리면 V1 · 판 · 고침 셈 · ✓ 그대로(DN_DAY_MAX_1205) · 옛것이면 상한이 V4 «만들지 못했어요»로 보이고 고침 한 판을 먹는다"
   }
  ],
  "fns": {
@@ -4977,7 +5007,15 @@
    "adminStartRetouch",
    "addResultSelectionColumns",
    "backfillProduceStage",
-   "backfillProduceStageApply"
+   "backfillProduceStageApply",
+   "_dnCfg_",
+   "_dnDayTake_",
+   "_dnNumKo_",
+   "_dnDateKo_",
+   "_dnTts_",
+   "_dnWav_",
+   "_dnJoin_",
+   "_dnMake_"
   ],
   "85_invitation": [
    "_invConfigured",
@@ -5871,7 +5909,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-05 10:22 · 4a1eeaf6d",
+ "_생성": "2026-12-05 10:31 · e6af44649",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -5997,6 +6035,84 @@
    "key": "DEPLOY_CODE_FINGERPRINT",
    "kind": "state",
    "a": "",
+   "b": ""
+  },
+  {
+   "key": "DNDAY",
+   "kind": "state",
+   "a": "",
+   "b": ""
+  },
+  {
+   "key": "DN_BODY",
+   "kind": "option",
+   "a": "이름판 안 · 열쇠별 본문 순서 JSON(@name · @date · ~초 · 파일 id) · DN_NAME 켤 때 필요",
+   "b": ""
+  },
+  {
+   "key": "DN_CODE_DAY_MAX",
+   "kind": "tuning",
+   "a": "이름판 만들기 부부당 하루 상한(기본 8 · 고침 3판 셈과 따로)",
+   "b": ""
+  },
+  {
+   "key": "DN_DAY_MAX",
+   "kind": "tuning",
+   "a": "이름판 만들기 하루 전체 상한(기본 40 · 넘으면 V1) [DN_DAY_MAX_1205]",
+   "b": ""
+  },
+  {
+   "key": "DN_EMOTION",
+   "kind": "option",
+   "a": "preset 이면 감정 칸을 싣는다(4-1 확인 · 예전 422)",
+   "b": ""
+  },
+  {
+   "key": "DN_GAP",
+   "kind": "tuning",
+   "a": "이름 토막 뒤 무음 초(기본 0.16)",
+   "b": ""
+  },
+  {
+   "key": "DN_LUFS",
+   "kind": "tuning",
+   "a": "토막 크기 목표(기본 -19)",
+   "b": ""
+  },
+  {
+   "key": "DN_MODEL",
+   "kind": "tuning",
+   "a": "이름판 모델(기본 VC_MODEL)",
+   "b": ""
+  },
+  {
+   "key": "DN_PAUSE_MARK",
+   "kind": "option",
+   "a": "mark 일 때 «군,» 뒤에 넣을 쉼 표시 글(4-1 확인 · 비면 쉼표만)",
+   "b": ""
+  },
+  {
+   "key": "DN_PAUSE_MODE",
+   "kind": "tuning",
+   "a": "«군,» 뒤 쉼 — mark(기본 · 글 속 쉼 표시) | split(두 토막 + 무음)",
+   "b": ""
+  },
+  {
+   "key": "DN_SPLIT_GAP",
+   "kind": "tuning",
+   "a": "split 일 때 무음 초(기본 0.3)",
+   "b": ""
+  },
+  {
+   "key": "DN_TEMPO",
+   "kind": "tuning",
+   "a": "이름 · 날짜 토막 빠르기(기본 0.90)",
+   "b": ""
+  },
+  {
+   "key": "DN_VOICE_ID",
+   "kind": "option",
+   "a": "이름판 성우 voice_id(없으면 «이름판 성우가 없어요» · DN_NAME 켤 때 필요)",
    "b": ""
   },
   {
@@ -6529,5 +6645,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "e7537091dee3"
+ "_표식서명": "a8ee72b45d93"
 }
