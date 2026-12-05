@@ -8544,7 +8544,8 @@ chk 'CANDLE_CALL_SRC_1016' scripts/audit/open-course.mjs 1
 chk 'CANDLE_CALL_SRC_1016' scripts/build-typecast-import.mjs 1
 chk 'CANDLE_CALL_HOLD_1016' scripts/build-typecast-import.mjs 1
 chk "'narr-candle-bow-fathers', 'narr-candle-bow-others'" assets/ritual-cue.js 1   # FILES 146 · 147 (뒤에만 붙인다 · 번호가 밀리면 녹음이 어긋난다)
-chk '양가 어머님, 맞절. 양가 어머님 하객분들께 인사!' assets/ritual-open.js 1   # 자료 FF 1-2 구호 그대로   # [RETAKE_168_1030]
+chk '이제 그간의 노고와 앞으로의 존경을 담아, 서로 인사하시겠습니다. 양가 어머님, 맞절.' assets/ritual-open.js 1   # [NARR_138_1206] 대표님 11/30 XLmS 고른 판 녹음 대본 · 옛 핀 «양가 어머님, 맞절. 양가 어머님 하객분들께 인사!»(자료 FF 1-2 · RETAKE_168_1030)
+chk 'NARR_138_1206' assets/ritual-open.js 1
 # ★[VOW_OUT_GAP_1016] 서약 맺는 말(자료 «두 사람의 서약이었습니다») 뒤 박수가 잦아들 4.5초 · [CHORUS_MUTED_1016] 소리를 끈 배역 합창은 글 · 소리 대조에서 뺀다
 chk 'VOW_OUT_GAP_1016' assets/ritual-cue.js 2
 chk 'CHORUS_MUTED_1016' scripts/check-text-audio.mjs 1

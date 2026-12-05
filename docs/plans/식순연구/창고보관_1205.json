@@ -11,6 +11,7 @@
   "108_narr-close-bow",
   "132_narr-entry-bow-ex2",
   "137_narr-open",
+  "138_narr-candle-bow",
   "145_tribute-call-say",
   "146_narr-candle-bow-fathers",
   "147_narr-candle-bow-others",
@@ -28,5 +29,11 @@
   "259_narr-tribute-name-ex6",
   "384_narr-vow-in-face",
   "386_narr-close-bow-online"
+ ],
+ "added": [
+  {
+   "clip": "138_narr-candle-bow",
+   "why": "NARR_138_1206 — 대표님 11/30 XLmS 고른 판으로 글 · 소리 바꿈 · 창고 옛 자리(0 ~ 2) 그대로"
+  }
  ]
 }
