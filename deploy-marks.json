@@ -4545,6 +4545,12 @@
    "fn": "countSignedMe",
    "mark": "TEST_WED_1204",
    "why": "서명완료 줄 수 · 그중 시험 고객 수만 로그"
+  },
+  {
+   "file": "admin",
+   "fn": "adminCountsOnly",
+   "mark": "COUNT_ROUTE_1204",
+   "why": "경로별 상담 신청 건수(COUNT_ROUTE_1204 · 5-9 수요 숫자) — 옛것이면 결과에 route 가 없다"
   }
  ],
  "fns": {

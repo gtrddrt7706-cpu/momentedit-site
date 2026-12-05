@@ -25605,3 +25605,5 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/rf-dn.mjs >/dev/null
 chk 'TEST_WED_1204' automation/platform/70_journey.gs 4
 chk "pr.setProperty('TEST_WED_PREV', JSON.stringify({ code: code, prev: prev }));" automation/platform/70_journey.gs 1
 chk 'function testWedRestoreMe()' automation/platform/70_journey.gs 1
+# ★[COUNT_ROUTE_1204 2026-12-04 COO · 5-9 J-1129-101] 숫자 점검 함수에 경로별 상담 신청 건수 — 고른 칸 이름만 · 자유 글 버림 · 시험 뺌
+chk "var r0 = String(bg(rv, '경로') || '').split(' · ')\[0\].trim()" automation/admin/admin.gs 1
