@@ -4527,6 +4527,24 @@
    "fn": "testEveReminderSend",
    "mark": "T24_DDAY_GUARD_1204",
    "why": "T25 시험 — 예식이 지났거나 없으면 안 보냄(T24_DDAY_GUARD_1204)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testWedSetMe",
+   "mark": "TEST_WED_1204",
+   "why": "시험 고객 예식일을 오늘 +20 으로(원래 값은 TEST_WED_PREV) · T24 시험 한 통용"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testWedRestoreMe",
+   "mark": "TEST_WED_1204",
+   "why": "바꿔 둔 시험 고객 예식일을 원래대로"
+  },
+  {
+   "file": "70_journey",
+   "fn": "countSignedMe",
+   "mark": "TEST_WED_1204",
+   "why": "서명완료 줄 수 · 그중 시험 고객 수만 로그"
   }
  ],
  "fns": {

@@ -25601,3 +25601,7 @@ chk "if (!rfDnPlay(k)) { rfDnOff(k); return ''; }" console.html 1   # 쓸 수 �
 chk 'RF_DN_1204' scripts/audit/rf-dn.mjs 1
 chk "{ name: i, tests: '[^']*rf-dn" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/rf-dn.mjs >/dev/null 2>&1; _cv=$?; if [ "$_cv" = 1 ]; then echo 'FAIL rf-dn: 당일 콘솔 성혼 선언 이름판 줄(받아 둠 · 받는 중 · 받기 실패 · 까닭 일곱 · 가족 · 지인 · 칸 없음 · 큐 없음)이 깨졌습니다 — node scripts/audit/rf-dn.mjs'; fail=1; fi; fi
+# ★[TEST_WED_1204 2026-12-04 · J-1129-151] 시험 고객 예식일 바꾸기는 시험 후보(이름 시험 + 대표님 번호)만 · 원래 값을 먼저 적고 바꾼다 · 되돌리기 함수가 있어야 한다
+chk 'TEST_WED_1204' automation/platform/70_journey.gs 4
+chk "pr.setProperty('TEST_WED_PREV', JSON.stringify({ code: code, prev: prev }));" automation/platform/70_journey.gs 1
+chk 'function testWedRestoreMe()' automation/platform/70_journey.gs 1
