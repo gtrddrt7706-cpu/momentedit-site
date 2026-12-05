@@ -838,7 +838,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 <script src="/assets/ritual-story.js"></script>
 <script src="/assets/bgm-picks.js"></script><!-- [BGM_PICKS_1023] 구간 음악 추천 곡(콘솔만 싣는다 · 고객 화면은 싣지 않는다) -->
 <script src="/assets/rec-process.js?v=1007u"></script><script src="/assets/entry-scene.js?v=1201b3"></script><script src="/assets/mr-center.js?v=1129a"></script><!-- [MR_CONSOLE_1129] 입장 곡 «잔잔하게»(① 가운데 소리 지우기) 식 한 곳 --><!-- [ENTRY_SCENE_DAY] 입장 음악 — 식순 화면과 같은 계산(entry-scene.js) · 소리 크기(rec-process.js) -->
-<script src="/assets/rite-pack.js?v=1204a"></script><!-- ★[RITE_PACK_1130] 예식 팩(③-3 오프라인) · 스위치 ?rpk=1 · 설계 docs/handoff/rite-pack-design.md -->
+<script src="/assets/rite-pack.js?v=1205ds"></script><!-- ★[RITE_PACK_1130] 예식 팩(③-3 오프라인) · 스위치 ?rpk=1 · 설계 docs/handoff/rite-pack-design.md -->
 <script>
 (function(){
 'use strict';
@@ -1103,7 +1103,7 @@ function rfPrefetch(){ var code = QS.get('rf') || '', tok = ''; try { tok = loca
   call('adminRitualFiles', [code]).then(function(L){ return { L: L }; }, function(e){ return { L: null, e: e }; }).then(function(x){ if (lg !== RF_FRESH.lgen) return; var go = function(sm){ var L = x.L, newest = {}, have = {}, supMap = {}; RF_FRESH.list = false;   // [RF_SUP_OFF] sm = 목록을 못 받았을 때 이 기기에 남긴 «스튜디오 파일 id» 표   // [RF_LIST_GEN] 옛 목록 답은 버린다 · [CON_FRESH_LIST] 목록이 왔다(못 받았어도) — 이제 줄마다 busy 가 기다림을 맡는다
     /* [ERR_CODE_PAGES] 목록을 못 받았으면 «파일 없음»이라 말하지 않는다 — 있는지 모르는 것이다. 두 분 초안에 id 가 없는 줄은 목록 실패 까닭으로 «받지 못함» */
     var listWhy = (L && L.ok) ? '' : '목록을 못 받았어요 · ' + rfWhy(L, x.e);
-    if (L && L.ok && typeof rfOkSet === 'function') rfOkSet(L);   if (L && L.ok && typeof rfDnSet === 'function') rfDnSet(L);   // [RF_DN_1204] 이름판 · 날짜판(목록을 받았을 때만 · 못 받았으면 앞에 읽은 그대로)   // [VC_DEC_1030_5] 스튜디오 확인 ✓ · [VC_DEC_1030_8] 지울 날(예식일)
+    if (L && L.ok && typeof rfOkSet === 'function') rfOkSet(L);   if (L && L.ok && typeof rfDnSet === 'function') rfDnSet(L);   // [RF_DN_1204] 이름판(목록을 받았을 때만 · 못 받았으면 앞에 읽은 그대로)   // [VC_DEC_1030_5] 스튜디오 확인 ✓ · [VC_DEC_1030_8] 지울 날(예식일)
     /* ★[RF_CON_NOOLD 2026-10-08 목소리 1라운드 75 · 57] [RF_DEL_ALL] 빈 줄에 «그 자리의 가장 새 파일»을 채우던 길을 스튜디오가 대신 올린 파일로만 좁혔다 —
        종전엔 두 분이 지운 줄(«나레이션으로 바뀌어요»)에도 옛 AI 테이크 · 다시 보내기 사본이 «두 분 녹음 · 받아 둠»으로 나갔다.
        대체 파일 = 서버 기록(sup · RFSTUDIO) → 없으면(옛 서버) 이름에 « · 스튜디오 · »가 든 가장 새 파일. 그 밖의 옛 파일은 쓰지 않는다(나레이션) */
@@ -1161,20 +1161,21 @@ function summarize(){
 /* ★★[REC_ADMIN · REC_UPLOAD 2026-09-27 코워크 «두 분 목소리» 3-6] 두 분 목소리 — 관리 화면의 «당일 콘솔»은 rf=코드를 붙여 연다.
    같은 사이트의 관리자 토큰(me_admin_token)으로 파일을 «시작 전에» 받아 CLIPS 에 넣는다 — 그 큐는 두 분 소리로 나가고, 못 받은 줄은 나레이션.
    자리 ↔ 큐: g0 guest-1-arrival · g1 guest-2-10min · g2 guest-3-5min · g3 guest-4-1min · entry entry-<고른 판> (두 분 목소리를 고른 자리만) */
-var RF_SLUG = { g0: 'guest-1-arrival', g1: 'guest-2-10min', g2: 'guest-3-5min', g3: 'guest-4-1min', pv: 'narr-prevideo-in', dn: 'narr-declare-c1', dn2: 'narr-declare-c2' }, RF_LAB = { g0: '하객 입장 때', g1: '시작 10분 전', g2: '시작 5분 전', g3: '시작 1분 전', pv: '식전 영상 소개', entry: '입장 인사', dn: '성혼 선언 이름판', dn2: '성혼 선언 날짜판' }, RF_ST = {};   /* [RF_DN_1204] dn · dn2 슬러그는 자리만 — 엔진 C안 ①② 큐(1-0 몫)가 main 에 들어오면 그 슬러그로 이 두 값만 고친다 · 그 전에는 엔진에 큐가 없어 rfKeys 거름이 줄을 저절로 뺀다 */
-/* ★★[RF_DN_1204 2026-12-04 6-0 명세 J-1129-201 · docs/handoff/dn-console-1130/DESIGN.md §2 · §3-1 · 7-8 #1960 반환 꼴] 성혼 선언 이름판(dn · ① 이름) · 날짜판(dn2 · ② 날짜)
-   목록(adminRitualFiles · 7부 · 읽기만)의 dn · dn2 각 {id, okNow, why} 만 읽는다(이름 원문 없음 · 화면에 이름 글자를 쓰지 않는다).
-   okNow 참 + id 있음 → adminRitualFileGet(code, 'dn:' + id) · 'dn2:' + id 로 받아 두 분 목소리와 같은 길(RF_OWN · CLIPS · 이 기기 보관 · 예식 다음 날 지움) → 그 큐에서 이름판
+var RF_SLUG = { g0: 'guest-1-arrival', g1: 'guest-2-10min', g2: 'guest-3-5min', g3: 'guest-4-1min', pv: 'narr-prevideo-in', dn: 'narr-declare-pick' }, RF_LAB = { g0: '하객 입장 때', g1: '시작 10분 전', g2: '시작 5분 전', g3: '시작 1분 전', pv: '식전 영상 소개', entry: '입장 인사', dn: '성혼 선언 이름판' }, RF_ST = {};   /* ★[DN_PICK_1205 6-0 · 1-0 10:09 확정] dn = 엔진 성혼 선언 큐 하나(narr-declare-pick · 다섯 안 모두 한 파일) · 날짜판은 통째로 걷었다(대표님 12/4 23:36 C 뺌 · 날짜 토막 없음) — 엔진에 큐가 없으면 rfKeys 거름이 줄을 저절로 뺀다 */
+/* ★★[RF_DN_1204 2026-12-04 6-0 명세 J-1129-201 · docs/handoff/dn-console-1130/DESIGN.md §2 · §3-1 · 7-8 #1960 반환 꼴] 성혼 선언 이름판(dn) — ★[DN_PICK_1205] 날짜판은 걷었다(안 하나 = 파일 하나)
+   목록(adminRitualFiles · 7부 · 읽기만)의 dn {id, okNow, why} 만 읽는다(이름 원문 없음 · 화면에 이름 글자를 쓰지 않는다).
+   okNow 참 + id 있음 → adminRitualFileGet(code, 'dn:' + id) 로 받아 두 분 목소리와 같은 길(RF_OWN · CLIPS · 이 기기 보관 · 예식 다음 날 지움) → 그 큐에서 이름판
    okNow 거짓 → 받지 않는다(이름 없는 판 = 엔진 기본 녹음) · 줄 «까닭 · 이름 없는 판으로» · 서버 까닭에는 코드를 붙이지 않는다([ERR_ONE_MEANING]) · 받기 실패만 코드(L#)
    «가족 · 지인이 직접 읽음»(declHow 'person' · why 'person') · dn 칸 자체가 없음(7부 스위치 DN_NAME 꺼짐 · 옛 GAS) → 줄 없음 = 지금 그대로 · 콘솔 쪽 스위치는 따로 없다
-   검사 scripts/audit/rf-dn.mjs(반환 흉내 · 표 12줄) */
-var RF_DN = null;   // 목록에서 읽은 { dn: {id, okNow, why}, dn2: … } · null = 아직 목록을 못 받음(모름 · 줄 없음)
+   ★[DN_PICK_1205 7-8 #1964] why 'notPicked'(문구를 아직 안 고름) → «문구를 아직 고르지 않았어요»(«이름 없는 판으로» 안 붙임)
+   검사 scripts/audit/rf-dn.mjs(반환 흉내 · 표 줄 전부) */
+var RF_DN = null;   // 목록에서 읽은 { dn: {id, okNow, why} } · null = 아직 목록을 못 받음(모름 · 줄 없음)
 var RF_DN_WHY = { notMade: '아직 없어요', making: '만드는 중', failed: '만들지 못했어요', notChecked: '확인 전', nameChanged: '이름이 바뀌었어요', dateChanged: '예식일이 바뀌었어요', optChanged: '문구가 바뀌었어요' }, RF_DN_OFF = '이름 없는 판으로';
-function rfDnIs(k){ return k === 'dn' || k === 'dn2'; }
-function rfDnSet(L){ var o = {}; ['dn', 'dn2'].forEach(function(k){ var v = L && L[k]; if (v && typeof v === 'object') o[k] = { id: String(v.id || ''), okNow: v.okNow === true, why: String(v.why || '') }; }); RF_DN = o; }
-function rfDnKeys(){ if (!RF_DN || GUEST || (S || {}).declHow !== 'narr') return []; return ['dn', 'dn2'].filter(function(k){ return RF_DN[k] && RF_DN[k].why !== 'person'; }); }   // [RF_DN_1204] 나레이션이 읽는 날 · 7부가 칸을 준 줄만
+function rfDnIs(k){ return k === 'dn'; }   // [DN_PICK_1205] 날짜판 걷음
+function rfDnSet(L){ var o = {}; ['dn'].forEach(function(k){ var v = L && L[k]; if (v && typeof v === 'object') o[k] = { id: String(v.id || ''), okNow: v.okNow === true, why: String(v.why || '') }; }); RF_DN = o; }
+function rfDnKeys(){ if (!RF_DN || GUEST || (S || {}).declHow !== 'narr') return []; return ['dn'].filter(function(k){ return RF_DN[k] && RF_DN[k].why !== 'person'; }); }   // [RF_DN_1204] 나레이션이 읽는 날 · 7부가 칸을 준 줄만
 function rfDnPlay(k){ var v = RF_DN && RF_DN[k]; return !!(v && v.okNow && v.id); }
-function rfDnWant(){ if (GUEST || (S || {}).declHow !== 'narr') return false; try { var c = RitualCue.build(S, { mode: MODE }).cues || []; return c.some(function(q){ return q.slug === RF_SLUG.dn || q.slug === RF_SLUG.dn2; }); } catch (e) { return false; } }   // 그 큐가 있는 날은 «시작» 전에 목록을 기다린다(시작한 뒤 소리가 바뀌지 않게 · RF_LATE_FREEZE)
+function rfDnWant(){ if (GUEST || (S || {}).declHow !== 'narr') return false; try { var c = RitualCue.build(S, { mode: MODE }).cues || []; return c.some(function(q){ return q.slug === RF_SLUG.dn; }); } catch (e) { return false; } }   // 그 큐가 있는 날은 «시작» 전에 목록을 기다린다(시작한 뒤 소리가 바뀌지 않게 · RF_LATE_FREEZE)
 function rfDnOff(k){ var sl = rfSlugOf(k); if (RF_OWN[sl]) { if (sl in RF_ORIG) CLIPS[sl] = RF_ORIG[sl]; delete RF_OWN[sl]; } delete RF_ST[k]; delete RF_WHY[k]; delete RF_CUR[k]; }   // 쓸 수 없게 된 판(이름 · 날짜 · 문구가 바뀜)은 받아 둔 것도 걷는다 — 옛 이름 판을 틀지 않게
 function rfDnId(k){ if (!rfDnIs(k)) return null; if (!rfDnPlay(k)) { rfDnOff(k); return ''; } return k + ':' + RF_DN[k].id; }   // null = 이름판 줄 아님 · '' = 받지 않음 · 'dn:<id>' = 받을 것
 function rfDnLine(k){ var st = RF_ST[k], v = (RF_DN && RF_DN[k]) || {};
@@ -1182,6 +1183,7 @@ function rfDnLine(k){ var st = RF_ST[k], v = (RF_DN && RF_DN[k]) || {};
   if (st === 'busy' || st === 'look') return '받는 중';
   if (st === 'fail') { var c = /\((코드 [A-Z]\d[^)]*)\)\s*$/.exec(String(RF_WHY[k] || '')); return '받지 못했어요 · ' + RF_DN_OFF + (c ? ' (' + c[1] + ')' : ''); }   // 지금 받기 실패 줄과 같은 코드(L5 · L6 · L7 …)
   if (v.okNow && v.id) return '받는 중';
+  if (!v.okNow && v.why === 'notPicked') return '문구를 아직 고르지 않았어요';   // [DN_PICK_1205] 고를 문구가 없으면 «이름 없는 판으로»도 아니다(7-8 #1964)
   return (v.okNow ? '확인 전' : (RF_DN_WHY[v.why] || '확인 전')) + ' · ' + RF_DN_OFF; }   // 모르는 까닭은 «확인 전»(안전한 쪽)
 var RF_EXEC = 'https://script.google.com/macros/s/AKfycbyR3n9MrPJNQfBDPDocq4VeUd8y78TtyrMTZ3a3g_eOmYwOIc6im5yXo3z1pJv7QgSBEQ/exec';
 /* ★★[CON_FRESH 2026-10-30 GPT 2차 점검 10] 콘솔을 미리 열어 소리 A 를 받아 둔 뒤 고객이 B 로 다시 만들어 저장하면, 열린 콘솔은 A 를 냈다(주소의 식순 · 받아 둔 파일 그대로).
@@ -2035,6 +2037,7 @@ function srcOf(c){
   if (RF_OWN[c.slug] && CLIPS[c.slug]) return CLIPS[c.slug];   // [CON_OWN_FIRST]
   if (CLIPS[c.no]) return CLIPS[c.no];
   if (CLIPS[c.slug]) return CLIPS[c.slug];
+  if (c.src) return c.src;   // ★[DECL_SRC_1205 6-0 · 1-0 10:09] 큐가 제 소리 주소를 들고 오면(성혼 선언 narr-declare-pick → /assets/audio/declare/narr-{안}.mp3) 그 주소 · 예식 팩 · 이름판(blob · CLIPS)이 먼저 이긴다
   return PARAM.clipDir + c.file + '.mp3';    // 없으면 재생 실패 → 문안 카드로 떨어진다
 }
 
@@ -2465,7 +2468,7 @@ function render(){
   /* ★가장 벅찬 순간 ★ 알약 · 다음 칸 ★ 금지 — 2026-10-08 사용자 지시로 삭제 [PEAK_PICK_OFF] 사장님 «그래프만 바뀌는 거면 의미가 없지 · 저 기능 빼 버려» */
   /* [VOICE_KIND] 큐마다 갈래 — 두 분 목소리 자리는 받아 둔 파일이 있으면 «두 분 녹음» · 없으면 «나레이션으로» · 뒤에 사람이 말하면 «당일 직접» */
   function vkPill(q){ if (GUEST || !q) return; var key = null; Object.keys(RF_SLUG).forEach(function(k){ if (RF_SLUG[k] === q.slug) key = k; }); if (q.slug === 'entry-' + (S.entry || 'A')) key = 'entry';
-    if (key && rfKeys().indexOf(key) > -1 && typeof rfDnIs === 'function' && rfDnIs(key)) pill('vk', RF_OWN[q.slug] ? (key === 'dn2' ? '날짜판' : '이름판') : '이름 없는 판');   // [RF_DN_1204] 이름판 큐 갈래
+    if (key && rfKeys().indexOf(key) > -1 && typeof rfDnIs === 'function' && rfDnIs(key)) pill('vk', RF_OWN[q.slug] ? '이름판' : '이름 없는 판');   // [RF_DN_1204] 이름판 큐 갈래
     else if (key && rfKeys().indexOf(key) > -1) pill('vk', RF_OWN[q.slug] ? rfKindLab(key) + (rfUnchecked(key) ? ' · 스튜디오 확인 안 함' : '') : '두 분 목소리 없음 · 나레이션으로');   // [VC_DEC_1030_5]   // [CON_OWN_FIRST] 폴더의 성우 파일을 «AI 목소리»로 이름 붙이지 않는다   // [RF_KIND_0928] 두 분 녹음 · AI 목소리
     else if (q.live) pill('vk', (window.RitualOpen && RitualOpen.voiceLab) ? RitualOpen.voiceLab(q.k, S, { talk: true }) : '당일 직접');
     else pill('vk', '나레이션'); }   // [RF_KIND_0928] 큐마다 갈래 칩 — 나레이션 · 두 분 녹음 · AI 목소리 · 당일 직접
@@ -3293,7 +3296,7 @@ paint();
 try { rehPaint(); } catch (e) {}   // [REHEARSAL]
 try { rfPrefetch(); } catch (e) {}   // [REC_ADMIN] 두 분 목소리 — 시작 전에 받아 둔다
 try { if (!GUEST) { rfOwnSweep(); rfOwnTxtLoad(); } } catch (e) {}   // [VC_DEC_1030_8] 예식 다음 날이 지난 받아 둔 소리 지우기 · [VC_DEC_1030_9] 두 분이 고친 글
-window.__rfDn = { s: function(sl){ return { own: !!RF_OWN[sl], blob: /^blob:/.test(String(CLIPS[sl] || '')), txt: ownTxtFor({ slug: sl }), keys: rfKeys().join(','), dn: RF_DN ? JSON.stringify(RF_DN) : '' }; }, again: function(){ rfAgainRun(); } };   // [RF_DN_1204] 점검용 — 검사(rf-dn)가 본다 · again = 설정 화면 «다시 받기»와 같은 길
+window.__rfDn = { s: function(sl){ return { own: !!RF_OWN[sl], blob: /^blob:/.test(String(CLIPS[sl] || '')), txt: ownTxtFor({ slug: sl }), keys: rfKeys().join(','), dn: RF_DN ? JSON.stringify(RF_DN) : '' }; }, again: function(){ rfAgainRun(); }, src: function(sl){ var cs = (R && R.cues) || []; if (!cs.length) { try { cs = RitualCue.build(S, { mode: MODE }).cues || []; } catch (e) {} } var c = cs.filter(function(q){ return q.slug === sl; })[0]; return c ? { src: srcOf(c), cs: String(c.src || '') } : null; } };   // [DECL_SRC_1205] src = 그 큐가 실제로 낼 주소(srcOf)   // [RF_DN_1204] 점검용 — 검사(rf-dn)가 본다 · again = 설정 화면 «다시 받기»와 같은 길
 window.__rfState = function(){ return { st: JSON.stringify(RF_ST), clip: String(CLIPS['guest-1-arrival'] || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rec-upload)가 본다
 /* [ENTRY_SCENE_DAY] 읽기 전용 + 점검용 GO(fire) — entry-scene-day 점검이 본다 */
 /* [EAR_D_1106] 검사 창구 — 입장 곡 크기(e) · 배경음 크기(b · 들리는 재생기 합) · 지금 큐 · 나레이션이 소리 내는 중인가 */
