@@ -1622,7 +1622,7 @@ function handleRitualFilePurgeMine(body) { _gsr_();
      업체 · 드라이브가 아직 다 지웠다고 답하지 않은 것이 있으면 pend — 화면은 «지우는 중이에요 · 곧 끝나요» */
   var _vpn = 0; try { _vpn = _vcPurgeNow(code); } catch (e) { return { ok: false, ecode: 'D4', _why: 'vc ' + String(e && e.message || e).slice(0, 180), error: '파일을 다 지우지 못했어요. 다시 눌러 주세요.' }; }
   if (_vpn === -1) return { ok: false, ecode: 'D1', error: VC_DEL_BUSY };   // ★[VC_DEL_LOCKED 2026-10-09 E2-5] 목소리 지우기 잠금을 못 잡았다 — «지웠다»(RFGONE)를 적지 않고 다시 누르게(폴더는 다시 휴지통으로 보내도 탈이 없다)
-  props.setProperty('RFGONE_' + code, today); try { props.deleteProperty('RFSTUDIO_' + code); } catch (e) {} try { props.deleteProperty('RFPREP_' + code); } catch (e) {}   // [PREP_HUB_1123] 받은 파일 기록도
+  props.setProperty('RFGONE_' + code, today); try { props.deleteProperty('RFSTUDIO_' + code); } catch (e) {} try { props.deleteProperty('RFPREP_' + code); } catch (e) {} try { props.deleteProperty('RFDN_' + code); } catch (e) {}   // [PREP_HUB_1123] 받은 파일 기록도 · [DN_ADMIN_1204] 이름판 기록(만들 때 이름 원문)도
   return { ok: true, gone: today, pend: !!(_vpn && _vpn.pend) };
 }
 /* [REC_UPLOAD] 두 분이 먼저 지우기 — 휴지통으로(드라이브 30일 뒤 완전 삭제) · 그 폴더 안의 파일만 */
@@ -1680,7 +1680,8 @@ function adminRitualFiles(code) {
      덧붙임만(files · okMap · sup · vc 그대로) · 콘솔(6부)은 읽기만 · 꼴을 바꿀 땐 6-0 에 먼저 한 줄(11/30 창구) */
   var prep = {}; try { prep = _rfPrepGet(code); } catch (e) { prep = {}; }   // [RF_HUB_1130]
   var sp = null; try { sp = (typeof _scriptPurgeState_ === 'function' && cust) ? _scriptPurgeState_(code, cust.get('예식일'), (_prodLoad(cust) || {}).ritualDraft, { admin: true }) : null; } catch (e) { sp = null; }   // ★[SCRIPT_PURGE_1130] 관리 화면 «삭제 예정일» 한 줄 · 덧붙임만(6-0 창구)
-  return { ok: true, code: code, wedding: wy, lateAfter: late, files: out, okMap: okMap, gone: props.getProperty('RFGONE_' + code) || '', vc: vc, sup: _rfStudioUps(code), prep: prep, scriptPurge: sp, fileDue: (wy ? _pgAddDays_(wy, +(PropertiesService.getScriptProperties().getProperty('RITUAL_FILE_PURGE_DAYS') || PG.VOICE_DAYS) || PG.VOICE_DAYS) : ''), purgeLive: (typeof _pgLive_ === 'function') ? _pgLive_() : false };   // [SCRIPT_PURGE_1130] fileDue · purgeLive   // [RF_CON_NOOLD] 스튜디오가 대신 올린 기록 — 콘솔 · 관리 화면이 빈 줄에 쓰는 유일한 대체 파일
+  var dnp = null; try { if (typeof _dnPub_ === 'function') dnp = _dnPub_(code, okMap); } catch (e) { dnp = null; }   // ★[DN_ADMIN_1204] 성혼 선언 이름판 dn · dn2({id, okNow, why} · 콘솔 계약) · 덧붙임만(admin.gs)
+  return { ok: true, code: code, wedding: wy, lateAfter: late, files: out, okMap: okMap, gone: props.getProperty('RFGONE_' + code) || '', vc: vc, sup: _rfStudioUps(code), prep: prep, decl: dnp ? dnp.decl : null, dn: dnp ? dnp.dn : null, dn2: dnp ? dnp.dn2 : null, scriptPurge: sp, fileDue: (wy ? _pgAddDays_(wy, +(PropertiesService.getScriptProperties().getProperty('RITUAL_FILE_PURGE_DAYS') || PG.VOICE_DAYS) || PG.VOICE_DAYS) : ''), purgeLive: (typeof _pgLive_ === 'function') ? _pgLive_() : false };   // [SCRIPT_PURGE_1130] fileDue · purgeLive   // [RF_CON_NOOLD] 스튜디오가 대신 올린 기록 — 콘솔 · 관리 화면이 빈 줄에 쓰는 유일한 대체 파일
 }
 /* ★[RF_STUDIO_UP 2026-09-28 코워크 0928 6-7] 스튜디오 대신 올리기 — 카톡 · 메일로 파일을 보낸 고객을 위해 관리 화면이 줄마다 올린다.
    다듬기(6-3)는 관리 화면이 올리기 전에 같은 모듈(assets/rec-process.js)로 거친다. 기록 RFSTUDIO_<코드> = {자리: {id,name,at}} —
@@ -1700,6 +1701,7 @@ function adminRitualFileUp(code, key, name, mime, data) {
 function adminRitualFileGet(code, id) {
   _requireAdmin('');   // [REC_ADMIN]
   // [REC_SONG_1012] 당일 콘솔이 두 분이 고른 «추천 곡»을 미리 받는다 — id 'rec:<곡 키>'(관리자 토큰 · 받기 횟수 상한 없음)
+  if (/^dn2?:/.test(String(id || '')) && typeof _dnFileGet_ === 'function') return _dnFileGet_(String(code || '').trim(), String(id));   // ★[DN_ADMIN_1204] 이름판 — AI 폴더 안 · RFDN_ id 와 같을 때만(admin.gs)
   if (/^rec:/.test(String(id || ''))) { try { return _recGet_(String(code || '').trim(), String(id).slice(4), true); } catch (e) { return { ok: false, ecode: 'L4', _why: 'drive ' + String(e && e.message || e).slice(0, 180), error: '곡을 불러오지 못했어요.' }; } }
   var f = _rfFileIn(String(code || '').trim(), String(id || '').trim()); if (!f) return { ok: false, error: '파일을 찾을 수 없어요.' };
   var b = f.getBlob(); return { ok: true, id: f.getId(), key: _rfKeyOfName(f.getName()), mime: b.getContentType() || 'audio/wav', data: Utilities.base64Encode(b.getBytes()) };
@@ -1711,7 +1713,9 @@ function _rfCurId_(code, key) { try { var cust = findCustomerByCode(code), S = c
 function _rfOkIs_(ok, id) { return !!(ok && ok.id && id && String(ok.id) === String(id)); }
 function adminRitualFileOk(code, key, on, fid) {
   _requireAdmin('');   // [REC_ADMIN]
-  code = String(code || '').trim(); key = String(key || '').trim(); if (!code || !(RF_KEYS[key] || RF_PREP[key])) return { ok: false, error: '자리를 알 수 없어요.' };   // [RF_HUB_1130] 준비 파일 넷(mr · fx · bl · sp)도 확인 ✓
+  code = String(code || '').trim(); key = String(key || '').trim();
+  if (code && (key === 'dn' || key === 'dn2') && typeof _dnOkSet_ === 'function') return _dnOkSet_(code, key, !!on);   // ★[DN_ADMIN_1204] 이름판 ✓ = 지금 쓸 수 있는 판에만(admin.gs)
+  if (!code || !(RF_KEYS[key] || RF_PREP[key])) return { ok: false, error: '자리를 알 수 없어요.' };   // [RF_HUB_1130] 준비 파일 넷(mr · fx · bl · sp)도 확인 ✓
   var props = PropertiesService.getScriptProperties(), m = {}; try { m = JSON.parse(props.getProperty('RFOK_' + code) || '{}') || {}; } catch (e) { m = {}; }
   /* ★[RFOK_FILE 2026-10-30 GPT 14차 점검(고객) 14-08] 확인 ✓ 는 «들은 파일»에 묶는다(id) — 종전엔 자리 이름에만 묶여, A 를 확인한 뒤 B 로 다시 만들어도 B 를 «확인함»으로 셌다(아침 보고 · 콘솔 둘 다).
      관리 화면이 지금 줄의 파일 id 를 넘긴다(옛 관리 화면이면 두 분 초안 → 스튜디오가 올린 파일 차례로 찾는다) · 확인 여부는 _rfOkIs_ 한 곳 */
@@ -1863,13 +1867,13 @@ function vcLastErrors() { _requireAdmin();   // [VC_WHY] GAS 편집기에서 80_
   Logger.log(out.length ? out.join('\n') : '실패 기록 없음'); return out; }
 function _vcAlert(tag, text) { _gsr_(); var p = PropertiesService.getScriptProperties(), k = 'VCALERT_' + tag, d = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
   if (p.getProperty(k) === d) return; p.setProperty(k, d); try { if (typeof _nfAdminLineEmail === 'function') _nfAdminLineEmail('[두 분 목소리] ' + text); } catch (e) {} }
-function _vcCharLog(n) { _gsr_(); if (!(n > 0)) return; var p = PropertiesService.getScriptProperties(), k = 'VCCHARS_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM');
+function _vcCharLog(n, surface) { _gsr_(); /* [DN_ADMIN_1204] surface = 비용표 접점(기본 «목소리» · 이름판 만들기는 «이름판» — 4-1 _dnMake_ 가 부른다) */ if (!(n > 0)) return; var p = PropertiesService.getScriptProperties(), k = 'VCCHARS_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM');
   /* ★[VC_CNT_ZERO 2026-10-30 GPT 2차 점검 8] 이번 달 글자도 잠근 채 더한다 — 같은 때 두 줄이 같은 값을 읽어 하나가 빠졌다. 잠금을 못 잡으면 그래도 더한다(관리 화면 통계 · 고객 상태가 아니다) */
   var lk = LockService.getScriptLock(), held = false; try { lk.waitLock(5000); held = true; } catch (e) {}
   var tot = 0; try { tot = (+p.getProperty(k) || 0) + n; p.setProperty(k, String(tot)); } finally { if (held) { try { lk.releaseLock(); } catch (e) {} } }
   /* ★[VC_DEC_1030_6 2026-10-30 사장님 «추천대로»] 이번 달 계정 글자가 기준(VC_MONTH_CHARS · 없으면 VC_LIM.month)의 70% 를 넘으면 관리자 메일 한 달 한 통(VCWARN70_<달> 표시 · 이모지 없이) */
   try { _vcMonthWarn_(p, k.slice(8), tot); } catch (e) {}
-  try { if (typeof handleAiCostLog === 'function') handleAiCostLog({ surface: '목소리', model: 'typecast-' + VC_MODEL, in: n }); } catch (e) {} }   // 글자 수만 · 글은 남기지 않는다
+  try { if (typeof handleAiCostLog === 'function') handleAiCostLog({ surface: String(surface || '목소리').slice(0, 16), model: 'typecast-' + VC_MODEL, in: n }); } catch (e) {} }   // 글자 수만 · 글은 남기지 않는다
 function _vcMonthCap_(p) { var c = +((p || PropertiesService.getScriptProperties()).getProperty('VC_MONTH_CHARS') || 0); return c > 0 ? c : VC_LIM.month; }   // [VC_DEC_1030_6] 이번 달 계정 글자 기준
 function _vcMonthWarn_(p, ym, tot) {   // [VC_DEC_1030_6] 70% 넘음 — 한 달 한 통 · 표시를 먼저 적고 보낸다(같은 달에 두 번 가지 않게)
   var cap = _vcMonthCap_(p), wk = 'VCWARN70_' + ym; if (!(tot >= cap * 0.7) || p.getProperty(wk)) return false;
