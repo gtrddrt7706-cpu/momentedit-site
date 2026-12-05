@@ -8588,7 +8588,7 @@ chk 'OPEN_DECL_1014' assets/ritual-cue.js 2          # 개식 선언(137) — �
 chk 'OPEN_DECL_1014' assets/ritual-open.js 1
 chk 'OPEN_DECL_1014' api/_ritual-kb.js 1
 chk 'OPEN_DECL_1014' scripts/audit/open-course.mjs 2
-chk "open: '오래 기다리셨습니다. 두 사람을 축복하러 먼 걸음 해 주신 여러분께, 양가를 대신해 깊이 감사드립니다." assets/ritual-open.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «open: '신랑 신부와 양가를 대신해, 와 주신 여러분께 감…» · 옛 주석 ★[SOURCE_BEST_1015 라운드 5] [OPEN_WITNESS_1015] BB 93 단어 바꿈 · 화촉 «…계셨던 분들이»와 같은 꼴 풂   # ★[SRC_ALL_1023 검토 144] 자료집 글로만(옛 핀 «open: '바쁜 일정에도 자리를 빛내 주신 하객께 신랑 신부와 양가를 …») · 자료 OO · II   # ★[REVIEW26_1023 검토 150] 옛 핀 «먼 걸음 해주신 하객분들께»   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) 150 둘째 문장 — 옛 «오늘 결혼식은 하객 여러분께서 예식의 증인이 되는 …» # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «137 open: '오늘 두 사람을 축복해 주시기 위하여 먼 걸음 해 주신 하객…»
+chk "open: '오늘 두 사람을 축복해 주시기 위하여 먼 걸음 해 주신 하객분들께 양가를 대표하여 감사의 말씀을 드립니다. 오늘 예식은 하객 여러분께서 증인이 되어 주시는, 주례 없는 결혼식으로 진행됩니다. 지금부터 신랑과 신부의 예식을 여러분의 박수로 시작하겠습니다!'" assets/ritual-open.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «open: '신랑 신부와 양가를 대신해, 와 주신 여러분께 감…» · 옛 주석 ★[SOURCE_BEST_1015 라운드 5] [OPEN_WITNESS_1015] BB 93 단어 바꿈 · 화촉 «…계셨던 분들이»와 같은 꼴 풂   # ★[SRC_ALL_1023 검토 144] 자료집 글로만(옛 핀 «open: '바쁜 일정에도 자리를 빛내 주신 하객께 신랑 신부와 양가를 …») · 자료 OO · II   # ★[REVIEW26_1023 검토 150] 옛 핀 «먼 걸음 해주신 하객분들께»   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) 150 둘째 문장 — 옛 «오늘 결혼식은 하객 여러분께서 예식의 증인이 되는 …»
 chk "_gi>-1&&S.guestVoice==='couple'" order-preview.html 2        # 두 분 목소리 판이어도 개식 선언은 나레이션(두 분 줄로 바꾸지 않는다) · ★[G_IDX_SLUG 2026-10-30] 이제 슬러그가 하객 맞이 칸(g0 · g1 · g3)일 때만 두 분 줄 — 개식(narr-open) · 사진 · 온라인 큐는 -1
 chk 'CANDLE_CALL_1014' assets/ritual-cue.js 2          # 화촉 — 불을 밝힘 → 맺는 말(불을 다 밝히면 GO) → 인사 안내(138 · 139 · 1.25초 사슬) → 인사 · 자리로
 chk 'CANDLE_CALL_1014' assets/ritual-story.js 1
@@ -8669,7 +8669,7 @@ chk 'TRIB_CALL_SAY_1014' assets/ritual-open.js 1
 chk 'TRIB_CALL_SAY_1014' api/_ritual-kb.js 1
 chk 'TRIB_CALL_SAY_1014' scripts/build-dubbing-script.mjs 1
 chk 'TRIB_CALL_SAY_1014 · PHOTO_SEND_FIRST_1014' scripts/audit/open-course.mjs 2
-chk "tributeCallSay: '이 인사 한 번으로 다 전할 순 없겠지만, 행복하게 살겠다는 약속을 담아, 신랑 신부, 인사!'" assets/ritual-open.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «tributeCallSay: '그 마음을 담아, 신랑 신부, …» # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «145 tributeCallSay: '그 마음을 담아 신랑 신부, 인사!'…»
+chk "tributeCallSay: '그 마음을 담아 신랑 신부, 인사!'" assets/ritual-open.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «tributeCallSay: '그 마음을 담아, 신랑 신부, …»
 chk 'TRIB_SAY_SAFE_1014' assets/ritual-cue.js 1       # 말로 인사 울컥할 때 — 디렉터가 보고 구호로 넘긴다(fallback) · 이야기 안심(safe · fbSrc 짝)
 chk 'TRIB_SAY_SAFE_1014' assets/ritual-story.js 1
 chk 'HUG_HOLD_1014' assets/ritual-story.js 1          # 포옹 팁 «2~3초쯤 그대로 머물러 주세요»(자료 O · V · J)
@@ -8702,9 +8702,9 @@ chk 'SOURCE_BEST_1015' assets/ritual-open.js 3
 chk 'SOURCE_BEST_1015' assets/ritual-cue.js 1
 chk '두 가정의 따뜻한 마음이 하나의 불꽃이 되었습니다.' assets/ritual-open.js 2   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «두 가족의 마음이 하나로 모여, 밝은 빛이 되었습니다.…» · 옛 주석 화촉 맺는 말 95 · G2 6 표 7 추천 1
 chk "candleOutFormal: '두 가정의 따뜻한 마음이 하나의 불꽃이 되었습니다.'" assets/ritual-open.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «두 가정의 마음이 하나의 불꽃이 되었습니다.…» · 옛 주석 140(격식 날) · T1 «따뜻한» 뺌
-chk '뜨거운 박수와 함성으로, 두 사람을 맞이해 주시기 바랍니다. 신랑 신부, 입장!' assets/ritual-data.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «오늘의 주인공을, 앞으로 모시겠습니다.…» · 옛 주석 입장 B · G2 4 선창 4 # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «06 서로를 너무나도 잘 이해하는 신랑과 신부가 이제 하나 되어…»
-chk '뜨거운 박수와 함성으로, 두 사람을 맞이해 주시기 바랍니다. 신랑 신부, 입장!' order-preview.html 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «오늘의 주인공을, 앞으로 모시겠습니다.…» # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «06 서로를 너무나도 잘 이해하는 신랑과 신부가 이제 하나 되어…»
-chk '맞절은 단순한 인사가 아닙니다. 기쁠 때나 어려울 때나, 서로의 곁을 지키겠다는 약속이자,' assets/ritual-open.js 1   # [B2_GEUL_02_05 2026-11-06] 시선 문장 걷음 ·   # ★[BASE_SWAP_1023 검토 156] 기본 ↔ 예시 2 · ★[REVIEW29_1023 검토 153] 자료 글로 옮김 · ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «두 분, 서로의 눈을 바라봐 주세요.…» · 옛 주석 맞절 132 · S 1부 6 단어 바꿈 # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «132 맞절은 단순한 인사가 아닌, 기쁠 때나 어려울 때나 서로의 곁을 지키며 …»
+chk '서로를 너무나도 잘 이해하는 신랑과 신부가 이제 하나 되어' assets/ritual-data.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «오늘의 주인공을, 앞으로 모시겠습니다.…» · 옛 주석 입장 B · G2 4 선창 4
+chk '서로를 너무나도 잘 이해하는 신랑과 신부가 이제 하나 되어' order-preview.html 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «오늘의 주인공을, 앞으로 모시겠습니다.…»
+chk '맞절은 단순한 인사가 아닌, 기쁠 때나 어려울 때나 서로의 곁을 지키며 살아가겠다는 약속이며' assets/ritual-open.js 1   # [B2_GEUL_02_05 2026-11-06] 시선 문장 걷음 ·   # ★[BASE_SWAP_1023 검토 156] 기본 ↔ 예시 2 · ★[REVIEW29_1023 검토 153] 자료 글로 옮김 · ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «두 분, 서로의 눈을 바라봐 주세요.…» · 옛 주석 맞절 132 · S 1부 6 단어 바꿈
 chk "s.text === '잠시 두 사람은 서로의 눈을 바라보며 지금 이 순간을 마음에 담아 보시기 바랍니다.'" scripts/build-typecast-import.mjs 1   # ★[REVIEW29_1023 검토 153] 자료 글로 옮김 · ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «s.text === '두 분, 서로의 눈을 바라봐 주세요.…» · 옛 주석 맞절 뒤 3초 쉼 열쇠 — 글과 함께 바뀌어야 한다(옛 열쇠면 쉼이 조용히 사라진다)
 chk ' thanksIn:"다음은 감사문 낭독이 있겠습니다."' assets/ritual-data.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 « thanksIn:"감사문 낭독이 있겠습니다.…» · 옛 주석 감사문 여는 말 · 서약과 같은 틀   # [RETAKE_168_1030]
 chk ' song:"두 사람의 앞날을 축복하는 축가가 있겠습니다."' assets/ritual-data.js 1   # ★[SONG_OPEN_PLAIN_1023 코워크 10/23] 첫 문장 뺌 · 칩 «담백하게» · ★[SONG_DEF_NN_1023 검토 151-1 2)] 자료 NN 원문(옛 예시 3) · 옛 핀 « song:"다음은 오늘을 위해 틈틈이 준비한 무대가 있겠습니다."» · ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 « song:"축가가 있겠습니다.…» · 옛 주석 축가 여는 말 · 덕담 맺는 말 «…들었습니다» 뒤 «들어 보시겠습니다» 되풀이도 풂   # [MODERN_WORDS_1024 검토 164] 새 글
@@ -11704,7 +11704,7 @@ nochk '다 듣고 나서,' 'docs/plans/식순연구/배역_예시_대사.txt'
 #     그 결은 지키고 사진 허락만 같이 붙였다. 두 판을 같은 문장으로 통일하지 말 것.
 chk 'PHOTO_OK' scripts/apply-photo-ok.mjs 1   # ★넣은 날부터 1개뿐이었다
 # ★[SOURCE_BEST_1015 라운드 5] 사진 허락(PHOTO_FREE)은 1분 전에서 10분 전으로 옮겼다(자료 G4 분배 · 1분 전 바로 뒤 사진 올리기 84 는 그대로)
-chk '마음껏 사진으로 담아 주세요.' assets/ritual-data.js 1   # [MODERN_WORDS_1024 검토 164] 새 글 # ★[NARR_PR1_TEXT_1205] 2 → 1 — 02 나레이션 판은 녹음 대본 글(«사진과 영상으로 마음껏 남겨») · 두 분 판만 이 글
+chk '마음껏 사진으로 담아 주세요.' assets/ritual-data.js 2   # [MODERN_WORDS_1024 검토 164] 새 글
 chk '마음껏 사진으로 담아 주세요.' 'docs/plans/식순연구/배역_예시_대사.txt' 1   # [MODERN_WORDS_1024 검토 164] 새 글
 chk '안내 페이지의 사진 올리기를 통해, 간직하신 장면을 신랑 신부에게 보내실 수 있습니다.' assets/ritual-cue.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «안내 페이지의 사진 올리기로, 여러분의 시선이 담긴 장면을 신…» · 옛 주석 ★[PHOTO_ASK_R6_1016 라운드 6] G4 표 2 다정 단어 둘 바꿈
 nochk '같은 장면도, 계신 곳마다 다르게 담깁니다.' assets/ritual-cue.js   # ★[NAR_ENGINE_1014] 10/14 원고 3단계(지적 4 · 플레이 01) · 낫표 없이 이름만
@@ -14839,8 +14839,8 @@ nochk '그다음 신랑 어머님께 마이크를 건네 드려요' assets/ritua
 chk 'STEPMOM_RETIRE' scripts/sent-lib.mjs 1
 chk 'STEPMOM_RETIRE' scripts/audit/sent-lib-check.mjs 1
 # [TOAST_TEXT_2 · VOW_CHORUS_TEXT_2 2026-09-26 코워크 회신 8 덧 6] 사장님이 녹음하며 고친 축배 한 줄 · 서약 합창 = 배역 대본 · 녹음
-chk "신랑 신부가 선창하면, 다 함께 '위하여'라고 외쳐 주세요." assets/ritual-data.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «두 분이 위하여, 하시면 함께 위하여, 하고 답해 주세요.…» · 옛 주석 ★[NAR_B2_1014] 40 도 원고 3판 글(76 과 같은 꼴 · 사장님 10/3 REDUB_1003 «두 분이 위하여, 하시면 함께 위하여») · 옛 [REDUB_1003] 76(nar2)은 사장님 10/3 재녹음으로 «두 분이 위하여, 하시면 함께 위하여» — nar 한 곳만 남는다 # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «40 신랑 신부가 선창하면 '위하여'라고 해 주세요.…»
-chk '신랑 신부가 선창하면, 다 함께 «위하여»라고 외쳐 주세요.' assets/ritual-open.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «두 분이 잔을 들어 위하여, 하시면 다 함께 위하여, 하고 답…» # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «40 신랑 신부가 선창하면 «위하여»라고 해 주세요.…»
+chk "신랑 신부가 선창하면 '위하여'라고 해 주세요." assets/ritual-data.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «두 분이 위하여, 하시면 함께 위하여, 하고 답해 주세요.…» · 옛 주석 ★[NAR_B2_1014] 40 도 원고 3판 글(76 과 같은 꼴 · 사장님 10/3 REDUB_1003 «두 분이 위하여, 하시면 함께 위하여») · 옛 [REDUB_1003] 76(nar2)은 사장님 10/3 재녹음으로 «두 분이 위하여, 하시면 함께 위하여» — nar 한 곳만 남는다
+chk '신랑 신부가 선창하면 «위하여»라고 해 주세요.' assets/ritual-open.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «두 분이 잔을 들어 위하여, 하시면 다 함께 위하여, 하고 답…»
 nochk "두 분이 위하여, 하시면 다 함께" assets/ritual-data.js   # [REDUB_1003] 옛 판(TOAST_TEXT_2 이전)만 막는다 · 76 새 문안 «…하시면 함께 위하여»는 사장님 10/3 결정
 chk 'var VOWBOTH=\["저희 두 사람은 서로를 존중하고 아끼며, 세월이 흘러도 변함없는 사랑을 이어갈 것을 약속합니다."\];' assets/ritual-data.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «var VOWBOTH=."이 약속, 꼭 지키겠습니다.","가까…»
 chk 'var VOWBOTH=\["저희 두 사람은 서로를 존중하고 아끼며, 세월이 흘러도 변함없는 사랑을 이어갈 것을 약속합니다."\];' order-preview.html 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «var VOWBOTH=."이 약속, 꼭 지키겠습니다.","가까…»
@@ -15610,8 +15610,8 @@ if command -v node >/dev/null 2>&1; then
 fi
 # ★★[ENTRY_E_KK_1018 2026-10-18 자료 루프 첫 판] 입장 «다정하게» = KK(업체 사회자 «신랑 신부 동시 입장» 소개) — 종전 글은 개인 창작 글 인용 표기 자료와 같아 걷었다 · 되살리지 않는다
 chk 'ENTRY_E_KK_1018' assets/ritual-data.js 1
-chk '두 사람을 맞이해 주시기 바랍니다. 신랑 신부, 입장!' assets/ritual-data.js 1 # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «06 오늘의 주인공을 여러분께 소개합니다…»
-chk '두 사람을 맞이해 주시기 바랍니다. 신랑 신부, 입장!' order-preview.html 1 # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «06 오늘의 주인공을 여러분께 소개합니다…»
+chk '오늘의 주인공을 여러분께 소개합니다' assets/ritual-data.js 1
+chk '오늘의 주인공을 여러분께 소개합니다' order-preview.html 1
 nochk '사랑일지도 모른다고 걸음을 멈춰' assets/ritual-data.js
 nochk '사랑일지도 모른다고 걸음을 멈춰' order-preview.html
 # ★[NARR_LOOP_1018 첫 판] 선언 맺는 말 예시 3 · 4(T2 · U1) · 편지 예시 4(OO) · 소리 197 ~ 200 · RR 39 «부부가 되었습니다»는 수행문이라 쓰지 않는다(DECLARE_BY_PERSON)
@@ -15950,7 +15950,7 @@ chk "if (bc.k === 'song' && bn.k === 'tribute' && !BRIDGE_OPEN.test(_nxT) && !(O
 chk "&& (bn.k === 'song' || !CLAP_ASK.test(_nxT))) _more.push('bridge-b10-speech-clap');" assets/ritual-cue.js 1   # [B2_FIX_NA_35 2026-11-06] 축사 → 축가는 여는 말이 박수를 청해도 246 · 그 밖은 종전 ⑤
 chk 'TOAST_PUTDOWN_1018' assets/ritual-cue.js 1
 chk "→ 음악 → 하객이 잔을 내려놓음 · 두 분도 잔을 건넴'" assets/ritual-story.js 1   # ★[REVIEW26_1023 검토 150] 옛 핀 «chk "'하객이 잔을 내려놓음 · 두 분도 잔을 건넴'"»
-chk '부부로서 나아갈 첫 길을, 양가 아버님께서 환하게 밝혀 주시겠습니다' assets/ritual-open.js 1   # [J177_151_NEW_1201] 2 → 1 — 151 어머님 판은 CEO 23:56 새 글(대표님 00:15 «좋아요») · 아버님 판 한 곳만 남는다 · ★[SRC_ALL_1023 검토 144 · 사장님 10/23 «자료집 글로만»] 151 · 154 = 자료 G 원문 되돌림(옛 핀 «밝혀 주시겠습니다» 3 · 남은 하나는 쉬는 parents 판) # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «154 기원하며 축복의 불을 밝혀 주시겠습니다…»
+chk '기원하며 축복의 불을 밝혀 주시겠습니다' assets/ritual-open.js 1   # [J177_151_NEW_1201] 2 → 1 — 151 어머님 판은 CEO 23:56 새 글(대표님 00:15 «좋아요») · 아버님 판 한 곳만 남는다 · ★[SRC_ALL_1023 검토 144 · 사장님 10/23 «자료집 글로만»] 151 · 154 = 자료 G 원문 되돌림(옛 핀 «밝혀 주시겠습니다» 3 · 남은 하나는 쉬는 parents 판)
 # ★[SRC_ALL_1023 검토 144 · 사장님 10/23 «자료집 글로만»] 옛 nochk «밝히겠습니다» 걷음(위 줄이 지킨다)
 chk 'MOOD_FIT_1018' assets/ritual-cue.js 2
 chk 'var MOOD_SHIFT = { matjeol: \[0, 1, 3, 2\]' assets/ritual-cue.js 1   # ★[BASE_SWAP_1023 검토 156] 기본 ↔ 예시 2
@@ -20179,7 +20179,7 @@ chk 'TOAST_40_OPEN_1013' assets/ritual-open.js 1
 chk 'TOAST_40_OPEN_1013' scripts/audit/open-course.mjs 4
 chk 'TOAST_40_OPEN_1013' scripts/audit/listen-page.mjs 1
 chk "T.toast = 'toast';" assets/ritual-cue.js 1                                          # 새 코스 축배 = 40 축배 판 글
-chk "toast: { slug: 'toast-toast', screen: '다음은 신랑 신부의 영원한 사랑과 행복을 위하여, 다 같이 축배를 들겠습니다." assets/ritual-open.js 1   # ★[REVIEW30_1023 검토 154] 자료 글로 옮김 · ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «toast: { slug: 'toast-toast', scre…» · 옛 주석 ★[NAR_B2_1014] 원고 3판(닫는 인사 «마지막 박수» 뒤라 «마지막으로» 걷음) # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «40 toast: { slug: 'toast-toast', screen: '다…»
+chk "toast: { slug: 'toast-toast', screen: '다음은 신랑 신부의 영원한 사랑과 행복을 위하여 다 같이 축배를 들도록 하겠습니다." assets/ritual-open.js 1   # ★[REVIEW30_1023 검토 154] 자료 글로 옮김 · ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «toast: { slug: 'toast-toast', scre…» · 옛 주석 ★[NAR_B2_1014] 원고 3판(닫는 인사 «마지막 박수» 뒤라 «마지막으로» 걷음)
 nochk "toast: { slug: 'toast-both-b'" assets/ritual-open.js                              # ★76(케이크 판 글)을 축배 대표 줄로 되돌리지 말 것
 chk 'NO_REHEARSAL_1013' assets/ritual-data.js 1
 chk 'NO_REHEARSAL_1013' order-preview.html 1
@@ -20272,7 +20272,7 @@ chk 'LINE_R1_1014' assets/ritual-open.js 3
 chk 'LINE_R1_1014' assets/ritual-story.js 5   # [CANDLE_FOUR_OFF_1019] 네 분 장면을 걷어 6 → 5
 chk 'LINE_R1_1014' scripts/audit/open-course.mjs 2
 chk 'LINE_R1_1014' scripts/audit/ghi-polish.mjs 1
-chk '"잠시 후 신랑 신부의 결혼식이 시작됩니다. 오늘의 모습은 사진과 영상으로 마음껏 남겨, 두 사람에게 선물해 주세요."' assets/ritual-data.js 1   # ★[REVIEW31_1023 검토 157-1] 01 · 02 = G4 표 2 «다정» 판 · [GUEST_TRIM_1019] 셋째 문장을 걷어 받은 녹음 글로   # ★[AI_FIRST_PERSON_1018] 두 분 판은 1인칭   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «저희 예식이 십 분 뒤에 시작됩니다. 오늘의 순간은 자연스러운…»   # [GUEST_FLESH_1019] 셋째 문장을 붙였다   # ★[SRC_ALL_1023 검토 144] 자료집 글로만(옛 핀 «오늘 하루는 자연스러운…»)  # ★[REVIEW33_1023 검토 159] 실제 자료 글로 바뀜(옛 핀 글 이 줄에 있었음)   # [MODERN_WORDS_1024 검토 164] 새 글   # ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15 «핀을 새 글로»] 대표님 FINAL2 11/14 확정 문정 글 — 옛 «"잠시 후 신랑 신부의 결혼식이 진행될 예정입니다. 오늘 하루의 자연스러…» # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «02 "잠시 후 신랑 신부의 결혼식이 시작됩니다. 오늘 하루의 자연스러운 모습…»
+chk '"잠시 후 신랑 신부의 결혼식이 시작됩니다. 오늘 하루의 자연스러운 모습을, 곁에서 마음껏 사진으로 담아 주세요."' assets/ritual-data.js 1   # ★[REVIEW31_1023 검토 157-1] 01 · 02 = G4 표 2 «다정» 판 · [GUEST_TRIM_1019] 셋째 문장을 걷어 받은 녹음 글로   # ★[AI_FIRST_PERSON_1018] 두 분 판은 1인칭   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «저희 예식이 십 분 뒤에 시작됩니다. 오늘의 순간은 자연스러운…»   # [GUEST_FLESH_1019] 셋째 문장을 붙였다   # ★[SRC_ALL_1023 검토 144] 자료집 글로만(옛 핀 «오늘 하루는 자연스러운…»)  # ★[REVIEW33_1023 검토 159] 실제 자료 글로 바뀜(옛 핀 글 이 줄에 있었음)   # [MODERN_WORDS_1024 검토 164] 새 글   # ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15 «핀을 새 글로»] 대표님 FINAL2 11/14 확정 문정 글 — 옛 «"잠시 후 신랑 신부의 결혼식이 진행될 예정입니다. 오늘 하루의 자연스러…»
 chk '"시작 오 분 전입니다."' assets/ritual-data.js 2   # [GUEST_FLESH_1019] 둘째 문장(입장 준비)을 붙였다 · 첫 문장은 그대로   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «저희 예식까지 오 분 남았습니다.…»   # ★[REVIEW26_1023 검토 150] 옛 핀 «chk '"시작 오 분 전입니다. ' assets/ritual-data.»
 nochk '저희가 들어갈 때, 따로 일어서실 것 없습니다' assets/ritual-data.js
 nochk '저희가 들어갈 때, 따로 일어서실 것 없습니다' order-preview.html 1   # 남는 한 줄 = EX_OLD_1006(옛 글)
@@ -21065,7 +21065,7 @@ chk 'REVIEW30_1023' assets/ritual-open.js 2
 chk "'이상으로 신랑 신부의 결혼식을 모두 마치겠습니다. 바쁘신 가운데" assets/ritual-open.js 1
 chk "'살면서 이렇게 뜨거운 응원과 축하를 받는 일이 또 얼마나 있을까요? 오늘 이 순간을 빛내 주신 여러분" assets/ritual-open.js 1   # ★[IG_CLOSE_1024 사장님 릴스] 186 새 글 · 옛 핀 «이것으로 … 이전에도»
 nochk '일가친척, 친구, 직장 동료분들께서는 모두 단상 앞으로' assets/ritual-open.js   # [MODERN_WORDS_1024 검토 164] 새 글 · ★[CLOSING_LINE_1031 검토 178] 219 줄은 걷었다(사진 모으는 말은 작가님 몫)
-chk 'nar:"다음은 신랑 신부의 영원한 사랑과 행복을 위하여, 다 같이 축배를 들겠습니다.' assets/ritual-data.js 1 # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «40 nar:"다음은 신랑 신부의 영원한 사랑과 행복을 위하여 다 같이 축배를…»
+chk 'nar:"다음은 신랑 신부의 영원한 사랑과 행복을 위하여 다 같이 축배를 들도록 하겠습니다.' assets/ritual-data.js 1
 chk "nar:\"다음은 신랑 신부의 영원한 사랑과 행복을 위하여" order-preview.html 1
 
 # ★[BASE_SWAP_1023 검토 156] 화촉 어머님 기본 «담백하게»(151) · 맞절 기본 «격식 있게»(160) — 소리 번호는 글을 따라 그대로 · 옛 초안의 «1»은 기본으로 옮긴다
@@ -21196,7 +21196,7 @@ chk '다음은 성혼 선언입니다. 오늘의 성혼 선언은 신랑 신부�
 nochk '선언을 맡아 주실 분께 박수와 환호 부탁드립니다!' assets/ritual-open.js
 chk '두 사람의 약속이 확인되었습니다. 부부로서 첫 발걸음을 내딛는 두 사람에게 힘찬 박수 부탁드립니다!' assets/ritual-open.js 1
 chk '다음은 축사입니다. 큰 박수로 맞아 주세요!' assets/ritual-open.js 1
-chk '어느덧 부모님께 인사드리는 순간이 왔습니다. 오늘은 눈물보다 기쁨으로, 이 시간을 채워 보겠습니다.' assets/ritual-open.js 1 # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «259 이제 부모님께 인사드릴 시간입니다. 눈물보다 웃음으로 인사드리겠습니다.…»
+chk '이제 부모님께 인사드릴 시간입니다. 눈물보다 웃음으로 인사드리겠습니다.' assets/ritual-open.js 1
 nochk "'다음은 신랑 신부가 부탁드린 분께서 성혼을 선포해 주실 텐데요" assets/ritual-open.js
 nochk "'어느덧 부모님께 인사 드리는 순간이 왔습니다" assets/ritual-open.js
 # ── 2026-10-24 [NO_FORCED_JOKE_1024 사장님 «억지로 웃기려고 하지 마»] 억지로 웃기려는 글 금지 · 유머 칩도 웃음은 하객이 만드는 것 · 예시 글은 진심 한 줄로 — 163 의 717 · 718 바꾸기 걷음
@@ -21571,11 +21571,11 @@ nochk "^  clearToken();$" mypage.html   # [RELOGIN_KEEP] 로그인 풀림(_errGo
 if command -v node >/dev/null 2>&1; then node scripts/audit/vc-fix6-1030.mjs >/dev/null 2>&1; _vf6=$?; if [ "$_vf6" != 0 ]; then echo 'FAIL vc-fix6-1030: AI 목소리 6차 점검(로그인하기 뒤 초안 · 옛 목록 답 · 늦은 재생 결과 · 멈춤 중 시각 큐) 판정이 어긋났습니다 — node scripts/audit/vc-fix6-1030.mjs'; fail=1; else echo "ok vc-fix6-1030 ($_vf6)"; fi; fi
 
 # ── 2026-10-30 [RETAKE_168_1030 검토 168 사장님] 나레이션 다시 받기 묶음(글만 · 녹음은 따로) — 무음 부탁 · 안내 음성 · 증인이십니다 · 안녕하세요 · 입장 A · E · 맞절 252 · 감사 인사 228 · 229 · «천천히» 넷 걷기 · 반지 170 · 축가 209 · «맞절!» → «맞절.»(구호 검사도 «맞절.»을 구호로 본다)
-chk '신랑 신부, 서로 마주 보고 서 주십시오. 평생 아끼고 지켜 주겠다는 약속을 담아, 첫인사를 나누겠습니다. 신랑 신부… 맞절.' assets/ritual-open.js 1   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) 맞절 구호 «신랑 신부… 맞절.» — 옛 «신랑 신부, 맞절.» # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «252 신랑 신부, 서로 마주 보고 서 주십시오. 평생을 함께할 동반자로서, 서…»
+chk '신랑 신부, 서로 마주 보고 서 주십시오. 평생을 함께할 동반자로서, 서로를 아끼고 존중하는 마음을 담아 인사하겠습니다. 신랑 신부… 맞절.' assets/ritual-open.js 1   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) 맞절 구호 «신랑 신부… 맞절.» — 옛 «신랑 신부, 맞절.»
 chk '오늘 모든 안내는 신랑 신부가 미리 준비한 목소리로 진행돼요.' assets/ritual-open.js 2   # ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15 «핀을 새 글로»] 대표님 FINAL2 11/14 확정 문정 글 — 옛 «오늘 모든 안내는 신랑 신부가 미리 준비한 안내 음성으로 진행됩니다.…»
 chk '먼저 신랑님께서는 다시 한번 프러포즈하는 마음으로, 신부님의 왼손 약지에 반지를 끼워 주세요. 이번에는 신부님께서도 그 마음에 답하듯, 신랑님께 반지를 끼워 주세요.' assets/ritual-open.js 1   # [RING_HONOR_1031 검토 179 덧] 존칭 «신랑님 · 신부님»(자료 S 원본과 같은 존칭)
 chk '그럼 마음을 담아 준비한 노래, 큰 박수로 맞아 주세요.' assets/ritual-open.js 1
-chk '나란히 내딛는 이 짧은 걸음은, 두 사람의 인생에서 가장 빛나고, 가장 오래 기억될 한 장면입니다.' assets/ritual-data.js 1 # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «09 나란히 내딛는 이 짧은 걸음은 두 사람의 인생에서 가장 빛나는, 또 가장…»
+chk '나란히 내딛는 이 짧은 걸음은 두 사람의 인생에서 가장 빛나는, 또 가장 기억에 남는 한 장면이 될 겁니다.' assets/ritual-data.js 1
 chk 'RETAKE_168_1030' scripts/audit/guho-one-take.mjs 1
 nochk '신랑 신부, 맞절!' assets/ritual-open.js
 nochk '두 분, 천천히 읽어 주세요.' assets/ritual-open.js
@@ -21907,7 +21907,7 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/clip-status.mjs >/de
 chk 'LISTEN_FIX_1031' assets/ritual-open.js 1
 chk 'LISTEN_FIX_1031' assets/ritual-data.js 1
 chk 'LISTEN_FIX_1031' assets/ritual-cue.js 1
-chk '양가 아버님, 맞절. 이어서, 하객 여러분께 인사. 고맙습니다. 자리로 돌아가셔도 좋습니다.' assets/ritual-open.js 1 # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «146 양가 아버님, 맞절. 양가 아버님 하객분들께 인사!…»
+chk '양가 아버님, 맞절. 양가 아버님 하객분들께 인사!' assets/ritual-open.js 1
 nochk '마음껏 셔터를 눌러 주세요' assets/ritual-open.js
 nochk "screen: '자, 다음은 신랑 신부의 영원한" assets/ritual-open.js
 nochk "two: '양가 어머님 맞절." assets/ritual-open.js
@@ -25864,16 +25864,5 @@ chk 'CI_LIGHT_1205' docs/rules/배포.md 1
 chk '하객석은 지정석' api/_kb.js 1   # [SEAT_ASSIGNED_1205] 1-0 결정 · 챗봇이 «아무 데나 앉아도 되나요?»에 지정석이라고 답한다
 # ★★[NARR_KEEP_1205] 나레이션 소리 지우기 0 · 덮을 땐 옛 판을 _src/picks/<번호_슬러그>/past/ 에 — PR 마다 CI 가 base 와 대어 본다(가벼운 판에서도) · 여기서는 깨 보기만
 chk 'NARR_KEEP_1205' scripts/audit/narr-keep.mjs 1
-# ★★[KEEP_SLOT_1205 · CEO 23:37 «하나라도 잃지 않게» ④] 반영 PR1 로 문장 수가 바뀐 27클립 — 문장 창고 옛 자리는 지우지(--prune) · 옮겨 덮지(--rebind) 않는다 · 목록 docs/plans/식순연구/창고보관_1205.json
-chk 'KEEP_SLOT_1205' scripts/sent-lib.mjs 3
-chk 'KEEP_SLOT_1205' scripts/audit/sent-lib-check.mjs 2
-chk 'KEEP_SLOT_1205' scripts/audit/guho-one-take.mjs 1
-chk '"clips"' 'docs/plans/식순연구/창고보관_1205.json' 1
-# ★[NARR_PR1_TEXT_1205] 반영 PR1 — 글 27줄을 대표님 11/30 고른 소리(녹음 대본)에 맞춤 · 흐름 쉼 옛 열쇠는 hold_1205 에 보관(지우지 않음)
-chk '"hold_1205"' 'docs/plans/식순연구/흐름쉼_1023.json' 1
-chk 'NARR_PR1_TEXT_1205' scripts/audit/pv-lead-k3.mjs 1
-chk 'NARR_PR1_TEXT_1205' scripts/audit/pv-out-1122.mjs 1
-chk 'NARR_PR1_TEXT_1205' scripts/audit/close-c-go-1122.mjs 1
-chk 'NARR_PR1_TEXT_1205' scripts/audit/narr-words.mjs 2   # 246 W1 · W7 · 263 → 154 «오늘의» 한 겹침만(대표님 11/30 녹음 대본 · 이음은 대표님 귀 확인 대기)
 chk 'node scripts/audit/narr-keep.mjs --base "${{ github.event.pull_request.base.sha }}"' .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/narr-keep.mjs --selftest >/dev/null 2>&1 || { echo 'FAIL narr-keep 깨 보기: 지움 · 이름 바꿈 · 옛 판 없는 덮어쓰기를 못 잡는다 — node scripts/audit/narr-keep.mjs --selftest'; fail=1; }; fi

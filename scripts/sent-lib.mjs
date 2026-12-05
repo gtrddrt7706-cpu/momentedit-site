@@ -307,8 +307,6 @@ function importFrom(src) {
    ★폐지한 클립(RETIRED)은 «대장에 남아 있다» — 번호를 지키려고 일부러 남긴 것이다.
      그러니 여기서 안 지워진다. 지워지는 것은 «문장이 실제로 사라진» 자리뿐이다.
    ★기본은 미리보기다. --write 를 붙여야 지운다. */
-/* ★★[KEEP_SLOT_1205] 창고 보관 클립 — 지우지도(--prune) · 자리를 옮겨 덮지도(--rebind) 않는다(docs/plans/식순연구/창고보관_1205.json) */
-const KEEP_SLOT = (() => { try { return new Set(JSON.parse(fs.readFileSync(P('docs/plans/식순연구/창고보관_1205.json'), 'utf8')).clips); } catch (e) { return new Set(); } })();
 function prune() {
   const j = loadIdx();
   const live = new Set(slots.map((s) => s.id));
@@ -321,7 +319,7 @@ function prune() {
      ★대장(_index.json) 줄도 함께 남긴다 — 소리만 남고 어느 문장이었는지 잃으면 반쪽이다. */
   /* ★RETIRED_CLIP 은 이 파일이 **이미 갖고 있다**(59행 [SENT_RETIRED]). 새로 읽지 않는다 —
      같은 것을 두 번 읽으면 언젠가 둘이 갈라진다. 실제로 두 번째 판을 만들다 이 줄을 발견했다. */
-  const isRetired = (id) => RETIRED_CLIP.has(String(id).replace(/^\d+_/, '').replace(/#\d+$/, '')) || KEEP_SLOT.has(String(id).replace(/#\d+$/, ''));   // [KEEP_SLOT_1205] 보관 클립도 남긴다
+  const isRetired = (id) => RETIRED_CLIP.has(String(id).replace(/^\d+_/, '').replace(/#\d+$/, ''));
   const all = Object.keys(j.slots || {}).filter((id) => !live.has(id));
   const kept = all.filter(isRetired);
   const dead = all.filter((id) => !isRetired(id));
@@ -495,7 +493,6 @@ function rebind() {
   let moved = 0, keptStale = 0; const left = [], plan = [];
   for (const [key, list] of byClip) {
     if (want && !want.has(key)) continue;
-    if (KEEP_SLOT.has(key)) { keptStale++; continue; }   // ★[KEEP_SLOT_1205] 보관 클립은 자리를 옮기지 않는다(옮기면 그 자리의 옛 소리를 덮는다)
     /* 이 클립에 창고가 들고 있는 것 — ★«창고 대장»에서 훑는다. 지금 자리 번호로 훑으면
        문장이 줄었을 때 «옛 마지막 번호»를 못 본다(첫 판이 그래서 #39 를 놓쳤고,
        「모먼트에디트 올림.」이 다시 받아야 할 것으로 잘못 떴다). */
