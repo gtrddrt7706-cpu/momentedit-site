@@ -3670,16 +3670,17 @@ var DN_CFG_KEYS = ['TYPECAST_API_KEY', 'DN_NAME', 'DN_VOICE_ID', 'DN_BODY', 'DN_
 var DN_CFG_TAB = '설정 넣기';
 function dnConfigSetMe() { _requireAdmin();   // [DN_CFG_SET_1205] 편집기 · 인자 없음
   var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(DN_CFG_TAB), p = PropertiesService.getScriptProperties();
-  if (!sh) { sh = ss.insertSheet(DN_CFG_TAB); sh.getRange(1, 1, 1, 3).setValues([['키', '값', '결과']]); console.log('[DN_CFG_SET_1205] «' + DN_CFG_TAB + '» 탭을 만들었어요 · A 키 | B 값을 적고 다시 돌려 주세요'); return { ok: true, made: true, put: [], skip: [], state: _dnCfgState_() }; }
+  if (!sh) { sh = ss.insertSheet(DN_CFG_TAB); sh.getRange('A:B').setNumberFormat('@'); sh.getRange(1, 1, 1, 3).setValues([['키', '값', '결과']]); console.log('[DN_CFG_SET_1205] «' + DN_CFG_TAB + '» 탭을 만들었어요 · A 키 | B 값을 적고 다시 돌려 주세요'); return { ok: true, made: true, put: [], skip: [], state: _dnCfgState_() }; }
+  sh.getRange('A:B').setNumberFormat('@');   // [DN_CFG_SET_1205 7-0 ②] 일반 텍스트 — 0.90 · 12-05 · = 로 시작하는 글을 시트가 숫자 · 날짜 · 수식으로 바꾸지 않게(손으로 만든 탭도 다음 줄부터)
   var last = sh.getLastRow(), put = [], skip = [], at = fmtKST(new Date());
   if (last >= 2) {
-    var rows = sh.getRange(2, 1, last - 1, 2).getValues();
+    var rows = sh.getRange(2, 1, last - 1, 2).getDisplayValues();   // [DN_CFG_SET_1205 7-0 ②] 적은 그대로(getValues 는 0.90 → 0.9 · 날짜 → Date)
     for (var i = 0; i < rows.length; i++) {
       var k = String(rows[i][0] == null ? '' : rows[i][0]).trim(), v = String(rows[i][1] == null ? '' : rows[i][1]).replace(/^\s+|\s+$/g, ''), row = i + 2, msg;
       if (!v) continue;   // 값이 빈 줄은 건드리지 않는다(지난 결과 그대로)
-      if (DN_CFG_KEYS.indexOf(k) < 0) { msg = '허용 밖 키 · 안 넣음'; skip.push({ key: k.slice(0, 40), why: 'notAllowed' }); }
+      if (DN_CFG_KEYS.indexOf(k) < 0) { msg = '허용 밖 키 · 안 넣음'; skip.push({ row: row, why: 'notAllowed' }); /* [DN_CFG_SET_1205 7-0 ①] 허용 밖 키는 이름도 안 싣는다(키 칸에 비밀값을 잘못 넣어도 안 샘) · 줄 번호만 */ }
       else if (v === '지움') { p.deleteProperty(k); msg = '지움'; put.push({ key: k, len: 0, del: true }); }
-      else if (k === 'DN_BODY' && !_dnCfgJsonOk_(v)) { msg = 'JSON 이 아니라 안 넣음'; skip.push({ key: k, why: 'badJson' }); }
+      else if (k === 'DN_BODY' && !_dnCfgJsonOk_(v)) { msg = 'JSON 이 아니라 안 넣음'; skip.push({ row: row, key: k, why: 'badJson' }); }
       else { p.setProperty(k, v); msg = '넣음 · 길이 ' + v.length; put.push({ key: k, len: v.length }); }
       sh.getRange(row, 2).clearContent(); sh.getRange(row, 3).setValue(msg + ' · ' + at);   // 값 칸은 어느 경우든 바로 비운다
       console.log('[DN_CFG_SET_1205] ' + (k && DN_CFG_KEYS.indexOf(k) > -1 ? k : '(허용 밖 키)') + ' — ' + msg);   // 값 · 허용 밖 키 이름은 로그에 안 남긴다

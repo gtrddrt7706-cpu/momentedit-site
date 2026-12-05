@@ -25640,3 +25640,7 @@ nochk 'dnConfigSetMe:' automation/admin/admin.gs   # 관리 화면 입구(adminC
 chk 'DN_CFG_SET_1205' scripts/audit/dn-name-1201.mjs 2
 chk 'DN_PEAK_1205' scripts/audit/dn-name-1201.mjs 2
 chk 'dnConfigSetMe' docs/rules/gas.md 1
+chk "sh.getRange('A:B').setNumberFormat('@');" automation/platform/80_production.gs 2   # [DN_CFG_SET_1205 7-0 ②] 만들 때 · 돌 때 A:B 일반 텍스트
+chk ".getDisplayValues();   // \[DN_CFG_SET_1205 7-0 ②\]" automation/platform/80_production.gs 1   # 적은 그대로 읽기
+chk "skip.push({ row: row, why: 'notAllowed' });" automation/platform/80_production.gs 1   # [DN_CFG_SET_1205 7-0 ①] 허용 밖 키 이름은 반환에 안 싣는다
+nochk "skip.push({ key: k.slice(0, 40), why: 'notAllowed' });" automation/platform/80_production.gs

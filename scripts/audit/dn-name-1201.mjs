@@ -12,7 +12,7 @@
    ⑩ 토막 꼭대기 [DN_PEAK_1205] — 0.89(−1 dBFS) 넘으면 실패 · 파일 0 · 셈은 함 · 16 · 24 · 32비트 실수 재기
    ⑪ 설정 넣기 [DN_CFG_SET_1205] — 탭 만들기 · 허용 키만 · 값 칸 바로 비움 · 로그 · 결과 · 돌려주는 값에 값 없음 · 첫 줄 _requireAdmin
    ⑨ 하루 상한 [DN_DAY_MAX_1205] — 부부당 · 전체 · 넘으면 V1 · 다시 안 만드는 판은 안 셈 · 실패도 셈 · 날이 바뀌면 새로
-   깨 보기: MUT=cfgany(허용 밖 키도 넣음) · cfglog(값을 로그에) · cfgkeep(값 칸 안 비움) → ⑪ 빨강 · MUT=nopeak(꼭대기 안 잼) → ⑩ 빨강 · MUT=nocap(상한 없음) → ⑨ 빨강 · MUT=nogap(이름 뒤 무음 0) → ③ 빨강 · MUT=nofmt(꼴 검사 없음) → ⑦ 빨강 · MUT=nocache → ④ 빨강
+   깨 보기: MUT=cfgnofmt(탭을 일반 텍스트로 안 둠) · cfgraw(getValues) · cfgkey(허용 밖 키 이름을 반환에) · cfgany(허용 밖 키도 넣음) · cfglog(값을 로그에) · cfgkeep(값 칸 안 비움) → ⑪ 빨강 · MUT=nopeak(꼭대기 안 잼) → ⑩ 빨강 · MUT=nocap(상한 없음) → ⑨ 빨강 · MUT=nogap(이름 뒤 무음 0) → ③ 빨강 · MUT=nofmt(꼴 검사 없음) → ⑦ 빨강 · MUT=nocache → ④ 빨강
    종료 코드 0 통과 · 1 실패 */
 import crypto from 'node:crypto';
 import fs from 'node:fs'; import vm from 'node:vm';
@@ -68,7 +68,7 @@ G.UrlFetchApp = { fetch: (url, o) => {
   return { getResponseCode: () => code, getContentText: () => (code === 200 ? '' : '{"detail":"credit"}'), getBlob: () => ({ getBytes: () => bytes }) };
 } };
 /* [DN_CFG_SET_1205] 깨 보기 — 진짜 소스의 dnConfigSetMe 를 바꿔 같은 세계에서 다시 정의한다 */
-{ const M = { cfgany: ['if (DN_CFG_KEYS.indexOf(k) < 0) {', 'if (false) {'], cfglog: ["' — ' + msg);", "' — ' + msg + ' ' + v);"], cfgkeep: ['sh.getRange(row, 2).clearContent(); ', ''] }[process.env.MUT];
+{ const M = { cfgany: ['if (DN_CFG_KEYS.indexOf(k) < 0) {', 'if (false) {'], cfglog: ["' — ' + msg);", "' — ' + msg + ' ' + v);"], cfgkeep: ['sh.getRange(row, 2).clearContent(); ', ''], cfgnofmt: ["sh = ss.insertSheet(DN_CFG_TAB); sh.getRange('A:B').setNumberFormat('@');", 'sh = ss.insertSheet(DN_CFG_TAB);'], cfgraw: ['.getDisplayValues();', '.getValues();'], cfgkey: ["skip.push({ row: row, why: 'notAllowed' });", "skip.push({ row: row, key: k, why: 'notAllowed' });"] }[process.env.MUT];
   if (M) { const src = fs.readFileSync(new URL('../../automation/platform/80_production.gs', import.meta.url), 'utf8'); const a0 = src.indexOf('function dnConfigSetMe()'), a1 = src.indexOf('function _dnCfgJsonOk_'); const fn = src.slice(a0, a1);
     if (!fn.includes(M[0])) { console.log('FAIL 깨 보기 자리를 못 찾음 ' + process.env.MUT); process.exit(1); } vm.runInContext(fn.replace(M[0], M[1]), G); } }
 if (process.env.MUT === 'nopeak') G._dnPeak_ = () => 0;
@@ -156,11 +156,18 @@ try {
       !r1.ok && /너무 커요\(꼭대기 0\.95/.test(r1.error) && AI.length === n0 + 2 && day1.all === 1 && r2.ok && r3.ok, { r1, r2, r3, made: AI.length - n0, day1 }); }
   // ⑪ [DN_CFG_SET_1205] 설정 넣기 — 비공개 시트 «설정 넣기» 탭 · 허용 키만 · 값 칸 바로 비움 · 로그 · 결과에 값 없음
   { const SECRET = 'tc_SECRET_abcdef0123456789', LOGS = []; let TAB = null;
-    const mkTab = (rows) => { const cells = rows.map((r) => r.slice()); return { cells, getLastRow: () => cells.length, getRange: (r, c, nr = 1, nc = 1) => ({
-      getValues: () => cells.slice(r - 1, r - 1 + nr).map((x) => x.slice(c - 1, c - 1 + nc).map((v) => (v == null ? '' : v))),
-      setValues: (vs) => { vs.forEach((x, i) => x.forEach((v, j) => { (cells[r - 1 + i] = cells[r - 1 + i] || [])[c - 1 + j] = v; })); },
-      setValue: (v) => { (cells[r - 1] = cells[r - 1] || [])[c - 1] = v; }, clearContent: () => { (cells[r - 1] = cells[r - 1] || [])[c - 1] = ''; } }) }; };
-    G.SpreadsheetApp = { getActive: () => ({ getSheetByName: (n) => (n === '설정 넣기' ? TAB : null), insertSheet: (n) => (TAB = mkTab([])) }) };
+    /* 시트 흉내 — 칸이 일반 텍스트(A:B '@')가 아니면 적는 순간 숫자 · 날짜로 바뀐다(진짜 시트처럼) · 값 칸 표시는 적은 그대로라고 본다 */
+    const conv = (v) => (typeof v !== 'string' ? v : /^-?\d+(\.\d+)?$/.test(v) ? +v : /^\d{4}-\d{2}-\d{2}$|^\d{1,2}-\d{1,2}$/.test(v) ? { date: v, toString: () => new Date(2027, 4, 15).toString() } : v);
+    const shown = (v) => (v == null ? '' : typeof v === 'object' && v.date ? v.date : String(v));
+    const mkTab = (rows, text) => { const T = { text: !!text, cells: [] }; T.type = (rs) => { rs.forEach((x) => T.cells.push(x.map((v, j) => (j < 2 && !T.text ? conv(v) : v)))); }; T.type(rows);
+      T.getLastRow = () => T.cells.length;
+      T.getRange = (r, c, nr = 1, nc = 1) => (typeof r === 'string' ? { setNumberFormat: (f) => { if (r === 'A:B' && f === '@') T.text = true; } } : {
+        getValues: () => T.cells.slice(r - 1, r - 1 + nr).map((x) => x.slice(c - 1, c - 1 + nc).map((v) => (v == null ? '' : v))),
+        getDisplayValues: () => T.cells.slice(r - 1, r - 1 + nr).map((x) => x.slice(c - 1, c - 1 + nc).map(shown)),
+        setValues: (vs) => { vs.forEach((x, i) => x.forEach((v, j) => { (T.cells[r - 1 + i] = T.cells[r - 1 + i] || [])[c - 1 + j] = v; })); },
+        setValue: (v) => { (T.cells[r - 1] = T.cells[r - 1] || [])[c - 1] = v; }, clearContent: () => { (T.cells[r - 1] = T.cells[r - 1] || [])[c - 1] = ''; } });
+      return T; };
+    G.SpreadsheetApp = { getActive: () => ({ getSheetByName: (n) => (n === '설정 넣기' ? TAB : null), insertSheet: (n) => (TAB = mkTab([], false)) }) };
     const log0 = G.console; G.console = Object.assign({}, log0, { log: (...a) => LOGS.push(a.join(' ')), warn: (...a) => LOGS.push(a.join(' ')) });
     PROPS = { DN_GAP: '0.2' }; TAB = null;
     const own0 = G._isOwnerRun_; G._isOwnerRun_ = () => false; let denied = ''; try { G.dnConfigSetMe(); } catch (e) { denied = String(e.message); }
@@ -169,17 +176,22 @@ try {
     const r0 = G.dnConfigSetMe();
     ok('⑪-1 탭이 없으면 만들고 멈춘다(머리 키 | 값 | 결과)', r0.ok && r0.made && TAB && JSON.stringify(TAB.cells[0]) === JSON.stringify(['키', '값', '결과']), { r0, cells: TAB && TAB.cells });
     TAB = mkTab([['키', '값', '결과'], ['TYPECAST_API_KEY', SECRET, ''], ['DN_VOICE_ID', ' tc_voice_1 ', ''], ['DN_BODY', '{"A":{"dn":["@name","B1"]}}', ''], ['DN_BODY', 'not json', ''],
-      ['SOLAPI_API_SECRET', 'other_secret_value', ''], ['DN_GAP', '지움', ''], ['DN_TEMPO', '', '예전 결과']]);
+      ['SOLAPI_API_SECRET', 'other_secret_value', ''], ['DN_GAP', '지움', ''], ['DN_TEMPO', '', '예전 결과']], true);
     const r1 = G.dnConfigSetMe(), dump = JSON.stringify(r1) + LOGS.join('\n') + JSON.stringify(TAB.cells.map((x) => x[2]));
     ok('⑪-2 허용 키만 넣음(열쇠 · 성우 · 본문) · 성우 앞뒤 빈칸 뗌 · 허용 밖 키(SOLAPI_API_SECRET) 안 넣음 · «지움»은 지움 · 깨진 JSON 안 넣음(앞 줄 값 유지)',
       PROPS.TYPECAST_API_KEY === SECRET && PROPS.DN_VOICE_ID === 'tc_voice_1' && PROPS.DN_BODY === '{"A":{"dn":["@name","B1"]}}' && !('SOLAPI_API_SECRET' in PROPS) && !('DN_GAP' in PROPS)
       && r1.skip.length === 2 && r1.skip.some((x) => x.why === 'badJson') && r1.skip.some((x) => x.why === 'notAllowed'), { props: Object.keys(PROPS), skip: r1.skip });
     ok('⑪-3 값 칸은 모두 바로 비움(허용 밖 · 깨진 JSON 포함) · 값이 빈 줄의 결과 칸은 그대로', TAB.cells.slice(1, 7).every((x) => x[1] === '') && TAB.cells[7][2] === '예전 결과', TAB.cells.map((x) => x[1]));
-    ok('⑪-4 로그 · 결과 칸 · 돌려주는 값에 값이 없다(열쇠 · 다른 비밀 · 성우 id 모두) · 허용 밖 키 이름도 로그에 없다 · 길이만',
-      !dump.includes(SECRET) && !dump.includes(SECRET.slice(0, 4)) && !dump.includes('other_secret_value') && !dump.includes('tc_voice_1') && !LOGS.join('').includes('SOLAPI_API_SECRET')
+    ok('⑪-4 로그 · 결과 칸 · 돌려주는 값에 값이 없다(열쇠 · 다른 비밀 · 성우 id 모두) · 허용 밖 키 이름도 로그 · 반환에 없다(줄 번호만 · 7-0 ①) · 길이만',
+      !dump.includes(SECRET) && !dump.includes(SECRET.slice(0, 4)) && !dump.includes('other_secret_value') && !dump.includes('tc_voice_1') && !LOGS.join('').includes('SOLAPI_API_SECRET') && !dump.includes('SOLAPI_API_SECRET') && r1.skip.some((x) => x.why === 'notAllowed' && x.row === 6 && !('key' in x))
       && r1.state.TYPECAST_API_KEY.has === true && r1.state.TYPECAST_API_KEY.len === SECRET.length && r1.state.DN_GAP.has === false, { LOGS, state: r1.state.TYPECAST_API_KEY });
     const src80 = fs.readFileSync(new URL('../../automation/platform/80_production.gs', import.meta.url), 'utf8');
     ok('⑪-5 함수 첫 줄 _requireAdmin · 인자 없음 · 관리 화면 입구(adminCall FNS)에 없음', /function dnConfigSetMe\(\) \{ _requireAdmin\(\);/.test(src80) && !/dnConfigSetMe:/.test(fs.readFileSync(new URL('../../automation/admin/admin.gs', import.meta.url), 'utf8')));
+    // ⑪-6 [7-0 ②] 시트가 값을 바꾸지 않게 — 코드가 만든 탭은 A:B 일반 텍스트 · 읽기는 표시 값
+    TAB = null; PROPS = {}; G.dnConfigSetMe(); const madeText = TAB.text; TAB.type([['DN_TEMPO', '0.90', ''], ['DN_MODEL', '12-05', ''], ['DN_PAUSE_MARK', '=0.3', '']]); G.dnConfigSetMe();
+    ok('⑪-6 코드가 만든 탭은 A:B 일반 텍스트 — «0.90» · «12-05» · «=0.3»이 적은 그대로 들어간다', madeText && PROPS.DN_TEMPO === '0.90' && PROPS.DN_MODEL === '12-05' && PROPS.DN_PAUSE_MARK === '=0.3', { madeText, PROPS });
+    TAB = mkTab([['키', '값', '결과'], ['DN_MODEL', '2027-05-15', '']], false); PROPS = {}; G.dnConfigSetMe();
+    ok('⑪-7 손으로 만든 탭(일반 텍스트 아님)에서 날짜처럼 생긴 값도 표시 그대로(«2027-05-15» · Date 글 아님) · 다음 줄부터는 일반 텍스트', PROPS.DN_MODEL === '2027-05-15' && TAB.text === true, { PROPS, text: TAB.text });
     G.console = log0; G._isOwnerRun_ = own0; }
   // ⑨ [DN_DAY_MAX_1205]
   { reset({ DN_CODE_DAY_MAX: '2', DN_DAY_MAX: '3' }); const r = [];
