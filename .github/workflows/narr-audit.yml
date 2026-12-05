@@ -1,18 +1,18 @@
 # 나레이션 소리 전부 받아쓰기 대조 [NARR_AUDIT_1205] (J-1205-05 ③ · 1-0 설계 docs PR #240)
 #   대상: assets/audio/narration/*.mp3 · assets/audio/declare/*.mp3 · assets/audio/_src/**/*.flac
 #   faster-whisper small(cpu · int8 · 한국어 · beam 5) → 엔진 화면 글 · 자리 글 · _recorded 글과 비슷함(0.85 밑 = 다름)
-#   결과: 가지 narr-audit-results 의 <날짜>/ (받아쓰기 tsv · 요약 md · 지문 표 tsv) → docs operations/점검/ 로 옮긴다
+#   결과: 실행 첨부 파일 narr-audit-<날짜>(받아쓰기 tsv · 요약 md · 지문 표 tsv) → 7-0 이 docs operations/점검/ 로 옮긴다
+#   ★저장소에 아무것도 쓰지 않는다(contents: read) — 가지 · 커밋을 만들지 않는다
 #   ★막지 않는다 — PR 검사가 아니다. main 의 merge-guard · 필수 칸과 상관없다(CI_LIGHT_1205 의 야간 묶음과 같은 성격).
 name: Narration Audit
 on:
   schedule:
     - cron: '0 19 * * *'   # UTC 19:00 = 한국 04:00
   workflow_dispatch:
-  push:
-    branches: [claude/narr-audit-1205]   # 첫 실행(12/05 밤) — main 에 들어간 뒤엔 위 두 길만 쓴다
-    paths: ['scripts/narr-audit.py', 'scripts/narr-audit-map.mjs', '.github/workflows/narr-audit.yml']
+  pull_request:
+    paths: ['scripts/narr-audit.py', 'scripts/narr-audit-map.mjs', '.github/workflows/narr-audit.yml']   # 첫 실행(12/05 밤) = 이 PR · main 에 들어간 뒤엔 위 두 길
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: narr-audit
   cancel-in-progress: false
@@ -75,12 +75,5 @@ jobs:
           cp _in/map/fingerprint.tsv "out/$D/나레이션_지문표_$D.tsv"
           [ "$n" -eq 16 ] || echo "★ 조각 $n / 16 — 빠진 조각이 있다(통과가 아니다)" | tee -a "$GITHUB_STEP_SUMMARY" "out/$D/나레이션_받아쓰기_$D.md"
           cat "out/$D/나레이션_받아쓰기_$D.md" >> "$GITHUB_STEP_SUMMARY"
-      - name: 결과 가지(narr-audit-results)에 올림
-        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
-        run: |
-          D=${{ steps.j.outputs.d }}; mkdir r && cd r && git init -q
-          git config user.name 'narr-audit'; git config user.email 'narr-audit@users.noreply.github.com'
-          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}"
-          if git fetch -q origin narr-audit-results; then git checkout -q -b narr-audit-results FETCH_HEAD; else git checkout -q --orphan narr-audit-results; fi
-          rm -rf "$D" && cp -r "../out/$D" . && git add -A && git commit -q -m "나레이션 받아쓰기 $D (${GITHUB_SHA::7})" && git push -q origin narr-audit-results
-          echo "올림: narr-audit-results/$D"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'narr-audit-${{ steps.j.outputs.d }}', path: 'out/', retention-days: 14 }
