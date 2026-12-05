@@ -1321,11 +1321,6 @@ function validateForm(){
   return true;
 }
 
-/* [INQ_TRIM_1205] 고정 날짜(YYYY-MM-DD) → «토요일 · 주말» 꼴 · 못 읽으면 빈 값(«미입력») */
-function _wdAuto(v){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '')); if (!m) return '';
-  var d = new Date(+m[1], +m[2] - 1, +m[3]); if (isNaN(d)) return ''; var w = d.getDay();
-  return '일월화수목금토'.charAt(w) + '요일 · ' + ((w === 0 || w === 6) ? '주말' : '평일'); }
-
 function buildPayload(){
   var groom = _zwText(form.groom.value).trim();   // [INPUT_CLEAN] 보이지 않는 글자 없이 보낸다
   var bride = _zwText(form.bride.value).trim();
@@ -1356,8 +1351,8 @@ function buildPayload(){
   } else {
   push('희망 예식 일자', dateSummary);
 
-  /* ★[INQ_TRIM_1205] 요일은 묻지 않는다 — 날짜를 고정했으면 그 날짜로 저절로(토 · 일 = 주말 · 그 밖 = 평일 · 공휴일 값은 상담에서 · 가격 안내는 관리자 총액 제안이 맞춘다) · 시기 범위면 «미입력» */
-  push('희망 요일', _wdAuto(dateType === 'fixed' ? form.querySelector('#dateFixed').value : ''));
+  /* ★[INQ_TRIM_1205 · WD_SERVER_1205] 요일은 묻지도 · 화면에서 채우지도 않는다 — «미입력»으로 보내면 서버가 «날짜 고정 · YYYY-MM-DD»에서 주말 · 공휴일 · 평일을 채운다(공휴일까지 한 곳 · 관리자 총액 제안과 같은 말 · 서버 #1993) */
+  push('희망 요일', '');
   push('희망 예식 시간대', picked('wedding_time'));
 
   var gc = parseInt(form.guests.value, 10);

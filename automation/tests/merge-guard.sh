@@ -25842,6 +25842,8 @@ nochk 'name="priority"' inquiry.html
 nochk 'name="stage"' inquiry.html
 nochk 'name="weekday"' inquiry.html
 nochk 'name="streaming"' inquiry.html
+chk 'WD_SERVER_1205' inquiry.html 1   # 요일은 서버가 날짜에서 채운다(공휴일 포함) · 화면 계산 금지
+nochk '_wdAuto' inquiry.html
 # [REFERRAL_TAP_1205] 경로는 신청 완료 화면에서 한 번 누르기 · 갈래 다섯은 서버 REFERRAL_PICKS 와 같은 값
 chk 'REFERRAL_TAP_1205' inquiry.html 2
 chk "action: 'saveReferral', code: code" inquiry.html 1
