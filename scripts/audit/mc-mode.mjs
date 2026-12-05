@@ -3,6 +3,7 @@
 //   ① 켜면 ② «예식 흐름» 머리 바로 아래 카드 — 시안 A 글 그대로 «진행 방식» · «지금: 안내 목소리로 진행해요 · 바꾸기» · 작은 글 · 눌린 모양 없음
 //   ② «바꾸기» → S.mc = '지인 사회자' · «지금: 지인 사회자와 함께해요 · 바꾸기» · 이름 칸(선택 · 연락처 칸 없음) · «사회 대본 보기» · «링크 복사» · 작은 글 · 누른 단추는 제자리
 //   ③ 이름 → S.mcName(20자) · 저장 꾸러미 꼭대기 mc = '지인 사회자'(MC_TWO_1201 두 말 · 부장 15:06 rd.mc) · 요약에 mc · 이름 없음 · 다시 «바꾸기» → '없음'
+//   ⑦ [MC_NAME_GONE_1205 CEO 15:38] 이름 칸 바로 아래 «적어 주신 이름은 예식 뒤 30일에 지워지고, …» 작은 글 · 안내 목소리로 돌리면 S.mcName 비움 · 칸을 비우면 빈 값으로 저장
 //   ⑥ 식순 AI 지식(api/_ritual-kb.js) 두 자리 — 꺼짐 = 종전 «사회자(MC) … 옵션은 없다» · 켬 = 2-0 글(부장 15:11) 두 자리 · 옛 글 없음(스위치와 같이 바뀜)
 //   ⑤ 마이페이지 _ritDraft — 초안 {_v:3, S, summary} + rd.mc(두 말만 · 없으면 종전 초안 그대로) · 저장 세 곳이 이 함수를 쓴다
 //   ④ ④ 완성 맨 아래(«이대로 저장하기» 바로 위) «진행: 안내 목소리 · 바꾸기» / «진행: 지인 사회자 · 바꾸기» · 390 가로 넘침 없음 · 쪽 오류 없음
@@ -19,11 +20,11 @@ let fail = 0; const ok = (m, c, d) => { if (!SELF) console.log(`${c ? 'ok  ' : '
 const MCSRC0 = fs.readFileSync(path.join(ROOT, 'assets/mc-mode.js'), 'utf8');
 let HTML = fs.readFileSync(path.join(ROOT, 'order-preview.html'), 'utf8');
 const mcSrc0 = SELF ? MCSRC0.replace('var ON = false;', 'var ON = true;') : MCSRC0;
-if (SELF) HTML = HTML.replace('if(_M&&_M.ON&&_M.modeOf(S)) _out.mc=', 'if(_M&&_M.modeOf(S)) _out.mc=').replace('원하시면 지인 사회자와 함께할 수도 있어요.', '원하시면 지인 사회자도 돼요.');
+if (SELF) HTML = HTML.replace('if(_M&&_M.ON&&_M.modeOf(S)) _out.mc=', 'if(_M&&_M.modeOf(S)) _out.mc=').replace("if(S.mc===M.NARR) S.mcName='';", '').replace('원하시면 지인 사회자와 함께할 수도 있어요.', '원하시면 지인 사회자도 돼요.');
 const mcOn = mcSrc0.replace(/var ON = (true|false);/, 'var ON = true;');
 // 시안 A 글(0-S 한 장 · 대표님 «추천대로») — 여기 손으로 적은 글과 화면이 한 글자라도 다르면 빨강
 const A = { h: '진행 방식', narr: '지금: 안내 목소리로 진행해요 · 바꾸기', note: '사회자를 따로 세우지 않아도 돼요 · 원하시면 지인 사회자와 함께할 수도 있어요.',
-  mc: '지금: 지인 사회자와 함께해요 · 바꾸기', nm: '사회자 이름(선택)', ex: '예: 김○○', btn: ['사회 대본 보기', '링크 복사'], note2: '이름만 받아요(연락처는 받지 않아요). 링크는 두 분이 사회자에게 직접 보내 주세요.',
+  mc: '지금: 지인 사회자와 함께해요 · 바꾸기', nm: '사회자 이름(선택)', ex: '예: 김○○', btn: ['사회 대본 보기', '링크 복사'], note2: '이름만 받아요(연락처는 받지 않아요). 링크는 두 분이 사회자에게 직접 보내 주세요.', gone: '적어 주신 이름은 예식 뒤 30일에 지워지고, 사회 대본 링크도 그날 닫혀요.',
   doneN: '진행: 안내 목소리 · 바꾸기', doneM: '진행: 지인 사회자 · 바꾸기' };
 { const M = (() => { const m = { exports: {} }; new Function('module', 'window', MCSRC0)(m, undefined); return m.exports; })();
   ok('실제 파일 스위치 꺼짐(ON = false) · 두 말 = MC_TWO_1201(«없음» · «지인 사회자»)', M.ON === false && M.NARR === '없음' && M.MC === '지인 사회자', String(M.ON));
@@ -53,7 +54,7 @@ const go = (pg, k) => pg.evaluate((k) => { try { _lsToastOff(); } catch (e) {} c
 const look = () => { const N = (t) => String(t || '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim(); const c = document.querySelector('#stage .hm'), d = document.querySelector('#stage .hm-done');
   const pg0 = document.querySelector('#stage .mk-intro'), first = pg0 && pg0.querySelector('.mk-h');
   return { card: !!c, after: !!(c && first && first.nextElementSibling === c), h: N(c && (c.querySelector('.hm-h') || {}).textContent), now: N(c && (c.querySelector('.hm-now') || {}).textContent),
-    notes: c ? [...c.querySelectorAll('.hm-note')].map((x) => N(x.textContent)) : [], inp: c && c.querySelector('input') ? { n: c.querySelectorAll('input').length, al: c.querySelector('input').getAttribute('aria-label'), ph: c.querySelector('input').placeholder, type: c.querySelector('input').type } : null,
+    notes: c ? [...c.querySelectorAll('.hm-note')].map((x) => N(x.textContent)) : [], gone: !!(c && c.querySelector('input.hm-nm + .hm-note#hmNmNote') && c.querySelector('input.hm-nm').getAttribute('aria-describedby') === 'hmNmNote'), inp: c && c.querySelector('input') ? { n: c.querySelectorAll('input').length, al: c.querySelector('input').getAttribute('aria-label'), ph: c.querySelector('input').placeholder, type: c.querySelector('input').type } : null,
     btns: c ? [...c.querySelectorAll('.hm-row .rowbtn')].map((x) => N(x.textContent)) : [], pressed: c ? c.querySelectorAll('[aria-pressed="true"],[aria-checked="true"],.on').length : 0,
     done: N(d && d.textContent), doneLast: !!(d && !d.nextElementSibling), mc: S.mc, nm: S.mcName, sum: (() => { try { const p = _ordPayload(false); return { has: 'mc' in p, mc: p.mc, inSum: 'mc' in p.summary, nm: JSON.stringify(p.summary).includes(S.mcName || '\u0000') }; } catch (e) { return { err: e.message }; } })(),
     sw: document.scrollingElement.scrollWidth, cw: document.documentElement.clientWidth }; };
@@ -81,9 +82,10 @@ try {
       ok(`${w} 켬 — 처음엔 안 고름(S.mc 비어 있음 · 눌린 모양 없음 · 꾸러미 mc 없음)`, !L.mc && !L.pressed && L.sum && !L.sum.has, JSON.stringify({ mc: L.mc, pressed: L.pressed, sum: L.sum }));
       await shot(pg, '뒤_켬_안내목소리', w);
       const y0 = await chgY(pg, 'top'); await pg.click('#stage [data-fk="hmchg:top"]'); await wait(300); const y1 = await chgY(pg, 'top'); L = await pg.evaluate(look);
-      ok(`${w} 바꾸기 → 지인 사회자 · 시안 A 글 그대로`, L.mc === '지인 사회자' && L.now === A.mc && L.notes.join('|') === A.note2 && L.btns.join('|') === A.btn.join('|'), JSON.stringify([L.mc, L.now, L.notes, L.btns]));
+      ok(`${w} 바꾸기 → 지인 사회자 · 시안 A 글 그대로`, L.mc === '지인 사회자' && L.now === A.mc && L.notes.join('|') === A.gone + '|' + A.note2 && L.gone && L.btns.join('|') === A.btn.join('|'), JSON.stringify([L.mc, L.now, L.notes, L.btns]));
       ok(`${w} 이름 칸 하나(선택 · 글자 칸 · 연락처 칸 없음)`, L.inp && L.inp.n === 1 && L.inp.type === 'text' && L.inp.al === A.nm && L.inp.ph === A.nm + ' ' + A.ex, JSON.stringify(L.inp));
       ok(`${w} 누른 «바꾸기»는 제자리`, y0 !== null && Math.abs(y1 - y0) <= 1, y0 + '→' + y1);
+      await pg.fill('#stage .hm-nm', '모의사회'); await pg.fill('#stage .hm-nm', ''); await wait(100); { const e = await pg.evaluate(() => { const p = _ordPayload(false); return [S.mcName, p.S.mcName]; }); ok(`${w} 이름 칸을 비우면 빈 값으로 저장(지운 이름이 안 남음)`, e[0] === '' && e[1] === '', JSON.stringify(e)); }
       await pg.fill('#stage .hm-nm', '모의사회'); await wait(150); L = await pg.evaluate(look);
       ok(`${w} 이름 → S.mcName · 꾸러미 꼭대기 mc = «지인 사회자»(rd.mc) · 요약에 mc · 이름 없음`, L.nm === '모의사회' && L.sum && L.sum.mc === '지인 사회자' && !L.sum.inSum && !L.sum.nm, JSON.stringify({ nm: L.nm, sum: L.sum }));
       ok(`${w} 가로 넘침 없음`, L.sw <= L.cw, L.sw + '>' + L.cw);
@@ -92,7 +94,7 @@ try {
       ok(`${w} ④ 맨 아래 확인 줄 «진행: 지인 사회자 · 바꾸기»`, L.done === A.doneM && L.doneLast, JSON.stringify([L.done, L.doneLast]));
       await pg.evaluate(() => { const d = document.querySelector('#stage .hm-done'); if (d) d.scrollIntoView({ block: 'center' }); }); await shot(pg, '뒤_켬_완성확인줄', w);
       await pg.click('#stage [data-fk="hmchg:done"]'); await wait(300); L = await pg.evaluate(look);
-      ok(`${w} ④ 바꾸기 → «진행: 안내 목소리 · 바꾸기» · S.mc = '없음' · 꾸러미 mc = '없음'`, L.done === A.doneN && L.mc === '없음' && L.sum && L.sum.mc === '없음', JSON.stringify([L.done, L.mc, L.sum]));
+      ok(`${w} ④ 바꾸기 → «진행: 안내 목소리 · 바꾸기» · S.mc = '없음' · 꾸러미 mc = '없음' · 숨은 이름 지움(MC_NAME_GONE_1205)`, L.done === A.doneN && L.mc === '없음' && L.sum && L.sum.mc === '없음' && L.nm === '', JSON.stringify([L.done, L.mc, L.sum]));
       ok(`${w} 켬 — 쪽 오류 없음`, !errs.length, errs.join(' | ').slice(0, 200));
       await pg.close();
     }

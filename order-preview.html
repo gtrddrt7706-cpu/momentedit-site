@@ -808,10 +808,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--seal,#6B2A24)}
 .hm-chg{border:0;background:none;font:inherit;color:var(--gold-deeper);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:12px 2px;margin:-12px 0;cursor:pointer}
 .hm-note{margin:6px 0 0;font-size:12.5px;color:var(--sub);line-height:1.6;word-break:keep-all}
 .hm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-.hm-nm{flex:1 1 12em;min-width:0;min-height:44px;box-sizing:border-box;border:1px solid var(--border);border-radius:10px;background:#fff;padding:0 12px;font:inherit;font-size:16px;color:var(--accent)}
+.hm-nm{display:block;width:100%;margin-top:10px;min-height:44px;box-sizing:border-box;border:1px solid var(--border);border-radius:10px;background:#fff;padding:0 12px;font:inherit;font-size:16px;color:var(--accent)}
 .hm-row .rowbtn[aria-disabled="true"]{opacity:.45;cursor:default}
 .hm-done{margin:18px 0 4px}
-@media (max-width:680px){ .hm-nm{flex-basis:100%} .hm-row .rowbtn{flex:1 1 0;justify-content:center} }   /* 휴대폰 = 이름 칸 한 줄 · 단추 둘은 아래 한 줄에 같은 폭(한 단추만 떨어지지 않게) */
+@media (max-width:680px){ .hm-row .rowbtn{flex:1 1 0;justify-content:center} }   /* 이름 칸 한 줄 · 그 아래 파기 한 줄 · 단추 둘은 다음 줄(휴대폰은 같은 폭 · 한 단추만 떨어지지 않게) */
 .dn-k{font-size:12.5px;color:var(--sub);margin-bottom:4px}
 .dn-v{font-family:var(--ko-serif);font-size:14px;line-height:1.85;color:var(--accent);word-break:keep-all}
 .dn-v em{font-style:normal;font-weight:600}
@@ -2678,11 +2678,13 @@ function _hmHtml(at){ var M=window.ME_MC; if(!M||!M.ON||!isOpen()) return ''; va
   var h='<section class="hm" aria-labelledby="hmH"><h4 class="hm-h" id="hmH">진행 방식</h4>';
   if(!mc) return h+'<p class="hm-now">지금: <b>안내 목소리</b>로 진행해요 · '+chg+'</p><p class="hm-note">사회자를 따로 세우지 않아도 돼요 · 원하시면 지인 사회자와 함께할 수도 있어요.</p></section>';
   return h+'<p class="hm-now">지금: <b>지인 사회자</b>와 함께해요 · '+chg+'</p>'
-    +'<div class="hm-row"><input class="hm-nm" type="text" data-fk="hmname" maxlength="'+M.NAME_MAX+'" autocomplete="off" aria-label="사회자 이름(선택)" placeholder="사회자 이름(선택) 예: 김○○" value="'+esc(M.nameOf(S))+'" oninput="hmName(this.value)">'
-    +'<button type="button" class="rowbtn" aria-disabled="true">사회 대본 보기</button><button type="button" class="rowbtn" aria-disabled="true">링크 복사</button></div>'
+    +'<input class="hm-nm" type="text" data-fk="hmname" maxlength="'+M.NAME_MAX+'" autocomplete="off" aria-label="사회자 이름(선택)" aria-describedby="hmNmNote" placeholder="사회자 이름(선택) 예: 김○○" value="'+esc(M.nameOf(S))+'" oninput="hmName(this.value)">'
+    +'<p class="hm-note" id="hmNmNote">적어 주신 이름은 예식 뒤 30일에 지워지고, 사회 대본 링크도 그날 닫혀요.</p>'   /* [MC_NAME_GONE_1205 대표님 CEO 15:38 확정 · 2-0 15:39 글 · 7-0 전달] 칸 바로 아래 작은 글(떠 있는 알림 아님) */
+    +'<div class="hm-row"><button type="button" class="rowbtn" aria-disabled="true">사회 대본 보기</button><button type="button" class="rowbtn" aria-disabled="true">링크 복사</button></div>'
     +'<p class="hm-note">이름만 받아요(연락처는 받지 않아요). 링크는 두 분이 사회자에게 직접 보내 주세요.</p></section>'; }
 window.hmFlip=function(at){ var M=window.ME_MC; if(!M||!M.ON) return; var _hs='#stage [data-fk="hmchg:'+at+'"]', _hb=document.querySelector(_hs), _hy=_hb?_hb.getBoundingClientRect().top:null;
-  S.mc=M.isMc(S)?M.NARR:M.MC; S.touched=S.touched||{}; S.touched.mc=1; _persist(); _fxNext='[data-fk="hmchg:'+at+'"]'; render();
+  S.mc=M.isMc(S)?M.NARR:M.MC; if(S.mc===M.NARR) S.mcName='';   /* [MC_NAME_GONE_1205] 안내 목소리로 돌리면 숨은 이름을 남기지 않는다(제3자 개인정보 · 30일 파기와 같은 뜻) */
+  S.touched=S.touched||{}; S.touched.mc=1; _persist(); _fxNext='[data-fk="hmchg:'+at+'"]'; render();
   if(_hy!==null){ var _hn=document.querySelector(_hs); if(_hn&&_hn.offsetParent){ try{ var _dy=_hn.getBoundingClientRect().top-_hy; if(Math.abs(_dy)>=1) window.scrollBy(0,_dy); }catch(e){} } } };
 window.hmName=function(v){ var M=window.ME_MC; if(!M||!M.ON) return; S.mcName=String(v||'').slice(0,M.NAME_MAX); _persist(); };   /* 다시 그리지 않는다 — 글자 칸 포커스 그대로 */
 /* «▶ 들어 보기» = 이름 없는 기본 판 소리(부장 12/4 12:34) · 소리가 아직 없으면 흐린 단추 + 아래 알림 한 줄([AI_PLAY_READY] 꼴 · 판정 2) · 소리는 한 번에 하나(다른 재생은 멈춘다) */
