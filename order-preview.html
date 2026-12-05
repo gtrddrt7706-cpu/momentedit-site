@@ -800,6 +800,18 @@ input[type=checkbox],input[type=radio]{accent-color:var(--seal,#6B2A24)}
 .dn-pl.dim{color:var(--light);opacity:.55;cursor:default}
 @media (max-width:460px){.dn-sep{display:none}.dn-note{display:block}}   /* 폰은 작은 글을 길이 아래 한 줄로(작은 글이 «·»에서 끊기지 않게) */
 .dn-txt{width:100%;margin-top:12px;padding-top:10px;border-top:1px dashed var(--gold-btn)}
+/* ★[MC_MODE_1205 J-1205-03 · 대표님 12/5 13:18 «추천대로» 시안 A] 진행 방식 카드(② 예식 흐름 맨 위) · 확인 한 줄(④ «이대로 저장하기» 위) — 스위치 ME_MC.ON 꺼진 채 · .mc(순간 카드)와 이름이 겹치지 않게 .hm */
+.hm{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 14px 12px;margin:10px 0 14px}
+.hm-h{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--accent);line-height:1.4}
+.hm-now{margin:0;font-size:14px;color:var(--accent);line-height:1.6;word-break:keep-all}
+.hm-now b{font-weight:600}
+.hm-chg{border:0;background:none;font:inherit;color:var(--gold-deeper);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:12px 2px;margin:-12px 0;cursor:pointer}
+.hm-note{margin:6px 0 0;font-size:12.5px;color:var(--sub);line-height:1.6;word-break:keep-all}
+.hm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.hm-nm{flex:1 1 12em;min-width:0;min-height:44px;box-sizing:border-box;border:1px solid var(--border);border-radius:10px;background:#fff;padding:0 12px;font:inherit;font-size:16px;color:var(--accent)}
+.hm-row .rowbtn[aria-disabled="true"]{opacity:.45;cursor:default}
+.hm-done{margin:18px 0 4px}
+@media (max-width:680px){ .hm-nm{flex-basis:100%} .hm-row .rowbtn{flex:1 1 0;justify-content:center} }   /* 휴대폰 = 이름 칸 한 줄 · 단추 둘은 아래 한 줄에 같은 폭(한 단추만 떨어지지 않게) */
 .dn-k{font-size:12.5px;color:var(--sub);margin-bottom:4px}
 .dn-v{font-family:var(--ko-serif);font-size:14px;line-height:1.85;color:var(--accent);word-break:keep-all}
 .dn-v em{font-style:normal;font-weight:600}
@@ -2589,7 +2601,7 @@ html.tap-mode .mk-pl:focus-visible::before{outline:none!important}
   <!-- [RIT_RESTART_LOW] ④ 의 «처음부터 다시 만들기» — 아래 단추 줄보다 아래(화면 맨 끝) -->
   <div class="op-reset op-reset-low" id="opResetLow" hidden><button type="button" class="prog-reset" data-fk="opresetlow" onclick="resetAll()">처음부터 다시 만들기</button></div>
 </div>
-<script src="/assets/ritual-open.js?v=1205de"></script><script src="/assets/decl-nar.js?v=1205on"></script><!-- [DECL_NAR_PICK_1204] 성혼 선언 «문구 고르기» 글 · 길이 한 곳 --><script src="/assets/rec-process.js?v=1030a"></script><script src="/assets/entry-scene.js?v=1201b3"></script><!-- [ENTRY_SCENE_ENGINE] 입장 «음악과 함께» 계산 한 곳(당일 콘솔과 같은 식) --><script src="/assets/entry-music.js?v=1130mo"></script><!-- [ENTRY_MUSIC_1012] 입장 음악(두 분이 고른 곡 · 크게 올라오는 자리) --><script src="/assets/bgm-slots.js?v=1123r3"></script><script src="/assets/bgm-picks.js?v=1122pf"></script><script src="/assets/narration-pad.js?v=1204on3"></script><!-- [KNOBS_1031] 나레이션 앞뒤 무음 표 --><script src="/assets/bgm-bed.js?v=1125pm"></script><script src="/assets/bgm-form.js?v=1123r3"></script><!-- [BGM_FORM_1023] 순간마다 «음악» 칸(슬롯 10 · 폼만 · 곡은 나중) --><!-- [REC_SHARED] 두 분 목소리 다듬기 한 원천 --><script src="/assets/ritual-ref.js"></script><!-- [REF_TABLE] 참고 예시 표(자동 생성) --><!-- [OPEN_COURSE] 새 코스의 순간·판·시간·알림 단일 원천(엔진·AI 상담과 같은 파일) -->
+<script src="/assets/ritual-open.js?v=1205de"></script><script src="/assets/decl-nar.js?v=1205on"></script><script src="/assets/mc-mode.js?v=1205mc"></script><!-- [DECL_NAR_PICK_1204] 성혼 선언 «문구 고르기» 글 · 길이 한 곳 --><script src="/assets/rec-process.js?v=1030a"></script><script src="/assets/entry-scene.js?v=1201b3"></script><!-- [ENTRY_SCENE_ENGINE] 입장 «음악과 함께» 계산 한 곳(당일 콘솔과 같은 식) --><script src="/assets/entry-music.js?v=1130mo"></script><!-- [ENTRY_MUSIC_1012] 입장 음악(두 분이 고른 곡 · 크게 올라오는 자리) --><script src="/assets/bgm-slots.js?v=1123r3"></script><script src="/assets/bgm-picks.js?v=1122pf"></script><script src="/assets/narration-pad.js?v=1204on3"></script><!-- [KNOBS_1031] 나레이션 앞뒤 무음 표 --><script src="/assets/bgm-bed.js?v=1125pm"></script><script src="/assets/bgm-form.js?v=1123r3"></script><!-- [BGM_FORM_1023] 순간마다 «음악» 칸(슬롯 10 · 폼만 · 곡은 나중) --><!-- [REC_SHARED] 두 분 목소리 다듬기 한 원천 --><script src="/assets/ritual-ref.js"></script><!-- [REF_TABLE] 참고 예시 표(자동 생성) --><!-- [OPEN_COURSE] 새 코스의 순간·판·시간·알림 단일 원천(엔진·AI 상담과 같은 파일) -->
 <script>
 var S={course:'open',exv:2,on:{},wine:'none',tributeSay:'long',candleWho:'mothers',freeWhat:'speech',freeLen:'3',entryScene:'look',off:{},entry:'A',welcome:'self',vow:'ok',ring:'off',declare:'1',valley:'none',letter:'each',bless:'off',
        ringwarm:'family',tribute:'flower',toast:'toast',song:'family',flash:false,   /* [CAKE_OLD_OFF_1017] 기본 판 «축배»(종전 both = 케이크와 축배) */
@@ -2659,6 +2671,20 @@ window.lsDeclPick=function(v){ var D=window.ME_DECL_NAR; if(!D||!D.PICKS[v]) ret
   var _hs='#stage [data-fk="dnp:'+v+'"]', _hb=document.querySelector(_hs), _hy=_hb?_hb.getBoundingClientRect().top:null;   /* [CHIP_HOLD_1125] 누른 줄은 손가락 아래 그대로 */
   S.declPick=v; S.touched=S.touched||{}; S.touched.declPick=1; if(DN.playing&&DN.playing!==v) _dnStop(); _persist(); _fxNext='[data-fk="dnp:'+v+'"]'; render();
   if(_hy!==null){ var _hn=document.querySelector(_hs); if(_hn&&_hn.offsetParent){ try{ var _dy=_hn.getBoundingClientRect().top-_hy; if(Math.abs(_dy)>=1) window.scrollBy(0,_dy); }catch(e){} } } };
+/* ★[MC_MODE_1205] 진행 방식 — 시안 A 글 그대로(새 말 없음) · «바꾸기»는 두 갈래를 맞바꾼다(안 고름 → 지인 사회자 · 지인 사회자 ↔ 안내 목소리) · 누른 «바꾸기»는 손가락 아래 그대로([CHIP_HOLD_1125] 꼴)
+   «사회 대본 보기» · «링크 복사»는 대본 글(1-0) · 30일 닫히는 링크(7부)가 들어오면 이어 붙인다 — 그 전엔 흐린 단추(스위치가 꺼져 있어 고객에겐 안 보인다) */
+function _hmHtml(at){ var M=window.ME_MC; if(!M||!M.ON||!isOpen()) return ''; var mc=M.isMc(S), chg='<button type="button" class="hm-chg" data-fk="hmchg:'+at+'" onclick="hmFlip(\''+at+'\')">바꾸기</button>';
+  if(at==='done') return '<p class="hm-now hm-done" data-fk="hmdone">진행: '+(mc?'지인 사회자':'안내 목소리')+' · '+chg+'</p>';
+  var h='<section class="hm" aria-labelledby="hmH"><h4 class="hm-h" id="hmH">진행 방식</h4>';
+  if(!mc) return h+'<p class="hm-now">지금: <b>안내 목소리</b>로 진행해요 · '+chg+'</p><p class="hm-note">사회자를 따로 세우지 않아도 돼요 · 원하시면 지인 사회자와 함께할 수도 있어요.</p></section>';
+  return h+'<p class="hm-now">지금: <b>지인 사회자</b>와 함께해요 · '+chg+'</p>'
+    +'<div class="hm-row"><input class="hm-nm" type="text" data-fk="hmname" maxlength="'+M.NAME_MAX+'" autocomplete="off" aria-label="사회자 이름(선택)" placeholder="사회자 이름(선택) 예: 김○○" value="'+esc(M.nameOf(S))+'" oninput="hmName(this.value)">'
+    +'<button type="button" class="rowbtn" aria-disabled="true">사회 대본 보기</button><button type="button" class="rowbtn" aria-disabled="true">링크 복사</button></div>'
+    +'<p class="hm-note">이름만 받아요(연락처는 받지 않아요). 링크는 두 분이 사회자에게 직접 보내 주세요.</p></section>'; }
+window.hmFlip=function(at){ var M=window.ME_MC; if(!M||!M.ON) return; var _hs='#stage [data-fk="hmchg:'+at+'"]', _hb=document.querySelector(_hs), _hy=_hb?_hb.getBoundingClientRect().top:null;
+  S.mc=M.isMc(S)?M.NARR:M.MC; S.touched=S.touched||{}; S.touched.mc=1; _persist(); _fxNext='[data-fk="hmchg:'+at+'"]'; render();
+  if(_hy!==null){ var _hn=document.querySelector(_hs); if(_hn&&_hn.offsetParent){ try{ var _dy=_hn.getBoundingClientRect().top-_hy; if(Math.abs(_dy)>=1) window.scrollBy(0,_dy); }catch(e){} } } };
+window.hmName=function(v){ var M=window.ME_MC; if(!M||!M.ON) return; S.mcName=String(v||'').slice(0,M.NAME_MAX); _persist(); };   /* 다시 그리지 않는다 — 글자 칸 포커스 그대로 */
 /* «▶ 들어 보기» = 이름 없는 기본 판 소리(부장 12/4 12:34) · 소리가 아직 없으면 흐린 단추 + 아래 알림 한 줄([AI_PLAY_READY] 꼴 · 판정 2) · 소리는 한 번에 하나(다른 재생은 멈춘다) */
 window.lsDeclPlay=function(v){ var D=window.ME_DECL_NAR, u=D?D.audioOf(v):''; if(!u){ _noteToast('아직 들어 볼 소리를 준비 중이에요'); return; }
   if(DN.playing===v){ _dnStop(); render(); return; }
@@ -8103,6 +8129,7 @@ function _mkIntro(){ var R=RitualOpen, sp=R.span(S);
   MK.flowKeep=_flowKeys();   /* [FLOW_KEEP_SHOWN 2026-10-03] 보인 줄은 모두 자리를 지킨다 — 종전엔 들어올 때 한 번만 찍어, 그 뒤 다시 담은 순간을 여기서 빼면 줄째 사라졌다 */
   var ks=_flowKeys(), pre=ks.filter(function(k){ return R.PRE[k]; }), aft=[], body=ks.filter(function(k){ return !R.PRE[k]&&!R.AFTER_CLOSE[k]; }).concat((R.LATE_ORDER||[]).filter(function(k){ return ks.indexOf(k)>-1; })).concat(['_close']);   /* ★[END_FLOW_1030 검토 167] 테이블 인사 → 축배 → 닫는 인사 — «본식 뒤» 묶음은 비운다(테이블 인사 시간은 여전히 본식과 따로 센다 · 위 막대 · 요약 줄) */   /* [TOAST_LAST_1013] 축배 = 본식 묶음의 닫는 인사 다음 · 본식 뒤 묶음은 테이블 인사(APART) */   /* [TABLE_GREET_1008] 테이블 인사는 닫는 인사 뒤 · ★[TABLE_APART 2026-10-08 사장님] 본식과 따로 «본식 뒤» 묶음 */
   var h='<section class="mk-pg mk-intro" aria-labelledby="mkHead"><div class="mk-h"><h3 id="mkHead" tabindex="-1">예식 흐름</h3></div>';
+  h+=_hmHtml('top');   /* [MC_MODE_1205] 진행 방식 카드 — 맨 위 · 스위치가 꺼져 있으면 빈 글 */
   /* ★[TABLE_APART · FSUM_SEP] 넷이 한 줄에 안 들어가면(390) 낱말 사이(«단체 사진 / 약 15~20분»)가 아니라 덩이 사이에서만 갈린다 — «·»는 진짜 글자(읽기 · 검사 그대로)이고, 줄 머리에 온 «·»는 칸 밖으로 밀려 안 보인다(줄 끝 · 줄 머리 «·» 둘 다 없게 · CF_LINE_BREAK 와 같은 뜻) */
   var _fs=['본식 '+sp.body].concat(sp.tm?['테이블 인사 '+sp.table]:[]).concat(['단체 사진 '+sp.photo,'본식 순서 '+_opMoments()+'개']);
   h+='<p class="mk-one mk-fsum" data-fk="mkflowsum">'+_fs.map(function(t,i){ return '<span>'+(i?'<i class="sep"> · </i>':'')+esc(t)+'</span>'; }).join('')+'</p>';
@@ -11501,6 +11528,7 @@ function renderDone(){
   if(!isOpen()) h+='<div class="done-acts">'   // [ORD_KEY] data-fk 유지 — 다시 그린 뒤에도 눌렀던 버튼으로 포커스가 돌아온다
     +'<button type="button" class="copy-btn2" onclick="resetAll()">처음부터 다시 만들기</button>'
     +'</div>';
+  h+=_hmHtml('done');   /* [MC_MODE_1205] «이대로 저장하기»(확정 단추) 바로 위 확인 한 줄 — 바꿀 수 있는 시한이 확정이라 마지막에 한 번 더 · 스위치가 꺼져 있으면 빈 글 */
   return h;
 }
 /* [SPECIAL_GONE] askSpecial() 삭제 — 위 버튼과 함께 폐지. 되살리지 말 것 */
@@ -12178,7 +12206,9 @@ function _ordPayload(fin){
       if(S._psig!==_sg){ S._psigN=S._psig?((+S._psigN||0)+1):0; S._psig=_sg; S._psigAt=_now; }
       _sm.shots={v:_R.SCENE_V, sv:_R.SCENE_SRC_V, label:_R.SCENE_LABEL, at:_now, chgN:+S._psigN||0, chgAt:S._psigAt||'', items:_sl.map(function(x){ return {order:x.order, k:x.k, pre:x.pre, n:x.n, pick:x.pick, id:x.id, rep:x.rep, alt:x.alt, desc:x.desc, asset:x.img?x.img.asset:'', from:x.img?(x.img.from+(x.img.at!=null?' '+x.img.at+'초':'')):'', kind:x.kind, hold:x.hold}; })}; }catch(eP){}
     _sm.prep=RitualOpen.prepList(S); _sm.helpers=RitualOpen.helpersOf(S,{}); _sm.goods=RitualOpen.goodsOf(S).map(function(g){ return {what:g.what,by:g.by}; }); }   /* [GOODS_CHOICE] 맡긴 예식은 주문해야 한다 — 관리자 · 마이페이지가 읽는다 */   // [PREP_LIST] 마이페이지 준비 목록(P8) — 식사 안내 분은 마이페이지가 예식 후 식사를 보고 더한다   // [PHOTO_CAP_RD] 마이페이지 단체 사진 상한이 이 초로 센다(엔진을 안 읽으므로)
-  return {S:S, summary:_sm};
+  var _out={S:S, summary:_sm};
+  try{ var _M=window.ME_MC; if(_M&&_M.ON&&_M.modeOf(S)) _out.mc=_M.modeOf(S); }catch(eM){}   /* [MC_MODE_1205 부장 15:06] 진행 방식 = 식순 초안 꼭대기 rd.mc(관리 화면 admMcLabel · 엔진이 읽는다 · MC_TWO_1201 두 말) · 마이페이지가 초안에 싣는다 · 이름은 S.mcName 에만 · 스위치가 꺼져 있거나 안 골랐으면 꾸러미 그대로 */
+  return _out;
 }
 function _embedSave(){
   if(!EMBED) return;

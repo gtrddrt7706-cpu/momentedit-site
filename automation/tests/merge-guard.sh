@@ -257,7 +257,8 @@ chk 'Array.isArray(sm3.flow)' admin.html 1
 # ★[GROW_LINK_HINT 2026-08-13 점검] 성장영상 링크가 주소 형태가 아니면 그 자리에서 힌트 —
 #   안 잡으면 「abc」가 그대로 저장돼 관리자 링크(ADM_LINK_CLICK)가 맨글자가 되고 D-3에 영상을 못 받는다.
 chk 'GROW_LINK_HINT' order-preview.html 2
-chk 'draft:{_v:3, S:d.data.S, summary:d.data.summary||{}}, done:false' mypage.html 2   # ★★둘이다(나가며 저장 · 손 저장) · done:true 면 중간 초안이 완성으로 굳는다(ORDERFILL_DONE)
+chk 'draft:_ritDraft(d.data), done:false' mypage.html 2   # ★★둘이다(나가며 저장 · 손 저장) · done:true 면 중간 초안이 완성으로 굳는다(ORDERFILL_DONE) · [MC_MODE_1205] 초안 짓기는 _ritDraft 한 곳
+chk "function _ritDraft(dd){ var o={_v:3, S:dd.S, summary:dd.summary||{}};" mypage.html 1   # [MC_MODE_1205] {_v:3, S, summary} + rd.mc(두 말만)
 chk 'orderDraftSaved' mypage.html 1                  # 성공 회신 — 한쪽만 보내면 버튼이 한 상태에 갇힌다
 chk "row('좌석 · 음료'" mypage.html 1              # 통합 행(2026-07-19) · 라벨은 2026-08-09 '최종 확정 · 좌석'→'좌석 · 음료'[SEAT_DRINK_LABEL]
 chk 'SEAT_DRINK_LABEL' mypage.html 1                # 라벨 근거 주석 · '최종 확정'은 예식 확인서 쪽 성격이라 뺐다
@@ -25755,3 +25756,8 @@ chk 'aria-label="혼주라는 이름, 주인공이라는 이름 낭독 듣기"' 
 chk 'aria-label="신혼여행 첫날, 가장 깨어있기 위하여 낭독 듣기"' index.html 1
 chk 'HOME_TWO_REVERT_1205' scripts/audit/section-rhythm.mjs 2
 chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
+# ★★[MC_MODE_1205 2026-12-05 J-1205-03 · 대표님 13:18 «추천대로» 시안 A · 부장 15:00] 식순 빌더 «진행 방식» — 안내 목소리(기본) / 지인 사회자 · 스위치 꺼진 채(엔진 · 대본 글 · 링크 뒤 켬)
+chk 'var ON = false;   /\* \[MC_MODE_ON\]' assets/mc-mode.js 1
+chk 'MC_MODE_1205' order-preview.html 5
+chk 'mc-mode.js?v=' order-preview.html 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/mc-mode.mjs >/dev/null 2>&1; _mcm=$?; if [ "$_mcm" = 1 ]; then echo 'FAIL mc-mode: 식순 빌더 «진행 방식»(꺼짐 = 그대로 · 켬 = 시안 A 글 · 바꾸기 · 이름 칸 · 요약 mc · ④ 확인 줄) — node scripts/audit/mc-mode.mjs'; fail=1; fi; fi
