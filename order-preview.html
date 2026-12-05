@@ -787,6 +787,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--seal,#6B2A24)}
 .mk-vsi-go{display:block;width:100%;margin-top:12px;font-size:14px;font-weight:600;color:var(--accent)} .mk-vsi-go.on{border-color:var(--gold-deep);background:#F3ECDF}   /* ★[GUEST_VS_FIRST_1130] 설명 창 «고르기» — 칩(.op-chip)과 같은 알약 · 누를 자리 44 · 고른 쪽은 칩과 같은 금빛 테(SEL_THIN) */
 /* ★[DECL_NAR_PICK_1204] 문구 고르기 6 — 줄 하나 = 고르기(점 · 이름 · 길이) + «▶ 들어 보기» · 고른 줄은 칩과 같은 금빛 테(SEL_THIN) · 누를 자리 44 · «이렇게 읽어요»는 점선 아래 */
 .dn-opts{display:grid;gap:6px;width:100%}
+/* ★[DN_FAB_GAP_1205 부장 12/5 13:02 · R1-1 · #1942 와 같은 뿌리] 휴대폰 = 문구 고르기 다섯 줄 오른쪽에 36px — 떠 있는 상담 단추(.me-fab-stack · 오른쪽 6 + 46px · 탭 상자 x 338~384 · [RAIL_LOCKED] 건드리지 않음)가 «▶ 들어 보기» 끝을 가렸다 ·
+     스크롤에 따라 피하는 방식(#1973 스티커)은 줄이 움직여 흔들려서 고정 여백을 골랐다 · 본문 글 여백이 아니라 «누르는 단추 줄»만([RAIL_OVERLAP_OK] 은 글자 겹침 · [FLOW_RAIL_GAP] 과 같은 꼴) · 검사 dn-fab-gap.mjs */
+@media (max-width:680px){ .dn-opts{padding-right:36px} }
 .dn-opt{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:10px;background:var(--card)}
 .dn-opt.on{border-color:var(--gold-deep);background:#F3ECDF}
 .dn-pick{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:10px;padding:8px 6px 8px 12px;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--accent)}
