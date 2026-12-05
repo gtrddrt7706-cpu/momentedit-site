@@ -278,7 +278,10 @@ for (const t of Object.keys(ST.LIVE)) if (!seenLive.has(t)) bad(`STORY.LIVE 죽�
   /* ★[DECLARE_ANYONE 2026-10-12] 엔진이 읽어도 주소에 싣지 않는 «고객이 쓴 글»은 첫 검사에서 뺀다(아래 NEVER 와 같은 목록) —
      declareWho 는 이제 두 분이 칸에 적은 «읽는 분» 글이다(사람 이름일 수 있다). 엔진은 빈칸이어도 같은 소리를 낸다(여는 말 하나 · 이름은 콘솔 글에만). */
   const NEVER_URL = ['vowText', 'letterText', 'welcomeText', 'up', 'mPeak', 'mClose', 'growthLink', 'declareWho'];
-  for (const k of readK) if (PK.indexOf(k) < 0 && NEVER_URL.indexOf(k) < 0) {
+  /* ★[MC_HOST_ENGINE_1205 · MC_URL_OFF_1205] 지인 사회자 날 키는 당일 콘솔 전용 — 엔진이 console 모드에서만 읽고 미리 듣기 소리는 같다(mc-host ①).
+     mcName 은 두 분이 적은 사람 이름이라 주소에 싣지 않는다(NEVER 와 같은 까닭). KEYS 에 더하지 말 것 */
+  const CONSOLE_ONLY = ['mc', 'mcName'];
+  for (const k of readK) if (PK.indexOf(k) < 0 && NEVER_URL.indexOf(k) < 0 && CONSOLE_ONLY.indexOf(k) < 0) {
     bad(`미리듣기가 못 받는 키 'S.${k}' — 엔진은 읽는데 ritual-preview-link.js KEYS 에 없다.\n         고객이 고른 것과 다른 예식이 조용히 흐른다(화면은 안 깨진다). KEYS 에 더할 것`);
   }
   for (const k of PK) if (!readK.has(k)) {
