@@ -49,7 +49,7 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: whisper-small-v1
-      - run: pip install -q faster-whisper==1.2.1
+      - run: pip install -q faster-whisper==1.2.1 av==15.1.0   # [ASR_FAIL_LOUD] av 16+ 는 av.open(metadata_errors=) 를 거절한다
       - uses: actions/download-artifact@v4
         with: { name: map, path: _asr }
       - name: 받아쓰기 (${{ matrix.shard }}/16)
@@ -75,5 +75,12 @@ jobs:
           cp _in/map/fingerprint.tsv "out/$D/나레이션_지문표_$D.tsv"
           [ "$n" -eq 16 ] || echo "★ 조각 $n / 16 — 빠진 조각이 있다(통과가 아니다)" | tee -a "$GITHUB_STEP_SUMMARY" "out/$D/나레이션_받아쓰기_$D.md"
           cat "out/$D/나레이션_받아쓰기_$D.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "out/$D/나레이션_받아쓰기_$D.md"   # 로그에도 — 산출물 내려받기가 막힌 세션도 «다름» 줄을 읽는다
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: 'narr-audit-${{ steps.j.outputs.d }}', path: 'out/', retention-days: 14 }
+      - name: 받아쓰기 실패가 있으면 빨강 [ASR_FAIL_LOUD]
+        run: |
+          D=${{ steps.j.outputs.d }}
+          k=$(grep -c '(받아쓰기 실패' "out/$D/나레이션_받아쓰기_$D.tsv" || true)
+          [ "${k:-0}" -eq 0 ] || { echo "★받아쓰기 실패 $k 줄 — 소리를 듣지 않은 대조는 결과가 아니다"; exit 1; }

@@ -95,7 +95,7 @@ def cmd_hear(a):
                 segs, info = model.transcribe(os.path.join(ROOT, p), language='ko', beam_size=5, vad_filter=False)
                 heard = ' '.join(x.text.strip() for x in segs).strip(); dur = float(getattr(info, 'duration', 0) or 0) or None
             except Exception as e:
-                heard = '(받아쓰기 실패: ' + type(e).__name__ + ')'; dur = None
+                heard = '(받아쓰기 실패: ' + type(e).__name__ + ' ' + one(e)[:120] + ')'; dur = None   # [ASR_FAIL_LOUD] 까닭을 남긴다
             e = M.get(p, {})
             screen = ' / '.join(e.get('screen') or [])
             rec = e.get('rec', '')
@@ -107,7 +107,7 @@ def cmd_hear(a):
             else: base, sc = '없음', 0.0
             mark = '다름' if (base != '없음' and sc < LIMIT) else ('기준 없음' if base == '없음' else '')
             o.write('\t'.join([p, one(heard), one(screen), one(rec), one(slot), base, f'{sc:.3f}', mark]) + '\n'); o.flush()
-            print(f'[{i}/{len(todo)}] {p} {base} {sc:.2f} {mark}', flush=True)
+            print(f'[{i}/{len(todo)}] {p} {base} {sc:.2f} {mark} · {one(heard)[:80]}', flush=True)
 
 HEAD = ['경로', '들린 말', '엔진 화면 글', '_recorded 글', '자리 글(_src 색인)', '기준', '비슷함', '다름']
 def cmd_join(a):
@@ -129,7 +129,14 @@ def cmd_join(a):
             want = r[2] if r[5] == '화면' else r[4] if r[5] == '자리' else r[3]
             L.append(f'| {r[0]} | {r[5]} | {r[6]} | {r[1][:160]} | {want[:160]} |'.replace('|  |', '| |'))
         open(a.md, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
-    print(f'줄 {len(rows)} · 다름 {len(bad)}')
+    fail = [r for r in rows if r[1].startswith('(받아쓰기 실패')]
+    print(f'줄 {len(rows)} · 다름 {len(bad)} · 받아쓰기 실패 {len(fail)}')
+    # ★[ASR_FAIL_LOUD 2026-12-05] 첫 판(run 47505321105)은 PyAV 19 가 faster-whisper 1.2.1 의 av.open(metadata_errors=) 를
+    #   거절해 1931 줄 전부가 «받아쓰기 실패»였는데 일은 초록으로 끝났다(다름 1337 = 소리를 안 들은 숫자).
+    #   실패가 한 줄이라도 있으면 빨강 — 듣지 않은 대조를 «결과»로 내지 않는다.
+    if fail:
+        print('★받아쓰기 실패 ' + str(len(fail)) + '줄 — 예: ' + fail[0][1][:160])
+        sys.exit(1)
 
 def cmd_print(a):
     with open(a.out, 'w', encoding='utf-8') as o:
