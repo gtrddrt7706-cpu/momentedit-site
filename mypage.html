@@ -2605,8 +2605,9 @@ function contractSrc(product, docVersion){
   if(v==='v1.9') return '/contract/archive/v1-9.html';   // [CONTRACT_V110] v1.9 서명자는 그 판 보존본으로
   if(v==='v1.18') return '/contract/archive/v1-18.html';   // [CONTRACT_V119] v1.18 서명자는 예우 한 줄(13조④ 보정 +10) · 4조 금품 항 없는 보존본을 연다
   if(v==='v1.17') return '/contract/archive/v1-17.html';   // [CONTRACT_V118] v1.17 서명자는 결제 «계좌이체만»이 적힌 보존본을 연다(v1.18 은 카드 또는 계좌이체)
+  if(v==='v1.20') return '/contract/archive/v1-20.html';   // [CONTRACT_V121 · HONOR_TEN_1205] v1.20 서명자는 사전 예약 보정 셀렉트 8장(종전 판 10장 단서)이 적힌 보존본을 연다
   if(v==='v1.19') return '/contract/archive/v1-19.html';   // [CONTRACT_V120 · DRESS_WORD_1204] v1.19 서명자는 «의상 시착» · 신랑 예복 확인 줄 없는 보존본을 연다
-  return '/contract/v1-1.html';   // 현행(v1.20) — ★인상 때 이 주석도 같이 고칠 것. 낡은 채로 두면 다음 사람이 보존본 분기를 잘못 읽는다
+  return '/contract/v1-1.html';   // 현행(v1.21) — ★인상 때 이 주석도 같이 고칠 것. 낡은 채로 두면 다음 사람이 보존본 분기를 잘못 읽는다
 }
 
 // [02-3 Phase2] 본계약서 인뷰어 — 인증된 마이페이지 안에서 v1-1 계약서를 고객 정보로 채워 전체화면으로 띄운다.
