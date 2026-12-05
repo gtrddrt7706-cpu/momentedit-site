@@ -25826,3 +25826,10 @@ chk "admMcLabel(rd.mc)==='지인 사회자'" admin.html 1                       
 chk '오늘 예식은 두 사람의 가까운 분이 사회를 맡아 진행합니다.' admin.html 1
 chk '오늘 예식은 미리 준비한 AI 음성 안내로 진행합니다.' admin.html 1        # «AI» 한 낱말은 두 판 다(회신4 §4-2 ㉮)
 nochk '오늘 예식은 사회자 없이, 미리 준비한 AI 음성 안내로' admin.html
+# ★[GV_NAV_BESIDE_1205 2026-12-05 CEO 15:20 대표님 «청첩장 갤러리 화살표가 카드와 너무 멂» · 부장 기준] PC(761~) 화살표 = 카드 옆 32px(카드 420 고정 · 화면 끝 28px 아님)
+chk 'left:calc(50% - 290px)' invitation-gallery.html 1
+chk 'right:calc(50% - 290px)' invitation-gallery.html 1
+chk 'GV_NAV_BESIDE_1205' invitation-gallery.html 1
+# ★[GV_CUE_INSIDE_1205] live 카드 자체 큐가 틀 아래로 삐져나오면 갤러리 안에서만 숨기고 갤러리 큐(알약 · 80px)를 얹는다 · 틀 안으로 올리면 본문과 겹침(실측)
+chk 'GV_CUE_INSIDE_1205' invitation-gallery.html 1
+chk "hs.style.display = 'none';" invitation-gallery.html 1
