@@ -8262,6 +8262,7 @@ chk 'GW309_NEW_1201' assets/ritual-cue.js 1
 chk "guest-w-10m-n20'\] = \[gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.')" assets/ritual-cue.js 1
 chk 'GW309_NEW_1201' scripts/audit/narr-words.mjs 1
 chk 'J177_309_SEAT_1201' scripts/audit/narr-words.mjs 1   # 309 W2 허용 한 줄(지정석 안내 · 대표님 확정 12/1 00:45)
+chk '앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다.' assets/audio/narration/_recorded.json 3   # 151 · 91 · 94 «앞으로 나오셔서»(CANDLE4_1205 · «단상 위로» 뺀 판)
 chk 'GW10M_MEAL_1205' assets/ritual-cue.js 3   # ★346 · 347 · 348 10분 전 안내 최종 확인 판(대표님 12/05) — 옛 «약 N 분간 진행» · «식사는 단체 사진 뒤에 안내해 드립니다»(346 · 347) 되살리기 금지
 chk 'GW10M_MEAL_1205' scripts/audit/narr-words.mjs 1   # 346 ~ 348 W2 «자리에 앉아» 허용 한 줄
 chk 'GW10M_MEAL_1205' scripts/audit/open-course.mjs 1
@@ -25667,6 +25668,16 @@ chk 'DECL_SRC_PACK_1205' scripts/audit/rite-pack.mjs 2
 chk 'DN_PICK_1205' scripts/audit/rf-dn.mjs 2
 chk "(c.src ? c.src : PARAM.clipDir + c.file + '.mp3'); }   // ★\[DECL_SRC_1205 6-0 #1969 검토 A\]" console.html 1   # 이름판 재생 실패 → narr-{안}.mp3(c.file 없음)
 chk "  if (c.src) return true;   // ★\[DECL_SRC_1205 6-0 #1969 검토 B\]" console.html 1   # 미리 듣기 recOk — c.src 큐는 녹음 있음
+# ★★[MC_LINE_1205 2026-12-05 6-0 J-1205-03 · 1-0 와 정한 꼴 15:48] 당일 콘솔 지인 사회자 판 — 콘솔 몫은 표시 한 줄뿐(설정 화면 맨 위 #mcSet · 진행 화면 머리 #mcRun · 진행자만)
+#   판정 셋은 관리 화면 admMcLabel 과 같다(«지인» · «개인 섭외» · «지인 사회자») · 안내 목소리 판은 아무것도 안 바뀜 · 큐(287 → 324 · 317)는 엔진(1-8) 몫 — 동작은 mc-line 이 잰다(브라우저 · CI 칸 i · ② ③ 은 엔진이 들어오면 저절로)
+chk 'MC_LINE_1205' console.html 7
+chk "var MC_SET = { '지인': 1, '개인 섭외': 1, '지인 사회자': 1 };" console.html 1
+chk "if(t==='개인 섭외'||t==='지인'||t==='지인 사회자') return '지인 사회자';" admin.html 1   # [MC_LINE_1205] 콘솔 MC_SET 과 같은 셋 — 한쪽만 바뀌면 여기서 걸린다
+chk "return '진행: 지인 사회자' + (n ? ' · ' + n : ''); }" console.html 1
+chk "function mcPaint(){ var t = GUEST ? '' : mcLine();" console.html 1   # 고객 미리 듣기에는 없다
+chk 'MC_LINE_1205' scripts/audit/mc-line.mjs 1
+chk "{ name: i, tests: '[^']*mc-line" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/mc-line.mjs >/dev/null 2>&1; _ml=$?; if [ "$_ml" = 1 ]; then echo 'FAIL mc-line: 당일 콘솔 지인 사회자 표시 줄(설정 맨 위 · 진행 머리 · 이름 · 안내 목소리 판 그대로 · 고객 화면 없음 · 엔진이 들어오면 287 → 324/317 · 소리 남는 큐)이 깨졌습니다 — node scripts/audit/mc-line.mjs'; fail=1; fi; fi
 # ★[HOME_NO_TEST_1205 2026-12-05 COO 승인 · 3-0 확인] 관리 화면 홈에서 시험 고객(이름 시험 · 테스트 · 낱말 test + TEST_SEND_CODE) 빼기 · 검색 · 상세 · 알림 · 고객 화면은 그대로
 chk 'custRows = custRows.filter(function (rv) {   // \[HOME_NO_TEST_1205\]' automation/admin/admin.gs 1
 chk 'testHidden: Object.keys(_tsCodes).length,' automation/admin/admin.gs 1
