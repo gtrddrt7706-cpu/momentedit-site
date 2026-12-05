@@ -1506,7 +1506,7 @@ chk 'N0_STAY' scripts/build-dubbing-script.mjs 1          # N0가 '자리를 옮
 chk 'HOME_PRICE_FMT' index.html 1              # 금액 표기 규칙 주석 — 삭제 금지(INVEST=₩전체자릿수 / 산문=250만 원 / 계약서 미러 조항은 50,000원 유지)
 chk '250만 원' index.html 3                    # 산문 금액이 '250만'·'250만원'으로 되돌아가면 한 페이지에 세 형식이 다시 생긴다 [PRICE_2026_08_15]
 chk 'HOME_CTA_KO' index.html 1                 # 주 버튼 한글 주·영문 보조 — 영문 단독 라벨로 복원 금지
-chk 'cta-eyebrow' index.html 4                 # 영문 아이브로우 3곳 + CSS 1. ★영문을 버튼 '안'에 2줄로 넣는 안(cta-btn-ko/en)은 2026-07-26 재검토로 폐기 — 되살리지 말 것(버튼 73px·영문 불투명 66%로 안 읽힘)
+chk 'cta-eyebrow' index.html 3                 # [HOME_TWO_REVERT_1205] 영문 아이브로우 2곳(가격 끝 · RSVP) + CSS 1(흐름 구간 끝 단추 빠짐) · 종전: 영문 아이브로우 3곳 + CSS 1. ★영문을 버튼 '안'에 2줄로 넣는 안(cta-btn-ko/en)은 2026-07-26 재검토로 폐기 — 되살리지 말 것(버튼 73px·영문 불투명 66%로 안 읽힘)
 chk 'BTN_TIER' index.html 4                    # 버튼 2단 체계(채움=전환 3곳 / 외곽=보조 이동 1곳). journal-guide-link를 채움 마룬으로 되돌리면 화면에 전환 버튼이 4개가 된다 — 복원 금지
 chk 'MAP_BREATH' index.html 1                  # 지도 블록 상하 여백 80/88 — margin-top만 두고 아래를 0으로 되돌리면 다시 푸터에 끼인다
 chk 'HERO_KO_LINE' index.html 2               # [HERO_KO_GO_1122 대표님 11/22] 첫 화면 한글 캡션 한 줄 «작은 결혼식 · 2027년 4월 고양에서»
@@ -1796,7 +1796,7 @@ chk 'PRM_BYO' index.html 1                     # ★직접 제작 청첩장도 �
 chk 'PRM_GUEST' index.html 1                   # 오시는 하객의 손안 화면 3종(길·주차/자리 찾기/사진 모으기) — 전부 실기능 · 사진 모으기는 '원하시면'으로 조건 명시
 chk '직접 제작해 쓰시는 경우에도' index.html 2   # FAQ 보이는 답 + JSON-LD 동기(둘이 어긋나면 검색 결과와 화면이 다른 말을 한다)
 chk 'btn-tier.mjs' scripts/audit/btn-tier.mjs 1  # 위 체계 상시 회귀(채움 버튼 규격 동일 · 외곽은 총높이까지 동일)
-chk '프라이빗 방문 상담 예약하기' index.html 3   # 버튼 한글 라벨 3곳 — 영문 단독 라벨로 복원 금지
+chk '프라이빗 방문 상담 예약하기' index.html 2   # [HOME_TWO_REVERT_1205] 버튼 한글 라벨 2곳(흐름 구간 끝 단추 빠짐) · 종전 3곳 — 영문 단독 라벨로 복원 금지
 _srvbg=$(grep -c 'srv-opts button{[^}]*background:var(--bg2)' mypage.html 2>/dev/null); _srvbg=${_srvbg:-0}; if [ "$_srvbg" -gt 0 ]; then echo "REVERT? mypage.html: 설문 칩 배경이 패널과 같은 --bg2로 되돌아감($_srvbg)"; fail=1; else echo "ok mypage.html: 설문 칩 흰 바탕 유지(가독성)"; fi
 # [ADM_DELIVDATE] 보관 시계 분리를 grep이 아니라 '실제 동작'으로 — 진짜 admin.gs 함수를 vm에서 돌려 결과 값을 본다.
 #   후기→결과물전달 롤백에서 동의기록.결과물전달일 보존 / 예식완료 이하에선 제거 / 미리보기==실제(5개 목표 전수).
@@ -25337,12 +25337,12 @@ chk "if(d.rebookOn){ if(d.rebookOk)" admin.html 1   # [REBOOK_OK_BTN_1130] 단�
 chk "].concat(rbOn?\[!!(\$('cxRb')&&\$('cxRb').checked)\]:\[\]),code,'취소 확정');" admin.html 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/rebook-mark.mjs >/dev/null 2>&1; _rm=$?; if [ "$_rm" != 0 ]; then echo "FAIL rebook-mark: 취소 창 다시 예약 허용 체크(꺼짐 그대로 · 세움 · 지움 · 기본 꺼짐)가 어긋났습니다 — node scripts/audit/rebook-mark.mjs [REBOOK_MARK_1130]"; fail=1; else echo "ok rebook-mark [REBOOK_MARK_1130]"; fi; fi
 # ★[HOME_DETAIL_R1_1130 2026-11-30 J-1129-198 R1 · 2-8 목록 · 대표님 14:47 «작은 것은 2-8 추천대로»] 홈 디테일 라운드 1
-chk 'HOME_DETAIL_R1_1130' index.html 5
-chk '저희가 준비한 안내 목소리 ·</span>' index.html 1                       # R1-01 «·»는 앞 항목 끝(줄 첫머리에 오지 않게)
+chk 'HOME_DETAIL_R1_1130' index.html 3   # [HOME_TWO_REVERT_1205] R1-01 · R1-02 · 흐름 끝 한 줄은 흐름 구간과 함께 빠짐
+# [HOME_TWO_REVERT_1205 은퇴] chk '저희가 준비한 안내 목소리 ·</span>' index.html 1                       # R1-01 «·»는 앞 항목 끝(줄 첫머리에 오지 않게)
 nochk '<span class="fl-lg">· ' index.html
-chk 'grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 64px; margin-top: 80px;' index.html 1   # R1-02 PC 네 기능 2×2
+# [HOME_TWO_REVERT_1205 은퇴] chk 'grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 64px; margin-top: 80px;' index.html 1   # R1-02 PC 네 기능 2×2
 nochk '여기서는 화면 예시를 보여 드립니다.<br' index.html                   # R1-03 준비 끝 되풀이 한 줄 없음(진행 끝 한 줄만)
-chk '<p class="fl-end">여기서는 화면 예시입니다.' index.html 1
+# [HOME_TWO_REVERT_1205 은퇴] chk '<p class="fl-end">여기서는 화면 예시입니다.' index.html 1
 nochk 'AI 성우의 정중한 나레이션과 함께' index.html                          # R1-05 홈 설명은 «안내 목소리»(포함 표 · FAQ 는 그대로)
 nochk '<p>AI 성우 나레이션과 대본 가이드로' index.html
 chk '.terms-value a\[href\*="pf.kakao.com"\]::before' index.html 1          # R1-07 누름 44(보이지 않는 영역 · 줄 높이 그대로)
@@ -25741,3 +25741,17 @@ chk "디렉터가 확인 후 확정해드려요.'" mypage.html 1
 # 예외(부장 13:40): 애프터 웨딩 제목 «예식 후의 시간, 안내해 드릴게요»는 사장님 확정 글(DN_INTRO_SHORT_1102)이라 띄어쓰기도 그대로 — «해 드려» 검사엔 «드릴»이라 걸리지 않는다 · 그대로인지는 아래 한 줄이 지킨다
 chk "trkShell(1,'예식 후의 시간, 안내해 드릴게요'," mypage.html 1
 chk "_errLine(d,'P','디렉터가 바로 확인해드릴게요')" mypage.html 1
+# ★[HOME_TWO_REVERT_1205 2026-12-05 J-1205-02 · 대표님 «내가 캡처한 부분은 되돌리는 게 맞다» CEO 13:09] 홈 두 곳만 #1877 전(b77e7c7)으로
+#   ① 이야기 카드 — #1877 이 붙인 넓은 «들어 보기» 단추 · 모양만 둥근 듣기 단추로(카드 글은 한 글자도 안 바꿈 · 대표님 13:17 «글은 남겨») ② 흐름 구간(THE FLOW) 없음 · 그 밖 홈(A1 · 안 C · R1/R2 · 혜택 · FAQ · 신랑 예복)은 그대로
+chk 'HOME_TWO_REVERT_1205' index.html 2
+chk 'class="journal-hook"' index.html 2                 # 카드 글 칸(걱정 한 줄)은 그대로
+chk 'class="journal-listen" data-state="play" hidden' index.html 2   # 둥근 듣기 단추 둘
+nochk '<section id="flow">' index.html
+nochk 'The Ceremony Flow' index.html
+nochk '사회자 없이 흐르는 결혼식' index.html
+nochk 'jl-wide' index.html
+nochk '들어 보기 · 1분' index.html
+chk 'aria-label="혼주라는 이름, 주인공이라는 이름 낭독 듣기"' index.html 1
+chk 'aria-label="신혼여행 첫날, 가장 깨어있기 위하여 낭독 듣기"' index.html 1
+chk 'HOME_TWO_REVERT_1205' scripts/audit/section-rhythm.mjs 2
+chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
