@@ -138,7 +138,7 @@ h1.couple{font-size:20px;font-weight:500;letter-spacing:.02em;margin:0;line-heig
 
 /* [SEAT_FOCUS] .find input:focus{outline:none}이 초점 링을 지우고 테두리 색만 바꾸고 있었다.
    ★:where()는 특이도 0이라 그것만으론 못 이긴다 — .find input:focus-visible 재선언이 함께 있어야 실제로 뜬다. */
-:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius:3px}
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--seal);outline-offset:3px}:where(a:focus-visible,button:focus-visible,[tabindex]:focus-visible){border-radius:3px}/* ★[FOCUS_RADIUS_1205 2026-12-05 J-1205-07] 포커스 때 입력칸 모서리가 바뀌던 것 · 되돌리지 말 것 */
 .find input:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 
 /* [SEAT_MAP_REFLOW] ★guide.html보다 심하다 — .tbl이 150px(guide 118px)에 지그재그도 ±30px(guide ±22px)이라

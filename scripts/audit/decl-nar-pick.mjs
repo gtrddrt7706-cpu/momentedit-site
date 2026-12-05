@@ -1,5 +1,5 @@
 // ★★[DECL_NAR_PICK_1204 J-1129-200/201 · 대표님 11/30 23:13 · 12/4 12:39 · 12:41 · 부장 12/4 12:35 판정 다섯] 성혼 선언 «나레이션으로» · «문구 고르기» 다섯([DECL_FIVE_1204] C 뺌) (390 · 1280)
-//   ⓪ 스위치(ME_DECL_NAR.ON)가 꺼져 있으면 종전 판 그대로 — 읽는 길 칩 없음 · «읽어 주실 분» 호칭 칩 있음
+//   ⓪ 스위치(ME_DECL_NAR.ON)가 꺼져 있으면 종전 판 그대로([DECL_NAR_ON_1205] 실제 파일은 켬 · 꺼진 판은 소스를 바꿔 계속 잰다) — 읽는 길 칩 없음 · «읽어 주실 분» 호칭 칩 있음
 //   ① 켜면 읽는 길 칩 둘(«나레이션으로» · «가족 · 지인이 직접 읽음» · «빼기» 없음) · 처음엔 둘 다 안 눌림 + «고르지 않으시면 …» 한 줄
 //   ② «나레이션으로» → 문구 5줄(A · B · D · E · F · 짧은 이름 · 약 N초 = 설계서 표 값) · 처음 안 눌림(기본 표 없음) · 호칭 칩 · 사람 판 흐름 없음
 //   ③ «이렇게 읽어요» = decl-nar.js 글 그대로 · 이름(고객 시트) · 날짜(예식일 · 숫자) 자동 · 맺음은 A · B · E · F 끝(D 는 없음)
@@ -30,8 +30,9 @@ const mut = (s) => s.replace("선언합니다.' },   /* [DECL_FIVE_1204]", "선�
 const SRC0 = fs.readFileSync(path.join(ROOT, 'assets/decl-nar.js'), 'utf8');
 const load = (s) => { const m = { exports: {} }; new Function('module', 'window', s)(m, undefined); return m.exports; };
 // ★[DECL_FIVE_1204 대표님 12/4 23:36 · 부장 23:37 · 23:38] 1-0 글 글자 대조 — D 는 «…선언합니다.»에서 끝 · 다른 넷은 공용 맺음 · C 없음 · 기본값 없음(DEF 지킴)
-{ const DX = SELF ? load(mut(SRC0)) : D, NM = { groom: '김하늘', bride: '이바다', date: '2027-01-06' }, DB = '오늘 여러분 앞에서 서로의 평생이 되기로 약속했습니다. 이 약속으로, 두 사람이 부부가 되었음을 선언합니다.';
+{ const DX = SELF ? load(mut(SRC0).replace('var ON = true;', 'var ON = false;')) : D, NM = { groom: '김하늘', bride: '이바다', date: '2027-01-06' }, DB = '오늘 여러분 앞에서 서로의 평생이 되기로 약속했습니다. 이 약속으로, 두 사람이 부부가 되었음을 선언합니다.';
   const txt = (v, o) => DX.textOf(v, o);
+  ok('스위치 켬 — 실제 파일 ON = true · on() 참(켠 판이 기본값) [DECL_NAR_ON_1205]', DX.ON === true && DX.on() === true, String(DX.ON));
   ok('안 = A · B · D · E · F 다섯 · C 없음', DX.ORDER.join() === 'A,B,D,E,F' && !DX.PICKS.C && Object.keys(DX.PICKS).sort().join() === 'A,B,D,E,F', DX.ORDER.join());
   ok('글 D 이름판 = 1-0 글(맺음 · 날짜 없음)', txt('D', NM) === '신랑 김하늘 군, 신부 이바다 양은, ' + DB, txt('D', NM));
   ok('글 D 이름 없는 판 = 1-0 글', txt('D', {}) === '신랑 신부 두 사람은, ' + DB, txt('D', {}));
@@ -49,8 +50,8 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
 await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const port = srv.address().port;
 const br = await pw.chromium.launch(); const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const SRC = fs.readFileSync(path.join(ROOT, 'assets/decl-nar.js'), 'utf8');
-const dnSrc = (on, ready) => { let s = SRC.replace('var ON = false;', on ? 'var ON = true;' : 'var ON = false;'); if (ready) s = s.replace(/var READY = \{[^}]*\};/, 'var READY = ' + JSON.stringify(ready) + ';');
-  return SELF ? mut(s) : s; };
+const dnSrc = (on, ready) => { let s = SRC.replace(/var ON = (true|false);/, on ? 'var ON = true;' : 'var ON = false;'); if (ready) s = s.replace(/var READY = \{[^}]*\};/, 'var READY = ' + JSON.stringify(ready) + ';');
+  return SELF ? mut(s) : s; };   // [DECL_NAR_ON_1205] 소스 값과 상관없이 두 판(꺼짐 · 켬)을 다 잰다(꺼진 판 ⓪ 은 계속 산다)
 const CU = { groom: '김하늘', bride: '이바다', weddingDate: '2027-01-06' };
 const setup = (o) => { try { _lsToastOff(); } catch (e) {} courseStarted = true; S.course = 'open'; S.on = { welcome: 1, vow: 1, ring: 1, declare: 1, letter: 1, tribute: 1, toast: 1 };
   delete S.declTitle; S.declareWho = ''; S.declHow = o.how || ''; S.declPick = o.pick || ''; S.touched = {}; S.tx = {}; S.mkc = {}; S.cueSig = {}; LS.refOpen = {};

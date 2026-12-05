@@ -182,6 +182,7 @@ const PROPS = {
 
   /* option */
   ADMIN_ALERT_EMAIL: ['option', '관리자 경고 메일 수신처'],
+  ADMIN_LEGACY_ID_OK: ['option', 'N 이면 @ 없는 옛 관리자 아이디 로그인 끔(기본 = 받음 · 전환 기간) [ADMIN_LEGACY_ID_1205]'],
   ADMIN_PHONE: ['option', '관리자 테스트 문자 수신처 (관리자 알림은 메일 전용)'],
   ADMIN_OWNER_EMAILS: ['option', '편집기 소유자 메일(쉼표) — 비어도 소유자 본인 실행은 통과 · 값은 공개 글에 적지 않음 [OWNER_MAIL_PROP_1204]'],
   AI_HANDOFF_SECRET: ['guard', '문의 리드 · AI 인계 · 가능일 · AI 비용 기록이 키 없이 열린다(베르셀 HANDOFF_SECRET 과 같은 값)'],   // [SECRET_GUARD_KIND 2026-10-09 라운드 6]
@@ -202,7 +203,7 @@ const PROPS = {
   DN_VOICE_ID: ['option', '이름판 성우 voice_id(없으면 «이름판 성우가 없어요» · DN_NAME 켤 때 필요)'], DN_BODY: ['option', '이름판 안 · 열쇠별 본문 순서 JSON(@name · @date · ~초 · 파일 id) · DN_NAME 켤 때 필요'],
   DN_MODEL: ['tuning', '이름판 모델(기본 VC_MODEL)'], DN_TEMPO: ['tuning', '이름 · 날짜 토막 빠르기(기본 0.90)'], DN_GAP: ['tuning', '이름 토막 뒤 무음 초(기본 0.16)'], DN_LUFS: ['tuning', '토막 크기 목표(기본 -19)'],
   DN_PAUSE_MODE: ['tuning', '«군,» 뒤 쉼 — mark(기본 · 글 속 쉼 표시) | split(두 토막 + 무음)'], DN_SPLIT_GAP: ['tuning', 'split 일 때 무음 초(기본 0.3)'], DN_PAUSE_MARK: ['option', 'mark 일 때 «군,» 뒤에 넣을 쉼 표시 글(4-1 확인 · 비면 쉼표만)'], DN_EMOTION: ['option', 'preset 이면 감정 칸을 싣는다(4-1 확인 · 예전 422)'],
-  DN_DAY_MAX: ['tuning', '이름판 만들기 하루 전체 상한(기본 40 · 넘으면 V1) [DN_DAY_MAX_1205]'], DN_CODE_DAY_MAX: ['tuning', '이름판 만들기 부부당 하루 상한(기본 8 · 고침 3판 셈과 따로)'], DNDAY: ['state'],   /* 오늘 만든 수(전체 · 코드별 · 날이 바뀌면 새로) */
+  DN_DAY_MAX: ['tuning', '이름판 만들기 하루 전체 상한(기본 40 · 넘으면 V1) [DN_DAY_MAX_1205]'], DN_CODE_DAY_MAX: ['tuning', '이름판 만들기 부부당 하루 상한(기본 8 · 고침 3판 셈과 따로)'], DNDAY: ['state'], DN_LUFS_TOL: ['tuning', '이름판 조각 음량이 목표(DN_LUFS)보다 이만큼 넘게 작으면 실패(기본 2 LU · 키우지 않는다) [DN_LOUD_1205]'], DN_PEAK_MAX: ['tuning', '이름 · 날짜 토막 꼭대기 한도(기본 0.89 = −1 dBFS · 넘으면 실패) [DN_PEAK_1205]'],   /* 오늘 만든 수(전체 · 코드별 · 날이 바뀌면 새로) */
   TYPECAST_VOICE_GROOM: ['option', '연습 읽기 스튜디오 기본 목소리 · 신랑 쪽(voice_id)'], TYPECAST_VOICE_BRIDE: ['option', '연습 읽기 스튜디오 기본 목소리 · 신부 쪽'], TYPECAST_VOICE_FAMILY: ['option', '연습 읽기 스튜디오 기본 목소리 · 가족'],
   TYPECAST_VOICE_M: ['option', '연습 읽기 기본 목소리 · 남(tc_ voice_id · 7-2) [VOICE_CLONE_0928]'], TYPECAST_VOICE_F: ['option', '연습 읽기 기본 목소리 · 여'], TYPECAST_VOICE_OM: ['option', '연습 읽기 기본 목소리 · 윗세대 남'], TYPECAST_VOICE_OF: ['option', '연습 읽기 기본 목소리 · 윗세대 여'],
   SCRIPT_GONE_: ['state'], SCRIPT_PURGE_FROM: ['state'], RFPERMKEYS_: ['state'], RFPERM_: ['state'],   /* [SCRIPT_PURGE_1130] 원고 지운 날 · 원고 자동 삭제 켜진 첫날(그날 이미 지난 분 = +7일) */
