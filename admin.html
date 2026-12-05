@@ -92,9 +92,10 @@ main{max-width:580px;margin:0 auto;padding:14px 14px 64px}
        (바쁜 날 1276px) 오른쪽 아래가 700px 비고 결과물은 @1411 로 밀려 스크롤해야 보였다.
        오른쪽에 쌓으니 문서 1902→1483px(-419) · 결과물이 첫 화면(@812)으로 들어온다(실측). */
   #homeView{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start;
-    grid-template-areas:"search search" "recent recent" "silent silent" "alarm alarm" "queue today" "queue pipe" "queue results" "queue survey"}
+    grid-template-areas:"search search" "recent recent" "silent silent" "alarm alarm" "queue today" "queue pipe" "queue results" "queue survey" "note note"}
   #homeView>.search{grid-area:search} #recentWrap{grid-area:recent} #queueWrap{grid-area:queue}
   #todayWrap{grid-area:today} #resultsWrap{grid-area:results} #pipeWrap{grid-area:pipe} #surveyWrap{grid-area:survey}
+  #testHiddenNote{grid-area:note}   /* [HOME_NO_TEST_1205] 이름 없으면 빈 첫 칸에 자동 배치돼 숨어 버린다(SV_UNSEEN 과 같은 까닭) · 맨 아래 전폭 */
   /* [SV_UNSEEN] 알림 줄 둘(연락처 경고·새 후기)은 격자 이름으로 맨 위 전폭에 세운다 — 이름이 없으면 «비어 있는 첫 칸»으로
      자동 배치돼 폭이 한 칸(main 판 실측 559px)이 되고, 어느 칸이 비었는지에 따라 자리가 달라진다 */
   #silentWrap{grid-area:silent} #rvAlarmWrap{grid-area:alarm}
@@ -511,6 +512,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     <div id="resultsWrap"></div>
     <div id="pipeWrap"></div>
     <div id="surveyWrap"></div>
+    <p id="testHiddenNote" hidden style="margin:14px 0 0;font-size:12px;color:var(--label-soft)"></p>   <!-- [HOME_NO_TEST_1205] -->
   </section>
 
   <!-- 상세 -->
@@ -2233,6 +2235,7 @@ function loadHome(silent){
         var el=$(sec[1]); if(el) el.innerHTML='<div class="empty">'+esc(sec[0])+' 부분을 못 그렸어요 · 새로고침해도 그대로면 서버(GAS) 새 버전 재배포를 확인해 주세요</div>';
       }
     });
+    (function(){ var el=$('testHiddenNote'), n=+(d&&d.testHidden)||0; if(!el) return; el.hidden=!n; el.textContent=n?('시험 고객 '+n+'명은 홈 목록에서 뺐어요 · 검색하면 열 수 있어요'):''; })();   /* [HOME_NO_TEST_1205] */
     show('home');
     if(!silent) renderSilentContacts();   // [SILENT_BANNER] 조용한 갱신엔 부르지 않는다(왕복 아끼기)
   }).catch(function(e){
