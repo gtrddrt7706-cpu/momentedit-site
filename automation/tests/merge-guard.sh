@@ -25685,3 +25685,4 @@ chk 'DN_LOUD_1205' scripts/audit/dn-name-1201.mjs 5
 chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };   // \[DN_DAY_MAX_1205\] 다시 안 만드는 판(위) · 본문이 틀린 판(위)은 셈하지 않는다" automation/platform/80_production.gs 1   # [7-0 12/5] 본문 꼴 · 음량은 셈 앞
 chk "'capfirst'\|capfirst:" scripts/audit/dn-name-1201.mjs 1
 chk "'ebur128'" scripts/audit/dn-name-1201.mjs 1   # ffmpeg 대조(있을 때)
+chk 'DECL_PREVIEW_KEYS_1205' assets/ritual-preview-link.js 3   # 미리듣기가 성혼선언 declHow · declPick 을 옮긴다(STORY_COVER)
