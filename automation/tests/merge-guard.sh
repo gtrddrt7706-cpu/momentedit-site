@@ -25643,7 +25643,7 @@ chk "else if (g.af !== f.af || g.ch !== f.ch || g.sr !== f.sr || g.bits !== f.bi
 chk "parts.push({ gap: c.gap }); }" automation/platform/80_production.gs 1   # 이름 토막 뒤 무음(DN_GAP 0.16초)
 chk "var M = mo === 6 ? '유월' : mo === 10 ? '시월'" automation/platform/80_production.gs 1   # 날짜 읽는 법
 nochk "setProperty('TYPECAST_API_KEY', '" automation/platform/80_production.gs   # 열쇠 값을 코드에 두지 않는다(넣기는 dnConfigSetMe 가 시트 값으로만 · DN_CFG_SET_1205)
-if command -v node >/dev/null 2>&1; then node scripts/audit/dn-name-1201.mjs >/dev/null 2>&1; _dnn=$?; if [ "$_dnn" != 0 ]; then echo "FAIL dn-name-1201: 이름판 만들기(토막 글 · wav 꼴 · 이은 길이 · 무음 0.16초 · 다시 안 만듦 · 실패 시 파일 0 · 실제 발송 0)가 어긋났습니다 — node scripts/audit/dn-name-1201.mjs [DN_NAME_1201]"; fail=1; else echo "ok dn-name-1201 [DN_NAME_1201]"; fi; fi
+if command -v node >/dev/null 2>&1; then node scripts/audit/dn-name-1201.mjs >/dev/null 2>&1; _dnn=$?; if [ "$_dnn" != 0 ]; then echo "FAIL dn-name-1201: 이름판 만들기(토막 글 · wav 꼴 · 이은 길이 · 무음 0.16초 · 다시 안 만듦 · 실패 시 파일 0 · 실제 발송 0 · 16비트 모노 · 음량 맞춤)가 어긋났습니다 — node scripts/audit/dn-name-1201.mjs [DN_NAME_1201]"; fail=1; else echo "ok dn-name-1201 [DN_NAME_1201]"; fi; fi
 chk 'DN_DAY_MAX_1205' automation/platform/80_production.gs 3   # [DN_DAY_MAX_1205] 이름판 만들기 하루 상한(전체 · 부부당 · V1)
 chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };" automation/platform/80_production.gs 1
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-name-1201.mjs 1
@@ -25651,8 +25651,9 @@ chk "if (res.ecode === 'V1') { if (r && Object.keys(r).length) rec\[key\] = r; e
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-admin.mjs 1
 # ── 2026-12-05 7-8 · 7-0 · 4-1 검토 뒤 #1967 다음 — 이름 · 날짜 토막 꼭대기 0.89 넘으면 실패 [DN_PEAK_1205] · 설정 넣기 편집기 함수 [DN_CFG_SET_1205]
 chk 'DN_PEAK_1205' automation/platform/80_production.gs 3
-chk "pk = _dnPeak_(w); if (pk > c.peakMax) return { ok: false, error: '이름 토막 소리가 너무 커요" automation/platform/80_production.gs 1
-chk "pk = _dnPeak_(w); if (pk > c.peakMax) return { ok: false, error: '날짜 토막 소리가 너무 커요" automation/platform/80_production.gs 1
+chk "var q = _dnPeak_(x); if (q > c.peakMax) throw new Error(what + ' 토막 소리가 너무 커요" automation/platform/80_production.gs 1   # [DN_LOUD_1205 뒤] 이름 · 날짜 토막이 piece 한 곳을 지난다
+chk "parts.push(piece(nameT\[k\], '이름'))" automation/platform/80_production.gs 1
+chk "parts.push(piece(dt, '날짜'))" automation/platform/80_production.gs 1
 chk 'DN_CFG_SET_1205' automation/platform/80_production.gs 4
 chk 'function dnConfigSetMe() { _requireAdmin();' automation/platform/80_production.gs 1   # 편집기 · 인자 없음 · 관리자만
 chk 'if (DN_CFG_KEYS.indexOf(k) < 0) {' automation/platform/80_production.gs 1   # 허용 키만
@@ -25667,3 +25668,20 @@ chk "sh.getRange('A:B').setNumberFormat('@');" automation/platform/80_production
 chk ".getDisplayValues();   // \[DN_CFG_SET_1205 7-0 ②\]" automation/platform/80_production.gs 1   # 적은 그대로 읽기
 chk "skip.push({ row: row, why: 'notAllowed' });" automation/platform/80_production.gs 1   # [DN_CFG_SET_1205 7-0 ①] 허용 밖 키 이름은 반환에 안 싣는다
 nochk "skip.push({ key: k.slice(0, 40), why: 'notAllowed' });" automation/platform/80_production.gs
+# ── 2026-12-05 7-8 · J-201 C (대표님 10:28 · 7-0) — 이름판 wav 16비트 모노 PCM 만 [DN_FMT_1205] · 조각 음량을 가장 작은 조각(목표 −19 이하)에 맞춰 낮추기만 [DN_LOUD_1205]
+chk 'DN_FMT_1205' automation/platform/80_production.gs 5
+chk 'DN_LOUD_1205' automation/platform/80_production.gs 7
+chk "return (f.af === 1 && f.ch === 1 && f.bits === 16) ? '' :" automation/platform/80_production.gs 1   # 16비트 모노 PCM 만
+chk "bad = _dnFmtBad_(w); if (bad) return { ok: false, error: '안 ' + pick + ' 본문 파일 꼴이 PCM 16비트 모노가 아니에요(" automation/platform/80_production.gs 1   # 본문 먼저(크레딧 쓰기 전)
+chk "var bd = _dnFmtBad_(x); if (bd) throw new Error(what + ' 토막 꼴이 PCM 16비트 모노가 아니에요(" automation/platform/80_production.gs 1
+chk "if (Li < T) { T = Li; lo = parts\[i\]; }" automation/platform/80_production.gs 1   # T = 가장 작은 조각(목표 이하) · 키우지 않는다
+chk "if (Math.round(T \* 10) / 10 < c.lufs - c.lufsTol) return { ok: false, error: lo.what + ' 소리가 너무 작아요(" automation/platform/80_production.gs 1
+chk "parts\[i\].g = d < -0.01 ? Math.pow(10, d / 20) : 1;" automation/platform/80_production.gs 1   # 이득 ≤ 1 · 0.01 LU 안은 바이트 그대로
+chk "lufsTol: num('DN_LUFS_TOL', 2, 0, 12)" automation/platform/80_production.gs 1
+chk "'DN_PEAK_MAX', 'DN_LUFS_TOL'\];" automation/platform/80_production.gs 1   # 설정 넣기 허용 키
+chk 'c.lufs, c.lufsTol, c.mode,' automation/platform/80_production.gs 1   # 다시 안 만드는 판 sig 에 허용폭
+chk 'DN_FMT_1205' scripts/audit/dn-name-1201.mjs 3
+chk 'DN_LOUD_1205' scripts/audit/dn-name-1201.mjs 5
+chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };   // \[DN_DAY_MAX_1205\] 다시 안 만드는 판(위) · 본문이 틀린 판(위)은 셈하지 않는다" automation/platform/80_production.gs 1   # [7-0 12/5] 본문 꼴 · 음량은 셈 앞
+chk "'capfirst'\|capfirst:" scripts/audit/dn-name-1201.mjs 1
+chk "'ebur128'" scripts/audit/dn-name-1201.mjs 1   # ffmpeg 대조(있을 때)

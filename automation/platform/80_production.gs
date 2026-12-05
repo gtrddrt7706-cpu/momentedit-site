@@ -3575,7 +3575,7 @@ function _dnCfg_() { _gsr_();   // [DN_NAME_1201] 열쇠가 든 설정 · 서버
     tempo: num('DN_TEMPO', 0.9, 0.5, 1.5), gap: num('DN_GAP', 0.16, 0, 2), lufs: num('DN_LUFS', -19, -40, -6), splitGap: num('DN_SPLIT_GAP', 0.3, 0, 2),
     mode: String(p.getProperty('DN_PAUSE_MODE') || '').trim().toLowerCase() === 'split' ? 'split' : 'mark', mark: String(p.getProperty('DN_PAUSE_MARK') || ''),
     emo: String(p.getProperty('DN_EMOTION') || '').trim().toLowerCase() === 'preset', body: body,
-    peakMax: num('DN_PEAK_MAX', 0.89, 0.1, 1), dayMax: Math.floor(num('DN_DAY_MAX', 40, 0, 10000)), codeDayMax: Math.floor(num('DN_CODE_DAY_MAX', 8, 0, 1000)) };   // [DN_DAY_MAX_1205] 하루 전체 · 부부당 하루 만들기 상한(고침 3판 셈과 따로)
+    peakMax: num('DN_PEAK_MAX', 0.89, 0.1, 1), lufsTol: num('DN_LUFS_TOL', 2, 0, 12), dayMax: Math.floor(num('DN_DAY_MAX', 40, 0, 10000)), codeDayMax: Math.floor(num('DN_CODE_DAY_MAX', 8, 0, 1000)) };   // [DN_DAY_MAX_1205] 하루 전체 · 부부당 하루 만들기 상한(고침 3판 셈과 따로)
 }
 /* ★[DN_DAY_MAX_1205 7-0 · 4-1 지킬 것 ⑤] 크레딧을 쓰는 만들기는 하루 상한 둘 — 전체 DN_DAY_MAX(기본 40) · 부부당 DN_CODE_DAY_MAX(기본 8) · 한국 날짜로 셈 · 넘으면 V1.
    셈은 타입캐스트를 실제로 부르기 직전에 한 번(다시 안 만드는 판은 안 셈 · 실패해도 셈 = 업체가 글자를 셌을 수 있다) · 기록은 스크립트 속성 DNDAY 한 칸(날이 바뀌면 새로) */
@@ -3609,7 +3609,7 @@ function _dnWav_(b) { _gsr_(); var u = function (i) { return b[i] & 255; }, s4 =
     if (id === 'fmt ' && sz >= 16) fmt = { af: le(st, 2), ch: le(st + 2, 2), sr: le(st + 4, 4), ba: le(st + 12, 2), bits: le(st + 14, 2) };
     else if (id === 'data') { data = { st: st, len: Math.min(sz, b.length - st) }; }
     i = st + sz + (sz % 2); }
-  if (!fmt || !data || !(fmt.af === 1 || fmt.af === 3 || fmt.af === 65534) || fmt.bits < 16 || !fmt.ba) return null;
+  if (!fmt || !data || !fmt.ba || !fmt.bits) return null;   // [DN_FMT_1205] 꼴(PCM 16비트 모노)은 _dnMake_ 가 _dnFmtBad_ 로 본다 · 여기선 RIFF 만
   return { fmt: fmt, st: data.st, len: data.len - (data.len % fmt.ba), b: b }; }
 /* ★[DN_PEAK_1205 7-0 · 4-1 검토] 토막 꼭대기 — 표본 절댓값의 가장 큰 값(0 ~ 1) · 16 · 24 · 32비트 정수와 32비트 실수(af 3)
    이름 · 날짜 토막이 DN_PEAK_MAX(기본 0.89 = −1 dBFS)를 넘으면 _dnMake_ 가 실패로 돌린다(파일 0 · 셈은 상한과 같은 규칙 = 이미 셌다) */
@@ -3619,6 +3619,32 @@ function _dnPeak_(w) { _gsr_();   // [DN_PEAK_1205]
   var full = Math.pow(2, w.fmt.bits - 1);
   for (i = st; i + by - 1 < e; i += by) { v = 0; for (var j = by - 1; j >= 0; j--) v = v * 256 + (b[i + j] & 255); if (v >= full) v -= full * 2; v = Math.abs(v) / full; if (v > mx) mx = v; }
   return mx; }
+/* ★[DN_FMT_1205 CEO 12/5 10:28 · 7-0] 이름판 파일은 wav 16비트 모노 그대로 허용(매뉴얼 47-3 ⑦ 예외) — 조각이 PCM(af 1) · 모노 · 16비트가 아니면 실패(오류 글에 꼴만) */
+function _dnFmtBad_(w) { _gsr_(); var f = w.fmt;   // [DN_FMT_1205]
+  return (f.af === 1 && f.ch === 1 && f.bits === 16) ? '' : ((f.af === 1 ? 'PCM' : f.af === 3 ? '실수' : '꼴 ' + f.af) + ' · ' + f.bits + '비트 · ' + f.ch + '채널'); }
+/* ★[DN_LOUD_1205 CEO 12/5 10:28 · 7-0] 통합 음량(LUFS · ITU-R BS.1770) — K 가중 두 필터(계수는 표본 빈도로 계산 · libebur128 꼴 · 48k 에서 ITU 표 계수와 같음)
+   · 400ms 블록 75% 겹침 · −70 절대 게이트 + −10 상대 게이트 · 블록보다 짧은 토막은 통째로 한 블록 · 16비트 모노만(그 밖 NaN) · 소리 없음 = -Infinity */
+function _dnLufs_(w) { _gsr_();   // [DN_LOUD_1205]
+  var f = w.fmt; if (!(f.af === 1 && f.bits === 16 && f.ch === 1)) return NaN;
+  var fs = f.sr, b = w.b, n = Math.floor(w.len / 2), st = w.st, K, Vh, Vb, Q, a0;
+  K = Math.tan(Math.PI * 1681.974450955533 / fs); Vh = Math.pow(10, 3.999843853973347 / 20); Vb = Math.pow(Vh, 0.4996667741545416); Q = 0.7071752369554196; a0 = 1 + K / Q + K * K;
+  var sb0 = (Vh + Vb * K / Q + K * K) / a0, sb1 = 2 * (K * K - Vh) / a0, sb2 = (Vh - Vb * K / Q + K * K) / a0, sa1 = 2 * (K * K - 1) / a0, sa2 = (1 - K / Q + K * K) / a0;
+  K = Math.tan(Math.PI * 38.13547087602444 / fs); Q = 0.5003270373238773; a0 = 1 + K / Q + K * K;
+  var ha1 = 2 * (K * K - 1) / a0, ha2 = (1 - K / Q + K * K) / a0;
+  var x1 = 0, x2 = 0, y1 = 0, y2 = 0, u1 = 0, u2 = 0, z1 = 0, z2 = 0, cs = new Float64Array(n + 1), i;   // cs = 제곱 누적(블록 합을 빼기 한 번으로)
+  for (i = 0; i < n; i++) { var v = (b[st + 2 * i] & 255) | ((b[st + 2 * i + 1] & 255) << 8); if (v >= 32768) v -= 65536; var x = v / 32768;
+    var y = sb0 * x + sb1 * x1 + sb2 * x2 - sa1 * y1 - sa2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y;
+    var zz = y - 2 * u1 + u2 - ha1 * z1 - ha2 * z2; u2 = u1; u1 = y; z2 = z1; z1 = zz; cs[i + 1] = cs[i] + zz * zz; }
+  var bl = Math.round(0.4 * fs), hop = Math.round(0.1 * fs), ms = [];
+  if (n <= bl) { if (n) ms.push(cs[n] / n); } else for (var s0 = 0; s0 + bl <= n; s0 += hop) ms.push((cs[s0 + bl] - cs[s0]) / bl);
+  var L = function (m) { return -0.691 + 10 * Math.log(m) / Math.LN10; }, g1 = ms.filter(function (m) { return m > 0 && L(m) > -70; });
+  if (!g1.length) return -Infinity;
+  var avg = function (a) { var t = 0; for (var j = 0; j < a.length; j++) t += a[j]; return t / a.length; }, rel = L(avg(g1)) - 10, g2 = g1.filter(function (m) { return L(m) > rel; });
+  return L(avg(g2.length ? g2 : g1)); }
+/* [DN_LOUD_1205] 본문 파일 음량은 무겁다(30초대 · 표본 140만) — 파일 id + 수정 시각 열쇠로 6시간 둔다 · 본문 파일 자체는 고치지 않는다(1-0 파일) */
+function _dnLufsOf_(bf, w) { _gsr_();   // [DN_LOUD_1205]
+  var ck = null, k = ''; try { ck = CacheService.getScriptCache(); k = 'DNL_' + bf.getId() + '_' + (+bf.getLastUpdated()); var hit = ck.get(k); if (hit != null && hit !== '') return +hit; } catch (e) { ck = null; }
+  var L = _dnLufs_(w); try { if (ck && isFinite(L)) ck.put(k, String(L), 21600); } catch (e) {} return L; }
 function _dnJoin_(parts) { _gsr_();   // [DN_JOIN_WAV_1201] parts = [{ wav } | { gap: 초 }] → wav 바이트 · 꼴이 다르면 throw
   var f = null, total = 0, i, p; for (i = 0; i < parts.length; i++) { p = parts[i]; if (!p.wav) continue;
     var g = p.wav.fmt; if (!f) f = g; else if (g.af !== f.af || g.ch !== f.ch || g.sr !== f.sr || g.bits !== f.bits) throw new Error('소리 꼴이 서로 달라요(' + f.sr + '/' + f.bits + ' · ' + g.sr + '/' + g.bits + ')'); }
@@ -3628,7 +3654,9 @@ function _dnJoin_(parts) { _gsr_();   // [DN_JOIN_WAV_1201] parts = [{ wav } | {
   var out = new Array(44 + total), w = function (o, v, n) { for (var k = 0; k < n; k++) { var x = v % 256; out[o + k] = x > 127 ? x - 256 : x; v = Math.floor(v / 256); } }, ws = function (o, s) { for (var k = 0; k < 4; k++) out[o + k] = s.charCodeAt(k); };
   ws(0, 'RIFF'); w(4, 36 + total, 4); ws(8, 'WAVE'); ws(12, 'fmt '); w(16, 16, 4); w(20, f.af === 65534 ? 1 : f.af, 2); w(22, f.ch, 2); w(24, f.sr, 4); w(28, f.sr * f.ba, 4); w(32, f.ba, 2); w(34, f.bits, 2); ws(36, 'data'); w(40, total, 4);
   var o = 44; for (i = 0; i < parts.length; i++) { p = parts[i];
-    if (p.wav) { var src = p.wav.b, a = p.wav.st, e = a + p.wav.len; for (var k = a; k < e; k++) out[o++] = src[k]; }
+    if (p.wav && p.g != null && p.g < 1 && f.af === 1 && f.bits === 16) { var sb2 = p.wav.b, a2 = p.wav.st, e2 = a2 + p.wav.len, gg = Math.max(0, p.g);   // [DN_LOUD_1205] 낮추기만(이득 ≤ 1) · 반올림 · 자르기 없음(넘칠 일 없음)
+      for (var k2 = a2; k2 + 1 < e2; k2 += 2) { var sv = (sb2[k2] & 255) | ((sb2[k2 + 1] & 255) << 8); if (sv >= 32768) sv -= 65536; var nv = Math.round(sv * gg); if (nv < 0) nv += 65536; out[o++] = (nv & 255) > 127 ? (nv & 255) - 256 : (nv & 255); var hi = (nv >> 8) & 255; out[o++] = hi > 127 ? hi - 256 : hi; } }
+    else if (p.wav) { var src = p.wav.b, a = p.wav.st, e = a + p.wav.len; for (var k = a; k < e; k++) out[o++] = src[k]; }
     else { var z = gapB(p.gap); for (var q = 0; q < z; q++) out[o++] = 0; } }
   return out; }
 /* [DN_NAME_1201] 본체 — o = { key, pick, groom, bride, date, n, split, hasDate, readG?, readB? }(adminDnMake 가 넘긴다 · readG/readB = 스튜디오가 고친 읽는 법 · 녹음 글에만) */
@@ -3645,18 +3673,35 @@ function _dnMake_(code, o) { _gsr_();   // [DN_NAME_1201] 관리 화면 adminDnM
   if (needDate && !dt) return { ok: false, error: '예식일을 읽지 못했어요' };
   /* 이름 토막 글 — mark: 한 번에(«군,» 뒤 쉼 표시) · split: 두 토막 + 무음 DN_SPLIT_GAP */
   var nameT = c.mode === 'split' ? ['신랑 ' + g + ' 군,', '신부 ' + br + ' 양은,'] : ['신랑 ' + g + ' 군,' + (c.mark ? c.mark : '') + ' 신부 ' + br + ' 양은,'];
-  var sig = [c.voice, c.model, c.tempo, c.gap, c.lufs, c.mode, c.mark, c.splitGap, c.emo ? 'e' : '', key, pick, plan.join(','), needName ? nameT.join('/') : '', dt].join('|');
+  var sig = [c.voice, c.model, c.tempo, c.gap, c.lufs, c.lufsTol, c.mode, c.mark, c.splitGap, c.emo ? 'e' : '', key, pick, plan.join(','), needName ? nameT.join('/') : '', dt].join('|');
   var nm = '이름판 · ' + key + ' · ' + pick + ' · ' + _vcHash(sig) + '.wav';   // 파일 이름 머리 «이름판»(«연습 소리»로 시작하면 다음 날 지워짐) · 이름 원문은 이름에 안 남긴다
   var dir = _vcAiFolder(code), it = dir.getFilesByName(nm); if (it.hasNext()) { var f0 = it.next(); return { ok: true, id: f0.getId(), name: nm, cached: true }; }   // 같은 글 · 성우 · 빠르기 → 다시 안 만든다(글자 0)
-  var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };   // [DN_DAY_MAX_1205] 다시 안 만드는 판(위)은 셈하지 않는다
-  var parts = [], i, tok, w, pk;   // [DN_PEAK_1205] pk = 토막 꼭대기
+  var parts = [], i, tok, w, bad, files = {};   // [DN_FMT_1205] bad = 꼴 · files = 본문 파일(먼저 읽음)
+  /* [DN_FMT_1205 · DN_LOUD_1205 · 7-0 12/5] 본문 파일을 셈 · TTS 보다 먼저 읽어 꼴 · 음량을 본다 — 업체를 부르지 않았으니 셈하지 않는다(«실패해도 셈»은 업체를 부른 뒤만) */
   try {
+    for (i = 0; i < plan.length; i++) { tok = String(plan[i] || ''); if (tok === '@name' || tok === '@date' || /^~\d+(\.\d+)?$/.test(tok) || files[tok]) continue;
+      var bf; try { bf = DriveApp.getFileById(tok); } catch (e) { return { ok: false, error: '안 ' + pick + ' 본문 파일을 못 열었어요' }; }
+      w = _dnWav_(bf.getBlob().getBytes()); if (!w) return { ok: false, error: '안 ' + pick + ' 본문 파일이 wav 가 아니에요' };
+      bad = _dnFmtBad_(w); if (bad) return { ok: false, error: '안 ' + pick + ' 본문 파일 꼴이 PCM 16비트 모노가 아니에요(' + bad + ')' };
+      var bl = _dnLufsOf_(bf, w); if (!isFinite(bl) || Math.round(bl * 10) / 10 < c.lufs - c.lufsTol) return { ok: false, error: '본문 소리가 너무 작아요(' + (isFinite(bl) ? bl.toFixed(1) + ' LUFS' : '소리 없음') + ' · 목표 ' + c.lufs + ' · 허용 ' + c.lufsTol + ' LU)' };
+      files[tok] = { wav: w, L: bl, what: '본문' }; }
+  } catch (e) { return { ok: false, error: String(e && e.message || e).slice(0, 100) }; }
+  var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };   // [DN_DAY_MAX_1205] 다시 안 만드는 판(위) · 본문이 틀린 판(위)은 셈하지 않는다
+  try {
+    var piece = function (text, what) { var x = _dnWav_(_dnTts_(c, text)); if (!x) throw new Error(what + ' 토막이 wav 가 아니에요');
+      var bd = _dnFmtBad_(x); if (bd) throw new Error(what + ' 토막 꼴이 PCM 16비트 모노가 아니에요(' + bd + ')');
+      var q = _dnPeak_(x); if (q > c.peakMax) throw new Error(what + ' 토막 소리가 너무 커요(꼭대기 ' + q.toFixed(2) + ' · 한도 ' + c.peakMax + ')');   // [DN_PEAK_1205] 이름 · 날짜 토막 꼭대기
+      return { wav: x, L: _dnLufs_(x), what: what }; };
     for (i = 0; i < plan.length; i++) { tok = String(plan[i] || '');
-      if (tok === '@name') { for (var k = 0; k < nameT.length; k++) { if (k) parts.push({ gap: c.splitGap }); w = _dnWav_(_dnTts_(c, nameT[k])); if (!w) return { ok: false, error: '이름 토막이 wav 가 아니에요' }; pk = _dnPeak_(w); if (pk > c.peakMax) return { ok: false, error: '이름 토막 소리가 너무 커요(꼭대기 ' + pk.toFixed(2) + ' · 한도 ' + c.peakMax + ')' }; parts.push({ wav: w }); } parts.push({ gap: c.gap }); }
-      else if (tok === '@date') { w = _dnWav_(_dnTts_(c, dt)); if (!w) return { ok: false, error: '날짜 토막이 wav 가 아니에요' }; pk = _dnPeak_(w); if (pk > c.peakMax) return { ok: false, error: '날짜 토막 소리가 너무 커요(꼭대기 ' + pk.toFixed(2) + ' · 한도 ' + c.peakMax + ')' }; parts.push({ wav: w }); }
+      if (tok === '@name') { for (var k = 0; k < nameT.length; k++) { if (k) parts.push({ gap: c.splitGap }); parts.push(piece(nameT[k], '이름')); } parts.push({ gap: c.gap }); }
+      else if (tok === '@date') parts.push(piece(dt, '날짜'));
       else if (/^~\d+(\.\d+)?$/.test(tok)) parts.push({ gap: Math.min(2, +tok.slice(1)) });
-      else { var bf; try { bf = DriveApp.getFileById(tok); } catch (e) { return { ok: false, error: '안 ' + pick + ' 본문 파일을 못 열었어요' }; }
-        w = _dnWav_(bf.getBlob().getBytes()); if (!w) return { ok: false, error: '안 ' + pick + ' 본문 파일이 wav 가 아니에요' }; parts.push({ wav: w }); } }
+      else parts.push({ wav: files[tok].wav, L: files[tok].L, what: files[tok].what }); }
+    /* ★[DN_LOUD_1205] 조각 음량 맞추기 — T = min(목표 DN_LUFS, 가장 작은 조각) · T(0.1 LU 로 반올림)가 목표 − DN_LUFS_TOL 보다 작으면 실패(키우지 않는다)
+       · 조각마다 이득 10^((T − L)/20) ≤ 1 (0.01 LU 안이면 1 그대로 = 바이트 그대로) · 리미터 없음 */
+    var T = c.lufs, lo = null; for (i = 0; i < parts.length; i++) if (parts[i].wav) { var Li = parts[i].L; if (!isFinite(Li)) return { ok: false, error: parts[i].what + ' 소리가 너무 작아요(소리 없음)' }; if (Li < T) { T = Li; lo = parts[i]; } }
+    if (Math.round(T * 10) / 10 < c.lufs - c.lufsTol) return { ok: false, error: lo.what + ' 소리가 너무 작아요(' + T.toFixed(1) + ' LUFS · 목표 ' + c.lufs + ' · 허용 ' + c.lufsTol + ' LU)' };
+    for (i = 0; i < parts.length; i++) if (parts[i].wav) { var d = T - parts[i].L; parts[i].g = d < -0.01 ? Math.pow(10, d / 20) : 1; }
     var bytes = _dnJoin_(parts), file = dir.createFile(Utilities.newBlob(bytes, 'audio/wav', nm));
     return { ok: true, id: file.getId(), name: nm };
   } catch (e) { return { ok: false, error: String(e && e.message || e).slice(0, 100) }; }
@@ -3667,7 +3712,7 @@ function _dnMake_(code, o) { _gsr_();   // [DN_NAME_1201] 관리 화면 adminDnM
    값에 «지움»만 적으면 그 속성을 지운다. 로그 · 결과 칸 · 돌려주는 값에는 키 이름 · 있음/없음 · 길이만(값은 앞 몇 자도 안 싣는다).
    비밀값을 코드 · 함수 인자로 넘기지 않는다(B19_LOCK). 탭이 없으면 만들고 멈춘다. */
 /* ★[DN_CFG_SET_1205 4-1 검토 12/5 10:41] TYPECAST_API_KEY 는 허용 목록에 넣지 않는다 — 목소리 만들기가 이미 쓰는 열쇠라 탭으로 잘못 덮거나 «지움» 하면 목소리 만들기 전체가 멈추고 시트 버전 기록에 열쇠가 남는다 · 이름판은 있는 열쇠를 그대로 쓴다(허용 키 14개 · 그 줄은 notAllowed · 값 칸은 비움) */
-var DN_CFG_KEYS = ['DN_NAME', 'DN_VOICE_ID', 'DN_BODY', 'DN_MODEL', 'DN_TEMPO', 'DN_GAP', 'DN_LUFS', 'DN_PAUSE_MODE', 'DN_SPLIT_GAP', 'DN_PAUSE_MARK', 'DN_EMOTION', 'DN_DAY_MAX', 'DN_CODE_DAY_MAX', 'DN_PEAK_MAX'];
+var DN_CFG_KEYS = ['DN_NAME', 'DN_VOICE_ID', 'DN_BODY', 'DN_MODEL', 'DN_TEMPO', 'DN_GAP', 'DN_LUFS', 'DN_PAUSE_MODE', 'DN_SPLIT_GAP', 'DN_PAUSE_MARK', 'DN_EMOTION', 'DN_DAY_MAX', 'DN_CODE_DAY_MAX', 'DN_PEAK_MAX', 'DN_LUFS_TOL'];
 var DN_CFG_TAB = '설정 넣기';
 function dnConfigSetMe() { _requireAdmin();   // [DN_CFG_SET_1205] 편집기 · 인자 없음
   var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(DN_CFG_TAB), p = PropertiesService.getScriptProperties();
