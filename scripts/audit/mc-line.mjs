@@ -3,8 +3,9 @@
    ① 표시 줄: S.mc «지인 사회자» · «지인» · «개인 섭외» → 설정 화면 맨 위(#mcSet) · 진행 화면 머리(#mcRun) «진행: 지인 사회자 · {mcName}»
       (이름이 비면 «진행: 지인 사회자») · 폰 390 · PC 1280 · 진행 줄은 한 줄 · 이름의 줄바꿈 · 제어 글자는 빈칸 하나 · 20자까지
       안내 목소리 판(값 없음 · '없음' · 모르는 값)과 고객 미리 듣기(embed=1)는 두 줄 다 숨고 비어 있다 · 화면 오류 0
-   ② 287 다음 GO = 324 · 식사 없음 = 317 (287 은 사람 구간 · 소리 없음)
-   ③ 소리가 남는 큐는 방송 유지 309 · 346 ~ 348 · 297 · 264 뿐
+   ② 마무리 멘트(287 narr-closing)는 사회자 읽음 · 소리 없음 · 그 뒤 처음 소리 나는 큐 = 324 · 식사 없음 = 317
+   ③ 소리 나는 큐 ⊆ 390 · 10분 전 판(guest-w-10m-*) · 264 · 324 · 317
+      (6-0 17:19 · 1-0 16:47 최신 꼴 «방송 = 390 · 10분 전(+264 사슬) · 촬영 뒤 324/317» — 15:48 «287 → 바로 324»는 그 뒤에 바뀌었다 · 엔진 #2002 꼴을 따른다)
    ② ③ 은 엔진(1-8 사회자 판)이 들어온 뒤에 잰다 — 엔진이 S.mc 를 아직 모르면(소리 나는 큐가 안내 목소리 판과 같으면) «대기» 한 줄을 찍고 넘어간다.
       엔진이 들어오면 저절로 잰다(따로 켤 것 없음). MC_ENGINE=1 이면 대기 대신 실패로 친다.
    MC_CON=<console.html>(깨 보기) · MC_SHOT=<폴더>(390 · 1280 캡처) · 종료 코드 0 통과 · 1 실패 · 2 재지 못함 */
@@ -91,17 +92,17 @@ try {
   /* ── ② ③ 엔진(1-8) 사회자 판 ── */
   const cuesOf = async (S) => { const { p } = await open(1280, 800, S); const c = await p.evaluate(() => window.__mc.cues()); await p.close(); return c; };
   const sndKey = (cs) => cs.map((c) => (c.snd ? 'S' : '-') + c.no).join(',');
-  const SND_OK = new Set(['309', '346', '347', '348', '297', '264']);
+  const SND_OK = new Set(['390', '264', '324', '317']), sndOk = (c) => SND_OK.has(c.no) || /^guest-w-10m-/.test(c.slug);
   let wait = 0;
   for (const [meal, nx] of [[true, '324'], [false, '317']]) {
     const base = { meal, mealFull: meal };
     const mc = await cuesOf(mkS({ ...base, mc: '지인 사회자', mcName: NAME })), nar = await cuesOf(mkS(base));
     if (sndKey(mc) === sndKey(nar)) { wait++; continue; }
-    const i = mc.findIndex((c) => c.no === '287' || c.slug === 'narr-closing');
-    ok(`② 식사 ${meal ? '있음' : '없음'} · 287 은 사람 구간(소리 없음)`, i >= 0 && !mc[i].snd, mc[i]);
-    ok(`② 식사 ${meal ? '있음' : '없음'} · 287 다음 GO = ${nx}`, i >= 0 && mc[i + 1] && mc[i + 1].no === nx, mc.slice(Math.max(0, i), i + 3));
-    const snd = mc.filter((c) => c.snd).map((c) => c.no);
-    ok(`③ 식사 ${meal ? '있음' : '없음'} · 소리 나는 큐는 309 · 346~348 · 297 · 264 뿐`, snd.every((n) => SND_OK.has(n)), snd);
+    const i = mc.findIndex((c) => c.mr === 'narr-closing' || c.no === '287' || c.slug === 'narr-closing'), nxt = i >= 0 ? mc.slice(i + 1).find((c) => c.snd) : null;
+    ok(`② 식사 ${meal ? '있음' : '없음'} · 마무리 멘트(287)는 사회자 읽음 · 소리 없음`, i >= 0 && !mc[i].snd && mc[i].mr === 'narr-closing', mc[i]);
+    ok(`② 식사 ${meal ? '있음' : '없음'} · 그 뒤 처음 소리 나는 큐 = ${nx}`, !!nxt && nxt.no === nx, { nxt, near: mc.slice(Math.max(0, i), i + 5) });
+    const snd = mc.filter((c) => c.snd), bad = snd.filter((c) => !sndOk(c));
+    ok(`③ 식사 ${meal ? '있음' : '없음'} · 소리 나는 큐 ⊆ 390 · 10분 전 판 · 264 · 324 · 317 (${snd.map((c) => c.no).join(' · ')})`, snd.length > 0 && !bad.length, { snd: snd.map((c) => c.no + ' ' + c.slug), bad });
   }
   if (wait) { const m = `② ③ 대기 — 엔진이 아직 사회자 판을 모른다(소리 나는 큐가 안내 목소리 판과 같음 · ${wait}판) · 1-8 엔진이 들어오면 저절로 잰다`; if (process.env.MC_ENGINE === '1') ok(m, false); else console.log('wait ' + m); }
 } catch (e) { console.log('못 쟀다 — ' + (e && e.stack || e)); await b.close(); srv.close(); process.exit(2); }
