@@ -711,6 +711,49 @@ function adminCountsOnly(cut) {
   Logger.log('[COUNT_ONLY_1130] ' + JSON.stringify(out));
   return out;
 }
+/* ★[DIGITAL_OFF_1205 2026-12-05 7-0] 편집기 전용 · 읽기만 — 신청서 «디지털 참석 = 희망하지 않음» 판정을 넣으면 라이브가 꺼지는 쌍이 몇인지 숫자로만 센다.
+   이름 · 코드 · 연락처는 로그 · 반환에 없다 · 시험 고객(adminHome 과 같은 자)은 따로 센다 · 시트에 아무것도 쓰지 않는다. 병합 전에 4-1 이 돌린다. */
+function digitalOffImpactCount() { _requireAdmin();   // [DIGITAL_OFF_1205]
+  var cs = getCustomersSheet(), cc = buildHeaderIndex(cs), bs = getSheet(), bc = buildHeaderIndex(bs);
+  var cLast = cs.getLastRow(), bLast = bs.getLastRow();
+  var custRows = (cLast >= P.DATA_START_ROW) ? cs.getRange(P.DATA_START_ROW, 1, cLast - P.DATA_START_ROW + 1, cs.getLastColumn()).getValues() : [];
+  var bookRows = (bLast >= SYS.DATA_START_ROW) ? bs.getRange(SYS.DATA_START_ROW, 1, bLast - SYS.DATA_START_ROW + 1, bs.getLastColumn()).getValues() : [];
+  var cget = function (rv, h) { var c = cc[h]; return c ? rv[c - 1] : ''; };
+  var bget = function (rv, h) { var c = bc[h]; return c ? rv[c - 1] : ''; };
+  var wish = {};   // 개인코드 → 최신 행(아래 행이 이긴다 · findRowByPersonalCode 와 같은 자)의 «디지털참석»
+  bookRows.forEach(function (rv) { var k = String(bget(rv, '개인코드') || '').trim().toUpperCase(); if (k) wish[k] = bget(rv, '디지털참석'); });
+  var isTest = function (g, b) { return /시험|테스트|\btest\b/i.test(String(g || '') + ' ' + String(b || '')); };
+  var out = { customers: 0, wishOff: 0, turnsOff: 0, publishedLiveOff: 0, keptByCouple: 0, test: 0, unreadable: 0 };
+  var masked = [];   // [DIGITAL_OFF_LIST_1205] 꺼지는 쌍 가린 목록 — 로그에만(반환 · 시트에 없음) · 성 첫 글자 + ○○ · 예식일 MM/DD
+  custRows.forEach(function (rv) {
+    var k = String(cget(rv, '개인코드') || '').trim().toUpperCase(); if (!k) return;
+    if (isTest(cget(rv, '신랑이름'), cget(rv, '신부이름'))) { out.test++; return; }
+    out.customers++;
+    if (!_invWishOffOf_(wish[k])) return;
+    out.wishOff++;
+    var d; try { d = _prodLoadRaw(cget, rv); } catch (e) { out.unreadable++; return; }
+    var inv = (d && d.invitationDraft) || {};
+    var was = _invDigital(inv, false), now = _invDigital(inv, true);
+    if (was && !now) {
+      out.turnsOff++; var pubLive = !!(d.invitationUrls && d.invitationUrls.live); if (pubLive) out.publishedLiveOff++;
+      masked.push('예식일 ' + _dgMd_(cget(rv, '예식일')) + ' · 신랑 ' + _dgMask_(cget(rv, '신랑이름')) + ' · 신부 ' + _dgMask_(cget(rv, '신부이름')) + ' · 발행 라이브 ' + (pubLive ? '있음' : '없음'));
+    }
+    else if (was && now) out.keptByCouple++;
+  });
+  Logger.log('[DIGITAL_OFF_1205] 고객 ' + out.customers + ' · 신청서 «희망하지 않음» ' + out.wishOff + ' · 이번에 라이브가 꺼지는 쌍 ' + out.turnsOff +
+    '(그중 발행된 라이브 주소가 있던 쌍 ' + out.publishedLiveOff + ') · 부부가 켜 둬 그대로 ' + out.keptByCouple + ' · 시험 고객 뺌 ' + out.test + ' · 못 읽음 ' + out.unreadable);
+  Logger.log('[DIGITAL_OFF_LIST_1205] 꺼지는 쌍(가림) ' + (masked.length ? masked.length + '쌍' : '0'));   // CEO 15:12 — 1쌍이라도 있으면 병합 전에 대표님 확인
+  masked.forEach(function (m) { Logger.log('[DIGITAL_OFF_LIST_1205] ' + m); });
+  return out;
+}
+function _dgMask_(name) { _gsr_();   // [DIGITAL_OFF_LIST_1205] 이름은 성 첫 글자만 + ○○
+  var t = String(name == null ? '' : name).trim(); return (t ? t.charAt(0) : '') + '○○';
+}
+function _dgMd_(v) { _gsr_();   // [DIGITAL_OFF_LIST_1205] 예식일 → MM/DD(연도 · 시간 없음) · 못 읽으면 «미정»
+  if (v instanceof Date && !isNaN(v.getTime())) return Utilities.formatDate(v, 'Asia/Seoul', 'MM/dd');
+  var m = String(v == null ? '' : v).match(/(\d{4})\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})/);
+  return m ? ('0' + m[2]).slice(-2) + '/' + ('0' + m[3]).slice(-2) : '미정';
+}
 function adminHome() {
   _requireAdmin();
   var name = _CURRENT_ADMIN || '관리자';
@@ -1518,7 +1561,8 @@ function adminDetail(code) {
     balance: buildBalanceState(cust),
     production: buildProductionState(cust),
     invitation: buildInvitationState(cust),
-    result: buildResultState(cust)
+    result: buildResultState(cust),
+    fit: (typeof buildFitState === 'function') ? buildFitState(cust) : null   // [FIT_1205] 우리 예식 맞추기 «첫 열림 끝 · 날짜»(스위치 꺼짐 = null)
   };
 
   // product-aware 카드 세트 — 스냅은 시착·제작(청첩장) 없음

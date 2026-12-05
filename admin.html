@@ -3190,6 +3190,10 @@ function _admVideoLines(prod, d){ var h='', due=function(v){ var m=String((v&&v.
 function prodTracksHtml(prod, d){
   if(!prod) return '<div class="cnote">다이닝 · 식순 · 최종확정 · 정보 없음</div>';
   var t=prod.tracks||{}, dd=prod.diningDraft||null, rd=prod.ritualDraft||null, fd=prod.finalDraft||null, h='';
+  /* ★[FIT_1205 2026-12-05 J-1205-06 · 7-0] 우리 예식 맞추기 — «첫 열림 끝 · 날짜» · 마지막 바꿈 · 고른 답(서버 d.mirror.fit · 스위치 FIT_ON 이 꺼져 있으면 없음 = 이 줄도 없음) */
+  (function(){ var ft=(d&&d.mirror&&d.mirror.fit)||null; if(!ft) return; var nw=ft.now||{}, q=[], ON={declare:'성혼선언',candle:'화촉 점화',song:'축가',free:'축사',letter:'부모님께 편지'}, IV={online:'모바일만',offline:'종이만',both:'종이 + 모바일',self:'직접 만들기',none:'청첩장 없이'};
+    if(nw.mc) q.push('진행 '+admMcLabel(nw.mc)); if(Array.isArray(nw.order)) q.push('순서 '+(nw.order.length?nw.order.map(function(k){ return ON[k]||k; }).join(' · '):'없음')); if(nw.digital) q.push('화면 참석 '+(nw.digital==='Y'?'함께해요':'현장만')); if(nw.invite) q.push('청첩장 '+(IV[nw.invite]||nw.invite));
+    h+='<div class="cnote">우리 예식 맞추기 <b>'+(ft.firstOpenAt?('첫 열림 끝 · '+esc(String(ft.firstOpenAt).slice(0,10))):'아직 안 열림')+'</b>'+(ft.changedAt?(' · 마지막 바꿈 '+esc(String(ft.changedAt).slice(0,10))):'')+(q.length?(' · '+esc(q.join(' · '))):'')+'</div>'; })();
   h+='<div class="cnote">다이닝 <b>'+esc(_tstat(t.dining))+'</b>';
   if(dd){ if(dd.dining_on==='N'){ h+=' · 진행 안 함'; } else { var p=[]; var _vn=dd.venue||dd.venuePick||''; if(_vn)p.push(esc(_vn)); if(dd.headcount)p.push('인원 '+esc(dd.headcount)); if(dd.mealType)p.push(esc(dd.mealType)); if(dd.partner&&dd.partner!==_vn&&dd.partner!=='모먼트에디트 연계')p.push(esc(dd.partner)); if(dd.entrustAgree==='Y')p.push('위탁동의✓'); if(p.length)h+=' · '+p.join(' · '); } }
   h+='</div>';

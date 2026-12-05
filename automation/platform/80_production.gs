@@ -135,7 +135,7 @@ var FINAL_CONFIRM = { 착석: 35, 최대: 35, 초과단가: 0 };
 var PROD_LEGACY_COL = '제작임시저장';                 // 구세대 단일 셀(동결 · 읽기 폴백 전용)
 var PROD_META_COL = '제작_meta';                      // 크로스트랙 키 전용
 var PROD_TRACK_COL = { ritual: '제작_ritual', dining: '제작_dining', seat: '제작_seat', guideinfo: '제작_guideinfo', snap: '제작_snap', final: '제작_final', invitation: '제작_invitation' };
-var PROD_META_KEYS = ['base', 'tracks', 'confirm', 'confirmStale', 'eventId', 'invitationUrls', 'snapMeta'];   // snapMeta = [SNAP_PICK_V2] 디렉터 확인·올린 사진 기록·브리프(스냅 트랙 지문을 흔들지 않게 메타에 둔다)
+var PROD_META_KEYS = ['base', 'tracks', 'confirm', 'confirmStale', 'eventId', 'invitationUrls', 'snapMeta', 'fit'];   // fit = [FIT_1205] 우리 예식 맞추기(첫 열림 시각 · 바꾼 시각 · 1 · 2번 답)   // snapMeta = [SNAP_PICK_V2] 디렉터 확인·올린 사진 기록·브리프(스냅 트랙 지문을 흔들지 않게 메타에 둔다)
 //   컬럼별 캡 — ritual·dining은 종전 12k 유지(고객 글이 실제로 들어가는 트랙) · 나머지 20k · meta 20k.
 //   합산 상한: 셀당 5만은 컬럼 분리로 풀리지만 시트 '행' 전체 한도는 그대로라 느슨한 총량 상한을 남긴다.
 var PROD_CAP = { ritual: 12000, dining: 12000, meta: 20000, other: 20000, total: 120000, cellHard: 45000 };   // cellHard = 이전(마이그레이션) 중에만 적용하는 셀 하드 한도(시트 셀 5만 미만) — 기존 합법 데이터가 이전에서 막히지 않게
@@ -3737,3 +3737,124 @@ function dnConfigSetMe() { _requireAdmin();   // [DN_CFG_SET_1205] 편집기 · 
 function _dnCfgJsonOk_(v) { _gsr_(); try { var o = JSON.parse(v); return !!o && typeof o === 'object' && !Array.isArray(o); } catch (e) { return false; } }   // [DN_CFG_SET_1205]
 function _dnCfgState_() { _gsr_();   // [DN_CFG_SET_1205] 허용 키마다 있음/없음 · 길이만
   var p = PropertiesService.getScriptProperties(), o = {}; DN_CFG_KEYS.forEach(function (k) { var v = p.getProperty(k); o[k] = v ? { has: true, len: String(v).length } : { has: false, len: 0 }; }); return o; }
+
+/* ★★[FIT_1205 2026-12-05 J-1205-06 · 대표님 «전부 진행시켜»(COO 18:17) · 0-S 명세 · 3-0 나눔(화면 3-10 · 서버 7-0)] «우리 예식 맞추기» — 결제 뒤 첫 열림 네 질문의 저장 · 내려주기.
+   - 스위치 FIT_ON 은 꺼진 채 들어간다(대표님 시안 확인 뒤 켬) · 꺼져 있으면 getMyState 에 fit 이 없고 saveFit 은 거절(S3) — 지금 동작 한 글자도 안 바뀐다
+   - 저장 자리(새 시트 칸 없음 · 제작_meta 안 fit 열쇠 하나 + 이미 있는 초안 칸):
+       1 진행 방식 mc  '없음' | '지인 사회자'(J-1205-03 ME_MC 두 말) → fit.mc · 식순 초안(_v3)이 이미 있으면 그 꼭대기 rd.mc 에도(관리 화면 admMcLabel · 엔진이 읽는 칸)
+         ★초안이 없으면 만들지 않는다 — 빌더는 «초안은 있는데 _v3 가 아님»을 «예전 식순 초안은 이어지지 않아요»로 읽는다(order-preview 2875)
+       2 꼭 넣을 순서 order  FIT_ORDER 중 고른 것 → fit.order(빌더가 새 식순을 열 때 S.on 기본값으로 받음 · 3-9) · S.on 을 서버가 바로 쓰지 않는다(축사 · 축가 둘 중 하나 · 담기 상한 같은 빌더 규칙)
+       3 화면 참석 digital  'Y' | 'N' → 청첩장 초안 digitalOn(7-8 DIGITAL_ON_SET_1205 의 열쇠 그대로) · 스위치가 켜지면 'Y' 켬 · 'N' 끔이 method 와 상관없이(_invCouplesFields FIT_DIGITAL_1205)
+       4 청첩장 invite  online | offline | both | self | none → 청첩장 초안 method(종이 디자인 · QR 은 청첩장 단계에서)
+   - 보낸 열쇠만 쓴다 — 빠진 질문(«나중에 정할게요»)은 지금 값 그대로 · skip:true(«나중에 할게요»)는 아무것도 안 쓰고 firstOpenAt 만
+   - fit = { firstOpenAt, changedAt, set:{ mc|order|digital|invite: 시각 }, mc?, order? } · 시각은 fmtKST · 누가 바꿨는지는 모른다(로그인 하나)
+   - 첫 열림을 띄우는 때(show) = 스위치 켜짐 · 진행단계가 제작 단계(입금완료 · 제작중) · firstOpenAt 없음 · 계약서 서명이 FIT_FROM 이후(지금 계약 고객은 요약 카드만)
+   - D-14(lockFrom) 는 화면이 «바꾸기»를 숨기는 날짜만 준다 · 서버 잠금은 넣지 않는다(명세 3 · 관리자는 계속 바꿈)
+   - 가격 · 계약에 닿지 않는다 · 예식 확인서는 실제로 바뀐 칸이 있을 때만 풀린다(다른 저장과 같은 규칙) */
+var FIT_ON = false;   /* [FIT_ON] 켜기는 대표님 시안 확인 뒤 — 켤 때 FIT_FROM 에 그 시각을 함께 넣는다 */
+var FIT_FROM = '';    /* 'YYYY-MM-DD HH:mm' — 이 시각 전에 계약서에 서명한 고객 = 지금 계약 고객(첫 열림 없이 요약 카드만) · 비어 있으면 아무에게도 띄우지 않는다 */
+var FIT_MC = ['없음', '지인 사회자'];
+var FIT_ORDER = ['declare', 'candle', 'song', 'free', 'letter'];   // 성혼선언 · 화촉 점화 · 축가 · 축사 · 부모님께 드리는 편지(이름은 빌더 S.on 과 맞춘다 · 3-9)
+var FIT_INVITE = ['online', 'offline', 'both', 'self', 'none'];
+var FIT_CAP = 30;     // 한 고객 6시간 저장 횟수(밖에서 누를 수 있는 동작 · B19)
+var FIT_LOCK_DAYS = 14;
+
+function _fitClean(src) { _gsr_();   // [FIT_1205] 받은 답 거르기 — 정해진 말 밖은 버린다(빠진 것으로 본다)
+  src = (src && typeof src === 'object') ? src : {};
+  var o = {};
+  if (FIT_MC.indexOf(String(src.mc)) !== -1) o.mc = String(src.mc);
+  if (Object.prototype.toString.call(src.order) === '[object Array]') {
+    var seen = {}, ord = [];
+    src.order.forEach(function (k) { k = String(k); if (FIT_ORDER.indexOf(k) !== -1 && !seen[k]) { seen[k] = 1; ord.push(k); } });
+    o.order = ord;   // 빈 배열 = «하나도 안 넣음»으로 고른 것
+  }
+  if (src.digital === 'Y' || src.digital === 'N') o.digital = src.digital;
+  if (FIT_INVITE.indexOf(String(src.invite)) !== -1) o.invite = String(src.invite);
+  return o;
+}
+function _fitMemoDigital_(code) { _gsr_();   // [FIT_1205] 신청서 «디지털 참석»(예약 시트 디지털참석 칸) — 3번 설명 두 갈래 · 'Y' 희망함 · 'N' 희망하지 않음 · '' 모름
+  try { var cr = findRowByPersonalCode(String(code || '').trim()); var v = cr ? String(cr.get('디지털참석') || '').trim() : ''; return v === '희망하지 않음' ? 'N' : (v === '희망함' ? 'Y' : ''); } catch (e) { return ''; }
+}
+function _fitLockFrom(wedYmd) { _gsr_();   // [FIT_1205] 예식 2주 전 날짜(YYYY-MM-DD) · 예식일을 모르면 ''
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(wedYmd || ''));
+  if (!m) return '';
+  var t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]) - FIT_LOCK_DAYS * 86400000);
+  return t.getUTCFullYear() + '-' + ('0' + (t.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + t.getUTCDate()).slice(-2);
+}
+function _fitView(r, d, code) { _gsr_();   // [FIT_1205] getMyState · saveFit 응답이 같은 모양을 쓴다
+  d = d || {};
+  var f = (d.fit && typeof d.fit === 'object') ? d.fit : {}, rd = d.ritualDraft || {}, inv = d.invitationDraft || {};
+  var stage = String(r.get('현재단계') || '').trim();
+  var signed = ''; try { signed = String(((_parseJsonSafe(r.get('동의기록')) || {}).계약 || {}).signedAt || '').trim(); } catch (e) {}
+  var b = d.base || {}, wed = _ymdOf(r.get('예식일')) || String(b.weddingDate || '');
+  var mc = (FIT_MC.indexOf(String(rd.mc)) !== -1) ? String(rd.mc) : (FIT_MC.indexOf(String(f.mc)) !== -1 ? String(f.mc) : '');
+  return {
+    show: !!(PRODUCTION_STAGES.indexOf(stage) !== -1 && !f.firstOpenAt && FIT_FROM && signed && signed >= FIT_FROM),
+    firstOpenAt: String(f.firstOpenAt || ''),
+    changedAt: String(f.changedAt || ''),
+    set: (f.set && typeof f.set === 'object') ? f.set : {},
+    now: {
+      mc: mc,
+      order: (Object.prototype.toString.call(f.order) === '[object Array]') ? f.order : null,
+      digital: (inv.digitalOn === 'Y' || inv.digitalOn === 'N') ? inv.digitalOn : '',
+      invite: (FIT_INVITE.indexOf(String(inv.method)) !== -1) ? String(inv.method) : ''
+    },
+    memoDigital: _fitMemoDigital_(code),
+    lockFrom: _fitLockFrom(wed)
+  };
+}
+function buildFitState(r) { _gsr_();   // [FIT_1205] getMyState d.fit — 스위치가 꺼져 있거나 제작 단계 전이면 null(화면이 아무것도 안 그림)
+  if (!FIT_ON || !r) return null;
+  if (PRODUCTION_STAGES.indexOf(String(r.get('현재단계') || '').trim()) === -1) return null;
+  try { return _fitView(r, _prodLoad(r), String(r.get('개인코드') || '').trim()); } catch (e) { return null; }
+}
+function handleSaveFit(body) { _gsr_();   // [FIT_1205] 동작 saveFit { token, fit:{mc?,order?,digital?,invite?}, skip? }
+  if (!FIT_ON) return { ok: false, ecode: 'S3', error: '아직 준비 중이에요' };
+  var s = resolveSession(String((body && body.token) || '').trim());
+  if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
+  var code = String(s.row.get('개인코드') || '').trim();
+  if (!code) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+  var cc = CacheService.getScriptCache(), ck = 'fitN_' + code + '_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd'), cn = Number(cc.get(ck)) || 0;
+  if (cn >= FIT_CAP) return { ok: false, ecode: 'S0', error: '잠시 뒤 다시 눌러 주세요' };
+  cc.put(ck, String(cn + 1), 21600);
+  var skip = !!(body && body.skip === true), a = skip ? {} : _fitClean(body && body.fit);
+  var _nq = [];
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (e) { try { lockBusySignal(); } catch (_e) {} return { ok: false, error: '잠시 후 다시 시도해 주세요.' }; }
+  try {
+    var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet);
+    var cust = findCustomerByCode(code);
+    if (!cust) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+    if (PRODUCTION_STAGES.indexOf(String(cust.get('현재단계') || '').trim()) === -1) return { ok: false, error: '아직 제작 단계가 아닙니다.' };
+    var _cm = _prodColsMissingError(colOf, code, _nq); if (_cm) return _cm;
+    var needI = (a.digital !== undefined || a.invite !== undefined);
+    var _dl = _prodDraftLoadSafe(cust, code, _nq, a.mc !== undefined ? 'ritual' : (needI ? 'invitation' : '')); if (!_dl.ok) return _dl.res;   // 손상 칸 위에 쓰지 않는다
+    if (needI && a.mc !== undefined) { var _dl2 = _prodDraftLoadSafe(cust, code, _nq, 'invitation'); if (!_dl2.ok) return _dl2.res; }
+    var d = _dl.d, now = fmtKST(new Date());
+    var f = (d.fit && typeof d.fit === 'object') ? d.fit : {}; f.set = (f.set && typeof f.set === 'object') ? f.set : {};
+    var rev0 = _prodStateRev(d), touchR = false, touchI = false;
+    if (a.mc !== undefined) {
+      f.mc = a.mc; f.set.mc = now;
+      var rd = d.ritualDraft;
+      if (rd && rd._v === 3 && rd.S && rd.mc !== a.mc) { rd.mc = a.mc; touchR = true; }   // 초안이 있을 때만 · 없으면 만들지 않는다(위 주석)
+    }
+    if (a.order !== undefined) { f.order = a.order; f.set.order = now; }
+    if (needI) {
+      d.invitationDraft = d.invitationDraft || {};
+      if (a.digital !== undefined) { if (d.invitationDraft.digitalOn !== a.digital) { d.invitationDraft.digitalOn = a.digital; touchI = true; } f.set.digital = now; }
+      if (a.invite !== undefined) { if (d.invitationDraft.method !== a.invite) { d.invitationDraft.method = a.invite; touchI = true; } f.set.invite = now; }
+    }
+    if (!f.firstOpenAt) f.firstOpenAt = now;
+    if (!skip) f.changedAt = now;
+    d.fit = f;
+    if (touchR || touchI) { if (_prodStateRev(d) !== rev0) _prodConfirmVoid(d); }   // 실제로 바뀐 칸이 있을 때만 확인서를 푼다
+    var upd = {}, opts = { cust: cust };
+    if (touchR) { opts.track = 'ritual'; var e1 = _prodSizeError(d, opts); if (e1) return { ok: false, error: e1 }; _prodStoreCols(d, upd, { track: 'ritual', cust: cust }); }
+    if (touchI) { var e2 = _prodSizeError(d, { track: 'invitation', cust: cust }); if (e2) return { ok: false, error: e2 }; _prodStoreCols(d, upd, { track: 'invitation', cust: cust }); }
+    if (!touchR && !touchI) { var e3 = _prodSizeError(d, { cust: cust }); if (e3) return { ok: false, error: e3 }; _prodStoreCols(d, upd, { cust: cust }); }   // 메타만(fit)
+    touchCustomer(sheet, colOf, cust.num, upd);
+    if (touchI) { var eid = d.eventId || String(cust.get('eventId') || '').trim(); if (eid && typeof _ltBustCouple === 'function') _ltBustCouple(eid); }   // 하객 쪽 라이브 판정 캐시
+    try { _recordHandler(code, '우리 예식 맞추기 ' + (skip ? '나중에' : '저장') + ' · ' + Object.keys(a).join(',')); } catch (e) {}
+    return { ok: true, fit: _fitView(cust, d, code) };
+  } finally { try { lock.releaseLock(); } catch (e) {} _nq.forEach(function (fn) { try { fn(); } catch (e) {} }); }
+}

@@ -1638,6 +1638,8 @@ input[type=checkbox]{accent-color:var(--seal,#6B2A24)}   /* 체크 표시 = 진�
 .done-fold-b{padding:2px 2px 14px;text-align:left}
 .done-qr-nm{font-family:var(--serif-ko);font-size:14px;font-weight:500;color:var(--accent)}
 .done-qr-sub{font-family:var(--serif-ko);font-size:12px;color:var(--label-soft);margin:3px 0 13px}
+.done-dg{font-family:var(--serif-ko);font-size:13px;color:var(--sub);text-align:center;margin:-2px 0 11px}.done-dg .cc-btn-textlink{padding:12px 6px 12px 2px}   /* [DIGITAL_ON_SET_1205] 디지털 참석 한 줄 · 접힘과 같은 글씨 */
+.done-dg-err{font-family:var(--serif-ko);font-size:12px;line-height:1.6;color:var(--seal);text-align:center;word-break:keep-all;margin:-6px 0 11px}.done-dg-err:empty{display:none}
 .done-qr-frame{display:inline-flex;padding:12px;background:#fff;border:1px solid var(--gold-soft,rgba(184,154,117,.28));border-radius:10px}
 .done-tagline{font-family:var(--serif);font-style:italic;font-size:11px;letter-spacing:.12em;color:var(--label-soft);margin-top:18px}
 @keyframes doneIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -9450,7 +9452,7 @@ function startInvFlow(inv, base){
   var b2 = base ? JSON.parse(JSON.stringify(base)) : {};
   var pubBase = base ? JSON.parse(JSON.stringify(base)) : {};   // [INV_PUB_LABEL] 마지막 발행 때의 이름(서버 production.base) — 이름을 고치면 링크 주소가 바뀌는지 대조한다
   ['groomKo','brideKo','groomEn','brideEn'].forEach(function(k){ if(dr[k]) b2[k]=dr[k]; });   // 위저드에서 적은 이름이 표지·완료 화면 기준
-  INVFLOW = { active:true, step:st, draft:dr, base: b2, pub:(inv&&inv.published)||null, pubBase:pubBase };
+  INVFLOW = { active:true, step:st, draft:dr, base: b2, pub:(inv&&inv.published)||null, pubBase:pubBase, wishOff:!!(inv&&inv.digitalWishOff) };   // [DIGITAL_ON_SET_1205] 신청서 «희망하지 않음»
   INVFLOW._bk=bkOpen(function(){ _wizExit(); });   // [WIZ_EXIT_ONE] 뒤로가기도 같은 규칙 — 몰래 저장하지 않는다
   renderInvFlow($('mp_production')); _prodFsSync();   // 전체화면 오버레이로 집중(2026-07-19)
   /* ★[WIZ_BASE_AFTER 2026-08-15 실클릭 점검] 기준선은 **첫 렌더 뒤에** 잡는다.
@@ -10310,6 +10312,17 @@ function invStepConfirm(box){
   _invJumpBind(box, null);   // [WZ_STEPS] 확인 걸음은 적는 칸이 없다 — «이전»처럼 곧바로
   $('iv_pub').addEventListener('click',function(){ doPublishInv(box); });
 }
+function _invDigitalSet(box, on, btn){   // [DIGITAL_ON_SET_1205] 디지털 참석 켜기 · 끄기 — 쓰는 길은 서버 setDigitalOn 하나(초안의 열쇠 하나 · 판정 캐시 지우기를 서버가 맡는다)
+  if(INVFLOW._dgBusy) return; INVFLOW._dgBusy=true;
+  var _t=btn.textContent, er=$('iv_dgErr'); btn.disabled=true; btn.textContent='바꾸는 중…'; if(er) er.textContent='';
+  function fail(msg){ INVFLOW._dgBusy=false; btn.disabled=false; btn.textContent=_t; if(er) er.textContent=msg; }
+  _post({action:'setDigitalOn', token:getToken(), on:on}, +window.__INV_PUB_MS||30000).then(function(r){   // 잠금을 기다릴 수 있어 발행과 같은 기다림
+    if(!(r&&r.ok)){ fail(_errLine(r,'S','바꾸지 못했어요 · 다시 눌러 주세요')); if(_errSess(r)) _saveSessAsk(r); return; }   // [ERR_CODE_MYPAGE] 까닭 + 코드(서버가 붙인 코드는 두 번 안 붙음)
+    INVFLOW._dgBusy=false; INVFLOW.draft.digitalOn=on?'Y':'N';
+    if(r.urls){ INVFLOW.draft.invitationUrls=r.urls; INVFLOW.pub={eventId:INVFLOW.draft.eventId||'', urls:r.urls}; }
+    try{ invStepDone(box, {urls:INVFLOW.draft.invitationUrls||{}}); _wizStart('inv'); }catch(e){ _miniToast('새로고침하면 바뀐 게 보여요'); }   // 서버에 이미 저장됨 — 기준선을 새로 잡아 나가기 판이 뜨지 않게
+  }, function(e){ fail(_errLine(e,'S','바꾸지 못했어요 · 다시 눌러 주세요')); });
+}
 function doPublishInv(box){
   var _d0=INVFLOW.draft||{};
   /* [INV_EN_GATE] 재진입 경로는 1단계를 안 지난다 — 저장된 초안이 _step='confirm' 이면 곧장 이 화면이 열린다.
@@ -10536,18 +10549,25 @@ function invStepDone(box, r){
     : (!cards && mobileUrl)
       ? _edLead+'<span class="ln-bal">이름을 바꾸면 새 QR이 생겨요.</span><span class="ln-bal">예식 날짜가 달라질 때도 마찬가지예요.</span>'   // [INV_DATE_LINK] 날짜도 주소를 바꾼다(eventId 에 MMDD)
       : _edLead+'<span class="ln-bal">글이나 계좌만 고치면 링크는 그대로이고, 디자인이나 이름을 바꾸면 새 링크가 생겨요.</span><span class="ln-bal">예식 날짜가 달라질 때도 마찬가지예요.</span>';
+  /* ★[DIGITAL_ON_SET_1205 2026-12-05 7-0 (가) · 3-0 OK] 신청서 «디지털 참석 = 희망하지 않음» 쌍에만 한 줄 «디지털 참석: 안 함 · 바꾸기» — 모바일 참석 QR 이 생길 수 있는 구성(온라인 · 둘 다 · 개인 제작 + QR)만.
+     누르면 서버 setDigitalOn(85_invitation)이 초안의 digitalOn 열쇠 하나만 바꾸고(발행 · 확인서 · 반영 안 한 고침은 그대로 · 7-0) 발행본의 라이브 주소를 돌려준다 —
+     이 화면을 다시 그려 QR 이 생기거나 사라진다(«다시 발행하세요» 같은 안내 없음). 하객 쪽은 서버의 읽을 때 판정이 맞춘다. */
+  var _dgM=String(_dr0.method||''), _dgOn=(_dr0.digitalOn==='Y');
+  var _dgLine=(INVFLOW.wishOff && (_dgM==='online'||_dgM==='both'||_selfQR))
+      ? '<div class="done-dg">디지털 참석: '+(_dgOn?'해요':'안 해요')+' · <button type="button" class="cc-btn-textlink" id="iv_dg">바꾸기</button></div><div class="done-dg-err" id="iv_dgErr" role="alert"></div>' : '';
   box.innerHTML='<div class="consult-card inv-wrap done-wrap">'
     +'<div class="done-eyebrow">Invitation Ready</div><div class="done-rule"></div>'
     +'<div class="done-title">두 분의 청첩장이 완성됐어요</div>'
     +(names?'<div class="done-names">'+names+'</div>':'')
     +(when?'<div class="done-when">'+escapeHtml(when)+'</div>':'')
     +'<div class="done-lead">'+leadHtml+'</div>'
-    +(cards?('<div class="done-links">'+cards+'</div>'):'')+_kit+guideFold+guideHint+qr   /* ★guideFold 삽입 유지 — 2026-07-18 병합에서 이 줄만 떨어져 하객 안내 접힘이 라이브에서 실종됐던 사고. 조립 줄 수정 시 guideFold·_kit 누락 금지 */
+    +(cards?('<div class="done-links">'+cards+'</div>'):'')+_kit+guideFold+guideHint+qr+_dgLine   /* ★guideFold 삽입 유지 — 2026-07-18 병합에서 이 줄만 떨어져 하객 안내 접힘이 라이브에서 실종됐던 사고. 조립 줄 수정 시 guideFold·_kit 누락 금지 */
     +'<div class="mp-dotln need">보내기 전, <b>이름&#8288;·&#8288;예식&nbsp;날짜&#8288;·&#8288;계좌&#8288;·&#8288;혼주&nbsp;호칭</b>에 오타가 없는지 한 번만 확인해 주세요.</div>'   /* [NOTE_DOT] 진사 칠 상자 → 진사 점 한 줄 · [DOT_SPLIT_0926] 320 «…이름·예식 날짜 / ·계좌…» 목록 한가운데 줄 머리 점 → «·» 양옆 U+2060 */
     +'<div class="cc-note" style="text-align:left">'+_doneLinkNote+'</div>'   /* [INV_DONE_LINK] 종전 «…같은 링크로 자동 갱신돼요 (새 링크를 다시 보낼 필요 없어요)» 조건 없는 약속 — 되살리지 말 것 */
     +'<div class="done-tagline">Focus on the Essence, Record the Truth.</div>'
     +'<div class="inv-nav wz-bar"><button type="button" class="cc-btn-ghost" id="iv_edit">수정하기</button><button type="button" class="cc-btn" id="iv_done">완료</button></div></div>'; _wzPin(box);
   $('iv_done').addEventListener('click', exitInvFlow);
+  var _dgB=$('iv_dg'); if(_dgB) _dgB.addEventListener('click', function(){ _invDigitalSet(box, !_dgOn, _dgB); });   // [DIGITAL_ON_SET_1205]
   var _ed=$('iv_edit'); if(_ed) _ed.addEventListener('click', function(){ INVFLOW.step='method'; renderInvFlow(box); window.scrollTo({top:Math.max(0,box.offsetTop-12)}); });   // 작성 내용 그대로 1단계부터 점검 → 재발행하면 같은 링크 갱신
   Array.prototype.forEach.call(box.querySelectorAll('.dl-share'),function(b){ b.addEventListener('click',function(){ var url=b.getAttribute('data-url'); if(navigator.share){ navigator.share({title:'청첩장에 초대합니다',url:url}).catch(function(err){ if(!err||err.name!=='AbortError') invCopy(url,b); }); } else { invCopy(url,b); } }); });   // 공유 시트가 있다며 거절하는 인앱 등 → 취소(Abort) 아니면 복사로 폴백(조용한 무반응 방지 · 2026-07-18 리뷰)
   Array.prototype.forEach.call(box.querySelectorAll('.dl-copy'),function(b){ b.addEventListener('click',function(){ invCopy(b.getAttribute('data-url'),b); }); });

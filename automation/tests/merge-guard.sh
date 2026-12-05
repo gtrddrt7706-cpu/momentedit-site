@@ -25833,6 +25833,44 @@ chk 'aria-label="혼주라는 이름, 주인공이라는 이름 낭독 듣기"' 
 chk 'aria-label="신혼여행 첫날, 가장 깨어있기 위하여 낭독 듣기"' index.html 1
 chk 'HOME_TWO_REVERT_1205' scripts/audit/section-rhythm.mjs 2
 chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
+# ── 2026-12-05 7-8 · CEO 14:57 · 7-0 — 신청서 «디지털 참석 = 희망하지 않음» → 디지털 기본 꺼짐 · 부부가 켜면(초안 digitalOn:'Y') 지금처럼 [DIGITAL_OFF_1205]
+chk "var DIGITAL_WISH_OFF = '희망하지 않음';" automation/platform/85_invitation.gs 1
+chk "  return String(v == null ? '' : v).trim() === DIGITAL_WISH_OFF;" automation/platform/85_invitation.gs 1   # 앞뒤 빈칸만 뺀 정확히 일치
+chk "if (live === 'Y' && base.digitalWishOff === true && !_invDigitalOnOf_(draft)) live = 'N';" automation/platform/85_invitation.gs 1   # 판정 한 곳
+chk "var fields = _invCouplesFields(base, draft);   // \[DIGITAL_ON_SET_1205\]" automation/platform/85_invitation.gs 2   # 발행 · 미리보기는 구성대로 · 판정은 읽을 때(7-0 «다시 발행 길은 쓰지 않음»)
+nochk "function _invBaseWish_" automation/platform/85_invitation.gs
+chk "digitalWishOff: _wOff," automation/platform/85_invitation.gs 1
+chk "  if (_wOff && !_dOn) {" automation/platform/85_invitation.gs 1   # 옛 발행 라이브 주소를 화면에 안 냄(published · 초안 사본)
+chk "_d2.invitationUrls = _noLive(_dr.invitationUrls); _dr = _d2; }" automation/platform/85_invitation.gs 1
+chk "function digitalOffImpactCount() { _requireAdmin();" automation/admin/admin.gs 1
+nochk "digitalOffImpactCount:" automation/admin/admin.gs   # 편집기 전용
+chk 'digitalOffImpactCount' docs/rules/gas.md 1
+chk 'DIGITAL_OFF_1205' scripts/audit/digital-off-1205.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/digital-off-1205.mjs >/dev/null 2>&1; _dof=$?; if [ "$_dof" != 0 ]; then echo "FAIL digital-off-1205: 신청서 «희망하지 않음» 디지털 꺼짐 판정 — node scripts/audit/digital-off-1205.mjs"; fail=1; else echo "ok digital-off-1205"; fi; fi
+# [DIGITAL_OFF_READ_1205] 읽을 때 판정 — 판정 전에 Y 로 발행된 쌍도 하객 getCouple · 영상 경고에서 꺼짐(시트 쓰기 0 · eventId 6시간 캐시)
+chk "function _invDigitalOffByEvent_(eventId) { _gsr_();   // \[DIGITAL_OFF_READ_1205\]" automation/platform/85_invitation.gs 1
+chk "off = _invDigitalWishOff_(code) && !_invDigitalOnOf_(inv);" automation/platform/85_invitation.gs 1
+chk "if (String(couple.digitalAttendance || '').trim().toUpperCase() === 'Y' && _invDigitalOffByEvent_(eventId)) couple.digitalAttendance = 'N';" automation/platform/87_letter.gs 1
+chk "    if (_invDigitalOffByEvent_(id)) return;" automation/platform/87_letter.gs 1
+chk "keys.push('dgoff_' + id);" automation/platform/87_letter.gs 1
+# [DIGITAL_ON_SET_1205] 디지털 참석 켜기 · 끄기 — 쓰기 한 길(setDigitalOn) · 읽기 한 함수 · 자동 저장이 값을 지우지 않음(digital-off-1205 ⑦)
+chk "function handleSetDigitalOn(body) { _gsr_();   // \[DIGITAL_ON_SET_1205\]" automation/platform/85_invitation.gs 1
+chk "    d.invitationDraft.digitalOn = on ? 'Y' : 'N';" automation/platform/85_invitation.gs 1   # 이 열쇠 하나만 씀
+chk "_invKeepDigitalOn_((body && body.draft)" automation/platform/85_invitation.gs 3
+nochk "var r = published ? handlePublishInvitation" automation/platform/85_invitation.gs   # 다시 발행 길 금지(반영 안 한 고침 · 확인서)
+chk "} else if (_dOn && _pu && _pu.live && _dr && _dr.invitationUrls" automation/platform/85_invitation.gs 1   # 켜면 사본에 발행본 라이브 주소를 다시 채움
+chk "case 'setDigitalOn':       return jsonOut(handleSetDigitalOn(body));" automation/consultation/consultation-booking.gs 1
+chk "'publishInvitation', 'setDigitalOn'" automation/platform/95_notify.gs 1
+chk "if (cn >= DIGITAL_ON_CAP) return { ok: false, ecode: 'S0'" automation/platform/85_invitation.gs 1
+chk "_post({action:'setDigitalOn', token:getToken(), on:on}" mypage.html 1
+chk "'<div class=\"done-dg\">디지털 참석: '+(_dgOn?'해요':'안 해요')+' · <button type=\"button\" class=\"cc-btn-textlink\" id=\"iv_dg\">바꾸기</button></div>" mypage.html 1
+nochk "(_dgOn?'함':'안 함')" mypage.html   # [DIGITAL_ON_SET_1205] 3-1 12/5 «해요 · 안 해요»
+chk "wishOff:!!(inv&&inv.digitalWishOff) };" mypage.html 1
+chk "+qr+_dgLine   /\*" mypage.html 1
+# [DIGITAL_OFF_LIST_1205] 꺼지는 쌍 가린 목록(로그에만) — 병합 전 대표님 확인 자료(CEO 15:12)
+chk "var masked = \[\];   // \[DIGITAL_OFF_LIST_1205\]" automation/admin/admin.gs 1
+chk "Logger.log('\[DIGITAL_OFF_LIST_1205\] 꺼지는 쌍(가림) ' + (masked.length ? masked.length + '쌍' : '0'));" automation/admin/admin.gs 1
+chk "return (t ? t.charAt(0) : '') + '○○';" automation/admin/admin.gs 1
 # ★[MC_OPTION_1205 2026-12-05 J-1205-03 · CEO 14:57 대표님 · 0-S 한 장] 사회 = 기본 안내 목소리 · 선택 지인 사회자 · 추가 요금 없음 · 스튜디오 섭외는 없음
 #   FAQ 질문 «사회자 없이도 …되나요?»는 그대로(검색어) · 답 첫 줄에 선택지 · 상담 칩 셋 · 상담 지식 · 하객 안내문 두 갈래
 chk '원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다' index.html 2   # FAQ 화면 + 검색용(JSON-LD)
@@ -25861,3 +25899,14 @@ chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispa
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
 chk 'CI_LIGHT_1205' docs/rules/배포.md 1
+
+# ── 2026-12-05 7-0 · J-1205-06 대표님 «전부 진행시켜»(COO 18:17) · 0-S 명세 · 3-0 나눔 — «우리 예식 맞추기» 서버(저장 saveFit · getMyState fit · 관리 «첫 열림 끝 · 날짜» · 3번 답 라이브 판정) · 스위치 꺼진 채 [FIT_1205] [FIT_DIGITAL_1205]
+chk 'var FIT_ON = false;   /\* \[FIT_ON\]' automation/platform/80_production.gs 1   # 켜는 것은 대표님 시안 확인 뒤 — 켤 때 이 기대와 FIT_FROM 을 함께 바꾼다
+chk "var FIT_FROM = '';" automation/platform/80_production.gs 1
+chk "'snapMeta', 'fit'\]" automation/platform/80_production.gs 1   # fit 은 제작_meta 안 열쇠(새 시트 칸 없음)
+chk "if (rd && rd._v === 3 && rd.S && rd.mc !== a.mc) { rd.mc = a.mc; touchR = true; }" automation/platform/80_production.gs 1   # 식순 초안이 없으면 만들지 않는다
+chk "case 'saveFit':            return jsonOut(handleSaveFit(body));" automation/consultation/consultation-booking.gs 1
+chk "'setDigitalOn', 'saveFit'," automation/platform/95_notify.gs 1
+chk "if (typeof FIT_ON !== 'undefined' && FIT_ON) { if (_invDigitalOnOf_(draft)) live = 'Y'; else if (draft.digitalOn === 'N') live = 'N'; }" automation/platform/85_invitation.gs 1
+chk 'FIT_1205' admin.html 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/fit-1205.mjs >/dev/null 2>&1; _fit=$?; if [ "$_fit" != 0 ]; then echo 'FAIL fit-1205: 우리 예식 맞추기 서버(꺼짐 = 그대로 · 첫 열림 조건 · 보낸 열쇠만 · 초안 안 만듦 · 라이브 판정 · 확인서 · 상한) — node scripts/audit/fit-1205.mjs'; fail=1; fi; fi
