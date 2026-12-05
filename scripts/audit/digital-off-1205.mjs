@@ -22,7 +22,7 @@ const MUT = process.env.MUT || '';
 if (MUT === 'nowish') mut(INV, '_invCouplesFields', "if (live === 'Y' && base.digitalWishOff === true && draft.digitalOn !== 'Y') live = 'N';", '');
 if (MUT === 'loose') mut(INV, '_invWishOffOf_', ".trim() === DIGITAL_WISH_OFF", ".replace(/\\s/g, '') === DIGITAL_WISH_OFF.replace(/\\s/g, '')");
 if (MUT === 'nocouple') mut(INV, '_invCouplesFields', " && draft.digitalOn !== 'Y') live = 'N';", ") live = 'N';");
-if (MUT === 'nostrip') mut(INV, 'buildInvitationState', 'if (_wOff && !_dOn && _pu && _pu.live)', 'if (false)');
+if (MUT === 'nostrip') mut(INV, 'buildInvitationState', 'if (_wOff && !_dOn) {', 'if (false) {');
 
 let LOGS = []; G.Logger = { log: (...a) => LOGS.push(a.join(' ')) };
 G._isOwnerRun_ = () => true; G._invConfigured = () => true;
@@ -65,13 +65,13 @@ try {
   BOOK = { WISHON: '희망함', WISHOFF: '희망하지 않음', OFFPUB: '희망하지 않음', OFFKEEP: '희망하지 않음' };
   DATA.WISHON = { eventId: 'a-b-1205', invitationDraft: { method: 'both' }, invitationUrls: pubLive };
   DATA.WISHOFF = { invitationDraft: { method: 'both' } };
-  DATA.OFFPUB = { eventId: 'c-d-1205', invitationDraft: { method: 'online' }, invitationUrls: pubLive };
+  DATA.OFFPUB = { eventId: 'c-d-1205', invitationDraft: { method: 'online', invitationUrls: pubLive }, invitationUrls: pubLive };
   DATA.OFFKEEP = { eventId: 'e-f-1205', invitationDraft: { method: 'online', digitalOn: 'Y' }, invitationUrls: pubLive };
   const S = {}; for (const k of Object.keys(DATA)) S[k] = G.buildInvitationState(R(k));
   ok('③-1 희망함 쌍 — digital true · digitalWishOff false · 라이브 주소 그대로(옛 동작)', S.WISHON.digital === true && S.WISHON.digitalWishOff === false && S.WISHON.published.urls.live === pubLive.live, S.WISHON);
   ok('③-2 희망하지 않음 쌍(발행 전) — digital false(온라인 인사 나레이션 · 콘솔 «안 함») · digitalWishOff true · 발행 전이라 published 없음', S.WISHOFF.digital === false && S.WISHOFF.digitalWishOff === true && S.WISHOFF.published === null, S.WISHOFF);
-  ok('③-3 희망하지 않음 + 이 판정 전에 발행 — 화면에 라이브 주소 없음(QR 숨김) · 청첩장 주소는 그대로 · 저장 값(invitationUrls)은 안 바뀜',
-    S.OFFPUB.digital === false && S.OFFPUB.published.urls.live === '' && S.OFFPUB.published.urls.online === pubLive.online && DATA.OFFPUB.invitationUrls.live === pubLive.live, S.OFFPUB);
+  ok('③-3 희망하지 않음 + 이 판정 전에 발행 — 화면에 라이브 주소 없음(published · 초안 사본 둘 다 · QR 숨김) · 청첩장 주소는 그대로 · 저장 값은 안 바뀜',
+    S.OFFPUB.digital === false && S.OFFPUB.published.urls.live === '' && S.OFFPUB.published.urls.online === pubLive.online && S.OFFPUB.draft.invitationUrls.live === '' && S.OFFPUB.draft.invitationUrls.online === pubLive.online && S.OFFPUB.draft.method === 'online' && DATA.OFFPUB.invitationUrls.live === pubLive.live && DATA.OFFPUB.invitationDraft.invitationUrls.live === pubLive.live, S.OFFPUB);
   ok('③-4 희망하지 않음 + 부부가 켬(digitalOn:Y) — 지금처럼 digital true · 라이브 주소 그대로', S.OFFKEEP.digital === true && S.OFFKEEP.digitalWishOff === true && S.OFFKEEP.published.urls.live === pubLive.live, S.OFFKEEP);
   BOOK_THROW = true; const sT = G.buildInvitationState(R('OFFPUB')); BOOK_THROW = false;
   ok('③-5 예약 시트를 못 읽으면 옛 동작(라이브 그대로 · 화면이 깨지지 않음)', sT.digital === true && sT.digitalWishOff === false && sT.published.urls.live === pubLive.live, sT);

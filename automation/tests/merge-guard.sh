@@ -25762,7 +25762,8 @@ chk "if (live === 'Y' && base.digitalWishOff === true && draft.digitalOn !== 'Y'
 chk "var fields = _invCouplesFields(_invBaseWish_(base, code), draft);" automation/platform/85_invitation.gs 2   # 발행 · 미리보기
 nochk "= _invCouplesFields(base, draft);" automation/platform/85_invitation.gs
 chk "digitalWishOff: _wOff," automation/platform/85_invitation.gs 1
-chk "if (_wOff && !_dOn && _pu && _pu.live)" automation/platform/85_invitation.gs 1   # 옛 발행 라이브 주소를 화면에 안 냄
+chk "  if (_wOff && !_dOn) {" automation/platform/85_invitation.gs 1   # 옛 발행 라이브 주소를 화면에 안 냄(published · 초안 사본)
+chk "_d2.invitationUrls = _noLive(_dr.invitationUrls); _dr = _d2; }" automation/platform/85_invitation.gs 1
 chk "function digitalOffImpactCount() { _requireAdmin();" automation/admin/admin.gs 1
 nochk "digitalOffImpactCount:" automation/admin/admin.gs   # 편집기 전용
 chk 'digitalOffImpactCount' docs/rules/gas.md 1

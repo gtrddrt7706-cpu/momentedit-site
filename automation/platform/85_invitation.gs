@@ -369,11 +369,17 @@ function buildInvitationState(r) { _gsr_();
   var _dOn = _invDigital(d.invitationDraft, _wOff);
   var _pu = d.invitationUrls || _invUrls(eventId, '', '', 'N');
   /* [DIGITAL_OFF_1205] 이 판정 전에 발행된 쌍은 저장된 주소에 라이브가 남아 있다 — 꺼짐이면 마이페이지에 라이브 주소 · QR 을 내지 않는다(저장 값은 그대로 · 다시 발행하면 맞춰진다) */
-  if (_wOff && !_dOn && _pu && _pu.live) { var _c = {}; for (var _k in _pu) if (Object.prototype.hasOwnProperty.call(_pu, _k)) _c[_k] = _pu[_k]; _c.live = ''; _pu = _c; }
+  var _dr = d.invitationDraft || null;
+  if (_wOff && !_dOn) {
+    var _noLive = function (u) { var c = {}; for (var k in u) if (Object.prototype.hasOwnProperty.call(u, k)) c[k] = u[k]; c.live = ''; return c; };
+    if (_pu && _pu.live) _pu = _noLive(_pu);
+    /* 마이페이지는 초안 안의 invitationUrls 를 먼저 읽는다(INV_PUB_SAVE) — 돌려주는 사본에서도 라이브를 뺀다(저장 값은 그대로) */
+    if (_dr && _dr.invitationUrls && _dr.invitationUrls.live) { var _d2 = {}; for (var _k2 in _dr) if (Object.prototype.hasOwnProperty.call(_dr, _k2)) _d2[_k2] = _dr[_k2]; _d2.invitationUrls = _noLive(_dr.invitationUrls); _dr = _d2; }
+  }
   return {
     configured: _invConfigured(),
     status: (d.tracks && d.tracks.invitation) || '시작전',
-    draft: d.invitationDraft || null,
+    draft: _dr,
     digitalWishOff: _wOff,   // [DIGITAL_OFF_1205] 마이페이지 «디지털 참석: 안 함 · 바꾸기» 줄이 읽는다
     digital: _dOn,   // [PREVIEW_DIGITAL] 식순 미리듣기가 배웅 장면을 고를 때 쓴다(프론트는 규칙을 모른 채 결과만 읽는다)
     published: eventId ? { eventId: eventId, urls: _pu } : null
