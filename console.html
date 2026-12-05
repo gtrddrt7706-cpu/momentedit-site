@@ -2472,6 +2472,7 @@ function render(){
     if (key && rfKeys().indexOf(key) > -1 && typeof rfDnIs === 'function' && rfDnIs(key)) pill('vk', RF_OWN[q.slug] ? '이름판' : '이름 없는 판');   // [RF_DN_1204] 이름판 큐 갈래
     else if (key && rfKeys().indexOf(key) > -1) pill('vk', RF_OWN[q.slug] ? rfKindLab(key) + (rfUnchecked(key) ? ' · 스튜디오 확인 안 함' : '') : '두 분 목소리 없음 · 나레이션으로');   // [VC_DEC_1030_5]   // [CON_OWN_FIRST] 폴더의 성우 파일을 «AI 목소리»로 이름 붙이지 않는다   // [RF_KIND_0928] 두 분 녹음 · AI 목소리
     else if (q.live) pill('vk', (window.RitualOpen && RitualOpen.voiceLab) ? RitualOpen.voiceLab(q.k, S, { talk: true }) : '당일 직접');
+    else if (q.mcAfter) pill('vk', '음향');   /* ★[MC_AFTER_NAME_1205 1-0 17:14] 지인 사회자 날 — 사회자 말 뒤 음향만 내는 큐(박수 · 정적 · 음악)는 «나레이션» 칩이 아니다 */
     else pill('vk', '나레이션'); }   // [RF_KIND_0928] 큐마다 갈래 칩 — 나레이션 · 두 분 녹음 · AI 목소리 · 당일 직접
   /* [ENTRY_SCENE_DAY] 입장 음악 칩 — 갈래 칩 옆에 따로 하나(위 vkPill 사슬에 끼우지 않는다 · 끼우면 두 분 목소리 줄에 «나레이션»이 겹쳐 붙는다) · GO 전에 장면이 나갈지 본다 */
   function muPill(q){ if (GUEST || !q || !esdMain(q) || !esdWant()) return; pill('vk mu', esdReady(q) ? '입장 음악 · ' + ((S.mu || {}).t || (S.mu || {}).name || '두 분이 고른 곡') : '입장 음악 없음 · 배경음으로'); }

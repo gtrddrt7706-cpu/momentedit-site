@@ -52,6 +52,12 @@ for (const dn of [false, true]) { N.ON = dn;
       ok('④ 287 읽음 → ' + want + ' ' + tag, ci > -1 && nx && nx.slug === want, nx && nx.slug);
       ok('④ 287 뒤 단체 사진 그대로 ' + tag, cs.slice(ci + 1).some((c) => c.actId === 'photo-all'));
       cs.forEach((c, i) => ok('idx ' + tag, c.idx === i));
+      /* [MC_NOTE_PLAIN_1205 · MC_AFTER_NAME_1205 6-0 17:13 · 1-0 17:14] 진행자 화면 글에 슬러그 · 표식 없음 · 사회자 말 뒤 음향 큐 = 그 소리 이름 + «사회자 말 끝나면 GO» */
+      ok('⑦ 사회자 날 큐 note 에 슬러그 · 표식 없음 ' + tag, cs.every((c) => !(c.actId === 'mc-read' || c.slug === 'guest-w-arrival-host' || (c.slug === 'narr-photo-upload' && c.mcKeep)) || !/\[[A-Z_0-9]+|[a-z]+-[a-z0-9-]+/.test(c.note || '')), cs.filter((c) => (c.actId === 'mc-read' || c.slug === 'guest-w-arrival-host') && /\[[A-Z_0-9]+/.test(c.note || '')).map((c) => c.note).join(' / ').slice(0, 120));
+      const af = cs.filter((c) => c.actId === 'mc-after');
+      ok('⑦ 음향 큐 hint ' + tag, af.every((c) => c.mcAfter && c.hint === '사회자 말 끝나면 GO'));
+      ok('⑦ 사람 구간 없는 음향 큐 = 소리 이름 ' + tag, af.filter((c) => !c.live).every((c) => /^(정적|음악 바뀜|음악 올림)$/.test(c.name) && c.post && c.post.length), af.filter((c) => !c.live).map((c) => c.name).join(','));
+      ok('⑦ 박수 큐 이름 ' + tag, af.filter((c) => c.live && c.live.applause).every((c) => c.name === '박수'));
       /* [MC_ENTRY_SONG_1205] 입장 = 사회자 읽음 → GO 뒤 장면 큐(k entry · slug entry-{S.entry} · songOnly · 소리 없음) */
       const ent = 'entry-' + (RC.norm(S).entry || 'A'), ei = cs.findIndex((c) => c.songOnly);
       if (S.on.entry !== 0 && cs.some((c) => c.mcRead === ent)) ok('⑥ 입장 곡 장면 큐 ' + tag, ei > 0 && cs.filter((c) => c.songOnly).length === 1 && cs[ei].k === 'entry' && cs[ei].slug === ent && !cs[ei].file && !cs[ei].src && cs[ei].fire === 'manual' && cs[ei - 1].mcRead === ent && cs[ei].live, ei > -1 && JSON.stringify({ k: cs[ei].k, slug: cs[ei].slug, f: cs[ei].file }));

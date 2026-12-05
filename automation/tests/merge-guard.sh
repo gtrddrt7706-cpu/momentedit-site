@@ -25529,6 +25529,10 @@ chk 'MC_HOST_ENGINE_1205' assets/ritual-cue.js 3
 chk 'function mcHostCues(cues, S)' assets/ritual-cue.js 1
 chk 'MC_HOST_ENGINE_1205' scripts/audit/mc-host.mjs 2
 chk 'MC_ENTRY_SONG_1205' assets/ritual-cue.js 1   # 입장 = 사회자 읽음 → GO 뒤 장면 큐(songOnly · 6-3 콘솔 갈래와 묶어 병합)
+chk "MC_NOTE_PLAIN_1205" assets/ritual-cue.js 2
+chk "MC_AFTER_NAME_1205" assets/ritual-cue.js 1
+chk "MC_AFTER_NAME_1205" console.html 1
+chk "MC_NOTE_PLAIN_1205" scripts/audit/mc-host.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/mc-host.mjs >/dev/null 2>&1; _mch=$?; if [ "$_mch" = 1 ]; then echo 'FAIL mc-host: 지인 사회자 날 방송 줄 · 사회자 읽음이 어긋남 — node scripts/audit/mc-host.mjs [MC_HOST_ENGINE_1205]'; fail=1; fi; fi
 nochk '^\.dn-v \.q-say' order-preview.html 0
 # [DECL_D_CLOSE_1204] D 만 다른 맺음(«…기록합니다.») · close 덮어쓰기 칸 은퇴 — 대표님 12/4 23:36 D 는 «…선언합니다.»에서 끝(아래 DECL_FIVE_1204)
