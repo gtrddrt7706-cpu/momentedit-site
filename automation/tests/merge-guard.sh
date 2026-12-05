@@ -25444,7 +25444,7 @@ chk "^var CAL_FLOOR_YMD = '2027-07-01';" automation/platform/70_journey.gs 1   #
 chk '_calFloorBad_(' automation/platform/70_journey.gs 5
 chk '_calFloorBad_(_hd,' automation/consultation/consultation-booking.gs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor-srv.mjs >/dev/null 2>&1; _cf=$?; if [ "$_cf" != 0 ]; then echo "FAIL cal-floor-srv: 예식일 바닥(서버) · 화면 값 대조 · 저장된 날짜 그대로가 어긋났습니다 — node scripts/audit/cal-floor-srv.mjs [CAL_FLOOR_SRV_1130]"; fail=1; else echo "ok cal-floor-srv [CAL_FLOOR_SRV_1130]"; fi; fi
-# ★[MC_TWO_1201 2026-11-30 CEO 23:21 대표님 «1번»] 사회 = 없음(나레이션) / 지인 사회자 — 스튜디오 사회자 주선(«섭외 요청»)은 없는 선택 · «사회자 없이» 말(홈 · FAQ · 도우미 · 하객 안내)은 그대로
+# ★[MC_TWO_1201 2026-11-30 CEO 23:21 대표님 «1번»] 사회 = 없음(나레이션) / 지인 사회자 — 스튜디오 사회자 주선(«섭외 요청»)은 없는 선택 · «사회자 없이» 말(홈 · FAQ · 도우미 · 하객 안내)은 그대로 ★→ 12/5 [MC_OPTION_1205] 로 바뀜(기본 안내 목소리 · 선택 지인 사회자 · 추가 요금 없음)
 chk "row('사회',admMcLabel(rd.mc))" admin.html 1
 chk "if(t==='섭외 요청') return '섭외 요청(옛 선택 · 지금은 없음)';" admin.html 1
 # ── 2026-12-04 3-9 · 부장 J-1129-181 판정 셋 — 고객 예식일 달력 바닥 한 곳(assets/cal-floor.js) · 마이페이지 · 일정 화면(서버 짝은 7부 #1929)
@@ -25851,3 +25851,23 @@ chk "+qr+_dgLine   /\*" mypage.html 1
 chk "var masked = \[\];   // \[DIGITAL_OFF_LIST_1205\]" automation/admin/admin.gs 1
 chk "Logger.log('\[DIGITAL_OFF_LIST_1205\] 꺼지는 쌍(가림) ' + (masked.length ? masked.length + '쌍' : '0'));" automation/admin/admin.gs 1
 chk "return (t ? t.charAt(0) : '') + '○○';" automation/admin/admin.gs 1
+# ★[MC_OPTION_1205 2026-12-05 J-1205-03 · CEO 14:57 대표님 · 0-S 한 장] 사회 = 기본 안내 목소리 · 선택 지인 사회자 · 추가 요금 없음 · 스튜디오 섭외는 없음
+#   FAQ 질문 «사회자 없이도 …되나요?»는 그대로(검색어) · 답 첫 줄에 선택지 · 상담 칩 셋 · 상담 지식 · 하객 안내문 두 갈래
+chk '원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다' index.html 2   # FAQ 화면 + 검색용(JSON-LD)
+chk '<span>사회자 없이도 예식이 매끄럽게 진행되나요?</span>' index.html 1
+nochk '모먼트에디트는 사회자를 두지 않고' index.html
+chk '원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다' assets/advisor-kb.js 3   # extra-host · time-host · time-mc
+nochk '사회자는 따로 두지 않습니다' assets/advisor-kb.js
+nochk '모먼트에디트는 사회자를 두지 않고' assets/advisor-kb.js
+chk '원하면 지인 사회자도 추가 요금 없이 함께할 수 있다' api/_kb.js 1
+chk "admMcLabel(rd.mc)==='지인 사회자'" admin.html 1                       # 하객 안내문 두 갈래
+chk '오늘 예식은 두 사람의 가까운 분이 사회를 맡아 진행합니다.' admin.html 1
+chk '오늘 예식은 미리 준비한 AI 음성 안내로 진행합니다.' admin.html 1        # «AI» 한 낱말은 두 판 다(회신4 §4-2 ㉮)
+nochk '오늘 예식은 사회자 없이, 미리 준비한 AI 음성 안내로' admin.html
+# ★[GV_NAV_BESIDE_1205 2026-12-05 CEO 15:20 대표님 «청첩장 갤러리 화살표가 카드와 너무 멂» · 부장 기준] PC(761~) 화살표 = 카드 옆 32px(카드 420 고정 · 화면 끝 28px 아님)
+chk 'left:calc(50% - 290px)' invitation-gallery.html 1
+chk 'right:calc(50% - 290px)' invitation-gallery.html 1
+chk 'GV_NAV_BESIDE_1205' invitation-gallery.html 1
+# ★[GV_CUE_INSIDE_1205] live 카드 자체 큐가 틀 아래로 삐져나오면 갤러리 안에서만 숨기고 갤러리 큐(알약 · 80px)를 얹는다 · 틀 안으로 올리면 본문과 겹침(실측)
+chk 'GV_CUE_INSIDE_1205' invitation-gallery.html 1
+chk "hs.style.display = 'none';" invitation-gallery.html 1
