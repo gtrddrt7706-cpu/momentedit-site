@@ -985,6 +985,9 @@
   /* [MID17_ENGINE 2026-11-07] 식전 영상 소개 슬러그 한 곳 — 두 분 목소리 판은 90 자리(두 분 소리 · 없으면 90 나레이션) · 스튜디오 나레이션 판만 예시(S.pvEx 1 · 2 → 128 · 129 · [PV_EX_NAR]) ·
        식전 영상(prevideo)과 식중 영상(free 영상 갈래 · 129 겹침)이 같은 값을 본다 */
   function pvSlugOf(S) { var px = (S && S.pvVoice === 'couple') ? 0 : (+(S && S.pvEx) || 0); return px ? 'narr-prevideo-in-ex' + (px + 1) : 'narr-prevideo-in'; }
+  /* ★[DECL_ENGINE_1205] 성혼 선언 «나레이션으로» 스위치 · 글 · 소리 자리 = assets/decl-nar.js 한 곳(브라우저 window.ME_DECL_NAR · Node require) */
+  function dnNar() { try { if (typeof window !== 'undefined' && window.ME_DECL_NAR) return window.ME_DECL_NAR; if (typeof module !== 'undefined' && module.exports && typeof require === 'function') return require('./decl-nar.js'); } catch (e) {} return null; }
+  function declNarr(S) { var N = dnNar(); return !!(S && S.declHow === 'narr' && N && N.on && N.on()); }
   function cue(o) {
     var c = {
       slug: o.slug || '', no: o.slug ? noOf(o.slug) : '', file: o.slug ? fileOf(o.slug) : '',
@@ -1355,6 +1358,23 @@
       /* ★★[DECLARE_ANYONE 2026-10-12 사장님 «특정한 인물을 넣어 놓지는 말자» · «낭독자는 지정해야 하는 건 맞아 · 나레이션이 안 하기 때문에»]
          읽는 분 = 두 분이 «읽어 주실 분» 칸에 적은 글(S.declareWho · O.declBy) — 칩 · 고정 목록 없음. 여는 말은 누가 읽든 하나(136 «신랑 신부가 부탁드린 분께서»).
          적은 이름은 대본 · 콘솔(디렉터가 마이크와 카드를 건넬 분)에만 쓰고 나레이션은 부르지 않는다(녹음된 소리라 이름을 말할 수 없다). */
+      /* ★★[DECL_ENGINE_1205 J-1129-201 · 1-0 12/05 10:07 · 10:09(6-0 큐 꼴 확정) · 10:10] «나레이션으로»(S.declHow 'narr' · 스위치 ME_DECL_NAR.ON 켜짐)면
+           사람 판 여는 말(136 · 호칭 판)과 낭독(live)을 걷고 고른 안 한 파일만 튼다 → 마무리 57(박수) 그대로.
+           큐 = slug 'narr-declare-pick'(고정 · 이름판 dn 열쇠가 이 슬러그에 물린다) · c.src = assets/audio/declare/narr-{안}.mp3(나레이션 폴더 밖이라 src 직접 · c.file 없음 · 콘솔 · 예식 팩이 c.src 를 먼저 본다)
+           안 = S.declPick 이 A · B · D · E · F 중 하나면 그것 · 아니면(빈 값 · 옛 'C') 'A'([DECL_FIVE_1204] · [DECL_DEF_A_1204]) · 글 = 이름 없는 판(소리와 같은 글).
+           자리로 이음말(255 · 283 ~ 286)은 아래 이음 두 곳에서 뺀다(읽은 분이 없다). 스위치가 꺼져 있으면 지금 사람 판 그대로. */
+      if (declNarr(S)) {
+        var N = dnNar(), pk = (N.ORDER || []).indexOf(S.declPick) > -1 ? S.declPick : 'A', P = N.PICKS[pk] || {};
+        var nc = cue({ k: 'declare', blockN: '성혼 선언', slug: 'narr-declare-pick', name: '성혼 선언 · 나레이션(' + (P.nm || pk) + ')',
+          text: N.textOf(pk, {}), est: P.sec || 0, pick: '나레이션 · ' + pk + ' ' + (P.nm || ''), duck: PARAM.duckOff,   /* [BGM_FIX_1030] 선언은 음악 없이 — 사람 판과 같다 */
+          note: '나레이션 성혼 선언(고른 안 한 파일) · 이름판이 확인됐으면 콘솔이 그 파일로' });
+        nc.file = ''; nc.no = ''; nc.src = (N.AUDIO_DIR ? '/' + N.AUDIO_DIR : '/assets/audio/declare/') + 'narr-' + pk + '.mp3'; nc.declPick = pk;
+        return [nc, cue({
+          k: 'declare', blockN: '성혼 선언', slug: 'narr-declare-family-out', name: '성혼 선언 마무리',
+          text: D.NARR.declareFamilyOut, duck: PARAM.duckOff,
+          live: (function () { var a = applause('하객 박수 · 두 사람이 부부가 되었다', PARAM.declare.applauseMs / 1000); a.upMs = PARAM.declare.toLetterMs; return a; })()
+        })];
+      }
       var w = O.declBy(S);
       var who = w || '선언하실 분';
       var slug = 'narr-declare-in-friend';
@@ -1843,8 +1863,8 @@
         /* ★★[DECL_TITLE_1031 검토 174 4] 글자 추측(«아버 · 어머 · 부모»)을 걷었다 — «아버지 친구»도 같은 분으로 봐서 자리 안내가 빠졌다(GPT 큐 생성으로 확인).
              바로 다음이 덕담이면 묻는다(S.declBless · declBlessOf): 네 → 자리로 생략 · 그분이 첫 덕담 / 아니요 · 안 고름 → 자리로(호칭 판 · 그 밖의 분 255) → 귀석 · 마이크 전달 → 디렉터 GO.
              다음이 덕담이 아니면 늘 자리로 → 귀석까지 디렉터 GO 로 기다린다. ★옛 «비어 있으면 바로 덕담»(COMBO_171 C02 의 빈 칸 갈래)은 추정이라 걷었다(사장님 «미선택 → 추정하지 않음») */
-        var _declStay = bc.k === 'declare' && bn.k === 'bless' && O.declBlessOf && O.declBlessOf(S) === 'yes';
-        if (slugB === 'bridge-b3-clap-thanks' && !_declStay) { _more.push('bridge-b9-declare-seat-end'); bn.fire = 'manual'; bn.hint = bn.k === 'bless' ? '선언하신 분이 자리로 돌아가고 마이크가 부모님께 넘어가면' : '선언하신 분이 자리로 돌아가면'; }
+        var _declStay = bc.k === 'declare' && bn.k === 'bless' && !declNarr(S) && O.declBlessOf && O.declBlessOf(S) === 'yes';   /* [DECL_ENGINE_1205] 나레이션 판은 읽은 분이 없다 */
+        if (slugB === 'bridge-b3-clap-thanks' && !_declStay && !declNarr(S)) { _more.push('bridge-b9-declare-seat-end'); bn.fire = 'manual'; bn.hint = bn.k === 'bless' ? '선언하신 분이 자리로 돌아가고 마이크가 부모님께 넘어가면' : '선언하신 분이 자리로 돌아가면'; }
         if (_declStay) bn.note = (bn.note ? bn.note + ' · ' : '') + '첫 덕담 · 성혼 선언을 읽으신 ' + O.declBy(S) + '께서 그 자리에서 이어서(마이크 그대로)';   // [DECL_TITLE_1031] 네
         /* ★[B2_FIX_NA_35 2026-11-06 재검증 재수정] 축사 → 축가는 축가 여는 말이 박수를 청해도(«따뜻하게» · «다정하게») 246 «축사해 주신 분께 박수 부탁드립니다.» + 박수를 먼저 —
              여는 말의 박수는 축가 몫이라 축사하신 분 박수가 빠졌다 · 기존 녹음 246 · 그 밖의 다음 순간은 ⑤ 그대로(바로 뒤 줄이 박수를 청하면 뺀다) */
@@ -1899,7 +1919,7 @@
     var _cSeam = '', _cLast = cues[cues.length - 1];
     if (D.COURSES[S.course] && D.COURSES[S.course].open && _cLast && seq.indexOf(_cLast.k) > -1) {
       if (_cLast.k === 'free' && O.FREE_KIND[S.freeWhat] === 'speech') _cSeam = 'bridge-b10-speech-clap';
-      else if (_cLast.k === 'declare' && _cLast.live && _cLast.live.applause) _cSeam = 'bridge-b9-declare-seat-end';   // [REVIEW13_1018 검토 112] 닫는 판(남은 순서 없음)
+      else if (_cLast.k === 'declare' && _cLast.live && _cLast.live.applause && !declNarr(S)) _cSeam = 'bridge-b9-declare-seat-end';   /* [DECL_ENGINE_1205] 나레이션 판은 자리로 없음 */   // [REVIEW13_1018 검토 112] 닫는 판(남은 순서 없음)
       /* ★[REVIEW26_1023 검토 150-1 5)] 마지막 순간이 서약(감사문 아님) · 편지(서로에게) · 반지인 날 — 두 분이 마주 본 채 108 «… 하객 여러분께 인사!»가 사슬로 2 ~ 4.5초 만에 나갔다 → B8 244 «… 하객 여러분을 향해 서시겠습니다.» 뒤 108 은 디렉터 GO */
       else if ((_cLast.k === 'vow' || (_cLast.k === 'letter' && S.letter === 'each') || _cLast.k === 'ring') && !O.onOf(S, 'table')) _cSeam = 'bridge-b8-face-guests';   /* ★[SEAM_WORD_1107 c 대본 18:40] 테이블 인사가 다음이면 244 를 빼다(곧 테이블로 걸어간다 · ex3 «하객 여러분을 직접 찾아뵙고»와 겹침) · 닫는 인사 · 축배 앞 244 는 그대로 */
       if (_cSeam) cues.push(cue({ k: _cLast.k, blockN: _cLast.blockN, slug: _cSeam, name: '이음말 · ' + (_cSeam === 'bridge-b9-declare-seat-end' ? '읽은 분 자리로' : _cSeam === 'bridge-b8-face-guests' ? '하객 쪽으로' : '축사 박수'),

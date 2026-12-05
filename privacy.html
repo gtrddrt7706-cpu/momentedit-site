@@ -171,7 +171,7 @@ footer{text-align:center;padding:36px 28px 36px;background:var(--footer-bg);marg
 html,body{background-color:#FAFAF8 !important;color:#1C1B19 !important}
 @media(prefers-color-scheme:dark){html,body{background-color:#FAFAF8 !important;color:#1C1B19 !important}}
 :where(a,button,input,textarea,select,[tabindex]):focus{outline:none}
-:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius:2px}
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--seal);outline-offset:3px}:where(a:focus-visible,button:focus-visible,[tabindex]:focus-visible){border-radius:2px}/* ★[FOCUS_RADIUS_1205 2026-12-05 J-1205-07] 포커스 때 입력칸 모서리가 바뀌던 것 · 되돌리지 말 것 */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}
 
 /* ════ 2026-07-30 처리방침 1라운드 · 고객 입장 실측(414/360px) ════ */

@@ -64,7 +64,7 @@ ok(!!pvFrom && !!top && top >= pvFrom, `서버 시행일(${pvFrom}) ≤ 처리�
 ok(blk.indexOf('privacy.html#prevideo') > -1 || blk.indexOf("privacy.html#'+(PVCFLOW.kind==='mid'?'midvideo':'prevideo')") > -1, '동의 판의 처리방침 줄이 #prevideo 를 가리킨다(식중은 #midvideo · [MID_OPEN_1114])');
 
 console.log('━━ ④ 정직한 화면');
-ok(blk.indexOf('알려 드려요') < 0, '«알려 드려요» 없음 — 알림은 1차에 없다');
+ok(blk.indexOf('알려 드려요') < 0 && blk.indexOf('알려드려요') < 0, '«알려 드려요» 없음 — 알림은 1차에 없다');
 ['파일로 보내기', '인사 영상', '짧은 영상', '파일 고르기'].forEach((w) => ok(blk.replace(/\/\*[\s\S]*?\*\//g, '').indexOf(w) < 0, `1차에서 뺀 «${w}» — 화면 글에 없다`));
 ok(blk.indexOf('이 화면에서 확인할 수 있어요') > -1 || blk.indexOf('«다시 확인»에서 확인해 주세요') > -1, '«이 화면에서 확인할 수 있어요» 또는 «다시 확인»(조회 · 알림 약속 없음 · PV_STATE_1106 M07)');
 ok(/var PVC_EX=\{\}/.test(blk) ? blk.indexOf('예시 영상을 만들고 있어요') > -1 : true, '예시 영상이 없으면 «예시 영상을 만들고 있어요»(그림을 예시라 부르지 않는다)');
