@@ -21,8 +21,8 @@ const loadCue = (src) => { if (src == null) return require(P('assets/ritual-cue.
 
 /* ── ① 엔진 — 개식 칩마다 개식 → 다음 큐 */
 /* ★[FINAL_APPLY_1115 묶음 3 · 대표님 FINAL2 11/14 · 안내 = 문정] «본식» → «예식» · 식사 줄 «촬영을 마친 뒤, 신랑 신부와» — 옛 «십 분 뒤 본식을 …» · «본식을 마친 뒤에는 …» · «식사는 촬영 뒤에 함께합니다.» */
-const TEXT_299S = '십 분 뒤 예식이 시작됩니다. 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다.';   /* ★[MJ_FINAL_1118 문구 확정 m1 · m2] «예식을 시작하겠습니다» → «예식이 시작됩니다» · «예식을 마친 뒤에는» → «마친 뒤에는» */   /* ★[NARR_DEPLOY_1116 검사 기대 갱신] NARR_FIX_1115_1 R10 새 글(옛 «기념 촬영이 있습니다») */
-const TEXT_345S = TEXT_299S + ' 식사는 단체 사진 뒤에 안내해 드립니다.';   /* ★[NARR_DEPLOY_1116] R6 새 글 */
+const TEXT_299S = '하객 여러분, 십 분 뒤 예식이 시작됩니다. 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다. 자리에 앉아 잠시만 기다려 주세요.';   /* ★[GW10M_MEAL_1205 대표님 12/05] 348 최종 확인 판 */   /* ★[MJ_FINAL_1118 문구 확정 m1 · m2] «예식을 시작하겠습니다» → «예식이 시작됩니다» · «예식을 마친 뒤에는» → «마친 뒤에는» */   /* ★[NARR_DEPLOY_1116 검사 기대 갱신] NARR_FIX_1115_1 R10 새 글(옛 «기념 촬영이 있습니다») */
+const TEXT_345S = '십 분 뒤 예식이 시작됩니다. 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다. 식사는 단체 사진 뒤에 안내해 드립니다.';   /* [GW10M_MEAL_1205] 349 는 그대로 — 348 새 글과 갈라 적는다 */   /* ★[NARR_DEPLOY_1116] R6 새 글 */
 function pvRows(C) {
   const out = [];
   for (const on of [{ prevideo: 1 }, { prevideo: 1, candle: 1 }]) for (const digital of [0, 1]) for (const mode of ['console', 'preview']) for (let n = 0; n < 6; n++) {
