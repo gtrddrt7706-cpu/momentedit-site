@@ -5058,14 +5058,10 @@
    "keepGap": true
   },
   "91_narr-candle-in-mothers-ex2#3": {
-   "text": "단상 위로 올라와 주십시오.",
+   "text": "앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다.",
    "voice": "우성",
-   "when": "2026-11-15"
-  },
-  "91_narr-candle-in-mothers-ex2#4": {
-   "text": "두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.",
-   "voice": "우성",
-   "when": "2026-10-23"
+   "when": "2026-12-05",
+   "from": "151 원본 무손실 문장 2(docs tmp/candle-src-1205 · HOST_ARRIVAL_1205)"
   },
   "92_narr-candle-in-parents#0": {
    "text": "두 사람에게 삶의 첫 기둥이신 분들이, 오늘은 먼저 앞에 서십니다.",
@@ -5108,14 +5104,10 @@
    "when": "2026-10-22"
   },
   "94_narr-candle-in-others#1": {
-   "text": "단상 위로 올라와 주십시오.",
+   "text": "앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다.",
    "voice": "우성",
-   "when": "2026-11-15"
-  },
-  "94_narr-candle-in-others#2": {
-   "text": "두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.",
-   "voice": "우성",
-   "when": "2026-10-22"
+   "when": "2026-12-05",
+   "from": "151 원본 무손실 문장 2(docs tmp/candle-src-1205 · HOST_ARRIVAL_1205)"
   },
   "95_narr-candle-out#0": {
    "text": "두 가정의 따뜻한 마음이 하나의 불꽃이 되었습니다.",
@@ -5157,6 +5149,18 @@
    "voice": "우성",
    "when": "2026-10-22",
    "keepGap": true
+  },
+  "390_guest-w-arrival-host#0": {
+   "text": "발걸음해 주신 여러분, 고맙습니다.",
+   "voice": "문정",
+   "when": "2026-12-05",
+   "from": "297 원본 무손실 문장 0(12/04 문정 판 · docs tmp/candle-src-1205)"
+  },
+  "390_guest-w-arrival-host#1": {
+   "text": "사진은 편하게, 마음껏 담아 주세요.",
+   "voice": "문정",
+   "when": "2026-12-05",
+   "from": "297 원본 무손실 문장 2(12/04 문정 판 · docs tmp/candle-src-1205)"
   }
  },
  "_언제": "2026-12-05 · 960자리",

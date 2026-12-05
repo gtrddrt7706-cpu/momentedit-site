@@ -110,6 +110,10 @@
    "s": "legacy",
    "why": "옛 코스 축사 없음 안내(TOAST_NONE_OFF_1012 · 새 코스엔 없음) — 새 코스에선 안 나고, 옛 코스 저장분이 열리면 그대로 돈다"
   },
+  "narration/390_guest-w-arrival-host": {
+   "s": "dormant",
+   "why": "[HOST_ARRIVAL_1205] 지인 사회자 날 하객 입장 때(297 사회자 판) — 사회자 판 엔진(J-1205-03)이 아직 안 부른다 · 그 PR 에서 이 줄을 뺀다"
+  },
   "narration/112_bridge-b4-breath": {
    "s": "dormant",
    "why": "B4 «숨 고르기» — 부모님께 인사 뒤 본식 순간이 없어 지금 차례에선 안 선다 · 차례가 바뀌면 설 수 있어 살려 둔다"
