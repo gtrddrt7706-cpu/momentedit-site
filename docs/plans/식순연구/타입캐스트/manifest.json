@@ -34,7 +34,7 @@
       "dir": "assets/audio/narration",
       "clips": 75,
       "sents": 230,
-      "chars": 7117
+      "chars": 7123
     },
     {
       "file": "2_진행_전반.txt",
@@ -941,7 +941,7 @@
       "sents": [
         {
           "i": 0,
-          "text": "발걸음해 주신 여러분, 고맙습니다.",
+          "text": "귀한 걸음 해 주신 하객 여러분, 고맙습니다.",
           "before": 0,
           "after": 1.25
         },
