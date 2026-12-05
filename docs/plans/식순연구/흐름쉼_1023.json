@@ -1700,20 +1700,11 @@
    "key": "91_narr-candle-in-mothers-ex2",
    "i": 2,
    "text": "양가 어머님께서 화촉에 불을 밝히실 때, 내빈 여러분들도 같은 마음으로 행복을 빌어 주시면 대단히 감사하겠습니다.",
-   "next": "단상 위로 올라와 주십시오.",
+   "next": "앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다.",
    "after_now": 1.25,
    "after_new": 1.5,
-   "kind": "A"
-  },
-  {
-   "file": "narr-candle-in-mothers-ex2",
-   "key": "91_narr-candle-in-mothers-ex2",
-   "i": 3,
-   "text": "단상 위로 올라와 주십시오.",
-   "next": "두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.",
-   "after_now": 1.5,
-   "after_new": 1.5,
-   "kind": "A"
+   "kind": "A",
+   "note": "CANDLE_NO_DAIS_1205 «단상» 문장 뺀 뒤 열쇠(앞 문장의 쉼 갈래 그대로)"
   },
   {
    "file": "narr-candle-in-fathers",
@@ -1740,20 +1731,11 @@
    "key": "94_narr-candle-in-others",
    "i": 0,
    "text": "먼저 두 분께서 양가를 대표해서 화촉의 불을 밝히시겠습니다.",
-   "next": "단상 위로 올라와 주십시오.",
-   "after_now": 1,
+   "next": "앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다.",
+   "after_now": 1.25,
    "after_new": 1.0,
-   "kind": "C"
-  },
-  {
-   "file": "narr-candle-in-others",
-   "key": "94_narr-candle-in-others",
-   "i": 1,
-   "text": "단상 위로 올라와 주십시오.",
-   "next": "두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.",
-   "after_now": 1.5,
-   "after_new": 1.5,
-   "kind": "A"
+   "kind": "C",
+   "note": "CANDLE_NO_DAIS_1205 «단상» 문장 뺀 뒤 열쇠(앞 문장의 쉼 갈래 그대로)"
   },
   {
    "file": "toast-pour-mix",
@@ -2217,20 +2199,11 @@
    "key": "155_narr-candle-in-fathers-ex3",
    "i": 1,
    "text": "촛불 점화를 도와주실 양가 아버님을 앞으로 모시겠습니다.",
-   "next": "단상 위로 올라와 주십시오.",
-   "after_now": 1,
-   "after_new": 1.0,
-   "kind": "C"
-  },
-  {
-   "file": "narr-candle-in-fathers-ex3",
-   "key": "155_narr-candle-in-fathers-ex3",
-   "i": 2,
-   "text": "단상 위로 올라와 주십시오.",
    "next": "두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.",
    "after_now": 1.25,
-   "after_new": 1.5,
-   "kind": "A"
+   "after_new": 1.0,
+   "kind": "C",
+   "note": "CANDLE_NO_DAIS_1205 «단상» 문장 뺀 뒤 열쇠(앞 문장의 쉼 갈래 그대로)"
   },
   {
    "file": "narr-candle-in-others-ex3",
@@ -2247,20 +2220,11 @@
    "key": "159_narr-candle-in-others-ex3",
    "i": 1,
    "text": "촛불 점화를 도와주실 양가를 대표하는 두 분을 앞으로 모시겠습니다.",
-   "next": "단상 위로 올라와 주십시오.",
-   "after_now": 1,
-   "after_new": 1.0,
-   "kind": "C"
-  },
-  {
-   "file": "narr-candle-in-others-ex3",
-   "key": "159_narr-candle-in-others-ex3",
-   "i": 2,
-   "text": "단상 위로 올라와 주십시오.",
    "next": "두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.",
    "after_now": 1.25,
-   "after_new": 1.5,
-   "kind": "A"
+   "after_new": 1.0,
+   "kind": "C",
+   "note": "CANDLE_NO_DAIS_1205 «단상» 문장 뺀 뒤 열쇠(앞 문장의 쉼 갈래 그대로)"
   },
   {
    "file": "narr-welcome-in-face",
