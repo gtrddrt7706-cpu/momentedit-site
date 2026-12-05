@@ -37,10 +37,13 @@
     /* ★[RITE_PACK_SLUG] 콘솔은 큐 슬러그로 찾는다(CLIPS[c.slug]) — 예시 문구 파일은 파일 이름과 슬러그가 다르다(narr-entry-bow ← 252_narr-entry-bow-ex5) · 한 파일을 여러 슬러그가 쓰면 모두 적는다 */
     var add = function (slug, file, why, url) { if (!file) return; var it = seen[file]; if (it) { if (slug && it.slugs.indexOf(slug) < 0) it.slugs.push(slug); return; }
       it = seen[file] = { kind: 'n', key: 'n|' + file, slug: slug || '', slugs: slug ? [slug] : [], file: file, url: url || (dir + file + '.mp3'), why: why }; out.push(it); };
+    /* ★[DECL_SRC_PACK_1205 6-0 · 1-0 10:09] 큐가 제 소리 주소(c.src)를 들고 오면(성혼 선언 narr-declare-pick → /assets/audio/declare/narr-{안}.mp3) 나레이션 폴더가 아니라 그 주소로 담는다 ·
+       열쇠 = 'n|' + 파일 이름(narr-A …) · c.file 이 함께 와도 c.src 가 이긴다(콘솔 srcOf 와 같은 차례) */
+    var srcFile = function (u) { var m = /([^\/?#]+?)(\.[a-z0-9]+)?(?:[?#].*)?$/i.exec(String(u || '')); return m ? m[1] : ''; };
     (cues || []).forEach(function (c) {
       if (!c) return;
-      if (c.file) add(c.slug, c.file, 'cue');
-      else if (c.src && /^\/assets\/audio\/.+\.mp3$/.test(c.src)) add(c.slug, c.src.replace(/^\/assets\/audio\//, '').replace(/\.mp3$/, ''), 'src', c.src);   /* ★[DECL_ENGINE_1205] 나레이션 폴더 밖 소리(성혼 선언 narr-declare-pick → /assets/audio/declare/narr-{안}.mp3) — c.src 그대로 미리 받는다 · 열쇠 'n|declare/narr-A'(폴더 이름이 들어 나레이션 파일 이름과 안 겹친다) */
+      if (c.src) add(c.slug, srcFile(c.src), 'cue', String(c.src));   // [DECL_SRC_PACK_1205]
+      else if (c.file) add(c.slug, c.file, 'cue');
       if (c.alt && c.alt.file) add(c.alt.slug, c.alt.file, 'alt');          // 넘치면 문안 자동 교체(콘솔 1854)
       if (c.rescue && c.rescue.file) add(c.rescue.slug, c.rescue.file, 'rescue');   // 살림 줄(사람 구간에서 디렉터가 누름)
     });

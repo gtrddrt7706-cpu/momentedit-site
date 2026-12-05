@@ -645,7 +645,7 @@ function adminCountsOnly(cut) {
   var rows = last >= P.DATA_START_ROW ? cs.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, cs.getLastColumn()).getValues() : [];
   var g = function (rv, h) { var c = cc[h]; return c ? rv[c - 1] : ''; };
   var STOP = ['취소', '노쇼', '미계약'], paidCodes = {}, testCodes = {};
-  var isTest = function (rv) { return /시험|테스트|test/i.test(String(g(rv, '신랑이름') || '') + ' ' + String(g(rv, '신부이름') || '')); };
+  var isTest = function (rv) { return /시험|테스트|\btest\b/i.test(String(g(rv, '신랑이름') || '') + ' ' + String(g(rv, '신부이름') || '')); };
   rows.forEach(function (rv) {
     var code = String(g(rv, '개인코드') || '').trim().toUpperCase(); if (!code) return;
     var stage = String(g(rv, '현재단계') || '').trim(), rec = {}; try { rec = JSON.parse(String(g(rv, '동의기록') || '') || '{}') || {}; } catch (e) { rec = {}; }
@@ -699,6 +699,21 @@ function adminHome() {
 
   var cget = function (rv, h) { var c = cc[h]; return c ? rv[c - 1] : ''; };
   var bget = function (rv, h) { var c = bc[h]; return c ? rv[c - 1] : ''; };
+  /* ★[HOME_NO_TEST_1205 2026-12-05 COO 승인(12/4 20:05) · 7부] 관리 화면 홈(처리할 일 · 진행 현황 · 숫자 · 오늘 상담 · 아침 보고)에서 시험 고객을 뺀다.
+     시험 고객 = 이름(신랑 · 신부)에 «시험 · 테스트 · test» 가 든 고객(adminCountsOnly 와 같은 자) + 스크립트 속성 TEST_SEND_CODE 의 코드.
+     검색 · 상세 · 고객 화면 · 알림 · 시험 발송 길은 그대로(관리자가 시험 고객을 찾아 열 수 있게) · 뺀 수는 testHidden 으로 화면 맨 아래 한 줄 */
+  var _tsCode = ''; try { _tsCode = String(PropertiesService.getScriptProperties().getProperty('TEST_SEND_CODE') || '').trim().toUpperCase(); } catch (eTs) { _tsCode = ''; }
+  var _tsName = function (g, b) { return /시험|테스트|\btest\b/i.test(String(g || '') + ' ' + String(b || '')); /* 영문 test 는 낱말로만(실고객 영문 이름 속 글자에 안 걸리게 · 3-0) */ }, _tsCodes = {};
+  custRows = custRows.filter(function (rv) {   // [HOME_NO_TEST_1205]
+    var code = String(cget(rv, '개인코드') || '').trim().toUpperCase();
+    var t = (!!code && code === _tsCode) || _tsName(cget(rv, '신랑이름'), cget(rv, '신부이름'));
+    if (t && code) _tsCodes[code] = 1; return !t;
+  });
+  bookRows = bookRows.filter(function (rv) {   // [HOME_NO_TEST_1205] 고객 시트에서 시험이면 그 상담도 · 상담 시트 이름이 시험이어도
+    var code = String(bget(rv, '개인코드') || '').trim().toUpperCase();
+    if ((code && _tsCodes[code]) || _tsName(bget(rv, '성함(신랑)'), bget(rv, '성함(신부)'))) { if (code) _tsCodes[code] = 1; return false; }
+    return true;
+  });
 
   // 상담예약 맵(개인코드 → 최신 행) + Customers 단계 맵(신규신청 booking 필터용)
   var bookMap = {};
@@ -1305,6 +1320,7 @@ function adminHome() {
 
   return {
     ok: true, name: name, today: today,
+    testHidden: Object.keys(_tsCodes).length,   // [HOME_NO_TEST_1205] 홈에서 뺀 시험 고객 수
     todayConsults: todayConsults,   // [TODAY_CONSULT] 오늘 상담 — 화면(관리자 홈)과 아침 메일이 함께 쓴다
     dressUpcoming: dressRows,       // [DRESS_ADMIN_ROWS] 확정 상담 중 시착 준비를 고른 것(오늘 이후) — 아침 보고 «내일 상담 · 준비할 드레스»
     queue: { urgent: urgent, normal: normal },
@@ -3445,6 +3461,7 @@ function adminDnMake(code, key) {
   _dnPut_(code, rec);
   var res; try { res = _dnMake_(code, { key: key, pick: now.pick, groom: now.g, bride: now.b, date: now.date, n: n, split: split, hasDate: hasDate }) || {}; } catch (e) { res = { ok: false, error: String(e && e.message || e) }; }
   rec = _dnGet_(code); var cur = rec[key] || {};
+  if (res.ecode === 'V1') { if (r && Object.keys(r).length) rec[key] = r; else delete rec[key]; _dnPut_(code, rec); return { ok: false, ecode: 'V1', error: String(res.error || '오늘 이름판 만들기 상한을 넘었어요').slice(0, 120), dn: _dnPub_(code) }; }   // [DN_DAY_MAX_1205] 상한에 걸리면 아무것도 안 만들었다 — 판 · 고침 셈 · ✓ 를 그대로 둔다
   if (res.ok && res.id) { cur.id = String(res.id); cur.name = String(res.name || '').slice(0, 80); cur.st = 'ok'; cur.err = ''; }
   else { cur.st = 'fail'; cur.err = String(res.error || res.err || '').slice(0, 120); }
   cur.at = fmtKST(new Date()); rec[key] = cur; _dnPut_(code, rec);

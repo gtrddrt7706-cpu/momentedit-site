@@ -25518,7 +25518,6 @@ chk 'DECL_ENGINE_1205' assets/ritual-cue.js 4
 chk "function declNarr(S) { var N = dnNar(); return !!(S && S.declHow === 'narr' && N && N.on && N.on()); }" assets/ritual-cue.js 1
 chk "slug: 'narr-declare-pick'" assets/ritual-cue.js 1
 chk 'DECL_ENGINE_1205' scripts/audit/decl-engine.mjs 1
-chk 'DECL_ENGINE_1205' assets/rite-pack.js 1   # 예식 팩이 c.src(성혼 선언 narr-{안}.mp3)를 미리 받는다(CEO 10:28)
 if command -v node >/dev/null 2>&1; then node scripts/audit/decl-engine.mjs >/dev/null 2>&1; _dne=$?; if [ "$_dne" = 1 ]; then echo 'FAIL decl-engine: 성혼 선언 나레이션 엔진 연결이 어긋남 — node scripts/audit/decl-engine.mjs [DECL_ENGINE_1205]'; fail=1; fi; fi
 nochk '^\.dn-v \.q-say' order-preview.html 0
 # [DECL_D_CLOSE_1204] D 만 다른 맺음(«…기록합니다.») · close 덮어쓰기 칸 은퇴 — 대표님 12/4 23:36 D 는 «…선언합니다.»에서 끝(아래 DECL_FIVE_1204)
@@ -25600,9 +25599,10 @@ chk 'T24_DDAY_GUARD_1204' scripts/audit/prep-t24.mjs 2
 # ★★[RF_DN_1204 2026-12-04 6-0 명세 J-1129-201 · docs/handoff/dn-console-1130/DESIGN.md §2 · §3-1 · 7-8 #1960 반환 꼴] 당일 콘솔 성혼 선언 이름판(dn) · 날짜판(dn2)
 #   목록의 dn · dn2 {id, okNow, why} 만 읽는다 · okNow 참일 때만 'dn:<id>' 로 받아 그 큐에서 이름판 · 거짓이면 받지 않고 «까닭 · 이름 없는 판으로»(서버 까닭엔 코드 없음 · 받기 실패만 코드)
 #   가족 · 지인이 읽음 · dn 칸 없음 · 엔진에 큐 없음 → 줄 없음(지금 그대로) · 콘솔 쪽 스위치 없음 — 동작은 rf-dn 이 잰다(브라우저 · CI 칸 i)
-chk 'RF_DN_1204' console.html 11
-chk "dn: 'narr-declare-c1', dn2: 'narr-declare-c2' }, RF_LAB = " console.html 1   # 슬러그는 자리만 — 1-0 엔진 C안 ①② 큐가 오면 이 두 값만 고친다(rf-dn 도 이 줄에서 읽는다)
-chk "dn: '성혼 선언 이름판', dn2: '성혼 선언 날짜판' }, RF_ST = {};" console.html 1
+chk 'RF_DN_1204' console.html 10
+chk "pv: 'narr-prevideo-in', dn: 'narr-declare-pick' }, RF_LAB = " console.html 1   # [DN_PICK_1205] 엔진 성혼 선언 큐 하나(1-0 10:09 확정 · rf-dn 도 이 줄에서 읽는다)
+chk "dn: '성혼 선언 이름판' }, RF_ST = {};" console.html 1
+nochk 'dn2' console.html   # [DN_PICK_1205] 날짜판은 통째로 걷었다(대표님 12/4 23:36 · 안 하나 = 파일 하나)
 chk "function rfDnPlay(k){ var v = RF_DN && RF_DN\[k\]; return !!(v && v.okNow && v.id); }" console.html 1   # okNow 만 본다(okMap 아님 · 7-8 제안)
 chk "return RF_DN\[k\] && RF_DN\[k\].why !== 'person'; });" console.html 1   # 가족 · 지인이 읽는 날은 줄 없음
 chk "if (!rfDnPlay(k)) { rfDnOff(k); return ''; }" console.html 1   # 쓸 수 없게 된 판은 받아 둔 것도 걷는다(옛 이름 판을 틀지 않게)
@@ -25622,3 +25622,48 @@ chk 'LP_STALE_1204' scripts/audit/listen-page.mjs 32
 chk 'SCENE_FREE_1204' order-preview.html 1
 chk 'SCENE_FREE_1204' scripts/audit/listen-page.mjs 1
 chk "if(st.k==='free'||st.k==='midvid'){ var _vk=RitualOpen.videoKeys(st.k,S);" order-preview.html 1
+# ★[DN_PICK_1205 2026-12-05 6-0 · 1-0 10:09 확정 · 7-8 #1964] 성혼 선언 큐 하나(narr-declare-pick · c.src = /assets/audio/declare/narr-{안}.mp3) — 콘솔 소리 차례 · 예식 팩 · 문구 안 고름
+chk "  if (CLIPS\[c.slug\]) return CLIPS\[c.slug\];" console.html 1
+chk "  if (c.src) return c.src;   // ★\[DECL_SRC_1205" console.html 1   # [DECL_SRC_1205] c.src 는 CLIPS(예식 팩 · 이름판 blob) 다음 · 나레이션 폴더 앞
+chk "if (!v.okNow && v.why === 'notPicked') return '문구를 아직 고르지 않았어요';" console.html 1   # «이름 없는 판으로» 안 붙음
+chk "      if (c.src) add(c.slug, srcFile(c.src), 'cue', String(c.src));   // \[DECL_SRC_PACK_1205\]" assets/rite-pack.js 1   # [DECL_SRC_PACK_1205] 예식 팩은 c.src 주소로 담는다(c.file 보다 먼저)
+chk 'DECL_SRC_PACK_1205' scripts/audit/rite-pack.mjs 2
+chk 'DN_PICK_1205' scripts/audit/rf-dn.mjs 2
+chk "(c.src ? c.src : PARAM.clipDir + c.file + '.mp3'); }   // ★\[DECL_SRC_1205 6-0 #1969 검토 A\]" console.html 1   # 이름판 재생 실패 → narr-{안}.mp3(c.file 없음)
+chk "  if (c.src) return true;   // ★\[DECL_SRC_1205 6-0 #1969 검토 B\]" console.html 1   # 미리 듣기 recOk — c.src 큐는 녹음 있음
+# ★[HOME_NO_TEST_1205 2026-12-05 COO 승인 · 3-0 확인] 관리 화면 홈에서 시험 고객(이름 시험 · 테스트 · 낱말 test + TEST_SEND_CODE) 빼기 · 검색 · 상세 · 알림 · 고객 화면은 그대로
+chk 'custRows = custRows.filter(function (rv) {   // \[HOME_NO_TEST_1205\]' automation/admin/admin.gs 1
+chk 'testHidden: Object.keys(_tsCodes).length,' automation/admin/admin.gs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/home-no-test.mjs >/dev/null 2>&1; _hn=$?; if [ "$_hn" != 0 ]; then echo "FAIL home-no-test: 관리 화면 홈 시험 고객 빼기가 어긋났습니다 — node scripts/audit/home-no-test.mjs [HOME_NO_TEST_1205]"; fail=1; else echo "ok home-no-test [HOME_NO_TEST_1205]"; fi; fi
+# ── 2026-12-05 7-8 · 부장 7-0 · J-1129-201 성혼 선언 이름판 API 뼈대 초안(4-1 검토) — 이름 · 날짜 토막 TTS + 본문 wav 이어 붙이기 [DN_NAME_1201] [DN_JOIN_WAV_1201]
+chk 'DN_NAME_1201' automation/platform/80_production.gs 5
+chk 'DN_JOIN_WAV_1201' automation/platform/80_production.gs 2
+chk "if (hasN !== needName || hasD !== needDate) return { ok: false, error: '안 ' + pick + ' 본문 순서가 맞지 않아요" automation/platform/80_production.gs 1   # 안 · 열쇠와 본문 순서(이름 · 날짜 자리)가 맞을 때만
+chk "else if (g.af !== f.af || g.ch !== f.ch || g.sr !== f.sr || g.bits !== f.bits) throw new Error('소리 꼴이 서로 달라요" automation/platform/80_production.gs 1   # 꼴이 다른 wav 를 잇지 않는다
+chk "parts.push({ gap: c.gap }); }" automation/platform/80_production.gs 1   # 이름 토막 뒤 무음(DN_GAP 0.16초)
+chk "var M = mo === 6 ? '유월' : mo === 10 ? '시월'" automation/platform/80_production.gs 1   # 날짜 읽는 법
+nochk "setProperty('TYPECAST_API_KEY', '" automation/platform/80_production.gs   # 열쇠 값을 코드에 두지 않는다(넣기는 dnConfigSetMe 가 시트 값으로만 · DN_CFG_SET_1205)
+if command -v node >/dev/null 2>&1; then node scripts/audit/dn-name-1201.mjs >/dev/null 2>&1; _dnn=$?; if [ "$_dnn" != 0 ]; then echo "FAIL dn-name-1201: 이름판 만들기(토막 글 · wav 꼴 · 이은 길이 · 무음 0.16초 · 다시 안 만듦 · 실패 시 파일 0 · 실제 발송 0)가 어긋났습니다 — node scripts/audit/dn-name-1201.mjs [DN_NAME_1201]"; fail=1; else echo "ok dn-name-1201 [DN_NAME_1201]"; fi; fi
+chk 'DN_DAY_MAX_1205' automation/platform/80_production.gs 3   # [DN_DAY_MAX_1205] 이름판 만들기 하루 상한(전체 · 부부당 · V1)
+chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };" automation/platform/80_production.gs 1
+chk 'DN_DAY_MAX_1205' scripts/audit/dn-name-1201.mjs 1
+chk "if (res.ecode === 'V1') { if (r && Object.keys(r).length) rec\[key\] = r; else delete rec\[key\];" automation/admin/admin.gs 1   # [DN_DAY_MAX_1205] 상한이면 관리 화면도 V1 · 기록 · 고침 셈 · ✓ 그대로
+chk 'DN_DAY_MAX_1205' scripts/audit/dn-admin.mjs 1
+# ── 2026-12-05 7-8 · 7-0 · 4-1 검토 뒤 #1967 다음 — 이름 · 날짜 토막 꼭대기 0.89 넘으면 실패 [DN_PEAK_1205] · 설정 넣기 편집기 함수 [DN_CFG_SET_1205]
+chk 'DN_PEAK_1205' automation/platform/80_production.gs 3
+chk "pk = _dnPeak_(w); if (pk > c.peakMax) return { ok: false, error: '이름 토막 소리가 너무 커요" automation/platform/80_production.gs 1
+chk "pk = _dnPeak_(w); if (pk > c.peakMax) return { ok: false, error: '날짜 토막 소리가 너무 커요" automation/platform/80_production.gs 1
+chk 'DN_CFG_SET_1205' automation/platform/80_production.gs 4
+chk 'function dnConfigSetMe() { _requireAdmin();' automation/platform/80_production.gs 1   # 편집기 · 인자 없음 · 관리자만
+chk 'if (DN_CFG_KEYS.indexOf(k) < 0) {' automation/platform/80_production.gs 1   # 허용 키만
+chk "var DN_CFG_KEYS = \['DN_NAME'," automation/platform/80_production.gs 1   # [4-1 12/5] 목소리 만들기 열쇠는 탭으로 넣지 않는다(허용 14개)
+nochk "'TYPECAST_API_KEY', 'DN_NAME'" automation/platform/80_production.gs
+chk "sh.getRange(row, 2).clearContent(); sh.getRange(row, 3).setValue(msg + ' · ' + at);" automation/platform/80_production.gs 1   # 값 칸은 어느 경우든 바로 비운다
+nochk 'dnConfigSetMe:' automation/admin/admin.gs   # 관리 화면 입구(adminCall)에 두지 않는다
+chk 'DN_CFG_SET_1205' scripts/audit/dn-name-1201.mjs 2
+chk 'DN_PEAK_1205' scripts/audit/dn-name-1201.mjs 2
+chk 'dnConfigSetMe' docs/rules/gas.md 1
+chk "sh.getRange('A:B').setNumberFormat('@');" automation/platform/80_production.gs 2   # [DN_CFG_SET_1205 7-0 ②] 만들 때 · 돌 때 A:B 일반 텍스트
+chk ".getDisplayValues();   // \[DN_CFG_SET_1205 7-0 ②\]" automation/platform/80_production.gs 1   # 적은 그대로 읽기
+chk "skip.push({ row: row, why: 'notAllowed' });" automation/platform/80_production.gs 1   # [DN_CFG_SET_1205 7-0 ①] 허용 밖 키 이름은 반환에 안 싣는다
+nochk "skip.push({ key: k.slice(0, 40), why: 'notAllowed' });" automation/platform/80_production.gs
