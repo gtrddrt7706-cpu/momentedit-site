@@ -4713,6 +4713,18 @@
    "fn": "aiMorningReport",
    "mark": "CONSULT_PREP_1205",
    "why": "아침 보고 «내일 상담 · 상담 준비 비어 있음» 줄"
+  },
+  {
+   "file": "70_journey",
+   "fn": "handleSignContract",
+   "mark": "CONTRACT_V120",
+   "why": "계약서 v1.20 · 웨딩스냅 snap-v1.3(드레스 시착 · 신랑 예복 사이즈 확인 · DRESS_WORD_1204) — 이 파일이 옛것이면 새 문서 서명자가 v1.19 · snap-v1.2 로 찍혀 옛 보존본(의상 시착)을 본다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "sendConfirmEmail_",
+   "mark": "GROOM_JKT_1204",
+   "why": "상담 확정 메일 준비물 — 시그니처는 신랑 예복 차림 한 줄(마이페이지 상담 확정 카드와 같은 글) · 웨딩스냅은 그대로"
   }
  ],
  "fns": {

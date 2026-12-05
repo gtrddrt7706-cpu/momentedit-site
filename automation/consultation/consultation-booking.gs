@@ -1567,13 +1567,18 @@ function sendConfirmEmail_(to, names, dateKey, time, isChange, token, row) {
   /* ★[DRESS_NO_DEADLINE 2026-10-23 사장님 «참고용»] «두 벌을 미리 고르실 수» → «미리 둘러보실 수» — 고른 것만 입어 보는 것이 아니다 */
   /* ★[DRESS_CONFIRM_ZERO 2026-10-23 코워크 설계 명세 2] 아직 한 벌도 안 고른 분에게만 — 신청 직후부터 고를 수 있어 이미 고른 분에게는 같은 말을 또 하지 않는다 */
   try { if (row && _dressMailOk_(row) && !_dressPicked_(row)) dressLine = smallP('상담 전에 드레스를 <a href="https://momentedit.kr/mypage.html" style="color:#7A5F37;font-weight:500">마이페이지</a>에서 미리 둘러보실 수 있습니다.'); } catch (eD) { dressLine = ''; }
+  /* ★[GROOM_JKT_1204 2026-12-04 대표님 문장] 준비물 = 시그니처만 신랑 차림 한 줄(마이페이지 상담 확정 카드와 같은 글) · 웨딩스냅 · 못 가리면 옛 글 그대로.
+     알림톡(상담 확정 · 상담 전날)은 손대지 않는다(대표님 «알림톡 X») */
+  var prepLine = '특별한 준비물은 없습니다. 편하게 와 주세요.';
+  try { var _gjCode = row ? String(row.get('개인코드') || '').trim() : '', _gjCust = (_gjCode && typeof findCustomerByCode === 'function') ? findCustomerByCode(_gjCode) : null;
+    if (_gjCust && String(_gjCust.get('상품타입') || '').trim() !== P.PRODUCT_SNAP) prepLine = '신랑님은 예복 사이즈를 정확히 맞추기 위해 흰 셔츠와 검정 구두 차림으로 와 주세요.'; } catch (e) {}
   var inner =
     centerP(esc(names) + ' 님,<br>대면 상담 <b style="color:#7A5F37;font-weight:600">예약이 확정</b>되었습니다.') +
     dateCard('Confirmed', prettyDate(dateKey), esc(time)) +
     infoBlock([
       ['장소', placeValue()],
       ['소요 시간', '약 ' + CONFIG.SLOT_DURATION_MIN + '분 · 두 분 함께 방문 권장'],
-      ['준비물', '특별한 준비물은 없습니다. 편하게 와 주세요.'],
+      ['준비물', prepLine],
       ['변경 · 취소', '상담 ' + deadlineLabel() + ' 전까지 가능합니다. 이후 변경은 카카오톡으로 문의해 주세요. 드레스 시착 전 취소는 예약금이 전액 환불됩니다.']
     ]) +
     emailBtnOutline(gcalUrl('Moment Edit 상담 · ' + names, dateKey, time, CONFIG.SLOT_DURATION_MIN), '내 캘린더에 추가') +
