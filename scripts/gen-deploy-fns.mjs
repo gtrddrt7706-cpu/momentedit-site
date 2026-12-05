@@ -131,6 +131,7 @@ const PROPS = {
   AI_LAST_HANDOFF_ALERT: ['state'], AI_MONTH_BUDGET_KRW: ['state'], LOCK_BUSY_MAILED: ['state'],
   LOCK_BUSY_N: ['state'], NOTIFY_HOLD: ['state'], SOLAPI_BAL_CHK_AT: ['state'],
   TRIG_UID_OK: ['state'], TRIG_PROBE: ['state'], TRIG_PROBE_X: ['state'], TRIG_UID_MISS: ['state'],   // [TRIG_PROBE_SLOT] 예약 실행 모양 · 그 밖의 모양
+  TEST_WED_PREV: ['state'],   // [TEST_WED_1204] 시험 고객 예식일 바꾸기 전 값(되돌리면 지움)
   NS_OVERFLOW: ['state'],   // [NOTICE_OVERFLOW] 시간당 상한을 넘어 메일로 못 보낸 실패 알림(아침 보고가 읽고 지운다)   // [TRIG_IN 2026-10-09] 예약 실행을 진짜 트리거로 알아봤는가 · 알아보기 전 모양(70_journey _trigIn_)
   TRIG_UIDS_KNOWN: ['state'], TRIG_LIST_FAIL: ['state'],   // [TRIG_LIST_KNOWN 2026-10-09] 진짜로 읽은 예약 실행 아이디(마지막으로 알던 목록) · 목록도 아는 목록도 없어 막은 적
   WEDDING_BLOCKS: ['state'], DEPLOY_CODE_FINGERPRINT: ['state'],
