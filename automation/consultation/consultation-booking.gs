@@ -1002,6 +1002,9 @@ function submitApplication(form, personalCode) { _SRV = true;
   /* ★[UTM_KEEP_1129 2026-11-29] 유입 꼬리표 — 영문 소문자 · 숫자 · _ . - · « / » 만 남긴다(개인정보가 섞이지 않게) · 칸이 없으면 맨 뒤에 한 번 붙인다(시착준비와 같은 방식 · writeCell 은 칸이 없으면 조용히 건너뛴다) */
   if (parsed['유입꼬리표'] != null) parsed['유입꼬리표'] = String(parsed['유입꼬리표']).toLowerCase().replace(/[^a-z0-9_.\- \/]/g, '').replace(/\s+/g, ' ').trim().slice(0, 130);
   if (parsed['유입꼬리표'] && !colOf['유입꼬리표']) { sheet.getRange(SYS.HEADER_ROW, sheet.getLastColumn() + 1).setValue('유입꼬리표'); colOf = buildHeaderIndex(sheet); }
+  /* ★[WEEKDAY_AUTO_1205 2026-12-05 3-0 · CEO 15:45] 신청서에서 «희망 요일»을 묻지 않는다 — 날짜를 고정해 보냈으면 서버가 그 날짜로 채운다(«주말 토요일» · «공휴일 수요일» · «평일 화요일» = 관리자 총액 제안과 같은 말).
+     범위 날짜 · 날짜 없음이면 빈칸 · 옛 화면이 고른 요일을 보내면 그 값 그대로 */
+  if (!_prepCell_(parsed['요일'])) { var _wa = _weekdayOfDetail_(parsed['예식일자']); if (_wa) parsed['요일'] = _wa; }
   Object.keys(parsed).forEach(function (col) {
     writeCell(sheet, colOf, rowNum, col, parsed[col]);
   });
@@ -1010,6 +1013,15 @@ function submitApplication(form, personalCode) { _SRV = true;
   //   토큰은 위에서 기록됨(메일링크·ScreenB 진입·내부 보안축으로 계속 사용. getMyState가 scheduleUrl 조립).
   // ② 운영자 신규알림(sendNewInquiryEmail)은 비활성 유지 — 시간선택 시 sendAdminNotifyEmail이 최초 알림.
   return { ok: true, token: token };
+}
+
+function _weekdayOfDetail_(v) { _gsr_();   // [WEEKDAY_AUTO_1205] «날짜 고정 · 2027-10-16» → «주말 토요일» · 못 읽으면 ''
+  var m = /^날짜 고정 · (\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '').trim()); if (!m) return '';
+  var dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); if (dt.getUTCMonth() !== +m[2] - 1 || dt.getUTCDate() !== +m[3]) return '';
+  var dow = dt.getUTCDay(), k = ['일', '월', '화', '수', '목', '금', '토'][dow] + '요일';
+  if (dow === 0 || dow === 6) return '주말 ' + k;
+  var hol = false; try { hol = (typeof _isPublicHoliday === 'function') && _isPublicHoliday(m[1] + '-' + m[2] + '-' + m[3]); } catch (e) { hol = false; }
+  return (hol ? '공휴일 ' : '평일 ') + k;
 }
 
 // [P1.5 작업6] 슬롯 점유 재확인 — 같은 (선택날짜·선택시간)에 LOCKED(승인완료·확정)인 '다른' 행이 있나.
@@ -2414,6 +2426,7 @@ function sendReminderStudio(row, dateKey, time, idx, total) { _gsr_();
   var detailRows = applicantDetailRows(row);
   /* [DRESS_PICK] 고른 두 벌 · id · 남긴 말 한 줄. ★이 메일은 지금 SEND_ADMIN_MAIL(false)로 꺼져 있다 — 실제로 매일 가는 길은 아침 운영 보고(96 aiMorningReport «내일 상담 · 준비할 드레스»)다 */
   try { var _dl = _dressBriefLine_(row.get(DRESS_PICK.col)); if (_dl) detailRows += infoRow('시착 준비', esc(_dl)); } catch (eD) {}
+  try { if (_consultPrepEmpty_(row)) detailRows += infoRow('상담 준비', '비어 있음 · 분위기 · 중요하게 생각하는 것 · 참고 링크를 아직 안 적으셨어요'); } catch (eP) {}   // [CONSULT_PREP_1205] 디렉터가 알게(고객 알림 없음 · 3-0 ⑤ 가)
   var inner =
     centerP(countTxt) +
     dateCard('Tomorrow', prettyDate(dateKey), esc(time)) +
@@ -2628,6 +2641,91 @@ function handleSaveDressPick(body) { _gsr_();
   } finally { try { lock.releaseLock(); } catch (eR) {} }
 }
 
+/* ★★[CONSULT_PREP_1205 2026-12-05 3-0 · CEO 15:45 승인 «신청서 덜어내기»] 신청서에서 빠진 세 칸(원하는 분위기 · 중요하게 생각하는 것 · 참고 링크)을
+   마이페이지 «상담 준비» 카드가 저장한다 — 새 열 없이 상담예약 시트의 «같은 열»에 덮어쓴다(옛 신청 행 · 관리 상세 · 아침 보고가 그대로 읽는다 · 시트 스키마 변경 없음).
+   받는 때 = 시착 준비와 같다(세션 · 신청접수 ~ 상담확정 · 상담 예약 취소면 거절 · 한 사람 한 시간 30번).
+   세 칸은 늘 같이 받는다(빈 값 = 비우기) · 옛 신청서의 «미입력»은 빈 값으로 읽는다 · 중요하게 생각하는 것은 신청서 여덟 글자 그대로만 · 링크는 http(s) 두 개까지 */
+var CONSULT_PREP = { col: { mood: '분위기·스냅', prio: '중요하게여김', links: '참고링크' }, moodMax: 300, linkMax: 300, linksMax: 2, capHour: 30, stages: ['신청접수', '상담확정'],
+  prio: ['기록의 완성도 (스냅·영상)', '하나로 통합된 준비', '투명한 단일 가격', '프라이빗한 분위기', '가족·어른을 위한 예우', '군더더기 없는 본질적인 예식', '멀리 계신 분과의 연결 (디지털 참석)', '감각적인 공간·연출'] };
+function _prepCell_(v) { _gsr_();   // [CONSULT_PREP_1205] 옛 신청서가 적은 «미입력»은 빈 값
+  var s = String(v == null ? '' : v).trim();
+  return s === '미입력' ? '' : s;
+}
+function _consultPrepState_(cr) { _gsr_();   // [CONSULT_PREP_1205] 마이페이지 카드 미리 채우기 — ★읽기만(getMyState · GMS_MEMO 길)
+  if (!cr) return null;
+  var C = CONSULT_PREP.col;
+  var prio = _prepCell_(cr.get(C.prio)); prio = prio ? prio.split(', ').map(function (x) { return x.trim(); }).filter(function (x) { return x; }) : [];
+  var links = _prepCell_(cr.get(C.links)); links = links ? links.split(' / ').map(function (x) { return x.trim(); }).filter(function (x) { return x; }) : [];
+  return { mood: _prepCell_(cr.get(C.mood)), prio: prio, links: links };
+}
+function _consultPrepEmpty_(cr) { _gsr_();   // [CONSULT_PREP_1205] 세 칸이 모두 비었나(스튜디오 메일 · 아침 보고 «상담 준비 비어 있음»)
+  var s = _consultPrepState_(cr);
+  return !!s && !s.mood && !s.prio.length && !s.links.length;
+}
+function _prepCap_(kind, code) { _gsr_();   // [CONSULT_PREP_1205] 한 사람 한 시간 30번 — 넘으면 true
+  try {
+    var c = CacheService.getScriptCache(), k = kind + '_' + code + '_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMddHH'), n = +(c.get(k) || 0);
+    if (n >= CONSULT_PREP.capHour) return true;
+    c.put(k, String(n + 1), 3600);
+  } catch (e) {}
+  return false;
+}
+function handleSaveConsultPrep(body) { _gsr_();
+  /* [CONSULT_PREP_1205] 상담 준비 저장 — 세션 → 상담 행 · 세 칸 덮어쓰기 */
+  body = body || {};
+  var a = _sessionToConsult(String(body.token || '').trim());
+  if (!a.ok) return { ok: false, reason: a.reason, error: a.error };
+  if (!a.consult) return { ok: false, error: '상담 예약을 찾지 못했어요' };
+  var mood = String(body.mood == null ? '' : body.mood).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, CONSULT_PREP.moodMax);
+  var prio = (Array.isArray(body.prio) ? body.prio : []).map(function (x) { return String(x == null ? '' : x).trim(); })
+    .filter(function (x, i, arr) { return CONSULT_PREP.prio.indexOf(x) >= 0 && arr.indexOf(x) === i; });
+  var links = [];
+  (Array.isArray(body.links) ? body.links : []).forEach(function (x) {
+    x = String(x == null ? '' : x).trim();
+    if (links.length < CONSULT_PREP.linksMax && x.length <= CONSULT_PREP.linkMax && /^https?:\/\/[^\s<>"'\/]+[^\s<>"']*$/i.test(x) && links.indexOf(x) < 0) links.push(x);
+  });
+  if (_prepCap_('PREPCAP', a.code)) return { ok: false, error: '잠시 후 다시 시도해 주세요.' };
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (eL) { try { lockBusySignal('saveConsultPrep'); } catch (_b) {} return { ok: false, error: '잠시 후 다시 시도해 주세요.' }; }
+  try {
+    var sheet = getSheet(), colOf = buildHeaderIndex(sheet), C = CONSULT_PREP.col;
+    var r = row(sheet, colOf, a.consult.num);
+    if (String(r.get('상태') || '').trim() === ST.CANCELLED) return { ok: false, error: '지금은 바꿀 수 없어요' };
+    if (CONSULT_PREP.stages.indexOf(String(a.cust.get('현재단계') || '').trim()) === -1) return { ok: false, error: '지금은 바꿀 수 없어요' };
+    if (!colOf[C.mood] || !colOf[C.prio] || !colOf[C.links]) return { ok: false, error: '상담 준비를 저장하지 못했어요', _why: 'no column' };   // writeCell 은 칸이 없으면 조용히 건너뛴다 — «됐다»고 말하지 않게(열은 새로 붙이지 않는다)
+    writeCell(sheet, colOf, r.num, C.mood, mood);
+    writeCell(sheet, colOf, r.num, C.prio, prio.join(', '));
+    writeCell(sheet, colOf, r.num, C.links, links.join(' / '));
+    return { ok: true, saved: { mood: mood, prio: prio, links: links } };
+  } finally { try { lock.releaseLock(); } catch (eR) {} }
+}
+
+/* ★[REFERRAL_TAP_1205 2026-12-05 3-0 · CEO 15:45] «알게 된 경로»는 신청서에서 빠지고 신청 완료 화면에서 한 번 누르기(선택)로 받는다.
+   신청 직후 받은 세션 토큰 → 상담 행 «경로» 칸이 비었거나 «미입력»일 때만 한 번 쓴다(이미 있으면 덮지 않고 kept) · 값은 신청서 다섯 갈래만 ·
+   기타 · 웨딩 플랫폼만 글 80자(«기타 · 글» 꼴 = 신청서가 적던 모양 그대로) */
+var REFERRAL_PICKS = ['Instagram', '지인 추천', '네이버·검색', '웨딩 플랫폼', '기타'];
+function handleSaveReferral(body) { _gsr_();   // [REFERRAL_TAP_1205]
+  body = body || {};
+  var pick = String(body.pick == null ? '' : body.pick).trim();
+  if (REFERRAL_PICKS.indexOf(pick) < 0) return { ok: false, error: '고를 수 있는 값이 아니에요' };
+  var a = _sessionToConsult(String(body.token || '').trim());
+  if (!a.ok) return { ok: false, reason: a.reason, error: a.error };
+  if (!a.consult) return { ok: false, error: '상담 예약을 찾지 못했어요' };
+  var text = (pick === '기타' || pick === '웨딩 플랫폼') ? String(body.text == null ? '' : body.text).replace(/[\r\n\t]+/g, ' ').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80) : '';
+  if (_prepCap_('REFCAP', a.code)) return { ok: false, error: '잠시 후 다시 시도해 주세요.' };
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (eL) { try { lockBusySignal('saveReferral'); } catch (_b) {} return { ok: false, error: '잠시 후 다시 시도해 주세요.' }; }
+  try {
+    var sheet = getSheet(), colOf = buildHeaderIndex(sheet);
+    var r = row(sheet, colOf, a.consult.num);
+    if (_prepCell_(r.get('경로'))) return { ok: true, kept: true };
+    if (!colOf['경로']) return { ok: false, error: '저장하지 못했어요', _why: 'no column' };
+    var val = text ? (pick + ' · ' + text) : pick;
+    writeCell(sheet, colOf, r.num, '경로', val);
+    return { ok: true, saved: val };
+  } finally { try { lock.releaseLock(); } catch (eR) {} }
+}
+
 /* ★[RESCHED_NOW 2026-10-09 점검 D-3] 상담 예약금을 이미 냈나 — 예약 시트 «입금확인»(계좌 입금 확인 · 승인 때도 적힌다) 또는 카드 승인(동의기록.결제수단.예약금 = '카드').
    ★스냅의 «예약금» 결제수단 키는 계약금 카드분이라(98 _pmDepKey) 카드 판정에서 뺀다(_depositCardOf 와 같은 규칙).
    낸 예약금이면 시간 변경 화면이 예약금 · 계좌 · 입금자명을 걷고, 신청(submitSchedule)이 입금자명을 덮지 않는다 */
@@ -2774,6 +2872,8 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       case 'emailCancel':       return jsonOut(handleEmailCancel(body));
       case 'acceptProposal':    return jsonOut(handleAcceptProposal(body));
       case 'saveDressPick':     return jsonOut(handleSaveDressPick(body));   // [DRESS_PICK] 시착 준비 «입어 볼 두 벌»(세션 인증 · 상담 확정 뒤 · 상담일 −2일까지)
+      case 'saveConsultPrep':   return jsonOut(handleSaveConsultPrep(body));   // [CONSULT_PREP_1205] 상담 준비 카드(분위기 · 중요하게 생각하는 것 · 참고 링크 · 세션)
+      case 'saveReferral':      return jsonOut(handleSaveReferral(body));      // [REFERRAL_TAP_1205] 신청 완료 화면 «알게 된 경로» 한 번 누르기(비었을 때만)
       // ── 02 여정(계약·입금) — 세션→Customers ──
       case 'weddingAvailability': return jsonOut(handleWeddingAvailability(body));
       case 'changeWeddingHold':   return jsonOut(handleChangeWeddingHold(body));
