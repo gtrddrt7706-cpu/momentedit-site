@@ -48,6 +48,8 @@
 | `testSendCheckMe` | 70_journey | ★[TEST_PICK_1204] 시험 발송 **준비만** 본다(보내지 않음) — `TEST_SEND_CODE` 가 비면 시험 고객(이름 시험 · 연락처 = `ADMIN_PHONE`)이 딱 하나일 때 그 코드를 채운다 · 로그는 후보 수 · 가린 코드 · T24 남은 것 수 · T25 도착 시각 있음만 |
 | `testWedSetMe` · `testWedRestoreMe` · `countSignedMe` | 70_journey | ★[TEST_WED_1204] 시험 고객(이름 시험 · 연락처 = `ADMIN_PHONE`) 예식일 한 칸을 오늘 +20 으로 바꾸고(원래 값은 `TEST_WED_PREV`) 시험 뒤 꼭 되돌린다 · `countSignedMe` 는 서명완료 줄 수와 그중 시험 고객 수만 로그 |
 | `dnConfigSetMe` | 80_production | ★[DN_CFG_SET_1205] 성혼 선언 이름판 설정 넣기 — 이 스프레드시트 «설정 넣기» 탭(A 키 · B 값)을 읽어 허용 키(`DN_*` 14개 · `TYPECAST_API_KEY` 는 목소리 만들기가 쓰는 열쇠라 넣지 않는다 · 4-1 12/5)만 스크립트 속성에 넣고 값 칸을 바로 비운다 · 값에 «지움» = 속성 지움 · 로그엔 키 이름과 길이만 · 탭이 없으면 만들고 멈춘다(속성이 50개를 넘어 편집기 화면이 읽기 전용이라) |
+| `adminAccountsShape` | admin | ★[ADMIN_EMAIL_LOGIN_1205] 관리자 계정 꼴 세기 — Admins 줄 수 · 이메일 꼴 · 아닌 것 · 회사 도메인(momentedit.kr) · 그 밖 숫자만(주소 · 이름 · 토큰 안 실음). 이메일 로그인 화면을 올리기 전에 «아닌 것» 0 을 본다 |
+| `removeAdminAccount` | admin | ★[ADMIN_EMAIL_LOGIN_1205] 관리자 계정 한 줄 지우기(인자 = 그 계정 이메일 · 로그인도 함께 끝남) · 마지막 계정은 거절 · 반환 «지움 · 남은 n개» |
 | `weeklyReceiptAudit` | admin | 영수증 미발행 점검(월요일 트리거 자동·수동 점검 가능) |
 | `purgeAdvisorLog` | consultation-booking | AI 상담사 질문 로그 90일 정리(주간 트리거 자동 · 애프터수요로그 · 오픈 소식 1년 파기도 함께 정리) |
 | `openNoticeSendAll` | consultation-booking | 오픈 소식 메일 한 번 보내기(제목 «(광고)» · 수신 거부 링크 · 보낸 뒤 이메일 지움) · 스크립트 속성 `OPEN_NOTICE_SEND_LIVE`=`true` 전에는 받을 사람 수만 로그 [OPEN_NOTICE_MAIL_1129] |

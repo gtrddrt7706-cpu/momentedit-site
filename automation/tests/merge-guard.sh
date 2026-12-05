@@ -25715,7 +25715,65 @@ chk 'DN_LOUD_1205' scripts/audit/dn-name-1201.mjs 5
 chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };   // \[DN_DAY_MAX_1205\] 다시 안 만드는 판(위) · 본문이 틀린 판(위)은 셈하지 않는다" automation/platform/80_production.gs 1   # [7-0 12/5] 본문 꼴 · 음량은 셈 앞
 chk "'capfirst'\|capfirst:" scripts/audit/dn-name-1201.mjs 1
 chk "'ebur128'" scripts/audit/dn-name-1201.mjs 1   # ffmpeg 대조(있을 때)
+# ── 2026-12-05 7-8 · J-1205-05 (대표님 13:31 · 7-0) — 관리자 로그인은 이메일 꼴 [ADMIN_EMAIL_LOGIN_1205]
+chk '<label for="lgId">이메일</label><input type="text" id="lgId" name="email" inputmode="email" autocomplete="username" placeholder="name@momentedit.kr"' admin.html 1   # [ADMIN_LEGACY_ID_1205] type=text — 옛 아이디를 브라우저가 막지 않게
+chk '>이메일 주소로 로그인해 주세요</div>' admin.html 1
+chk "var id=\$('lgId').value.trim().toLowerCase(), pw=\$('lgPw').value;" admin.html 1
+nochk "textContent='이메일 주소 전체를 넣어 주세요.'" admin.html   # [ADMIN_LEGACY_ID_1205] 전환 기간 — 화면은 막지 않고 서버가 정한다
+chk "if (id.indexOf('@') < 0 && !_adminLegacyOn_()) return { ok: false, error: '이메일 주소 전체를 넣어 주세요.' };" automation/admin/admin.gs 1
+chk "function _adminLegacyOn_() { _gsr_();   // \[ADMIN_LEGACY_ID_1205\] 기본 = 옛 아이디 받음" automation/admin/admin.gs 1
+chk "return v.trim().toUpperCase() !== 'N'; }" automation/admin/admin.gs 1
+chk 'ADMIN_LEGACY_ID_OK' scripts/gen-deploy-fns.mjs 1
+nochk "아이디·비밀번호를 입력해 주세요" admin.html
+chk "error: '이메일 또는 비밀번호가 올바르지 않습니다.' };" automation/admin/admin.gs 1
+chk 'function adminAccountsShape() { _requireAdmin();' automation/admin/admin.gs 1
+chk 'function removeAdminAccount(id) { _requireAdmin();' automation/admin/admin.gs 1
+chk 'if (n <= 1) {' automation/admin/admin.gs 1   # 마지막 계정은 못 지운다
+nochk 'adminAccountsShape:' automation/admin/admin.gs   # 편집기만(adminCall 에 두지 않는다)
+nochk 'removeAdminAccount:' automation/admin/admin.gs
+chk 'adminAccountsShape' docs/rules/gas.md 1
+chk 'removeAdminAccount' docs/rules/gas.md 1
+chk 'ADMIN_EMAIL_LOGIN_1205' scripts/audit/admin-full.mjs 1
+# ── 2026-12-05 7-8 · 대표님 13:33 · 7-0 — 관리 화면 창 안 체크칸은 작은 네모(빈 큰 네모 · 체크 안 보임 고침) [MODAL_CHECKBOX_1205]
+chk '.modal input\[type=checkbox\],.modal input\[type=radio\]{width:20px;min-width:20px;height:20px;min-height:20px;flex:0 0 auto;margin:0;padding:0;border-radius:4px;-webkit-appearance:auto;appearance:auto;' admin.html 1
+nochk 'color:#b3261e"><input type="checkbox" id="rqBossOk">' admin.html   # 확정 체크 글은 보통 글색(빨강은 오류처럼 보인다)
+nochk 'id="fSlotOpen" style="margin-top:3px;flex-shrink:0;width:16px' admin.html   # 창 공통 체크칸 크기
+if command -v node >/dev/null 2>&1; then node scripts/audit/admin-email-login.mjs >/dev/null 2>&1; _ael=$?; if [ "$_ael" != 0 ]; then echo "FAIL admin-email-login: 관리자 이메일 로그인 · 계정 꼴 세기 · 마지막 계정 지움 거절이 어긋났습니다 — node scripts/audit/admin-email-login.mjs [ADMIN_EMAIL_LOGIN_1205]"; fail=1; else echo "ok admin-email-login [ADMIN_EMAIL_LOGIN_1205]"; fi; fi
 chk 'DECL_PREVIEW_KEYS_1205' assets/ritual-preview-link.js 3   # 미리듣기가 성혼선언 declHow · declPick 을 옮긴다(STORY_COVER)
+# ── 2026-12-05 7-8 · J-1205-07 (7-0) — 포커스 때 입력칸 모서리가 2 ~ 4px 로 바뀌던 것 · 테두리선 규칙과 모서리 규칙을 나눔(모서리는 :where 로 specificity 0 · 입력칸 빼기) [FOCUS_RADIUS_1205]
+# ※ for 묶음 안 chk 는 GATE_RAN(^chk 줄 수 대조)이 못 세서 한 줄씩 푼다
+chk 'FOCUS_RADIUS_1205' inquiry.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' inquiry.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' inquiry.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' inquiry.html
+chk 'FOCUS_RADIUS_1205' invitation-gallery.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' invitation-gallery.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' invitation-gallery.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' invitation-gallery.html
+chk 'FOCUS_RADIUS_1205' live.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' live.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' live.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' live.html
+chk 'FOCUS_RADIUS_1205' privacy.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' privacy.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' privacy.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' privacy.html
+chk 'FOCUS_RADIUS_1205' guide.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' guide.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' guide.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' guide.html
+chk 'FOCUS_RADIUS_1205' seat.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' seat.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' seat.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' seat.html
+chk 'FOCUS_RADIUS_1205' cancel.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' cancel.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' cancel.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' cancel.html
+chk 'FOCUS_RADIUS_1205' automation/consultation/ScreenA_apply.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' automation/consultation/ScreenA_apply.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' automation/consultation/ScreenA_apply.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' automation/consultation/ScreenA_apply.html
 
 # [GIVE_JOIN_1205 R2-4] 마이페이지 화면 글 «-아/어 드리다»는 붙여 쓴다(많은 쪽 · 3-1 R2-4 · 부장 13:22) — 알려 · 보내 · 올려 · 전해 · 찾아 · 챙겨 · «안내 · 부탁 · 축하드려요»는 원래 한 낱말
 nochk "보정본을 다시 올려 드리면" mypage.html
