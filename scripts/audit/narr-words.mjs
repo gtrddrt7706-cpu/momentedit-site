@@ -69,6 +69,7 @@ const MIDV_OUT = /^midvideo-out-(story|thanks)$/;
 const ROLE_CLAP = /^clap-(speech|song|self)$/;
 const FINAL_OK = [['W1', /^clap-speech$/, '따뜻한 박수'], ['W1', MIDV_OUT, '따뜻한 박수'], ['W1', /^tribute-hug$/, '따뜻하게 안아'], ['W2', /^guest-w-10m-n20/, '천천히 자리를 잡아'], ['W13', /^guest-w-10m-n10-short/, '예식을']];
 FINAL_OK.push(['W2', /^guest-w-10m-n20$/, '자리에 앉아']);   /* [GW309_NEW_1201] [J177_309_SEAT_1201] 309 새 글 «안내된 자리에 앉아 기다려 주세요» — 지정석 안내 · 대표님 확정 12/1 00:45 · 309 한 줄 · «자리에 앉아» 한 낱말만(다른 줄에 같은 말이 오면 그대로 빨강) · 위 FINAL_OK 줄은 merge-guard 가 글자 그대로 잡아 따로 더한다 */
+FINAL_OK.push(['W2', /^guest-w-10m-n(10-short|15-meal|20-meal)$/, '자리에 앉아']);   /* ★[GW10M_MEAL_1205] 346 · 347 · 348 끝 «자리에 앉아 잠시만 기다려 주세요.» — 대표님 12/05 «10분 전 안내 최종 확인 · 346~348 전부 좋아» · 세 줄 · «자리에 앉아» 한 낱말만 */
 const finalOk = (id, slug, t) => { for (const [i, re, w] of FINAL_OK) if (i === id && re.test(slug)) t = id === 'W13' ? t : t.split(w).join(' '); return t; };
 const finalOkW = (slug, w) => FINAL_OK.some(([i, re, x]) => i === 'W13' && re.test(slug) && x === w);
 function judge(slug, text) {
