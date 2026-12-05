@@ -7534,6 +7534,16 @@ chk 'MARKS_AGE' scripts/gen-deploy-fns.mjs 1
 #   ★막다른 빨강이기도 했다 — [LIST_AGE] 가 「_생성 이 최신 .gs 커밋보다 낡다」고 막는데,
 #     그 상태에서 생성기를 돌려도 fns 가 안 바뀌어 _생성 이 그대로였다(처방이 듣지 않는 빨강).
 chk 'MARKS_STAMP' scripts/gen-deploy-fns.mjs 3
+# ★[GEN_NO_CONFLICT_1205 2026-12-05 0-E «생성물 충돌을 모든 방이 PR 마다 되풀이한다»] deploy-marks.json 의 _생성 은 날짜만 ·
+#   _표식서명 줄은 없다(최근 main 40쌍 재현: 충돌 40쌍 · 덩어리 95 → 21쌍 · 25) · 남는 marks 충돌은 node scripts/merge-deploy-marks.mjs 한 줄.
+#   날짜 형식 · 서명 줄은 위 gen-deploy-fns --check 가 막는다(깨 봄: 옛 «시각 · 해시» 형식 → 빨강).
+#   ★깨 보고 믿었다 — 합치기를 «우리 쪽만»으로 바꾸면 ① 빨강.
+chk 'GEN_NO_CONFLICT_1205' scripts/gen-deploy-fns.mjs 3
+chk 'GEN_NO_CONFLICT_1205' scripts/merge-deploy-marks.mjs 1
+nochk '_표식서명 = marksSig' scripts/gen-deploy-fns.mjs
+nochk '"_표식서명"' deploy-marks.json
+if command -v node >/dev/null 2>&1; then node scripts/audit/merge-deploy-marks.mjs >/dev/null 2>&1 \
+  || { echo 'FAIL GEN_NO_CONFLICT_1205: merge-deploy-marks 가 두 쪽 표식을 다 살리지 못한다 — node scripts/audit/merge-deploy-marks.mjs'; fail=1; }; fi
 chk 'MARKS_AGE' automation/platform/99_deployCheck.gs 1
 chk 'LIST_PARTIAL' automation/platform/99_deployCheck.gs 1
 chk 'SIM_STALE' scripts/audit/deploycheck-sim.mjs 1
