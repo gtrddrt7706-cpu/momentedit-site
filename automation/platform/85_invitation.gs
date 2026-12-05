@@ -397,12 +397,18 @@ function _invKeepDigitalOn_(nd, od) { _gsr_();   // [DIGITAL_ON_SET_1205] 새 �
   if (nd && typeof nd === 'object' && !Object.prototype.hasOwnProperty.call(nd, 'digitalOn') && od && (od.digitalOn === 'Y' || od.digitalOn === 'N')) nd.digitalOn = od.digitalOn;
   return nd;
 }
+var DIGITAL_ON_CAP = 10;   // [DIGITAL_ON_SET_1205] 켜기 · 끄기 횟수 상한(아래)
 function handleSetDigitalOn(body) { _gsr_();   // [DIGITAL_ON_SET_1205]
   var s = resolveSession(String((body && body.token) || '').trim());
   if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
   var code = String(s.row.get('개인코드') || '').trim();
   if (!code) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
   var on = !!body && (body.on === true || body.on === 'Y');
+  /* 밖에서 누를 수 있는 동작 — 한 고객 DIGITAL_ON_CAP 번(로그인 확인 뒤에 센다 · 남이 남의 횟수를 못 씀).
+     CacheService 는 6시간까지만 남으므로 «하루 열쇠 + 6시간 보관» = 실제로는 6시간마다 DIGITAL_ON_CAP 번까지 */
+  var cc = CacheService.getScriptCache(), ck = 'dgOnN_' + code + '_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd'), cn = Number(cc.get(ck)) || 0;
+  if (cn >= DIGITAL_ON_CAP) return { ok: false, ecode: 'S0', error: '잠시 뒤 다시 눌러 주세요' };
+  cc.put(ck, String(cn + 1), 21600);
   var cust = findCustomerByCode(code);
   if (!cust) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
   var d = _prodLoad(cust);

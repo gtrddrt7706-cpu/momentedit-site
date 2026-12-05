@@ -25782,3 +25782,8 @@ chk "_invKeepDigitalOn_((body && body.draft)" automation/platform/85_invitation.
 nochk "delete dr.digitalOn" automation/platform/85_invitation.gs
 chk "case 'setDigitalOn':       return jsonOut(handleSetDigitalOn(body));" automation/consultation/consultation-booking.gs 1
 chk "'publishInvitation', 'setDigitalOn'" automation/platform/95_notify.gs 1
+chk "if (cn >= DIGITAL_ON_CAP) return { ok: false, ecode: 'S0'" automation/platform/85_invitation.gs 1
+# [DIGITAL_OFF_LIST_1205] 꺼지는 쌍 가린 목록(로그에만) — 병합 전 대표님 확인 자료(CEO 15:12)
+chk "var masked = \[\];   // \[DIGITAL_OFF_LIST_1205\]" automation/admin/admin.gs 1
+chk "Logger.log('\[DIGITAL_OFF_LIST_1205\] 꺼지는 쌍(가림) ' + (masked.length ? masked.length + '쌍' : '0'));" automation/admin/admin.gs 1
+chk "return (t ? t.charAt(0) : '') + '○○';" automation/admin/admin.gs 1

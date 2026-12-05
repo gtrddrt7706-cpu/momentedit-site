@@ -698,6 +698,7 @@ function digitalOffImpactCount() { _requireAdmin();   // [DIGITAL_OFF_1205]
   bookRows.forEach(function (rv) { var k = String(bget(rv, '개인코드') || '').trim().toUpperCase(); if (k) wish[k] = bget(rv, '디지털참석'); });
   var isTest = function (g, b) { return /시험|테스트|\btest\b/i.test(String(g || '') + ' ' + String(b || '')); };
   var out = { customers: 0, wishOff: 0, turnsOff: 0, publishedLiveOff: 0, keptByCouple: 0, test: 0, unreadable: 0 };
+  var masked = [];   // [DIGITAL_OFF_LIST_1205] 꺼지는 쌍 가린 목록 — 로그에만(반환 · 시트에 없음) · 성 첫 글자 + ○○ · 예식일 MM/DD
   custRows.forEach(function (rv) {
     var k = String(cget(rv, '개인코드') || '').trim().toUpperCase(); if (!k) return;
     if (isTest(cget(rv, '신랑이름'), cget(rv, '신부이름'))) { out.test++; return; }
@@ -707,12 +708,25 @@ function digitalOffImpactCount() { _requireAdmin();   // [DIGITAL_OFF_1205]
     var d; try { d = _prodLoadRaw(cget, rv); } catch (e) { out.unreadable++; return; }
     var inv = (d && d.invitationDraft) || {};
     var was = _invDigital(inv, false), now = _invDigital(inv, true);
-    if (was && !now) { out.turnsOff++; if (d.invitationUrls && d.invitationUrls.live) out.publishedLiveOff++; }
+    if (was && !now) {
+      out.turnsOff++; var pubLive = !!(d.invitationUrls && d.invitationUrls.live); if (pubLive) out.publishedLiveOff++;
+      masked.push('예식일 ' + _dgMd_(cget(rv, '예식일')) + ' · 신랑 ' + _dgMask_(cget(rv, '신랑이름')) + ' · 신부 ' + _dgMask_(cget(rv, '신부이름')) + ' · 발행 라이브 ' + (pubLive ? '있음' : '없음'));
+    }
     else if (was && now) out.keptByCouple++;
   });
   Logger.log('[DIGITAL_OFF_1205] 고객 ' + out.customers + ' · 신청서 «희망하지 않음» ' + out.wishOff + ' · 이번에 라이브가 꺼지는 쌍 ' + out.turnsOff +
     '(그중 발행된 라이브 주소가 있던 쌍 ' + out.publishedLiveOff + ') · 부부가 켜 둬 그대로 ' + out.keptByCouple + ' · 시험 고객 뺌 ' + out.test + ' · 못 읽음 ' + out.unreadable);
+  Logger.log('[DIGITAL_OFF_LIST_1205] 꺼지는 쌍(가림) ' + (masked.length ? masked.length + '쌍' : '0'));   // CEO 15:12 — 1쌍이라도 있으면 병합 전에 대표님 확인
+  masked.forEach(function (m) { Logger.log('[DIGITAL_OFF_LIST_1205] ' + m); });
   return out;
+}
+function _dgMask_(name) { _gsr_();   // [DIGITAL_OFF_LIST_1205] 이름은 성 첫 글자만 + ○○
+  var t = String(name == null ? '' : name).trim(); return (t ? t.charAt(0) : '') + '○○';
+}
+function _dgMd_(v) { _gsr_();   // [DIGITAL_OFF_LIST_1205] 예식일 → MM/DD(연도 · 시간 없음) · 못 읽으면 «미정»
+  if (v instanceof Date && !isNaN(v.getTime())) return Utilities.formatDate(v, 'Asia/Seoul', 'MM/dd');
+  var m = String(v == null ? '' : v).match(/(\d{4})\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})/);
+  return m ? ('0' + m[2]).slice(-2) + '/' + ('0' + m[3]).slice(-2) : '미정';
 }
 function adminHome() {
   _requireAdmin();
