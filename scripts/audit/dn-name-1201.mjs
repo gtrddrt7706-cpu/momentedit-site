@@ -13,7 +13,7 @@
    ⑪ 설정 넣기 [DN_CFG_SET_1205] — 탭 만들기 · 허용 키만 · 값 칸 바로 비움 · 로그 · 결과 · 돌려주는 값에 값 없음 · 첫 줄 _requireAdmin
    ⑫ 꼴 · 음량 [DN_FMT_1205 · DN_LOUD_1205] — 16비트 모노 PCM 만 · 음량 재기(997Hz 식 · ffmpeg ebur128 대조 · 없으면 건너뜀) · 조각을 가장 작은 조각(목표 −19 이하)에 맞춰 낮추기만 · 목표 − DN_LUFS_TOL 보다 작으면 실패
    ⑨ 하루 상한 [DN_DAY_MAX_1205] — 부부당 · 전체 · 넘으면 V1 · 다시 안 만드는 판은 안 셈 · 실패도 셈 · 날이 바뀌면 새로
-   깨 보기: MUT=cfgtc(TYPECAST_API_KEY 를 허용 목록에 다시 넣음) · cfgnofmt(탭을 일반 텍스트로 안 둠) · cfgraw(getValues) · cfgkey(허용 밖 키 이름을 반환에) · cfgany(허용 밖 키도 넣음) · cfglog(값을 로그에) · cfgkeep(값 칸 안 비움) → ⑪ 빨강 · MUT=nopeak(꼭대기 안 잼) → ⑩ 빨강 · MUT=nocap(상한 없음) → ⑨ 빨강 · MUT=nogap(이름 뒤 무음 0) → ③ 빨강 · MUT=nofmt(꼴 검사 없음) → ⑦ 빨강 · MUT=nocache → ④ 빨강 · MUT=nofmt16(꼴 안 봄) · noloud(음량 안 맞춤) · nomin(가장 작은 조각 안 봄 = 키움) · notol(작아도 만듦) → ⑫ 빨강
+   깨 보기: MUT=cfgtc(TYPECAST_API_KEY 를 허용 목록에 다시 넣음) · cfgnofmt(탭을 일반 텍스트로 안 둠) · cfgraw(getValues) · cfgkey(허용 밖 키 이름을 반환에) · cfgany(허용 밖 키도 넣음) · cfglog(값을 로그에) · cfgkeep(값 칸 안 비움) → ⑪ 빨강 · MUT=nopeak(꼭대기 안 잼) → ⑩ 빨강 · MUT=nocap(상한 없음) → ⑨ 빨강 · MUT=nogap(이름 뒤 무음 0) → ③ 빨강 · MUT=nofmt(꼴 검사 없음) → ⑦ 빨강 · MUT=nocache → ④ 빨강 · MUT=nofmt16(꼴 안 봄) · noloud(음량 안 맞춤) · nomin(가장 작은 조각 안 봄 = 키움) · notol(작아도 만듦) · capfirst(본문 보기 전에 셈) → ⑫ 빨강
    종료 코드 0 통과 · 1 실패 */
 import crypto from 'node:crypto';
 import fs from 'node:fs'; import vm from 'node:vm'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
@@ -84,7 +84,7 @@ G.UrlFetchApp = { fetch: (url, o) => {
   if (M) { const src = fs.readFileSync(new URL('../../automation/platform/80_production.gs', import.meta.url), 'utf8'); const a0 = src.indexOf('function dnConfigSetMe()'), a1 = src.indexOf('function _dnCfgJsonOk_'); const fn = src.slice(a0, a1);
     if (!fn.includes(M[0])) { console.log('FAIL 깨 보기 자리를 못 찾음 ' + process.env.MUT); process.exit(1); } vm.runInContext(fn.replace(M[0], M[1]), G); } }
 if (process.env.MUT === 'cfgtc') vm.runInContext("DN_CFG_KEYS.unshift('TYPECAST_API_KEY');", G);   // [DN_CFG_SET_1205 4-1] 열쇠를 목록에 다시 넣으면 ⑪ 빨강
-{ const M = { noloud: ['parts[i].g = d < -0.01 ? Math.pow(10, d / 20) : 1;', 'parts[i].g = 1;'], nomin: ['if (Li < T) { T = Li; lo = parts[i]; }', 'if (Li < T) { lo = parts[i]; }'], notol: ['if (Math.round(T * 10) / 10 < c.lufs - c.lufsTol)', 'if (false)'] }[process.env.MUT];   // [DN_LOUD_1205] 깨 보기 — 진짜 _dnMake_ 를 바꿔 다시 정의
+{ const M = { noloud: ['parts[i].g = d < -0.01 ? Math.pow(10, d / 20) : 1;', 'parts[i].g = 1;'], nomin: ['if (Li < T) { T = Li; lo = parts[i]; }', 'if (Li < T) { lo = parts[i]; }'], notol: ['if (Math.round(T * 10) / 10 < c.lufs - c.lufsTol)', 'if (false)'], capfirst: ['  var parts = [], i, tok, w, bad, files = {};', '  _dnDayTake_(code, c); var parts = [], i, tok, w, bad, files = {};'] }[process.env.MUT];   // [DN_LOUD_1205] 깨 보기 — 진짜 _dnMake_ 를 바꿔 다시 정의
   if (M) { const src = fs.readFileSync(new URL('../../automation/platform/80_production.gs', import.meta.url), 'utf8'); const a0 = src.indexOf('function _dnMake_('), a1 = src.indexOf('var DN_CFG_KEYS'); const fn = src.slice(a0, a1);
     if (!fn.includes(M[0])) { console.log('FAIL 깨 보기 자리를 못 찾음 ' + process.env.MUT); process.exit(1); } vm.runInContext(fn.replace(M[0], M[1]), G); } }
 if (process.env.MUT === 'nofmt16') G._dnFmtBad_ = () => '';
@@ -231,7 +231,7 @@ try {
     const G0 = G._dnJoin_, GAINS = []; G._dnJoin_ = (parts) => { parts.forEach((x) => { if (x.wav) GAINS.push(x.g); }); return G0(parts); };
     const run = (over, tl, nm) => { reset(over); TL = tl; const n0 = AI.length, r = G._dnMake_('ME0001', O({ groom: nm })), f = AI.find((x) => x.id === r.id); return { r, made: AI.length - n0, s: f ? SEG(f.bytes) : null }; };
     const r1 = run({}, { name: -14, date: -19 }, '큰토막');
-    ok('⑫-1 본문 −19 · 이름 토막 −14(큰 것) → 이름 토막만 −19 로 낮아짐 · 조각끼리 차이 0.5 LU 안 · 본문은 그대로', r1.r.ok && r1.s && Math.abs(r1.s.name - r1.s.body) < 0.5 && Math.abs(r1.s.name + 19) < 0.1 && Math.abs(r1.s.body + 19) < 0.05, r1);
+    ok('⑫-1 본문 −19 · 이름 토막 −14(큰 것) → 이름 토막만 −19 로 낮아짐 · 이름 토막과 본문 차이 ±1 dB 안(4-1 기준) · 본문은 그대로', r1.r.ok && r1.s && Math.abs(r1.s.name - r1.s.body) <= 1 && Math.abs(r1.s.date - r1.s.body) <= 1 && Math.abs(r1.s.name + 19) < 0.1 && Math.abs(r1.s.body + 19) < 0.05, r1);
     const r2 = run({}, { name: -20.5, date: -19 }, '작은토막'), r2b = run({ DN_LUFS_TOL: '3' }, { name: -22, date: -19 }, '작은토막3');
     const all = (x, v) => x.s && ['name', 'body', 'date', 'end'].every((k) => Math.abs(x.s[k] - v) < 0.1);
     ok('⑫-2 이름 토막 −20.5(허용 2 안) → 넷 다 −20.5 로(본문도 낮아짐) · DN_LUFS_TOL 3 이면 −22 → 넷 다 −22', r2.r.ok && all(r2, -20.5) && r2b.r.ok && all(r2b, -22), { r2: r2.s, r2b: r2b.s || r2b.r });
@@ -240,12 +240,14 @@ try {
       !r3.r.ok && /이름 소리가 너무 작아요\(-23\.0 LUFS · 목표 -19 · 허용 2 LU\)/.test(r3.r.error) && r3.made === 0 && !r3b.r.ok && r3b.made === 0 && !r3c.r.ok && r3c.made === 0, { r3: r3.r, r3b: r3b.r, r3c: r3c.r });
     ok('⑫-4 이득이 1 을 넘는 곳 0(낮추기만 · 리미터 없음)', GAINS.length > 0 && GAINS.every((g) => g > 0 && g <= 1), GAINS.filter((g) => !(g > 0 && g <= 1)));
     G._dnJoin_ = G0;
-    const fmtCase = (body) => { reset({ DN_BODY: JSON.stringify({ A: { dn: ['@name', 'B_X', '@date', 'B_A2'] } }) }); BODY.B_X = body; const n0 = AI.length, r = G._dnMake_('ME0001', O({ groom: '꼴' + body.length })); return { r, made: AI.length - n0, calls: CALLS.length }; };
+    const fmtCase = (body) => { reset({ DN_BODY: JSON.stringify({ A: { dn: ['@name', 'B_X', '@date', 'B_A2'] } }), DNDAY: JSON.stringify({ d: '2026-12-05', all: 1, c: { ME0001: 1 } }) }); BODY.B_X = body; const d0 = PROPS.DNDAY, n0 = AI.length, r = G._dnMake_('ME0001', O({ groom: '꼴' + body.length })); return { r, made: AI.length - n0, calls: CALLS.length, day: PROPS.DNDAY === d0 }; };
     const f8 = fmtCase(wav(2, 3, 48000, 8)), fst = fmtCase(wav(2, 3, 48000, 16, 2)), ffl = fmtCase(wavAmp(2, 0.3, 32, 3));
     reset(); TFMT = 'stereo'; const n1 = AI.length, ft = G._dnMake_('ME0001', O({ groom: '두채널토막' })), madeT = AI.length - n1;
-    ok('⑫-5 8비트 · 스테레오 · 32비트 실수 본문 → 꼴 실패(꼴만 알림) · 타입캐스트 0번(먼저 봄) · 파일 0 · 두 채널 토막도 실패',
-      [f8, fst, ffl].every((x) => !x.r.ok && /본문 파일 꼴이 PCM 16비트 모노가 아니에요/.test(x.r.error) && x.made === 0 && x.calls === 0)
-      && /8비트 · 1채널/.test(f8.r.error) && /16비트 · 2채널/.test(fst.r.error) && /실수 · 32비트/.test(ffl.r.error) && !ft.ok && /이름 토막 꼴이 PCM 16비트 모노가 아니에요/.test(ft.error) && madeT === 0, { f8: f8.r, fst: fst.r, ffl: ffl.r, ft }); }
+    ok('⑫-5 8비트 · 스테레오 · 32비트 실수 본문 → 꼴 실패(꼴만 알림) · 타입캐스트 0번(먼저 봄) · 파일 0 · 하루 셈(DNDAY) 그대로(7-0) · 두 채널 토막도 실패',
+      [f8, fst, ffl].every((x) => !x.r.ok && /본문 파일 꼴이 PCM 16비트 모노가 아니에요/.test(x.r.error) && x.made === 0 && x.calls === 0 && x.day)
+      && /8비트 · 1채널/.test(f8.r.error) && /16비트 · 2채널/.test(fst.r.error) && /실수 · 32비트/.test(ffl.r.error) && !ft.ok && /이름 토막 꼴이 PCM 16비트 모노가 아니에요/.test(ft.error) && madeT === 0, { f8, fst, ffl, ft });
+    const fq = fmtCase(tone(2, -23, 997)), fs0 = fmtCase(wavS(new Array(96000).fill(0)));
+    ok('⑫-6 본문이 너무 작음(−23) · 소리 없음 → 실패 · 타입캐스트 0번 · 파일 0 · 하루 셈 그대로', [fq, fs0].every((x) => !x.r.ok && /본문 소리가 너무 작아요/.test(x.r.error) && x.made === 0 && x.calls === 0 && x.day) && /-23\.0 LUFS/.test(fq.r.error) && /소리 없음/.test(fs0.r.error), { fq, fs0 }); }
   // ⑨ [DN_DAY_MAX_1205]
   { reset({ DN_CODE_DAY_MAX: '2', DN_DAY_MAX: '3' }); const r = [];
     r.push(G._dnMake_('ME0001', O({ groom: '하나' }))); r.push(G._dnMake_('ME0001', O({ groom: '하나' })));   // 둘째는 다시 안 만드는 판 · 안 셈

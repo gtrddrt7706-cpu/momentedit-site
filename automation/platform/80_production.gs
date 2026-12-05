@@ -3676,15 +3676,18 @@ function _dnMake_(code, o) { _gsr_();   // [DN_NAME_1201] 관리 화면 adminDnM
   var sig = [c.voice, c.model, c.tempo, c.gap, c.lufs, c.lufsTol, c.mode, c.mark, c.splitGap, c.emo ? 'e' : '', key, pick, plan.join(','), needName ? nameT.join('/') : '', dt].join('|');
   var nm = '이름판 · ' + key + ' · ' + pick + ' · ' + _vcHash(sig) + '.wav';   // 파일 이름 머리 «이름판»(«연습 소리»로 시작하면 다음 날 지워짐) · 이름 원문은 이름에 안 남긴다
   var dir = _vcAiFolder(code), it = dir.getFilesByName(nm); if (it.hasNext()) { var f0 = it.next(); return { ok: true, id: f0.getId(), name: nm, cached: true }; }   // 같은 글 · 성우 · 빠르기 → 다시 안 만든다(글자 0)
-  var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };   // [DN_DAY_MAX_1205] 다시 안 만드는 판(위)은 셈하지 않는다
   var parts = [], i, tok, w, bad, files = {};   // [DN_FMT_1205] bad = 꼴 · files = 본문 파일(먼저 읽음)
+  /* [DN_FMT_1205 · DN_LOUD_1205 · 7-0 12/5] 본문 파일을 셈 · TTS 보다 먼저 읽어 꼴 · 음량을 본다 — 업체를 부르지 않았으니 셈하지 않는다(«실패해도 셈»은 업체를 부른 뒤만) */
   try {
-    /* [DN_FMT_1205 · DN_LOUD_1205] 본문 파일을 TTS 보다 먼저 읽어 꼴 · 음량을 본다 — 틀리면 크레딧을 쓰기 전에 멈춘다(셈은 이미 셈 = 상한 규칙) */
     for (i = 0; i < plan.length; i++) { tok = String(plan[i] || ''); if (tok === '@name' || tok === '@date' || /^~\d+(\.\d+)?$/.test(tok) || files[tok]) continue;
       var bf; try { bf = DriveApp.getFileById(tok); } catch (e) { return { ok: false, error: '안 ' + pick + ' 본문 파일을 못 열었어요' }; }
       w = _dnWav_(bf.getBlob().getBytes()); if (!w) return { ok: false, error: '안 ' + pick + ' 본문 파일이 wav 가 아니에요' };
       bad = _dnFmtBad_(w); if (bad) return { ok: false, error: '안 ' + pick + ' 본문 파일 꼴이 PCM 16비트 모노가 아니에요(' + bad + ')' };
-      files[tok] = { wav: w, L: _dnLufsOf_(bf, w), what: '본문' }; }
+      var bl = _dnLufsOf_(bf, w); if (!isFinite(bl) || Math.round(bl * 10) / 10 < c.lufs - c.lufsTol) return { ok: false, error: '본문 소리가 너무 작아요(' + (isFinite(bl) ? bl.toFixed(1) + ' LUFS' : '소리 없음') + ' · 목표 ' + c.lufs + ' · 허용 ' + c.lufsTol + ' LU)' };
+      files[tok] = { wav: w, L: bl, what: '본문' }; }
+  } catch (e) { return { ok: false, error: String(e && e.message || e).slice(0, 100) }; }
+  var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };   // [DN_DAY_MAX_1205] 다시 안 만드는 판(위) · 본문이 틀린 판(위)은 셈하지 않는다
+  try {
     var piece = function (text, what) { var x = _dnWav_(_dnTts_(c, text)); if (!x) throw new Error(what + ' 토막이 wav 가 아니에요');
       var bd = _dnFmtBad_(x); if (bd) throw new Error(what + ' 토막 꼴이 PCM 16비트 모노가 아니에요(' + bd + ')');
       var q = _dnPeak_(x); if (q > c.peakMax) throw new Error(what + ' 토막 소리가 너무 커요(꼭대기 ' + q.toFixed(2) + ' · 한도 ' + c.peakMax + ')');   // [DN_PEAK_1205] 이름 · 날짜 토막 꼭대기
