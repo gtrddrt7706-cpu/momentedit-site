@@ -8263,6 +8263,10 @@ chk 'GW309_NEW_1201' assets/ritual-cue.js 1
 chk "guest-w-10m-n20'\] = \[gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.')" assets/ritual-cue.js 1
 chk 'GW309_NEW_1201' scripts/audit/narr-words.mjs 1
 chk 'J177_309_SEAT_1201' scripts/audit/narr-words.mjs 1   # 309 W2 허용 한 줄(지정석 안내 · 대표님 확정 12/1 00:45)
+chk 'GW10M_MEAL_1205' assets/ritual-cue.js 3   # ★346 · 347 · 348 10분 전 안내 최종 확인 판(대표님 12/05) — 옛 «약 N 분간 진행» · «식사는 단체 사진 뒤에 안내해 드립니다»(346 · 347) 되살리기 금지
+chk 'GW10M_MEAL_1205' scripts/audit/narr-words.mjs 1   # 346 ~ 348 W2 «자리에 앉아» 허용 한 줄
+chk 'GW10M_MEAL_1205' scripts/audit/open-course.mjs 1
+chk 'GW10M_MEAL_1205' scripts/audit/pv-lead-k3.mjs 2
 # ★[J177_268_NEW_1201] 268 신부 아버님 기본 말투만 새 글(3안) · 다른 갈래 틀 그대로
 chk 'J177_268_NEW_1201' assets/ritual-cue.js 1
 chk "narr-declare-in-friend-bdad'\] = '다음은 성혼선언입니다. 두 사람이 부부가 되었음을, 오늘은 신부 아버님의 목소리로 선언해 주시겠습니다.';" assets/ritual-cue.js 1
@@ -25445,7 +25449,7 @@ chk "^var CAL_FLOOR_YMD = '2027-07-01';" automation/platform/70_journey.gs 1   #
 chk '_calFloorBad_(' automation/platform/70_journey.gs 5
 chk '_calFloorBad_(_hd,' automation/consultation/consultation-booking.gs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor-srv.mjs >/dev/null 2>&1; _cf=$?; if [ "$_cf" != 0 ]; then echo "FAIL cal-floor-srv: 예식일 바닥(서버) · 화면 값 대조 · 저장된 날짜 그대로가 어긋났습니다 — node scripts/audit/cal-floor-srv.mjs [CAL_FLOOR_SRV_1130]"; fail=1; else echo "ok cal-floor-srv [CAL_FLOOR_SRV_1130]"; fi; fi
-# ★[MC_TWO_1201 2026-11-30 CEO 23:21 대표님 «1번»] 사회 = 없음(나레이션) / 지인 사회자 — 스튜디오 사회자 주선(«섭외 요청»)은 없는 선택 · «사회자 없이» 말(홈 · FAQ · 도우미 · 하객 안내)은 그대로
+# ★[MC_TWO_1201 2026-11-30 CEO 23:21 대표님 «1번»] 사회 = 없음(나레이션) / 지인 사회자 — 스튜디오 사회자 주선(«섭외 요청»)은 없는 선택 · «사회자 없이» 말(홈 · FAQ · 도우미 · 하객 안내)은 그대로 ★→ 12/5 [MC_OPTION_1205] 로 바뀜(기본 안내 목소리 · 선택 지인 사회자 · 추가 요금 없음)
 chk "row('사회',admMcLabel(rd.mc))" admin.html 1
 chk "if(t==='섭외 요청') return '섭외 요청(옛 선택 · 지금은 없음)';" admin.html 1
 # ── 2026-12-04 3-9 · 부장 J-1129-181 판정 셋 — 고객 예식일 달력 바닥 한 곳(assets/cal-floor.js) · 마이페이지 · 일정 화면(서버 짝은 7부 #1929)
@@ -25517,6 +25521,11 @@ nochk 'narr-C-[12]' assets/decl-nar.js 0                                        
 nochk "mk-dnnote\"\|ME_DECL_NAR.prepNoteOf\|class=\\\"dn-cue\\\"" order-preview.html 0
 # ★★[DECL_ENGINE_1205 2026-12-05 J-1129-201 · 1-0 10:07 · 10:09(6-0 큐 꼴) · 10:10] 성혼 선언 «나레이션으로» 엔진 연결 — S.declHow 'narr' + 스위치 ME_DECL_NAR.ON 켜짐이면
 #   선언 큐 하나 slug 'narr-declare-pick' · c.src /assets/audio/declare/narr-{안}.mp3(안 = A · B · D · E · F · 그 밖은 A) → 마무리 57 · 사람 판 여는 말(136 · 호칭 판) · 자리로(255 · 283 ~ 286) 뺌 · 스위치 꺼짐 = 지금 사람 판 그대로
+# ★★[DECL_CONSOLE_LOAD_1205 · DECL_BUILDER_LINE_1205 1-11 · 1-0 12/05 15:33] 성혼 선언 «나레이션으로» — 콘솔이 decl-nar.js 를 안 불러 엔진이 사람 판으로 진행했다 · 빌더 ③ · ④ 가 c.src 큐를 줄로 안 만들어 선언이 빠졌다
+chk 'src="/assets/decl-nar.js' console.html 1
+chk 'DECL_CONSOLE_LOAD_1205' console.html 1
+chk "else if(c.src&&c.slug==='narr-declare-pick'&&window.ME_DECL_NAR){" order-preview.html 1
+chk "if(k==='declare'&&_dnNarr()&&ME_DECL_NAR.spanOf(S.declPick)) return '당일 약 '+ME_DECL_NAR.spanOf(S.declPick)+'초';" order-preview.html 1
 chk 'DECL_ENGINE_1205' assets/ritual-cue.js 4
 chk "function declNarr(S) { var N = dnNar(); return !!(S && S.declHow === 'narr' && N && N.on && N.on()); }" assets/ritual-cue.js 1
 chk "slug: 'narr-declare-pick'" assets/ritual-cue.js 1
@@ -25659,6 +25668,16 @@ chk 'DECL_SRC_PACK_1205' scripts/audit/rite-pack.mjs 2
 chk 'DN_PICK_1205' scripts/audit/rf-dn.mjs 2
 chk "(c.src ? c.src : PARAM.clipDir + c.file + '.mp3'); }   // ★\[DECL_SRC_1205 6-0 #1969 검토 A\]" console.html 1   # 이름판 재생 실패 → narr-{안}.mp3(c.file 없음)
 chk "  if (c.src) return true;   // ★\[DECL_SRC_1205 6-0 #1969 검토 B\]" console.html 1   # 미리 듣기 recOk — c.src 큐는 녹음 있음
+# ★★[MC_LINE_1205 2026-12-05 6-0 J-1205-03 · 1-0 와 정한 꼴 15:48] 당일 콘솔 지인 사회자 판 — 콘솔 몫은 표시 한 줄뿐(설정 화면 맨 위 #mcSet · 진행 화면 머리 #mcRun · 진행자만)
+#   판정 셋은 관리 화면 admMcLabel 과 같다(«지인» · «개인 섭외» · «지인 사회자») · 안내 목소리 판은 아무것도 안 바뀜 · 큐(287 → 324 · 317)는 엔진(1-8) 몫 — 동작은 mc-line 이 잰다(브라우저 · CI 칸 i · ② ③ 은 엔진이 들어오면 저절로)
+chk 'MC_LINE_1205' console.html 7
+chk "var MC_SET = { '지인': 1, '개인 섭외': 1, '지인 사회자': 1 };" console.html 1
+chk "if(t==='개인 섭외'||t==='지인'||t==='지인 사회자') return '지인 사회자';" admin.html 1   # [MC_LINE_1205] 콘솔 MC_SET 과 같은 셋 — 한쪽만 바뀌면 여기서 걸린다
+chk "return '진행: 지인 사회자' + (n ? ' · ' + n : ''); }" console.html 1
+chk "function mcPaint(){ var t = GUEST ? '' : mcLine();" console.html 1   # 고객 미리 듣기에는 없다
+chk 'MC_LINE_1205' scripts/audit/mc-line.mjs 1
+chk "{ name: i, tests: '[^']*mc-line" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/mc-line.mjs >/dev/null 2>&1; _ml=$?; if [ "$_ml" = 1 ]; then echo 'FAIL mc-line: 당일 콘솔 지인 사회자 표시 줄(설정 맨 위 · 진행 머리 · 이름 · 안내 목소리 판 그대로 · 고객 화면 없음 · 엔진이 들어오면 287 → 324/317 · 소리 남는 큐)이 깨졌습니다 — node scripts/audit/mc-line.mjs'; fail=1; fi; fi
 # ★[HOME_NO_TEST_1205 2026-12-05 COO 승인 · 3-0 확인] 관리 화면 홈에서 시험 고객(이름 시험 · 테스트 · 낱말 test + TEST_SEND_CODE) 빼기 · 검색 · 상세 · 알림 · 고객 화면은 그대로
 chk 'custRows = custRows.filter(function (rv) {   // \[HOME_NO_TEST_1205\]' automation/admin/admin.gs 1
 chk 'testHidden: Object.keys(_tsCodes).length,' automation/admin/admin.gs 1
@@ -25716,7 +25735,65 @@ chk 'DN_LOUD_1205' scripts/audit/dn-name-1201.mjs 5
 chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };   // \[DN_DAY_MAX_1205\] 다시 안 만드는 판(위) · 본문이 틀린 판(위)은 셈하지 않는다" automation/platform/80_production.gs 1   # [7-0 12/5] 본문 꼴 · 음량은 셈 앞
 chk "'capfirst'\|capfirst:" scripts/audit/dn-name-1201.mjs 1
 chk "'ebur128'" scripts/audit/dn-name-1201.mjs 1   # ffmpeg 대조(있을 때)
+# ── 2026-12-05 7-8 · J-1205-05 (대표님 13:31 · 7-0) — 관리자 로그인은 이메일 꼴 [ADMIN_EMAIL_LOGIN_1205]
+chk '<label for="lgId">이메일</label><input type="text" id="lgId" name="email" inputmode="email" autocomplete="username" placeholder="name@momentedit.kr"' admin.html 1   # [ADMIN_LEGACY_ID_1205] type=text — 옛 아이디를 브라우저가 막지 않게
+chk '>이메일 주소로 로그인해 주세요</div>' admin.html 1
+chk "var id=\$('lgId').value.trim().toLowerCase(), pw=\$('lgPw').value;" admin.html 1
+nochk "textContent='이메일 주소 전체를 넣어 주세요.'" admin.html   # [ADMIN_LEGACY_ID_1205] 전환 기간 — 화면은 막지 않고 서버가 정한다
+chk "if (id.indexOf('@') < 0 && !_adminLegacyOn_()) return { ok: false, error: '이메일 주소 전체를 넣어 주세요.' };" automation/admin/admin.gs 1
+chk "function _adminLegacyOn_() { _gsr_();   // \[ADMIN_LEGACY_ID_1205\] 기본 = 옛 아이디 받음" automation/admin/admin.gs 1
+chk "return v.trim().toUpperCase() !== 'N'; }" automation/admin/admin.gs 1
+chk 'ADMIN_LEGACY_ID_OK' scripts/gen-deploy-fns.mjs 1
+nochk "아이디·비밀번호를 입력해 주세요" admin.html
+chk "error: '이메일 또는 비밀번호가 올바르지 않습니다.' };" automation/admin/admin.gs 1
+chk 'function adminAccountsShape() { _requireAdmin();' automation/admin/admin.gs 1
+chk 'function removeAdminAccount(id) { _requireAdmin();' automation/admin/admin.gs 1
+chk 'if (n <= 1) {' automation/admin/admin.gs 1   # 마지막 계정은 못 지운다
+nochk 'adminAccountsShape:' automation/admin/admin.gs   # 편집기만(adminCall 에 두지 않는다)
+nochk 'removeAdminAccount:' automation/admin/admin.gs
+chk 'adminAccountsShape' docs/rules/gas.md 1
+chk 'removeAdminAccount' docs/rules/gas.md 1
+chk 'ADMIN_EMAIL_LOGIN_1205' scripts/audit/admin-full.mjs 1
+# ── 2026-12-05 7-8 · 대표님 13:33 · 7-0 — 관리 화면 창 안 체크칸은 작은 네모(빈 큰 네모 · 체크 안 보임 고침) [MODAL_CHECKBOX_1205]
+chk '.modal input\[type=checkbox\],.modal input\[type=radio\]{width:20px;min-width:20px;height:20px;min-height:20px;flex:0 0 auto;margin:0;padding:0;border-radius:4px;-webkit-appearance:auto;appearance:auto;' admin.html 1
+nochk 'color:#b3261e"><input type="checkbox" id="rqBossOk">' admin.html   # 확정 체크 글은 보통 글색(빨강은 오류처럼 보인다)
+nochk 'id="fSlotOpen" style="margin-top:3px;flex-shrink:0;width:16px' admin.html   # 창 공통 체크칸 크기
+if command -v node >/dev/null 2>&1; then node scripts/audit/admin-email-login.mjs >/dev/null 2>&1; _ael=$?; if [ "$_ael" != 0 ]; then echo "FAIL admin-email-login: 관리자 이메일 로그인 · 계정 꼴 세기 · 마지막 계정 지움 거절이 어긋났습니다 — node scripts/audit/admin-email-login.mjs [ADMIN_EMAIL_LOGIN_1205]"; fail=1; else echo "ok admin-email-login [ADMIN_EMAIL_LOGIN_1205]"; fi; fi
 chk 'DECL_PREVIEW_KEYS_1205' assets/ritual-preview-link.js 3   # 미리듣기가 성혼선언 declHow · declPick 을 옮긴다(STORY_COVER)
+# ── 2026-12-05 7-8 · J-1205-07 (7-0) — 포커스 때 입력칸 모서리가 2 ~ 4px 로 바뀌던 것 · 테두리선 규칙과 모서리 규칙을 나눔(모서리는 :where 로 specificity 0 · 입력칸 빼기) [FOCUS_RADIUS_1205]
+# ※ for 묶음 안 chk 는 GATE_RAN(^chk 줄 수 대조)이 못 세서 한 줄씩 푼다
+chk 'FOCUS_RADIUS_1205' inquiry.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' inquiry.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' inquiry.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' inquiry.html
+chk 'FOCUS_RADIUS_1205' invitation-gallery.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' invitation-gallery.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' invitation-gallery.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' invitation-gallery.html
+chk 'FOCUS_RADIUS_1205' live.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' live.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' live.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' live.html
+chk 'FOCUS_RADIUS_1205' privacy.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' privacy.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' privacy.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' privacy.html
+chk 'FOCUS_RADIUS_1205' guide.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' guide.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' guide.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' guide.html
+chk 'FOCUS_RADIUS_1205' seat.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' seat.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' seat.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' seat.html
+chk 'FOCUS_RADIUS_1205' cancel.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' cancel.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' cancel.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' cancel.html
+chk 'FOCUS_RADIUS_1205' automation/consultation/ScreenA_apply.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' automation/consultation/ScreenA_apply.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' automation/consultation/ScreenA_apply.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' automation/consultation/ScreenA_apply.html
 
 # [GIVE_JOIN_1205 R2-4] 마이페이지 화면 글 «-아/어 드리다»는 붙여 쓴다(많은 쪽 · 3-1 R2-4 · 부장 13:22) — 알려 · 보내 · 올려 · 전해 · 찾아 · 챙겨 · «안내 · 부탁 · 축하드려요»는 원래 한 낱말
 nochk "보정본을 다시 올려 드리면" mypage.html
@@ -25756,6 +25833,34 @@ chk 'aria-label="혼주라는 이름, 주인공이라는 이름 낭독 듣기"' 
 chk 'aria-label="신혼여행 첫날, 가장 깨어있기 위하여 낭독 듣기"' index.html 1
 chk 'HOME_TWO_REVERT_1205' scripts/audit/section-rhythm.mjs 2
 chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
+# ★[MC_OPTION_1205 2026-12-05 J-1205-03 · CEO 14:57 대표님 · 0-S 한 장] 사회 = 기본 안내 목소리 · 선택 지인 사회자 · 추가 요금 없음 · 스튜디오 섭외는 없음
+#   FAQ 질문 «사회자 없이도 …되나요?»는 그대로(검색어) · 답 첫 줄에 선택지 · 상담 칩 셋 · 상담 지식 · 하객 안내문 두 갈래
+chk '원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다' index.html 2   # FAQ 화면 + 검색용(JSON-LD)
+chk '<span>사회자 없이도 예식이 매끄럽게 진행되나요?</span>' index.html 1
+nochk '모먼트에디트는 사회자를 두지 않고' index.html
+chk '원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다' assets/advisor-kb.js 3   # extra-host · time-host · time-mc
+nochk '사회자는 따로 두지 않습니다' assets/advisor-kb.js
+nochk '모먼트에디트는 사회자를 두지 않고' assets/advisor-kb.js
+chk '원하면 지인 사회자도 추가 요금 없이 함께할 수 있다' api/_kb.js 1
+chk "admMcLabel(rd.mc)==='지인 사회자'" admin.html 1                       # 하객 안내문 두 갈래
+chk '오늘 예식은 두 사람의 가까운 분이 사회를 맡아 진행합니다.' admin.html 1
+chk '오늘 예식은 미리 준비한 AI 음성 안내로 진행합니다.' admin.html 1        # «AI» 한 낱말은 두 판 다(회신4 §4-2 ㉮)
+nochk '오늘 예식은 사회자 없이, 미리 준비한 AI 음성 안내로' admin.html
+# ★[GV_NAV_BESIDE_1205 2026-12-05 CEO 15:20 대표님 «청첩장 갤러리 화살표가 카드와 너무 멂» · 부장 기준] PC(761~) 화살표 = 카드 옆 32px(카드 420 고정 · 화면 끝 28px 아님)
+chk 'left:calc(50% - 290px)' invitation-gallery.html 1
+chk 'right:calc(50% - 290px)' invitation-gallery.html 1
+chk 'GV_NAV_BESIDE_1205' invitation-gallery.html 1
+# ★[GV_CUE_INSIDE_1205] live 카드 자체 큐가 틀 아래로 삐져나오면 갤러리 안에서만 숨기고 갤러리 큐(알약 · 80px)를 얹는다 · 틀 안으로 올리면 본문과 겹침(실측)
+chk 'GV_CUE_INSIDE_1205' invitation-gallery.html 1
+chk "hs.style.display = 'none';" invitation-gallery.html 1
+# ★★[CI_LIGHT_1205 2026-12-05 대표님 17:25 «불필요한 거 전부 없애» · 17:26 «나중에 한 번에»] PR 마다 = guard 한 칸(가벼운 필수 · 3 ~ 4분) ·
+#   브라우저 소리 칸(bgm-sound a ~ i)은 야간 묶음(한국 02:30)과 손 실행에서만 · docs · .md · 소리 파일만 바꾼 PR 은 비밀값 검사만 · 전수 표 docs/rules/배포.md
+chk 'CI_LIGHT_1205' .github/workflows/merge-guard.yml 5
+chk "cron: '30 17" .github/workflows/merge-guard.yml 1
+chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'" .github/workflows/merge-guard.yml 4   # 칸마다 checkout · node · 브라우저 · 검사 넷 다(칸 이름은 필수 칸이라 job 에 if 를 걸지 않는다)
+chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
+chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
+chk 'CI_LIGHT_1205' docs/rules/배포.md 1
 # ★★[MC_MODE_1205 2026-12-05 J-1205-03 · 대표님 13:18 «추천대로» 시안 A · 부장 15:00] 식순 빌더 «진행 방식» — 안내 목소리(기본) / 지인 사회자 · 스위치 꺼진 채(엔진 · 대본 글 · 링크 뒤 켬)
 chk 'var ON = false;   /\* \[MC_MODE_ON\]' assets/mc-mode.js 1
 chk 'MC_MODE_1205' order-preview.html 5
