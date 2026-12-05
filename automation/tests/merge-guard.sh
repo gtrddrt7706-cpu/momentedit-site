@@ -25660,3 +25660,6 @@ chk "sh.getRange('A:B').setNumberFormat('@');" automation/platform/80_production
 chk ".getDisplayValues();   // \[DN_CFG_SET_1205 7-0 ②\]" automation/platform/80_production.gs 1   # 적은 그대로 읽기
 chk "skip.push({ row: row, why: 'notAllowed' });" automation/platform/80_production.gs 1   # [DN_CFG_SET_1205 7-0 ①] 허용 밖 키 이름은 반환에 안 싣는다
 nochk "skip.push({ key: k.slice(0, 40), why: 'notAllowed' });" automation/platform/80_production.gs
+# ★[DN_FAB_GAP_1205 2026-12-05 부장 13:02 · R1-1 · #1942 와 같은 뿌리] 휴대폰 성혼 선언 «문구 고르기» 다섯 줄 오른쪽 36px — 떠 있는 상담 단추([RAIL_LOCKED] 그대로)가 «▶ 들어 보기»를 가리지 않게
+chk '@media (max-width:680px){ .dn-opts{padding-right:36px} }' order-preview.html 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/dn-fab-gap.mjs >/dev/null 2>&1; _dfg=$?; if [ "$_dfg" = 1 ]; then echo 'FAIL dn-fab-gap: 문구 고르기 다섯 줄이 떠 있는 상담 단추 자리를 피하는지(390 · 360 · 1280) — node scripts/audit/dn-fab-gap.mjs'; fail=1; fi; fi
