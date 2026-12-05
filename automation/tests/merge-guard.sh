@@ -25865,6 +25865,7 @@ chk 'CI_LIGHT_1205' docs/rules/배포.md 1
 chk 'var ON = false;   /\* \[MC_MODE_ON\]' assets/mc-mode.js 1
 chk 'MC_MODE_1205' order-preview.html 5
 chk 'mc-mode.js?v=' order-preview.html 1
+chk 'MC_RD_KEEP_1205' order-preview.html 3   # [7-0 18:21] 마이페이지 첫 열림 답(rd.mc) — 꺼짐 = 그대로 돌려보냄 · 켬 = S.mc 가 비면 받음
 chk '적어 주신 이름은 예식 뒤 30일에 지워지고, 사회 대본 링크도 그날 닫혀요.' order-preview.html 1   # [MC_NAME_GONE_1205 CEO 15:38 · 2-0 15:39] 이름 칸 아래 파기 한 줄
 chk "if(S.mc===M.NARR) S.mcName='';" order-preview.html 1   # [MC_NAME_GONE_1205] 안내 목소리로 돌리면 숨은 이름을 남기지 않는다
 chk 'MC.ON ? MC_KB :' api/_ritual-kb.js 2   # [MC_MODE_1205 부장 15:10 · 15:11] 식순 AI 지식 두 자리(full 247 · lite 312)는 빌더 스위치와 같이 바뀐다(꺼짐 = 종전 글 · 켬 = 2-0 글)

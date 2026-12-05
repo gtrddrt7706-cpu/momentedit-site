@@ -2673,7 +2673,11 @@ window.lsDeclPick=function(v){ var D=window.ME_DECL_NAR; if(!D||!D.PICKS[v]) ret
   if(_hy!==null){ var _hn=document.querySelector(_hs); if(_hn&&_hn.offsetParent){ try{ var _dy=_hn.getBoundingClientRect().top-_hy; if(Math.abs(_dy)>=1) window.scrollBy(0,_dy); }catch(e){} } } };
 /* ★[MC_MODE_1205] 진행 방식 — 시안 A 글 그대로(새 말 없음) · «바꾸기»는 두 갈래를 맞바꾼다(안 고름 → 지인 사회자 · 지인 사회자 ↔ 안내 목소리) · 누른 «바꾸기»는 손가락 아래 그대로([CHIP_HOLD_1125] 꼴)
    «사회 대본 보기» · «링크 복사»는 대본 글(1-0) · 30일 닫히는 링크(7부)가 들어오면 이어 붙인다 — 그 전엔 흐린 단추(스위치가 꺼져 있어 고객에겐 안 보인다) */
-function _hmHtml(at){ var M=window.ME_MC; if(!M||!M.ON||!isOpen()) return ''; var mc=M.isMc(S), chg='<button type="button" class="hm-chg" data-fk="hmchg:'+at+'" onclick="hmFlip(\''+at+'\')">바꾸기</button>';
+/* ★[MC_RD_KEEP_1205 7-0 18:21 · 0-S «우리 예식 맞추기» 1번 답] 진행 방식은 식순 초안 꼭대기 rd.mc 한 칸을 마이페이지 첫 열림 답과 빌더가 같이 쓴다 — 마지막에 바꾼 쪽이 이긴다.
+   _RDMC = 받은 초안의 rd.mc(두 말만) · 켬: S.mc 가 비어 있으면 rd.mc 를 받는다(_mcAdopt) · 꺼짐: 빌더는 손대지 않고 rd.mc 를 그대로 돌려보낸다(저장 한 번에 첫 열림 답이 사라지지 않게) */
+var _RDMC='';
+function _mcAdopt(){ var M=window.ME_MC; if(M&&M.ON&&!S.mc&&_RDMC) S.mc=_RDMC; }
+function _hmHtml(at){ var M=window.ME_MC; if(!M||!M.ON||!isOpen()) return ''; _mcAdopt(); var mc=M.isMc(S), chg='<button type="button" class="hm-chg" data-fk="hmchg:'+at+'" onclick="hmFlip(\''+at+'\')">바꾸기</button>';
   if(at==='done') return '<p class="hm-now hm-done" data-fk="hmdone">진행: '+(mc?'지인 사회자':'안내 목소리')+' · '+chg+'</p>';
   var h='<section class="hm" aria-labelledby="hmH"><h4 class="hm-h" id="hmH">진행 방식</h4>';
   if(!mc) return h+'<p class="hm-now">지금: <b>안내 목소리</b>로 진행해요 · '+chg+'</p><p class="hm-note">사회자를 따로 세우지 않아도 돼요 · 원하시면 지인 사회자와 함께할 수도 있어요.</p></section>';
@@ -12215,7 +12219,7 @@ function _ordPayload(fin){
       _sm.shots={v:_R.SCENE_V, sv:_R.SCENE_SRC_V, label:_R.SCENE_LABEL, at:_now, chgN:+S._psigN||0, chgAt:S._psigAt||'', items:_sl.map(function(x){ return {order:x.order, k:x.k, pre:x.pre, n:x.n, pick:x.pick, id:x.id, rep:x.rep, alt:x.alt, desc:x.desc, asset:x.img?x.img.asset:'', from:x.img?(x.img.from+(x.img.at!=null?' '+x.img.at+'초':'')):'', kind:x.kind, hold:x.hold}; })}; }catch(eP){}
     _sm.prep=RitualOpen.prepList(S); _sm.helpers=RitualOpen.helpersOf(S,{}); _sm.goods=RitualOpen.goodsOf(S).map(function(g){ return {what:g.what,by:g.by}; }); }   /* [GOODS_CHOICE] 맡긴 예식은 주문해야 한다 — 관리자 · 마이페이지가 읽는다 */   // [PREP_LIST] 마이페이지 준비 목록(P8) — 식사 안내 분은 마이페이지가 예식 후 식사를 보고 더한다   // [PHOTO_CAP_RD] 마이페이지 단체 사진 상한이 이 초로 센다(엔진을 안 읽으므로)
   var _out={S:S, summary:_sm};
-  try{ var _M=window.ME_MC; if(_M&&_M.ON&&_M.modeOf(S)) _out.mc=_M.modeOf(S); }catch(eM){}   /* [MC_MODE_1205 부장 15:06] 진행 방식 = 식순 초안 꼭대기 rd.mc(관리 화면 admMcLabel · 엔진이 읽는다 · MC_TWO_1201 두 말) · 마이페이지가 초안에 싣는다 · 이름은 S.mcName 에만 · 스위치가 꺼져 있거나 안 골랐으면 꾸러미 그대로 */
+  try{ var _M=window.ME_MC; if(_M&&_M.ON){ _mcAdopt(); if(_M.modeOf(S)) _out.mc=_M.modeOf(S); } else if(_RDMC) _out.mc=_RDMC; }catch(eM){}   /* [MC_RD_KEEP_1205] 꺼짐 = 받은 rd.mc 그대로 돌려보냄 */   /* [MC_MODE_1205 부장 15:06] 진행 방식 = 식순 초안 꼭대기 rd.mc(관리 화면 admMcLabel · 엔진이 읽는다 · MC_TWO_1201 두 말) · 마이페이지가 초안에 싣는다 · 이름은 S.mcName 에만 · 스위치가 꺼져 있거나 안 골랐으면 꾸러미 그대로 */
   return _out;
 }
 function _embedSave(){
@@ -12398,6 +12402,7 @@ if(EMBED){
       if(!_ACCT && /^[A-Z0-9][A-Z0-9-]{2,19}$/.test(_fa)){ _ACCT=_fa; _who=_fa; try{ if(_ordRestore()){ _navKey=''; render(); } }catch(e){} }   // [ACCT_KEYS] 되살렸으면 그 판으로 그린다 — 첫 그리기처럼 그 걸음을 기록 칸에 바꿔 적는다(쌓지 않는다 · 종전 열 때 되살리기와 같은 뒤로가기)
       try{ if(sessionStorage.getItem('me_order_reset')){ sessionStorage.removeItem('me_order_reset'); return; } }catch(e){}   // '처음부터 다시' 직후 1회는 서버 초안 무시
       var d=ev.data.draft;
+      try{ var _Mf=window.ME_MC; _RDMC=(_Mf&&d&&(d.mc===_Mf.NARR||d.mc===_Mf.MC))?d.mc:''; }catch(eMf){}   /* [MC_RD_KEEP_1205] 첫 열림 답(rd.mc)을 받아 둔다 */
       if(ev.data.reload&&_restored){ render(); return; }   // [ORDER_RELOAD] 새로고침 — 이 기기에 남긴 판(_persist)이 곧 방금 보낸 판이다 · 자리 · 완료 표시도 그대로(서버 «완료»로 끝 화면에 튀지 않게)
       // [ORDERFILL_DONE 2026-07-25] 서버 초안의 완료 여부(done)를 실값으로 주입 — 중간 '저장 후 나가기' 초안이 완성 화면·'저장됨 · D-14'·레일 전체 ✓로 열리던 결함 수정.
       //   done!==false = 구버전 mypage(플래그 미전송) 캐시 하위호환(종전 완료 취급 유지). 미완료 주입 시 이 기기 로컬 방문기록·위치(_restored)는 보존하고 서버 S만 최신으로.
