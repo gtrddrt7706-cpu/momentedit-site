@@ -25755,3 +25755,10 @@ chk 'aria-label="혼주라는 이름, 주인공이라는 이름 낭독 듣기"' 
 chk 'aria-label="신혼여행 첫날, 가장 깨어있기 위하여 낭독 듣기"' index.html 1
 chk 'HOME_TWO_REVERT_1205' scripts/audit/section-rhythm.mjs 2
 chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
+# ★[GV_NAV_BESIDE_1205 2026-12-05 CEO 15:20 대표님 «청첩장 갤러리 화살표가 카드와 너무 멂» · 부장 기준] PC(761~) 화살표 = 카드 옆 32px(카드 420 고정 · 화면 끝 28px 아님)
+chk 'left:calc(50% - 290px)' invitation-gallery.html 1
+chk 'right:calc(50% - 290px)' invitation-gallery.html 1
+chk 'GV_NAV_BESIDE_1205' invitation-gallery.html 1
+# ★[GV_CUE_INSIDE_1205] live 카드 자체 큐가 틀 아래로 삐져나오면 갤러리 안에서만 숨기고 갤러리 큐(알약 · 80px)를 얹는다 · 틀 안으로 올리면 본문과 겹침(실측)
+chk 'GV_CUE_INSIDE_1205' invitation-gallery.html 1
+chk "hs.style.display = 'none';" invitation-gallery.html 1
