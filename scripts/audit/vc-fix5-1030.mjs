@@ -90,7 +90,7 @@ const CS = fs.readFileSync(path.join(ROOT, 'console.html'), 'utf8');
   b = brk(CS, [[' delete RF_PUTFAIL[k]; RF_GEN[k] = (RF_GEN[k] || 0) + 1; });', ' delete RF_PUTFAIL[k]; });']]); r = b ? await sc7(b) : null;
   ok('깨 보기 ⑦ — 옛 꼴이면 빨강', !!r && r.clip === 'blob:A', r); }
 { /* ⑧ ESD_NAR_KIND */
-  const run8 = async (src, own) => { const code = ['srcOf', 'esdPrepVoice'].map((f) => grabIn(src, f)).join('\n'); const c = { slug: 'entry-A', no: '30', file: '30_entry-A', text: '두 분 글 한 문장.', own: 1, k: 'entry' }; let got = null;
+  const run8 = async (src, own) => { const code = ['esdSong', 'srcOf', 'esdPrepVoice'].map((f) => grabIn(src, f))   /* [SONG_ONLY_1205] 곡만 장면 판정(srcOf · esdPrepVoice 가 부른다) */.join('\n'); const c = { slug: 'entry-A', no: '30', file: '30_entry-A', text: '두 분 글 한 문장.', own: 1, k: 'entry' }; let got = null;
     const sb = { esdWant: () => true, esdEntryCue: () => c, PARAM: { clipDir: '/n/' }, ENTRY: { A: { nar: '성우 글. 둘째 문장.' } }, CLIPS: { 'entry-A': own ? 'blob:own' : 'blob:local-nar' }, RF_OWN: own ? { 'entry-A': 1 } : {}, RF_ORIG: {}, RF_ST: {}, RF_WHY: {},
       ESD: { V0: null, vurl: '', vBusy: null }, ES: { prepVoice: (b, n, nar) => { got = { n, nar }; return { v: 1 }; }, sentN: (t) => String(t).split('.').filter((x) => x.trim()).length }, rfPaint: () => {}, render: () => {},
       fetch: () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve({}) }), esdDecode: () => Promise.resolve('buf') }; sb.window = sb;
