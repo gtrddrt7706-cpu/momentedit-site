@@ -25864,5 +25864,15 @@ chk 'CI_LIGHT_1205' docs/rules/배포.md 1
 chk '하객석은 지정석' api/_kb.js 1   # [SEAT_ASSIGNED_1205] 1-0 결정 · 챗봇이 «아무 데나 앉아도 되나요?»에 지정석이라고 답한다
 # ★★[NARR_KEEP_1205] 나레이션 소리 지우기 0 · 덮을 땐 옛 판을 _src/picks/<번호_슬러그>/past/ 에 — PR 마다 CI 가 base 와 대어 본다(가벼운 판에서도) · 여기서는 깨 보기만
 chk 'NARR_KEEP_1205' scripts/audit/narr-keep.mjs 1
+# ★★[KEEP_SLOT_1205 · CEO 23:37 «하나라도 잃지 않게» ④] 반영 PR1 로 문장 수가 바뀐 27클립 — 문장 창고 옛 자리는 지우지(--prune) · 옮겨 덮지(--rebind) 않는다 · 목록 docs/plans/식순연구/창고보관_1205.json
+chk 'KEEP_SLOT_1205' scripts/sent-lib.mjs 3
+chk 'KEEP_SLOT_1205' scripts/audit/sent-lib-check.mjs 2
+chk 'KEEP_SLOT_1205' scripts/audit/guho-one-take.mjs 1
+chk '"clips"' 'docs/plans/식순연구/창고보관_1205.json' 1
+# ★[NARR_PR1_TEXT_1205] 반영 PR1 — 글 27줄을 대표님 11/30 고른 소리(녹음 대본)에 맞춤 · 흐름 쉼 옛 열쇠는 hold_1205 에 보관(지우지 않음)
+chk '"hold_1205"' 'docs/plans/식순연구/흐름쉼_1023.json' 1
+chk 'NARR_PR1_TEXT_1205' scripts/audit/pv-lead-k3.mjs 1
+chk 'NARR_PR1_TEXT_1205' scripts/audit/pv-out-1122.mjs 1
+chk 'NARR_PR1_TEXT_1205' scripts/audit/close-c-go-1122.mjs 1
 chk 'node scripts/audit/narr-keep.mjs --base "${{ github.event.pull_request.base.sha }}"' .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/narr-keep.mjs --selftest >/dev/null 2>&1 || { echo 'FAIL narr-keep 깨 보기: 지움 · 이름 바꿈 · 옛 판 없는 덮어쓰기를 못 잡는다 — node scripts/audit/narr-keep.mjs --selftest'; fail=1; }; fi
