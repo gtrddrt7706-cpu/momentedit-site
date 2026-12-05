@@ -10554,7 +10554,7 @@ function invStepDone(box, r){
      이 화면을 다시 그려 QR 이 생기거나 사라진다(«다시 발행하세요» 같은 안내 없음). 하객 쪽은 서버의 읽을 때 판정이 맞춘다. */
   var _dgM=String(_dr0.method||''), _dgOn=(_dr0.digitalOn==='Y');
   var _dgLine=(INVFLOW.wishOff && (_dgM==='online'||_dgM==='both'||_selfQR))
-      ? '<div class="done-dg">디지털 참석: '+(_dgOn?'함':'안 함')+' · <button type="button" class="cc-btn-textlink" id="iv_dg">바꾸기</button></div><div class="done-dg-err" id="iv_dgErr" role="alert"></div>' : '';
+      ? '<div class="done-dg">디지털 참석: '+(_dgOn?'해요':'안 해요')+' · <button type="button" class="cc-btn-textlink" id="iv_dg">바꾸기</button></div><div class="done-dg-err" id="iv_dgErr" role="alert"></div>' : '';
   box.innerHTML='<div class="consult-card inv-wrap done-wrap">'
     +'<div class="done-eyebrow">Invitation Ready</div><div class="done-rule"></div>'
     +'<div class="done-title">두 분의 청첩장이 완성됐어요</div>'

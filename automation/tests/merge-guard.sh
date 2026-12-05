@@ -25843,7 +25843,8 @@ chk "case 'setDigitalOn':       return jsonOut(handleSetDigitalOn(body));" autom
 chk "'publishInvitation', 'setDigitalOn'" automation/platform/95_notify.gs 1
 chk "if (cn >= DIGITAL_ON_CAP) return { ok: false, ecode: 'S0'" automation/platform/85_invitation.gs 1
 chk "_post({action:'setDigitalOn', token:getToken(), on:on}" mypage.html 1
-chk "'<div class=\"done-dg\">디지털 참석: '+(_dgOn?'함':'안 함')+' · <button type=\"button\" class=\"cc-btn-textlink\" id=\"iv_dg\">바꾸기</button></div>" mypage.html 1
+chk "'<div class=\"done-dg\">디지털 참석: '+(_dgOn?'해요':'안 해요')+' · <button type=\"button\" class=\"cc-btn-textlink\" id=\"iv_dg\">바꾸기</button></div>" mypage.html 1
+nochk "(_dgOn?'함':'안 함')" mypage.html   # [DIGITAL_ON_SET_1205] 3-1 12/5 «해요 · 안 해요»
 chk "wishOff:!!(inv&&inv.digitalWishOff) };" mypage.html 1
 chk "+qr+_dgLine   /\*" mypage.html 1
 # [DIGITAL_OFF_LIST_1205] 꺼지는 쌍 가린 목록(로그에만) — 병합 전 대표님 확인 자료(CEO 15:12)

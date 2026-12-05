@@ -218,7 +218,7 @@ try {
   ok('⑦-5 화면 자동 저장(digitalOn 열쇠 없는 초안)이 켬을 지우지 않음', sv.ok === true && DB.A1.invitationDraft.digitalOn === 'Y' && DB.A1.invitationDraft.memo === '자동 저장' && st('A1').digital === true, { sv, dr: DB.A1.invitationDraft });
   DB.A1.confirm = { ok: true, at: '2026-12-01' }; const cf1 = JSON.stringify(DB.A1.confirm);
   const p2 = G.handleSetDigitalOn({ token: 'tokA', on: false }); const s2 = st('A1');
-  ok('⑦-6 끔 → 마이페이지 라이브 주소 · QR 빠짐 · 다시 «안 함» · Couples 쓰기 0 · 확인서 그대로 · 발행본 주소는 저장 값 그대로(다시 켜면 다시 나옴)',
+  ok('⑦-6 끔 → 마이페이지 라이브 주소 · QR 빠짐 · 다시 «안 해요» · Couples 쓰기 0 · 확인서 그대로 · 발행본 주소는 저장 값 그대로(다시 켜면 다시 나옴)',
     p2.ok === true && p2.digital === false && p2.urls.live === '' && s2.digital === false && s2.published.urls.live === '' && (s2.draft.invitationUrls.live || '') === '' && DB.A1.invitationDraft.digitalOn === 'N'
     && /cover-01/.test(s2.published.urls.online) && CWR === 0 && JSON.stringify(DB.A1.confirm) === cf1 && DB.A1.invitationUrls.live === LIVE_A, { p2, s2: s2.published, CWR });
   const aBefore = JSON.stringify(DB.A1);
