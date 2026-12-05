@@ -8262,6 +8262,10 @@ chk 'GW309_NEW_1201' assets/ritual-cue.js 1
 chk "guest-w-10m-n20'\] = \[gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.')" assets/ritual-cue.js 1
 chk 'GW309_NEW_1201' scripts/audit/narr-words.mjs 1
 chk 'J177_309_SEAT_1201' scripts/audit/narr-words.mjs 1   # 309 W2 허용 한 줄(지정석 안내 · 대표님 확정 12/1 00:45)
+chk 'GW10M_MEAL_1205' assets/ritual-cue.js 3   # ★346 · 347 · 348 10분 전 안내 최종 확인 판(대표님 12/05) — 옛 «약 N 분간 진행» · «식사는 단체 사진 뒤에 안내해 드립니다»(346 · 347) 되살리기 금지
+chk 'GW10M_MEAL_1205' scripts/audit/narr-words.mjs 1   # 346 ~ 348 W2 «자리에 앉아» 허용 한 줄
+chk 'GW10M_MEAL_1205' scripts/audit/open-course.mjs 1
+chk 'GW10M_MEAL_1205' scripts/audit/pv-lead-k3.mjs 2
 # ★[J177_268_NEW_1201] 268 신부 아버님 기본 말투만 새 글(3안) · 다른 갈래 틀 그대로
 chk 'J177_268_NEW_1201' assets/ritual-cue.js 1
 chk "narr-declare-in-friend-bdad'\] = '다음은 성혼선언입니다. 두 사람이 부부가 되었음을, 오늘은 신부 아버님의 목소리로 선언해 주시겠습니다.';" assets/ritual-cue.js 1
@@ -25516,6 +25520,11 @@ nochk 'narr-C-[12]' assets/decl-nar.js 0                                        
 nochk "mk-dnnote\"\|ME_DECL_NAR.prepNoteOf\|class=\\\"dn-cue\\\"" order-preview.html 0
 # ★★[DECL_ENGINE_1205 2026-12-05 J-1129-201 · 1-0 10:07 · 10:09(6-0 큐 꼴) · 10:10] 성혼 선언 «나레이션으로» 엔진 연결 — S.declHow 'narr' + 스위치 ME_DECL_NAR.ON 켜짐이면
 #   선언 큐 하나 slug 'narr-declare-pick' · c.src /assets/audio/declare/narr-{안}.mp3(안 = A · B · D · E · F · 그 밖은 A) → 마무리 57 · 사람 판 여는 말(136 · 호칭 판) · 자리로(255 · 283 ~ 286) 뺌 · 스위치 꺼짐 = 지금 사람 판 그대로
+# ★★[DECL_CONSOLE_LOAD_1205 · DECL_BUILDER_LINE_1205 1-11 · 1-0 12/05 15:33] 성혼 선언 «나레이션으로» — 콘솔이 decl-nar.js 를 안 불러 엔진이 사람 판으로 진행했다 · 빌더 ③ · ④ 가 c.src 큐를 줄로 안 만들어 선언이 빠졌다
+chk 'src="/assets/decl-nar.js' console.html 1
+chk 'DECL_CONSOLE_LOAD_1205' console.html 1
+chk "else if(c.src&&c.slug==='narr-declare-pick'&&window.ME_DECL_NAR){" order-preview.html 1
+chk "if(k==='declare'&&_dnNarr()&&ME_DECL_NAR.spanOf(S.declPick)) return '당일 약 '+ME_DECL_NAR.spanOf(S.declPick)+'초';" order-preview.html 1
 chk 'DECL_ENGINE_1205' assets/ritual-cue.js 4
 chk "function declNarr(S) { var N = dnNar(); return !!(S && S.declHow === 'narr' && N && N.on && N.on()); }" assets/ritual-cue.js 1
 chk "slug: 'narr-declare-pick'" assets/ritual-cue.js 1
