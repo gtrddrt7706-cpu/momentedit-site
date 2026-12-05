@@ -25833,6 +25833,25 @@ chk 'aria-label="혼주라는 이름, 주인공이라는 이름 낭독 듣기"' 
 chk 'aria-label="신혼여행 첫날, 가장 깨어있기 위하여 낭독 듣기"' index.html 1
 chk 'HOME_TWO_REVERT_1205' scripts/audit/section-rhythm.mjs 2
 chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
+# ★★[MACMINI_SETUP_1205 2026-12-05 6-0 · 0-S «바로 6» · CEO 15:27 확정] 맥미니 설치 · 되돌리기 · 예약 검사 넷 · 검사 되돌림 스위치
+#   install.sh · uninstall.sh 는 맥 명령 흉내 시험(scripts/macmini/test/mock-run.sh · 몇 초)으로 잰다 —
+#   순서 · 두 번 실행해도 바꾸는 호출 0 · 등록 토큰이 출력 · 명령줄 · 파일 어디에도 안 남음 · 되돌리기 · SHA 다르면 멈춤 · 알림 이슈 한 건.
+#   예약 검사 넷은 저장소 변수 MACMINI_ON 없이는 돌지 않는다(공개 저장소인 동안 맥미니로 검사를 보내지 않음 · 0-S 결정 2 · 3).
+#   PR · push 로는 맥미니 러너가 뜨지 않는다(남의 포크 PR 이 집 맥에서 돌지 않게) — 스위치는 CI_RUNNER 변수 하나.
+chk 'MACMINI_SETUP_1205' scripts/macmini/install.sh 1
+chk 'MACMINI_SETUP_1205' scripts/macmini/uninstall.sh 1
+chk '<key>UserName</key><string>$RUNNER_USER</string>' scripts/macmini/install.sh 1   # ① LaunchDaemon · 실행 사용자 = runner
+chk 'sudo pmset -a sleep 0 disksleep 0 autorestart 1' scripts/macmini/install.sh 1   # ③
+chk 'AutomaticallyInstallMacOSUpdates=0' scripts/macmini/install.sh 1                 # ③ 설치 끔
+chk "IFS= read -rs TOKEN < \"\$TTY\"" scripts/macmini/install.sh 1                   # ② 토큰은 실행 때만 · 화면에 안 보임
+nochk 'config.sh.*--token' scripts/macmini/install.sh                                # ② 토큰을 명령줄(ps)에 싣지 않는다
+chk "if: vars.MACMINI_ON == '1'" .github/workflows/macmini-nightly.yml 1
+chk "if: vars.MACMINI_ON == '1'" .github/workflows/macmini-site-watch.yml 1
+chk "if: vars.MACMINI_ON == '1'" .github/workflows/macmini-watch.yml 1
+chk "if: github.event_name == 'workflow_dispatch' || vars.MACMINI_ON == '1'" .github/workflows/macmini-heartbeat.yml 1
+for _mw in .github/workflows/macmini-*.yml; do nochk '^  pull_request' "$_mw"; nochk '^  push' "$_mw"; done
+chk 'CI_RUNNER_SWITCH' .github/workflows/merge-guard.yml 2
+if bash scripts/macmini/test/mock-run.sh > /dev/null 2>&1; then echo 'ok macmini mock-run: 설치 · 되돌리기 맥 흉내 시험 [MACMINI_SETUP_1205]'; else echo 'FAIL macmini mock-run: 맥미니 설치 · 되돌리기 흉내 시험이 깨졌습니다 — bash scripts/macmini/test/mock-run.sh [MACMINI_SETUP_1205]'; fail=1; fi
 # ★[MC_OPTION_1205 2026-12-05 J-1205-03 · CEO 14:57 대표님 · 0-S 한 장] 사회 = 기본 안내 목소리 · 선택 지인 사회자 · 추가 요금 없음 · 스튜디오 섭외는 없음
 #   FAQ 질문 «사회자 없이도 …되나요?»는 그대로(검색어) · 답 첫 줄에 선택지 · 상담 칩 셋 · 상담 지식 · 하객 안내문 두 갈래
 chk '원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다' index.html 2   # FAQ 화면 + 검색용(JSON-LD)

@@ -1,0 +1,54 @@
+# 사이트 감시 — [MACMINI_SETUP_1205] «바로 6» ④ (6-0 · 2026-12-05)
+#   맥미니 러너에서 30분마다 주요 페이지 넷의 응답을 본다(요청 넷 · 사이트에 부담 없음).
+#   연속 2번 실패할 때만 이슈 «사이트 응답 없음»을 연다(한 번 흔들린 것은 알리지 않음). 돌아오면 스스로 닫는다.
+#   연속 횟수는 맥미니 runner 홈의 작은 파일 하나에 둔다(검사 폴더는 잡마다 지워지므로 그 밖에).
+# ★[MACMINI_GATE] 저장소 변수 MACMINI_ON == '1' 일 때만(공개인 동안 꺼 둠). 기본 GITHUB_TOKEN 만 쓴다.
+name: macmini 사이트 감시
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: macmini-site-watch
+  cancel-in-progress: true
+jobs:
+  watch:
+    if: vars.MACMINI_ON == '1'
+    runs-on: [self-hosted, macmini]
+    timeout-minutes: 5
+    env:
+      SITE: https://www.momentedit.kr
+      PAGES: '/ /mypage.html /console.html /privacy.html'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/macmini
+          persist-credentials: false
+      - name: 응답 보기
+        shell: bash
+        run: |
+          S="$HOME/.momentedit"; mkdir -p "$S"; F="$S/site-watch.fails"
+          bad=""
+          for p in $PAGES; do
+            c=$(curl -sS -o /dev/null -w '%{http_code} %{time_total}' --max-time 20 "$SITE$p" 2>/dev/null || echo "000 20")
+            echo "$p $c"
+            [ "${c%% *}" = "200" ] || bad="$bad $p(${c%% *})"
+          done
+          n=$(cat "$F" 2>/dev/null || echo 0)
+          if [ -n "$bad" ]; then n=$((n + 1)); else n=0; fi
+          echo "$n" > "$F"
+          P="$RUNNER_TEMP/problems.txt"; : > "$P"
+          [ "$n" -ge 2 ] && echo "연속 ${n}번 응답 이상:$bad" >> "$P"
+          echo "연속 실패 ${n}번"
+      - name: 알림(연속 2번부터 · 같은 이슈 다시 씀)
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = require(`${process.env.GITHUB_WORKSPACE}/scripts/macmini/issue.cjs`);
+            const problems = fs.readFileSync(`${process.env.RUNNER_TEMP}/problems.txt`, 'utf8').split('\n');
+            await report({ github, context, core }, { title: '사이트 응답 없음', problems,
+              footer: 'Vercel 상태와 배포 기록을 먼저 봐 주세요(조직이 봅니다).' });
