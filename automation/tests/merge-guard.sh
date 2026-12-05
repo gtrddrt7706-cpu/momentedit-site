@@ -8546,6 +8546,10 @@ chk 'CANDLE_CALL_HOLD_1016' scripts/build-typecast-import.mjs 1
 chk "'narr-candle-bow-fathers', 'narr-candle-bow-others'" assets/ritual-cue.js 1   # FILES 146 · 147 (뒤에만 붙인다 · 번호가 밀리면 녹음이 어긋난다)
 chk '이제 그간의 노고와 앞으로의 존경을 담아, 서로 인사하시겠습니다. 양가 어머님, 맞절.' assets/ritual-open.js 1   # [NARR_138_1206] 대표님 11/30 XLmS 고른 판 녹음 대본 · 옛 핀 «양가 어머님, 맞절. 양가 어머님 하객분들께 인사!»(자료 FF 1-2 · RETAKE_168_1030)
 chk 'NARR_138_1206' assets/ritual-open.js 1
+chk 'OPEN_148_NOCLAP_1206' assets/ritual-cue.js 1   # [OPEN_148_NOCLAP_1206 CEO 12/06 07:52 ⑦] 148 개식 박수 자리 없이 바로 이어 감(CLAP_FEW 가 더 나중)
+chk "var OPEN_NOCLAP = { 'narr-open-ex2': 1 };" assets/ritual-cue.js 1
+chk 'OPEN_148_NOCLAP_1206' scripts/audit/open-course.mjs 2
+chk 'OPEN_148_NOCLAP_1206' scripts/audit/pv-lead-k3.mjs 1
 # ★[VOW_OUT_GAP_1016] 서약 맺는 말(자료 «두 사람의 서약이었습니다») 뒤 박수가 잦아들 4.5초 · [CHORUS_MUTED_1016] 소리를 끈 배역 합창은 글 · 소리 대조에서 뺀다
 chk 'VOW_OUT_GAP_1016' assets/ritual-cue.js 2
 chk 'CHORUS_MUTED_1016' scripts/check-text-audio.mjs 1
