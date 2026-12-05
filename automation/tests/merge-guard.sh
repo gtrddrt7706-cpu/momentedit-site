@@ -25861,3 +25861,4 @@ chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispa
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
 chk 'CI_LIGHT_1205' docs/rules/배포.md 1
+chk '하객석은 지정석' api/_kb.js 1   # [SEAT_ASSIGNED_1205] 1-0 결정 · 챗봇이 «아무 데나 앉아도 되나요?»에 지정석이라고 답한다
