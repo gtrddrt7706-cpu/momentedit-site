@@ -25741,12 +25741,39 @@ nochk 'id="fSlotOpen" style="margin-top:3px;flex-shrink:0;width:16px' admin.html
 if command -v node >/dev/null 2>&1; then node scripts/audit/admin-email-login.mjs >/dev/null 2>&1; _ael=$?; if [ "$_ael" != 0 ]; then echo "FAIL admin-email-login: 관리자 이메일 로그인 · 계정 꼴 세기 · 마지막 계정 지움 거절이 어긋났습니다 — node scripts/audit/admin-email-login.mjs [ADMIN_EMAIL_LOGIN_1205]"; fail=1; else echo "ok admin-email-login [ADMIN_EMAIL_LOGIN_1205]"; fi; fi
 chk 'DECL_PREVIEW_KEYS_1205' assets/ritual-preview-link.js 3   # 미리듣기가 성혼선언 declHow · declPick 을 옮긴다(STORY_COVER)
 # ── 2026-12-05 7-8 · J-1205-07 (7-0) — 포커스 때 입력칸 모서리가 2 ~ 4px 로 바뀌던 것 · 테두리선 규칙과 모서리 규칙을 나눔(모서리는 :where 로 specificity 0 · 입력칸 빼기) [FOCUS_RADIUS_1205]
-for _fr in inquiry.html invitation-gallery.html live.html privacy.html guide.html seat.html cancel.html automation/consultation/ScreenA_apply.html; do
-  chk 'FOCUS_RADIUS_1205' "$_fr" 1
-  chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' "$_fr" 1
-  nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' "$_fr"
-  nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' "$_fr"   # cancel 꼴
-done
+# ※ for 묶음 안 chk 는 GATE_RAN(^chk 줄 수 대조)이 못 세서 한 줄씩 푼다
+chk 'FOCUS_RADIUS_1205' inquiry.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' inquiry.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' inquiry.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' inquiry.html
+chk 'FOCUS_RADIUS_1205' invitation-gallery.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' invitation-gallery.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' invitation-gallery.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' invitation-gallery.html
+chk 'FOCUS_RADIUS_1205' live.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' live.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' live.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' live.html
+chk 'FOCUS_RADIUS_1205' privacy.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' privacy.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' privacy.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' privacy.html
+chk 'FOCUS_RADIUS_1205' guide.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' guide.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' guide.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' guide.html
+chk 'FOCUS_RADIUS_1205' seat.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' seat.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' seat.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' seat.html
+chk 'FOCUS_RADIUS_1205' cancel.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' cancel.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' cancel.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' cancel.html
+chk 'FOCUS_RADIUS_1205' automation/consultation/ScreenA_apply.html 1
+chk ':where(a:focus-visible,button:focus-visible,\[tabindex\]:focus-visible){border-radius:[0-9]*px}' automation/consultation/ScreenA_apply.html 1
+nochk 'textarea,select,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' automation/consultation/ScreenA_apply.html
+nochk ':where(a,button,input,\[tabindex\]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius' automation/consultation/ScreenA_apply.html
 
 # [GIVE_JOIN_1205 R2-4] 마이페이지 화면 글 «-아/어 드리다»는 붙여 쓴다(많은 쪽 · 3-1 R2-4 · 부장 13:22) — 알려 · 보내 · 올려 · 전해 · 찾아 · 챙겨 · «안내 · 부탁 · 축하드려요»는 원래 한 낱말
 nochk "보정본을 다시 올려 드리면" mypage.html
