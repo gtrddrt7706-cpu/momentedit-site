@@ -25679,3 +25679,7 @@ chk 'FAB_TIP_NOW_TEXT_1205' mypage.html 2
 chk "var nw=document.querySelectorAll('.now .now-head, .now .now-sub'), rg=document.createRange();" mypage.html 1
 chk "iv=setInterval(chk, 300);" mypage.html 1
 chk 'FAB_TIP_NOW_TEXT_1205' scripts/audit/fab-tip-cover.mjs 3
+# [GIVE_JOIN_1205 R2-4 · 부장 13:36] «-해 드리다»도 붙임(확정해 · 발급해 · 취소해 · 송금해 · 환불해 · 배치해 · 확인해 · 준비해 · 계산해드려요) — 마이페이지 화면 글에 «해 드려» 0(주석 속 «…해 드려요» 인용은 뺀다)
+_hd=$(grep -n '해 드려' mypage.html | grep -v -E '해 드려요( ·)?»' | wc -l); if [ "$_hd" -gt 0 ]; then echo "REVERT? mypage.html: 화면 글에 «해 드려» $_hd 줄 — «-해 드리다»는 붙여 쓴다 [GIVE_JOIN_1205]"; grep -n '해 드려' mypage.html | grep -v -E '해 드려요( ·)?»' | cut -c1-120 | sed 's/^/    /'; fail=1; else echo "ok mypage.html: 화면 글 «해 드려» 0 [GIVE_JOIN_1205]"; fi
+chk "디렉터가 확인 후 확정해드려요.'" mypage.html 1
+chk "_errLine(d,'P','디렉터가 바로 확인해드릴게요')" mypage.html 1
