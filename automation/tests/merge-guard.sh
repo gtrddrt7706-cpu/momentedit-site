@@ -8267,6 +8267,10 @@ chk 'GW309_NEW_1201' assets/ritual-cue.js 1
 chk "guest-w-10m-n20'\] = \[gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.')" assets/ritual-cue.js 1
 chk 'GW309_NEW_1201' scripts/audit/narr-words.mjs 1
 chk 'J177_309_SEAT_1201' scripts/audit/narr-words.mjs 1   # 309 W2 허용 한 줄(지정석 안내 · 대표님 확정 12/1 00:45)
+chk 'GW10M_MEAL_1205' assets/ritual-cue.js 3   # ★346 · 347 · 348 10분 전 안내 최종 확인 판(대표님 12/05) — 옛 «약 N 분간 진행» · «식사는 단체 사진 뒤에 안내해 드립니다»(346 · 347) 되살리기 금지
+chk 'GW10M_MEAL_1205' scripts/audit/narr-words.mjs 1   # 346 ~ 348 W2 «자리에 앉아» 허용 한 줄
+chk 'GW10M_MEAL_1205' scripts/audit/open-course.mjs 1
+chk 'GW10M_MEAL_1205' scripts/audit/pv-lead-k3.mjs 2
 # ★[J177_268_NEW_1201] 268 신부 아버님 기본 말투만 새 글(3안) · 다른 갈래 틀 그대로
 chk 'J177_268_NEW_1201' assets/ritual-cue.js 1
 chk "narr-declare-in-friend-bdad'\] = '다음은 성혼선언입니다. 두 사람이 부부가 되었음을, 오늘은 신부 아버님의 목소리로 선언해 주시겠습니다.';" assets/ritual-cue.js 1
@@ -25451,7 +25455,7 @@ chk "^var CAL_FLOOR_YMD = '2027-07-01';" automation/platform/70_journey.gs 1   #
 chk '_calFloorBad_(' automation/platform/70_journey.gs 5
 chk '_calFloorBad_(_hd,' automation/consultation/consultation-booking.gs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor-srv.mjs >/dev/null 2>&1; _cf=$?; if [ "$_cf" != 0 ]; then echo "FAIL cal-floor-srv: 예식일 바닥(서버) · 화면 값 대조 · 저장된 날짜 그대로가 어긋났습니다 — node scripts/audit/cal-floor-srv.mjs [CAL_FLOOR_SRV_1130]"; fail=1; else echo "ok cal-floor-srv [CAL_FLOOR_SRV_1130]"; fi; fi
-# ★[MC_TWO_1201 2026-11-30 CEO 23:21 대표님 «1번»] 사회 = 없음(나레이션) / 지인 사회자 — 스튜디오 사회자 주선(«섭외 요청»)은 없는 선택 · «사회자 없이» 말(홈 · FAQ · 도우미 · 하객 안내)은 그대로
+# ★[MC_TWO_1201 2026-11-30 CEO 23:21 대표님 «1번»] 사회 = 없음(나레이션) / 지인 사회자 — 스튜디오 사회자 주선(«섭외 요청»)은 없는 선택 · «사회자 없이» 말(홈 · FAQ · 도우미 · 하객 안내)은 그대로 ★→ 12/5 [MC_OPTION_1205] 로 바뀜(기본 안내 목소리 · 선택 지인 사회자 · 추가 요금 없음)
 chk "row('사회',admMcLabel(rd.mc))" admin.html 1
 chk "if(t==='섭외 요청') return '섭외 요청(옛 선택 · 지금은 없음)';" admin.html 1
 # ── 2026-12-04 3-9 · 부장 J-1129-181 판정 셋 — 고객 예식일 달력 바닥 한 곳(assets/cal-floor.js) · 마이페이지 · 일정 화면(서버 짝은 7부 #1929)
@@ -25523,6 +25527,11 @@ nochk 'narr-C-[12]' assets/decl-nar.js 0                                        
 nochk "mk-dnnote\"\|ME_DECL_NAR.prepNoteOf\|class=\\\"dn-cue\\\"" order-preview.html 0
 # ★★[DECL_ENGINE_1205 2026-12-05 J-1129-201 · 1-0 10:07 · 10:09(6-0 큐 꼴) · 10:10] 성혼 선언 «나레이션으로» 엔진 연결 — S.declHow 'narr' + 스위치 ME_DECL_NAR.ON 켜짐이면
 #   선언 큐 하나 slug 'narr-declare-pick' · c.src /assets/audio/declare/narr-{안}.mp3(안 = A · B · D · E · F · 그 밖은 A) → 마무리 57 · 사람 판 여는 말(136 · 호칭 판) · 자리로(255 · 283 ~ 286) 뺌 · 스위치 꺼짐 = 지금 사람 판 그대로
+# ★★[DECL_CONSOLE_LOAD_1205 · DECL_BUILDER_LINE_1205 1-11 · 1-0 12/05 15:33] 성혼 선언 «나레이션으로» — 콘솔이 decl-nar.js 를 안 불러 엔진이 사람 판으로 진행했다 · 빌더 ③ · ④ 가 c.src 큐를 줄로 안 만들어 선언이 빠졌다
+chk 'src="/assets/decl-nar.js' console.html 1
+chk 'DECL_CONSOLE_LOAD_1205' console.html 1
+chk "else if(c.src&&c.slug==='narr-declare-pick'&&window.ME_DECL_NAR){" order-preview.html 1
+chk "if(k==='declare'&&_dnNarr()&&ME_DECL_NAR.spanOf(S.declPick)) return '당일 약 '+ME_DECL_NAR.spanOf(S.declPick)+'초';" order-preview.html 1
 chk 'DECL_ENGINE_1205' assets/ritual-cue.js 4
 chk "function declNarr(S) { var N = dnNar(); return !!(S && S.declHow === 'narr' && N && N.on && N.on()); }" assets/ritual-cue.js 1
 chk "slug: 'narr-declare-pick'" assets/ritual-cue.js 1
@@ -25627,7 +25636,7 @@ nochk '의상 시착 +1벌' index.html
 nochk '의상 시착 +1벌' api/_kb.js
 nochk '의상 시착 +1벌' assets/advisor-kb.js
 chk "snapDocVersion: 'snap-v1.4'" automation/platform/70_journey.gs 1
-chk "snap: \['snap-v1.1', 'snap-v1.2'\]" automation/platform/70_journey.gs 1   # 환불 조항 그대로 — refund-terms-same 이 보존본과 대조
+chk "'v1.20', 'v1.21'\], snap: \[\] }" automation/platform/70_journey.gs 1   # [CONTRACT_SNAP_V14] snap-v1.4 는 9조 기준 금액이 바뀌어 옛 스냅 판은 «확인 필요» · 시그니처는 v1.21 까지 그대로 — refund-terms-same 이 보존본과 대조
 chk "'v1.19', 'v1.20', 'v1.21'\], snap: \[\]" automation/platform/70_journey.gs 1
 chk 'Version v1.20' contract/archive/v1-20.html 1   # [CONTRACT_V121] v1.20 보존본
 chk 'Version v1.19' contract/archive/v1-19.html 1                       # 보존본 = 바꾸기 전 라이브 그대로(서명한 판을 그대로 연다)
@@ -25708,6 +25717,16 @@ chk 'DECL_SRC_PACK_1205' scripts/audit/rite-pack.mjs 2
 chk 'DN_PICK_1205' scripts/audit/rf-dn.mjs 2
 chk "(c.src ? c.src : PARAM.clipDir + c.file + '.mp3'); }   // ★\[DECL_SRC_1205 6-0 #1969 검토 A\]" console.html 1   # 이름판 재생 실패 → narr-{안}.mp3(c.file 없음)
 chk "  if (c.src) return true;   // ★\[DECL_SRC_1205 6-0 #1969 검토 B\]" console.html 1   # 미리 듣기 recOk — c.src 큐는 녹음 있음
+# ★★[MC_LINE_1205 2026-12-05 6-0 J-1205-03 · 1-0 와 정한 꼴 15:48] 당일 콘솔 지인 사회자 판 — 콘솔 몫은 표시 한 줄뿐(설정 화면 맨 위 #mcSet · 진행 화면 머리 #mcRun · 진행자만)
+#   판정 셋은 관리 화면 admMcLabel 과 같다(«지인» · «개인 섭외» · «지인 사회자») · 안내 목소리 판은 아무것도 안 바뀜 · 큐(287 → 324 · 317)는 엔진(1-8) 몫 — 동작은 mc-line 이 잰다(브라우저 · CI 칸 i · ② ③ 은 엔진이 들어오면 저절로)
+chk 'MC_LINE_1205' console.html 7
+chk "var MC_SET = { '지인': 1, '개인 섭외': 1, '지인 사회자': 1 };" console.html 1
+chk "if(t==='개인 섭외'||t==='지인'||t==='지인 사회자') return '지인 사회자';" admin.html 1   # [MC_LINE_1205] 콘솔 MC_SET 과 같은 셋 — 한쪽만 바뀌면 여기서 걸린다
+chk "return '진행: 지인 사회자' + (n ? ' · ' + n : ''); }" console.html 1
+chk "function mcPaint(){ var t = GUEST ? '' : mcLine();" console.html 1   # 고객 미리 듣기에는 없다
+chk 'MC_LINE_1205' scripts/audit/mc-line.mjs 1
+chk "{ name: i, tests: '[^']*mc-line" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/mc-line.mjs >/dev/null 2>&1; _ml=$?; if [ "$_ml" = 1 ]; then echo 'FAIL mc-line: 당일 콘솔 지인 사회자 표시 줄(설정 맨 위 · 진행 머리 · 이름 · 안내 목소리 판 그대로 · 고객 화면 없음 · 엔진이 들어오면 287 → 324/317 · 소리 남는 큐)이 깨졌습니다 — node scripts/audit/mc-line.mjs'; fail=1; fi; fi
 # ★[HOME_NO_TEST_1205 2026-12-05 COO 승인 · 3-0 확인] 관리 화면 홈에서 시험 고객(이름 시험 · 테스트 · 낱말 test + TEST_SEND_CODE) 빼기 · 검색 · 상세 · 알림 · 고객 화면은 그대로
 chk 'custRows = custRows.filter(function (rv) {   // \[HOME_NO_TEST_1205\]' automation/admin/admin.gs 1
 chk 'testHidden: Object.keys(_tsCodes).length,' automation/admin/admin.gs 1
@@ -25930,3 +25949,31 @@ chk 'Version Snap v1.3' contract/archive/snap-v1-3.html 1
 chk '<b>600,000원</b> (정가 800,000원·운영 초기 한정, VAT 포함)' contract/archive/snap-v1-3.html 1
 chk "if(v==='snap-v1.3') return '/contract/archive/snap-v1-3.html';" mypage.html 1
 chk "if(v==='snap-v1.3') return '/contract/archive/snap-v1-3.html';" admin.html 1
+# ★[MC_OPTION_1205 2026-12-05 J-1205-03 · CEO 14:57 대표님 · 0-S 한 장] 사회 = 기본 안내 목소리 · 선택 지인 사회자 · 추가 요금 없음 · 스튜디오 섭외는 없음
+#   FAQ 질문 «사회자 없이도 …되나요?»는 그대로(검색어) · 답 첫 줄에 선택지 · 상담 칩 셋 · 상담 지식 · 하객 안내문 두 갈래
+chk '원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다' index.html 2   # FAQ 화면 + 검색용(JSON-LD)
+chk '<span>사회자 없이도 예식이 매끄럽게 진행되나요?</span>' index.html 1
+nochk '모먼트에디트는 사회자를 두지 않고' index.html
+chk '원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다' assets/advisor-kb.js 3   # extra-host · time-host · time-mc
+nochk '사회자는 따로 두지 않습니다' assets/advisor-kb.js
+nochk '모먼트에디트는 사회자를 두지 않고' assets/advisor-kb.js
+chk '원하면 지인 사회자도 추가 요금 없이 함께할 수 있다' api/_kb.js 1
+chk "admMcLabel(rd.mc)==='지인 사회자'" admin.html 1                       # 하객 안내문 두 갈래
+chk '오늘 예식은 두 사람의 가까운 분이 사회를 맡아 진행합니다.' admin.html 1
+chk '오늘 예식은 미리 준비한 AI 음성 안내로 진행합니다.' admin.html 1        # «AI» 한 낱말은 두 판 다(회신4 §4-2 ㉮)
+nochk '오늘 예식은 사회자 없이, 미리 준비한 AI 음성 안내로' admin.html
+# ★[GV_NAV_BESIDE_1205 2026-12-05 CEO 15:20 대표님 «청첩장 갤러리 화살표가 카드와 너무 멂» · 부장 기준] PC(761~) 화살표 = 카드 옆 32px(카드 420 고정 · 화면 끝 28px 아님)
+chk 'left:calc(50% - 290px)' invitation-gallery.html 1
+chk 'right:calc(50% - 290px)' invitation-gallery.html 1
+chk 'GV_NAV_BESIDE_1205' invitation-gallery.html 1
+# ★[GV_CUE_INSIDE_1205] live 카드 자체 큐가 틀 아래로 삐져나오면 갤러리 안에서만 숨기고 갤러리 큐(알약 · 80px)를 얹는다 · 틀 안으로 올리면 본문과 겹침(실측)
+chk 'GV_CUE_INSIDE_1205' invitation-gallery.html 1
+chk "hs.style.display = 'none';" invitation-gallery.html 1
+# ★★[CI_LIGHT_1205 2026-12-05 대표님 17:25 «불필요한 거 전부 없애» · 17:26 «나중에 한 번에»] PR 마다 = guard 한 칸(가벼운 필수 · 3 ~ 4분) ·
+#   브라우저 소리 칸(bgm-sound a ~ i)은 야간 묶음(한국 02:30)과 손 실행에서만 · docs · .md · 소리 파일만 바꾼 PR 은 비밀값 검사만 · 전수 표 docs/rules/배포.md
+chk 'CI_LIGHT_1205' .github/workflows/merge-guard.yml 5
+chk "cron: '30 17" .github/workflows/merge-guard.yml 1
+chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'" .github/workflows/merge-guard.yml 4   # 칸마다 checkout · node · 브라우저 · 검사 넷 다(칸 이름은 필수 칸이라 job 에 if 를 걸지 않는다)
+chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
+chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
+chk 'CI_LIGHT_1205' docs/rules/배포.md 1
