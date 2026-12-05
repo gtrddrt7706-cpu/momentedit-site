@@ -23833,10 +23833,8 @@ chk '덕담 원고는 예식 7일 전까지 준비해 주세요' api/_kb.js 1   
 chk 'name="product" value="웨딩스냅"' inquiry.html 1
 chk "product: snapProd ? '웨딩스냅' : '시그니처'" inquiry.html 1                 # 40_signup.gs 상품타입으로 저장(되돌리면 스냅 신청이 시그니처로 저장)
 chk 'id="snapTime" name="희망 촬영 시간"' inquiry.html 1
-chk '평일 웨딩스냅 · 운영 초기' inquiry.html 1
 chk 'class="field-group wed-only"' inquiry.html 1                               # 하객 · [INQ_TRIM_1205] 요일 · 디지털 참석 칸은 걷힘
 chk '<span class="is-price-key">평일 웨딩스냅</span>' inquiry.html 1   # [SNAP_NO_DISC_1205] «운영 초기» 걷음
-chk 'class="field-group wed-only"' inquiry.html 3                               # 요일 · 하객 · 디지털 참석
 chk 'ref-header-cell">전체 일정 종료' inquiry.html 1                            # [H4_03] 상담 표 열 이름
 # ★★[H4_AI 2026-11-06 AI 상담 Q33 · Q34 · Q35 · 식전 영상 · 사장님 결정 6(AI 인계)] — 되돌리면 빨강
 chk 'H4_Q33' api/_ritual-kb.js 1                                                  # 입장 = 두 분 함께 · 아버지 동반 입장 없음(공통 사실)
