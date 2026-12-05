@@ -139,6 +139,10 @@ body:not(.guest) .tm{min-height:26px;align-items:center}   /* [BLESS_PER_SPEAKER
 .tm .spk{font:inherit;font-size:12px;font-weight:600;color:var(--text);background:var(--bg3);border:1px solid var(--gold);border-radius:99px;padding:3px 12px;line-height:1.3;cursor:pointer}
 .tm .spk small{font-weight:400;color:var(--dim);margin-left:6px;font-size:11px}
 .tm .spk:active{background:var(--gold);color:#20180F}
+/* ★[CON_REMAIN_1205 2026-12-05 6-0 · 2-0 18:27 화면 정함] 진행 막대 아래 시간 줄 양끝 — 왼쪽 «지난 0:42» · 오른쪽 «남은 1:18»(같은 크기 · 굵기 600 · 숫자 폭 고정) · 30초 이하면 남은 시간만 인장색 · 사람 순서는 «사람 순서 · 약 2분»(어림 없으면 비움) · 고객 미리 듣기는 종전 그대로 */
+body:not(.guest) #nTo{font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
+body:not(.guest) #nTo.low{color:var(--seal)}
+body.guest .tmL{display:none}
 
 .up{margin-top:12px;display:grid;gap:8px}
 .upc{
@@ -220,7 +224,7 @@ body.guest #pjvSec, body.guest #bPjStop, body.guest #bPjRe{display:none !importa
   width:var(--hold,0%);transition:width .1s linear;
 }
 .main:active{filter:brightness(1.08)}
-.sub3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.sub3{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}   /* [CON_FADE_BTN_1205] PC 한 줄 넷 · 폰(아래 @media)은 2×2 */
 .sub3 button{
   padding:15px 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);
   font-size:14px;font-weight:600;color:var(--sub);line-height:1.3;
@@ -229,6 +233,10 @@ body.guest #pjvSec, body.guest #bPjStop, body.guest #bPjRe{display:none !importa
 .sub3 button.on{background:var(--gold);border-color:var(--gold);color:#20180F}
 .sub3 button.on small{color:inherit}   /* [MUTE_PRESSED_1115] 켜진 단추의 아랫줄 — 금색 바탕 위 흐린 글(--dim)은 읽히지 않는다 */
 .sub3 button:disabled{opacity:.38;cursor:default}   /* [WAIT_CLIP_OFF_1016] «재생 안 됨»은 영상 · 음원 순서에서만 */
+/* ★[CON_FADE_BTN_1205 2026-12-05 6-0 · 2-0 18:27] «서서히 줄이기» — 줄이는 3초 동안 단추 안 아래에 채움 막대(--fade) · 폰 390 은 2×2(칸 높이 56 · 사이 8) */
+.sub3 #bFade{position:relative;overflow:hidden}
+.sub3 #bFade::after{content:'';position:absolute;left:0;bottom:0;height:4px;width:var(--fade,0%);background:var(--gold)}
+@media (max-width:899px){ .sub3{grid-template-columns:repeat(2,1fr)} .sub3 button{min-height:56px;padding-top:8px;padding-bottom:8px} }
 .vol{display:flex;align-items:center;gap:12px;margin-top:12px}
 .vol span{font-size:11px;color:var(--dim);flex:0 0 auto}
 .vol input{flex:1;accent-color:var(--gold);height:26px}
@@ -582,6 +590,25 @@ body.guest .now .hint{font-size:12.5px}
 }
 /* ★[NO_CARET_ALL 2026-10-06 사장님 «홈페이지 전체 커서 안 생기게 해 줘»] 글 칸이 아닌 곳을 누르면 깜빡이는 커서가 생기던 것(포커스 받는 틀 · 크롬 «캐럿 브라우징» F7) ·
    페이지 전체 커서를 투명하게 · 글을 적는 칸만 되돌린다(caret-color 는 물려받는다). 글 고르기(복사)는 그대로 된다 */
+/* ★[CON_PRECHECK_1205 2026-12-05 6-0 · 2-0 18:27] 예식 전 점검 한 장 — 현장 판(스위치 ?pck=1)에서 «시작» 뒤 진행 화면 전에 · 줄 셋(높이 64 · 상태 = 색 + 모양 ✔ … !) · 단추는 모두 아래쪽(엄지 닿는 곳) · 48px 이상 · 글 15px 이상 · 콘솔 색 그대로 */
+#pck{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;display:flex;flex-direction:column}
+#pck[hidden]{display:none}
+#pck .pin{flex:1 0 auto;width:100%;max-width:640px;margin:0 auto;padding:24px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+#pck h2{font-family:var(--serif-ko);font-size:22px;font-weight:600;margin:0}
+#pck .prow{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+#pck .pst{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;background:var(--bg3);color:var(--sub)}
+#pck .prow[data-st="ok"] .pst{background:var(--live);color:#fff}
+#pck .prow[data-st="bad"] .pst{background:var(--seal);color:#fff}
+#pck .ptx{flex:1 1 auto;min-width:0;font-size:15px;line-height:1.4}
+#pck .ptx b{display:block;font-weight:600;color:var(--text)}
+#pck .ptx span{display:block;color:var(--sub);overflow-wrap:anywhere}
+#pck .pact{flex:0 0 auto;display:flex;gap:6px}
+#pck .pact button,#pck .pskip{min-height:48px;padding:0 14px;font-size:15px;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--bg3);color:var(--text)}
+#pck .pact button.y{border-color:var(--gold)}
+#pck .go{min-height:56px;margin-top:6px}
+#pck .go:disabled{opacity:.38;cursor:default}
+#pck .pskip{background:transparent;border:0;color:var(--sub);font-weight:400;text-decoration:underline;text-underline-offset:3px;align-self:center}
+@media (max-width:420px){ #pck .prow{flex-wrap:wrap} #pck .pact{flex:1 0 100%;justify-content:flex-end} }
 html{caret-color:transparent}
 input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-color:auto}
 </style>
@@ -704,6 +731,18 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
   </p>
 </section>
 
+<!-- ★[CON_PRECHECK_1205 2026-12-05 6-0 · 2-0 18:27] 예식 전 점검 한 장 — 현장 판(MODE console · 고객 미리 듣기 아님) · 스위치 ?pck=1(꺼진 채 들어간다) · 글은 모두 textContent -->
+<section id="pck" hidden aria-labelledby="pckH">
+  <div class="pin">
+    <h2 id="pckH">예식 전 점검</h2>
+    <div class="prow" id="pckSnd" data-st="wait"><span class="pst" aria-hidden="true">…</span><div class="ptx"><b>소리 받기</b><span class="pv"></span></div><div class="pact"><button type="button" id="pckSndRe" hidden>다시 받기</button></div></div>
+    <div class="prow" id="pckSpk" data-st="wait"><span class="pst" aria-hidden="true">…</span><div class="ptx"><b>스피커 시험</b><span class="pv"></span></div><div class="pact"><button type="button" id="pckTone">시험 소리 내기</button><button type="button" class="y" id="pckHeard" hidden>들렸어요</button><button type="button" id="pckNot" hidden>안 들려요</button></div></div>
+    <div class="prow" id="pckPack" data-st="wait" hidden><span class="pst" aria-hidden="true">…</span><div class="ptx"><b>예식 팩</b><span class="pv"></span></div><div class="pact"><button type="button" id="pckPackGet" hidden>예식 팩 받기</button><button type="button" class="y" id="pckPackOk">맞아요</button></div></div>
+    <button type="button" class="go" id="pckGo" disabled>점검 끝 · 진행 화면으로</button>
+    <button type="button" class="pskip" id="pckSkip">점검 건너뛰기(기록 남음)</button>
+  </div>
+</section>
+
 <!-- ══ 고객 미리듣기 인트로 ══ ★GUEST_SKIN (embed=1일 때만 선다) ══
      §2-B 안전장치 2 「진입 시 1회 고지」 — 문구를 여기서 손대지 말 것.
      이 한 줄이 배역 예시 목소리 전체의 근거다(오해는 소리가 아니라 화면이 막는다). -->
@@ -758,7 +797,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
         <div class="safe" id="nSafe" hidden></div>
         <div class="prog" id="nProg"><i></i></div>
         <div class="door-l" id="nDoor" hidden></div><!-- [DOOR_LEAD] 입장 장면에서만 -->
-        <div class="tm"><span id="nEl">0:00</span><button type="button" class="spk" id="bSpk" hidden>다음 분<small>시간 새로</small></button><button type="button" class="spk" id="bTake" hidden>천천히<small>한 번만</small></button><button type="button" class="spk" id="bPjStop" hidden>영상 멈춤<small>GO 는 쉬어요</small></button><button type="button" class="spk" id="bPjRe" hidden>영상 처음부터<small>앞부분부터 다시</small></button><button type="button" class="spk" id="bMrStop" hidden>MR 멈춤<small>GO 는 쉬어요</small></button><button type="button" class="spk" id="bMr" hidden>MR 처음부터<small>앞부분부터 다시</small></button><span id="nTo">0:00</span></div><!-- [BLESS_PER_SPEAKER] 덕담 · 다음 분께 마이크를 건넬 때 -->
+        <div class="tm"><span><span class="tmL">지난 </span><span id="nEl">0:00</span></span><button type="button" class="spk" id="bSpk" hidden>다음 분<small>시간 새로</small></button><button type="button" class="spk" id="bTake" hidden>천천히<small>한 번만</small></button><button type="button" class="spk" id="bPjStop" hidden>영상 멈춤<small>GO 는 쉬어요</small></button><button type="button" class="spk" id="bPjRe" hidden>영상 처음부터<small>앞부분부터 다시</small></button><button type="button" class="spk" id="bMrStop" hidden>MR 멈춤<small>GO 는 쉬어요</small></button><button type="button" class="spk" id="bMr" hidden>MR 처음부터<small>앞부분부터 다시</small></button><span id="nTo">0:00</span></div><!-- [BLESS_PER_SPEAKER] 덕담 · 다음 분께 마이크를 건넬 때 -->
       </div>
     </div>
     <div class="up">
@@ -802,9 +841,10 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
       <button class="main" id="mBtn">시작 <small>길게 누르면 전체 정지</small></button>
       <div>
         <div class="sub3">
-          <button id="bWait" disabled>재생 안 됨<small>사진 시간으로 미룸</small></button><!-- ★[WAIT_CLIP_OFF_1016] 대기 클립(49 · WAIT_BRIDGE_RETIRED 9/6) 판 없음 · 되살리지 말 것 -->
+          <button id="bFade" type="button">서서히 줄이기<small>3초 · 음악만</small></button><!-- ★[CON_FADE_BTN_1205 2026-12-05 6-0 · 2-0 18:27] 순서 = 서서히 줄이기 · 음악만 멈춤 · 뒤로 · 재생 안 됨 · 말(나레이션)은 줄이지 않는다 · 끝나면 «음악만 멈춤» 켜짐으로 이어진다 -->
           <button id="bMute" aria-pressed="false">음악만 멈춤<small>말은 그대로</small></button><!-- [MUTE_PRESSED_1115] 누름 상태 = aria-pressed · 켜진 동안 아랫줄 «지금 멈춰 있음» -->
           <button id="bBack">뒤로<small>한 칸 되돌림</small></button>
+          <button id="bWait" disabled>재생 안 됨<small>사진 시간으로 미룸</small></button><!-- ★[WAIT_CLIP_OFF_1016] 대기 클립(49 · WAIT_BRIDGE_RETIRED 9/6) 판 없음 · 되살리지 말 것 -->
         </div>
         <p class="bed-err" id="bedErr" role="status" hidden></p><!-- [DETAIL_R3_1101 ②] 곡 파일을 못 열면 빨간 한 줄 -->
         <!-- ★★[AUTO_ONLY_1031 검토 177 사장님 «당일 소리는 식순에서 자동으로 나오는 나레이션만»] 이 판은 소리를 틀지 않는다 — 연출 글은 디렉터가 말로 읽는 메모다(녹음 · 파일 · 번호는 그대로 · clip-status MANUAL_OFF).
@@ -1307,13 +1347,14 @@ var gSong = null, gLim = null;
 function songGainSet(on){ var g = on ? Math.pow(10, (+PARAM.songGain || 0) / 20) : 1; if (gSong && AC) gSong.gain.setTargetAtTime(g, AC.currentTime, .05); }
 function vol(){ return (+$('#vol').value) / 100; }
 function applyMaster(){
+  if (typeof FADE !== 'undefined' && FADE.on) { if (!(gMaster && AC)) bedVolFb(); return; }   // [CON_FADE_BTN_1205] 줄이는 3초 동안은 줄이기가 크기를 쥔다
   if (gMaster && AC) gMaster.gain.setTargetAtTime(muted ? 0.0001 : vol(), AC.currentTime, .05);
   else bedVolFb();
 }
 /* ★[DETAIL_R4_1101 ③] Web Audio 를 못 쓰는 대체 경로 — 재생기 둘(aBgm · aBgm2) 모두에 지금 덕킹 · 음소거 · 볼륨을 건다(들리는 쪽만 · 다른 쪽은 0)
      종전엔 aBgm 만 바꿔, 활성 재생기가 aBgm2 일 때 −20 덕킹 · «음악만 멈춤» 뒤에도 0.7 그대로 흘렀다 */
 var duckG = 1;
-function fbVol(){ return Math.min(1, duckG * (muted ? 0 : vol())); }
+function fbVol(){ return Math.min(1, duckG * (muted ? 0 : vol()) * ((typeof FADE !== 'undefined' && FADE.on) ? Math.max(0, 1 - FADE.u) : 1)); }   // [CON_FADE_BTN_1205] 대체 경로도 3초에 줄인다
 /* ★[B2_EUM08] 대체 경로(Web Audio 없음)의 끝내기 — 지금 크기에서 ms 동안 최저까지 · 걸음마다 음소거 · 볼륨 슬라이더를 다시 읽는다(bedVolFb) · 진행은 시작 시각 기준 · 새 크기 명령 · 새 시작 · 끝 정리에서 무효(FBF.tk) */
 var FBF = { tk: 0, iv: null };
 function fbFade(from, to, ms){ if (gBgm && AC) return; var tk = ++FBF.tk, t0 = Date.now(); clearInterval(FBF.iv);
@@ -2206,11 +2247,17 @@ function runProg(sec, done, fromSec){
     var el = Date.now() - t0, r = Math.min(1, el / ms);
     $('#nProg').firstElementChild.style.width = (r * 100) + '%';
     $('#nEl').textContent = fmt(el / 1000);
-    $('#nTo').textContent = fmt(sec);
+    tmTo(sec, el / 1000);   // [CON_REMAIN_1205]
     if (r >= 1) { clearInterval(progT); progT = null; progS = null; if (done) done(); }
   }, 200);
-  $('#nTo').textContent = fmt(sec);
+  tmTo(sec, fromSec || 0);   // [CON_REMAIN_1205]
 }
+/* ★[CON_REMAIN_1205 2026-12-05 6-0 · 2-0 18:27] 오른쪽 = «남은 1:18»(30초 이하 인장색) · 사람 순서(GO 를 기다리는 사람 구간 · 막대가 저절로 넘기지 않음)는 «사람 순서 · 약 2분»(어림 없으면 비움) · 고객 미리 듣기는 종전 전체 길이 */
+function tmTo(sec, el){ var t = $('#nTo'); if (!t) return;
+  if (GUEST) { t.textContent = fmt(sec); return; }
+  var c = (R && cur >= 0) ? cueAt(cur) : null;
+  if (phase === 'live' && c && c.live && !(progS && progS.done)) { var e = +c.live.est || 0; t.textContent = e > 0 ? '사람 순서 · 약 ' + (e < 60 ? Math.max(10, Math.round(e / 10) * 10) + '초' : Math.round(e / 60) + '분') : '';   /* 1분이 안 되면 10초 단위(8초를 «약 1분»이라 하지 않는다) */ t.classList.remove('low'); return; }
+  var left = Math.max(0, Math.ceil((+sec || 0) - (+el || 0))); t.textContent = '남은 ' + fmt(left); t.classList.toggle('low', left <= 30); }
 
 function setPill(kind, why){
   // ★GUEST_SKIN — 고객 화면에는 '문안 카드 · 녹음 없음'을 띄우지 않는다.
@@ -2255,6 +2302,7 @@ function fire(i, opt){
   cur = i; fired[i] = true; GWHY = null;   // [GUEST_WHY] 새 순서 — 앞 판(다시 듣기 · 이전)의 까닭이 남지 않게
   var c = resolve(R.cues[i]);
   try { $('#nProg').firstElementChild.style.width = '0%'; $('#nEl').textContent = fmt(0); $('#nTo').textContent = fmt(c.est || 0); } catch (e) {}   /* ★[CARD_PROG_RESET_N20_1118 NIGHT20 #04] 새 순서 = 새 막대 — 종전엔 소리가 나기 전(음악이 먼저 오르는 3 ~ 6초 · 개식 · 화촉 등)과 첫 0.2초 동안 앞 순서 값이 남아 «0:25 / 0:04» · 막대 가득이 새 카드 아래 보였다 · clearT 가 앞 막대 타이머는 이미 멈췄다 */
+  try { tmTo(c.est || 0, 0); } catch (e) {}   // [CON_REMAIN_1205] 새 카드 = «남은 m:ss» 꼴로(고객 미리 듣기는 종전 전체 길이)
   if (ESD.paused && !ESD.run) { if (esdIn(c) && !esdMain(c)) esdResume(); else ESD.paused = null; }   /* ★[B2_K16] 정지 뒤 입장 묶음의 다음 큐(도착 · 맞절)를 바로 내면 곡을 이어 그 큐 크기로(도착 = 잦아듦) · 묶음 밖이면 버린다 */
   if (ESD.run && (!esdIn(c) || esdMain(c))) esdStop(esdMain(c) ? 0.3 : (ES ? ES.OUTF : 4));
   else if (ESD.run && i !== ESD.run.i) esdVoiceCut(ESD.run);   /* ★[ENTRY_VOICE_CUT_1115] 입장 묶음 안의 다음 큐(도착 · 맞절)로 넘기면 장면 목소리(입장 멘트 · 구호)는 0.15초에 멈춘다 — 곡은 그대로(입장 장면 규칙) */   // [ENTRY_SCENE_DAY] 입장 묶음을 떠나면 곡은 4초에 걸쳐 잦아든다(배경음은 아래 duckTo 로 돌아온다)
@@ -3046,7 +3094,19 @@ $('#bWait').onclick = function(){
 
 /* ★[AUTO_ONLY_1031 검토 177 사장님 «당일 소리는 식순에서 자동으로 나오는 나레이션만»] 체인 밖 재생(playLoose)은 걷었다 — 촬영 연출 판은 글 메모 · 되살리지 말 것 */
 
+/* ★★[CON_FADE_BTN_1205 2026-12-05 6-0 · 2-0 18:27] «서서히 줄이기» — 음악 마스터(gMaster · 곡 · 입장 곡 · 축가 반주가 지나는 길)만 3초에 최저로 · 말(나레이션 · 입장 대사)은 마스터 밖이라 그대로
+     끝나면 «음악만 멈춤» 켜짐(aria-pressed)으로 이어진다 · 다시 키우기 = «음악만 멈춤» 한 번 더 · 줄이는 중 «음악만 멈춤» = 바로 멈춤 · 전체 정지는 큰 단추 길게 누름 그대로 · 고객 미리 듣기 멈춤(gPause)과 섞지 않는다 */
+var FADE_S = 3, FADE = { on: false, u: 0, tk: 0, iv: null };
+function fadePaint(){ var b = $('#bFade'); if (!b) return; b.style.setProperty('--fade', (FADE.on ? Math.round(FADE.u * 100) : 0) + '%'); b.disabled = !!(muted && !FADE.on); }
+function fadeStop(){ if (FADE.on) { FADE.tk++; clearInterval(FADE.iv); FADE.on = false; FADE.u = 0; if (gMaster && AC) { try { var g = gMaster.gain, n = AC.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); } catch (e) {} } } fadePaint(); }
+function fadeGo(){ if (FADE.on || muted) return; var tk = ++FADE.tk, t0 = Date.now(); FADE.on = true; FADE.u = 0;
+  if (gMaster && AC) { try { var g = gMaster.gain, n = AC.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(0.0001, n + FADE_S); } catch (e) {} }
+  FADE.iv = setInterval(function(){ if (FADE.tk !== tk) { clearInterval(FADE.iv); return; } FADE.u = Math.min(1, (Date.now() - t0) / (FADE_S * 1000)); if (!(gMaster && AC)) bedVolFb(); fadePaint();
+    if (FADE.u >= 1) { clearInterval(FADE.iv); FADE.on = false; FADE.u = 0; muted = false; $('#bMute').onclick(); } }, 50);
+  fadePaint(); }
+$('#bFade').onclick = function(e){ if (e && e.detail > 0) { try { this.blur(); } catch (x) {} } fadeGo(); };   // [PRESENTER_BLUR_1130] 꼴 — 포인터로 누른 뒤 손을 뗀다
 $('#bMute').onclick = function(){
+  if (FADE.on) { fadeStop(); muted = false; }   // [CON_FADE_BTN_1205] 줄이는 중에 누르면 바로 멈춤(켜짐)
   muted = !muted;
   $('#bMute').classList.toggle('on', muted);
   /* ★[MUTE_PRESSED_1115 2026-11-15 BGM 섹션 · GPT 라운드 2 새 12] 켜짐 · 꺼짐이 같은 글이고 aria-pressed 가 없었다 — 누름 상태를 화면 읽기에도 알리고 켜진 동안 아랫줄 한 줄이 상태를 말한다(알림은 3초 뒤 사라진다) · 글 길이는 비슷하게(단추 높이 고정) */
@@ -3054,6 +3114,7 @@ $('#bMute').onclick = function(){
   if (gMaster && AC) gMaster.gain.setTargetAtTime(muted ? 0.0001 : vol(), AC.currentTime, .4);
   else bedVolFb();   // [DETAIL_R4_1101 ③]
   toast(muted ? '음악만 멈췄습니다 · 말은 그대로 나갑니다' : '음악을 다시 올립니다');
+  fadePaint();   // [CON_FADE_BTN_1205] 멈춘 동안 «서서히 줄이기»는 쉰다
 };
 
 /* ★★[BACK_DROP_OPEN_1115 2026-11-15 BGM 섹션 · GPT 라운드 2 새 04] «뒤로» — 떠난 큐가 건 구간 곡 요청이 아직 열리는 중이면(파일이 늦게 열림 · 예: 정적 뒤 화촉 곡 1.3초) 거둔다.
@@ -3145,12 +3206,14 @@ setInterval(tick, 1000);
    6. 시작 / 나가기
    ───────────────────────────────────────────────────── */
 $('#go').onclick = function(){
+  if (pckGate()) return;   // [CON_PRECHECK_1205] 현장 판(?pck=1) — 진행 화면 전에 점검 한 장
   if (GUEST && S_BAD) { gStop('미리 듣기 주소가 잘렸어요 · 마이페이지에서 다시 열어 주세요 (코드 L7)'); return; }   // [GUEST_LINK_CUT]
   rehApply();   // [REHEARSAL] 이 기기 프로필 값을 엔진 PARAM 에 얹고 큐를 만든다(미리 듣기는 기본값)
   try { R = RitualCue.build(S, {mode:MODE}); }
   catch(e){ if (GUEST) { try { console.warn('preview build', e); } catch (x) {} R = null; gStop('미리 듣기를 만들지 못했어요 · 마이페이지에서 다시 열어 주세요 (코드 L9)'); return; } toast('순서를 만들 수 없습니다: ' + e.message); return; }   /* ★[GUEST_BUILD_FAIL 2026-10-07 1라운드 점검] 고객 화면에 영어 예외 글(TypeError …) · 디렉터 말투를 띄우지 않는다 — 인트로로 돌아가 까닭 한 줄(L9) · 예외는 콘솔에만 */
   GWHY = null; gUnlockOff();   // [GUEST_WHY] 새로 들을 때 앞 판의 까닭 · 대기를 걷는다
   resetRun();
+  fadeStop();   // [CON_FADE_BTN_1205] 앞 판에서 줄이던 것은 거둔다
   esdStop(0.05); esdPrepVoice();   // [ENTRY_SCENE_DAY] 입장 대사를 미리 풀어 둔다(GO 때 기다리지 않게 · 설정을 바꿨으면 그 판으로)
 
   var tv = $('#tStart').value;
@@ -3318,6 +3381,58 @@ if (RPK_ON) { try { rpkWrap(); } catch (e) {}
   RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach(); }).then(function(){ rpkPaint(); return rpkFresh(); }).then(function(){ rpkPaint(); }, function(){});
   setInterval(function(){ if (cur >= 0 || RPK.busy) return; var sg = ''; try { sg = MODE + '|' + RitePack.sHash(S) + '|' + JSON.stringify(RF_ST) + '|' + ESD.st + '|' + (ESD.mr ? ESD.mr.st : '') + '|' + (typeof SMR !== 'undefined' && SMR ? SMR.st : '') + '|' + Object.keys(SEGF).length; } catch (e) {} if (sg === RPK.sig) return; RPK.sig = sg; rpkPaint(); }, 1500); }   // [RPK_LIGHT_1130] 바뀐 것이 있을 때만 다시 그린다   // 시작 전에만 다시 센다(받는 줄의 상태가 바뀌면 따라가게)
 window.__rpk = function(){ return { on: RPK_ON, m: RPK.m, miss: RPK.miss || [], busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
+/* ★★[CON_PRECHECK_1205 2026-12-05 6-0 · 2-0 18:27] 예식 전 점검 한 장 — 현장 판(MODE console · 고객 미리 듣기 아님) · 스위치 ?pck=1(꺼진 채 들어간다)
+     «시작»(두 분 소리 받기 기다림이 끝난 뒤) → 이 화면 → «점검 끝 · 진행 화면으로»(보이는 줄이 모두 ✔) 또는 «점검 건너뛰기(기록 남음)» → 진행 화면
+     ① 소리 받기 = 이 판이 받아 둘 소리(두 분 소리 · 입장 곡 · 예식 팩 나레이션)의 받은 수 · 못 받으면 «! n개 못 받음 [다시 받기]»
+     ② 스피커 시험 = 말이 나가는 길(나레이션과 같은 출력)로 짧은 시험음 → «들렸어요» / «안 들려요»(안 들리면 «볼륨 · 선 연결 확인»)
+     ③ 예식 팩 = 신랑 · 신부 · 날짜 · 팩 판을 보고 [맞아요] · 예식 팩 스위치(?rpk=1)가 꺼져 있으면 줄을 숨긴다
+     기록 = 이 기기(localStorage me_con_pck · 최근 20번) · 글은 모두 textContent */
+var PCK_ON = !GUEST && MODE === 'console' && QS.get('pck') === '1';
+var PCK = { done: false, open: false, spk: '', pack: false, iv: null, snd: null };
+function pckRow(id, st, v){ var r = $(id); if (!r) return; r.setAttribute('data-st', st); var m = r.querySelector('.pst'); if (m) m.textContent = st === 'ok' ? '✔' : st === 'bad' ? '!' : '…'; var t = r.querySelector('.pv'); if (t) t.textContent = v; }
+function pckSndOf(h){ var tot = 0, ok = 0, bad = 0, wait = 0, rf = 0, pk = 0, add = function(x){ tot++; if (x === 'ok') ok++; else if (x === 'bad') bad++; else wait++; };
+  rfKeys().forEach(function(k){ var x = RF_ST[k]; if (x) add(x === 'ok' ? 'ok' : x === 'fail' ? 'bad' : 'wait'); else if (RF_SKIP) add('bad'); if (x === 'fail' || (!x && RF_SKIP)) rf++; });
+  if (esdWant()) { add(ESD.st === 'ok' ? 'ok' : ESD.st === 'fail' ? 'bad' : 'wait'); if (ESD.st === 'fail') rf++; }
+  if (RPK_ON && h) rpkNeedN().forEach(function(it){ var y = h[it.key] ? 'ok' : 'bad'; add(y); if (y === 'bad') pk++; });
+  return { tot: tot, ok: ok, bad: bad, wait: wait, rf: rf, pk: pk }; }
+function pckPaint(){ if (!PCK.open) return;
+  var p = RPK_ON ? rpkHave() : Promise.resolve(null);
+  p.then(function(h){ if (!PCK.open) return; var n = pckSndOf(h); PCK.snd = n;
+    pckRow('#pckSnd', n.bad ? 'bad' : n.wait ? 'wait' : 'ok', !n.tot ? '받아 둘 소리 없음' : n.bad ? n.bad + '개 못 받음 · ' + n.ok + ' / ' + n.tot + ' 받음' : n.ok + ' / ' + n.tot + ' 받음' + (n.wait ? ' · 받는 중' : ''));
+    $('#pckSndRe').hidden = !n.bad;
+    pckRow('#pckSpk', PCK.spk === 'yes' ? 'ok' : PCK.spk === 'no' ? 'bad' : 'wait', PCK.spk === 'yes' ? '들렸어요' : PCK.spk === 'no' ? '볼륨 · 선 연결 확인' : PCK.spk === 'ask' ? '시험 소리가 들렸나요?' : '시험 소리를 내 보세요');
+    $('#pckTone').hidden = PCK.spk === 'ask'; $('#pckTone').textContent = PCK.spk ? '다시 시험' : '시험 소리 내기'; $('#pckHeard').hidden = $('#pckNot').hidden = PCK.spk !== 'ask';
+    var pr = $('#pckPack'); pr.hidden = !RPK_ON;
+    if (RPK_ON) { var nm = (S && S.names) || {}, cl = function(x){ return String(x || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20); }, g = cl(nm.groom), b = cl(nm.bride), w = pckDay(RF_WED), m = RPK.m, sh = RitePack.sHash(S);
+      var ln = '신랑 ' + (g || '이름 없음') + ' · 신부 ' + (b || '이름 없음') + ' · ' + (w || '날짜 없음') + ' · ' + (m && m.at ? '팩 판 ' + (m.sHash || '-') + '·' + (m.nVer || '-') : '팩 없음');
+      var stale = !!(m && m.sHash && m.sHash !== sh);
+      if (!m || !m.at || stale) PCK.pack = false;
+      pckRow('#pckPack', (!m || !m.at || stale) ? 'bad' : PCK.pack ? 'ok' : 'wait', ln + (stale ? ' · 식순이 바뀌었어요' : ''));
+      $('#pckPackGet').hidden = !!(m && m.at && !stale); $('#pckPackGet').textContent = m && m.at ? '다시 받기' : '예식 팩 받기'; $('#pckPackGet').disabled = !!RPK.busy; $('#pckPackOk').hidden = !(m && m.at && !stale) || PCK.pack; }
+    var all = [].slice.call(document.querySelectorAll('#pck .prow')).filter(function(r){ return !r.hidden; }).every(function(r){ return r.getAttribute('data-st') === 'ok'; });
+    $('#pckGo').disabled = !all; }); }
+function pckDay(ymd){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || '')); if (!m) return ''; var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return (+m[2]) + '월 ' + (+m[3]) + '일(' + '일월화수목금토'.charAt(d.getUTCDay()) + ')'; }
+function pckLog(skip){ try { var L = JSON.parse(localStorage.getItem('me_con_pck') || '[]'); if (!Array.isArray(L)) L = []; var n = PCK.snd || {};
+  L.push({ at: Date.now(), skip: !!skip, q: String(QS.get('rf') || '').slice(0, 20), snd: [n.ok || 0, n.tot || 0, n.bad || 0], spk: PCK.spk || '', pack: RPK_ON ? (PCK.pack ? 'ok' : 'no') : 'off' }); localStorage.setItem('me_con_pck', JSON.stringify(L.slice(-20))); } catch (e) {} }
+function pckClose(skip){ pckLog(skip); PCK.done = true; PCK.open = false; clearInterval(PCK.iv); $('#pck').hidden = true; $('#go').click(); }
+function pckGate(){ if (!PCK_ON || PCK.done) return false; if (PCK.open) return true; PCK.open = true; $('#pck').hidden = false; pckPaint(); clearInterval(PCK.iv); PCK.iv = setInterval(pckPaint, 700); try { $('#pckGo').focus(); } catch (e) {} return true; }
+/* 시험 소리 — 말이 나가는 길(AC.destination · 음악 마스터 · 음악만 멈춤 · 서서히 줄이기와 무관) · 두 음 1초 · 소리 장치가 없으면 «!» */
+function pckTone(){ try { audioOn(); } catch (e) {} if (!AC) { PCK.spk = 'no'; toast('소리를 열지 못했어요 (코드 M6)'); pckPaint(); return; }
+  try { if (AC.state === 'suspended') AC.resume(); var t = AC.currentTime + 0.05, gn = AC.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.connect(AC.destination);
+    [[660, 0], [880, 0.45]].forEach(function(f){ var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f[0]; o.connect(gn); o.start(t + f[1]); o.stop(t + f[1] + 0.42); });
+    gn.gain.exponentialRampToValueAtTime(0.35, t + 0.04); gn.gain.setValueAtTime(0.35, t + 0.8); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); PCK.tones = (PCK.tones || 0) + 1; } catch (e) { PCK.spk = 'no'; pckPaint(); return; }
+  PCK.spk = 'ask'; pckPaint(); }
+if (PCK_ON) {
+  $('#pckTone').onclick = pckTone;
+  $('#pckHeard').onclick = function(){ PCK.spk = 'yes'; pckPaint(); };
+  $('#pckNot').onclick = function(){ PCK.spk = 'no'; pckPaint(); };
+  $('#pckSndRe').onclick = function(){ var n = PCK.snd || {}; if (n.rf) { try { rfAgainRun(); } catch (e) {} } if (n.pk && RPK_ON) { try { rpkGet(); } catch (e) {} } pckPaint(); };
+  $('#pckPackGet').onclick = function(){ try { rpkGet(); } catch (e) {} pckPaint(); };
+  $('#pckPackOk').onclick = function(){ PCK.pack = true; pckPaint(); };
+  $('#pckGo').onclick = function(){ if (!this.disabled) pckClose(false); };
+  $('#pckSkip').onclick = function(){ pckClose(true); };
+}
+window.__pck = function(){ return { on: PCK_ON, open: PCK.open, done: PCK.done, spk: PCK.spk, pack: PCK.pack, tones: PCK.tones || 0, snd: PCK.snd, log: (function(){ try { return JSON.parse(localStorage.getItem('me_con_pck') || '[]'); } catch (e) { return []; } })() }; };   // 읽기 전용 · 검사(con-prep)가 본다
 paint();
 try { mcPaint(); } catch (e) {}   // [MC_LINE_1205]
 try { rehPaint(); } catch (e) {}   // [REHEARSAL]
