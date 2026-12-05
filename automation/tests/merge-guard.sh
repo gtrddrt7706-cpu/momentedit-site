@@ -25760,4 +25760,5 @@ chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
 chk 'var ON = false;   /\* \[MC_MODE_ON\]' assets/mc-mode.js 1
 chk 'MC_MODE_1205' order-preview.html 5
 chk 'mc-mode.js?v=' order-preview.html 1
+chk 'MC.ON ? MC_KB :' api/_ritual-kb.js 2   # [MC_MODE_1205 부장 15:10 · 15:11] 식순 AI 지식 두 자리(full 247 · lite 312)는 빌더 스위치와 같이 바뀐다(꺼짐 = 종전 글 · 켬 = 2-0 글)
 if command -v node >/dev/null 2>&1; then node scripts/audit/mc-mode.mjs >/dev/null 2>&1; _mcm=$?; if [ "$_mcm" = 1 ]; then echo 'FAIL mc-mode: 식순 빌더 «진행 방식»(꺼짐 = 그대로 · 켬 = 시안 A 글 · 바꾸기 · 이름 칸 · 요약 mc · ④ 확인 줄) — node scripts/audit/mc-mode.mjs'; fail=1; fi; fi

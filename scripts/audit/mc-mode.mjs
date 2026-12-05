@@ -3,6 +3,7 @@
 //   ① 켜면 ② «예식 흐름» 머리 바로 아래 카드 — 시안 A 글 그대로 «진행 방식» · «지금: 안내 목소리로 진행해요 · 바꾸기» · 작은 글 · 눌린 모양 없음
 //   ② «바꾸기» → S.mc = '지인 사회자' · «지금: 지인 사회자와 함께해요 · 바꾸기» · 이름 칸(선택 · 연락처 칸 없음) · «사회 대본 보기» · «링크 복사» · 작은 글 · 누른 단추는 제자리
 //   ③ 이름 → S.mcName(20자) · 저장 꾸러미 꼭대기 mc = '지인 사회자'(MC_TWO_1201 두 말 · 부장 15:06 rd.mc) · 요약에 mc · 이름 없음 · 다시 «바꾸기» → '없음'
+//   ⑥ 식순 AI 지식(api/_ritual-kb.js) 두 자리 — 꺼짐 = 종전 «사회자(MC) … 옵션은 없다» · 켬 = 2-0 글(부장 15:11) 두 자리 · 옛 글 없음(스위치와 같이 바뀜)
 //   ⑤ 마이페이지 _ritDraft — 초안 {_v:3, S, summary} + rd.mc(두 말만 · 없으면 종전 초안 그대로) · 저장 세 곳이 이 함수를 쓴다
 //   ④ ④ 완성 맨 아래(«이대로 저장하기» 바로 위) «진행: 안내 목소리 · 바꾸기» / «진행: 지인 사회자 · 바꾸기» · 390 가로 넘침 없음 · 쪽 오류 없음
 //   --selftest = 스위치를 켜 두고 · 요약 지킴을 걷고 · 글 한 줄을 바꿔 놓고 빨개지는지 본다(죽은 검사 막기)
@@ -33,6 +34,14 @@ const A = { h: '진행 방식', narr: '지금: 안내 목소리로 진행해요 
   ok('마이페이지 _ritDraft — mc 없으면 종전 초안 그대로 · 두 말이면 rd.mc · 두 말 밖은 안 싣는다', !!f && j({ S: S0, summary: sm }) === JSON.stringify({ _v: 3, S: S0, summary: sm }) && j({ S: S0 }) === JSON.stringify({ _v: 3, S: S0, summary: {} })
     && f({ S: S0, mc: '지인 사회자' }).mc === '지인 사회자' && f({ S: S0, mc: '없음' }).mc === '없음' && !('mc' in f({ S: S0, mc: '<b>x' })), m ? '' : '함수 없음');
   ok('마이페이지 저장 세 곳이 _ritDraft 로 초안을 짓는다(옛 꼴 남지 않음)', (MP.match(/draft:_ritDraft\(d\.data\), done:(false|true)/g) || []).length === 3 && !/draft:\{_v:3, S:d\.data\.S/.test(MP)); }
+{ const Mod = require('node:module'), KBF = path.join(ROOT, 'api/_ritual-kb.js'), MCF = path.join(ROOT, 'assets/mc-mode.js');
+  let KSRC = fs.readFileSync(KBF, 'utf8'); if (SELF) KSRC = KSRC.replace("${MC.ON ? MC_KB : '사회자(MC) 옵션은 없다.'}", '사회자(MC) 옵션은 없다.');
+  const kb = (on) => { const real = require(MCF), k = require.resolve(MCF), keep = require.cache[k]; require.cache[k] = { id: k, filename: k, loaded: true, exports: Object.assign({}, real, { ON: on }) };
+    try { const m = new Mod(KBF); m.filename = KBF; m.paths = Mod._nodeModulePaths(path.dirname(KBF)); m._compile(KSRC, KBF); return m.exports.full + '\n' + m.exports.lite; }   /* 247 = 자세한 판(full · POLICY) · 312 = 계약 전 축약판(lite) */ finally { require.cache[k] = keep; } };
+  const NEW = '사회는 기본으로 안내 목소리(나레이션)가 맡고, 원하면 지인 사회자를 추가 요금 없이 세울 수 있다(스튜디오가 섭외하지는 않는다). 지인 사회자 판이면 장내 안내 5묶음만 방송으로 나간다.';
+  const cnt = (t, x) => t.split(x).length - 1, off = kb(false), on = kb(true);
+  ok('식순 AI 지식(full · lite) — 꺼짐 = 종전 두 자리 · 켬 = 2-0 글 두 자리 · 켜면 «사회자(MC) … 옵션은 없다» 없음', cnt(off, '사회자(MC) 진행 옵션은 없다.') === 1 && cnt(off, '사회자(MC) 옵션은 없다.') === 1 && cnt(off, NEW) === 0
+    && cnt(on, NEW) === 2 && !/사회자\(MC\)[^\n]{0,4}옵션은 없다/.test(on), JSON.stringify({ off: [cnt(off, '사회자(MC) 진행 옵션은 없다.'), cnt(off, '사회자(MC) 옵션은 없다.'), cnt(off, NEW)], on: cnt(on, NEW) })); }
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const port = srv.address().port;
