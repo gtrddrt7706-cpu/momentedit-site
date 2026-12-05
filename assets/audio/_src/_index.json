@@ -5061,7 +5061,7 @@
    "text": "앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다.",
    "voice": "우성",
    "when": "2026-12-05",
-   "from": "151 원본 무손실 문장 2(docs tmp/candle-src-1205 · HOST_ARRIVAL_1205)"
+   "from": "151 원본 무손실 문장 2(docs tmp/candle-src-1205 · CANDLE4_1205)"
   },
   "92_narr-candle-in-parents#0": {
    "text": "두 사람에게 삶의 첫 기둥이신 분들이, 오늘은 먼저 앞에 서십니다.",
@@ -5107,7 +5107,7 @@
    "text": "앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다.",
    "voice": "우성",
    "when": "2026-12-05",
-   "from": "151 원본 무손실 문장 2(docs tmp/candle-src-1205 · HOST_ARRIVAL_1205)"
+   "from": "151 원본 무손실 문장 2(docs tmp/candle-src-1205 · CANDLE4_1205)"
   },
   "95_narr-candle-out#0": {
    "text": "두 가정의 따뜻한 마음이 하나의 불꽃이 되었습니다.",
@@ -5149,20 +5149,8 @@
    "voice": "우성",
    "when": "2026-10-22",
    "keepGap": true
-  },
-  "390_guest-w-arrival-host#0": {
-   "text": "발걸음해 주신 여러분, 고맙습니다.",
-   "voice": "문정",
-   "when": "2026-12-05",
-   "from": "297 원본 무손실 문장 0(12/04 문정 판 · docs tmp/candle-src-1205)"
-  },
-  "390_guest-w-arrival-host#1": {
-   "text": "사진은 편하게, 마음껏 담아 주세요.",
-   "voice": "문정",
-   "when": "2026-12-05",
-   "from": "297 원본 무손실 문장 2(12/04 문정 판 · docs tmp/candle-src-1205)"
   }
  },
- "_언제": "2026-12-05 · 960자리",
+ "_언제": "2026-12-05 · 958자리",
  "_왜통낭독": "[LETTER_WHOLE_TAKE] 43_parents-letter 는 통낭독이라 이 창고에 자리를 두지 않는다 — scripts/lib/whole-take.mjs 참고"
 }

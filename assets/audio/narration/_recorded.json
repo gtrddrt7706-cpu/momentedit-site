@@ -1787,12 +1787,6 @@
    "voice": "우성",
    "layer": 6,
    "splice": "CLOSE_C_GO_1122 · 187 구령 앞에 CLOSE_C_TUNE r1 · 구령 앞 1.2초"
-  },
-  "390_guest-w-arrival-host": {
-   "text": "발걸음해 주신 여러분, 고맙습니다. 사진은 편하게, 마음껏 담아 주세요.",
-   "voice": "문정",
-   "layer": 1,
-   "splice": "HOST_ARRIVAL_1205 · 297 문장 0 · 2(12/04 문정 판 원본 무손실 · 사이 1.45초)"
   }
  }
 }
