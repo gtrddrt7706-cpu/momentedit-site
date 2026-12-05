@@ -1010,7 +1010,11 @@ h3.sec-l.wr-top{margin:26px 0 0;font-size:16px;line-height:1.3;letter-spacing:0;
 .pk-act-h{font-size:14px;font-weight:600;color:var(--gold-deeper);margin:0;line-height:1.4}
 .pk-act-d{font-size:12.5px;color:var(--light);margin:0 0 8px;line-height:1.45}
 .pk-lead{margin:0 0 14px;font-size:14px;line-height:1.7;color:var(--sub);word-break:keep-all}   /* [PHOTO_SCENE_1031] */
-.pk-scnote{font-size:12.5px;color:var(--light);margin:8px 0 0;line-height:1.5;text-align:right}   /* [PICK_FLOW_ONE_1106] 칸 그림의 설명 · 오른쪽 작은 글씨 */   /* [SCENE_NOTE_1023] 칸 아래 한 줄 · 작게 */
+/* ★★[SCENE_TAG_1130 J-1129-226 ③ · 대표님 11/30 20:05 «영상 우측 하단에 각각 나오게» · 20:06 «클릭하면 나오는 영상에»] 칸 목록 아래 «이해를 돕는 연출 장면이에요» 한 줄은 걷었다(SCENE_NOTE_1023 · SCNOTE_OWN_LINE_1130 을 이 결정이 바꿈) — 되살리기 금지 — 11/30 대표님 · «연출 장면»은 돌고 있는 장면 영상 오른쪽 아래에만(.scn-tag) */
+.scn-tag{position:absolute;right:8px;bottom:8px;z-index:2;padding:3px 7px;border-radius:4px;background:rgba(28,27,25,.62);color:#fff;font-size:11px;line-height:1.3;letter-spacing:.02em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s ease-out}   /* [SCENE_TAG_1130] 먹빛 반투명(크게 보기 상태 줄 .lf-stx 와 같은 바탕) · 11px · «AI» 낱말 없음(AI_LABEL_OFF) */
+video.on~.scn-tag{opacity:1}   /* [SCENE_TAG_1130] 영상이 도는 동안만(VID_REST_THUMB 의 .on) — 멈추거나 끝나 깔린 사진(lv-still · pv-still)과 카드 썸네일에는 없다 */
+@media (prefers-reduced-motion:reduce){.scn-tag{transition:none}}
+.lf-vwrap .lf-stx{right:84px}   /* [SCENE_TAG_1130] 크게 보기 상태 줄이 오른쪽 아래 «연출 장면»과 겹치지 않게 */
 .pk-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pk-tile{position:relative;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .pk-tile.on,.pk-tile.fix{border-color:var(--gold);background:var(--tile-on)}
@@ -1186,8 +1190,7 @@ body.pvopen{overflow:hidden}   /* [PV_ACT_STICKY] 창이 열린 동안 뒤 쪽�
   .pk-fp>.pk-fp-main{grid-column:1;grid-row:1}
   .pk-fp>.pk-side{grid-column:2;grid-row:1 / span 2}
   .pk-fp>.op-note{grid-column:1;grid-row:2;margin-top:0;align-self:start}   /* [NOTE_UNDER] PC 는 그림 아래 */
-  .pk-acts{gap:18px;margin-bottom:48px}
-  .pk-scnote{padding-left:168px;margin:-38px 0 30px}   /* [PICK_FLOW_ONE_1106] 오른쪽 정렬 · 칸 줄 아래 여백 안 */   /* [SCENE_NOTE_1023] PC 는 칸 줄과 왼쪽을 맞춘다(이름 칸 150 + 사이 18) · 칸 아래 48 여백 안으로 올린다 */
+  .pk-acts{gap:18px;margin-bottom:48px}   /* [SCENE_TAG_1130] 칸 아래 한 줄을 걷어 옛 48 로 */
   .pk-act{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}
   .pk-act-h{font-size:14px;color:var(--accent)}
   .pk-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -5211,6 +5214,7 @@ function _vidRest(e){ var v=e.target; if(!v||v.tagName!=='VIDEO'||!v.closest||!v
 function _vidRestEnd(v,t){ var b=v.parentNode, st=b&&b.querySelector('.lv-still,.pv-still'), r=st&&st.getAttribute('data-rest'); if(!r) return;
   if(t==='ended'){ if(st.getAttribute('src')!==r){ st.setAttribute('data-first',st.getAttribute('src')); st.setAttribute('src',r); } return; }
   if(t==='playing'){ var f=st.getAttribute('data-first'); if(f&&st.getAttribute('src')===r&&v.currentTime<0.5){ st.setAttribute('src',f); st.removeAttribute('data-first'); } if(!st.__restWarm){ st.__restWarm=1; try{ var im=new Image(); im.decoding='async'; im.src=r; }catch(e){} } } }
+function _scnTag(){ return '<span class="scn-tag" aria-hidden="true">연출 장면</span>'; }   /* [SCENE_TAG_1130 11/30 대표님] 장면 영상 오른쪽 아래 «연출 장면» — 영상 바로 뒤에 둔다(CSS video.on~.scn-tag) · ② 장면 칸 · 크게 보기 · ① 창 · 목소리 창 네 곳이 이것 하나 */
 function _vrA(v){ return v&&v.rest?' data-rest="'+esc(v.rest)+'"':''; }   /* [VID_REST_END] 밑의 사진에 끝 장면 주소 */
 try{ ['playing','pause','ended'].forEach(function(t){ document.addEventListener(t,_vidRest,true); }); }catch(e){}
 /* [VID_REST_THUMB] 같은 영상이면 돌던 칸(썸네일 사진 + 영상)을 통째로 옮겨 끼운다 — 다시 그릴 때마다 사진을 새로 그리다 한 번 비지 않게(② _mkVidAfter · 크게 보기 LF_VID_KEEP · 목소리 창 _vuKeep) */
@@ -5248,10 +5252,10 @@ function _lVid(k,opt){
        종전 ② 영상은 틀 곳이 한 군데도 없었다(preload none · loop · aria-hidden · 누를 곳 없음) — 16편 모두 첫 장면 사진으로만 보였다. 크게 보기(연습)는 종전대로 소리 없이 반복. */
   /* ★[VID_AUTO_ONLY 2026-10-03 사장님] ② 장면의 누르는 기능(tabindex · 누르면 재생 · 멈춤 이름 · onclick · onkeydown) 금지 — 2026-10-03 사용자 지시로 삭제 · 쪽에 들어올 때 한 번만 돈다(_mkVidAfter) */
   /* [VID_REST_THUMB] 영상 밑에 썸네일 사진을 깐다 — 영상이 멈추거나 끝나면(_vidRest) 영상은 걷히고 이 사진이 그대로 남는다 */
-  if(v&&opt.tap) return '<div class="lv"'+_vfy(v)+'><img class="lv-still" src="'+esc(v.poster)+'"'+_vrA(v)+' alt=""><video muted playsinline preload="none" poster="'+esc(v.poster)+'" src="'+esc(v.mp4)+'" data-vk="'+esc(k)+'" aria-hidden="true"></video></div>';
+  if(v&&opt.tap) return '<div class="lv"'+_vfy(v)+'><img class="lv-still" src="'+esc(v.poster)+'"'+_vrA(v)+' alt=""><video muted playsinline preload="none" poster="'+esc(v.poster)+'" src="'+esc(v.mp4)+'" data-vk="'+esc(k)+'" aria-hidden="true"></video>'+_scnTag()+'</div>';
   /* ★[LVID_ONCE 2026-10-03 사장님 «여기 영상도 1회 재생될 수 있게 해 줘»] loop 없음 — ② 도 크게 보기도 한 번 돌고 마지막 장면에서 멈춘다(① 창 PV_VID_ONCE 와 같은 말).
      크게 보기는 순간마다 새 영상이 걸리고(LF_VID_KEEP · 같은 순간 안에서는 이어서), 나레이션이 길어도 끝 장면에 머문다 → ★2026-10-09 [VID_REST_THUMB] 끝나면 썸네일 사진으로 돌아가 그대로 — 반복 금지(사장님 «반복이 아니라 멈추게»). */
-  if(v) return '<div class="lv"'+_vfy(v)+'><img class="lv-still" src="'+esc(v.poster)+'"'+_vrA(v)+' alt=""><video muted playsinline preload="none" poster="'+esc(v.poster)+'" src="'+esc(v.mp4)+'" aria-hidden="true"></video></div>';   /* [VID_REST_THUMB] */
+  if(v) return '<div class="lv"'+_vfy(v)+'><img class="lv-still" src="'+esc(v.poster)+'"'+_vrA(v)+' alt=""><video muted playsinline preload="none" poster="'+esc(v.poster)+'" src="'+esc(v.mp4)+'" aria-hidden="true"></video>'+_scnTag()+'</div>';   /* [VID_REST_THUMB] */
   if(opt.mini) return '<div class="lv mini" aria-hidden="true"><span class="lv-dot"></span></div>';
   var c=(opt.art!==false)?clip(k==='_close'?'':k):'';
   if(c) return '<div class="lv art">'+c+'</div>';
@@ -6812,7 +6816,7 @@ function _vcUseSrc(key){ var v=(S.up||{})[key]; if(v&&typeof v==='object'&&v.src
    «주인공의 목소리»를 알려 주는 창이라 남의 목소리는 혼란만 준다. 만들기 전엔 들어 보기 대신 한 줄 · 만든 뒤엔 어떤 칩이든 두 분 목소리(만든 소리 → 그 자리 AI 읽기) */
 function _vuReady(key){ var w=_vcLineWho(key), st=VC.st||{}; return w==='both'?!!((st.groom||{}).ready&&(st.bride||{}).ready):!!((st[w==='bride'?'bride':'groom']||{}).ready); }   // [VU_OWN_VOICE] 이 자리를 읽는 분 목소리가 있나
 function _vcUseBody(rows,i){ var x=rows[i], n=rows.length, w=_vcLineWho(x[0]), who=w==='both'?'두 분':w==='bride'?'신부':'신랑', v=RitualOpen.firstVideo(x[2],S), src=_vcUseSrc(x[0]);
-  return '<div class="mk-vu-img"'+_vfy(v)+'>'+(v?(v.mp4&&!_rm()?'<img class="lv-still" src="'+esc(v.poster)+'"'+_vrA(v)+' alt=""><video muted playsinline autoplay preload="auto" poster="'+esc(v.poster)+'" src="'+esc(v.mp4)+'" aria-hidden="true"></video>':'<img src="'+esc(v.poster)+'" alt="">'):'')+'</div>'   /* ★[VU_VIDEO_ONCE 2026-10-06 사장님 «영상 반복 재생 아니고 한 번 재생하고 끝»] loop 없음 — 한 번 돌고 마지막 장면(동작이 끝난 모습)에서 멈춘다(LVID_ONCE · PV_VID_ONCE 와 같은 말 → ★2026-10-09 [VID_REST_THUMB] 끝나면 썸네일 사진으로 돌아가 그대로) · 되풀이로 되돌리지 말 것 */ /* ★[VU_VIDEO_PLAY 2026-10-06 사장님 «영상 움직이게 해 주고 · 멈춰 있어»] 창 그림이 첫 장면(poster)만 보였다 — 소리 없이 되풀이 재생 · 움직임 줄이기면 종전처럼 정지 그림 */
+  return '<div class="mk-vu-img"'+_vfy(v)+'>'+(v?(v.mp4&&!_rm()?'<img class="lv-still" src="'+esc(v.poster)+'"'+_vrA(v)+' alt=""><video muted playsinline autoplay preload="auto" poster="'+esc(v.poster)+'" src="'+esc(v.mp4)+'" aria-hidden="true"></video>'+_scnTag():'<img src="'+esc(v.poster)+'" alt="">'):'')+'</div>'   /* ★[VU_VIDEO_ONCE 2026-10-06 사장님 «영상 반복 재생 아니고 한 번 재생하고 끝»] loop 없음 — 한 번 돌고 마지막 장면(동작이 끝난 모습)에서 멈춘다(LVID_ONCE · PV_VID_ONCE 와 같은 말 → ★2026-10-09 [VID_REST_THUMB] 끝나면 썸네일 사진으로 돌아가 그대로) · 되풀이로 되돌리지 말 것 */ /* ★[VU_VIDEO_PLAY 2026-10-06 사장님 «영상 움직이게 해 주고 · 멈춰 있어»] 창 그림이 첫 장면(poster)만 보였다 — 소리 없이 되풀이 재생 · 움직임 줄이기면 종전처럼 정지 그림 */
     +'<p class="mk-vu-when">'+esc(VC_USE_WHEN[x[0]]||'')+' · '+who+' 목소리</p>'
     /* ★★[VU_EX_LISTEN 2026-10-06 사장님 «식전 영상 소개는 왜 들어 보기가 없어 · 다음 누를 때마다 위아래 간격 · 한 사이즈로 고정 · 예시는 만들어서 넣어 놓자 · 여기 역할은 임시로 들어 볼 수 있게만»]
        ① 예시가 있는 자리(식전 영상 소개 넷 · 입장 인사 넷)는 글 아래 «두 분 글 · 예시 1~4» 칩 — 고르면 그 글을 보여 주고 «들어 보기»가 그 글을 읽는다(두 분 글은 바꾸지 않는다 · 들어 보기 전용)
@@ -9866,7 +9870,7 @@ function renderPick(){
   if(_afterOn()) h+=_fxFlow('pre');   /* ★[FIX_FLOW_204 A] 늘 있는 진행 — 카드 목록 위 «식전 · 하객 맞이 안내» · 아래 «본식 뒤 · 사진 · 정리» · 단체 사진 · 촬영 후 안내 카드는 뺐다(고를 것이 아니라 늘 진행되는 순서 · 되살리지 말 것) */
   h+='<div class="pk-acts">'+R.SECTIONS.map(function(a,i){ a=_pkA(a); return '<section class="pk-act" aria-labelledby="pkA'+i+'"><div class="pk-act-l"><h4 class="pk-act-h" id="pkA'+i+'">'+esc(a.n)+'</h4><p class="pk-act-d">'+esc(a.d)+'</p></div><div class="pk-tiles">'+a.ks.filter(_pkShow).map(_pkTile).join('')+'</div></section>'; }).join('')+'</div>';   /* [CAKE_OFF_1013] 새로 담지 않는 칸은 담겨 있을 때만 */
   /* ★① 칸 아래 «칸의 그림 자리에는 AI로 만든 장면 영상의 첫 장면이 들어가요» 한 줄 금지 — 2026-10-03 사용자 지시로 삭제 [AI_LABEL_OFF] */
-  h+='<p class="pk-scnote">이해를 돕는 연출 장면이에요</p>';   /* [PICK_FLOW_ONE_1106] 칸 목록 바로 아래 · 본식 뒤 한 줄보다 위 — «정리» 줄 옆에 붙어 정리 설명처럼 보이던 것(사장님 캡처 11/06) */
+  /* ★[SCENE_TAG_1130 · 11/30 대표님] 칸 목록 아래 «이해를 돕는 연출 장면이에요» 한 줄 금지 — 영상 오른쪽 아래 «연출 장면»(_scnTag)으로 옮겼다 · 되살리기 금지 */
   if(_afterOn()) h+=_fxFlow('post');   /* ★[SCENE_NOTE_1023 2026-10-23 사장님 «실제랑 다르다고 작게 적어 놓는 게 좋을까 · 제안줄래» → «요약해서 · 조금 달라요 이런 거 빼고»] 장면 그림 · 영상이 처음 보이는 칸 아래 한 번만 · «AI» 낱말 없음(AI_LABEL_OFF 와 다른 줄 — 기대치를 맞추는 «연출» 한 마디) · 칸마다 · 그림 위에 붙이지 않는다 */
   h+='</div>';
   return h;
@@ -10156,7 +10160,7 @@ function _pvDraw(){
   var tg=el.querySelector('#pvTag'), tag=always?'늘 있어요':'';   /* ★[SPEECH_TILE_1012] 축사는 다른 순간과 같다 — «준비한 게 있을 때만» 걷음 */   /* [R1-33] 무엇이 있을 때인지 */ tg.textContent=tag; tg.hidden=!tag;
   if(PV.drawn!==pk+':'+k+':'+((vw&&vw.view)||'')){ PV.drawn=pk+':'+k+':'+((vw&&vw.view)||'');   /* [MID17_TILE] 축사 칸 ↔ 식중 영상 칸은 같은 free 라도 그림이 다르다 · [SPEECH_SONG_1115] 축사 · 축가 카드는 고른 쪽 그림 */
     var m=el.querySelector('#pvM'), _fy=_vfyN(v); if(_fy==null) m.style.removeProperty('--fy'); else m.style.setProperty('--fy',_fy+'%');   /* [CINE_SCOPE] 장면마다 자르는 높이 */
-    m.innerHTML=_af?('<img class="pv-still" src="'+esc(_afterImg())+'" alt="" decoding="async">'):v?('<img class="pv-still" src="'+esc(v.small||v.poster)+'"'+_vrA(v)+' alt="" decoding="async"><video class="pv-v" muted playsinline preload="auto" src="'+esc(v.mp4)+'"></video>'):_pkArt(k,!_rm());   /* [PV_STILL_FIRST] 칸이 받아 둔 첫 장면부터 · 영상은 돌기 시작하면 위로 */   /* ★[AI_LABEL_OFF 2026-10-03 사장님] 그림 위 «AI로 만든 장면이에요 · 사람과 옷은 실제와 달라요» 금지 — 2026-10-03 사용자 지시로 삭제 */
+    m.innerHTML=_af?('<img class="pv-still" src="'+esc(_afterImg())+'" alt="" decoding="async">'):v?('<img class="pv-still" src="'+esc(v.small||v.poster)+'"'+_vrA(v)+' alt="" decoding="async"><video class="pv-v" muted playsinline preload="auto" src="'+esc(v.mp4)+'"></video>'+_scnTag()):_pkArt(k,!_rm());   /* [PV_STILL_FIRST] 칸이 받아 둔 첫 장면부터 · 영상은 돌기 시작하면 위로 */   /* ★[AI_LABEL_OFF 2026-10-03 사장님] 그림 위 «AI로 만든 장면이에요 · 사람과 옷은 실제와 달라요» 금지 — 2026-10-03 사용자 지시로 삭제 */
     var vd=m.querySelector('video');
     if(vd){ var sv=m.querySelector('.pv-still'); if(v.small&&v.poster&&v.small!==v.poster){ var big=new Image(), _bigGo=function(){ if(big.src) return; big.src=v.poster; (big.decode?big.decode():new Promise(function(r,j){ big.onload=r; big.onerror=j; })).then(function(){ if(sv&&sv.isConnected&&!sv.hasAttribute('data-first')) sv.src=v.poster; },function(){}); }; if(_rm()||(navigator.connection&&navigator.connection.saveData)||vd.readyState>=4) _bigGo(); else { ['canplaythrough','ended','error'].forEach(function(t){ vd.addEventListener(t,_bigGo,{once:true}); }); setTimeout(_bigGo,8000); }   /* ★[PV_BUF_1115 EVENT_VIDEO_STUTTER] 큰 표지(약 75KB)는 영상이 넉넉히 받은 뒤 — 느린 4G 에서 영상과 같은 줄을 나눠 쓰며 끊김을 키웠다 */   /* [VID_REST_END] 이미 끝 장면이면 두지 않는다 */ }   /* [PV_STILL_FIRST] 큰 표지가 오면 또렷한 것으로 바꿔 끼운다(같은 장면이라 티가 안 난다) */
       /* [PV_STILL_FIRST] 첫 장면 위로 영상이 겹친다 · 움직임 줄이기 · 데이터 절약이면 돌지 않으니 첫 장면 사진이 그대로 남는다 · [VID_REST_THUMB] 켜고 끄기는 _vidRest 한 곳(돌면 .on · 멈추거나 끝나면 사진으로) */
