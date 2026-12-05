@@ -3559,3 +3559,97 @@ function backfillProduceStage(dry) { _requireAdmin();
 //   backfillProduceStageApply = 실제 반영
 //   ★이 래퍼 삭제 금지 — 없으면 운영자가 매번 편집기에 임시 함수를 붙여야 하고, 파일 교체 때 그게 사라진다(2026-07-25 실제 겪음).
 function backfillProduceStageApply() { _requireAdmin(); return backfillProduceStage(false); }
+
+/* ★★[DN_NAME_1201 J-1129-201 · 4-1 API 뼈대 초안 · 7-8 · 2026-12-05] 성혼 선언 이름판 만들기 — 관리 화면 adminDnMake(admin.gs · [DN_ADMIN_1204])만 부른다(고객 길 없음).
+   흐름: 이름 토막 «신랑 {읽는 법} 군, 신부 {읽는 법} 양은,» · 날짜 토막 «이천이십칠 년 오월 십오 일,»을 타입캐스트로 만들고(빠르기 DN_TEMPO 0.90 · wav)
+         저장해 둔 안의 고정 본문 wav 와 서버에서 바이트로 이어 붙여(이름 토막 뒤 무음 DN_GAP 0.16초) 부부 폴더 «AI»에 «이름판 · …» 한 파일로 둔다.
+   본문 순서는 코드에 박지 않는다 — 스크립트 속성 DN_BODY = { "A": { "dn": ["@name", "<본문 파일 id>", "@date", "<맺음 파일 id>"] }, "C": { "dn": [...], "dn2": [...] } }
+         ( '@name' = 이름 토막 · '@date' = 날짜 토막 · '~0.3' = 무음 초 · 그 밖 = 드라이브 파일 id ) · 안 · 열쇠마다 «이름/날짜 자리가 있어야 하는가»를 맞춰 본다.
+   설정(값은 코드에 없음): TYPECAST_API_KEY · DN_VOICE_ID(성우) · DN_MODEL(기본 VC_MODEL) · DN_TEMPO(0.90) · DN_GAP(0.16) · DN_LUFS(-19) · DN_PAUSE_MODE(mark 기본 | split) · DN_PAUSE_MARK · DN_SPLIT_GAP(0.3) · DN_EMOTION · 하루 상한 DN_DAY_MAX(40) · DN_CODE_DAY_MAX(8)
+   ★4-1 확인 필요(추측으로 박지 않은 것): 쉼 표시 글꼴(DN_PAUSE_MARK · 비면 쉼표만) · 감정 칸(DN_EMOTION=preset 일 때만 싣는다 · 예전 prompt 422) · wav 응답 꼴 · 본문 파일 자리 · mp3 192k 변환(GAS 는 못 한다) · 이은 뒤 꼭대기 −1 dBTP 재기.
+   돌려주는 꼴: { ok: true, id, name } | { ok: false, error, ecode? }(짧은 한국어 · 상한은 V1 · 그 밖은 관리 화면이 V4 를 붙인다) · 실제 발송 0(관리 화면 단추만). */
+function _dnCfg_() { _gsr_();   // [DN_NAME_1201] 열쇠가 든 설정 · 서버 코드 안에서만(이름 끝 _)
+  var p = PropertiesService.getScriptProperties(), num = function (k, d, lo, hi) { var v = parseFloat(p.getProperty(k)); return isFinite(v) && v >= lo && v <= hi ? v : d; };
+  var body = {}; try { body = JSON.parse(p.getProperty('DN_BODY') || '{}') || {}; } catch (e) { body = {}; }
+  return { key: p.getProperty('TYPECAST_API_KEY') || '', voice: String(p.getProperty('DN_VOICE_ID') || '').trim(), model: String(p.getProperty('DN_MODEL') || '').trim() || VC_MODEL,
+    tempo: num('DN_TEMPO', 0.9, 0.5, 1.5), gap: num('DN_GAP', 0.16, 0, 2), lufs: num('DN_LUFS', -19, -40, -6), splitGap: num('DN_SPLIT_GAP', 0.3, 0, 2),
+    mode: String(p.getProperty('DN_PAUSE_MODE') || '').trim().toLowerCase() === 'split' ? 'split' : 'mark', mark: String(p.getProperty('DN_PAUSE_MARK') || ''),
+    emo: String(p.getProperty('DN_EMOTION') || '').trim().toLowerCase() === 'preset', body: body,
+    dayMax: Math.floor(num('DN_DAY_MAX', 40, 0, 10000)), codeDayMax: Math.floor(num('DN_CODE_DAY_MAX', 8, 0, 1000)) };   // [DN_DAY_MAX_1205] 하루 전체 · 부부당 하루 만들기 상한(고침 3판 셈과 따로)
+}
+/* ★[DN_DAY_MAX_1205 7-0 · 4-1 지킬 것 ⑤] 크레딧을 쓰는 만들기는 하루 상한 둘 — 전체 DN_DAY_MAX(기본 40) · 부부당 DN_CODE_DAY_MAX(기본 8) · 한국 날짜로 셈 · 넘으면 V1.
+   셈은 타입캐스트를 실제로 부르기 직전에 한 번(다시 안 만드는 판은 안 셈 · 실패해도 셈 = 업체가 글자를 셌을 수 있다) · 기록은 스크립트 속성 DNDAY 한 칸(날이 바뀌면 새로) */
+function _dnDayTake_(code, c) { _gsr_();   // [DN_DAY_MAX_1205] 받을 수 있으면 셈을 하나 올리고 '' · 넘으면 까닭 글
+  var lock = LockService.getScriptLock(); try { lock.waitLock(10000); } catch (e) { return '지금 이름판 만들기가 몰려 있어요'; }
+  try { var p = PropertiesService.getScriptProperties(), d = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), r = {}; try { r = JSON.parse(p.getProperty('DNDAY') || '{}') || {}; } catch (e) { r = {}; }
+    if (r.d !== d) r = { d: d, all: 0, c: {} }; r.c = r.c || {}; var k = String(code);
+    if ((+r.all || 0) >= c.dayMax) return '오늘 이름판 만들기 상한(' + c.dayMax + '번)을 넘었어요';
+    if ((+r.c[k] || 0) >= c.codeDayMax) return '이 예식은 오늘 이름판 만들기 상한(' + c.codeDayMax + '번)을 넘었어요';
+    r.all = (+r.all || 0) + 1; r.c[k] = (+r.c[k] || 0) + 1; p.setProperty('DNDAY', JSON.stringify(r)); return '';
+  } finally { try { lock.releaseLock(); } catch (e) {} } }
+/* [DN_NAME_1201] 날짜 읽는 법(설계서 «날짜 읽는 법») — 해 = 한자어 수 + 년 · 달 = 유월 · 시월 · 그 밖 일월 ~ 십이월 · 날 = 한자어 수 + 일 · 끝 쉼표 */
+function _dnNumKo_(n) { _gsr_(); n = Math.floor(+n); if (!(n > 0) || n > 9999) return ''; var D = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], U = ['', '십', '백', '천'], s = '', i, d, str = String(n);
+  for (i = 0; i < str.length; i++) { d = +str[i]; var u = str.length - 1 - i; if (!d) continue; s += (d === 1 && u > 0 ? '' : D[d]) + U[u]; } return s; }
+function _dnDateKo_(w) { _gsr_();   // [DN_NAME_1201] «이천이십칠 년 오월 십오 일,»
+  var m = String(w || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return ''; var y = +m[1], mo = +m[2], d = +m[3]; if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+  var M = mo === 6 ? '유월' : mo === 10 ? '시월' : _dnNumKo_(mo) + '월'; return _dnNumKo_(y) + ' 년 ' + M + ' ' + _dnNumKo_(d) + ' 일,'; }
+/* [DN_NAME_1201] 토막 하나 — 기존 _vcTts 와 같은 입구 · 다른 점: wav · 빠르기 0.90 · 크기 DN_LUFS · 감정 칸은 DN_EMOTION=preset 일 때만 */
+function _dnTts_(c, text) { _gsr_();
+  var out = { target_lufs: c.lufs, audio_tempo: c.tempo, audio_format: 'wav' }, j = { voice_id: c.voice, text: text, model: c.model, language: 'kor', output: out };
+  if (c.emo) j.prompt = { emotion_type: 'preset', emotion_preset: 'normal' };   // ★4-1 확인 필요 — 칸 이름 · 자리(예전 prompt 422 · VC_TTS_422)
+  var x; try { x = _vcFetch(c, 'post', '/v1/text-to-speech', { json: j }); } catch (e) { var t = new Error('소리 만들기 시간이 넘었어요'); t.dnWhy = 'timeout'; throw t; }
+  if (x.code !== 200) { var er = new Error('소리 만들기 거절(HTTP ' + x.code + ')'); er.http = x.code; throw er; }
+  _vcCharLog(String(text).length, '이름판');   // DN_ADMIN_1204 ⑤ 둘째 값은 #1960 의 _vcCharLog 가 받는다(없어도 글자 수는 잡힌다)
+  return x.r.getBlob().getBytes(); }
+/* ★[DN_JOIN_WAV_1201] wav 이어 붙이기 — RIFF 를 읽어 fmt · data 만 꺼내고, 꼴(PCM · 채널 · 표본율 · 비트)이 모두 같을 때만 잇는다. 무음 = 0 바이트(16비트 이상만).
+   GAS 바이트는 -128 ~ 127 이라 읽을 때 & 255 · 쓸 때 그대로 넣는다(Utilities.newBlob 이 받는다) */
+function _dnWav_(b) { _gsr_(); var u = function (i) { return b[i] & 255; }, s4 = function (i) { return String.fromCharCode(u(i), u(i + 1), u(i + 2), u(i + 3)); }, le = function (i, n) { var v = 0; for (var k = n - 1; k >= 0; k--) v = v * 256 + u(i + k); return v; };
+  if (!b || b.length < 12 || s4(0) !== 'RIFF' || s4(8) !== 'WAVE') return null;
+  var i = 12, fmt = null, data = null; while (i + 8 <= b.length) { var id = s4(i), sz = le(i + 4, 4), st = i + 8;
+    if (id === 'fmt ' && sz >= 16) fmt = { af: le(st, 2), ch: le(st + 2, 2), sr: le(st + 4, 4), ba: le(st + 12, 2), bits: le(st + 14, 2) };
+    else if (id === 'data') { data = { st: st, len: Math.min(sz, b.length - st) }; }
+    i = st + sz + (sz % 2); }
+  if (!fmt || !data || !(fmt.af === 1 || fmt.af === 3 || fmt.af === 65534) || fmt.bits < 16 || !fmt.ba) return null;
+  return { fmt: fmt, st: data.st, len: data.len - (data.len % fmt.ba), b: b }; }
+function _dnJoin_(parts) { _gsr_();   // [DN_JOIN_WAV_1201] parts = [{ wav } | { gap: 초 }] → wav 바이트 · 꼴이 다르면 throw
+  var f = null, total = 0, i, p; for (i = 0; i < parts.length; i++) { p = parts[i]; if (!p.wav) continue;
+    var g = p.wav.fmt; if (!f) f = g; else if (g.af !== f.af || g.ch !== f.ch || g.sr !== f.sr || g.bits !== f.bits) throw new Error('소리 꼴이 서로 달라요(' + f.sr + '/' + f.bits + ' · ' + g.sr + '/' + g.bits + ')'); }
+  if (!f) throw new Error('이을 소리가 없어요');
+  var gapB = function (sec) { var n = Math.round(sec * f.sr) * f.ba; return n > 0 ? n : 0; };
+  for (i = 0; i < parts.length; i++) total += parts[i].wav ? parts[i].wav.len : gapB(parts[i].gap);
+  var out = new Array(44 + total), w = function (o, v, n) { for (var k = 0; k < n; k++) { var x = v % 256; out[o + k] = x > 127 ? x - 256 : x; v = Math.floor(v / 256); } }, ws = function (o, s) { for (var k = 0; k < 4; k++) out[o + k] = s.charCodeAt(k); };
+  ws(0, 'RIFF'); w(4, 36 + total, 4); ws(8, 'WAVE'); ws(12, 'fmt '); w(16, 16, 4); w(20, f.af === 65534 ? 1 : f.af, 2); w(22, f.ch, 2); w(24, f.sr, 4); w(28, f.sr * f.ba, 4); w(32, f.ba, 2); w(34, f.bits, 2); ws(36, 'data'); w(40, total, 4);
+  var o = 44; for (i = 0; i < parts.length; i++) { p = parts[i];
+    if (p.wav) { var src = p.wav.b, a = p.wav.st, e = a + p.wav.len; for (var k = a; k < e; k++) out[o++] = src[k]; }
+    else { var z = gapB(p.gap); for (var q = 0; q < z; q++) out[o++] = 0; } }
+  return out; }
+/* [DN_NAME_1201] 본체 — o = { key, pick, groom, bride, date, n, split, hasDate, readG?, readB? }(adminDnMake 가 넘긴다 · readG/readB = 스튜디오가 고친 읽는 법 · 녹음 글에만) */
+function _dnMake_(code, o) { _gsr_();   // [DN_NAME_1201] 관리 화면 adminDnMake 만 부른다
+  o = o || {}; var key = o.key === 'dn2' ? 'dn2' : 'dn', pick = String(o.pick || ''), c = _dnCfg_();
+  if (!c.key) return { ok: false, error: '타입캐스트 열쇠가 없어요' };
+  if (!c.voice) return { ok: false, error: '이름판 성우(DN_VOICE_ID)가 없어요' };
+  var plan = c.body[pick] && c.body[pick][key]; if (!Array.isArray(plan) || !plan.length) return { ok: false, error: '안 ' + pick + ' 본문 소리가 아직 없어요' };
+  var needName = key === 'dn', needDate = !!o.hasDate && (key === 'dn2' || !o.split), hasN = plan.indexOf('@name') > -1, hasD = plan.indexOf('@date') > -1;
+  if (hasN !== needName || hasD !== needDate) return { ok: false, error: '안 ' + pick + ' 본문 순서가 맞지 않아요(' + (needName ? '이름 ' : '') + (needDate ? '날짜 ' : '') + '자리)' };
+  var clean = function (x) { return String(x || '').replace(/[\u0000-\u001f\u007f<>|{}]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20); };   // 쉼 표시 글꼴과 겹치는 글자는 이름에서 뺀다
+  var g = clean(o.readG || o.groom), br = clean(o.readB || o.bride), dt = needDate ? _dnDateKo_(o.date) : '';
+  if (needName && (!g || !br)) return { ok: false, error: '이름이 비었어요' };
+  if (needDate && !dt) return { ok: false, error: '예식일을 읽지 못했어요' };
+  /* 이름 토막 글 — mark: 한 번에(«군,» 뒤 쉼 표시) · split: 두 토막 + 무음 DN_SPLIT_GAP */
+  var nameT = c.mode === 'split' ? ['신랑 ' + g + ' 군,', '신부 ' + br + ' 양은,'] : ['신랑 ' + g + ' 군,' + (c.mark ? c.mark : '') + ' 신부 ' + br + ' 양은,'];
+  var sig = [c.voice, c.model, c.tempo, c.gap, c.lufs, c.mode, c.mark, c.splitGap, c.emo ? 'e' : '', key, pick, plan.join(','), needName ? nameT.join('/') : '', dt].join('|');
+  var nm = '이름판 · ' + key + ' · ' + pick + ' · ' + _vcHash(sig) + '.wav';   // 파일 이름 머리 «이름판»(«연습 소리»로 시작하면 다음 날 지워짐) · 이름 원문은 이름에 안 남긴다
+  var dir = _vcAiFolder(code), it = dir.getFilesByName(nm); if (it.hasNext()) { var f0 = it.next(); return { ok: true, id: f0.getId(), name: nm, cached: true }; }   // 같은 글 · 성우 · 빠르기 → 다시 안 만든다(글자 0)
+  var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };   // [DN_DAY_MAX_1205] 다시 안 만드는 판(위)은 셈하지 않는다
+  var parts = [], i, tok, w;
+  try {
+    for (i = 0; i < plan.length; i++) { tok = String(plan[i] || '');
+      if (tok === '@name') { for (var k = 0; k < nameT.length; k++) { if (k) parts.push({ gap: c.splitGap }); w = _dnWav_(_dnTts_(c, nameT[k])); if (!w) return { ok: false, error: '이름 토막이 wav 가 아니에요' }; parts.push({ wav: w }); } parts.push({ gap: c.gap }); }
+      else if (tok === '@date') { w = _dnWav_(_dnTts_(c, dt)); if (!w) return { ok: false, error: '날짜 토막이 wav 가 아니에요' }; parts.push({ wav: w }); }
+      else if (/^~\d+(\.\d+)?$/.test(tok)) parts.push({ gap: Math.min(2, +tok.slice(1)) });
+      else { var bf; try { bf = DriveApp.getFileById(tok); } catch (e) { return { ok: false, error: '안 ' + pick + ' 본문 파일을 못 열었어요' }; }
+        w = _dnWav_(bf.getBlob().getBytes()); if (!w) return { ok: false, error: '안 ' + pick + ' 본문 파일이 wav 가 아니에요' }; parts.push({ wav: w }); } }
+    var bytes = _dnJoin_(parts), file = dir.createFile(Utilities.newBlob(bytes, 'audio/wav', nm));
+    return { ok: true, id: file.getId(), name: nm };
+  } catch (e) { return { ok: false, error: String(e && e.message || e).slice(0, 100) }; }
+}

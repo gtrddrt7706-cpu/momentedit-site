@@ -3445,6 +3445,7 @@ function adminDnMake(code, key) {
   _dnPut_(code, rec);
   var res; try { res = _dnMake_(code, { key: key, pick: now.pick, groom: now.g, bride: now.b, date: now.date, n: n, split: split, hasDate: hasDate }) || {}; } catch (e) { res = { ok: false, error: String(e && e.message || e) }; }
   rec = _dnGet_(code); var cur = rec[key] || {};
+  if (res.ecode === 'V1') { if (r && Object.keys(r).length) rec[key] = r; else delete rec[key]; _dnPut_(code, rec); return { ok: false, ecode: 'V1', error: String(res.error || '오늘 이름판 만들기 상한을 넘었어요').slice(0, 120), dn: _dnPub_(code) }; }   // [DN_DAY_MAX_1205] 상한에 걸리면 아무것도 안 만들었다 — 판 · 고침 셈 · ✓ 를 그대로 둔다
   if (res.ok && res.id) { cur.id = String(res.id); cur.name = String(res.name || '').slice(0, 80); cur.st = 'ok'; cur.err = ''; }
   else { cur.st = 'fail'; cur.err = String(res.error || res.err || '').slice(0, 120); }
   cur.at = fmtKST(new Date()); rec[key] = cur; _dnPut_(code, rec);
