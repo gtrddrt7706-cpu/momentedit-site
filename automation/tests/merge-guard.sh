@@ -25874,5 +25874,6 @@ chk '"hold_1205"' 'docs/plans/식순연구/흐름쉼_1023.json' 1
 chk 'NARR_PR1_TEXT_1205' scripts/audit/pv-lead-k3.mjs 1
 chk 'NARR_PR1_TEXT_1205' scripts/audit/pv-out-1122.mjs 1
 chk 'NARR_PR1_TEXT_1205' scripts/audit/close-c-go-1122.mjs 1
+chk 'NARR_PR1_TEXT_1205' scripts/audit/narr-words.mjs 2   # 246 W1 · W7 · 263 → 154 «오늘의» 한 겹침만(대표님 11/30 녹음 대본 · 이음은 대표님 귀 확인 대기)
 chk 'node scripts/audit/narr-keep.mjs --base "${{ github.event.pull_request.base.sha }}"' .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/narr-keep.mjs --selftest >/dev/null 2>&1 || { echo 'FAIL narr-keep 깨 보기: 지움 · 이름 바꿈 · 옛 판 없는 덮어쓰기를 못 잡는다 — node scripts/audit/narr-keep.mjs --selftest'; fail=1; }; fi
