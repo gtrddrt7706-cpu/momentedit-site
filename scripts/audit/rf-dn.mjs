@@ -7,6 +7,7 @@
    ④ why 일곱(notMade · making · failed · notChecked · nameChanged · dateChanged · optChanged) + 모르는 값 → «까닭 · 이름 없는 판으로»(코드 없음) · 받지 않음
    ⑤ why 'person' · declHow 'person' → 줄 없음 ⑥ dn 칸 자체가 없음 → 줄 없음(지금 그대로) ⑦ 엔진에 그 큐가 없음 → 줄 없음 · 받지 않음
    ⑧ 받아 둔 뒤 okNow 가 거짓이 되면(다시 받기 · 이름 바뀜) 받아 둔 이름판을 걷고 기본 녹음으로
+   ⑩ 미리 듣기 recOk · ①A 이름판 재생 실패 대신(narOf) = c.src (6-0 #1969 검토 A · B)
    ⑨ [DECL_SRC_1205] 이름판이 없으면 그 큐 소리 = c.src(고른 안의 이름 없는 판) · c.file 이 함께 와도 c.src · 날짜판 줄 · 요청 0
    CS_CON=<console.html>(깨 보기) · 종료 코드 0 통과 · 1 실패 · 2 재지 못함 */
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
@@ -57,7 +58,7 @@ async function open(o) {
     return rt.fulfill({ status: 200, headers: H, body: '{"ok":true}' }); });
   await p.goto(`${BASE}/console.html`); await p.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); });
   const S = Object.assign({}, S0, { declHow: o.how == null ? 'narr' : o.how, declPick: 'B' });
-  await p.goto(`${BASE}/console.html?S=${enc(S)}&rf=ME0001`); await p.waitForTimeout(o.wait || 1500);
+  await p.goto(`${BASE}/console.html?S=${enc(S)}&rf=ME0001${o.qs || ''}`); await p.waitForTimeout(o.wait || 1500);
   return { cx, p, er, asked, W };
 }
 /* 설정 화면 «소리 파일 확인» 칸의 줄 — { 이름: 뒤 글 } · 칸이 숨었는가 */
@@ -80,6 +81,8 @@ try {
     await c.p.evaluate(() => window.__rfDn.again()); await c.p.waitForTimeout(1200);
     const r8 = await rows(c.p), b8 = await clip(c.p, SL.dn), q8 = await srcOfQ(c.p);
     ok('⑧ 받아 둔 뒤 okNow 거짓(이름 바뀜) → «이름이 바뀌었어요 · 이름 없는 판으로» · 받아 둔 이름판을 걷음 → 그 큐 소리 = c.src(고른 안의 이름 없는 판)', r8.o[LN] === '이름이 바뀌었어요' + OFF && !b8.own && !b8.blob && q8 && q8.src === SRCU, { r8, b8, q8 });
+    /* [DECL_SRC_1205 6-0 #1969 검토 A] 이름판 재생 실패 → «나레이션으로» 대신(narOf) = 고른 안의 이름 없는 판(c.file 없어도 · clipDir + undefined 아님) — 받아 둔 동안 재어 본다 */
+    ok('①A 이름판이 물린 동안 재생 실패 대신(narOf) = c.src(narr-{안}.mp3)', q && q.nar === SRCU, q);
     ok('①⑧ 화면 오류 0', c.er.length === 0, c.er); await c.cx.close(); }
 
   /* ② 받는 중 */
@@ -116,6 +119,11 @@ try {
     ok('⑥ dn 칸 없음 → 줄 없음 · 칸 숨김(받을 두 분 소리 없는 예식) · 받지 않음', !(LN in r.o) && r.hid && c.asked.length === 0 && !a.own, { r, asked: c.asked, a });
     ok('⑨ [DECL_SRC_1205] 이름판이 없으면 그 큐 소리 = c.src(c.file 이 함께 와도 · 나레이션 폴더 주소 아님)', q && q.src === SRCU, q);
     ok('⑥ 화면 오류 0', c.er.length === 0, c.er); await c.cx.close(); }
+
+  /* ⑩ [DECL_SRC_1205 6-0 #1969 검토 B] 미리 듣기(mode=preview) — c.src 큐는 녹음 표(REC_T)에 없어도 «녹음 있음»(그 안의 녹음 = 그 안의 글) */
+  { const c = await open({ L: {}, qs: '&mode=preview' }); const q = await srcOfQ(c.p);
+    ok('⑩ 미리 듣기에서 c.src 큐 recOk = 참(선언 녹음이 나간다)', q && q.rec === true && q.src === SRCU, q);
+    ok('⑩ 화면 오류 0', c.er.length === 0, c.er); await c.cx.close(); }
 
   /* ⑦ 엔진에 선언 큐가 없음(1-0 엔진 PR 이 main 에 들어오기 전 · 가족 · 지인 판 식순) */
   { const c = await open({ cue: false, L: { dn: { id: 'D1', okNow: true, why: '' } }, get: { 'dn:D1': 'ok' } });

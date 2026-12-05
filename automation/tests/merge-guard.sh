@@ -25622,3 +25622,5 @@ chk "if (!v.okNow && v.why === 'notPicked') return '문구를 아직 고르지 �
 chk "      if (c.src) add(c.slug, srcFile(c.src), 'cue', String(c.src));   // \[DECL_SRC_PACK_1205\]" assets/rite-pack.js 1   # [DECL_SRC_PACK_1205] 예식 팩은 c.src 주소로 담는다(c.file 보다 먼저)
 chk 'DECL_SRC_PACK_1205' scripts/audit/rite-pack.mjs 2
 chk 'DN_PICK_1205' scripts/audit/rf-dn.mjs 2
+chk "(c.src ? c.src : PARAM.clipDir + c.file + '.mp3'); }   // ★\[DECL_SRC_1205 6-0 #1969 검토 A\]" console.html 1   # 이름판 재생 실패 → narr-{안}.mp3(c.file 없음)
+chk "  if (c.src) return true;   // ★\[DECL_SRC_1205 6-0 #1969 검토 B\]" console.html 1   # 미리 듣기 recOk — c.src 큐는 녹음 있음
