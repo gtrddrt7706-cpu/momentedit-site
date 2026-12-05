@@ -25635,6 +25635,8 @@ chk "pk = _dnPeak_(w); if (pk > c.peakMax) return { ok: false, error: '날짜 �
 chk 'DN_CFG_SET_1205' automation/platform/80_production.gs 4
 chk 'function dnConfigSetMe() { _requireAdmin();' automation/platform/80_production.gs 1   # 편집기 · 인자 없음 · 관리자만
 chk 'if (DN_CFG_KEYS.indexOf(k) < 0) {' automation/platform/80_production.gs 1   # 허용 키만
+chk "var DN_CFG_KEYS = \['DN_NAME'," automation/platform/80_production.gs 1   # [4-1 12/5] 목소리 만들기 열쇠는 탭으로 넣지 않는다(허용 14개)
+nochk "'TYPECAST_API_KEY', 'DN_NAME'" automation/platform/80_production.gs
 chk "sh.getRange(row, 2).clearContent(); sh.getRange(row, 3).setValue(msg + ' · ' + at);" automation/platform/80_production.gs 1   # 값 칸은 어느 경우든 바로 비운다
 nochk 'dnConfigSetMe:' automation/admin/admin.gs   # 관리 화면 입구(adminCall)에 두지 않는다
 chk 'DN_CFG_SET_1205' scripts/audit/dn-name-1201.mjs 2

@@ -3666,7 +3666,8 @@ function _dnMake_(code, o) { _gsr_();   // [DN_NAME_1201] 관리 화면 adminDnM
    허용 키(DN_CFG_KEYS)만 스크립트 속성에 넣고, 값 칸은 허용 여부와 상관없이 바로 비운다(비밀값이 시트에 남지 않게 · 버전 기록은 남는다 — 시트 편집 권한 = 속성을 볼 수 있는 사람과 같은 범위일 때만 쓴다).
    값에 «지움»만 적으면 그 속성을 지운다. 로그 · 결과 칸 · 돌려주는 값에는 키 이름 · 있음/없음 · 길이만(값은 앞 몇 자도 안 싣는다).
    비밀값을 코드 · 함수 인자로 넘기지 않는다(B19_LOCK). 탭이 없으면 만들고 멈춘다. */
-var DN_CFG_KEYS = ['TYPECAST_API_KEY', 'DN_NAME', 'DN_VOICE_ID', 'DN_BODY', 'DN_MODEL', 'DN_TEMPO', 'DN_GAP', 'DN_LUFS', 'DN_PAUSE_MODE', 'DN_SPLIT_GAP', 'DN_PAUSE_MARK', 'DN_EMOTION', 'DN_DAY_MAX', 'DN_CODE_DAY_MAX', 'DN_PEAK_MAX'];
+/* ★[DN_CFG_SET_1205 4-1 검토 12/5 10:41] TYPECAST_API_KEY 는 허용 목록에 넣지 않는다 — 목소리 만들기가 이미 쓰는 열쇠라 탭으로 잘못 덮거나 «지움» 하면 목소리 만들기 전체가 멈추고 시트 버전 기록에 열쇠가 남는다 · 이름판은 있는 열쇠를 그대로 쓴다(허용 키 14개 · 그 줄은 notAllowed · 값 칸은 비움) */
+var DN_CFG_KEYS = ['DN_NAME', 'DN_VOICE_ID', 'DN_BODY', 'DN_MODEL', 'DN_TEMPO', 'DN_GAP', 'DN_LUFS', 'DN_PAUSE_MODE', 'DN_SPLIT_GAP', 'DN_PAUSE_MARK', 'DN_EMOTION', 'DN_DAY_MAX', 'DN_CODE_DAY_MAX', 'DN_PEAK_MAX'];
 var DN_CFG_TAB = '설정 넣기';
 function dnConfigSetMe() { _requireAdmin();   // [DN_CFG_SET_1205] 편집기 · 인자 없음
   var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(DN_CFG_TAB), p = PropertiesService.getScriptProperties();
