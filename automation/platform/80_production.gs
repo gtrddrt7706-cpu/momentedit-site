@@ -3575,7 +3575,7 @@ function _dnCfg_() { _gsr_();   // [DN_NAME_1201] 열쇠가 든 설정 · 서버
     tempo: num('DN_TEMPO', 0.9, 0.5, 1.5), gap: num('DN_GAP', 0.16, 0, 2), lufs: num('DN_LUFS', -19, -40, -6), splitGap: num('DN_SPLIT_GAP', 0.3, 0, 2),
     mode: String(p.getProperty('DN_PAUSE_MODE') || '').trim().toLowerCase() === 'split' ? 'split' : 'mark', mark: String(p.getProperty('DN_PAUSE_MARK') || ''),
     emo: String(p.getProperty('DN_EMOTION') || '').trim().toLowerCase() === 'preset', body: body,
-    dayMax: Math.floor(num('DN_DAY_MAX', 40, 0, 10000)), codeDayMax: Math.floor(num('DN_CODE_DAY_MAX', 8, 0, 1000)) };   // [DN_DAY_MAX_1205] 하루 전체 · 부부당 하루 만들기 상한(고침 3판 셈과 따로)
+    peakMax: num('DN_PEAK_MAX', 0.89, 0.1, 1), dayMax: Math.floor(num('DN_DAY_MAX', 40, 0, 10000)), codeDayMax: Math.floor(num('DN_CODE_DAY_MAX', 8, 0, 1000)) };   // [DN_DAY_MAX_1205] 하루 전체 · 부부당 하루 만들기 상한(고침 3판 셈과 따로)
 }
 /* ★[DN_DAY_MAX_1205 7-0 · 4-1 지킬 것 ⑤] 크레딧을 쓰는 만들기는 하루 상한 둘 — 전체 DN_DAY_MAX(기본 40) · 부부당 DN_CODE_DAY_MAX(기본 8) · 한국 날짜로 셈 · 넘으면 V1.
    셈은 타입캐스트를 실제로 부르기 직전에 한 번(다시 안 만드는 판은 안 셈 · 실패해도 셈 = 업체가 글자를 셌을 수 있다) · 기록은 스크립트 속성 DNDAY 한 칸(날이 바뀌면 새로) */
@@ -3611,6 +3611,14 @@ function _dnWav_(b) { _gsr_(); var u = function (i) { return b[i] & 255; }, s4 =
     i = st + sz + (sz % 2); }
   if (!fmt || !data || !(fmt.af === 1 || fmt.af === 3 || fmt.af === 65534) || fmt.bits < 16 || !fmt.ba) return null;
   return { fmt: fmt, st: data.st, len: data.len - (data.len % fmt.ba), b: b }; }
+/* ★[DN_PEAK_1205 7-0 · 4-1 검토] 토막 꼭대기 — 표본 절댓값의 가장 큰 값(0 ~ 1) · 16 · 24 · 32비트 정수와 32비트 실수(af 3)
+   이름 · 날짜 토막이 DN_PEAK_MAX(기본 0.89 = −1 dBFS)를 넘으면 _dnMake_ 가 실패로 돌린다(파일 0 · 셈은 상한과 같은 규칙 = 이미 셌다) */
+function _dnPeak_(w) { _gsr_();   // [DN_PEAK_1205]
+  var b = w.b, st = w.st, e = w.st + w.len, by = w.fmt.bits / 8, mx = 0, i, v;
+  if (w.fmt.af === 3 && by === 4) { var dv = new DataView(new ArrayBuffer(4)); for (i = st; i + 3 < e; i += 4) { for (var k = 0; k < 4; k++) dv.setUint8(k, b[i + k] & 255); v = Math.abs(dv.getFloat32(0, true)); if (v > mx) mx = v; } return mx; }
+  var full = Math.pow(2, w.fmt.bits - 1);
+  for (i = st; i + by - 1 < e; i += by) { v = 0; for (var j = by - 1; j >= 0; j--) v = v * 256 + (b[i + j] & 255); if (v >= full) v -= full * 2; v = Math.abs(v) / full; if (v > mx) mx = v; }
+  return mx; }
 function _dnJoin_(parts) { _gsr_();   // [DN_JOIN_WAV_1201] parts = [{ wav } | { gap: 초 }] → wav 바이트 · 꼴이 다르면 throw
   var f = null, total = 0, i, p; for (i = 0; i < parts.length; i++) { p = parts[i]; if (!p.wav) continue;
     var g = p.wav.fmt; if (!f) f = g; else if (g.af !== f.af || g.ch !== f.ch || g.sr !== f.sr || g.bits !== f.bits) throw new Error('소리 꼴이 서로 달라요(' + f.sr + '/' + f.bits + ' · ' + g.sr + '/' + g.bits + ')'); }
@@ -3641,11 +3649,11 @@ function _dnMake_(code, o) { _gsr_();   // [DN_NAME_1201] 관리 화면 adminDnM
   var nm = '이름판 · ' + key + ' · ' + pick + ' · ' + _vcHash(sig) + '.wav';   // 파일 이름 머리 «이름판»(«연습 소리»로 시작하면 다음 날 지워짐) · 이름 원문은 이름에 안 남긴다
   var dir = _vcAiFolder(code), it = dir.getFilesByName(nm); if (it.hasNext()) { var f0 = it.next(); return { ok: true, id: f0.getId(), name: nm, cached: true }; }   // 같은 글 · 성우 · 빠르기 → 다시 안 만든다(글자 0)
   var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };   // [DN_DAY_MAX_1205] 다시 안 만드는 판(위)은 셈하지 않는다
-  var parts = [], i, tok, w;
+  var parts = [], i, tok, w, pk;   // [DN_PEAK_1205] pk = 토막 꼭대기
   try {
     for (i = 0; i < plan.length; i++) { tok = String(plan[i] || '');
-      if (tok === '@name') { for (var k = 0; k < nameT.length; k++) { if (k) parts.push({ gap: c.splitGap }); w = _dnWav_(_dnTts_(c, nameT[k])); if (!w) return { ok: false, error: '이름 토막이 wav 가 아니에요' }; parts.push({ wav: w }); } parts.push({ gap: c.gap }); }
-      else if (tok === '@date') { w = _dnWav_(_dnTts_(c, dt)); if (!w) return { ok: false, error: '날짜 토막이 wav 가 아니에요' }; parts.push({ wav: w }); }
+      if (tok === '@name') { for (var k = 0; k < nameT.length; k++) { if (k) parts.push({ gap: c.splitGap }); w = _dnWav_(_dnTts_(c, nameT[k])); if (!w) return { ok: false, error: '이름 토막이 wav 가 아니에요' }; pk = _dnPeak_(w); if (pk > c.peakMax) return { ok: false, error: '이름 토막 소리가 너무 커요(꼭대기 ' + pk.toFixed(2) + ' · 한도 ' + c.peakMax + ')' }; parts.push({ wav: w }); } parts.push({ gap: c.gap }); }
+      else if (tok === '@date') { w = _dnWav_(_dnTts_(c, dt)); if (!w) return { ok: false, error: '날짜 토막이 wav 가 아니에요' }; pk = _dnPeak_(w); if (pk > c.peakMax) return { ok: false, error: '날짜 토막 소리가 너무 커요(꼭대기 ' + pk.toFixed(2) + ' · 한도 ' + c.peakMax + ')' }; parts.push({ wav: w }); }
       else if (/^~\d+(\.\d+)?$/.test(tok)) parts.push({ gap: Math.min(2, +tok.slice(1)) });
       else { var bf; try { bf = DriveApp.getFileById(tok); } catch (e) { return { ok: false, error: '안 ' + pick + ' 본문 파일을 못 열었어요' }; }
         w = _dnWav_(bf.getBlob().getBytes()); if (!w) return { ok: false, error: '안 ' + pick + ' 본문 파일이 wav 가 아니에요' }; parts.push({ wav: w }); } }
@@ -3653,3 +3661,32 @@ function _dnMake_(code, o) { _gsr_();   // [DN_NAME_1201] 관리 화면 adminDnM
     return { ok: true, id: file.getId(), name: nm };
   } catch (e) { return { ok: false, error: String(e && e.message || e).slice(0, 100) }; }
 }
+/* ★★[DN_CFG_SET_1205 7-0 · 4-1 검토] 이름판 설정 넣기 — 스크립트 속성이 50개를 넘어 편집기 화면에서 읽기 전용이라 손으로 못 넣는다.
+   편집기에서 인자 없이 dnConfigSetMe 를 돌리면 이 스프레드시트(비공개)의 «설정 넣기» 탭(A 키 | B 값 | C 결과)을 읽어
+   허용 키(DN_CFG_KEYS)만 스크립트 속성에 넣고, 값 칸은 허용 여부와 상관없이 바로 비운다(비밀값이 시트에 남지 않게 · 버전 기록은 남는다 — 시트 편집 권한 = 속성을 볼 수 있는 사람과 같은 범위일 때만 쓴다).
+   값에 «지움»만 적으면 그 속성을 지운다. 로그 · 결과 칸 · 돌려주는 값에는 키 이름 · 있음/없음 · 길이만(값은 앞 몇 자도 안 싣는다).
+   비밀값을 코드 · 함수 인자로 넘기지 않는다(B19_LOCK). 탭이 없으면 만들고 멈춘다. */
+var DN_CFG_KEYS = ['TYPECAST_API_KEY', 'DN_NAME', 'DN_VOICE_ID', 'DN_BODY', 'DN_MODEL', 'DN_TEMPO', 'DN_GAP', 'DN_LUFS', 'DN_PAUSE_MODE', 'DN_SPLIT_GAP', 'DN_PAUSE_MARK', 'DN_EMOTION', 'DN_DAY_MAX', 'DN_CODE_DAY_MAX', 'DN_PEAK_MAX'];
+var DN_CFG_TAB = '설정 넣기';
+function dnConfigSetMe() { _requireAdmin();   // [DN_CFG_SET_1205] 편집기 · 인자 없음
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(DN_CFG_TAB), p = PropertiesService.getScriptProperties();
+  if (!sh) { sh = ss.insertSheet(DN_CFG_TAB); sh.getRange(1, 1, 1, 3).setValues([['키', '값', '결과']]); console.log('[DN_CFG_SET_1205] «' + DN_CFG_TAB + '» 탭을 만들었어요 · A 키 | B 값을 적고 다시 돌려 주세요'); return { ok: true, made: true, put: [], skip: [], state: _dnCfgState_() }; }
+  var last = sh.getLastRow(), put = [], skip = [], at = fmtKST(new Date());
+  if (last >= 2) {
+    var rows = sh.getRange(2, 1, last - 1, 2).getValues();
+    for (var i = 0; i < rows.length; i++) {
+      var k = String(rows[i][0] == null ? '' : rows[i][0]).trim(), v = String(rows[i][1] == null ? '' : rows[i][1]).replace(/^\s+|\s+$/g, ''), row = i + 2, msg;
+      if (!v) continue;   // 값이 빈 줄은 건드리지 않는다(지난 결과 그대로)
+      if (DN_CFG_KEYS.indexOf(k) < 0) { msg = '허용 밖 키 · 안 넣음'; skip.push({ key: k.slice(0, 40), why: 'notAllowed' }); }
+      else if (v === '지움') { p.deleteProperty(k); msg = '지움'; put.push({ key: k, len: 0, del: true }); }
+      else if (k === 'DN_BODY' && !_dnCfgJsonOk_(v)) { msg = 'JSON 이 아니라 안 넣음'; skip.push({ key: k, why: 'badJson' }); }
+      else { p.setProperty(k, v); msg = '넣음 · 길이 ' + v.length; put.push({ key: k, len: v.length }); }
+      sh.getRange(row, 2).clearContent(); sh.getRange(row, 3).setValue(msg + ' · ' + at);   // 값 칸은 어느 경우든 바로 비운다
+      console.log('[DN_CFG_SET_1205] ' + (k && DN_CFG_KEYS.indexOf(k) > -1 ? k : '(허용 밖 키)') + ' — ' + msg);   // 값 · 허용 밖 키 이름은 로그에 안 남긴다
+    }
+  }
+  return { ok: true, put: put, skip: skip, state: _dnCfgState_() };
+}
+function _dnCfgJsonOk_(v) { _gsr_(); try { var o = JSON.parse(v); return !!o && typeof o === 'object' && !Array.isArray(o); } catch (e) { return false; } }   // [DN_CFG_SET_1205]
+function _dnCfgState_() { _gsr_();   // [DN_CFG_SET_1205] 허용 키마다 있음/없음 · 길이만
+  var p = PropertiesService.getScriptProperties(), o = {}; DN_CFG_KEYS.forEach(function (k) { var v = p.getProperty(k); o[k] = v ? { has: true, len: String(v).length } : { has: false, len: 0 }; }); return o; }

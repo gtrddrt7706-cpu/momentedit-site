@@ -25621,10 +25621,22 @@ chk "if (hasN !== needName || hasD !== needDate) return { ok: false, error: '안
 chk "else if (g.af !== f.af || g.ch !== f.ch || g.sr !== f.sr || g.bits !== f.bits) throw new Error('소리 꼴이 서로 달라요" automation/platform/80_production.gs 1   # 꼴이 다른 wav 를 잇지 않는다
 chk "parts.push({ gap: c.gap }); }" automation/platform/80_production.gs 1   # 이름 토막 뒤 무음(DN_GAP 0.16초)
 chk "var M = mo === 6 ? '유월' : mo === 10 ? '시월'" automation/platform/80_production.gs 1   # 날짜 읽는 법
-nochk "TYPECAST_API_KEY', '" automation/platform/80_production.gs   # 열쇠 값을 코드에 두지 않는다
+nochk "setProperty('TYPECAST_API_KEY', '" automation/platform/80_production.gs   # 열쇠 값을 코드에 두지 않는다(넣기는 dnConfigSetMe 가 시트 값으로만 · DN_CFG_SET_1205)
 if command -v node >/dev/null 2>&1; then node scripts/audit/dn-name-1201.mjs >/dev/null 2>&1; _dnn=$?; if [ "$_dnn" != 0 ]; then echo "FAIL dn-name-1201: 이름판 만들기(토막 글 · wav 꼴 · 이은 길이 · 무음 0.16초 · 다시 안 만듦 · 실패 시 파일 0 · 실제 발송 0)가 어긋났습니다 — node scripts/audit/dn-name-1201.mjs [DN_NAME_1201]"; fail=1; else echo "ok dn-name-1201 [DN_NAME_1201]"; fi; fi
 chk 'DN_DAY_MAX_1205' automation/platform/80_production.gs 3   # [DN_DAY_MAX_1205] 이름판 만들기 하루 상한(전체 · 부부당 · V1)
 chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };" automation/platform/80_production.gs 1
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-name-1201.mjs 1
 chk "if (res.ecode === 'V1') { if (r && Object.keys(r).length) rec\[key\] = r; else delete rec\[key\];" automation/admin/admin.gs 1   # [DN_DAY_MAX_1205] 상한이면 관리 화면도 V1 · 기록 · 고침 셈 · ✓ 그대로
 chk 'DN_DAY_MAX_1205' scripts/audit/dn-admin.mjs 1
+# ── 2026-12-05 7-8 · 7-0 · 4-1 검토 뒤 #1967 다음 — 이름 · 날짜 토막 꼭대기 0.89 넘으면 실패 [DN_PEAK_1205] · 설정 넣기 편집기 함수 [DN_CFG_SET_1205]
+chk 'DN_PEAK_1205' automation/platform/80_production.gs 3
+chk "pk = _dnPeak_(w); if (pk > c.peakMax) return { ok: false, error: '이름 토막 소리가 너무 커요" automation/platform/80_production.gs 1
+chk "pk = _dnPeak_(w); if (pk > c.peakMax) return { ok: false, error: '날짜 토막 소리가 너무 커요" automation/platform/80_production.gs 1
+chk 'DN_CFG_SET_1205' automation/platform/80_production.gs 4
+chk 'function dnConfigSetMe() { _requireAdmin();' automation/platform/80_production.gs 1   # 편집기 · 인자 없음 · 관리자만
+chk 'if (DN_CFG_KEYS.indexOf(k) < 0) {' automation/platform/80_production.gs 1   # 허용 키만
+chk "sh.getRange(row, 2).clearContent(); sh.getRange(row, 3).setValue(msg + ' · ' + at);" automation/platform/80_production.gs 1   # 값 칸은 어느 경우든 바로 비운다
+nochk 'dnConfigSetMe:' automation/admin/admin.gs   # 관리 화면 입구(adminCall)에 두지 않는다
+chk 'DN_CFG_SET_1205' scripts/audit/dn-name-1201.mjs 2
+chk 'DN_PEAK_1205' scripts/audit/dn-name-1201.mjs 2
+chk 'dnConfigSetMe' docs/rules/gas.md 1
