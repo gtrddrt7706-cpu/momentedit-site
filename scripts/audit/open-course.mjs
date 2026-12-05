@@ -585,7 +585,7 @@ ok('[REVIEW33_1023 검토 159-2] 01 · 02 · 116 · 119 · 122 · 124 · 264 = �
     && D.GUEST[0][2] === D.GUEST[0][1].replace('신랑 신부가', '저희가').replace(' 예식이 시작될 때까지 편안히 기다려 주세요.', '') && N.guestEx[0][0] !== D.GUEST[0][1]   /* [FINAL_APPLY_1115] 두 분 판은 cast 녹음 글 그대로(셋째 문장 없음) */
     && D.GUEST[1][1].indexOf('잠시 후 신랑 신부의 결혼식이 시작됩니다. ') === 0 && D.GUEST[1][2].indexOf('잠시 후 저희의 결혼식이 진행될 예정입니다. ') === 0 /* 두 분 판 cast 글 그대로 */
     && N.guestEx[0][1].indexOf('잠시 후 아름다운 두 사람의 시작을 함께하게 됩니다. ') === 0 && N.guestEx[1][0].indexOf('귀한 걸음 해 주신 여러분, 고맙습니다! ') === 0 /* [WEEKDAY_SAFE_1030] */
-    && N.guestEx[1][3] === '잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'   /* [YUKWAE_MODERN_1024] 122 다시 */
+    && N.guestEx[1][3] === '잠시 후 예식이 시작돼요. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'   /* [TEXT_DOEYO_1206 CEO 07:52 ④] 122 글 = 녹음 «시작돼요» */   /* [YUKWAE_MODERN_1024] 122 다시 */
     && N.guestEx[2][1].indexOf('잠시 후 신랑 신부의 예식이 시작될 예정입니다. ') === 0 && N.pvEx[2] === '예식에 앞서 두 사람이 준비한 영상을 함께 보겠습니다.' /* ★[FINAL_APPLY_1115] 130 대표님 FINAL2 새 글 · 옛 기대(«스크린에 주목해 주시기 바랍니다» 자료 G2 121) 은퇴 */
     && /'narr-photo-upload': '여러분이 받으신 모바일 청첩장의 하객 안내를 통해 오늘 찍으신 사진을 바로 올리실 수 있습니다\.'/.test(fs.readFileSync(P('assets/ritual-cue.js'), 'utf8')); })());
 ok('[REVIEW33_1023 검토 159-3 · 159-4] 두 분 예시(다정 g0 · 격식 g0 · 유쾌 g3 · 입장 E) · 축배 예시 다섯 = 새 글 · 옛 글은 _OLD 에', (() => {
@@ -614,7 +614,7 @@ ok('[YUKWAE_MODERN_1024 · QUALITY_REVIEW_1024] 유쾌 120 · 122 · 85 = 요즘
   const w = {}; new Function('window', fs.readFileSync(P('assets/ritual-ref.js'), 'utf8'))(w);
   const t = (id) => (w.RITUAL_REF.rows.filter((r) => r.id === id)[0] || {}).text || '';
   const old = /주시길 바랍니다|간혹 .*하는데|너무나도 좋을 것 같습니다|사랑의 이름으로|확인해 봐 주십시오/;
-  return N[1] === '십 분 뒤 예식이 시작됩니다. 오늘은 자연스러운 모습을 사진으로 남기니, 여러분도 곁에서 마음껏 담아 주세요.' && N[3] === '잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'   /* ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15] 안내 = 문정 · 대표님 FINAL2 11/14 확정 글 120 «사진으로» 뺌 · 85 · 48 새 글 */
+  return N[1] === '십 분 뒤 예식이 시작됩니다. 오늘은 자연스러운 모습을 사진으로 남기니, 여러분도 곁에서 마음껏 담아 주세요.' && N[3] === '잠시 후 예식이 시작돼요. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'   /* [TEXT_DOEYO_1206] 122 */   /* ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15] 안내 = 문정 · 대표님 FINAL2 11/14 확정 글 120 «사진으로» 뺌 · 85 · 48 새 글 */
     && /'narr-photo-send': '찍어 주신 사진은 모바일 청첩장의 하객 안내에서 사진 올리기로 보내 주시면, 신랑 신부에게 바로 전해져요\.'/.test(X) && /'online-3-welcome': '화면으로 함께해 주신 여러분, 반갑고 고맙습니다\.'/.test(X)
     && /\['유쾌하게',\["귀한 걸음 해 주신 여러분, 고맙습니다\. 오늘 모든 안내는 저희가 미리 준비한 목소리로 진행됩니다\.",\s*"십 분 뒤 저희의 결혼식이 시작됩니다\./.test(B)
     && ![N[0], N[1], N[3]].some((x) => old.test(x)) && /^각자의 길을 걸어온 저희가/.test(D.ENTRY.A.self) && t('717_toast-groom') === '멋지게 잘 살겠습니다!' /* [NO_FORCED_JOKE_1024] 163 의 717 바꾸기는 걷었다 */; })());
@@ -639,7 +639,7 @@ ok('[MODERN_WORDS_1024 검토 164] 녹음 목록에 낡은 낱말 0(91 빼고) �
   const bad = man.clips.filter((c) => c.file !== 'narr-candle-in-mothers-ex2').filter((c) => c.sents.some((x) => R.test(x.text)));
   const B2 = fs.readFileSync(P('order-preview.html'), 'utf8'), N = O.NAR_EX;
   return !bad.length && D.GUEST[0][1].indexOf('바쁘신 가운데 시간을 내어, ') === 0 && D.GUEST[0][2] === D.GUEST[0][1].replace('신랑 신부가', '저희가').replace(' 예식이 시작될 때까지 편안히 기다려 주세요.', '')
-    && D.GUEST[3][1] === '다시 한번 말씀드립니다. 잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.' && D.GUEST[3][2] === D.GUEST[3][1].replace('바꿔 주세요.', '바꿔 주시기 바랍니다.')   /* [FINAL_APPLY_1115] 두 분 판은 cast 녹음 글 그대로 */
+    && D.GUEST[3][1] === '다시 한번 말씀드립니다. 잠시 후 예식이 시작돼요. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.' /* [TEXT_DOEYO_1206] 04 글 = 녹음 «시작돼요» */ && D.GUEST[3][2] === '다시 한번 말씀드립니다. 잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주시기 바랍니다.'   /* [FINAL_APPLY_1115] 두 분 판은 cast 녹음 글 그대로 */
     && /신랑님, 혼인 서약을 읽어 주세요\.$/.test(D.NARR.vow.nar) && D.NARR.declareFamilyOut === '큰 박수로 두 사람을 축하해 주세요.'
     && N.open.lines['narr-open'][0].endsWith('신랑 신부의 결혼식을 시작하겠습니다.') && N.declare.lines['narr-declare-in-friend'][0].indexOf('다음은 두 사람이 부부가 되었음을 선언하는 성혼 선언입니다.') === 0
     && /'위하여!'로 답해 주세요\.$/.test(D.TOAST.both.nar2) && /주세요\|맞아\)/.test(fs.readFileSync(P('assets/ritual-cue.js'), 'utf8').match(/var CLAP_ASK = [^;]+;/)[0])

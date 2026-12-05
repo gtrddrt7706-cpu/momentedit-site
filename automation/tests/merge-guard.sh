@@ -8548,6 +8548,9 @@ chk '이제 그간의 노고와 앞으로의 존경을 담아, 서로 인사하�
 chk 'NARR_138_1206' assets/ritual-open.js 1
 chk 'OPEN_148_NOCLAP_1206' assets/ritual-cue.js 1   # [OPEN_148_NOCLAP_1206 CEO 12/06 07:52 ⑦] 148 개식 박수 자리 없이 바로 이어 감(CLAP_FEW 가 더 나중)
 chk "var OPEN_NOCLAP = { 'narr-open-ex2': 1 };" assets/ritual-cue.js 1
+chk 'TEXT_DOEYO_1206' assets/ritual-data.js 1
+chk 'TEXT_DOEYO_1206' assets/ritual-open.js 1
+nochk '잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.",' assets/ritual-data.js   # [TEXT_DOEYO_1206] 04 나레이션 판 옛 글
 chk 'OPEN_148_NOCLAP_1206' scripts/audit/open-course.mjs 2
 chk 'OPEN_148_NOCLAP_1206' scripts/audit/pv-lead-k3.mjs 1
 # ★[VOW_OUT_GAP_1016] 서약 맺는 말(자료 «두 사람의 서약이었습니다») 뒤 박수가 잦아들 4.5초 · [CHORUS_MUTED_1016] 소리를 끈 배역 합창은 글 · 소리 대조에서 뺀다
@@ -21189,7 +21192,7 @@ nochk "'g0','g1','g2','g3'" admin.html
 # ── 2026-10-24 [YUKWAE_MODERN_1024 · QUALITY_REVIEW_1024 검토 160 고침판] 사장님 «자료에 있다고 무조건 붙이지 말고 좋은 글인지 검토 · 유쾌는 너무 올드해» — 옛 사회자 말투 · 청첩장 상투구는 고르지 않는다 · 검사 open-course «YUKWAE_MODERN_1024»
 chk 'YUKWAE_MODERN_1024 · QUALITY_REVIEW_1024 사장님 2026-10-24' assets/ritual-open.js 1
 chk '십 분 뒤 예식이 시작됩니다. 오늘은 자연스러운 모습을 사진으로 남기니, 여러분도 곁에서 마음껏 담아 주세요.' assets/ritual-open.js 1   # ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15 «핀을 새 글로»] 대표님 FINAL2 11/14 확정 문정 글 — 옛 «십 분 뒤 예식이 시작됩니다. 오늘은 자연스러운 모습을 사진으로 남기니,…»
-chk '잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.' assets/ritual-open.js 2   # [RETAKE_168_1030]   # ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15 «핀을 새 글로»] 대표님 FINAL2 11/14 확정 문정 글 — 옛 «잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔…»
+chk '잠시 후 예식이 시작돼요. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.' assets/ritual-open.js 2   # [TEXT_DOEYO_1206 CEO 07:52 ④] 89 · 122 글 = 녹음 «시작돼요»(7-0 c617486 · 35e9db0 받아쓰기 두 번)   # [RETAKE_168_1030]   # ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15 «핀을 새 글로»] 대표님 FINAL2 11/14 확정 문정 글 — 옛 «잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔…»
 chk '찍어 주신 사진은 하객 안내의 사진 올리기로 공유해 주세요.' assets/ritual-cue.js 1
 nochk '간혹 식 중에 전화벨이 울리기도 하는데' assets/ritual-open.js
 nochk '너무나도 좋을 것 같습니다' assets/ritual-cue.js
