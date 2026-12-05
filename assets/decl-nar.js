@@ -12,7 +12,7 @@
      지킴: DEF 가 PICKS 에 없으면(빈 값 · 옛 'C') 안 고름 = pickOf '' (GAS notPicked 와 같은 뜻).
      (지킴이 걸려) 안 고름일 때 «이렇게 읽어요» 글은 첫 안(ORDER[0]) 예시로 보이되 칩은 안 눌림. 안내 한 줄은 넣지 않는다(부장 23:38 (나)). */
 (function (root) {
-  var ON = false;   /* [DECL_NAR_ON] */
+  var ON = true;   /* [DECL_NAR_ON] ★[DECL_NAR_ON_1205 부장 12/5 10:08] 켬 — 1-8 엔진(당일 진행이 고른 안을 튼다) 병합 뒤에 병합 */
   var ORDER = ['A', 'B', 'D', 'E', 'F'];   /* [DECL_FIVE_1204] C 없음 */
   var DEF = 'A';   /* [DECL_DEF_A_1204] 대표님 12/4 23:55 «추천대로» — GAS DN_DEF 와 같은 값(dn-admin ⑬) */
   /* body = 머리(«신랑 ○○○ 군, 신부 ○○○ 양은,») 뒤 글 · {close} = 맺음 자리(날짜 또는 «오늘» + CLOSE) · 본문에 {close} 가 없는 안(D)은 맺음 · 날짜 없이 끝난다
