@@ -4701,6 +4701,48 @@
    "fn": "_ltBustCouple",
    "mark": "DIGITAL_OFF_READ_1205",
    "why": "발행 · 미리보기 캐시 지우기가 판정 캐시 dgoff_ 도 지움(DIGITAL_OFF_READ_1205)"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "_invDigitalOnOf_",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "새 함수 — 부부가 켰나(digitalOn Y)를 읽는 한 곳(DIGITAL_ON_SET_1205) · 없으면 판정 세 자리가 멈춘다"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "_invKeepDigitalOn_",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "새 함수 — 열쇠 없는 새 초안에 저장된 켬 · 끔을 이어 줌(DIGITAL_ON_SET_1205) · 옛것이면 화면 자동 저장이 부부가 켠 값을 지운다"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "handleSetDigitalOn",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "새 함수 — 마이페이지 «디지털 참석» 켜기 · 끄기(발행된 쌍은 다시 발행 · 아니면 초안 저장 · DIGITAL_ON_SET_1205)"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "handleSaveInvitationDraft",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "초안 저장이 켬 · 끔을 이어받음(DIGITAL_ON_SET_1205) · 옛것이면 자동 저장이 값을 지운다"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "handlePublishInvitation",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "발행이 켬 · 끔을 이어받음(DIGITAL_ON_SET_1205) · 옛것이면 발행이 부부가 켠 값을 지운다"
+  },
+  {
+   "file": "85_invitation",
+   "fn": "saveInvitationPreview",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "미리보기가 켬 · 끔을 이어받음(DIGITAL_ON_SET_1205)"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "doPost",
+   "mark": "DIGITAL_ON_SET_1205",
+   "why": "setDigitalOn 길(DIGITAL_ON_SET_1205) · 옛것이면 마이페이지 «바꾸기»가 «알 수 없는 요청»"
   }
  ],
  "fns": {
@@ -5158,6 +5200,9 @@
    "handleSaveInvitationDraft",
    "handlePublishInvitation",
    "saveInvitationPreview",
+   "_invDigitalOnOf_",
+   "_invKeepDigitalOn_",
+   "handleSetDigitalOn",
    "buildInvitationState"
   ],
   "87_letter": [
@@ -6039,7 +6084,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-05 15:12 · 737e89c",
+ "_생성": "2026-12-05 15:17 · 7b07c99",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6787,5 +6832,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "6243b0cebf42"
+ "_표식서명": "e0e08e11d123"
 }

@@ -9,6 +9,7 @@
    ⑤ digitalOffImpactCount — 숫자만(이름 · 코드 · 연락처 없음) · 시험 고객 따로 · 시트에 쓰지 않음 · 첫 줄 _requireAdmin · adminCall 에 없음
    ⑥ [DIGITAL_OFF_READ_1205] 읽을 때 판정 — 하객 getCouple 이 판정 전에 Y 로 발행된 쌍을 N 으로 · eventId 캐시 · 못 읽으면 옛 동작 · 캐시 지우기 · 영상 경고
    깨 보기: MUT=nowish(live 줄 없음) → ② ③ · MUT=loose(빈칸을 다 지우고 비교) → ① · MUT=nocouple(부부 켬 무시) → ② ③ · MUT=nostrip(옛 발행 주소 그대로) → ③ · MUT=noread(getCouple 판정 없음) → ⑥ · MUT=nocache → ⑥
+   ⑦ [DIGITAL_ON_SET_1205] 켜기 · 끄기 — setDigitalOn(발행된 쌍은 발행 · 아니면 초안 저장) · 자동 저장이 값을 지우지 않음(_invKeepDigitalOn_) · MUT=nokeep → ⑦-1 · MUT=nopub → ⑦-3 ⑦-4
    종료 코드 0 통과 · 1 실패 */
 import fs from 'node:fs'; import vm from 'node:vm';
 import { loadGas } from './gas-lint.mjs';
@@ -21,11 +22,13 @@ const LTR = fs.readFileSync(new URL('../../automation/platform/87_letter.gs', im
 const fnSrc = (src, name) => { const a = src.indexOf('function ' + name + '('); const b = src.indexOf('\n}\n', a); if (a < 0 || b < 0) throw new Error('함수 없음 ' + name); return src.slice(a, b + 3); };
 const mut = (src, name, from, to) => { const f = fnSrc(src, name); if (!f.includes(from)) { console.log('FAIL 깨 보기 자리를 못 찾음 ' + name); process.exit(1); } vm.runInContext(f.replace(from, to), G); };
 const MUT = process.env.MUT || '';
-if (MUT === 'nowish') mut(INV, '_invCouplesFields', "if (live === 'Y' && base.digitalWishOff === true && draft.digitalOn !== 'Y') live = 'N';", '');
+if (MUT === 'nowish') mut(INV, '_invCouplesFields', "if (live === 'Y' && base.digitalWishOff === true && !_invDigitalOnOf_(draft)) live = 'N';", '');
 if (MUT === 'loose') mut(INV, '_invWishOffOf_', ".trim() === DIGITAL_WISH_OFF", ".replace(/\\s/g, '') === DIGITAL_WISH_OFF.replace(/\\s/g, '')");
-if (MUT === 'nocouple') mut(INV, '_invCouplesFields', " && draft.digitalOn !== 'Y') live = 'N';", ") live = 'N';");
+if (MUT === 'nocouple') mut(INV, '_invCouplesFields', " && !_invDigitalOnOf_(draft)) live = 'N';", ") live = 'N';");
 if (MUT === 'noread') mut(LTR, '_ltCoupleFull', "if (String(couple.digitalAttendance || '').trim().toUpperCase() === 'Y' && _invDigitalOffByEvent_(eventId)) couple.digitalAttendance = 'N';", '');
 if (MUT === 'nocache') mut(INV, '_invDigitalOffByEvent_', "if (hit === '1') return true; if (hit === '0') return false;", '');
+if (MUT === 'nokeep') mut(INV, '_invKeepDigitalOn_', "nd.digitalOn = od.digitalOn;", '');
+if (MUT === 'nopub') mut(INV, 'handleSetDigitalOn', "var r = published ?", "var r = false ?");
 if (MUT === 'nostrip') mut(INV, 'buildInvitationState', 'if (_wOff && !_dOn) {', 'if (false) {');
 
 let LOGS = []; G.Logger = { log: (...a) => LOGS.push(a.join(' ')) };
@@ -149,6 +152,35 @@ try {
   ok('⑥-5 발행 · 미리보기의 캐시 지우기(_ltBustCouple)가 판정 캐시도 지움', !('dgoff_ev-off' in STORE) && ('dgoff_ev-on' in STORE), Object.keys(STORE));
   const vg = fnSrc(LTR, 'vimeoGuardDaily');
   ok('⑥-6 영상 경고도 같은 판정(못 읽으면 보낸다) · vimeoId 확인 뒤에만 부름', /if \(String\(g\(row, 'vimeoId'\)\)\.trim\(\)\) return;[^\n]*\n\s*if \(_invDigitalOffByEvent_\(id\)\) return;/.test(vg));
+  // ⑦ [DIGITAL_ON_SET_1205] 켜기 · 끄기 — 쓰기 한 길(setDigitalOn) · 읽기 한 함수 · 자동 저장이 값을 지우지 않음
+  const K = (nd, od) => G._invKeepDigitalOn_(nd, od);
+  ok('⑦-1 열쇠 없는 새 초안은 옛 Y · N 을 이어받음 · 새 초안에 열쇠가 있으면 그 값 · 옛 값도 없으면 열쇠 없음',
+    K({ m: 1 }, { digitalOn: 'Y' }).digitalOn === 'Y' && K({}, { digitalOn: 'N' }).digitalOn === 'N' && K({ digitalOn: 'N' }, { digitalOn: 'Y' }).digitalOn === 'N'
+    && !('digitalOn' in K({}, {})) && !('digitalOn' in K({}, null)) && !('digitalOn' in K({}, { digitalOn: 'x' })));
+  const keepUse = (INV.match(/_invKeepDigitalOn_\(\(body && body\.draft\)/g) || []).length;
+  const readOne = (INV.match(/(?<!\bod)\.digitalOn [!=]== 'Y'/g) || []).length;   // 이어받기(od.)는 읽기가 아님
+  ok('⑦-2 초안 저장 · 발행 · 미리보기 세 자리가 이어받기를 거침 · 켬 읽기는 _invDigitalOnOf_ 한 곳', keepUse === 3 && readOne === 1 && /function _invDigitalOnOf_\(draft\) \{ _gsr_\(\);[^\n]*\n  return !!draft && draft\.digitalOn === 'Y';\n\}/.test(INV), { keepUse, readOne });
+  const CALLS = []; let LOAD = {};
+  G.resolveSession = (t) => (t === 'tok' ? { ok: true, row: { get: (h) => (h === '개인코드' ? 'K1' : '') } } : { ok: false, reason: 'expired' });
+  G.findCustomerByCode = (c) => (c === 'K1' ? { num: 9, get: () => '' } : null);
+  G._prodLoad = () => JSON.parse(JSON.stringify(LOAD));
+  G.handlePublishInvitation = (b) => { CALLS.push(['pub', b.draft.digitalOn]); return { ok: true, urls: { online: 'u', live: b.draft.digitalOn === 'Y' ? 'l' : '' } }; };
+  G.handleSaveInvitationDraft = (b) => { CALLS.push(['save', b.draft.digitalOn, b.draft.method]); return { ok: true }; };
+  G._ltBustCouple = (id) => CALLS.push(['bust', id]);
+  BOOK = { K1: '희망하지 않음' };
+  LOAD = { eventId: 'ev-p', tracks: { invitation: '완료' }, invitationDraft: { method: 'online', invitationUrls: { online: 'u' } } };
+  const p1 = G.handleSetDigitalOn({ token: 'tok', on: true }); const c1 = CALLS.splice(0);
+  ok('⑦-3 발행된 쌍 켬 → 같은 초안으로 발행을 다시 부름(digitalOn Y) · digital true', p1.ok && p1.digitalOn === true && p1.digital === true && c1.length === 1 && c1[0][0] === 'pub' && c1[0][1] === 'Y', { p1, c1 });
+  const p2 = G.handleSetDigitalOn({ token: 'tok', on: false }); const c2 = CALLS.splice(0);
+  ok('⑦-4 발행된 쌍 끔 → 발행 · digitalOn N · digital false', p2.ok && p2.digital === false && c2.length === 1 && c2[0][0] === 'pub' && c2[0][1] === 'N', { p2, c2 });
+  LOAD = { eventId: 'ev-d', tracks: { invitation: '진행중' }, invitationDraft: { method: 'online' } };
+  const p3 = G.handleSetDigitalOn({ token: 'tok', on: 'Y' }); const c3 = CALLS.splice(0);
+  ok('⑦-5 발행 전 → 초안 저장만(다른 칸 그대로) · 하객 캐시 지우기', p3.ok && p3.digital === true && c3.length === 2 && c3[0][0] === 'save' && c3[0][1] === 'Y' && c3[0][2] === 'online' && c3[1][0] === 'bust' && c3[1][1] === 'ev-d', { p3, c3 });
+  const p4 = G.handleSetDigitalOn({ token: 'bad', on: true }); const c4 = CALLS.splice(0);
+  ok('⑦-6 로그인 풀림 → 저장 0', p4.ok === false && c4.length === 0, { p4, c4 });
+  const rt = fs.readFileSync(new URL('../../automation/consultation/consultation-booking.gs', import.meta.url), 'utf8');
+  const nt = fs.readFileSync(new URL('../../automation/platform/95_notify.gs', import.meta.url), 'utf8');
+  ok('⑦-7 입구 setDigitalOn 이 handleSetDigitalOn 으로 · 실패 코드 자리 S(저장)', /case 'setDigitalOn':\s*return jsonOut\(handleSetDigitalOn\(body\)\);/.test(rt) && /'publishInvitation', 'setDigitalOn'/.test(nt));
 } catch (e) { ok('예외 없이 끝', false, String(e && e.stack || e)); }
 
 console.log(fail ? `✗ digital-off-1205 ${fail}칸 실패` : '✓ digital-off-1205 전부 통과');

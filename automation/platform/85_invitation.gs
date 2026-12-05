@@ -155,7 +155,7 @@ function _invDigitalOffByEvent_(eventId) { _gsr_();   // [DIGITAL_OFF_READ_1205]
       var get = function (r, h) { var c = cc[h]; return c ? r[c - 1] : ''; };
       var code = String(get(rv, '개인코드') || '').trim();
       var inv = (_prodLoadRaw(get, rv) || {}).invitationDraft || {};
-      off = _invDigitalWishOff_(code) && inv.digitalOn !== 'Y';
+      off = _invDigitalWishOff_(code) && !_invDigitalOnOf_(inv);
     }
   } catch (e) { return false; }
   try { if (cache) cache.put(key, off ? '1' : '0', DIGITAL_OFF_TTL); } catch (e) {}
@@ -178,7 +178,7 @@ function _invCouplesFields(base, draft) { _gsr_();
   var dOnline = (method === 'online' || method === 'both') ? String(draft.designOnline || '') : '';
   var dFamily = (method === 'offline' || method === 'both') ? String(draft.designFamily || '') : '';
   var live = (method === 'online' || method === 'both' || (method === 'self' && draft.selfQR)) ? 'Y' : 'N';
-  if (live === 'Y' && base.digitalWishOff === true && draft.digitalOn !== 'Y') live = 'N';   // [DIGITAL_OFF_1205] 신청서 «희망하지 않음» + 부부가 켜지 않음 → 꺼짐
+  if (live === 'Y' && base.digitalWishOff === true && !_invDigitalOnOf_(draft)) live = 'N';   // [DIGITAL_OFF_1205] 신청서 «희망하지 않음» + 부부가 켜지 않음 → 꺼짐
   return {
     groomName: base.groomKo || '', brideName: base.brideKo || '',
     groomNameEn: base.groomEn || '', brideNameEn: base.brideEn || '',
@@ -224,7 +224,7 @@ function handleSaveInvitationDraft(body) { _gsr_();
     var _dl = _prodDraftLoadSafe(cust, code, _nq, 'invitation'); if (!_dl.ok) return _dl.res;   // 손상 셀 위 저장 금지 — 자동저장이 전 트랙을 {}로 덮는 사고 방지(80_production 헬퍼 · 경고는 락 밖 발송)
     var d = _dl.d;
     var _oldInvJ = JSON.stringify(d.invitationDraft || {});
-    d.invitationDraft = (body && body.draft) || {};
+    d.invitationDraft = _invKeepDigitalOn_((body && body.draft) || {}, JSON.parse(_oldInvJ));   // [DIGITAL_ON_SET_1205] 자동 저장이 켬 · 끔을 지우지 않게
     if (d.confirm && _prodUiStrip(_oldInvJ) !== _prodUiStrip(JSON.stringify(d.invitationDraft || {}))) _prodConfirmVoid(d);   // [예식 확인서] 청첩장 실변경도 확인 해제(80_production 공용 헬퍼)
     d.tracks = d.tracks || {}; if (d.tracks.invitation !== '완료') d.tracks.invitation = '진행중';
     var _szI1 = _prodSizeError(d, { track: 'invitation', cust: cust });   // [A급2·B급1]
@@ -256,7 +256,7 @@ function handlePublishInvitation(body) { _gsr_();
     var _dl = _prodDraftLoadSafe(cust, code, _nq, 'invitation'); if (!_dl.ok) return _dl.res;   // 손상 셀 위 저장 금지(80_production 헬퍼 · 경고는 락 밖 발송)
     var d = _dl.d;
     var _oldInvJ2 = JSON.stringify(d.invitationDraft || {});
-    var draft = (body && body.draft) || d.invitationDraft || {};
+    var draft = _invKeepDigitalOn_((body && body.draft) || d.invitationDraft || {}, d.invitationDraft);   // [DIGITAL_ON_SET_1205]
     d.invitationDraft = draft;
     if (d.confirm && _prodUiStrip(_oldInvJ2) !== _prodUiStrip(JSON.stringify(draft || {}))) _prodConfirmVoid(d);   // [예식 확인서] 청첩장 실변경도 확인 해제(80_production 공용 헬퍼)
     var method = String(draft.method || '').trim();
@@ -343,7 +343,7 @@ function saveInvitationPreview(body) { _gsr_();
     var _dl = _prodDraftLoadSafe(cust, code, _nq, 'invitation'); if (!_dl.ok) return _dl.res;   // 손상 셀 위 저장 금지(80_production 헬퍼 · 경고는 락 밖 발송)
     var d = _dl.d;
     var _oldInvJ2 = JSON.stringify(d.invitationDraft || {});
-    var draft = (body && body.draft) || d.invitationDraft || {};
+    var draft = _invKeepDigitalOn_((body && body.draft) || d.invitationDraft || {}, d.invitationDraft);   // [DIGITAL_ON_SET_1205]
     d.invitationDraft = draft;
     if (d.confirm && _prodUiStrip(_oldInvJ2) !== _prodUiStrip(JSON.stringify(draft || {}))) _prodConfirmVoid(d);   // [예식 확인서] 청첩장 실변경도 확인 해제(80_production 공용 헬퍼)
     var method = String(draft.method || '').trim();
@@ -383,6 +383,38 @@ function saveInvitationPreview(body) { _gsr_();
 
     return { ok: true, eventId: eventId, urls: urls };
   } finally { try { lock.releaseLock(); } catch (e) {} _nq.forEach(function (f) { try { f(); } catch (e) {} }); }
+}
+
+/* ★[DIGITAL_ON_SET_1205 2026-12-05 7-0 · 3-0 OK] 디지털 참석 켜기 · 끄기 — 저장 · 읽기를 이 두 함수로 모은다(J-1205-06 «첫 열림» 질문도 같은 값 · 같은 동작).
+   읽기 = _invDigitalOnOf_(초안) · 쓰기 = setDigitalOn 동작(handleSetDigitalOn) 하나. 값 이름은 digitalOn('Y' = 켬 · 'N' = 끔 · 열쇠 없음 = 신청서 값을 따름).
+   초안 저장 · 발행 · 미리보기는 _invKeepDigitalOn_ 로 열쇠 없는 새 초안에 옛 값을 이어 준다 — 화면 자동 저장이 이 값을 지우지 않는다.
+   이미 발행된 쌍(초안에 살아 있는 링크)은 같은 초안으로 발행을 그대로 다시 부른다 — Couples digitalAttendance · 라이브 주소 · 캐시 지우기 · 되돌리기를 발행 한 길이 맡는다.
+   발행 전이면 초안 저장만(발행할 때 판정이 읽는다). */
+function _invDigitalOnOf_(draft) { _gsr_();   // [DIGITAL_ON_SET_1205] 부부가 켰나 — 읽는 곳은 여기 하나
+  return !!draft && draft.digitalOn === 'Y';
+}
+function _invKeepDigitalOn_(nd, od) { _gsr_();   // [DIGITAL_ON_SET_1205] 새 초안에 열쇠가 없으면 저장돼 있던 값을 이어받는다(화면 자동 저장 · 옛 화면)
+  if (nd && typeof nd === 'object' && !Object.prototype.hasOwnProperty.call(nd, 'digitalOn') && od && (od.digitalOn === 'Y' || od.digitalOn === 'N')) nd.digitalOn = od.digitalOn;
+  return nd;
+}
+function handleSetDigitalOn(body) { _gsr_();   // [DIGITAL_ON_SET_1205]
+  var s = resolveSession(String((body && body.token) || '').trim());
+  if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
+  var code = String(s.row.get('개인코드') || '').trim();
+  if (!code) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+  var on = !!body && (body.on === true || body.on === 'Y');
+  var cust = findCustomerByCode(code);
+  if (!cust) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+  var d = _prodLoad(cust);
+  var dr = JSON.parse(JSON.stringify(d.invitationDraft || {}));
+  dr.digitalOn = on ? 'Y' : 'N';   // 끔도 적어 둔다 — 열쇠가 없을 때만 옛 값을 이어받으므로(_invKeepDigitalOn_)
+  var pu = dr.invitationUrls || d.invitationUrls || {};
+  var published = !!(d.eventId && (d.tracks || {}).invitation === '완료' && (pu.online || pu.family || pu.live || (d.invitationUrls || {}).online || (d.invitationUrls || {}).family));
+  var tk = { token: body.token, draft: dr };
+  var r = published ? handlePublishInvitation(tk) : handleSaveInvitationDraft(tk);
+  if (!r || !r.ok) return r || { ok: false, error: '저장하지 못했어요.' };
+  if (!published && d.eventId) _ltBustCouple(d.eventId);
+  return { ok: true, digitalOn: on, digital: _invDigital(dr, _invDigitalWishOff_(code)), urls: r.urls || null };
 }
 
 // [04] 마이페이지 청첩장 트랙 상태 — draft(이어쓰기) + 발행 결과(eventId·URL). 제작 단계에만.

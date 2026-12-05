@@ -25758,7 +25758,7 @@ chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
 # ── 2026-12-05 7-8 · CEO 14:57 · 7-0 — 신청서 «디지털 참석 = 희망하지 않음» → 디지털 기본 꺼짐 · 부부가 켜면(초안 digitalOn:'Y') 지금처럼 [DIGITAL_OFF_1205]
 chk "var DIGITAL_WISH_OFF = '희망하지 않음';" automation/platform/85_invitation.gs 1
 chk "  return String(v == null ? '' : v).trim() === DIGITAL_WISH_OFF;" automation/platform/85_invitation.gs 1   # 앞뒤 빈칸만 뺀 정확히 일치
-chk "if (live === 'Y' && base.digitalWishOff === true && draft.digitalOn !== 'Y') live = 'N';" automation/platform/85_invitation.gs 1   # 판정 한 곳
+chk "if (live === 'Y' && base.digitalWishOff === true && !_invDigitalOnOf_(draft)) live = 'N';" automation/platform/85_invitation.gs 1   # 판정 한 곳
 chk "var fields = _invCouplesFields(_invBaseWish_(base, code), draft);" automation/platform/85_invitation.gs 2   # 발행 · 미리보기
 nochk "= _invCouplesFields(base, draft);" automation/platform/85_invitation.gs
 chk "digitalWishOff: _wOff," automation/platform/85_invitation.gs 1
@@ -25771,7 +25771,14 @@ chk 'DIGITAL_OFF_1205' scripts/audit/digital-off-1205.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/digital-off-1205.mjs >/dev/null 2>&1; _dof=$?; if [ "$_dof" != 0 ]; then echo "FAIL digital-off-1205: 신청서 «희망하지 않음» 디지털 꺼짐 판정 — node scripts/audit/digital-off-1205.mjs"; fail=1; else echo "ok digital-off-1205"; fi; fi
 # [DIGITAL_OFF_READ_1205] 읽을 때 판정 — 판정 전에 Y 로 발행된 쌍도 하객 getCouple · 영상 경고에서 꺼짐(시트 쓰기 0 · eventId 6시간 캐시)
 chk "function _invDigitalOffByEvent_(eventId) { _gsr_();   // \[DIGITAL_OFF_READ_1205\]" automation/platform/85_invitation.gs 1
-chk "off = _invDigitalWishOff_(code) && inv.digitalOn !== 'Y';" automation/platform/85_invitation.gs 1
+chk "off = _invDigitalWishOff_(code) && !_invDigitalOnOf_(inv);" automation/platform/85_invitation.gs 1
 chk "if (String(couple.digitalAttendance || '').trim().toUpperCase() === 'Y' && _invDigitalOffByEvent_(eventId)) couple.digitalAttendance = 'N';" automation/platform/87_letter.gs 1
 chk "    if (_invDigitalOffByEvent_(id)) return;" automation/platform/87_letter.gs 1
 chk "keys.push('dgoff_' + id);" automation/platform/87_letter.gs 1
+# [DIGITAL_ON_SET_1205] 디지털 참석 켜기 · 끄기 — 쓰기 한 길(setDigitalOn) · 읽기 한 함수 · 자동 저장이 값을 지우지 않음(digital-off-1205 ⑦)
+chk "function handleSetDigitalOn(body) { _gsr_();   // \[DIGITAL_ON_SET_1205\]" automation/platform/85_invitation.gs 1
+chk "  dr.digitalOn = on ? 'Y' : 'N';" automation/platform/85_invitation.gs 1
+chk "_invKeepDigitalOn_((body && body.draft)" automation/platform/85_invitation.gs 3
+nochk "delete dr.digitalOn" automation/platform/85_invitation.gs
+chk "case 'setDigitalOn':       return jsonOut(handleSetDigitalOn(body));" automation/consultation/consultation-booking.gs 1
+chk "'publishInvitation', 'setDigitalOn'" automation/platform/95_notify.gs 1
