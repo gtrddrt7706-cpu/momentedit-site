@@ -251,12 +251,12 @@ ok('[OPEN_CLAP_GO_1019 · MEANING_R1_1102 20] 박수 청하는 개식 뒤 식전
   const con = [0, 1, 2, 3, 4, 5].map((n) => { const [a, b] = at(n, 'console'); return (a.live && a.live.applause ? 'L' : '-') + b.fire[0] + (b.gapMs || 0); }).join();
   const pre = [0, 1, 2, 3, 4, 5].map((n) => { const [a, b] = at(n, 'preview'); return (a.live ? 'L' : '-') + b.fire[0] + (b.gapMs || 0); }).join();
   const [a0, b0] = at(0, 'console'), [c0, d0] = at(0, 'console', { candle: 1 });
-  return con === 'Lm4500,-c3000,-c3000,-c3000,-c3000,-c3000' && pre === '-c4500,-c3000,-c3000,-c3000,-c3000,-c3000'   /* ★[SRC_ALL_1023 검토 144-5] 담백하게(149 · T2) · 다정하게(150 · NN)가 실제 개식사로 바뀌어 박수를 청하지 않는다 — 박수 칩은 힘차게(137) 하나 */
+  return con === 'Lm4500,Lm4500,-c3000,-c3000,-c3000,-c3000' && pre === '-c4500,-c4500,-c3000,-c3000,-c3000,-c3000'   /* ★[NARR_PR1_TEXT_1205] 격식 있게(148) 글을 소리(J-177 녹음 대본 «따뜻한 눈빛과 박수로 … 축복해 주시기 바랍니다»)에 맞춤 → 박수를 청하는 칩이 둘(힘차게 · 격식 있게) */   /* ★[SRC_ALL_1023 검토 144-5] 담백하게(149 · T2) · 다정하게(150 · NN)가 실제 개식사로 바뀌어 박수를 청하지 않는다 — 박수 칩은 힘차게(137) 하나 */
     && b0.slug === 'narr-prevideo-in' && !!b0.hint && b0.fadeMs > 0 && !!(c0.live && c0.live.applause) && d0.fire === 'manual' && d0.gapMs === 4500 && !!d0.hint; })());
-ok('[OPEN_GAP_CHIP_1019] 개식 뒤 쉼 — 박수를 청하는 칩(힘차게) 4.5초 · 나머지(격식 있게 · 담백하게 · 다정하게 · 뭉클하게 · 차분하게) 3초', (() => { const g = (n) => { const r = C.build({ course: 'open', on: { prevideo: 1 }, narEx: { open: n } }, { mode: 'console' }); const s = r.cues.map((c) => c.slug); return r.cues[s.indexOf('narr-open') + 1].gapMs; }; return [0, 1, 2, 3, 4, 5].map(g).join() === '4500,3000,3000,3000,3000,3000'; })());   // [SRC_ALL_1023 검토 144-5] 박수를 청하는 칩은 힘차게 하나
+ok('[OPEN_GAP_CHIP_1019] 개식 뒤 쉼 — 박수를 청하는 칩(힘차게) 4.5초 · 나머지(격식 있게 · 담백하게 · 다정하게 · 뭉클하게 · 차분하게) 3초', (() => { const g = (n) => { const r = C.build({ course: 'open', on: { prevideo: 1 }, narEx: { open: n } }, { mode: 'console' }); const s = r.cues.map((c) => c.slug); return r.cues[s.indexOf('narr-open') + 1].gapMs; }; return [0, 1, 2, 3, 4, 5].map(g).join() === '4500,4500,3000,3000,3000,3000'; })());   // [NARR_PR1_TEXT_1205] 148 녹음 대본이 박수를 청한다 → 4.5초   // [SRC_ALL_1023 검토 144-5] 박수를 청하는 칩은 힘차게 하나
 ok('[CANDLE_NAME_1019 · PV_OUT_OFF_1122] 식전 영상 끝(GO) → 곡 6초 뜸 → 263 «먼저 오늘의 …» → 여는 말 사슬 1.2초 · 261(영상 받는 말) 없음 · 영상 없는 날은 화촉 멘트가 «이제 · 먼저 · 그럼»으로 열면 안 끼운다 · 옛 코스엔 없다', (() => {
   const r = C.build({ course: 'open', on: { prevideo: 1, candle: 1 }, narEx: { candle: 1 } /* [BASE_SWAP_1023] 뭉클 칩 */ }, { mode: 'console' }), s = r.cues.map((c) => c.slug), i = s.indexOf('bridge-b14-candle-name'), b = r.cues[i] || {}, n = r.cues[i + 1] || {};
-  const skip = [0, 2].every((n2) => C.build({ course: 'open', on: { candle: 1 }, narEx: { candle: n2 } }, { mode: 'console' }).cues.every((c) => c.slug !== 'bridge-b14-candle-name'));
+  const skip = [0].every((n2) =>   /* [NARR_PR1_TEXT_1205] 152 글이 녹음 대본 «엄마도 엄마가 처음이었습니다 …»로 — «먼저»로 열지 않아 263 을 끼운다 */ C.build({ course: 'open', on: { candle: 1 }, narEx: { candle: n2 } }, { mode: 'console' }).cues.every((c) => c.slug !== 'bridge-b14-candle-name'));
   const old = Object.keys(D.COURSES).filter((k) => !D.COURSES[k].open).every((k) => C.build({ course: k }, { mode: 'console' }).cues.every((c) => c.slug !== 'bridge-b14-candle-name'));
   /* ★[PV_OUT_OFF_1122 대표님 11/22 17:33] 옛 기대(NARR_GO ⑤ «영상 뒤 263 없음 · 여는 말 3초») 은퇴 — 영상 뒤는 늘 263(GO · 곡 6초 뜸 · 말 아래) → 여는 말 사슬 1.2초 · 261 은 RETIRED */
   const r3 = C.build({ course: 'open', on: { candle: 1 }, narEx: { candle: 1 } }, { mode: 'console' }), b3 = r3.cues.find((c) => c.slug === 'bridge-b14-candle-name') || {};
@@ -376,7 +376,7 @@ ok('[TRIB_CALL_SAY_1014 · PHOTO_SEND_FIRST_1014 · CLOSING_LINE_1031 · INFO_SP
   const a = tr('long'), b = tr('none'), ca = a.find((c) => /^tribute-call/.test(c.slug || '')) || {}, cb = b.find((c) => /^tribute-call/.test(c.slug || '')) || {};
   const ph = (on) => { const r = C.build({ course: 'open', on: {}, guide: on, meal: 1, mealFull: 1, resv: 1 }, { mode: 'console' }).cues,   /* [PHOTO_UP_1019] 새 코스는 하객 안내가 열린 날 */ s = r.map((c) => c.slug); return { s, r }; };
   const p1 = ph(1), p0 = ph(0), i85 = p1.s.indexOf('narr-photo-send'), ith = p1.r.findIndex((c) => c.act);   /* [END_FLOW_1030] 감사 인사(45) 대신 소리 없는 가족 구도 큐 */
-  return ca.slug === 'tribute-call-say' && /^그 마음을 담아 신랑 신부, 인사!$/.test(ca.text || '') && cb.slug === 'tribute-call' && cb.text === '신랑 신부, 인사!'   /* [SOURCE_FIRST_1016] 자료 GG 1 구호 그대로 */
+  return ca.slug === 'tribute-call-say' && /^이 인사 한 번으로 다 전할 순 없겠지만, 행복하게 살겠다는 약속을 담아, 신랑 신부, 인사!$/.test(ca.text || '') /* [NARR_PR1_TEXT_1205] 녹음 대본 글 */ && cb.slug === 'tribute-call' && cb.text === '신랑 신부, 인사!'   /* [SOURCE_FIRST_1016] 자료 GG 1 구호 그대로 */
     && !!(a[1] && a[1].live && a[1].live.fallback) && !(b[1] && b[1].live && b[1].live.fallback)
     && i85 < 0 && p1.s.indexOf('end-1a-farewell') < 0 && p1.s.indexOf('end-0-photo') < 0 && p1.s.indexOf('narr-photo-out') < 0 /* [SRC_ALL_1023 검토 144-4] 새 코스는 44 · 65 없음 */
     && p1.r[ith].actId === 'photo-all' && p1.r[ith].fire === 'chain' && (p1.r.find((c) => c.actId === 'photo-family') || {}).fire === 'chain'   /* [AFTER_BEFORE_FAMILY_200] 가족 구도는 촬영 후 안내(소리) 뒤 사슬 */
@@ -538,7 +538,7 @@ ok('미리듣기 주소가 on · wine · tributeSay · candleWho · freeWhat · 
 /* ★[REVIEW28_1023 검토 152] 엔진 고침 — 화촉 맺는 말은 늘 95(입장 C 갈래 걷음) · 화촉 여는 말 첫 문장이 «촛불 · 화촉»을 말하면 B14 없음 · 기록형 코스(문 열림 없음)의 입장 E 는 F */
 ok('[CANDLE_OUT_ONE_1023 · REVIEW28_1023 검토 152] 입장 C 날도 화촉 맺는 말 = narr-candle-out(140 RETIRED)', (() => { const s = C.build({ course: 'open', on: { candle: 1 }, entry: 'C' }, { mode: 'console' }).cues.map((c) => c.slug); return s.indexOf('narr-candle-out') > -1 && s.indexOf('narr-candle-out-formal') < 0 && !!C.RETIRED['narr-candle-out-formal']; })());
 ok('[B14_SKIP_CANDLE_1023 · REVIEW28_1023 검토 152] 아버님 화촉(93 «… 앞날을 환하게 밝히는 촛불을 …»)엔 B14 없음 · 어머님(91)엔 있음', (() => { const b = (w) => C.build({ course: 'open', on: { candle: 1, prevideo: 1 }, candleWho: w, narEx: w === 'mothers' ? { candle: 1 } : {} /* [BASE_SWAP_1023] 어머님 뭉클 칩(91) */ }, { mode: 'console' }).cues.some((c) => c.slug === 'bridge-b14-candle-name'); const n = (w) => C.build({ course: 'open', on: { candle: 1 }, candleWho: w, narEx: w === 'mothers' ? { candle: 1 } : {} }, { mode: 'console' }).cues.some((c) => c.slug === 'bridge-b14-candle-name');
-  return !b('fathers') && b('mothers') /* ★[PV_OUT_OFF_1122] 영상 바로 뒤 91 은 263 먼저(NARR_GO ⑤ 은퇴) · 첫 문장 «촛불»(93)은 그대로 없음 */ && !n('fathers') && n('mothers') /* 영상 없는 날(개식 → 화촉)은 종전대로 */; })());
+  return b('fathers') && b('mothers') && !b('others') /* ★[NARR_PR1_TEXT_1205] 93 녹음 대본 글은 «촛불»을 말하지 않아 B14 를 끼운다 · 94 «화촉점화»는 그대로 건너뜀 */ /* ★[PV_OUT_OFF_1122] 영상 바로 뒤 91 은 263 먼저(NARR_GO ⑤ 은퇴) · 첫 문장 «촛불»(93)은 그대로 없음 */ && n('fathers') && n('mothers') && !n('others') /* 영상 없는 날(개식 → 화촉)은 종전대로 */; })());
 ok('[ENTRY_E_NODOOR_1023 · REVIEW28_1023 검토 152] 기록형 코스 입장 E → F(«문 뒤에서 함께 입장» 없음) · 새 코스 E 는 그대로', (() => { const e = (S) => C.build(S, { mode: 'console' }).cues.filter((c) => c.k === 'entry').map((c) => c.slug)[0]; return e({ course: 'record', entry: 'E' }) === 'entry-F' && e({ course: 'open', on: {}, entry: 'E' }) === 'entry-E'; })());
 
 /* ★[SEAM_BLESS_1023 검토 153] 선언 박수 → 덕담 여는 말 박수(173 · 예시 3) — 식순 화면의 이음새 판정(SEAM_KEYS)에 bless 를 넣어 다음 예시로 넘긴다 */
@@ -546,7 +546,7 @@ ok('[SEAM_BLESS_1023 검토 153] 선언 박수 뒤 덕담 여는 말 173 은 박
   const T = O.applyExample({ course: 'open' }, 'family'); T.narEx.bless = 2; const c = C.moodClash(T, 'bless'); C.seamFit(T, 'bless');
   return !!c && c.k === 'bless' && O.narExOf(T, 'bless') !== 2 && !C.moodClash(T, 'bless') && /var SEAM_KEYS=\[[^\]]*'bless'/.test(fs.readFileSync(P('order-preview.html'), 'utf8')); })());
 /* ★[REVIEW29_1023 검토 153] 맞절 · 감사 인사 · 서약 · 반지 · 서약 맺는 말 글 = 자료 그대로 · 선언 예시 3 이름 «엄숙하게» */
-ok('[REVIEW29_1023 검토 153] 132 EE A-2 · 11 polarisians · 13 · 127 고은천 · 226 innpirit · 169 이용진 · 230 «엄숙하게»', /^이어서 신랑 신부의 맞절이 있겠습니다\..*신랑 신부, 인사!$/.test(O.NAR_EX.matjeol.lines['narr-entry-bow'][0]) /* [BASE_SWAP_1023] EE A-2 = 예시 2 */
+ok('[REVIEW29_1023 검토 153] 132 EE A-2 · 11 polarisians · 13 · 127 고은천 · 226 innpirit · 169 이용진 · 230 «엄숙하게»', /^이어서 신랑 신부의 맞절이 있겠습니다\..*신랑 신부, 맞절\.$/.test(O.NAR_EX.matjeol.lines['narr-entry-bow'][0]) /* [NARR_PR1_TEXT_1205] 녹음 대본 글 */ /* [BASE_SWAP_1023] EE A-2 = 예시 2 */
   && D.NARR.welcome.nar === '자리해 주신 하객들을 향한 신랑 신부의 감사 인사가 있겠습니다.' && D.NARV.welcome[0].nar === D.NARR.welcome.nar
   && /^다음은 혼인 서약의 순서가 있겠습니다\. .*신랑님, 혼인 서약을 읽어 주세요\.$/.test(D.NARR.vow.nar) && D.NARR.vow.narB === D.NARR.vow.nar.replace('신랑님, 혼인 서약', '신부님, 혼인 서약') /* [MODERN_WORDS_1024 검토 164] */ && D.NARV.vow[0].nar === D.NARR.vow.nar
   && /^아름다운 사랑의 서약이었습니다\./.test(O.NAR_EX.vow.lines['narr-vow-out'][1]) && /^먼저 신랑님께서 신부님의 손에/.test(O.NAR_EX.ring.lines['narr-ring-in'][0]) && O.NAR_EX.declare.names[2] === '엄숙하게');
@@ -562,7 +562,7 @@ ok('[REVIEW31_1023 검토 157] 01 · 02 · 09 · 131 · 213 · 257 글 · 선언
   const man = JSON.parse(fs.readFileSync(P('docs/plans/식순연구/타입캐스트/manifest.json'), 'utf8')), hold = (no) => { const c = man.clips.find((x) => x.no === no); return c ? c.sents.map((x) => x.after).join(',') : ''; };
   const S = { course: 'open', on: { declare: 1, bless: 1, song: 1 }, narEx: { song: 1 } }, clash = C.moodClash(S, 'song'); C.seamFit(S, 'song');
   return /신랑 신부가 정성껏 고른 목소리로 진행됩니다\. 예식이 시작될 때까지 편안히 기다려 주세요\.$/.test(D.GUEST[0][1]) && /저희가 정성껏 고른 목소리/.test(D.GUEST[0][2])   /* [FINAL_APPLY_1115 묶음 3] 01 셋째 문장 */   // [REVIEW33_1023 검토 159] 01 · 02 첫 문장은 159 에서 다시 바뀜(아래 검사)
-    && / 오늘 하루의 자연스러운 모습을, 곁에서 마음껏 사진으로/.test(D.GUEST[1][1]) /* [MODERN_WORDS_1024 검토 164] */ && D.ENTRY.E.nar.indexOf('신랑 신부의 입장이 있겠습니다.') < 0
+    && / 오늘의 모습은 사진과 영상으로 마음껏 남겨, 두 사람에게 선물해 주세요\.$/.test(D.GUEST[1][1]) /* [NARR_PR1_TEXT_1205] 녹음 대본 글 */ /* [MODERN_WORDS_1024 검토 164] */ && D.ENTRY.E.nar.indexOf('신랑 신부의 입장이 있겠습니다.') < 0
     && D.NARR.tableIn.indexOf('테이블에 도착했을 때') < 0 && O.NAR_EX.candle.lines['narr-candle-out'][2] === '촛불이 밝혀졌습니다.' && /^바쁘신 와중에도 .*시작하겠습니다\.$/.test(O.NAR_EX.open.lines['narr-open'][4])
     && O.NAR_EX.declare.names.join() === '담백하게,격식 있게,엄숙하게,힘차게' && O.MOOD.bright.narEx.declare === 3 && O.MOOD.moving.narEx.declare === 2
     && hold('169') === '8,0' && hold('170') === '8,0' /* [RETAKE_168_1030 검토 168] 170 은 두 문장(신랑 → «이번에는 신부도») · 둘째 동작 앞 8초는 그대로 */ && hold('193') === '1,8,0' && !!clash && O.narExOf(S, 'song') !== 1 && !C.moodClash(S, 'song') && /var SEAM_KEYS=\[[^\]]*'song'/.test(fs.readFileSync(P('order-preview.html'), 'utf8')); })());
@@ -627,7 +627,7 @@ ok('[REF_GUIDED_1024 검토 163] 231 · 198 · 196 · 259 · 207 · 축배 예�
   return E.declare.lines['narr-declare-in-friend'][2] === '다음은 성혼 선언입니다. 오늘의 성혼 선언은 신랑 신부가 부탁드린 분께서 직접 해 주시겠습니다.'   /* ★[DECL_TITLE_1031 검토 174] 231 = 앞 문장(빌린 대사 그대로) + 공통형 · 박수 청 문장은 걷음 */
     && E.declare.lines['narr-declare-family-out'][2] === '두 사람의 약속이 확인되었습니다. 부부로서 첫 발걸음을 내딛는 두 사람에게 힘찬 박수 부탁드립니다!'
     && E.speech.lines['narr-free-in-speech'][2] === '다음은 축사입니다. 큰 박수로 맞아 주세요!'
-    && E.tribute.lines['narr-tribute-name'][4] === '이제 부모님께 인사드릴 시간입니다. 눈물보다 웃음으로 인사드리겠습니다.'
+    && E.tribute.lines['narr-tribute-name'][4] === '어느덧 부모님께 인사드리는 순간이 왔습니다. 오늘은 눈물보다 기쁨으로, 이 시간을 채워 보겠습니다.' /* [NARR_PR1_TEXT_1205] 녹음 대본 글 */
     && E.toast.lines['toast-toast'][2] === "이제 모두 잔을 들어 주세요! 신랑 신부가 선창하면 다 함께 '위하여!'라고 힘차게 외쳐 주세요!"
     && r('717_toast-groom').text === '멋지게 잘 살겠습니다!' && r('718_toast-bride').text === '여기 계신 모든 분을 위하여!' /* [NO_FORCED_JOKE_1024] */ && r('918_toast-bride').text === '함께 잔을 든 오늘을 위하여!' && r('1018_toast-bride').text === '우리의 행복을 위하여!'
     && T.length === 1 && T.every((l) => /REF_GUIDED_1024 · 빌린 대사/.test(l)) && J.length >= 11 && J.every((x) => /^빌린 대사/.test(x.src))
@@ -652,7 +652,7 @@ ok('[IG_CLOSE_1024] 186 = 릴스 글 · 구호 «신랑 신부, 하객 여러분
 ok('[MUST_FIX_165_1024 검토 165] 17 · 151 · 154 · 120 · 107 · 189 · 165 · 168 · 153 · 두 분 유쾌 g1 · 참고 예시 15칸 · 안내 «숨 돌릴 틈» · «미리 준비한»', (() => {
   const N = O.NAR, E = O.NAR_EX, w = {}; new Function('window', fs.readFileSync(P('assets/ritual-ref.js'), 'utf8'))(w);
   const t = (id) => (w.RITUAL_REF.rows.filter((r) => r.id === id)[0] || {}).text || '', B3 = fs.readFileSync(P('order-preview.html'), 'utf8'), OP = fs.readFileSync(P('assets/ritual-open.js'), 'utf8');
-  return /각자의 와인을 한 잔에 부어 주시면 됩니다\.$/.test(D.NARR.valleyWine) && /양가 어머님께서 환하게 밝혀 주시겠습니다\./.test(N.candleIn.mothers) /* [J177_151_NEW_1201] 151 새 글(CEO 23:56 · 대표님 00:15) */ && /축복의 불을 밝혀 주시겠습니다\./.test(E.candle.lines['narr-candle-in-fathers'][0])
+  return /각자의 와인을 한 잔에 부어 주시면 됩니다\.$/.test(D.NARR.valleyWine) && /양가 어머님께서 환하게 밝혀 주시겠습니다\./.test(N.candleIn.mothers) /* [J177_151_NEW_1201] 151 새 글(CEO 23:56 · 대표님 00:15) */ && /양가 아버님께서 환하게 밝혀 주시겠습니다\./.test(E.candle.lines['narr-candle-in-fathers'][0]) /* [NARR_PR1_TEXT_1205] 녹음 대본 글 */
     && N.guestEx[1][1].indexOf('오늘은 자연스러운 모습을 사진으로 남기니, ') > 0 && N.toastBothPour.indexOf('신랑 신부의 영원한 사랑과 행복을') === 0 && /축배를 들겠습니다\./.test(E.toast.lines['toast-toast'][1])
     && E.vow.lines['narr-vow-in'][2].indexOf('사랑하는 가족, 소중한 친구,') === 0 && E.vow.lines['narr-vow-in-b'][2] === E.vow.lines['narr-vow-in'][2] && /오늘은 그 멈춰 있던 시간이 어머님들을 위해 다시 흐르길/.test(E.candle.lines['narr-candle-in-mothers'][2]) /* ★[FINAL_APPLY_1115 묶음 2] 153 대표님 FINAL1 새 글(165 «다시 흐르길»은 그대로 살아 있음) */
     && /"십 분 뒤 저희의 결혼식이 시작됩니다\. 오늘은 자연스러운 모습을 사진으로 남기니/.test(B3)
@@ -663,7 +663,7 @@ ok('[MUST_FIX_165_1024 검토 165] 17 · 151 · 154 · 120 · 107 · 189 · 165 
 ok('[REVIEW_166_1030 검토 166 A · C · D] 149 · 224 · 144 · 136 · 205 · 178 띄어쓰기(엔진 = 녹음 기록) · «말없이» · «인사말» · «영상이 끝나면» · 선언 · 반지 글 · 참고 예시 9칸', (() => {
   const RCJ = JSON.parse(fs.readFileSync(P('assets/audio/narration/_recorded.json'), 'utf8')).clips, w = {}; new Function('window', fs.readFileSync(P('assets/ritual-ref.js'), 'utf8'))(w);
   const t = (id) => (w.RITUAL_REF.rows.filter((r) => r.id === id)[0] || {}).text || '', B4 = fs.readFileSync(P('order-preview.html'), 'utf8'), rec = (k) => (RCJ[k] || {}).text || '';
-  const A = [['149_narr-open-ex3', '오늘 함께하신 여러분도'], ['224_narr-candle-in-others-ex4', '두 분의 화촉 점화 순서가'], ['144_narr-entry-arrive', '두 사람이 한자리에 섰습니다.'], ['136_narr-declare-in-friend', '오늘의 성혼 선언은'], ['205_narr-song-ex4', '축복하는 축하 공연이'], ['178_narr-letter-end-ex2', '가득한 결혼 생활이']];
+  const A = [['149_narr-open-ex3', '여기 계신 여러분이,'] /* [NARR_PR1_TEXT_1205] 녹음 대본 글 */, ['224_narr-candle-in-others-ex4', '두 분의 화촉 점화 순서가'], ['144_narr-entry-arrive', '두 사람이 한자리에 섰습니다.'], ['136_narr-declare-in-friend', '오늘의 성혼 선언은'], ['205_narr-song-ex4', '축복하는 축하 공연이'], ['178_narr-letter-end-ex2', '가득한 결혼 생활이']];
   return A.every(([k, x]) => rec(k).indexOf(x) > -1) && D.NARR.entryArrive.indexOf('한자리에') > -1 && O.CHIPS.tribute[1][1] === '말없이'
     && /'두 분이 부모님 쪽으로 돌아서 앞으로 가요'/.test(B4) && /(읽으면 두 분이|성혼 선언문을 읽어,) 부부가 되었음을 (하객께 )?알려요/.test(O.CARDS.declare.one) && /반지를 끼우는 두 손을/.test(B4)
     && !/안지가|발표날|주위사람들에게|똑부러지게|유럽배낭여행/.test(['620_speech-story1-friend', '820_speech-story1-bride-friend', '821_speech-story2-bride-friend', '719_speech-open-brother'].map(t).join())
