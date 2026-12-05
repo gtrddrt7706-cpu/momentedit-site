@@ -1734,6 +1734,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     <!-- 상담/촬영 (P1.5) — 활성 카드. consult 있을 때만 표시 -->
     <!-- 예식일 임시 고정(가예약) 상태 — 검토 중/승인. 계약 서명 전까지 -->
     <h2 class="sr-only">진행 중인 일</h2>
+    <div class="consult-sec" id="mp_fitOurs" style="display:none"></div><!-- [FITO_1205] 우리 예식 맞추기 요약 카드 · FITO_ON 이 꺼져 있으면 늘 숨김 -->
     <div class="consult-sec" id="mp_hold" style="display:none"></div>
 
     <!-- 커피쿠폰 (후기 완주 보상) — 관리자가 발급 시 바코드 표시 · 없으면 숨김 -->
@@ -2553,6 +2554,7 @@ button.pvc-poster{cursor:pointer;-webkit-tap-highlight-color:transparent}
 <script src="/assets/dining-data.js?v=1105a"></script><!-- [DINE_DATA_NI16] 식당 · 카페 목록 단일 원천(관리자 «당일 콘솔»도 읽는다) -->
 <script src="/assets/ritual-preview-link.js?v=1205dk"></script>
 <script src="/assets/send-list.js?v=1123a"></script>
+<script src="/assets/fit-ours.js?v=1205a"></script><!-- ★[FITO_1205] 우리 예식 맞추기 — 첫 열림 · 요약 카드 · 바꾸기(화면만 · 기능 스위치 FITO_ON 이 꺼져 있으면 아무도 안 부른다) -->
 <script src="/assets/prep-check.js?v=1130a"></script><!-- ★[PREPCHK_1129] 준비 체크 — 시기 묶음 · 질문 넷 · 셈(순수 함수 · 기능 스위치 PREPCHK_ON 이 꺼져 있으면 아무도 안 부른다) --><!-- ★[PREP_HUB_1123] «준비할 것» 목록의 원천(순수 함수 · 관리 화면도 같은 파일) -->
 <script src="/assets/snap-refs.js"></script><!-- [SNAP_REFS] 스냅 기획 레퍼런스 목록(단 하나의 원천) — 인라인 스크립트보다 앞 -->
 <script src="/assets/dress-refs.js"></script><!-- [DRESS_REFS] 시착 드레스 목록(단 하나의 원천) · 스위치 live 가 꺼져 있으면 카드가 그려지지 않는다 -->
@@ -3855,7 +3857,7 @@ var ERR_ACT={login:'L',autologin:'L',verify:'L',getMyState:'L',findCode:'L',rese
   weddingAvailability:'C',changeWeddingHold:'C',cancelWeddingHold:'C',quoteWeddingChange:'C',requestWeddingChange:'C',cancelWeddingChange:'C',requestContract:'C',requestContractResend:'C',signFittingConsent:'C',signContract:'C',
   paymentSignal:'P',midSignal:'P',balanceSignal:'P',extraRetouchSignal:'P',cardConfirm:'P',cardPayConfig:'P',saveCashReceipt:'P',saveRefundAccount:'P',
   submitResultSelection:'R',requestExtraRetouch:'R',confirmRetouch:'R',requestRevision:'R',submitSurvey:'R',
-  saveProductionBase:'S',saveProductionTrack:'S',saveInvitationDraft:'S',saveInvitationPreview:'S',publishInvitation:'S',saveDressPick:'S',pvSave:'S',pvCpnReq:'S',pvCpnCancel:'S',   /* [FM_COUPON_1116] */
+  saveProductionBase:'S',saveProductionTrack:'S',saveFit:'S',saveInvitationDraft:'S',saveInvitationPreview:'S',publishInvitation:'S',saveDressPick:'S',pvSave:'S',pvCpnReq:'S',pvCpnCancel:'S',   /* [FM_COUPON_1116] */
   snapRefUpload:'U',ritualFile:'U',pvPhoto:'U',ritualFileDel:'D',ritualFilePurgeMine:'D',snapWithdraw:'D',voiceClone:'V'};   // 서버 95_notify ERR_AREA 와 같은 글자 — 브라우저에서 난 실패도 같은 글자로
 var ERR_SESS={expired:1,invalid:1,no_token:1,tab_stale:1};   // [TAB_GUARD] tab_stale = 옛 창 · 그 사이 바뀐 답(_post) — _errGoLogin 이 _tabDrop 으로 멈춘다
 var ERR_BUSY_OLD=/^잠시 후 다시 시도해 주세요\.?( \(서버 혼잡\))?$/;   // 옛 서버의 잠금 대기 문구(서버 ERR_BUSY_RE 와 같다)
@@ -4364,8 +4366,59 @@ function _mpCeleDue(d){ try{ return _mpWedDone(d) && localStorage.getItem('me_we
 function _mpWedCelebrate(d){ var c=$('mp_cheer'); try{ if(!_mpWedDone(d)) return; var k='me_wedcele_'+String(d.code||'x'); if(localStorage.getItem(k)==='o'){ if(c) c.classList.remove('cele-wait'); return; }
   if(mpCelebrate()){ localStorage.setItem(k,'o'); if(c){ c.classList.remove('cele-wait'); c.classList.add('cele-in'); } }   /* [CELE_LINE] 그림과 함께 한 줄이 피어나 · [CELE_STAY] 그대로 남는다 */
   else if(c) c.classList.remove('cele-wait'); }catch(e){ if(c) c.classList.remove('cele-wait'); } }
+/* ★[FITO_1205 2026-12-05 J-1205-06 · 대표님 «전부 진행»] 우리 예식 맞추기 — 결제 뒤 첫 열림 · 요약 카드 · 바꾸기(화면은 assets/fit-ours.js)
+   - FITO_ON = 기능 스위치. 꺼져 있으면 카드도 첫 열림도 없다(대표님 시안 확인 뒤 켠다).
+   - 서버(7-0)가 d.fit 을 보내야 그린다(옛 GAS 면 아무것도 안 그림) · 저장 입구 'saveFit'(7-0 이 정한 열쇠 · 화면 이름과는 아래 FITO_KEYS 한 곳에서 옮긴다)
+   - 저장 실패는 S 자리 코드(ERR_ACT saveFit:'S') */
+var FITO_ON=false;
+/* [FITO_KEYS] 서버(7-0) 열쇠 ↔ 화면 이름 — 서버 열쇠는 7-0 이 정한다(saveFit · d.fit.now · set · show · memoDigital · lockFrom)
+   mc '없음' = 안내 목소리 · '지인 사회자' = 지인 사회자 / order declare · candle · song · free(축사) · letter / digital Y · N / invite online · offline · both · self · none */
+var FITO_MAP={ mc:{voice:'없음', friend:'지인 사회자'}, order:{vow:'declare', candle:'candle', song:'song', speech:'free', letter:'letter'},
+  live:{yes:'Y', no:'N'}, card:{mobile:'online', paper:'offline', both:'both', diy:'self', none:'none'} };
+var FITO_SRV={mc:'mc', order:'order', live:'digital', card:'invite'};
+function _fitoBack(m, v){ for(var k in m){ if(m[k]===v) return k; } return null; }
+function _fitoKst(){ try{ return new Date(Date.now()+9*3600e3).toISOString().slice(0,10); }catch(e){ return ''; } }
+/* 서버 d.fit → 화면 모양 · 고른 적 있는 칸(set)만 값으로 보인다(빌더 기본값이 «고른 것»처럼 보이지 않게) */
+function _fitoIn(f){
+  if(!f) return null; var set=f.set||{}, now=f.now||{}, o={ changedAt:f.changedAt||null,
+    firstOpenAt: f.show===true ? null : (f.firstOpenAt||'shown'),
+    liveMemo: f.memoDigital==='Y' ? 'yes' : (f.memoDigital==='N' ? 'no' : null),
+    locked: !!(f.lockFrom && _fitoKst()>=String(f.lockFrom)) };
+  for(var q in FITO_SRV){ var sk=FITO_SRV[q], v=now[sk];
+    if(!set[sk] || v==null || v===''){ o[q]=null; continue; }
+    if(q==='order'){ var a=[]; (Array.isArray(v)?v:[]).forEach(function(x){ var b=_fitoBack(FITO_MAP.order, x); if(b) a.push(b); }); o[q]=a; }
+    else o[q]=_fitoBack(FITO_MAP[q], v); }
+  return o;
+}
+/* 화면 답 → 서버 fit · 안 정한 칸은 열쇠 없음 */
+function _fitoOut(ans){
+  var f={}; for(var q in FITO_SRV){ if(!ans || ans[q]==null) continue;
+    f[FITO_SRV[q]] = q==='order' ? ans.order.map(function(x){ return FITO_MAP.order[x]; }).filter(Boolean) : FITO_MAP[q][ans[q]]; }
+  return f;
+}
+function _fitoMount(d){
+  var box=document.getElementById('mp_fitOurs');
+  /* __FITO_FORCE = 검사(scripts/audit/fit-ours.mjs)가 켠 판을 볼 때만 */
+  if(!(FITO_ON || window.__FITO_FORCE===true) || !window.FitOurs){ if(box){ box.style.display='none'; box.innerHTML=''; } return; }
+  var _dv=Object.assign({}, d, { fit:_fitoIn(d.fit) });
+  FitOurs.mount(_dv, {
+    box: box,
+    save: function(p){
+      var _q={action:'saveFit', token:getToken(), fit:p.skipAll ? {} : _fitoOut(p.answers)}; if(p.skipAll) _q.skip=true;
+      return api(_q).then(function(r){
+        if(r && r.ok){ try{ if(window._mpStateD){ window._mpStateD.fit=r.fit||window._mpStateD.fit; cacheState(window._mpStateD); } }catch(e){} return { ok:true, fit:_fitoIn(r.fit) }; }
+        if(_errSess(r)){ _errGoLogin(r, 'S'); return {ok:false, error:''}; }
+        return {ok:false, error:_errLine(r, 'S', ERR_SAVE_BASE)};
+      }, function(e){ return _errRes(e, 'S', ERR_SAVE_BASE); });
+    },
+    confirm: function(){ return mpConfirm({ title:'바꿀까요?', body:'바꾸면 식순 · 할 일 · 알림이 함께 바뀌어요.', yes:'바꾸기', no:'그대로', dismissNull:true }).then(function(v){ return v===true; }); },   // 명세 문장 «바꾸면 식순 · 할 일 · 알림이 함께 바뀌어요. 바꿀까요?» — 묻는 말은 제목으로
+    fail: function(line){ if(line) _errToast(line); },
+    changed: function(){ loadMyState({silent:true}); }
+  });
+}
 function renderMyPage(d){
   window._mpStateD = d;   // 전체 상태 전역 — 렌더 시작점에서 세팅(하위 렌더러·게이트가 같은 상태를 보게. 종전 렌더 말미 세팅은 초기 렌더 타이밍 구멍)
+  setTimeout(function(){ try{ _fitoMount(d); }catch(e){} }, 0);   // [FITO_1205] 우리 예식 맞추기 — 화면이 다 그려진 뒤(스위치가 꺼져 있으면 아무것도 안 한다)
   try{ _acctTouch(String((d&&d.code)||'')); }catch(e){}   // [MIG_KEEP] 이 계정 칸의 마지막 사용(w)
   setTimeout(function(){ try{ _mpRollbackNotice(d); }catch(e){} }, 700);   // [ROLLBACK_NOTICE] 화면이 다 그려진 뒤 한 박자 늦게 — 렌더 도중에 덮으면 무엇이 바뀌었는지 못 본다
   var _mn=document.querySelector('main'); if(_mn) _mn.classList.add('wide');   // [N2] 마이페이지 폭 통일(진입부터 전부 동일 · 데스크톱 600px / 모바일 100%)

@@ -25861,3 +25861,17 @@ chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispa
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
 chk 'CI_LIGHT_1205' docs/rules/배포.md 1
+# ★★[FITO_1205 2026-12-05 3-0 지시 · 마이페이지 첫 열림 «우리 예식 맞추기» 뼈대] 기능 스위치 FITO_ON=false 로 병합 · 켜는 것은 대표님 시안 확인 뒤 한 줄 PR
+#   켠 판 = fit-ours(실화면 · __FITO_FORCE · 390 · 1280 · 저장 열쇠 · 건너뛰기 · 첫 열림 조건 · 진행 막대 2px)
+if command -v node >/dev/null 2>&1; then _fo=$(node scripts/audit/fit-ours.mjs 2>&1); _for=$?
+  case "$_for" in
+    0) echo 'ok fit-ours: 끈 판 숨김 · 질문 넷 · 추천 · 흐린 다음 · 셋팅 · 요약 · 건너뛰기 · 첫 열림 조건' ;;
+    1) echo 'FAIL fit-ours: «우리 예식 맞추기» 화면이 어긋났다 — node scripts/audit/fit-ours.mjs'; printf '%s\n' "$_fo" | grep -E '^FAIL' | sed 's/^/    | /'; fail=1 ;;
+    *) echo 'ok fit-ours: 화면은 재지 못했습니다(브라우저 없음)' ;;
+  esac
+fi
+chk 'var FITO_ON=false;' mypage.html 1
+chk "action:'saveFit', token:getToken()" mypage.html 1   # [FITO_KEYS] 7-0 저장 입구 이름
+chk '/assets/fit-ours.js?v=' mypage.html 1
+chk 'id="mp_fitOurs"' mypage.html 1
+nochk "fito-row.now" assets/fit-ours.js   # [FITO_1205] 마이페이지 공용 .now(큰 카드)와 겹친다 · fito- 이름만
