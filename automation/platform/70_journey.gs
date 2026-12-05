@@ -2114,14 +2114,17 @@ function testPrepCheckSend(code) { _requireAdmin();   // [PREPCHK_T24_1204] 시�
   code = String(code || '').trim().toUpperCase(); if (!code) return { ok: false, error: '개인코드를 넣어 주세요' };
   var cust = findCustomerByCode(code); if (!cust) return { ok: false, error: '그 개인코드의 고객이 없어요' };
   var wed = _payWeddingYmd(cust), today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), dd = wed ? _dayDiff(wed, today) : null;
+  if (dd == null || !(dd >= 1)) return { ok: false, error: '예식일이 지났거나 없어 T24 를 보내지 않아요 — 시험은 예식일이 남은 고객으로' };   // [T24_DDAY_GUARD_1204] 대표님 «지난 예식이면 안 보냄» · 옛 판은 dd 를 그대로(-8) 넣어 «D--8»
   var it = _prepCheckItems_(cust); if (!it.items.length) return { ok: false, error: '남은 것이 없어 T24 를 보내지 않아요(실제 발송과 같은 규칙)' };
-  var ret = notifyKakao('cust.prepCheck', code, { dday: dd == null ? 14 : dd, list: _pckList_(it.items) });
+  var ret = notifyKakao('cust.prepCheck', code, { dday: dd, list: _pckList_(it.items) });
   try { _recordHandler(code, '시험 발송 T24 준비 체크 · ' + ret); } catch (e) {}
   return { ok: ret === true || ret === 'held' || ret === 'mail', ret: ret, items: it.items };
 }
 function testEveReminderSend(code) { _requireAdmin();   // [PREPCHK_T24_1204] T25 시험 · 코드 하나
   code = String(code || '').trim().toUpperCase(); if (!code) return { ok: false, error: '개인코드를 넣어 주세요' };
   var cust = findCustomerByCode(code); if (!cust) return { ok: false, error: '그 개인코드의 고객이 없어요' };
+  var wed = _payWeddingYmd(cust), dd = wed ? _dayDiff(wed, Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')) : null;
+  if (dd == null || !(dd >= 1)) return { ok: false, error: '예식일이 지났거나 없어 T25 를 보내지 않아요 — 시험은 예식일이 남은 고객으로' };   // [T24_DDAY_GUARD_1204] T25 «내일 예식» 글이 거짓이 되지 않게(같은 꼴)
   var x = _eveVars_(cust); if (!x.arrive) return { ok: false, error: '도착 시각이 비어 있어 T25 를 보내지 않아요(실제 발송과 같은 규칙)' };
   var ret = notifyKakao('cust.eveReminder', code, x);
   try { _recordHandler(code, '시험 발송 T25 내일 예식 · ' + ret); } catch (e) {}
@@ -2311,7 +2314,7 @@ function _scriptPurgeState_(code, wed, rd, opts) { _gsr_();
      — 축가 반주 · 준비한 순서 · 원고 파일과 곡 이름 · 부르는 분 성함이 이날 함께 사라졌다 · 두 분 화면이 파일 줄을 «예식 뒤 30일이 지나 파일을 지웠어요»로 바꾼다 */
   var fg = String(props.getProperty('RFPERM_' + cd) || ''), fk = []; try { fk = JSON.parse(props.getProperty('RFPERMKEYS_' + cd) || '[]') || []; } catch (e) { fk = []; }
   /* files = { gone: 그날, keys: 그때 받아 둔 열쇠(mr · fx · bl · sp) } — 30일 정리가 PG.LIVE 로 실제로 지운 때만 · 없으면 null */
-  var files = fg ? { gone: fg, keys: fk.filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x); }) } : null;
+  var files = fg ? { gone: fg, keys: fk.filter(function (x) { return /^(mr|fx|bl|sp|dn|dn2)$/.test(x); }) } : null;   // [DN_ADMIN_1204] 이름판(dn · dn2)도 «지운 파일» 줄
   var pack = function (due, g) { var o = { due: due, gone: g, files: files }; if (admin) o.live = live; return o; };
   if (gone) return pack('', gone);
   var due = (wed && _scriptPurgeHas_(rd)) ? _scriptPurgeDue_(_ymdOf(wed), String(props.getProperty('SCRIPT_PURGE_FROM') || '')) : '';
@@ -2393,7 +2396,8 @@ function _pgVoiceFiles_(live, today) {
     if (!live || !okAll) return;
     if (!all['RFGONE_' + code]) { props.setProperty('RFGONE_' + code, today); props.setProperty('RFAIGONE_' + code, today); try { props.deleteProperty('RFSTUDIO_' + code); } catch (e) {} try { _vcPurge(code); } catch (e) {} }
     /* [SCRIPT_PURGE_FILES_GONE] 지우기 전에 «무엇을 받았었나» 열쇠만(mr · fx · bl · sp) 남긴다 — 두 분 화면이 그 줄에만 «파일을 지웠어요»를 붙이게 · 이름 · 곡 · 성함은 남기지 않는다 */
-    try { var _pk0 = {}; try { _pk0 = JSON.parse(all['RFPREP_' + code] || '{}') || {}; } catch (e) { _pk0 = {}; } var _ks = Object.keys(_pk0).filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x) && _pk0[x] && _pk0[x].id; }); props.setProperty('RFPERMKEYS_' + code, JSON.stringify(_ks)); } catch (e) {}
+    try { var _pk0 = {}; try { _pk0 = JSON.parse(all['RFPREP_' + code] || '{}') || {}; } catch (e) { _pk0 = {}; } var _ks = Object.keys(_pk0).filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x) && _pk0[x] && _pk0[x].id; }); try { var _dk = JSON.parse(all['RFDN_' + code] || '{}') || {}; ['dn', 'dn2'].forEach(function (x) { if (_dk[x] && _dk[x].id) _ks.push(x); }); } catch (e) {} props.setProperty('RFPERMKEYS_' + code, JSON.stringify(_ks)); } catch (e) {}   // [DN_ADMIN_1204] 이름판 열쇠도(이름 원문은 남기지 않는다)
+    try { props.deleteProperty('RFDN_' + code); } catch (e) {}   // ★[DN_ADMIN_1204] 이름판 기록(만들 때 이름 원문 = 개인정보 · 파일은 AI 폴더라 위에서 함께 지웠다)
     try { props.deleteProperty('RFPREP_' + code); } catch (e) {}   // ★[PREP_HUB_1123] «준비할 것» 받은 파일 기록(파일은 같은 폴더라 위에서 함께 지웠다)
     props.setProperty('RFPERM_' + code, today);
   });
@@ -2679,8 +2683,8 @@ function addBalanceColumns() { _requireAdmin();
 }
 /* ★[TEST_PICK_1204 2026-12-04 CEO 19:24 · 대표님 «추천대로» · J-1129-151] 시험 고객 코드를 사람이 찾아 적지 않는다.
    TEST_SEND_CODE 가 비어 있으면 Customers 에서 «이름에 시험 · 테스트 · test»(adminCountsOnly 의 isTest 와 같은 자) 이면서
-   연락처(숫자만) = 스크립트 속성 ADMIN_PHONE(숫자만) 인 줄을 찾는다 — 딱 하나일 때만 그 코드를 TEST_SEND_CODE 에 적고 쓴다.
-   0개 · 둘 이상이면 보내지 않고 멈춘다(남의 번호로 가지 않게). 로그에는 개수와 가린 코드(앞 2자)만 — 번호 · 이름은 찍지 않는다.
+   연락처(숫자만) = 스크립트 속성 ADMIN_PHONE(숫자만) 인 줄만 후보로 삼는다 — 연락처가 대표님 번호인 줄뿐이라 남의 번호로 가지 않는다.
+   0개면 멈춘다 · 여럿이면 그 시험을 보낼 수 있는 첫 후보([TEST_PICK2_1204]). 로그에는 개수와 가린 코드(앞 2자)만 — 번호 · 이름은 찍지 않는다.
    testSendCheckMe = 보내지 않고 준비만 본다(후보 수 · T24 남은 것 수 · T25 도착 시각 있음). */
 function _testSendPick_() { _gsr_();   // [TEST_PICK_1204] 후보 찾기 · 보내지 않음
   var adm = String(PropertiesService.getScriptProperties().getProperty('ADMIN_PHONE') || '').replace(/[^0-9]/g, '');
@@ -2697,31 +2701,75 @@ function _testSendPick_() { _gsr_();   // [TEST_PICK_1204] 후보 찾기 · 보�
   });
   return { n: codes.length, codes: codes };
 }
-function _testSendCode_() { _gsr_();   // [TEST_PICK_1204] 시험 발송에 쓸 코드 하나(없으면 멈춤)
-  var pr = PropertiesService.getScriptProperties(), c = String(pr.getProperty('TEST_SEND_CODE') || '').trim();
+function _testSendCode_(need) { _gsr_();   // [TEST_PICK_1204] 시험 발송에 쓸 코드 하나(없으면 멈춤) · need = 't24' | 't25' | ''
+  var c = String(PropertiesService.getScriptProperties().getProperty('TEST_SEND_CODE') || '').trim();
   if (c) return c;
   var p = _testSendPick_();
-  if (p.n !== 1) throw new Error('시험 고객 후보 ' + p.n + '개' + (p.why ? ' · ' + p.why : '') + ' — 딱 하나일 때만 보낸다(관리자에서 시험 고객 하나를 대표님 번호로)');
-  pr.setProperty('TEST_SEND_CODE', p.codes[0]);
-  Logger.log('TEST_SEND_CODE 채움 · ' + p.codes[0].slice(0, 2) + '***');
+  if (!p.n) throw new Error('시험 고객 후보 0개' + (p.why ? ' · ' + p.why : '') + ' — 관리자에서 시험 고객 하나를 대표님 번호로');
+  /* [TEST_PICK2_1204 4-1 19:55 · 실측 후보 2개] 후보는 모두 연락처 = ADMIN_PHONE 이라 여럿이어도 대표님 폰으로만 간다 —
+     그중 «그 시험을 보낼 수 있는»(T24 = 남은 것 있음 · T25 = 도착 시각 있음) 첫 후보를 고른다 · 없으면 첫 후보(보내는 함수가 까닭을 돌려준다) */
+  for (var i = 0; i < p.codes.length; i++) {
+    var cu = null; try { cu = findCustomerByCode(p.codes[i]); } catch (e) { cu = null; } if (!cu) continue;
+    var ok = true;
+    try { if (need === 't24') ok = (_prepCheckItems_(cu).items || []).length > 0; else if (need === 't25') ok = !!_eveVars_(cu).arrive; } catch (e) { ok = false; }
+    if (ok) { Logger.log('시험 고객 ' + (i + 1) + '/' + p.n + ' · ' + p.codes[i].slice(0, 2) + '***'); return p.codes[i]; }
+  }
   return p.codes[0];
 }
-function testSendCheckMe() { _requireAdmin();   // [TEST_PICK_1204] 보내지 않고 준비만 본다
-  var c = '', out = {};
-  try { c = _testSendCode_(); } catch (e) { out = { ok: false, error: String(e && e.message || e) }; Logger.log(JSON.stringify(out)); return out; }
-  var cust = findCustomerByCode(c); if (!cust) { out = { ok: false, error: '그 코드의 고객이 없어요' }; Logger.log(JSON.stringify(out)); return out; }
-  var it = { items: [] }; try { it = _prepCheckItems_(cust); } catch (e) {}
-  var x = {}; try { x = _eveVars_(cust); } catch (e) {}
-  out = { ok: true, code: c.slice(0, 2) + '***', t24Left: (it.items || []).length, t25Arrive: !!x.arrive };
+function testSendCheckMe() { _requireAdmin();   // [TEST_PICK_1204] 보내지 않고 준비만 본다 · [TEST_PICK2_1204] 후보마다
+  var pr = String(PropertiesService.getScriptProperties().getProperty('TEST_SEND_CODE') || '').trim();
+  var p = pr ? { n: 1, codes: [pr] } : _testSendPick_(), rows = [];
+  p.codes.forEach(function (c) {
+    var cu = null; try { cu = findCustomerByCode(c); } catch (e) { cu = null; }
+    var it = { items: [] }, x = {}; if (cu) { try { it = _prepCheckItems_(cu); } catch (e) {} try { x = _eveVars_(cu); } catch (e) {} }
+    rows.push({ code: c.slice(0, 2) + '***', found: !!cu, t24Left: (it.items || []).length, t25Arrive: !!x.arrive });
+  });
+  var out = { ok: p.n > 0, n: p.n, why: p.why || '', rows: rows };
   Logger.log(JSON.stringify(out)); return out;
+}
+/* ★[TEST_WED_1204 2026-12-04 7-0 20:59 · COO 추천 +20 · J-1129-151] 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE · T24 남은 것 있는 첫 후보)의
+   Customers «예식일» 한 칸만 오늘 +20 으로 — 정기 발송(14 · 13 · 3 · 2일)에 걸리지 않고 testPrepCheckSendMe 로 한 통만 받게.
+   원래 값은 스크립트 속성 TEST_WED_PREV 에 두고 testWedRestoreMe 로 되돌린다(시험 끝나면 꼭) · 실고객 줄은 손대지 않는다(후보 = 시험 이름 + 대표님 번호뿐).
+   countSignedMe = 계약상태 «서명완료» 줄 수와 그중 시험 고객 수만 로그(이름 · 코드 · 번호 안 찍음 · 3-0 계약서 문구용). */
+function testWedSetMe() { _requireAdmin();   // [TEST_WED_1204] 시험 고객 예식일을 오늘 +20 으로
+  var pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty('TEST_WED_PREV')) throw new Error('이미 바꿔 둔 예식일이 있음 — 먼저 testWedRestoreMe');
+  var p = _testSendPick_(), code = '';
+  for (var i = 0; i < p.codes.length && !code; i++) { var cu = findCustomerByCode(p.codes[i]); try { if (cu && (_prepCheckItems_(cu).items || []).length) code = p.codes[i]; } catch (e) {} }
+  if (!code) throw new Error('T24 남은 것이 있는 시험 고객 없음(후보 ' + p.n + '개)');
+  var sh = getCustomersSheet(), col = buildHeaderIndex(sh), c = col['예식일']; if (!c) throw new Error('예식일 칸 없음');
+  var cust = findCustomerByCode(code), cell = sh.getRange(cust.num, c), v = cell.getValue();
+  var prev = (v instanceof Date) ? { d: Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd') } : { s: String(v == null ? '' : v) };
+  var to = _shiftYmd(Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), 20);
+  pr.setProperty('TEST_WED_PREV', JSON.stringify({ code: code, prev: prev }));
+  cell.setValue(to);
+  var out = { ok: true, code: code.slice(0, 2) + '***', to: to, t24Left: (_prepCheckItems_(findCustomerByCode(code)).items || []).length };
+  Logger.log(JSON.stringify(out)); return out;
+}
+function testWedRestoreMe() { _requireAdmin();   // [TEST_WED_1204] 바꿔 둔 예식일을 원래대로
+  var pr = PropertiesService.getScriptProperties(), raw = pr.getProperty('TEST_WED_PREV'); if (!raw) throw new Error('되돌릴 것 없음');
+  var o = JSON.parse(raw), cust = findCustomerByCode(o.code); if (!cust) throw new Error('그 시험 고객이 없음');
+  var sh = getCustomersSheet(), c = buildHeaderIndex(sh)['예식일'], cell = sh.getRange(cust.num, c);
+  if (o.prev && o.prev.d) { var a = o.prev.d.split('-'); cell.setValue(new Date(+a[0], +a[1] - 1, +a[2])); } else cell.setValue((o.prev && o.prev.s) || '');
+  pr.deleteProperty('TEST_WED_PREV');
+  Logger.log('되돌림 · ' + o.code.slice(0, 2) + '***'); return { ok: true };
+}
+function countSignedMe() { _requireAdmin();   // [TEST_WED_1204] 서명완료 줄 수 · 그중 시험 고객 수(개수만)
+  var sh = getCustomersSheet(), col = buildHeaderIndex(sh), last = sh.getLastRow(), n = 0, t = 0;
+  if (last >= P.DATA_START_ROW) sh.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sh.getLastColumn()).getValues().forEach(function (r) {
+    var g = function (h) { var k = col[h]; return k ? r[k - 1] : ''; };
+    if (!String(g('개인코드') || '').trim() || String(g('계약상태') || '').trim() !== '서명완료') return;
+    n++; if (/시험|테스트|test/i.test(String(g('신랑이름') || '') + ' ' + String(g('신부이름') || ''))) t++;
+  });
+  var out = { signed: n, test: t, real: n - t }; Logger.log(JSON.stringify(out)); return out;
 }
 /* ★[TEST_SEND_ME_1204 부장 · 4-1] GAS 편집기는 함수에 인자를 넣어 실행할 수 없다 — 시험 고객 개인코드는 스크립트 속성 TEST_SEND_CODE 에 두고,
    편집기 드롭다운에서 이 둘을 고른다. 본문은 testPrepCheckSend · testEveReminderSend(PREPCHK_T24_1204) 그대로 · 돌려준 값은 실행 로그에 */
 function testPrepCheckSendMe() { _requireAdmin();   // [TEST_SEND_ME_1204] T24 시험 · 코드는 TEST_SEND_CODE
-  var c = _testSendCode_();   // [TEST_PICK_1204] 비어 있으면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 하나를 찾아 채운다
+  var c = _testSendCode_('t24');   // [TEST_PICK_1204] 비어 있으면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 중 보낼 수 있는 하나
   var r = testPrepCheckSend(c); Logger.log(JSON.stringify(r)); return r;
 }
 function testEveReminderSendMe() { _requireAdmin();   // [TEST_SEND_ME_1204] T25 시험 · 코드는 TEST_SEND_CODE
-  var c = _testSendCode_();   // [TEST_PICK_1204] 비어 있으면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 하나를 찾아 채운다
+  var c = _testSendCode_('t25');   // [TEST_PICK_1204] 비어 있으면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 중 보낼 수 있는 하나
   var r = testEveReminderSend(c); Logger.log(JSON.stringify(r)); return r;
 }

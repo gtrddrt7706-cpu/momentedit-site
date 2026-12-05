@@ -3714,6 +3714,19 @@ case "$_acw" in
   *) echo "FAIL admincall-wired: 화면이 부르는데 화이트리스트에 없는 서버 함수가 있다 — 그 버튼은 죽어 있다 · node scripts/audit/admincall-wired.mjs"; fail=1 ;;
 esac
 chk 'ADMINCALL_WIRED' scripts/audit/admincall-wired.mjs 1
+# ★[DN_ADMIN_1204 2026-12-04 7부 J-1129-201] 성혼 선언 이름판 — 관리 줄 · okNow(✓ && 이름 · 예식일 · 안 같음) · 스튜디오 만들기(DN_NAME) · 들어 보기 잠금 · 30일 정리 · 비용 «이름판»
+chk 'function _dnState_(rec, okMap, key, now)' automation/admin/admin.gs 1   # [DN_ADMIN_1204] 쓸 수 있는 ✓ 한 곳(관리 · 콘솔 · 들어 보기)
+chk 'adminDnMake: adminDnMake,' automation/admin/admin.gs 1   # [DN_ADMIN_1204] FNS
+chk 'DN_HAS_DATE_SYNC' automation/admin/admin.gs 1   # [DN_HAS_DATE_SYNC] 날짜 자리가 있는 안만 예식일을 이름판에 묶는다 — GAS DN_HAS_DATE = decl-nar.js {close}(dn-admin ⑫)
+chk 'DN_SPLIT_SYNC' automation/admin/admin.gs 1   # [DN_SPLIT_SYNC] 날짜 토막 판(dn2)은 큐로 나뉜 안에만 — GAS DN_SPLIT = decl-nar.js(dn-admin ⑫)
+chk "if (sw === 'off' || (sw === 'studio' && !_voiceStudio(code))) return" automation/admin/admin.gs 1   # [DN_ADMIN_1204] 스위치 꺼짐 · studio 는 시험 예식만
+chk 'decl: dnp ? dnp.decl : null, dn: dnp ? dnp.dn : null, dn2: dnp ? dnp.dn2 : null' automation/platform/80_production.gs 1   # [DN_ADMIN_1204] adminRitualFiles 덧붙임(콘솔 계약 dn{id, okNow, why})
+chk "try { props.deleteProperty('RFDN_' + code); } catch (e) {}" automation/platform/70_journey.gs 1   # [DN_ADMIN_1204] 30일 정리 — 만들 때 이름 원문 지움
+chk "try { props.deleteProperty('RFDN_' + code); } catch (e) {}   // \[PREP_HUB_1123\]" automation/platform/80_production.gs 1   # [DN_ADMIN_1204] 고객 «모두 지우기»
+chk 'function admDnHtml(rf)' admin.html 1   # [DN_ADMIN_1204] 관리 줄(머리 · 이름 · 날짜 · 대체)
+if command -v node >/dev/null 2>&1; then node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dna=$?; MUT=nocheck node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dnm=$?; MUT=busy0 node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dnb=$?; MUT=splitall node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dns=$?; MUT=datealways node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dnd=$?; MUT=oldc node scripts/audit/dn-admin.mjs >/dev/null 2>&1; _dno=$?   # [DECL_FIVE_1204] oldc = C 되살림 → ⑬ 빨강
+  if [ "$_dna" = 0 ] && [ "$_dnm" != 0 ] && [ "$_dnb" != 0 ] && [ "$_dns" != 0 ] && [ "$_dnd" != 0 ] && [ "$_dno" != 0 ]; then echo 'ok dn-admin: 이름판 okNow · 만들기 · 들어 보기 잠금 · 30일 정리 · 비용 [DN_ADMIN_1204] · 깨 보기 빨강'; else echo 'FAIL dn-admin: 이름판 관리 규칙이 깨졌다 — node scripts/audit/dn-admin.mjs'; fail=1; fi
+fi
 # ★[ADMIN_FULL_1130 2026-11-30 7부 J-1129-174 A] 관리자 전 기능 점검 — 진짜 GAS(doPost) + 진짜 admin.html · 시험 고객 8 · 로그인부터 받은 자료까지 단추를 누르고 시트 결과를 잰다 · 실발송 0 · 브라우저 없으면 건너뜀(exit 2)
 node scripts/audit/admin-full.mjs >/tmp/_admin_full.out 2>&1; _afl=$?
 case "$_afl" in
@@ -25058,10 +25071,10 @@ chk "'r1soft.mp3': 'a5dd6d9f5bb4aff676053c4190fbad9d95066510b3cde00a09437c09f9cb
 chk "li('고객에게 알림이 자동으로 가지 않아요 · 직접 연락해 주세요')" admin.html 1   # [ADM_CANCEL_NOTE_1130] 관리자 취소는 고객에게 자동 안내가 없다 · 창이 그 사실을 말한다(취소 카톡이 생기면 함께 바꿈)
 chk "li('제안한 시간으로 확정돼요')+li('고객에게 확정 메일이 가요')" admin.html 1   # [ADM_CANCEL_NOTE_1130] 수락도 승인처럼 고객에게 확정 메일이 간다 · 창이 말한다
 chk '.modal-ov>.modal{margin:auto}' admin.html 1   # [ADM_MODAL_TOP_1130] 긴 확인 창의 위쪽이 폰에서 잘려 못 보던 것(가운데 정렬 넘침)
-chk 'sup: _rfStudioUps(code), prep: prep, scriptPurge:' automation/platform/80_production.gs 1   # [RF_HUB_1130 · SCRIPT_PURGE_1130 #1909] 준비 파일 넷 + 원고 자동 삭제 상태(스위치 꺼짐)   # [RF_HUB_1130] 받은 자료 한 판 — 준비 파일 넷 기록을 관리 화면에 내려준다(덧붙임만 · 6-0 창구)
+chk 'sup: _rfStudioUps(code), prep: prep, decl: dnp ? dnp.decl : null, dn: dnp ? dnp.dn : null, dn2: dnp ? dnp.dn2 : null, scriptPurge:' automation/platform/80_production.gs 1   # [DN_ADMIN_1204] 이름판 덧붙임 사이에도 prep · scriptPurge 그대로 · [RF_HUB_1130 · SCRIPT_PURGE_1130 #1909] 준비 파일 넷 + 원고 자동 삭제 상태(스위치 꺼짐)   # [RF_HUB_1130] 받은 자료 한 판 — 준비 파일 넷 기록을 관리 화면에 내려준다(덧붙임만 · 6-0 창구)
 chk "pm\[key\].st = on ? 'ready' : '';" automation/platform/80_production.gs 1   # [RF_HUB_1130] 준비 파일 ✓ = 두 분 화면 «당일 준비 완료»
 chk 'function adminRitualPrepSt(code, key, st)' automation/platform/80_production.gs 1   # [RF_HUB_1130] «다듬는 중» 표시
-chk 'if(_rfV||_rfP) h+=' admin.html 1   # [RF_HUB_1130] 준비 파일만 있어도 «받은 자료» 칸이 열린다
+chk 'if(_rfV||_rfP||_rfD) h+=' admin.html 1   # [RF_HUB_1130] 준비 파일만 있어도 «받은 자료» 칸이 열린다 · [DN_ADMIN_1204] 성혼 선언이 든 식순도
 chk 'function admPrepHtml(rf)' admin.html 1   # [RF_HUB_1130] 준비 파일 넷 줄(SendList.build 한 원천)
 chk 'src="/assets/send-list.js' admin.html 1   # [RF_HUB_1130] 관리 화면도 마이페이지와 같은 «준비할 것» 원천
 nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automation/platform/80_production.gs
@@ -25447,6 +25460,19 @@ chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mpchg_wrap
 chk "initDatePicker({floor:true /\* \[CAL_FLOOR_ONE_1204\] \*/, wrap:'mphd_wrap'" schedule.html 1
 chk 'CAL_FLOOR_ONE_1204' scripts/audit/cal-floor.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/cal-floor.mjs >/dev/null 2>&1; _cfl=$?; if [ "$_cfl" = 1 ]; then echo 'FAIL cal-floor: 예식일 달력 바닥(값 한 곳 · 네 달력 · 저장까지)이 어긋났습니다 — node scripts/audit/cal-floor.mjs'; fail=1; elif [ "$_cfl" = 2 ]; then echo 'skip cal-floor: 브라우저 없음'; else echo 'ok cal-floor: 예식일 달력 바닥 2027-07-01 한 곳 · 네 달력 · 저장까지'; fi; fi
+# ★[AI_DL_OFF_1204 J-1129-234 · CEO 11/30 22:26] AI로 만든 소리(src 'ai')는 마이페이지 내려받기에서 뺀다 · AI만 있는 예식은 한 줄 · 서버(api dl → GAS)도 막는다 · 되살리기 금지
+chk 'AI_DL_OFF_1204' mypage.html 3
+chk "L=ALL.filter(function(x){ return x.src!=='ai'; })" mypage.html 1
+chk '예식 때 들은 소리는' mypage.html 1
+chk 'AI_DL_OFF_1204' api/voice-file.js 1
+chk "action: 'ritualFileGet', token, id, dl: 1 }" api/voice-file.js 1
+chk 'AI_DL_OFF_1204' automation/platform/80_production.gs 2
+chk 'if (body.dl && _rfIsAiFile_(s.row, f))' automation/platform/80_production.gs 1
+# ★[AI_KEEP_LISTEN_1204 J-1129-234 · 3-0 검토 ① ②] AI 소리는 이 칸에서 «○○ 듣기»(ritualFileGet · dl 없이) · 기간은 날짜(«30일 동안» 금지 · 이 칸은 예식 7일 뒤부터 보인다)
+chk 'AI_KEEP_LISTEN_1204' mypage.html 5
+chk 'onclick="rfKeepPlay(this)"' mypage.html 1
+chk "_post({action:'ritualFileGet', token:getToken(), key:key, id:id}, 60000)" mypage.html 1
+nochk '들은 소리는 .+일 동안 여기서' mypage.html 0
 # ── 2026-12-04 3-10 · 부장 · 4-1 — 편집기용 인자 없는 시험 발송 입구 둘(시험 고객 코드 = 스크립트 속성 TEST_SEND_CODE) [TEST_SEND_ME_1204]
 chk 'function testPrepCheckSendMe() { _requireAdmin();' automation/platform/70_journey.gs 1
 chk 'function testEveReminderSendMe() { _requireAdmin();' automation/platform/70_journey.gs 1
@@ -25474,12 +25500,53 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/decl-nar-pick.mjs >/
 #   ② 부탁드릴 것 «읽어 주실 분 정하기» 없음(prepOf · 역할 카드) · C 만 안내 «하객 한마디는 당일 나레이션이 안내해요» ③ ④ 순간 아래 «나레이션(…) · 약 N초» · 가족 · 지인 길은 지금 글
 chk 'DECL_NAR_TEXT3_1204' assets/decl-nar.js 1
 chk "var HEAD = '나레이션이 두 분의 이름과 예식일을 넣어 성혼을 선언해요';" assets/decl-nar.js 1
-chk "head: '나레이션이 선언하고, 하객이 박수와 한마디로 함께해요', prepNote: '하객 한마디는 당일 나레이션이 안내해요'" assets/decl-nar.js 1
-chk "C: { nm: '하객 함께', sec: 36, live: 14," assets/decl-nar.js 1
+# [DECL_C_FORMAL_1204] 옛 C 줄 두 칸(head · prepNote · live 14) 은퇴 — 아래 새 칸이 옛 C 를 막는다
 chk "case 'declare': { if (S && S.declHow === 'narr' && declNarOn()) return \[\];" assets/ritual-open.js 1
-chk 'DECL_NAR_TEXT3_1204' order-preview.html 5
-chk '.dn-v .q-say,.dn-v .q-nm{font-weight:600}' order-preview.html 1
+chk 'DECL_NAR_TEXT3_1204' order-preview.html 4   # [DECL_C_FORMAL_1204] C 안내 줄(_mkPrep) 자리 하나 걷음 · 5 → 4
 chk 'try{ _dnStop(); }catch(e){}   /\* \[DECL_NAR_PICK_1204\] 문구 고르기 ▶ 도 소리 하나' order-preview.html 1   # 소리 하나 — DETAIL_R4_1101 ② 머리 꼴(EntryMusic.hush 먼저)은 그대로 두고 _stopMk 뒤에 붙였다(4-1 12/4 14:45)
+# ★★[DECL_C_FORMAL_1204 2026-12-04 1-0 22:52 · 부장 22:54] C 자리 바뀜 — 옛 C(하객 함께 · 박수 · 하객 한마디)는 빠지고 C = 새 안(격식) · 소리 narr-C.mp3 한 파일(C-1 · C-2 없음)
+#   C 도 다른 안처럼 길이 = sec 하나 · 큐 · C 안내 줄 · 외칠 말 굵게 · 흐름 꼬리 걷음 · 기본값 DEF = 'C' 는 그대로(COO → CEO 결정 기다림)
+# [DECL_FIVE_1204] 새 C(격식) · DEF 'C' · spanOf 꼴 · decl-nar.js / decl-nar-pick 표식 칸 은퇴(C 가 통째로 빠졌다 · 아래 새 칸) — 큐 · 안내 줄 · 굵게 금지 칸은 그대로
+chk 'DECL_C_FORMAL_1204' order-preview.html 5
+nochk 'live: [0-9]\|prepNote: \|flowTail: \|var CUE = \|prepNoteOf' assets/decl-nar.js 0              # 옛 C 의 사람 구간 · 안내 줄 · 흐름 꼬리 · 큐 표 되살리지 않기
+nochk "\[박수\] 고맙\|! \[하객 한마디\]'\|«하나, 둘, 셋» 하면" assets/decl-nar.js 0
+nochk 'narr-C-[12]' assets/decl-nar.js 0                                        # 소리 한 파일
+nochk "mk-dnnote\"\|ME_DECL_NAR.prepNoteOf\|class=\\\"dn-cue\\\"" order-preview.html 0
+nochk '^\.dn-v \.q-say' order-preview.html 0
+# [DECL_D_CLOSE_1204] D 만 다른 맺음(«…기록합니다.») · close 덮어쓰기 칸 은퇴 — 대표님 12/4 23:36 D 는 «…선언합니다.»에서 끝(아래 DECL_FIVE_1204)
+# ★★[DECL_FIVE_1204 2026-12-04 대표님 23:36 · 부장 23:37 · 23:38 · 7-0 안] C 통째로 뺌 — 안 다섯(A · B · D · E · F) · D 는 «…선언합니다.»에서 끝(맺음 · 날짜 없음) ·
+#   기본값 DEF '' = 안 고름(대표님 기본값 답 전 · 다섯 줄 모두 안 눌림 · 아래 글은 예시 A) · 옛 'C' 초안 = 안 고름(빌더 · GAS notPicked) · 안내 한 줄 없음(부장 23:38 (나))
+#   ★[DECL_DEF_A_1204 대표님 23:55 «추천대로»] 기본값 A — «var DEF = 'A';» · GAS «DN_DEF = 'A'» · 옛 'C' 초안도 A · notPicked 는 DN_DEF 가 비거나 안에 없을 때의 지킴으로 남는다
+chk "  var ORDER = \['A', 'B', 'D', 'E', 'F'\];" assets/decl-nar.js 1
+nochk "    C: { nm: " assets/decl-nar.js 0                                      # C 되살리지 않기
+chk "  var DEF = 'A';" assets/decl-nar.js 1
+chk "  function pickOf(v) { return PICKS\[v\] ? v : (PICKS\[DEF\] ? DEF : ''); }" assets/decl-nar.js 1   # DEF 가 안에 없으면 안 고름
+chk "    D: { nm: '짧고 굵게', sec: 13.5, body: '오늘 여러분 앞에서 서로의 평생이 되기로 약속했습니다. 이 약속으로, 두 사람이 부부가 되었음을 선언합니다.' }," assets/decl-nar.js 1
+nochk "close: '\|p\.close" assets/decl-nar.js 0                                # 안마다 맺음 덮어쓰기 없음(넷은 공용 CLOSE · D 는 맺음 없음)
+chk 'DECL_FIVE_1204' assets/decl-nar.js 8
+chk 'DECL_FIVE_1204' order-preview.html 4
+chk 'DECL_FIVE_1204' scripts/audit/decl-nar-pick.mjs 5
+chk "DN_PICKS = \['A', 'B', 'D', 'E', 'F'\], DN_DEF = 'A'," automation/admin/admin.gs 1
+chk "var DN_HAS_DATE = { A: 1, B: 1, E: 1, F: 1 };" automation/admin/admin.gs 1   # D 날짜 없음(dn-admin ⑫ 가 decl-nar.js 와 맞대 본다)
+chk "  if (!now.pick) return { okNow: false, why: 'notPicked' };" automation/admin/admin.gs 1
+chk "  if (!now.pick) return { ok: false, error: '문구를 아직 고르지 않았어요.' };" automation/admin/admin.gs 1
+chk 'DECL_FIVE_1204' automation/admin/admin.gs 9
+chk "  if(!dc.pick) return '<div class=\"grp-l\"" admin.html 1
+nochk "pick=dc.pick||'C'" admin.html 0
+chk 'DECL_FIVE_1204' scripts/audit/dn-admin.mjs 5
+# ★[DECL_D2_1204 대표님 23:53 «D 오키» · 부장 23:54 바로잡음] D 소리 = narr-D.mp3(11.5초 · narr-D2 아님) · sec 13.5 어림 → 화면 «약 14초»(반올림 · 시안 WgMb 18판)
+chk "return v ? Math.round(PICKS\[v\].sec) : 0; }" assets/decl-nar.js 1
+chk "'<small>약 '+Math.round(p.sec)+'초'" order-preview.html 1
+chk "' · 약 '+Math.round(+P.sec)+'초'" admin.html 1
+nochk 'narr-D2' assets/decl-nar.js 0
+nochk 'narr-D2' admin.html 0
+chk 'DECL_D2_1204' scripts/audit/decl-nar-pick.mjs 2
+# ★[DECL_SOUND5_1204 1-0 23:53 · 부장 23:54] 소리 다섯(docs handoff/declare-5-1204 ef25bb7 · SHA256SUMS 같음) → assets/audio/declare/narr-{A,B,D,E,F}.mp3 · READY 다섯 · C 파일 없음
+chk "  var READY = { A: 1, B: 1, D: 1, E: 1, F: 1 };" assets/decl-nar.js 1
+for _dnf in A B D E F; do [ -s "assets/audio/declare/narr-$_dnf.mp3" ] && echo "ok narr-$_dnf.mp3" || { echo "REVERT? assets/audio/declare/narr-$_dnf.mp3 없음 [DECL_SOUND5_1204]"; fail=1; }; done
+for _dnf in narr-C.mp3 narr-C-1.mp3 narr-C-2.mp3 narr-D2.mp3; do [ -e "assets/audio/declare/$_dnf" ] && { echo "REVERT? assets/audio/declare/$_dnf 가 남아 있다 [DECL_SOUND5_1204]"; fail=1; } || echo "ok $_dnf 없음"; done
+chk 'DECL_DEF_A_1204' assets/decl-nar.js 2
+chk 'DECL_DEF_A_1204' automation/admin/admin.gs 2
 # ★[OWNER_MAIL_PROP_1204 · PHONE_REDACT_1204 2026-12-04 CEO 15:24] 공개 저장소에 개인 연락처 0 — 소유자 메일은 스크립트 속성 ADMIN_OWNER_EMAILS · 실제 사례 번호는 주석에서 0 으로
 nochk '@gmail.com' automation/admin/admin.gs
 nochk '73[4]9' automation/platform/00_platform-config.gs
@@ -25510,8 +25577,40 @@ chk '230만원·150만원이 아니다' api/_kb.js 1
 nochk '30명 초과' mypage.html                                                # 주석도 정원 35(MP_FINAL_POLICY max · CAP_35)
 # ★[TEST_PICK_1204 2026-12-04 CEO 19:24 · J-1129-151] 시험 발송 코드는 사람이 찾아 적지 않는다 — 이름 시험 + 연락처 = ADMIN_PHONE 인 고객이 딱 하나일 때만(0 · 둘 이상이면 멈춤)
 chk 'TEST_PICK_1204' automation/platform/70_journey.gs 6
-chk "if (p.n !== 1) throw new Error('시험 고객 후보 '" automation/platform/70_journey.gs 1
-chk 'var c = _testSendCode_();' automation/platform/70_journey.gs 2
+chk "if (!p.n) throw new Error('시험 고객 후보 0개'" automation/platform/70_journey.gs 1   # [TEST_PICK2_1204] 0 이면 멈춤 · 여럿이면 보낼 수 있는 첫 후보(모두 ADMIN_PHONE)
+chk "if (String(g(r, '연락처') || '').replace(/\[^0-9\]/g, '') !== adm) return;" automation/platform/70_journey.gs 1   # 후보는 연락처 = 대표님 번호인 줄뿐 — 이 줄이 빠지면 남의 번호로 간다
+chk "var c = _testSendCode_('t2" automation/platform/70_journey.gs 2
 nochk "if (!c) throw new Error('TEST_SEND_CODE 비어 있음');" automation/platform/70_journey.gs 0
+# ── 2026-12-04 3-10 · 부장 J-1129-151 · 대표님 폰 시험 T24 «(예식 D--8)» — 디데이가 1 이상 정수가 아니면 어느 길로도 안 보냄 [T24_DDAY_GUARD_1204]
+chk 'T24_DDAY_GUARD_1204' automation/platform/95_notify.gs 2
+chk 'T24_DDAY_GUARD_1204' automation/platform/70_journey.gs 2
+chk "if (!/^\[0-9\]+\$/.test(_t24s) || +_t24s < 1) {" automation/platform/95_notify.gs 1   # 마지막 문(_kakaoSend_ · 밤 보류 앞)
+chk "if (dd == null || !(dd >= 1)) return { ok: false, error: '예식일이 지났거나 없어 T24 를 보내지 않아요" automation/platform/70_journey.gs 1
+chk "if (dd == null || !(dd >= 1)) return { ok: false, error: '예식일이 지났거나 없어 T25 를 보내지 않아요" automation/platform/70_journey.gs 1
+nochk "{ dday: dd == null ? 14 : dd," automation/platform/70_journey.gs   # 옛 판 — 지난 예식이면 -8 을, 없으면 14 를 그대로 넣었다
+chk 'T24_DDAY_GUARD_1204' scripts/audit/prep-t24.mjs 2
+# ★★[RF_DN_1204 2026-12-04 6-0 명세 J-1129-201 · docs/handoff/dn-console-1130/DESIGN.md §2 · §3-1 · 7-8 #1960 반환 꼴] 당일 콘솔 성혼 선언 이름판(dn) · 날짜판(dn2)
+#   목록의 dn · dn2 {id, okNow, why} 만 읽는다 · okNow 참일 때만 'dn:<id>' 로 받아 그 큐에서 이름판 · 거짓이면 받지 않고 «까닭 · 이름 없는 판으로»(서버 까닭엔 코드 없음 · 받기 실패만 코드)
+#   가족 · 지인이 읽음 · dn 칸 없음 · 엔진에 큐 없음 → 줄 없음(지금 그대로) · 콘솔 쪽 스위치 없음 — 동작은 rf-dn 이 잰다(브라우저 · CI 칸 i)
+chk 'RF_DN_1204' console.html 11
+chk "dn: 'narr-declare-c1', dn2: 'narr-declare-c2' }, RF_LAB = " console.html 1   # 슬러그는 자리만 — 1-0 엔진 C안 ①② 큐가 오면 이 두 값만 고친다(rf-dn 도 이 줄에서 읽는다)
+chk "dn: '성혼 선언 이름판', dn2: '성혼 선언 날짜판' }, RF_ST = {};" console.html 1
+chk "function rfDnPlay(k){ var v = RF_DN && RF_DN\[k\]; return !!(v && v.okNow && v.id); }" console.html 1   # okNow 만 본다(okMap 아님 · 7-8 제안)
+chk "return RF_DN\[k\] && RF_DN\[k\].why !== 'person'; });" console.html 1   # 가족 · 지인이 읽는 날은 줄 없음
+chk "if (!rfDnPlay(k)) { rfDnOff(k); return ''; }" console.html 1   # 쓸 수 없게 된 판은 받아 둔 것도 걷는다(옛 이름 판을 틀지 않게)
+chk 'RF_DN_1204' scripts/audit/rf-dn.mjs 1
+chk "{ name: i, tests: '[^']*rf-dn" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/rf-dn.mjs >/dev/null 2>&1; _cv=$?; if [ "$_cv" = 1 ]; then echo 'FAIL rf-dn: 당일 콘솔 성혼 선언 이름판 줄(받아 둠 · 받는 중 · 받기 실패 · 까닭 일곱 · 가족 · 지인 · 칸 없음 · 큐 없음)이 깨졌습니다 — node scripts/audit/rf-dn.mjs'; fail=1; fi; fi
+# ★[TEST_WED_1204 2026-12-04 · J-1129-151] 시험 고객 예식일 바꾸기는 시험 후보(이름 시험 + 대표님 번호)만 · 원래 값을 먼저 적고 바꾼다 · 되돌리기 함수가 있어야 한다
+chk 'TEST_WED_1204' automation/platform/70_journey.gs 4
+chk "pr.setProperty('TEST_WED_PREV', JSON.stringify({ code: code, prev: prev }));" automation/platform/70_journey.gs 1
+chk 'function testWedRestoreMe()' automation/platform/70_journey.gs 1
 # ★[COUNT_ROUTE_1204 2026-12-04 COO · 5-9 J-1129-101] 숫자 점검 함수에 경로별 상담 신청 건수 — 고른 칸 이름만 · 자유 글 버림 · 시험 뺌
 chk "var r0 = String(bg(rv, '경로') || '').split(' · ')\[0\].trim()" automation/admin/admin.gs 1
+# ★[LP_STALE_1204 J-1204-03 · 4-1 12/4 15:39] listen-page · rec-upload 기대값을 바뀐 화면(결정)에 맞춤 — 검사를 끄지 않고 기대만 고친다
+chk 'LP_STALE_1204' scripts/audit/rec-upload.mjs 3
+chk 'LP_STALE_1204' scripts/audit/listen-page.mjs 32
+# ★[SCENE_FREE_1204 J-1204-03] 크게 보기 장면 이름 — 축사(free)는 speech · 식중 영상(midvid)은 free 파일(엔진 videoKeys) · k 그대로 쓰면 축사에 식중 영상이 나온다
+chk 'SCENE_FREE_1204' order-preview.html 1
+chk 'SCENE_FREE_1204' scripts/audit/listen-page.mjs 1
+chk "if(st.k==='free'||st.k==='midvid'){ var _vk=RitualOpen.videoKeys(st.k,S);" order-preview.html 1

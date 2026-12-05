@@ -8733,29 +8733,51 @@ function _ritPrepFold(rd, base, dd, asLink){
 /* ★[REC_KEEP 2026-09-27 코워크 «두 분 목소리» 3-7] 예식 뒤 7일부터 30일까지 — «두 분 목소리 파일은 ○월 ○일에 지워져요 · 간직하려면 내려받으세요» + [내려받기].
    파일은 두 분 계정으로만 받는다(ritualFileGet · 공개 주소 없음). 30일이 지나면(purgeRitualFiles) 이 줄도 사라진다. */
 var RF_KEEP_LAB={g0:'하객 입장 때',g1:'시작 10분 전',g2:'시작 5분 전',g3:'시작 1분 전',pv:'식전 영상 소개',entry:'입장 인사'};   // [PV_INTRO]
-function _rfKeepList(rd){ var up=(rd&&rd.S&&rd.S.up)||{}; return Object.keys(up).filter(function(k){ var v=up[k]; return v&&typeof v==='object'&&v.id&&!/^local:/.test(v.id); }).map(function(k){ return {key:k,id:up[k].id,n:up[k].n||''}; }); }
+function _rfKeepList(rd){ var up=(rd&&rd.S&&rd.S.up)||{}; return Object.keys(up).filter(function(k){ var v=up[k]; return v&&typeof v==='object'&&v.id&&!/^local:/.test(v.id); }).map(function(k){ return {key:k,id:up[k].id,n:up[k].n||'',src:up[k].src||''}; }); }
 /* ★★[VOICE_KEEP 2026-09-28 코워크 0928 8-6] 예식 뒤 7일부터 지울 때까지 — «두 분 목소리 파일은 ○월 ○일에 지워져요. 간직하려면 내려받으세요.» + [내려받기] [지금 지우기].
    ★내려받기는 서버가 attachment 로 돌려준다(api/voice-file.js) — 카톡 앱 안에서는 브라우저가 만든 파일(blob)을 못 내려받는다(종전 [REC_KEEP] 의 구멍).
      파일마다 폼 하나(POST · 토큰은 본문에만 · 주소에 싣지 않는다).
    ★AI 목소리를 만들었고 «지움» 기록이 있을 때만 한 줄 더: «AI 목소리와 읽은 녹음은 예식 다음 날 지웠어요.»
    ★[지금 지우기] = «목소리 파일 모두 지우기»(ritualFilePurgeMine) — 서버가 지운 날(voice.gone)을 돌려주면 이 줄이 사라진다 */
-function _rfKeepNote(rd, base, voice){ voice=voice||{}; var L=_rfKeepList(rd);
+/* ★[AI_DL_OFF_1204 J-1129-234 · CEO 11/30 22:26] AI로 만든 소리(src 'ai' · 두 분 목소리 복제 · 타입캐스트)는 내려받기에서 뺀다 — 두 분이 직접 녹음한 원본(rec · file)만 받는다 ·
+     AI 소리만 있는 예식은 받을 파일 칸 대신 한 줄 «예식 때 들은 소리는 ○월 ○일까지 여기서 들을 수 있어요» + 듣기 단추(AI_KEEP_LISTEN_1204) · 삭제 규칙(keepDays · 지금 지우기)은 그대로 · 서버(api/voice-file.js → GAS ritualFileGet dl)도 AI 파일을 내주지 않는다 · 되살리기 금지 */
+function _rfKeepNote(rd, base, voice){ voice=voice||{}; var ALL=_rfKeepList(rd), L=ALL.filter(function(x){ return x.src!=='ai'; }), aiN=ALL.length-L.length;   // [AI_DL_OFF_1204]
   /* ★[VC_PEND_STAY 2026-10-30 GPT 4차 점검 4-05 · VC_FIX4_1030] 파일을 지웠거나(gone) 내려받기 칸이 아닐 때도 AI 목소리가 아직 지우는 중(aiPend)이면 그 한 줄은 남긴다 — 종전엔 «모두 지우기» 뒤 다시 열면 안내가 통째로 사라져 다 지운 것처럼 보였다 */
   var pendP=(voice.aiPend&&!voice.aiGone)?'<p class="rf-keep" role="status" style="margin:10px 0 4px;font-size:14px;color:var(--sub);line-height:1.7">AI 목소리와 읽은 녹음은 지우는 중이에요 · 매일 다시 지워요.</p>':'';
-  if(voice.gone||!L.length) return pendP; var dl=null; try{ dl=_kstDdayOf(base&&base.weddingDate); }catch(e){} var kd=+voice.keepDays||30; if(dl==null||dl>-7||dl<-kd) return pendP;
+  if(voice.gone||!ALL.length) return pendP; var dl=null; try{ dl=_kstDdayOf(base&&base.weddingDate); }catch(e){} var kd=+voice.keepDays||30; if(dl==null||dl>-7||dl<-kd) return pendP;
   var m=String((base&&base.weddingDate)||'').match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m) return ''; var d=new Date(+m[1],+m[2]-1,+m[3]+kd);
+  var _dd=dl<=-kd?'곧 지워져요. 그 전까지':(d.getMonth()+1)+'월 '+d.getDate()+'일까지', A=ALL.filter(function(x){ return x.src==='ai'; });
+  /* ★[AI_KEEP_LISTEN_1204 J-1129-234 · 3-0 검토 ① ②] «여기서 들을 수 있어요»는 이 칸에 듣기 단추가 있어야 참이다 — AI 소리마다 «○○ 듣기»(RF_KEEP_LAB · ritualFileGet · dl 없이) ·
+       기간은 «30일 동안»이 아니라 날짜(이 칸은 예식 7일 뒤부터 보여 «30일»이 틀린 수였다 · 위 줄과 같은 날 d · 마지막 날이면 «곧») */
+  var aiP=aiN?'<p style="margin:'+(L.length?'12px':'0')+' 0 6px">'+(L.length?'AI로 만든 소리는 내려받기 없이 ':'예식 때 들은 소리는 ')+_dd+' 여기서 들을 수 있어요.</p>':'';   // [AI_DL_OFF_1204] AI 소리는 받기 없이 듣기만
+  var pl=A.map(function(it){ return '<button type="button" class="cc-btn-ghost rf-dl rf-pl" data-fk="rfplay:'+escapeHtml(it.key)+'" data-k="'+escapeHtml(it.key)+'" data-id="'+escapeHtml(it.id)+'" data-lab="'+escapeHtml((RF_KEEP_LAB[it.key]||it.key)+' 듣기')+'" aria-pressed="false" onclick="rfKeepPlay(this)">'+escapeHtml((RF_KEEP_LAB[it.key]||it.key)+' 듣기')+'</button>'; }).join(' ');   // [AI_KEEP_LISTEN_1204]
   var li=L.map(function(it){ var nm='두 분 목소리 '+(RF_KEEP_LAB[it.key]||it.key); return '<form method="post" action="/api/voice-file" style="display:block;margin:0;min-width:0" onsubmit="return rfKeepGo(this)"><input type="hidden" name="token" value=""><input type="hidden" name="id" value="'+escapeHtml(it.id)+'"><input type="hidden" name="name" value="'+escapeHtml(nm)+'"><button type="submit" class="cc-btn-ghost rf-dl" data-fk="rfkeep:'+escapeHtml(it.key)+'">'+escapeHtml(RF_KEEP_LAB[it.key]||it.key)+' 내려받기</button></form>'; }).join(' ');
   /* ★[RF_KEEP_TIDY 2026-11-30 J-1129-198 디자인 R3-2 · R3-3 · 부장 판정] 안내 · 아래 줄 왼쪽 정렬 · 내려받기 단추는 같은 폭 두 칸 · 단추 글이 테두리에 닿지 않게 안쪽 여백 ·
        되돌릴 수 없는 «지금 지우기»는 전폭 단추 대신 작은 회색 글 단추(이름 · 확인 창은 그대로 · 누르는 자리 44) */
-  return '<div class="rf-keep" style="margin:10px 0 4px;font-size:14px;color:var(--sub);line-height:1.7;text-align:left"><p style="margin:0 0 6px">두 분 목소리 파일은 '+(dl<=-kd?'곧':(d.getMonth()+1)+'월 '+d.getDate()+'일에')+' 지워져요. 간직하려면 내려받으세요.</p>'
+  return '<div class="rf-keep" style="margin:10px 0 4px;font-size:14px;color:var(--sub);line-height:1.7;text-align:left">'+(L.length?'<p style="margin:0 0 6px">두 분 목소리 파일은 '+(dl<=-kd?'곧':(d.getMonth()+1)+'월 '+d.getDate()+'일에')+' 지워져요. 간직하려면 내려받으세요.</p>':'')+(L.length?'<div class="rf-dls">'+li+'</div>':'')+aiP+(A.length?'<div class="rf-dls rf-pls">'+pl+'</div>':'')   /* [AI_KEEP_LISTEN_1204] 받는 단추 줄 · 듣는 단추 줄을 각자 안내 아래 */
     +(voice.aiGone?'<p style="margin:0 0 6px">AI 목소리와 읽은 녹음은 예식 다음 날 지웠어요.</p>':voice.aiPend?'<p style="margin:0 0 6px">AI 목소리와 읽은 녹음은 지우는 중이에요 · 매일 다시 지워요.</p>':'')   /* ★[VC_PURGE_TRUE 2026-10-30 GPT 2차 점검 4] «지웠어요»는 서버가 모두 지운 뒤에만(aiGone) · 아직 남았으면 aiPend · [VC_DEL_DAILY] «곧 끝나요» 대신 근거(매일 지우기가 다시 묻는다) */
-    +'<div class="rf-dls">'+li+'</div><button type="button" class="rf-purge" data-fk="rfpurge" onclick="rfPurgeMine(this)">지금 지우기</button></div>'; }
+    +'<button type="button" class="rf-purge" data-fk="rfpurge" onclick="rfPurgeMine(this)">지금 지우기</button></div>'; }
 /* ★[DL_GUARD 2026-10-30 GPT 13차 점검(고객) 13-05] 내려받기 폼은 _post 를 거치지 않는다 — 종전엔 그릴 때 토큰을 숨은 칸에 박아 두어, 공용 기기에서 다른 계정이 로그인한 뒤에도
      옛 창의 «내려받기»가 앞 계정 토큰으로 그 목소리 파일을 받아 갔다. 이제 칸은 비워 두고 누르는 그때 옛 창 · 차례를 보고([TAB_GUARD] · [AUTH_EPOCH]) 지금 이 창의 살아 있는 토큰만 싣는다 ·
      보낸 뒤에는 칸을 다시 비운다(화면에 토큰이 남지 않게) */
 window.rfKeepGo=function(f){ try{ if(typeof _tabStale=='function' && _tabStale()){ _tabStaleShow(); return false; }
   var t=getToken(); if(!t){ _errGoLogin({ok:false, reason:'no_token'}, 'L'); return false; }
   f.elements.token.value=t; setTimeout(function(){ try{ f.elements.token.value=''; }catch(e){} }, 1000); return true; }catch(e){ return false; } };
+/* ★[AI_KEEP_LISTEN_1204 J-1129-234 · 3-0 검토 ①] AI 소리 «○○ 듣기» — 두 분 계정으로 ritualFileGet(dl 없이 · 내려받기 길과 다른 길) → 이 창에서만 재생(파일로 남기지 않는다) ·
+     한 번에 하나 · 다시 누르면 멈춤 · 받은 소리는 이 창에 둔다(두 번째부터 바로) · 받는 사이 손짓이 끊겨 재생이 막히면(카톡 · 아이폰) «다시 눌러 들어 보세요» 한 번 */
+var _rfPl={a:null,btn:null,url:{}};
+function _rfPlReset(){ if(_rfPl.btn){ _rfPl.btn.textContent=_rfPl.btn.getAttribute('data-lab'); _rfPl.btn.setAttribute('aria-pressed','false'); } _rfPl.btn=null; }
+window.rfKeepPlay=function(btn){ var id=btn.getAttribute('data-id'), key=btn.getAttribute('data-k');
+  if(_rfPl.btn===btn&&_rfPl.a&&!_rfPl.a.paused){ _rfPl.a.pause(); _rfPlReset(); return; }
+  if(_rfPl.a){ try{ _rfPl.a.pause(); }catch(e){} } _rfPlReset();
+  var go=function(u){ var a=_rfPl.a||(_rfPl.a=new Audio()); a.onended=_rfPlReset; a.src=u; _rfPl.btn=btn; btn.textContent='멈추기'; btn.setAttribute('aria-pressed','true');
+    var p=a.play(); if(p&&p.catch) p.catch(function(){ _rfPlReset(); mpToast('다시 눌러 들어 보세요'); }); };
+  if(_rfPl.url[id]){ go(_rfPl.url[id]); return; }
+  if(btn.getAttribute('aria-busy')==='true') return; btn.setAttribute('aria-busy','true'); btn.textContent='불러오는 중…';
+  _post({action:'ritualFileGet', token:getToken(), key:key, id:id}, 60000).then(function(r){ btn.removeAttribute('aria-busy'); btn.textContent=btn.getAttribute('data-lab');
+    if(!(r&&r.ok&&r.data)){ mpToast(_relayFail(r,'L','소리를 불러오지 못했어요').error); return; }
+    try{ var b=atob(r.data), u8=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u8[i]=b.charCodeAt(i); _rfPl.url[id]=URL.createObjectURL(new Blob([u8],{type:r.mime||'audio/mpeg'})); }catch(e){ mpToast(_relayFail(e,'L','소리를 불러오지 못했어요').error); return; }
+    go(_rfPl.url[id]); }, function(e){ btn.removeAttribute('aria-busy'); btn.textContent=btn.getAttribute('data-lab'); mpToast(_relayFail(e,'L','소리를 불러오지 못했어요').error); }); };
 window.rfPurgeMine=function(btn){ mpConfirm({ title:'두 분 목소리 파일을 모두 지울까요?', body:'지우면 되돌릴 수 없어요.', yes:'모두 지우기' }).then(function(go){ if(!go) return; _rfPurgeGo(btn); }); };   // [VOICE_KEEP] 브라우저 confirm 대신 마이페이지 창
 /* ★[ERR_CODE_MYPAGE 2026-10-07] «모두 지우기» — 종전엔 시간 한도가 없었고(답이 안 오면 «지우는 중…»에 멈춤) 실패 알림은 1.6초 토스트라 읽기도 전에 사라졌다.
    이제 60초 한도 · 실패는 단추 아래 한 줄로 남긴다(원인 + D 코드). 서버가 «다 지우지 못했어요 (코드 D4)»를 돌려주면 «지웠어요»라고 하지 않는다.

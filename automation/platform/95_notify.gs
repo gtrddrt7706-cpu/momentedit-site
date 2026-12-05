@@ -181,6 +181,16 @@ function _kakaoSend_(to, event, code, extra, opts) {
      → 까닭과 상관없이 알림톡이 안 나가면 고객 메일로 대신 보내고, 메일이 나갔으면 'mail' 을 돌려준다
        (아침 재시도는 false 일 때만 · 고객에게 아무것도 안 닿았을 때만 다시 한다). 관리자에게는 까닭별로 하루 한 통. */
   var _kfMark = '[KAKAO_FAIL_MAIL]';
+  /* ★[T24_DDAY_GUARD_1204 부장 · 대표님 폰 시험 «(예식 D--8)»] T24 #{디데이}는 1 이상 정수만 — 예식이 지났거나(0 · 음수) 비었으면
+     어느 길(정기 · 시험 · 밤 보류 뒤 아침)로 와도 보내지 않는다(마지막 문 · 보류 큐에도 넣지 않는다) · 관리자에게 한 줄 */
+  if (event === 'cust.prepCheck') {
+    var _t24d = (extra || {}).dday, _t24s = String(_t24d == null ? '' : _t24d).trim();
+    if (!/^[0-9]+$/.test(_t24s) || +_t24s < 1) {
+      Logger.log('[notify] T24 디데이 값이 1 이상 정수가 아님(' + code + ' · ' + _t24s + ') — 발송 안 함');
+      try { if (typeof _nfAdminLineEmail === 'function') _nfAdminLineEmail('T24 준비 체크 안내를 보내지 않았어요 · 디데이 값 «' + _t24s + '» (' + code + ') · 예식이 지났거나 예식일이 비어 있어요'); } catch (e) {}
+      return false;
+    }
+  }
   var _noCfg = (!cfg.key || !cfg.secret || !cfg.sender);   // [ADMIN_MAIL_UNCHAINED] 고객 알림만 막는다 — 이제 막는 것은 알림톡뿐(메일은 간다)
   if (_noCfg) Logger.log('[notify] 설정 누락(SOLAPI_API_KEY/SECRET/SENDER) — 알림톡 생략 · 이메일로 대체');
 
@@ -553,7 +563,8 @@ function _nfCustomerMsg(event, name, x) { _gsr_();
       return { vars: { '#{이름}': name, '#{디데이}': String(x.dday != null ? x.dday : '') },
         text: '[모먼트에디트] ' + name + '님, 중도금 일정을 안내드립니다(예식 ' + _nfDday(x.dday) + '). 금액과 계좌는 마이페이지에 정리해 두었어요. 입금자명을 남겨주시면 확인이 더 빨라요. ' + _nfMy('mid') };
     case 'cust.prepCheck': {   /* ★[PREPCHK_T24_1204] 준비 체크 마감 안내 — 승인 요청본(신청문안 T24) 변수 #{이름} · #{디데이} · #{목록}(한 줄 · 두 개 + «외 n개» · 25자 안 · sendPrepChecks 가 만든다) · 대체 글(이메일 · 문자)도 같은 뜻 */
-      var _pd = String(x.dday != null ? x.dday : ''), _pl = String(x.list || '').trim();
+      var _pd = String(x.dday != null ? x.dday : '').trim(), _pl = String(x.list || '').trim();
+      if (!/^[0-9]+$/.test(_pd) || +_pd < 1) return null;   // [T24_DDAY_GUARD_1204] «D--8» · «D-0» · «D-» 글을 만들지 않는다(보내는 쪽 _kakaoSend_ 가 먼저 막는다)
       return { vars: { '#{이름}': name, '#{디데이}': _pd, '#{목록}': _pl },
         text: '[모먼트에디트] ' + name + '님, 계약하신 예식의 준비 체크 항목 중 마감이 다가온 항목이 있어요(예식 D-' + _pd + '). 마감이 다가온 항목: ' + _pl + '. 마이페이지 «준비 체크»에서 답하실 수 있어요. ' + _nfMy('production') };   // [PREPCHK_T24_1204] 승인 요청본 글(12/4)
     }

@@ -257,6 +257,90 @@
  ],
  "marks": [
   {
+   "file": "admin",
+   "fn": "adminDnMake",
+   "mark": "DN_ADMIN_1204",
+   "why": "새 함수 — 성혼 선언 이름판 만들기(스튜디오 · DN_NAME · 고침 3판 · 4-1 _dnMake_ 를 부름 · DN_ADMIN_1204) · 옛것이면 관리 화면 «만들기»가 «알 수 없는 요청»"
+  },
+  {
+   "file": "admin",
+   "fn": "_dnPub_",
+   "mark": "DN_ADMIN_1204",
+   "why": "이름판 dn · dn2 {id, okNow, why}(콘솔 계약 · DN_ADMIN_1204) · 옛것이면 관리 화면 · 콘솔이 이름판을 모른다"
+  },
+  {
+   "file": "admin",
+   "fn": "_dnState_",
+   "mark": "DN_ADMIN_1204",
+   "why": "쓸 수 있는 ✓ = ✓ && 이름 · 예식일 · 안 같음(DN_ADMIN_1204) · 옛것이면 이름이 바뀐 옛 판이 나갈 수 있다"
+  },
+  {
+   "file": "admin",
+   "fn": "_dnState_",
+   "mark": "DECL_FIVE_1204",
+   "why": "C 뺌 · 다섯 안 · 문구 안 고름(옛 C 초안 포함) = notPicked(DECL_FIVE_1204) · 옛것이면 옛 C 초안에 기본 C 이름판을 쓸 수 있다고 읽는다"
+  },
+  {
+   "file": "admin",
+   "fn": "_dnNow_",
+   "mark": "DECL_DEF_A_1204",
+   "why": "기본값 A(DN_DEF · DECL_DEF_A_1204) · 옛 C 초안도 A · 옛것이면 기본이 비어 모든 예식이 «문구를 아직 고르지 않았어요»가 된다"
+  },
+  {
+   "file": "admin",
+   "fn": "_dnFileGet_",
+   "mark": "DN_ADMIN_1204",
+   "why": "이름판 들어 보기 — AI 폴더 안 · RFDN_ id 같을 때만(DN_ADMIN_1204)"
+  },
+  {
+   "file": "admin",
+   "fn": "adminCall",
+   "mark": "DN_ADMIN_1204",
+   "why": "화이트리스트에 adminDnMake(DN_ADMIN_1204)"
+  },
+  {
+   "file": "80_production",
+   "fn": "adminRitualFiles",
+   "mark": "DN_ADMIN_1204",
+   "why": "반환에 decl · dn · dn2 덧붙임(DN_ADMIN_1204) · 옛것이면 이름판 줄 · 콘솔 okNow 가 없다"
+  },
+  {
+   "file": "80_production",
+   "fn": "adminRitualFileOk",
+   "mark": "DN_ADMIN_1204",
+   "why": "dn · dn2 확인 ✓ 는 _dnOkSet_ 로(DN_ADMIN_1204) · 옛것이면 «자리를 알 수 없어요»"
+  },
+  {
+   "file": "80_production",
+   "fn": "adminRitualFileGet",
+   "mark": "DN_ADMIN_1204",
+   "why": "dn: · dn2: 들어 보기 갈래(DN_ADMIN_1204)"
+  },
+  {
+   "file": "80_production",
+   "fn": "_vcCharLog",
+   "mark": "DN_ADMIN_1204",
+   "why": "둘째 값 surface(이름판 비용 · DN_ADMIN_1204)"
+  },
+  {
+   "file": "80_production",
+   "fn": "handleRitualFilePurgeMine",
+   "mark": "DN_ADMIN_1204",
+   "why": "고객 «모두 지우기»에 RFDN_(만들 때 이름) 지움(DN_ADMIN_1204)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pgVoiceFiles_",
+   "mark": "DN_ADMIN_1204",
+   "why": "30일 정리 — 받았던 열쇠에 dn · dn2 · RFDN_ 지움(DN_ADMIN_1204) · 옛것이면 이름 원문이 남는다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_scriptPurgeState_",
+   "mark": "DN_ADMIN_1204",
+   "why": "두 분 화면 «지운 파일» 열쇠에 dn · dn2(DN_ADMIN_1204)"
+  },
+  {
    "file": "70_journey",
    "fn": "handleSignContract",
    "mark": "CONTRACT_V117",
@@ -4379,6 +4463,12 @@
    "why": "편집기에서 인자 없이 시험 발송(TEST_SEND_ME_1204) — 이 파일이 옛것이면 드롭다운에 «testEveReminderSendMe»가 없다"
   },
   {
+   "file": "80_production",
+   "fn": "handleRitualFileGet",
+   "mark": "AI_DL_OFF_1204",
+   "why": "마이페이지 내려받기(api/voice-file.js dl)에서 AI로 만든 소리는 내주지 않음 · 식순 화면 듣기는 그대로(AI_DL_OFF_1204)"
+  },
+  {
    "file": "admin",
    "fn": "_isOwnerRun_",
    "mark": "OWNER_MAIL_PROP_1204",
@@ -4407,6 +4497,54 @@
    "fn": "testPrepCheckSendMe",
    "mark": "TEST_PICK_1204",
    "why": "T24 시험이 _testSendCode_ 로 코드를 얻는다(옛것이면 «TEST_SEND_CODE 비어 있음»에서 멈춘다)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_testSendCode_",
+   "mark": "TEST_PICK2_1204",
+   "why": "시험 고객 후보가 여럿(모두 ADMIN_PHONE)이면 그 시험을 보낼 수 있는 첫 후보 · 옛것이면 «후보 2개»에서 멈춘다"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_kakaoSend_",
+   "mark": "T24_DDAY_GUARD_1204",
+   "why": "T24 디데이 1 이상 정수만 보냄 · 지난 예식 «D--8» 막는 마지막 문(T24_DDAY_GUARD_1204) — 이 파일이 옛것이면 예식이 지난 고객에게 «(예식 D--8)» 글이 나갈 수 있다"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_nfCustomerMsg",
+   "mark": "T24_DDAY_GUARD_1204",
+   "why": "T24 글 빌더도 디데이가 1 이상 정수가 아니면 글을 안 만든다(T24_DDAY_GUARD_1204)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testPrepCheckSend",
+   "mark": "T24_DDAY_GUARD_1204",
+   "why": "T24 시험 — 예식이 지났거나 없으면 안 보냄(T24_DDAY_GUARD_1204) — 이 파일이 옛것이면 시험 발송이 «D--8»로 간다"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testEveReminderSend",
+   "mark": "T24_DDAY_GUARD_1204",
+   "why": "T25 시험 — 예식이 지났거나 없으면 안 보냄(T24_DDAY_GUARD_1204)"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testWedSetMe",
+   "mark": "TEST_WED_1204",
+   "why": "시험 고객 예식일을 오늘 +20 으로(원래 값은 TEST_WED_PREV) · T24 시험 한 통용"
+  },
+  {
+   "file": "70_journey",
+   "fn": "testWedRestoreMe",
+   "mark": "TEST_WED_1204",
+   "why": "바꿔 둔 시험 고객 예식일을 원래대로"
+  },
+  {
+   "file": "70_journey",
+   "fn": "countSignedMe",
+   "mark": "TEST_WED_1204",
+   "why": "서명완료 줄 수 · 그중 시험 고객 수만 로그"
   },
   {
    "file": "admin",
@@ -4635,6 +4773,9 @@
    "_testSendPick_",
    "_testSendCode_",
    "testSendCheckMe",
+   "testWedSetMe",
+   "testWedRestoreMe",
+   "countSignedMe",
    "testPrepCheckSendMe",
    "testEveReminderSendMe"
   ],
@@ -4693,6 +4834,7 @@
    "_rfMailFlush",
    "handleRitualFile",
    "_rfFileIn",
+   "_rfIsAiFile_",
    "handleRitualFileGet",
    "_recFolder_",
    "_recManifest_",
@@ -5240,7 +5382,16 @@
    "adminUndoRefunded",
    "_adminUndoRefundedCore",
    "adminMarkRefunded",
-   "_adminMarkRefundedCore"
+   "_adminMarkRefundedCore",
+   "_dnGet_",
+   "_dnPut_",
+   "_dnNow_",
+   "_dnState_",
+   "_dnOkNow_",
+   "_dnPub_",
+   "_dnOkSet_",
+   "_dnFileGet_",
+   "adminDnMake"
   ],
   "consultation-booking": [
    "slotsForDate",
@@ -5576,7 +5727,11 @@
    "_OWNER_RUN",
    "ADM_CANCELLED_MSG",
    "UNDO_WINDOW_HOURS",
-   "_LOCK_BUSY"
+   "_LOCK_BUSY",
+   "DN_KEYS",
+   "DN_SPLIT",
+   "DN_HAS_DATE",
+   "DN_BUSY_MS"
   ],
   "consultation-booking": [
    "DETAIL_MAP",
@@ -5710,7 +5865,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-04 20:04 · 39a137f",
+ "_생성": "2026-12-05 09:26 · 4bd7a67",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -5995,6 +6150,12 @@
    "b": ""
   },
   {
+   "key": "RFDN_",
+   "kind": "state",
+   "a": "",
+   "b": ""
+  },
+  {
    "key": "RFGONE_",
    "kind": "state",
    "a": "",
@@ -6142,6 +6303,12 @@
    "key": "TEST_SEND_CODE",
    "kind": "option",
    "a": "시험 발송 입구(testPrepCheckSendMe · testEveReminderSendMe · 70_journey)가 쓸 시험 고객 개인코드 하나 · 비면 그 입구가 멈춘다 [TEST_SEND_ME_1204]",
+   "b": ""
+  },
+  {
+   "key": "TEST_WED_PREV",
+   "kind": "state",
+   "a": "",
    "b": ""
   },
   {
@@ -6356,5 +6523,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "2520966d3e3a"
+ "_표식서명": "de405280d3f2"
 }
