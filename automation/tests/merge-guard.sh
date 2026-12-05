@@ -25899,3 +25899,14 @@ chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispa
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
 chk 'CI_LIGHT_1205' docs/rules/배포.md 1
+
+# ── 2026-12-05 7-0 · J-1205-06 대표님 «전부 진행시켜»(COO 18:17) · 0-S 명세 · 3-0 나눔 — «우리 예식 맞추기» 서버(저장 saveFit · getMyState fit · 관리 «첫 열림 끝 · 날짜» · 3번 답 라이브 판정) · 스위치 꺼진 채 [FIT_1205] [FIT_DIGITAL_1205]
+chk 'var FIT_ON = false;   /\* \[FIT_ON\]' automation/platform/80_production.gs 1   # 켜는 것은 대표님 시안 확인 뒤 — 켤 때 이 기대와 FIT_FROM 을 함께 바꾼다
+chk "var FIT_FROM = '';" automation/platform/80_production.gs 1
+chk "'snapMeta', 'fit'\]" automation/platform/80_production.gs 1   # fit 은 제작_meta 안 열쇠(새 시트 칸 없음)
+chk "if (rd && rd._v === 3 && rd.S && rd.mc !== a.mc) { rd.mc = a.mc; touchR = true; }" automation/platform/80_production.gs 1   # 식순 초안이 없으면 만들지 않는다
+chk "case 'saveFit':            return jsonOut(handleSaveFit(body));" automation/consultation/consultation-booking.gs 1
+chk "'setDigitalOn', 'saveFit'," automation/platform/95_notify.gs 1
+chk "if (typeof FIT_ON !== 'undefined' && FIT_ON) { if (_invDigitalOnOf_(draft)) live = 'Y'; else if (draft.digitalOn === 'N') live = 'N'; }" automation/platform/85_invitation.gs 1
+chk 'FIT_1205' admin.html 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/fit-1205.mjs >/dev/null 2>&1; _fit=$?; if [ "$_fit" != 0 ]; then echo 'FAIL fit-1205: 우리 예식 맞추기 서버(꺼짐 = 그대로 · 첫 열림 조건 · 보낸 열쇠만 · 초안 안 만듦 · 라이브 판정 · 확인서 · 상한) — node scripts/audit/fit-1205.mjs'; fail=1; fi; fi

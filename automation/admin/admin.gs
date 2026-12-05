@@ -1561,7 +1561,8 @@ function adminDetail(code) {
     balance: buildBalanceState(cust),
     production: buildProductionState(cust),
     invitation: buildInvitationState(cust),
-    result: buildResultState(cust)
+    result: buildResultState(cust),
+    fit: (typeof buildFitState === 'function') ? buildFitState(cust) : null   // [FIT_1205] 우리 예식 맞추기 «첫 열림 끝 · 날짜»(스위치 꺼짐 = null)
   };
 
   // product-aware 카드 세트 — 스냅은 시착·제작(청첩장) 없음
