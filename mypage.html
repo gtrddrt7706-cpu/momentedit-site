@@ -3857,7 +3857,7 @@ var ERR_ACT={login:'L',autologin:'L',verify:'L',getMyState:'L',findCode:'L',rese
   weddingAvailability:'C',changeWeddingHold:'C',cancelWeddingHold:'C',quoteWeddingChange:'C',requestWeddingChange:'C',cancelWeddingChange:'C',requestContract:'C',requestContractResend:'C',signFittingConsent:'C',signContract:'C',
   paymentSignal:'P',midSignal:'P',balanceSignal:'P',extraRetouchSignal:'P',cardConfirm:'P',cardPayConfig:'P',saveCashReceipt:'P',saveRefundAccount:'P',
   submitResultSelection:'R',requestExtraRetouch:'R',confirmRetouch:'R',requestRevision:'R',submitSurvey:'R',
-  saveProductionBase:'S',saveProductionTrack:'S',saveFitOurs:'S',saveInvitationDraft:'S',saveInvitationPreview:'S',publishInvitation:'S',saveDressPick:'S',pvSave:'S',pvCpnReq:'S',pvCpnCancel:'S',   /* [FM_COUPON_1116] */
+  saveProductionBase:'S',saveProductionTrack:'S',saveFit:'S',saveInvitationDraft:'S',saveInvitationPreview:'S',publishInvitation:'S',saveDressPick:'S',pvSave:'S',pvCpnReq:'S',pvCpnCancel:'S',   /* [FM_COUPON_1116] */
   snapRefUpload:'U',ritualFile:'U',pvPhoto:'U',ritualFileDel:'D',ritualFilePurgeMine:'D',snapWithdraw:'D',voiceClone:'V'};   // 서버 95_notify ERR_AREA 와 같은 글자 — 브라우저에서 난 실패도 같은 글자로
 var ERR_SESS={expired:1,invalid:1,no_token:1,tab_stale:1};   // [TAB_GUARD] tab_stale = 옛 창 · 그 사이 바뀐 답(_post) — _errGoLogin 이 _tabDrop 으로 멈춘다
 var ERR_BUSY_OLD=/^잠시 후 다시 시도해 주세요\.?( \(서버 혼잡\))?$/;   // 옛 서버의 잠금 대기 문구(서버 ERR_BUSY_RE 와 같다)
@@ -4368,18 +4368,45 @@ function _mpWedCelebrate(d){ var c=$('mp_cheer'); try{ if(!_mpWedDone(d)) return
   else if(c) c.classList.remove('cele-wait'); }catch(e){ if(c) c.classList.remove('cele-wait'); } }
 /* ★[FITO_1205 2026-12-05 J-1205-06 · 대표님 «전부 진행»] 우리 예식 맞추기 — 결제 뒤 첫 열림 · 요약 카드 · 바꾸기(화면은 assets/fit-ours.js)
    - FITO_ON = 기능 스위치. 꺼져 있으면 카드도 첫 열림도 없다(대표님 시안 확인 뒤 켠다).
-   - 서버(7-0)가 d.fit 을 보내야 그린다(옛 GAS 면 아무것도 안 그림) · 저장 입구 'saveFitOurs'(열쇠 이름은 7-0 과 맞춤 · 다르면 여기 한 곳만 고친다)
-   - 저장 실패는 S 자리 코드(ERR_ACT saveFitOurs:'S') */
+   - 서버(7-0)가 d.fit 을 보내야 그린다(옛 GAS 면 아무것도 안 그림) · 저장 입구 'saveFit'(7-0 이 정한 열쇠 · 화면 이름과는 아래 FITO_KEYS 한 곳에서 옮긴다)
+   - 저장 실패는 S 자리 코드(ERR_ACT saveFit:'S') */
 var FITO_ON=false;
+/* [FITO_KEYS] 서버(7-0) 열쇠 ↔ 화면 이름 — 서버 열쇠는 7-0 이 정한다(saveFit · d.fit.now · set · show · memoDigital · lockFrom)
+   mc '없음' = 안내 목소리 · '지인 사회자' = 지인 사회자 / order declare · candle · song · free(축사) · letter / digital Y · N / invite online · offline · both · self · none */
+var FITO_MAP={ mc:{voice:'없음', friend:'지인 사회자'}, order:{vow:'declare', candle:'candle', song:'song', speech:'free', letter:'letter'},
+  live:{yes:'Y', no:'N'}, card:{mobile:'online', paper:'offline', both:'both', diy:'self', none:'none'} };
+var FITO_SRV={mc:'mc', order:'order', live:'digital', card:'invite'};
+function _fitoBack(m, v){ for(var k in m){ if(m[k]===v) return k; } return null; }
+function _fitoKst(){ try{ return new Date(Date.now()+9*3600e3).toISOString().slice(0,10); }catch(e){ return ''; } }
+/* 서버 d.fit → 화면 모양 · 고른 적 있는 칸(set)만 값으로 보인다(빌더 기본값이 «고른 것»처럼 보이지 않게) */
+function _fitoIn(f){
+  if(!f) return null; var set=f.set||{}, now=f.now||{}, o={ changedAt:f.changedAt||null,
+    firstOpenAt: f.show===true ? null : (f.firstOpenAt||'shown'),
+    liveMemo: f.memoDigital==='Y' ? 'yes' : (f.memoDigital==='N' ? 'no' : null),
+    locked: !!(f.lockFrom && _fitoKst()>=String(f.lockFrom)) };
+  for(var q in FITO_SRV){ var sk=FITO_SRV[q], v=now[sk];
+    if(!set[sk] || v==null || v===''){ o[q]=null; continue; }
+    if(q==='order'){ var a=[]; (Array.isArray(v)?v:[]).forEach(function(x){ var b=_fitoBack(FITO_MAP.order, x); if(b) a.push(b); }); o[q]=a; }
+    else o[q]=_fitoBack(FITO_MAP[q], v); }
+  return o;
+}
+/* 화면 답 → 서버 fit · 안 정한 칸은 열쇠 없음 */
+function _fitoOut(ans){
+  var f={}; for(var q in FITO_SRV){ if(!ans || ans[q]==null) continue;
+    f[FITO_SRV[q]] = q==='order' ? ans.order.map(function(x){ return FITO_MAP.order[x]; }).filter(Boolean) : FITO_MAP[q][ans[q]]; }
+  return f;
+}
 function _fitoMount(d){
   var box=document.getElementById('mp_fitOurs');
   /* __FITO_FORCE = 검사(scripts/audit/fit-ours.mjs)가 켠 판을 볼 때만 */
   if(!(FITO_ON || window.__FITO_FORCE===true) || !window.FitOurs){ if(box){ box.style.display='none'; box.innerHTML=''; } return; }
-  FitOurs.mount(d, {
+  var _dv=Object.assign({}, d, { fit:_fitoIn(d.fit) });
+  FitOurs.mount(_dv, {
     box: box,
     save: function(p){
-      return api({action:'saveFitOurs', token:getToken(), answers:p.answers, skipAll:p.skipAll}).then(function(r){
-        if(r && r.ok){ try{ if(window._mpStateD){ window._mpStateD.fit=r.fit||window._mpStateD.fit; cacheState(window._mpStateD); } }catch(e){} return r; }
+      var _q={action:'saveFit', token:getToken(), fit:p.skipAll ? {} : _fitoOut(p.answers)}; if(p.skipAll) _q.skip=true;
+      return api(_q).then(function(r){
+        if(r && r.ok){ try{ if(window._mpStateD){ window._mpStateD.fit=r.fit||window._mpStateD.fit; cacheState(window._mpStateD); } }catch(e){} return { ok:true, fit:_fitoIn(r.fit) }; }
         if(_errSess(r)){ _errGoLogin(r, 'S'); return {ok:false, error:''}; }
         return {ok:false, error:_errLine(r, 'S', ERR_SAVE_BASE)};
       }, function(e){ return _errRes(e, 'S', ERR_SAVE_BASE); });

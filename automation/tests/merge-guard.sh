@@ -25871,6 +25871,7 @@ if command -v node >/dev/null 2>&1; then _fo=$(node scripts/audit/fit-ours.mjs 2
   esac
 fi
 chk 'var FITO_ON=false;' mypage.html 1
+chk "action:'saveFit', token:getToken()" mypage.html 1   # [FITO_KEYS] 7-0 저장 입구 이름
 chk '/assets/fit-ours.js?v=' mypage.html 1
 chk 'id="mp_fitOurs"' mypage.html 1
 nochk "fito-row.now" assets/fit-ours.js   # [FITO_1205] 마이페이지 공용 .now(큰 카드)와 겹친다 · fito- 이름만

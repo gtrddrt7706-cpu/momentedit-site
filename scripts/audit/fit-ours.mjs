@@ -7,7 +7,7 @@
        2번 여럿 고르기(checkbox) · 3번 상담 메모 없으면 «추가 비용은 없어요.»만 · 4번 추천 없음 → 고르기 전 «다음» 흐림(aria-disabled) + 눌러도 안 넘어감
        «나중에 정할게요» = 그 칸은 저장 안 함(보낸 answers 에 열쇠 없음) → 요약 «아직 안 정했어요 · 정하기»
        셋팅 줄 = 답한 것만 + «늘» 한 줄 · 저장이 끝나야 ③ · ③ 요약 카드 네 줄
-       «나중에 할게요» = skipAll 저장 · 겹 화면 닫힘 · 마이페이지 «우리 예식 맞추기 · 약 2분» 카드
+       «나중에 할게요» = skip 저장 · 겹 화면 닫힘 · 마이페이지 «우리 예식 맞추기 · 약 2분» 카드
        PC 1280 — 가운데 한 칸 폭 390 · 바깥 #F5F3EF
      글 — 쓰지 않는 말(작성지 · 설문 · 신청서 · 양식 · 입력 · AI가 맞춰) 0 · 전각 줄표 0
    --shots <폴더> : 장면마다 390 · 1280 캡처
@@ -31,8 +31,8 @@ if (SELF) { const b = FJS.replace("nextBtn.setAttribute('aria-disabled', (none &
 
 const SIG = ['신청접수', '상담확정', '시착', '상담완료', '계약완료', '입금완료', '제작중', '예식완료', '결과물전달', '후기'];
 const stOf = (fit, stage) => ({ ok: true, name: '검사', product: '시그니처', code: 'ME-FITO', stage: stage || '입금완료', stageIndex: 5, stageList: SIG, nextAction: '', contract: { signed: true }, payment: { confirmed: true }, weddingDate: '2027-04-10', result: null, isException: false,
-  production: { entered: false, base: {}, tracks: {} }, fit });
-const FIT0 = { firstOpenAt: null, changedAt: null, mc: null, order: null, live: null, card: null, liveMemo: null };
+  production: { entered: false, base: {}, tracks: {} }, fit: JSON.parse(JSON.stringify(fit)) });   // 판마다 새 set · now(가짜 서버가 고친다)
+const FIT0 = { show: true, firstOpenAt: null, changedAt: null, set: {}, now: {}, memoDigital: '', lockFrom: '' };   // 7-0 서버 모양(getMyState d.fit)
 
 let pw = null; for (const p of ['playwright', '/opt/node22/lib/node_modules/playwright', '/opt/npm-tools/node_modules/playwright', '/opt/node-tools/node_modules/playwright']) { try { pw = require(p); break; } catch {} }
 let br = null; if (pw) { for (const o of [{}, { executablePath: '/opt/pw-browsers/chromium' }]) { try { br = await pw.chromium.launch(o); break; } catch {} } }
@@ -49,8 +49,8 @@ async function page(st, vw, on) {
     if (u.includes('script.google.com') || u.includes('script.googleusercontent.com')) { let p = {}; try { p = JSON.parse(rt.request().postData() || '{}'); } catch {}
       let j = { ok: true };
       if (p.action === 'getMyState') j = SV.st;
-      if (p.action === 'saveFitOurs') { SV.saves.push({ answers: p.answers, skipAll: p.skipAll }); const f = SV.st.fit; if (!f.firstOpenAt) f.firstOpenAt = '2026-12-05T10:00:00Z';
-        if (!p.skipAll){ Object.assign(f, p.answers || {}); f.changedAt = '2026-12-05T10:00:00Z'; } j = { ok: true, fit: f }; }
+      if (p.action === 'saveFit') { SV.saves.push({ fit: p.fit, skip: p.skip }); const f = SV.st.fit; if (!f.firstOpenAt) f.firstOpenAt = '2026-12-05T10:00:00Z'; f.show = false;
+        if (!p.skip){ for (const k of Object.keys(p.fit || {})) { f.set[k] = '2026-12-05T10:00:00Z'; f.now[k] = p.fit[k]; } f.changedAt = '2026-12-05T10:00:00Z'; } j = { ok: true, fit: f }; }
       return rt.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) }).catch(() => {}); }
     if (u.startsWith(BASE)) return rt.continue(); return rt.fulfill({ status: 200, body: '' }).catch(() => {}); });
   const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => { if (!/ResizeObserver/.test(String(e))) errs.push(String(e).slice(0, 200)); });
@@ -104,7 +104,7 @@ for (const vw of [390, 1280]) {
   ok(`${tag} ② 셋팅 줄 = 답한 것만 + 늘(3줄 · 화면 참석 줄 없음)`, s && s.rows.length === 3 && !s.rowBox && /안내 목소리/.test(s.rows[0]) && /축가 · 축사 순서/.test(s.rows[1]) && /2주 전까지/.test(s.rows[2]), s);
   await wait(1000); await shot(pg, `${vw}-4-setting`);
   await pg.waitForFunction(() => /준비됐어요/.test((document.querySelector('.fito-h') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {}); s = await scene(pg);
-  ok(`${tag} 저장 — 안 정한 칸(화면 참석)은 열쇠 없음`, SV.saves.length === 1 && JSON.stringify(SV.saves[0]) === JSON.stringify({ answers: { mc: 'voice', order: ['song', 'speech'], card: 'paper' }, skipAll: false }), SV.saves);
+  ok(`${tag} 저장 — 안 정한 칸(화면 참석)은 열쇠 없음`, SV.saves.length === 1 && JSON.stringify(SV.saves[0]) === JSON.stringify({ fit: { mc: '없음', order: ['song', 'free'], invite: 'offline' } }), SV.saves);
   ok(`${tag} ③ 요약 네 줄 · 화면 참석 «아직 안 정했어요 · 정하기»`, s && s.sum.length === 4 && /화면 참석 아직 안 정했어요 정하기/.test(s.sum[2]) && /예식 진행 안내 목소리 바꾸기/.test(s.sum[0]) && /축가 · 축사/.test(s.sum[1]) && /종이만/.test(s.sum[3]), s);
   await shot(pg, `${vw}-5-open`);
   await click(pg, '[data-go="close"]'); await wait(1500);
@@ -118,11 +118,11 @@ for (const vw of [390, 1280]) {
 { const { ctx, pg, errs } = await page(stOf(Object.assign({}, FIT0), '제작중'), 390, true);
   await click(pg, '[data-go="skip"]'); await wait(1500);
   const o = await pg.evaluate(() => ({ ov: !!document.querySelector('.fito'), start: ((document.querySelector('#mp_fitOurs .fito-start') || {}).textContent || '').replace(/\s+/g, ' ') }));
-  ok('«나중에 할게요» — skipAll 저장 · 겹 화면 닫힘 · «우리 예식 맞추기 · 약 2분» 카드', SV.saves.length === 1 && SV.saves[0].skipAll === true && JSON.stringify(SV.saves[0].answers) === '{}' && !o.ov && /우리 예식 맞추기\s*약 2분/.test(o.start), { saves: SV.saves, o });
+  ok('«나중에 할게요» — skip 저장 · 겹 화면 닫힘 · «우리 예식 맞추기 · 약 2분» 카드', SV.saves.length === 1 && SV.saves[0].skip === true && JSON.stringify(SV.saves[0].fit) === '{}' && !o.ov && /우리 예식 맞추기\s*약 2분/.test(o.start), { saves: SV.saves, o });
   ok('건너뛰기 — 페이지 오류 0', errs.length === 0, errs); await ctx.close(); }
 
 /* 첫 열림 없음 — 이미 열었던 고객 · 상담 전 고객 */
-{ const { ctx, pg } = await page(stOf(Object.assign({}, FIT0, { firstOpenAt: '2026-12-01T00:00:00Z' })), 390, true);
+{ const { ctx, pg } = await page(stOf(Object.assign({}, FIT0, { show: false, firstOpenAt: '2026-12-01T00:00:00Z' })), 390, true);
   ok('firstOpenAt 있음 — 첫 열림 없음', !(await scene(pg))); await ctx.close(); }
 { const { ctx, pg } = await page(stOf(Object.assign({}, FIT0), '상담완료'), 390, true);
   const o = await pg.evaluate(() => ({ ov: !!document.querySelector('.fito'), box: (document.getElementById('mp_fitOurs') || {}).style.display }));
