@@ -1132,7 +1132,7 @@ index가 16px/0.02em으로 어긋나 있던 것을 통일함.)
 7. SELECTIVE PRESENCE — 디지털 참석(중계·편지·축의)
 8. Investment — 가격 투명성 표
 9. Archive Opening Honor — 얼리버드
-10. Weekday Editorial Snap — 단품 스냅 60만원
+10. Weekday Editorial Snap — 단품 스냅 80만원(할인 없음 · SNAP_NO_DISC_1205)
 11. JOURNEY / My Page — 예약 후 관리 화면
 12. DIRECTOR — 카와나 미쿠 소개와 에세이
 13. FAQ — 12문항 이상
