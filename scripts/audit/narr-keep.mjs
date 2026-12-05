@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process'; import { fileURLToPath } from
 
 const AUD = /^assets\/audio\/(narration|declare|_src)\/.*\.(mp3|flac|wav|m4a)$/i;
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
-const git = (cwd, a, enc = 'utf8') => execFileSync('git', a, { cwd, encoding: enc, maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'pipe'] });
+const git = (cwd, a, enc = 'utf8') => execFileSync('git', ['-c', 'core.quotepath=false', ...a],   /* [NARR_138_1206] 한글 이름(«…_1206전_…») 이 따옴표 · \354 꼴로 나와 git show 가 못 찾던 것 */ { cwd, encoding: enc, maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'pipe'] });
 export const stemOf = (p) => { const m = p.match(/^assets\/audio\/_src\/([^/]+)\//); return m ? m[1] : path.basename(p).replace(/\.[^.]+$/, ''); };
 
 export function check(cwd, base, head = 'HEAD') {
@@ -59,6 +59,7 @@ if (process.argv.includes('--selftest')) {
   t('덮어씀 · past 에 옛 판 = 초록', '초록', () => { w('assets/audio/narration/01_a.mp3', 'A2'); w('assets/audio/_src/picks/01_a/past/20261205_aaaa.mp3', 'A1'); });
   t('선언 덮어씀 · past 에 옛 판 = 초록', '초록', () => { w('assets/audio/declare/narr-A.mp3', 'D2'); w('assets/audio/_src/picks/narr-A/past/x.mp3', 'D1'); });
   t('_src 덮어씀 · past 없음 = 빨강', '③', () => w('assets/audio/_src/03_c/t1.flac', 'C2'));
+  t('덮어씀 · past 에 한글 이름 옛 판 = 초록', '초록', () => { w('assets/audio/narration/01_a.mp3', 'A2'); w('assets/audio/_src/picks/01_a/past/20261115_1206전_aaaa.mp3', 'A1'); });
   fs.rmSync(d, { recursive: true, force: true });
   console.log(good === n ? `ok narr-keep 깨 보기 ${n}개 맞음` : `narr-keep 깨 보기 빨강 ${n - good}/${n}`); process.exit(good === n ? 0 : 1);
 }
