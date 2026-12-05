@@ -182,6 +182,7 @@ const PROPS = {
 
   /* option */
   ADMIN_ALERT_EMAIL: ['option', '관리자 경고 메일 수신처'],
+  ADMIN_LEGACY_ID_OK: ['option', 'N 이면 @ 없는 옛 관리자 아이디 로그인 끔(기본 = 받음 · 전환 기간) [ADMIN_LEGACY_ID_1205]'],
   ADMIN_PHONE: ['option', '관리자 테스트 문자 수신처 (관리자 알림은 메일 전용)'],
   ADMIN_OWNER_EMAILS: ['option', '편집기 소유자 메일(쉼표) — 비어도 소유자 본인 실행은 통과 · 값은 공개 글에 적지 않음 [OWNER_MAIL_PROP_1204]'],
   AI_HANDOFF_SECRET: ['guard', '문의 리드 · AI 인계 · 가능일 · AI 비용 기록이 키 없이 열린다(베르셀 HANDOFF_SECRET 과 같은 값)'],   // [SECRET_GUARD_KIND 2026-10-09 라운드 6]

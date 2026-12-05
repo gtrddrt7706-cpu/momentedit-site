@@ -491,7 +491,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
   <section id="loginView" style="display:none">
     <div class="login-wrap">
       <div class="login-t">MOMENT EDIT · 관리자</div>
-      <div class="field"><label for="lgId">이메일</label><input type="email" id="lgId" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></div><!-- [ADMIN_EMAIL_LOGIN_1205] -->
+      <div class="field"><label for="lgId">이메일</label><input type="text" id="lgId" name="email" inputmode="email" autocomplete="username" placeholder="name@momentedit.kr" autocapitalize="off" autocorrect="off" spellcheck="false"><div style="margin-top:6px;font-size:12px;color:var(--label-soft)">이메일 주소로 로그인해 주세요</div></div><!-- [ADMIN_EMAIL_LOGIN_1205 · ADMIN_LEGACY_ID_1205] 전환 기간 — type=text(type=email 은 @ 없는 옛 아이디를 브라우저가 막을 수 있다) · 옛 아이디는 서버가 ADMIN_LEGACY_ID_OK 로 정한다 -->
       <div class="field"><label for="lgPw">비밀번호</label><input type="password" id="lgPw" autocomplete="current-password"></div>
       <div class="login-err" id="lgErr"></div>
       <button class="btn btn-seal" id="lgBtn">로그인</button>
@@ -2138,9 +2138,8 @@ function _admCloseAll(){ try{ var m=$('confirmModal'); if(m&&m.classList.contain
    «연결이 잠시 불안정해요 … 새로고침(F5)하면 바로 다시 열려요»였다(LOAD_WHY 설명은 인자 없이 버려졌다). 이제 부른 자리가 한 줄을 만든다(_why) */
 function netFail(msg){ showLogin(); var le=$('lgErr'); if(le) le.textContent=_nb(msg||'연결이 잠시 불안정해요. 로그인 정보는 유지되어 있으니 새로고침(F5)하면 바로 다시 열려요.'); }
 function doLogin(){
-  var id=$('lgId').value.trim().toLowerCase(), pw=$('lgPw').value;   // [ADMIN_EMAIL_LOGIN_1205] 이메일 꼴 · 앞뒤 빈칸 빼고 소문자(서버 찾기도 대소문자 무시)
+  var id=$('lgId').value.trim().toLowerCase(), pw=$('lgPw').value;   // [ADMIN_EMAIL_LOGIN_1205] 앞뒤 빈칸 빼고 소문자(서버 찾기도 대소문자 무시) · [ADMIN_LEGACY_ID_1205] @ 없는 옛 아이디도 막지 않고 보낸다(서버가 정함)
   if(!id||!pw){ $('lgErr').textContent='이메일·비밀번호를 입력해 주세요.'; return; }
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)){ $('lgErr').textContent='이메일 주소 전체를 넣어 주세요.'; return; }   // [ADMIN_EMAIL_LOGIN_1205] @ 없는 옛 아이디는 서버를 부르지 않는다
   $('lgBtn').disabled=true; $('lgBtn').textContent='로그인 중…'; $('lgErr').textContent='';
   gasRaw('adminLogin', id, pw).then(function(r){
     $('lgBtn').disabled=false; $('lgBtn').textContent='로그인';

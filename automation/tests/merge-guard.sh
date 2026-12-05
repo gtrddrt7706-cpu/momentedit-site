@@ -25679,9 +25679,14 @@ chk "var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ec
 chk "'capfirst'\|capfirst:" scripts/audit/dn-name-1201.mjs 1
 chk "'ebur128'" scripts/audit/dn-name-1201.mjs 1   # ffmpeg 대조(있을 때)
 # ── 2026-12-05 7-8 · J-1205-05 (대표님 13:31 · 7-0) — 관리자 로그인은 이메일 꼴 [ADMIN_EMAIL_LOGIN_1205]
-chk '<label for="lgId">이메일</label><input type="email" id="lgId" inputmode="email" autocomplete="username"' admin.html 1
+chk '<label for="lgId">이메일</label><input type="text" id="lgId" name="email" inputmode="email" autocomplete="username" placeholder="name@momentedit.kr"' admin.html 1   # [ADMIN_LEGACY_ID_1205] type=text — 옛 아이디를 브라우저가 막지 않게
+chk '>이메일 주소로 로그인해 주세요</div>' admin.html 1
 chk "var id=\$('lgId').value.trim().toLowerCase(), pw=\$('lgPw').value;" admin.html 1
-chk "\$('lgErr').textContent='이메일 주소 전체를 넣어 주세요.'; return; }" admin.html 1   # @ 없는 옛 아이디는 서버를 부르지 않는다
+nochk "textContent='이메일 주소 전체를 넣어 주세요.'" admin.html   # [ADMIN_LEGACY_ID_1205] 전환 기간 — 화면은 막지 않고 서버가 정한다
+chk "if (id.indexOf('@') < 0 && !_adminLegacyOn_()) return { ok: false, error: '이메일 주소 전체를 넣어 주세요.' };" automation/admin/admin.gs 1
+chk "function _adminLegacyOn_() { _gsr_();   // \[ADMIN_LEGACY_ID_1205\] 기본 = 옛 아이디 받음" automation/admin/admin.gs 1
+chk "return v.trim().toUpperCase() !== 'N'; }" automation/admin/admin.gs 1
+chk 'ADMIN_LEGACY_ID_OK' scripts/gen-deploy-fns.mjs 1
 nochk "아이디·비밀번호를 입력해 주세요" admin.html
 chk "error: '이메일 또는 비밀번호가 올바르지 않습니다.' };" automation/admin/admin.gs 1
 chk 'function adminAccountsShape() { _requireAdmin();' automation/admin/admin.gs 1

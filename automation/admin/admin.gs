@@ -107,6 +107,8 @@ function adminLogin(id, pw) { _gsr_();
   /* [LOGIN_TRY_CAP 2026-10-09 라운드 8] 같은 아이디는 15분에 10번 틀리면 막는다(50_auth-handlers 의 셈 · 옛 판이면 종전처럼) · 막히는 순간 관리자 알림 한 번 */
   var _lt = (typeof _loginLocked_ === 'function');
   if (_lt && _loginLocked_('a', id)) return { ok: false, error: (typeof LOGIN_LOCK_MSG !== 'undefined' ? LOGIN_LOCK_MSG : '시도가 많아 잠시 막았어요 · 15분 뒤 다시 해 주세요.') };
+  /* ★[ADMIN_LEGACY_ID_1205 CEO 12/5 14:17 · 7-0] 전환 기간 — @ 없는 옛 아이디는 스크립트 속성 ADMIN_LEGACY_ID_OK 가 'N' 이 아닐 때만(기본 = 받음) 찾는다 · 'N' 이면 시트를 읽지 않는다(셈 · 잠김 그대로) */
+  if (id.indexOf('@') < 0 && !_adminLegacyOn_()) return { ok: false, error: '이메일 주소 전체를 넣어 주세요.' };
   var r = _findAdminRow('아이디', id, true);
   if (!r || !verifyPassword(pw, r.get('비번해시'))) {
     var _ln = _lt ? _loginFailed_('a', id) : 0;
@@ -129,13 +131,15 @@ function adminLogin(id, pw) { _gsr_();
    adminAccountsShape(): Admins 계정 꼴만 센다(이메일 꼴 · 아닌 것 · 회사 도메인 · 그 밖) — 화면 병합 전에 «아닌 것»이 0인지 본다
    removeAdminAccount(id): 그 계정 줄을 지운다(로그인 토큰도 함께 끝남) · 남는 계정이 0이면 거절 */
 var ADMIN_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/, ADMIN_COMPANY_DOMAIN = 'momentedit.kr';
+function _adminLegacyOn_() { _gsr_();   // [ADMIN_LEGACY_ID_1205] 기본 = 옛 아이디 받음
+  var v = ''; try { v = String(PropertiesService.getScriptProperties().getProperty('ADMIN_LEGACY_ID_OK') || ''); } catch (e) {} return v.trim().toUpperCase() !== 'N'; }
 function adminAccountsShape() { _requireAdmin();   // [ADMIN_EMAIL_LOGIN_1205] 편집기 · 인자 없음
-  var sh = _adminSheet(), out = { ok: true, rows: 0, email: 0, notEmail: 0, company: 0, other: 0 };
+  var sh = _adminSheet(), out = { ok: true, rows: 0, email: 0, notEmail: 0, company: 0, other: 0, legacyOn: _adminLegacyOn_() };   // [ADMIN_LEGACY_ID_1205] 옛 아이디 로그인 켜짐/꺼짐
   if (!sh) return { ok: false, error: 'Admins 시트가 없습니다' };
   var colOf = buildHeaderIndex(sh), c = colOf['아이디'], last = sh.getLastRow();
   if (c && last >= 2) sh.getRange(2, c, last - 1, 1).getValues().forEach(function (r) { var v = String(r[0] || '').trim().toLowerCase(); if (!v) return;
     out.rows++; if (!ADMIN_EMAIL_RE.test(v)) { out.notEmail++; return; } out.email++; if (v.split('@')[1] === ADMIN_COMPANY_DOMAIN) out.company++; else out.other++; });
-  Logger.log('[ADMIN_EMAIL_LOGIN_1205] 관리자 계정 ' + out.rows + '개 · 이메일 꼴 ' + out.email + ' (회사 ' + out.company + ' · 그 밖 ' + out.other + ') · 아닌 것 ' + out.notEmail + (out.notEmail ? ' — 그 계정에 이메일 아이디를 만든 뒤 화면을 바꾼다' : ''));
+  Logger.log('[ADMIN_EMAIL_LOGIN_1205] 관리자 계정 ' + out.rows + '개 · 이메일 꼴 ' + out.email + ' (회사 ' + out.company + ' · 그 밖 ' + out.other + ') · 아닌 것 ' + out.notEmail + ' · 옛 아이디 로그인: ' + (out.legacyOn ? '켜짐' : '꺼짐') + (out.notEmail ? ' — 그 계정에 이메일 아이디를 만든 뒤 ADMIN_LEGACY_ID_OK=N 으로 끈다' : ''));   // [ADMIN_LEGACY_ID_1205]
   return out; }
 function removeAdminAccount(id) { _requireAdmin();   // [ADMIN_EMAIL_LOGIN_1205] 편집기 · 마지막 계정은 못 지운다
   var sh = _adminSheet(); if (!sh) return 'Admins 시트가 없습니다';
