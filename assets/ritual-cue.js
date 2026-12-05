@@ -1772,6 +1772,52 @@
   /* 바꾼 여는 말 뒤 1.25초 사슬 박수 한 줄(릴스 방 ROLE_FOLLOW_1117 · 대표님 A1 · B1 · C1) — 축사 381 · 축가 382 · 두 분 직접 383 */
   function roleClapOf(s4) { return !s4 ? '' : /^speech-/.test(s4) ? 'clap-speech' : /^song-self-/.test(s4) ? 'clap-self' : 'clap-song'; }
 
+  /* ★★[MC_HOST_ENGINE_1205 J-1205-03 · 1-0 15:48 · 16:26 · 6-0 과 맞춘 셋 · 대표님 13:18 «추천대로» 방송 목록 · docs operations/narration/사회자_대본_1205.md]
+       지인 사회자 날(S.mc 가 «지인» · «개인 섭외» · «지인 사회자» = admin admMcLabel 과 같은 말 · 사회자 이름 칸 = S.mcName) 당일 콘솔만(새 코스) —
+       방송 유지 = 입장 때 390(297 문장 1 뺀 판) + 264 사진 올리기 · 10분 전 안내(309 · 346 ~ 348 · 두 분 목소리 판이면 그 소리) · 촬영 뒤 안내(324 · 317 · after-photo 판).
+       그 밖의 소리 줄은 «사회자 읽음» 사람 구간 — 소리 없는 동작 큐(act · actId 'mc-read')에 글 그대로 · 사회자가 읽는 동안 음악은 그 줄 크기 그대로 · 다 읽으면 디렉터 GO.
+       그 줄 뒤에 붙던 음향(post · 박수 · 영상 · 정적)과 사람 구간(live)은 GO 뒤 따로 한 큐(actId 'mc-after')로 — 사회자 말과 박수 효과음이 겹치지 않는다.
+       287(마무리)도 빼지 않고 사회자 읽음 → 단체 사진(동작 큐) → 324(식사 없으면 317) 디렉터 GO · 콘솔 새 규칙 없음(act 는 END_FLOW_1030 그대로) · 미리 듣기 · 옛 코스는 그대로 */
+  var MC_HOST = { '지인': 1, '개인 섭외': 1, '지인 사회자': 1 };
+  function mcHost(S) { return !!(S && MC_HOST[String(S.mc || '').trim()]); }
+  function mcKeep(c) { var s = c.slug || '';
+    return c.k === 'guest' && c.atMin === -10 || s === 'narr-photo-upload' || s === 'guest-w-arrival-host' || /^after-photo/.test(s); }
+  function mcHostCues(cues, S) {
+    var out = [], who = '사회자' + (S.mcName ? ' ' + String(S.mcName).trim() + ' 님이' : '가'), arr = false;
+    var recSec = function (c) { var f = String(c.file || '').replace(/\.mp3$/, ''); return REC_SEC[f] != null ? REC_SEC[f] : (c.est || sylSec(c.text)); };
+    cues.forEach(function (c) {
+      /* 입장 때 첫 하객 맞이(298 · 297 · 두 분 목소리 판) = 390 혼자 · 2분 반복(298 과 같은 repeatMs) — 1-0 16:47 ② «390 → 264 사슬 풀기» */
+      if (!arr && c.k === 'guest' && c.atMin == null) { arr = true;
+        var h = cue({ k: 'guest', blockN: c.blockN, slug: 'guest-w-arrival-host', name: c.name, text: EXTRA['guest-w-arrival-host'], duck: c.duck, fire: c.fire || 'manual', hint: c.hint, repeatMs: c.repeatMs || PARAM.guestRepeatMs,
+          note: '지인 사회자 날 — 입장 때 안내(«미리 준비한 목소리로 안내» 문장 뺀 판) · 2분마다 다시 · 10분 전 안내가 시작되면 멈춘다 [MC_HOST_ENGINE_1205]' });
+        h.est = recSec(h); h.mcKeep = 1; out.push(h); return; }
+      /* 264 사진 올리기 = 10분 전 안내(309 · 346 ~ 348) 바로 뒤 사슬로 한 번 — 1-0 16:47 ② */
+      if (c.k === 'guest' && c.atMin === -10 && (c.file || c.src)) { c.mcKeep = 1; out.push(c);
+        var u = cue({ k: 'guest', blockN: c.blockN, slug: 'narr-photo-upload', name: '사진 올리기 안내', text: EXTRA['narr-photo-upload'], duck: c.duck, fire: 'chain',
+          note: '지인 사회자 날 — 10분 전 안내 바로 뒤 한 번 [MC_HOST_ENGINE_1205]' });
+        u.est = recSec(u); u.mcKeep = 1; out.push(u); return; }
+      if (c.act || !(c.file || c.src) || mcKeep(c)) { if (mcKeep(c)) c.mcKeep = 1; out.push(c); return; }
+      var tail = !!(c.live || (c.post && c.post.length)), sec = recSec(c);
+      var r = { slug: '', no: '', file: '', name: c.name, text: c.text || '', est: 0, duck: c.duck, k: c.k, blockN: c.blockN, pick: c.pick || '', own: false,
+        fire: c.fire, atMin: c.atMin, gapMs: c.gapMs || 0, goLeadMs: c.goLeadMs || 0, hint: c.hint || '', note: '사회자가 이 글을 읽음 (원래 소리 ' + (c.ex || c.slug || '') + ') [MC_HOST_ENGINE_1205]',
+        alt: null, act: true, actId: 'mc-read', mcRead: c.ex || c.slug || '', repeatMs: 0, endHold: false, rescue: null, post: [],
+        live: { t: who + ' 읽음', est: sec, self: false, doing: 'say', duck: c.duck, mc: true, hintNext: '사회자가 다 읽으면' } };
+      ['fadeMs', 'fadeWith', 'leadDb', 'atSec', 'ord'].forEach(function (key) { if (c[key] != null) r[key] = c[key]; });
+      out.push(r);
+      if (!tail) return;
+      c.slug = ''; c.no = ''; c.file = ''; delete c.src; delete c.ex; c.text = ''; c.est = 0; c.act = true; c.actId = 'mc-after'; c.alt = null; c.own = false;
+      c.fire = 'manual'; c.hint = '사회자가 다 읽으면'; c.gapMs = 0; c.goLeadMs = 0; delete c.leadDb; delete c.fadeWith; c.atMin = null; c.repeatMs = 0;
+      /* ★[MC_ENTRY_SONG_1205 1-0 16:50 ① (나) · 6-0 16:49] 입장 — 사회자 «신랑 신부, 입장!» 읽음 → GO 뒤 이 큐가 입장 곡 장면을 연다:
+           k 'entry' · slug 'entry-'+S.entry(콘솔 esdMain 이 찾는 열쇠) · songOnly(목소리 없이 곡 · 문 열림 · 줄임 = 6-3 콘솔 갈래) · 소리 주소 없음 */
+      if (r.mcRead === 'entry-' + (S.entry || 'A') || (c.k === 'entry' && /^entry-[A-F]$/.test(r.mcRead))) { c.k = 'entry'; c.slug = 'entry-' + (S.entry || 'A'); c.songOnly = true; }
+      out.push(c);
+    });
+    /* 사회자 읽음 뒤 사슬로 붙던 줄은 디렉터 GO(CUE_FIRE_RULE «앞 큐에 사람 구간이 있으면 수동»과 같은 뜻) · idx 다시 */
+    for (var i = 0; i < out.length; i++) { var p = out[i - 1];
+      if (p && p.actId === 'mc-read' && out[i].fire === 'chain') { out[i].fire = 'manual'; out[i].hint = p.live.hintNext; out[i].gapMs = 0; }
+      out[i].idx = i; }
+    return out; }
+
   // ── 본체
   function build(S0, opts) {
     opts = opts || {};
@@ -2418,6 +2464,8 @@
         if (!nsw || !SLUG[nsw] || !EXTRA[nsw]) continue;
         var e5 = sylSec(nc.text); if (nsw === nc.slug) delete nc.ex; else nc.ex = nsw; nc.no = noOf(nsw); nc.file = fileOf(nsw); if (nc.est === e5) nc.est = sylSec(EXTRA[nsw]); nc.text = EXTRA[nsw]; }
       if (cues.some(function (c) { return c.ex === 'narr-open-online'; })) cues = cues.filter(function (c) { return c.slug !== 'online-3-welcome'; }); })();
+
+    if (mode === 'console' && mcHost(S) && D.COURSES[S.course] && D.COURSES[S.course].open) cues = mcHostCues(cues, S);   /* ★[MC_HOST_ENGINE_1205] 지인 사회자 날 — 아래 mcHostCues */
 
     /* [PREVIEW_UPTO] 자른 사실을 **결과에 실어** 보낸다 — 화면이 「이 뒤는 아직」이라고 말할 근거다.
        ★소리로는 아무 말도 만들지 않는다(새 음원 없음). 화면 글로만 닫는다. */

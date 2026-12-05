@@ -25524,6 +25524,12 @@ chk "function declNarr(S) { var N = dnNar(); return !!(S && S.declHow === 'narr'
 chk "slug: 'narr-declare-pick'" assets/ritual-cue.js 1
 chk 'DECL_ENGINE_1205' scripts/audit/decl-engine.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/decl-engine.mjs >/dev/null 2>&1; _dne=$?; if [ "$_dne" = 1 ]; then echo 'FAIL decl-engine: 성혼 선언 나레이션 엔진 연결이 어긋남 — node scripts/audit/decl-engine.mjs [DECL_ENGINE_1205]'; fail=1; fi; fi
+# ★[MC_HOST_ENGINE_1205 J-1205-03 · 1-0 16:26 · 6-0 과 맞춘 셋] 지인 사회자 날(S.mc · S.mcName) 당일 콘솔 — 방송 줄 390 · 264 · 10분 전 · 촬영 뒤 안내만 · 나머지는 사회자 읽음(act mc-read)
+chk 'MC_HOST_ENGINE_1205' assets/ritual-cue.js 3
+chk 'function mcHostCues(cues, S)' assets/ritual-cue.js 1
+chk 'MC_HOST_ENGINE_1205' scripts/audit/mc-host.mjs 2
+chk 'MC_ENTRY_SONG_1205' assets/ritual-cue.js 1   # 입장 = 사회자 읽음 → GO 뒤 장면 큐(songOnly · 6-3 콘솔 갈래와 묶어 병합)
+if command -v node >/dev/null 2>&1; then node scripts/audit/mc-host.mjs >/dev/null 2>&1; _mch=$?; if [ "$_mch" = 1 ]; then echo 'FAIL mc-host: 지인 사회자 날 방송 줄 · 사회자 읽음이 어긋남 — node scripts/audit/mc-host.mjs [MC_HOST_ENGINE_1205]'; fail=1; fi; fi
 nochk '^\.dn-v \.q-say' order-preview.html 0
 # [DECL_D_CLOSE_1204] D 만 다른 맺음(«…기록합니다.») · close 덮어쓰기 칸 은퇴 — 대표님 12/4 23:36 D 는 «…선언합니다.»에서 끝(아래 DECL_FIVE_1204)
 # ★★[DECL_FIVE_1204 2026-12-04 대표님 23:36 · 부장 23:37 · 23:38 · 7-0 안] C 통째로 뺌 — 안 다섯(A · B · D · E · F) · D 는 «…선언합니다.»에서 끝(맺음 · 날짜 없음) ·
