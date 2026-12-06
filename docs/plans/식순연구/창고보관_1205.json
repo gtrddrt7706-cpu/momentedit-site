@@ -1,0 +1,39 @@
+{
+ "why": "★[KEEP_SLOT_1205 · CEO 23:37 «하나라도 잃지 않게» 원칙 ④] 반영 PR1(글을 소리에 맞춤)로 문장 수 · 순서가 바뀐 27클립 — 창고(assets/audio/_src)의 옛 문장 소리는 지우지도(--prune) 자리를 옮겨 덮지도(--rebind) 않는다. 옛 판 소리 = 대표님 수고 · 되살릴 근거. 풀려면 대표님 확인 뒤 이 목록에서 빼고 따로 PR.",
+ "clips": [
+  "02_guest-2-10min",
+  "06_entry-B",
+  "09_entry-E",
+  "20_narr-letter-end",
+  "40_toast-toast",
+  "59_narr-free-out",
+  "93_narr-candle-in-fathers",
+  "108_narr-close-bow",
+  "132_narr-entry-bow-ex2",
+  "137_narr-open",
+  "138_narr-candle-bow",
+  "145_tribute-call-say",
+  "146_narr-candle-bow-fathers",
+  "147_narr-candle-bow-others",
+  "148_narr-open-ex2",
+  "149_narr-open-ex3",
+  "150_narr-open-ex4",
+  "152_narr-candle-in-mothers-ex3",
+  "154_narr-candle-in-fathers-ex2",
+  "163_narr-vow-in-ex2",
+  "192_narr-candle-in-others-ex2",
+  "226_narr-vow-out-ex3",
+  "246_bridge-b10-speech-clap",
+  "252_narr-entry-bow-ex5",
+  "255_bridge-b9-declare-seat-end",
+  "259_narr-tribute-name-ex6",
+  "384_narr-vow-in-face",
+  "386_narr-close-bow-online"
+ ],
+ "added": [
+  {
+   "clip": "138_narr-candle-bow",
+   "why": "NARR_138_1206 — 대표님 11/30 XLmS 고른 판으로 글 · 소리 바꿈 · 창고 옛 자리(0 ~ 2) 그대로"
+  }
+ ]
+}
