@@ -25862,6 +25862,22 @@ chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispa
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
 chk 'CI_LIGHT_1205' docs/rules/배포.md 1
+# ★★[NARR_LEDGER_1205 2026-12-05 J-1205-05 · 대표님 «매번 할 때마다 누락이 된다면 문제가 커 · 대책 세워» · 설계 docs operations/narration/나레이션_원장_설계_1205.md]
+#   나레이션 원장(data/narration-ledger.json) = 줄마다 글 · 소리 지문 · 확정 기록 한 곳 · 생성물은 node scripts/narr-build.mjs 한 명령
+#   CI 는 가벼운 판(소리 파일만 바꾼 PR)에서도 narr-check 를 돈다(워크플로 «나레이션 원장 대조») — 여기서는 로컬 · 전체 판용
+chk 'NARR_LEDGER_1205' scripts/lib/narr-ledger.mjs 1
+chk 'NARR_LEDGER_1205' scripts/narr-build.mjs 1
+chk 'NARR_LEDGER_1205' scripts/audit/narr-check.mjs 1
+chk 'NARR_LEDGER_1205' .github/workflows/merge-guard.yml 1
+chk 'run: node scripts/audit/narr-check.mjs --base "${{ github.event.pull_request.base.sha }}"' .github/workflows/merge-guard.yml 1
+chk '"name": "narration-ledger"' data/narration-ledger.json 1
+chk 'PR_BODY_FRESH_1206' scripts/audit/narr-check.mjs 1   # «0-D 확인» 줄은 지금 본문을 API 로(다시 돌리기로 받음)
+chk 'PR_BODY_FRESH_1206' .github/workflows/merge-guard.yml 1
+chk 'LEDGER_P_SHA_1206' scripts/audit/narr-check.mjs 2   # CEO 12/06 09:27 «사이트 소리 지문 = 원장 지문 · 한 줄이라도 다르면 병합 막힘» — 소리 바뀐 줄 picked = «P번호 · 지문 12자»
+if command -v node >/dev/null 2>&1; then
+  node scripts/audit/narr-check.mjs >/dev/null 2>&1 || { echo 'FAIL narr-check: 나레이션 원장(지문 · 글 · 확정 기록 · 생성물)이 어긋났습니다 — node scripts/audit/narr-check.mjs (고치기: node scripts/narr-build.mjs)'; fail=1; }
+  node scripts/audit/narr-check.mjs --selftest >/dev/null 2>&1 || { echo 'FAIL narr-check --selftest: 원장 대조가 깨 보기에서 빨강을 못 냈습니다'; fail=1; }
+fi
 chk '하객석은 지정석' api/_kb.js 1   # [SEAT_ASSIGNED_1205] 1-0 결정 · 챗봇이 «아무 데나 앉아도 되나요?»에 지정석이라고 답한다
 # ★★[NARR_KEEP_1205] 나레이션 소리 지우기 0 · 덮을 땐 옛 판을 _src/picks/<번호_슬러그>/past/ 에 — PR 마다 CI 가 base 와 대어 본다(가벼운 판에서도) · 여기서는 깨 보기만
 chk 'NARR_KEEP_1205' scripts/audit/narr-keep.mjs 1
