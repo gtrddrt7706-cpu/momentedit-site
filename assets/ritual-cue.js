@@ -463,6 +463,8 @@
   (O.narExClips ? O.narExClips() : []).forEach(function (x) { EXTRA[x.slug] = x.text; });
   /* ★[CLOSE_C_GO_1122] 폐식 칩 판(185 · 186 · 187)의 온라인 날 글 — 칩 글에서 구령 바로 앞에 감사 한 줄(386 은 위 기본 글) */
   ['narr-close-bow-ex2', 'narr-close-bow-ex3', 'narr-close-bow-ex4'].forEach(function (k) { if (EXTRA[k]) EXTRA[k + '-online'] = EXTRA[k].replace('신랑 신부, 하객 여러분께 인사!', '현장과 화면 너머에서 함께해 주신 모든 분들, 정말 고맙습니다. 신랑 신부, 하객 여러분께 인사!'); });
+  /* ★[CLOSE_387_REC_1206] 185 는 대표님 11/30 고른 판(«하루하루가»)으로 바뀌었고 387(온라인 판) 소리는 11/22 녹음(«매일이 항상») 그대로다 — 387 글은 녹음 글로 둔다(글 = 소리). 387 을 다시 받으면 이 줄을 뺀다 */
+  if (EXTRA['narr-close-bow-ex2-online']) EXTRA['narr-close-bow-ex2-online'] = '신랑 신부의 매일이 항상 행복하고 찬란하길 바라면서, 오늘 결혼식을 모두 마치겠습니다. 마지막까지 큰 박수 부탁드립니다. 현장과 화면 너머에서 함께해 주신 모든 분들, 정말 고맙습니다. 신랑 신부, 하객 여러분께 인사!';
   /* ★[DECL_TITLE_1031] 호칭 판 글 — 원천 ritual-open(declInText · declSeatText · 말투 앞 문장 DECL_TONE_HEAD) 하나 */
   if (O.DECL_TITLES) O.DECL_TITLES.slice(0, 4).forEach(function (t) {
     ['', '-ex2', '-ex3', '-ex4'].forEach(function (ex, i) { EXTRA[O.declInSlug('narr-declare-in-friend' + ex, t[0])] = O.declInText(i, t[1]); });
@@ -2411,7 +2413,7 @@
     (function () { var _txt = function (c) { return String((c && c.text) || ''); };
       for (var ni = 0; ni < cues.length; ni++) { var nc = cues[ni], np = null, nsw = '';
         for (var pj = ni - 1; pj >= 0; pj--) { if (cues[pj].slug) { np = cues[pj]; break; } }
-        if (nc.slug === 'narr-candle-out' && nc.ex && /밝히|밝혔/.test(_txt(nc)) && np && np.k === 'candle' && /밝히/.test(_txt(np))) nsw = 'narr-candle-out';
+        if (nc.slug === 'narr-candle-out' && nc.ex && /밝[히혀혔]/.test(_txt(nc)) && np && np.k === 'candle' && /밝[히혀]/.test(_txt(np))) nsw = 'narr-candle-out';   /* ★[CANDLE_OUT_BALK_1206] 211 대표님 11/30 고른 글 «불이 밝혀졌습니다»도 «밝히»와 겹친다 — 찾는 말에 «밝혀» 더함(11/22 결정 ⑥ 그대로) */
         else if (nc.slug === 'narr-vow-in' && !nc.ex && np && np.k === 'matjeol' && /마주 보고 서/.test(_txt(np))) nsw = 'narr-vow-in-face';
         else if (nc.slug === 'narr-open' && !nc.ex && S.digital && D.COURSES[S.course] && D.COURSES[S.course].open) nsw = 'narr-open-online';
         else if (nc.slug === 'narr-close-bow' && S.digital && D.COURSES[S.course] && D.COURSES[S.course].open) nsw = (nc.ex || 'narr-close-bow') + '-online';   /* ★[CLOSE_C_GO_1122] 온라인 날 폐식 인사 = 구령 앞 감사 한 줄 판(386 ~ 389) · 오프라인 날은 그대로 */

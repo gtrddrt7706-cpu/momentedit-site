@@ -47,7 +47,8 @@ function judgeA(X) {
     if (!lv.self) bad.push(`② ${c}/${w}: 여는 말 뒤 사람 낭독(live.self)이 없다`);
     const who = O.declBy({ declareWho: w }) || '선언하실 분';
     if (lv.who !== who) bad.push(`② ${c}/${w}: 콘솔 «읽는 분»이 «${lv.who}» — 두 분이 적은 «${who}»가 아니다`);
-    if (cs.some((x) => /부부입니다|부부가 되었습니다/.test(x.text || ''))) bad.push(`② ${c}/${w}: 나레이션 글에 수행문(부부입니다)이 있다 — 선언은 읽는 분이 한다`);
+    /* ★[DECL_OUT_DONE_1206] 대표님 11/29 고른 맺는 말(57 «이로써 두 사람은, 부부가 되었습니다» · 171 «비로소 부부가 되었습니다»)은 사람 낭독 뒤 확인하는 말 — 여는 말(j 0)의 «되었습니다» · 어디서든 «부부입니다»(선언)는 그대로 막는다 */
+    if (cs.some((x, j) => /부부입니다/.test(x.text || '') || (j === 0 && /부부가 되었습니다/.test(x.text || '')))) bad.push(`② ${c}/${w}: 나레이션 글에 수행문(부부입니다)이 있다 — 선언은 읽는 분이 한다`);
     /* ★[DECL_TITLE_1031 검토 174] 부모님 호칭 칩(옛 칸 글이 네 호칭과 같을 때 포함)만 여는 말이 그 호칭을 부른다 · 그 밖의 분 · 안 고름은 여전히 특정한 분을 부르지 않는다 */
     const _hon = O.declParent && O.declParent({ declareWho: w }) ? O.declHon({ declareWho: w }) : '';
     if (_hon ? !(cs[0].text.includes(_hon + '께서 직접 해 주시겠습니다') || cs[0].text.includes(_hon + '의 목소리로 선언해 주시겠습니다')) :   /* [J177_268_NEW_1201] 268 새 글도 고른 호칭을 부른다 */ cs.some((x) => PERSONS.test(x.text || ''))) bad.push(`② ${c}/${w}: 나레이션 여는 말이 ${_hon ? '고른 호칭(' + _hon + ')을 부르지 않는다' : '특정한 분을 부른다'}`);
