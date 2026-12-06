@@ -25871,6 +25871,8 @@ chk 'NARR_LEDGER_1205' scripts/audit/narr-check.mjs 1
 chk 'NARR_LEDGER_1205' .github/workflows/merge-guard.yml 1
 chk 'run: node scripts/audit/narr-check.mjs --base "${{ github.event.pull_request.base.sha }}"' .github/workflows/merge-guard.yml 1
 chk '"name": "narration-ledger"' data/narration-ledger.json 1
+chk 'PR_BODY_FRESH_1206' scripts/audit/narr-check.mjs 1   # «0-D 확인» 줄은 지금 본문을 API 로(다시 돌리기로 받음)
+chk 'PR_BODY_FRESH_1206' .github/workflows/merge-guard.yml 1
 chk 'LEDGER_P_SHA_1206' scripts/audit/narr-check.mjs 2   # CEO 12/06 09:27 «사이트 소리 지문 = 원장 지문 · 한 줄이라도 다르면 병합 막힘» — 소리 바뀐 줄 picked = «P번호 · 지문 12자»
 if command -v node >/dev/null 2>&1; then
   node scripts/audit/narr-check.mjs >/dev/null 2>&1 || { echo 'FAIL narr-check: 나레이션 원장(지문 · 글 · 확정 기록 · 생성물)이 어긋났습니다 — node scripts/audit/narr-check.mjs (고치기: node scripts/narr-build.mjs)'; fail=1; }

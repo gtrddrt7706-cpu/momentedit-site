@@ -41,13 +41,20 @@ export function judge({ led, rows, base, pr }) {
   return { red, note };
 }
 
-function prInfo(baseRef) {
+/* ★[PR_BODY_FRESH_1206] 이벤트 파일의 본문은 PR 을 연 때(또는 마지막 푸시 때) 것이다 — 0-D 가 확인 링크를 본문에 적은 뒤 «다시 돌리기»로 받게, 토큰이 있으면 지금 본문을 API 로 읽는다(못 읽으면 이벤트 본문) */
+async function freshBody(e) {
+  const tok = process.env.GH_TOKEN || process.env.GITHUB_TOKEN, repo = process.env.GITHUB_REPOSITORY;
+  if (!tok || !repo || !e.pull_request.number || typeof fetch !== 'function') return null;
+  try { const r = await fetch(`https://api.github.com/repos/${repo}/pulls/${e.pull_request.number}`, { headers: { authorization: `Bearer ${tok}`, accept: 'application/vnd.github+json' } }); if (!r.ok) return null; const j = await r.json(); return typeof j.body === 'string' ? j.body : null; } catch { return null; }
+}
+async function prInfo(baseRef) {
   const ev = process.env.GITHUB_EVENT_PATH; if (!ev || !fs.existsSync(ev)) return null;
   let e; try { e = JSON.parse(fs.readFileSync(ev, 'utf8')); } catch { return null; }
   if (!e.pull_request) return null;
   let names = []; try { names = execFileSync('git', ['diff', '--name-only', `${e.pull_request.base.sha}...${e.pull_request.head.sha}`], { cwd: ROOT, encoding: 'utf8' }).split('\n'); } catch {}
   const touched = names.some((n) => n === LEDGER || /^assets\/audio\/(narration\/\d+_.*\.mp3|narration\/_recorded\.json|declare\/narr-.*\.mp3)$/.test(n));
-  return { body: e.pull_request.body || '', touched };
+  const fb = touched ? await freshBody(e) : null;
+  return { body: fb != null ? fb : (e.pull_request.body || ''), touched };
 }
 function baseLedger(ref) {
   try { return JSON.parse(execFileSync('git', ['show', `${ref}:${LEDGER}`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; }
@@ -78,7 +85,7 @@ if (!fs.existsSync(P)) { console.log(`✗ [NARR_LEDGER_1205] ${LEDGER} 없음 �
 const led = JSON.parse(fs.readFileSync(P, 'utf8'));
 const rows = await computeRows(ROOT);
 const baseRef = arg('--base', process.env.GITHUB_BASE_REF ? 'origin/' + process.env.GITHUB_BASE_REF : 'origin/main');
-const { red, note } = judge({ led, rows, base: baseLedger(baseRef), pr: prInfo(baseRef) });
+const { red, note } = judge({ led, rows, base: baseLedger(baseRef), pr: await prInfo(baseRef) });
 for (const [s, why] of [['scripts/audit/gen-fresh.mjs', '⑥ 녹음 대본 생성물'], ['scripts/audit/rec-sec.mjs', '⑥ 소리 길이 표(REC_SEC)']]) {
   try { execFileSync('node', [s], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { red.push(`${why} 낡음 — node scripts/narr-build.mjs · ${String(e.stdout || '').trim().split('\n').slice(-1)[0] || ''}`); } }
 red.slice(0, 40).forEach((x) => console.log('✗', x)); note.forEach((x) => console.log('·', x));

@@ -76,6 +76,8 @@ jobs:
       - name: 나레이션 원장 대조 (가벼운 판에서도)
         if: github.event_name == 'pull_request'
         run: node scripts/audit/narr-check.mjs --base "${{ github.event.pull_request.base.sha }}"
+        env:
+          GH_TOKEN: ${{ github.token }}   # [PR_BODY_FRESH_1206] «0-D 확인» 줄을 지금 본문에서 읽는다(다시 돌리기로 받음)
       # ★★[NARR_KEEP_1205 나레이션 수습 «지우기 0 · 추가만» · 1-0 12/05 21:26] 나레이션 소리를 지우거나 · 이름을 바꾸거나 · 옛 판 없이 덮으면 빨강(가벼운 판에서도 · 몇 초).
       #   덮을 때는 같은 PR 에서 옛 판을 assets/audio/_src/picks/<번호_슬러그>/past/ 에 복사해 남긴다 · 검사: scripts/audit/narr-keep.mjs
       - name: 나레이션 소리 지우기 0 (가벼운 판에서도)
