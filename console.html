@@ -3319,7 +3319,7 @@ document.addEventListener('keydown', function(e){
         — 받는 쪽 코드(rfPrefetch · esdMrPrep · SMR)는 그대로 · 지울 날 = 예식 다음 날 · 예식일을 모르면 두지 않는다([VC_DEC_1030_8] 같은 규칙)
      ③ 빠진 것: 시작 전에 줄마다 · «시작»을 처음 누를 때 한 번 띄우고(막지 않음 · 6-0 결정 2) 다시 누르면 시작
      ④ 영상은 담지 않는다(③-2b 맥북 로컬 파일 · 6-0 결정 1) · 서비스 워커 없음(1단계 · 탭을 다시 열려면 인터넷 · 6-0 결정 3) */
-var RPK_ON = !GUEST && MODE !== 'preview' && QS.get('rpk') === '1' && !!window.RitePack && !!window.indexedDB;
+var RPK_ON = !GUEST && MODE !== 'preview' && QS.get('rpk') !== '0' && !!window.RitePack && !!window.indexedDB;   // ★[RPK_ON_1212 대표님 «추천대로» 12/12 · 책상 리허설 12/17] 기본 켜짐 · ?rpk=0 이면 끔(되돌리기 = 이 한 줄)
 var RPK = { m: null, busy: false, step: '', saved: {}, asked: {}, shown: false, why: '', url: {}, fresh: 0 };   // url[슬러그] = 팩이 물린 주소([RITE_PACK_FRESH])
 function rpkCk(){ return segCk(); }
 function rpkNeedN(){ var sh = MODE + '|' + RitePack.sHash(S); if (RPK.nk === sh && RPK.nl) return RPK.nl;   /* 6-0 #1937 검토 ②: 모드 칩은 S 밖(MODE)을 바꾼다 — 열쇠에 함께 */   // ★[RPK_LIGHT_1130 6-0 «켜기 전 후속» ②] 식순이 바뀔 때만 엔진을 다시 돌린다
@@ -3378,9 +3378,10 @@ function rpkGet(){ if (!RPK_ON || RPK.busy) return; RPK.busy = true; RPK.why = '
       return RitePack.putManifest(ck, m).then(function(){ RPK.m = m; }); }); })
     .then(function(){ try { if (QS.get('rf') && rfKeys().length + (esdWant() ? 1 : 0) > 0 || (typeof SMR_ON !== 'undefined' && SMR_ON)) rfAgainRun(); } catch (e) {} return rpkAttach(); })
     .then(function(){ RPK.busy = false; RPK.dirty = true; rpkPaint(); toast('예식 팩을 받았어요'); }, function(){ RPK.busy = false; RPK.dirty = true; RPK.why = '받지 못했어요 (코드 ' + (navigator.onLine === false ? 'L6' : 'M4') + ')'; rpkPaint(); }); }   // ★[RPK_CODE_1130] 연결 끊김 L6 · 그 밖은 이 기기 저장(M4) — 9 는 사고번호 몫
-/* ③ «시작»을 처음 누를 때 빠진 것이 있으면 한 번 보여 준다(막지 않음) — 다시 누르면 시작 */
+/* ③ «시작»을 누를 때 빠진 것이 있으면 알림 한 줄(붙잡지 않음 · 목록은 시작 전 팩 칸에 늘 보인다) — ★[RPK_ON_1212] 켜기 전엔 첫 클릭을 한 번 붙잡았는데,
+     기본 켜짐에서는 «시작» 한 번으로 바로 나가야 한다(6-0 결정 2 «막지 않음» · 콘솔 검사들이 시작 한 번을 전제로 한다) */
 function rpkGoGuard(e){ if (!RPK_ON || RPK.shown || !e.target || !e.target.closest || !e.target.closest('#go')) return; var miss = RPK.miss || []; if (!miss.length) return;
-  RPK.shown = true; e.preventDefault(); e.stopImmediatePropagation(); var sec = $('#rpkSec'); if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'center' }); toast('빠진 소리 · 한 번 더 누르면 시작'); }
+  RPK.shown = true; setTimeout(function(){ try { toast('빠진 소리 ' + miss.length + '곳 · 대신 길로'); } catch (x) {} }, 600); }
 if (RPK_ON) { try { rpkWrap(); } catch (e) {}
   document.addEventListener('click', rpkGoGuard, true);
   $('#rpkGet').onclick = rpkGet;
