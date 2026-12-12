@@ -7605,12 +7605,22 @@ chk 'PAYCARD_HARNESS_FLOW' automation/tests/pay-card.test.js 1
 #   guide 9건·change-fee 4건이 붉은 채 병합됐다. 마커 검사로는 이런 것을 잡을 수 없다.
 #   ★스위트를 추가하면 이 목록에도 넣을 것.
 if command -v node >/dev/null 2>&1; then
-  for _t in guide refund-quote change-fee pay-card dining-sync notify-msg snap-plan photo-friend dress-pick confirm-check; do   # [CONFIRM_CHECK_KEEP_1129] confirm-check 더함
+  for _t in guide refund-quote change-fee pay-card dining-sync notify-msg snap-plan photo-friend dress-pick confirm-check consult-prep; do   # [CONFIRM_CHECK_KEEP_1129] confirm-check 더함 · [CONSULT_PREP_1205] consult-prep 더함
     node "automation/tests/$_t.test.js" >/dev/null 2>&1 \
       || { echo "FAIL $_t.test.js: 단위 스위트가 실패합니다 — node automation/tests/$_t.test.js"; fail=1; }
   done
 fi
 chk 'UNIT_SUITES_RUN' automation/tests/merge-guard.sh 1
+# ★★[CONSULT_PREP_1205 · REFERRAL_TAP_1205 · WEEKDAY_AUTO_1205 2026-12-05 3-0 · CEO 15:45 «신청서 덜어내기»] 신청서에서 빠진 칸을 서버가 받는 길.
+#   요일 = 날짜로 · 상담 준비(분위기 · 중요하게 생각하는 것 · 참고 링크) = 마이페이지 카드가 «기존 열»에 덮어쓰기(새 열 0) · 알게 된 경로 = 신청 완료 화면 한 번(비었을 때만)
+#   · 내일 상담인데 상담 준비가 비면 아침 보고 · 스튜디오 브리핑 한 줄(고객 알림 없음 · 승인 템플릿 그대로). 실행 검사 = automation/tests/consult-prep.test.js(위 목록 · 깨 보고 믿었다)
+chk "case 'saveConsultPrep':   return jsonOut(handleSaveConsultPrep(body));" automation/consultation/consultation-booking.gs 1
+chk "case 'saveReferral':      return jsonOut(handleSaveReferral(body));" automation/consultation/consultation-booking.gs 1
+chk 'if (!_prepCell_(parsed\[.요일.\])) { var _wa = _weekdayOfDetail_(parsed\[.예식일자.\]); if (_wa) parsed\[.요일.\] = _wa; }' automation/consultation/consultation-booking.gs 1
+chk "prep: (typeof _consultPrepState_ === 'function') ? _consultPrepState_(cr) : null" automation/platform/60_mypage.gs 1
+chk 'brief.tomorrowPrepEmpty && brief.tomorrowPrepEmpty.length' automation/platform/96_ai_cost.gs 1
+chk 'CONSULT_PREP_1205' automation/tests/consult-prep.test.js 1
+nochk "sheet.getRange(SYS.HEADER_ROW, sheet.getLastColumn() + 1).setValue(C." automation/consultation/consultation-booking.gs   # [CONSULT_PREP_1205] 상담 준비는 열을 새로 붙이지 않는다(시트 스키마 변경 없음)
 # ★★[CONFIRM_CHECK_KEEP_1129 2026-11-29 컨트롤 타워 · 교차 검토 1번] 확정 뒤 «준비할 것» 체크(S.mkc 체크 값 · S.fAt)는 예식 확인서를 풀지 않는다.
 #   식순 내용(순간 · 칩 · 글 S.tx · mkc 글 값 'site')이 바뀌면 지금처럼 푼다 — 실행 검사는 automation/tests/confirm-check.test.js(위 목록).
 #   ★_prodUiStrip 에서 이 절을 지우면 체크 하나에 고객 화면 «재확인 필요»가 되살아난다(깨 보고 믿었다: 되돌리면 6건 붉음).
@@ -25889,6 +25899,22 @@ chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispa
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
 chk 'CI_LIGHT_1205' docs/rules/배포.md 1
+# ★★[NARR_LEDGER_1205 2026-12-05 J-1205-05 · 대표님 «매번 할 때마다 누락이 된다면 문제가 커 · 대책 세워» · 설계 docs operations/narration/나레이션_원장_설계_1205.md]
+#   나레이션 원장(data/narration-ledger.json) = 줄마다 글 · 소리 지문 · 확정 기록 한 곳 · 생성물은 node scripts/narr-build.mjs 한 명령
+#   CI 는 가벼운 판(소리 파일만 바꾼 PR)에서도 narr-check 를 돈다(워크플로 «나레이션 원장 대조») — 여기서는 로컬 · 전체 판용
+chk 'NARR_LEDGER_1205' scripts/lib/narr-ledger.mjs 1
+chk 'NARR_LEDGER_1205' scripts/narr-build.mjs 1
+chk 'NARR_LEDGER_1205' scripts/audit/narr-check.mjs 1
+chk 'NARR_LEDGER_1205' .github/workflows/merge-guard.yml 1
+chk 'run: node scripts/audit/narr-check.mjs --base "${{ github.event.pull_request.base.sha }}"' .github/workflows/merge-guard.yml 1
+chk '"name": "narration-ledger"' data/narration-ledger.json 1
+chk 'PR_BODY_FRESH_1206' scripts/audit/narr-check.mjs 1   # «0-D 확인» 줄은 지금 본문을 API 로(다시 돌리기로 받음)
+chk 'PR_BODY_FRESH_1206' .github/workflows/merge-guard.yml 1
+chk 'LEDGER_P_SHA_1206' scripts/audit/narr-check.mjs 2   # CEO 12/06 09:27 «사이트 소리 지문 = 원장 지문 · 한 줄이라도 다르면 병합 막힘» — 소리 바뀐 줄 picked = «P번호 · 지문 12자»
+if command -v node >/dev/null 2>&1; then
+  node scripts/audit/narr-check.mjs >/dev/null 2>&1 || { echo 'FAIL narr-check: 나레이션 원장(지문 · 글 · 확정 기록 · 생성물)이 어긋났습니다 — node scripts/audit/narr-check.mjs (고치기: node scripts/narr-build.mjs)'; fail=1; }
+  node scripts/audit/narr-check.mjs --selftest >/dev/null 2>&1 || { echo 'FAIL narr-check --selftest: 원장 대조가 깨 보기에서 빨강을 못 냈습니다'; fail=1; }
+fi
 chk '하객석은 지정석' api/_kb.js 1   # [SEAT_ASSIGNED_1205] 1-0 결정 · 챗봇이 «아무 데나 앉아도 되나요?»에 지정석이라고 답한다
 # ★★[NARR_KEEP_1205] 나레이션 소리 지우기 0 · 덮을 땐 옛 판을 _src/picks/<번호_슬러그>/past/ 에 — PR 마다 CI 가 base 와 대어 본다(가벼운 판에서도) · 여기서는 깨 보기만
 chk 'NARR_KEEP_1205' scripts/audit/narr-keep.mjs 1
