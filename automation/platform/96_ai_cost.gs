@@ -446,6 +446,8 @@ function aiMorningReport(preview) { _gsr_();
     rows.push(['오늘 상담', brief.todays && brief.todays.length ? (brief.todays.length + '건 · ' + brief.todays.join(' / ')) : '없음', false]);
     /* [DRESS_MORNING_ROW 2026-10-23] 내일 상담 · 준비할 드레스 — 고른 분이 있을 때만 줄을 만든다(같은 날 겹침 · 남긴 말 함께) */
     if (brief.tomorrowDress && brief.tomorrowDress.length) rows.push(['내일 상담 · 준비할 드레스 (' + brief.tomorrowDress.length + '건)', brief.tomorrowDress.join('\n'), false]);
+    /* [CONSULT_PREP_1205] 내일 상담인데 마이페이지 «상담 준비»(분위기 · 중요하게 생각하는 것 · 참고 링크)가 비어 있는 분 — 있을 때만 · 코드 · 시각만 */
+    if (brief.tomorrowPrepEmpty && brief.tomorrowPrepEmpty.length) rows.push(['내일 상담 · 상담 준비 비어 있음 (' + brief.tomorrowPrepEmpty.length + '건)', brief.tomorrowPrepEmpty.join('\n') + '\n상담 때 분위기 · 중요하게 생각하는 것을 먼저 여쭤 주세요', false]);
     var todo = (brief.total || 0) + '건' + (brief.urgent ? (' · 급함 ' + brief.urgent) : '') + (brief.kindLine ? (' · ' + brief.kindLine) : '');
     rows.push(['처리할 일', todo + (brief.urgentNames && brief.urgentNames.length ? ('\n' + brief.urgentNames.join(' / ')) : ''), (brief.urgent || 0) > 0]);
     /* [PREP_MISS_1130 2026-11-30 7부] 준비 파일(축가 반주 · 덕담 · 축사 원고 …) 마감 3일 안 — 있을 때만 줄을 만든다 · 코드만(admin.gs morningBriefData_ 가 짓는다) */
