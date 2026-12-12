@@ -26109,3 +26109,12 @@ chk '<tr><td>예식 당일 드레스 1벌</td><td></td></tr>' contract/v1-1.html
 chk "--serif-ko:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Noto Serif CJK KR','Batang','바탕',serif;" brief.html 1
 chk 'GUEST_SKIN_PORT_1213' scripts/check-guest-skin.mjs 1
 nochk 'localhost:8765' scripts/check-guest-skin.mjs
+# ── 2026-12-13 3-10 · 6-0 07:23 판단 · COO 07:24 — check-guest-skin 기대가 낡은 것 둘 [GUEST_SKIN_BED_FAKE_1213] [CAST_MUTE]
+#   ① 검사 서버에 로그인 · GAS 가 없어 곡 받기 실패 빨간 줄(#bedErr)이 섰다 → 곡 받기(ritualFileGet)만 흉내 · bedErr 는 이름 하나로만 허용(상태 한 줄 · 조작기 아님)
+#   ② CAST_MUTE(대역 목소리 12클립 안 틂) 뒤로 이름 배지가 안 뜨는 게 맞다 → 옛 «두 이름이 다 불림» 네 줄 은퇴 · «뜨지 않는다» 기대로(RULES_SLIM_1107 ⑧)
+chk 'GUEST_SKIN_BED_FAKE_1213' scripts/check-guest-skin.mjs 3
+chk "const OK = \['mBtn', 'gPrev', 'gPause', 'bedErr'\];" scripts/check-guest-skin.mjs 1
+chk "a === 'ritualFileGet'" scripts/check-guest-skin.mjs 1
+chk 'CAST_MUTE 자리에서 신랑 이름 배지가 뜨지 않는다' scripts/check-guest-skin.mjs 1
+chk '녹음 자리 문구 보존(own:)' scripts/check-guest-skin.mjs 1
+nochk "\['신랑 이름이 불림'" scripts/check-guest-skin.mjs

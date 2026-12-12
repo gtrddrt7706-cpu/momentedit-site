@@ -120,6 +120,8 @@ const BED = `(() => {
    (곡이 없는 지금은 "소리가 없으면 그 줄도 서지 않는다"를 지킨다 — 안 나는 소리를 설명하면 거짓말이다) */
 const BED_FILE = fs.existsSync(path.join(ROOT, 'assets', 'narration', 'preview-bed.mp3'));
 
+// [GUEST_SKIN_BED_FAKE_1213] 곡 받기 흉내에 돌려줄 짧은 소리(저장소에 이미 있는 파일 · 내용은 재지 않는다)
+const FAKE_BED_B64 = fs.readFileSync(path.join(ROOT, 'assets', 'audio', 'narration-draft', 'rev1010', 'narr-free-in.mp3')).toString('base64');
 const SNAPDIR = process.env.GUEST_SNAP_DIR || '/tmp/guest-skin';
 fs.mkdirSync(SNAPDIR, { recursive: true });
 const b64 = (o) => Buffer.from(JSON.stringify(o), 'utf8').toString('base64');
@@ -170,6 +172,16 @@ for (const [w, h, tag] of SIZES) {
     p.on('pageerror', e => errs.push(String(e)));
     p.on('console', m => { if (m.type()==='error' && !/404|Failed to load resource/.test(m.text())) errs.push('console:'+m.text()); });
     await p.addInitScript(CLOCK); await p.addInitScript(SNAP); await p.addInitScript(BED);
+    /* ★[GUEST_SKIN_BED_FAKE_1213 · 6-0 12/13 판단] 검사 서버에는 로그인 · GAS 가 없어 고른 곡을 못 받고
+       «곡을 불러오지 못했어요 (코드 L8)» 빨간 줄(#bedErr)이 매번 섰다 — 화면 결함이 아니라 검사 환경 탓.
+       그래서 곡 받기(ritualFileGet)만 흉내 낸다: 가짜 로그인 표 + 저장소의 짧은 mp3 를 돌려준다.
+       다른 동작은 흉내 내지 않는다(받기 실패 = {ok:false} · 화면이 실패를 정직하게 보이는지는 그대로 남는다). */
+    await p.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; try { localStorage.setItem('me_token', 'guest-skin-check'); } catch (e) {} });   // [PREVIEW_GUARD_TEST_OFF] 다른 점검과 같은 길 · 요청은 아래 route 가 받아 밖으로 안 나간다
+    await p.route(/script\.google\.com\/macros\/s\/[^/]+\/exec/, (rt) => {
+      let a = ''; try { a = JSON.parse(rt.request().postData() || '{}').action || ''; } catch (e) {}
+      const body = a === 'ritualFileGet' ? { ok: true, data: FAKE_BED_B64, mime: 'audio/mpeg' } : { ok: false };
+      return rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    });
     await p.goto(url, {waitUntil:'networkidle'});
     await p.waitForTimeout(400);
     const intro = await p.evaluate(() => document.querySelector('#gIntro').innerText.trim());
@@ -207,8 +219,11 @@ for (const [w, h, tag] of SIZES) {
         ★gPause 를 빠뜨린 채 버튼만 화면에 올라가, 2026-08-15 이후 이 검사는 **줄곧 빨강**이었다
           (실측: 변경 전후 모두 `rect.[object SVGAnimatedString]` 2건으로 exit 1).
           빨강이 고정되면 검사는 아무것도 못 잡는다 — 새 누출이 생겨도 색이 안 바뀐다.
-          ★고객 버튼을 새로 만들면 **같은 커밋에서** 이 줄에 이름과 이유를 함께 적을 것. */
-      const OK = ['mBtn', 'gPrev', 'gPause'];
+          ★고객 버튼을 새로 만들면 **같은 커밋에서** 이 줄에 이름과 이유를 함께 적을 것.
+           bedErr: 곡을 못 열었을 때의 상태 한 줄 [DETAIL_R3_1101 ②] — 조작기가 아니다(누를 수 없다) ·
+                   실패하면 고객에게도 정직하게 보여야 하는 줄이라 숨길 대상이 아니다 [GUEST_SKIN_BED_FAKE_1213 · 6-0 12/13]
+                   ★이름 하나만 더한다 — «p 면 통과» 같은 꼴로 넓히지 않는다. */
+      const OK = ['mBtn', 'gPrev', 'gPause', 'bedErr'];
       /* ★★[OK_SUBTREE 2026-08-10 · 코드 세션 실측] 허용된 이름은 **자기 자신만** 면제된다.
          옛 판은 `continue` 로 그 **자식까지 통째로** 건너뛰었다. 실측으로 확인한 구멍:
            gPrev 안에 중립적인 글자 상자를 넣으면 exit 0(못 봄)
@@ -293,20 +308,27 @@ if (QUICK) {
      전 코스·전 자리(16/16)를 돌며 배지 6종을 뽑아 두 문구를 **전수로** 확인한다. 규칙은 거기 산다.
      여기 DOM 검사에는 화면만 답할 수 있는 것을 남긴다 — 원래 걱정이 「화면이 나머지 한 사람을
      지운다」였으니, 두 사람이 말하는 자리에서 **두 이름이 다 불렸는지**를 본다. */
+  /* ★[CAST_MUTE · RULES_SLIM_1107 ⑧ 은퇴 길 · 6-0 12/13] 옛 기대 «두 사람 자리에서 두 이름이 다 불린다» 네 줄은 은퇴.
+     11/22 CAST_MUTE(assets/ritual-story.js castLivePlayOf)로 두 분 · 가족이 식장에서 직접 말하는 자리의 대역 목소리
+     12클립을 틀지 않는다 → 그 목소리가 흐를 때만 뜨던 한 사람 배지(«당일엔 신랑님이 직접 말해요» 등)도 뜨지 않는 게 맞다.
+     새 기대: CAST_MUTE 자리에서는 이름 배지가 뜨지 않는다(뜨면 막아 둔 대역 목소리가 다시 흐른 것). */
+  const mute = [
+    ['CAST_MUTE 자리에서 신랑 이름 배지가 뜨지 않는다', /당일엔 신랑님이 직접 말해요/],
+    ['CAST_MUTE 자리에서 신부 이름 배지가 뜨지 않는다', /당일엔 신부님이 직접 말해요/],
+    ['CAST_MUTE 자리에서 아버님 이름 배지가 뜨지 않는다', /당일엔 아버님이 직접 말씀하세요/],
+    ['CAST_MUTE 자리에서 어머님 이름 배지가 뜨지 않는다', /당일엔 어머님이 직접 말씀하세요/],
+  ];
   const need = [
-    ['신랑 이름이 불림', /당일엔 신랑님이 직접 말해요/],
-    ['신부 이름이 불림 — 두 사람 자리에서 한쪽이 지워지지 않았다', /당일엔 신부님이 직접 말해요/],
-    ['아버님 이름이 불림', /당일엔 아버님이 직접 말씀하세요/],
-    ['어머님 이름이 불림 — 덕담 자리에서 한쪽이 지워지지 않았다', /당일엔 어머님이 직접 말씀하세요/],
     ['녹음 자리 문구 보존(own:)', /녹음한 목소리가 나와요/],
   ];
   let miss = 0;
+  mute.forEach(([n, re]) => { if (re.test(pj)) { miss = 1; console.log('  ✗ 떴음(막아 둔 대역 목소리가 흐름): ' + n); } });
   need.forEach(([n, re]) => { if (!re.test(pj)) { miss = 1; console.log('  ✗ 안 뜸: ' + n); } });
   /* ★한 사람 배지(신랑님·아버님…)가 화면에 뜨는 것 자체는 정상이다 —
      그 예시 음성이 '지금 흐르는 동안'은 castNow 가 그 사람의 배지를 띄운다(누구 목소리인지 알려야 한다).
      문제는 '재생 전' 자리 배지가 첫 사람만 쓰는 경우인데, 그건 DOM 만 봐서는 둘을 못 가른다.
      그래서 그 판정은 scripts/build-course-story.mjs 의 CAST_COVER 가 전 조합에서 직접 한다. */
-  if (miss) bad = 1; else console.log('  ✓ 배지 ① 문구 정확 — 두 사람 자리에서 두 이름이 다 불렸고 녹음 자리는 그대로'
+  if (miss) bad = 1; else console.log('  ✓ 배지 ① 문구 정확 — CAST_MUTE 자리에서 이름 배지가 안 뜨고 녹음 자리는 그대로'
     + '\n    (합쳐진 문구 「두 분이 직접 말해요」·「부모님이 직접 말씀하세요」는 build-course-story.mjs CAST_COVER 가 전수로 봅니다)');
 }
 
