@@ -26066,3 +26066,5 @@ nochk '2부 드레스' contract/v1-1.html
 nochk '2부 드레스' mypage.html
 nochk '2부 드레스' inquiry.html
 chk '<tr><td>예식 당일 드레스 1벌</td><td></td></tr>' contract/v1-1.html 1
+# ★[BRIEF_SERIF_FB_1212 2026-12-12 2-0 22:00 · COO 22:25] brief.html 한글 명조 대체 글꼴 차례(글꼴 파일 없음 · 숫자 · 한글 갈라짐 막기)
+chk "--serif-ko:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Noto Serif CJK KR','Batang','바탕',serif;" brief.html 1
