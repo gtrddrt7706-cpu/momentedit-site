@@ -25913,7 +25913,8 @@ chk 'PR_BODY_FRESH_1206' scripts/audit/narr-check.mjs 1   # «0-D 확인» 줄�
 chk 'PR_BODY_FRESH_1206' .github/workflows/merge-guard.yml 1
 chk 'LEDGER_P_SHA_1206' scripts/audit/narr-check.mjs 2   # CEO 12/06 09:27 «사이트 소리 지문 = 원장 지문 · 한 줄이라도 다르면 병합 막힘» — 소리 바뀐 줄 picked = «P번호 · 지문 12자»
 if command -v node >/dev/null 2>&1; then
-  GITHUB_EVENT_PATH= node scripts/audit/narr-check.mjs >/dev/null 2>&1 || {   # [NARR_CHECK_ONE_1212] ⑤ «0-D 확인» 줄은 워크플로 «나레이션 원장 대조» 한 칸만 본다(토큰으로 지금 본문) — 여기서 이벤트 파일(연 때 본문)을 읽으면 0-D 줄을 넣은 뒤에도 빨강 echo 'FAIL narr-check: 나레이션 원장(지문 · 글 · 확정 기록 · 생성물)이 어긋났습니다 — node scripts/audit/narr-check.mjs (고치기: node scripts/narr-build.mjs)'; fail=1; }
+  # [NARR_CHECK_ONE_1212] ⑤ «0-D 확인» 줄은 워크플로 «나레이션 원장 대조» 한 칸만 본다(토큰으로 지금 본문) — 여기서 이벤트 파일(연 때 본문)을 읽으면 0-D 줄을 넣은 뒤에도 빨강
+  GITHUB_EVENT_PATH= node scripts/audit/narr-check.mjs >/dev/null 2>&1 || { echo 'FAIL narr-check: 나레이션 원장(지문 · 글 · 확정 기록 · 생성물)이 어긋났습니다 — node scripts/audit/narr-check.mjs (고치기: node scripts/narr-build.mjs)'; fail=1; }
   node scripts/audit/narr-check.mjs --selftest >/dev/null 2>&1 || { echo 'FAIL narr-check --selftest: 원장 대조가 깨 보기에서 빨강을 못 냈습니다'; fail=1; }
 fi
 chk '하객석은 지정석' api/_kb.js 1   # [SEAT_ASSIGNED_1205] 1-0 결정 · 챗봇이 «아무 데나 앉아도 되나요?»에 지정석이라고 답한다
