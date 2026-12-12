@@ -461,10 +461,11 @@ body.sticky-on footer{padding-bottom:104px}
 .dt-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;border-radius:2px;font-family:var(--serif);font-size:13px;color:var(--accent);cursor:pointer;transition:all .2s var(--ease);position:relative;padding:0}
 .dt-day.empty{pointer-events:none;cursor:default}
 .dt-day.past{color:var(--light);opacity:.3;cursor:not-allowed;pointer-events:none}
+.dt-day.floor{color:var(--light);opacity:.3;cursor:not-allowed}   /* [CAL_FLOOR_ONE_1204] 바닥 앞 날 */
 .dt-day.today{font-weight:500;color:var(--gold)}
 .dt-day.today::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--gold)}
 .dt-day.weekend{color:var(--sub)}
-.dt-day:hover:not(.past):not(.empty):not(.selected){background:var(--bg2);border-color:var(--gold)}
+.dt-day:hover:not(.past):not(.floor):not(.empty):not(.selected){background:var(--bg2);border-color:var(--gold)}
 .dt-day.selected{background:#4E3F31;color:#fff;border-color:#4E3F31;font-weight:500}
 .dt-day.selected.today::after{background:#fff}
 @media(max-width:560px){
@@ -559,6 +560,7 @@ h2.card-title,h3.card-title{margin:0;display:inline}
 html{caret-color:transparent}
 input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-color:auto}
 </style>
+<script src="/assets/cal-floor.js?v=1204a"></script><!-- [CAL_FLOOR_ONE_1204] 예식일 달력 바닥 한 곳 -->
 </head>
 <body>
 
@@ -936,6 +938,8 @@ function dtPickerHtml(p, hiddenId, placeholder, opt){
     +'<div class="dt-cal-weekdays"><span class="dt-wd sun">일</span><span class="dt-wd">월</span><span class="dt-wd">화</span><span class="dt-wd">수</span><span class="dt-wd">목</span><span class="dt-wd">금</span><span class="dt-wd sat">토</span></div>'
     +'<div class="dt-cal-grid" id="'+p+'_grid"></div></div></div></div>';
 }
+/* [CAL_FLOOR_ONE_1204] 아래 알림 한 줄 — 마이페이지 _miniToast 와 같은 모양(이 화면엔 없었다) */
+function _schToast(msg){ try{ var t=document.createElement('div'); t.setAttribute('role','status'); t.setAttribute('aria-live','polite'); t.style.cssText='position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:rgba(58,45,34,.92);color:#fff;font-family:var(--serif-ko,serif);font-size:13px;padding:11px 22px;border-radius:22px;z-index:12000;opacity:0;transition:opacity .25s;max-width:86vw;text-align:center;pointer-events:none;width:max-content;box-sizing:border-box;word-break:keep-all;line-height:1.5'; t.textContent=msg; var sb=document.getElementById('stickyBar'); if(sb&&sb.classList.contains('show')) t.style.bottom=(sb.offsetHeight+14)+'px'; document.body.appendChild(t);   /* 아래 «신청하기» 고정 줄이 떠 있으면 그 위로 */ requestAnimationFrame(function(){ t.style.opacity='1'; }); setTimeout(function(){ t.style.opacity='0'; setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); },300); },2200); }catch(e){} }
 function initDatePicker(o){
   var wrap=_g(o.wrap), trigger=_g(o.trigger), triggerText=_g(o.text), panel=_g(o.panel), grid=_g(o.grid), title=_g(o.title), prevBtn=_g(o.prev), nextBtn=_g(o.next), hidden=_g(o.hidden);
   if(!wrap||!trigger||!panel||!grid) return;
@@ -946,7 +950,9 @@ function initDatePicker(o){
   function fmtKo(d){ return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD_KO[d.getDay()]+')'; }
   var selected=null, initV=(hidden&&hidden.value)?hidden.value:(o.value||'');
   if(/^\d{4}-\d{2}-\d{2}$/.test(initV)){ var pp=initV.split('-'); selected=new Date(+pp[0],+pp[1]-1,+pp[2]); selected.setHours(0,0,0,0); if(triggerText) triggerText.textContent=fmtKo(selected); trigger.classList.add('has-value'); }
-  var basis=selected||today, viewY=basis.getFullYear(), viewM=basis.getMonth();
+  /* ★[CAL_FLOOR_ONE_1204] 예식일 칸(o.floor)만 바닥 — 마이페이지 initDatePicker 와 같은 규칙(바닥 앞 날 회색 · 누르면 알림 한 줄 · 저장된 날짜는 그대로 · 바닥 달에서 열림) */
+  var FL=(o.floor&&window.ME_CAL_FLOOR)?ME_CAL_FLOOR.date():null;
+  var basis=selected||(FL&&FL>today?FL:today), viewY=basis.getFullYear(), viewM=basis.getMonth();
   function render(){
     if(title) title.textContent=viewY+'년 '+(viewM+1)+'월';
     grid.innerHTML='';
@@ -958,6 +964,7 @@ function initDatePicker(o){
       if(cur.getTime()===today.getTime()) btn.classList.add('today');
       if(cur.getDay()===0||cur.getDay()===6) btn.classList.add('weekend');
       if(cur<MIN){ btn.classList.add('past'); }
+      else if(FL&&cur<FL&&!(selected&&cur.getTime()===selected.getTime())){ btn.classList.add('floor'); btn.setAttribute('aria-disabled','true'); btn.addEventListener('click', function(e){ e.preventDefault(); _schToast(ME_CAL_FLOOR.label()); }); }   // [CAL_FLOOR_ONE_1204]
       else if(o.isDisabled && o.isDisabled(fmt(cur))){ btn.classList.add('past'); btn.disabled=true; btn.title='진행이 어려운 날짜예요'; }   // 점유일(전 슬롯 마감) · 선택 불가
       else { (function(c){ btn.addEventListener('click', function(){ selected=c; if(hidden) hidden.value=fmt(c); if(triggerText) triggerText.textContent=fmtKo(c); trigger.classList.add('has-value'); close(); if(o.onPick) o.onPick(fmt(c)); }); })(cur); }
       if(selected&&cur.getTime()===selected.getTime()) btn.classList.add('selected');
@@ -1394,6 +1401,10 @@ function doSubmit(){
           var _mdP=document.querySelector('#modal .modal'), _bdP=_mdP&&_mdP.querySelector('.modal-body');
           document.getElementById('modalTitle').textContent='시간 변경이 접수되었습니다';
           if(_bdP) _bdP.innerHTML='새로 고르신 시간으로 변경이 접수되었습니다.<br>예약금은 이미 받아 다시 보내지 않으셔도 됩니다.<br>확인 후 <b>24시간 이내</b> 확정 메일을 보내 드립니다.';
+          if(SERVER.rebook===true){   // ★[REBOOK_DONE_WORDS 2026-12-04 J-1129-174 · 부장 글 그대로] 다시 예약은 새 예약이다 — «시간 변경» 말 대신(받은 예약금을 새 예약에 쓴 분 · «환불 그대로»는 예약금을 다시 받는 아래 갈래 그대로)
+            document.getElementById('modalTitle').textContent='다시 예약이 접수되었습니다';
+            if(_bdP) _bdP.innerHTML='새로 고르신 시간으로 다시 예약이 접수되었습니다.<br>받은 예약금을 그대로 써서 다시 보내지 않으셔도 됩니다.<br>확인 후 <b>24시간 이내</b> 확정 메일을 보내 드립니다.';   // [REBOOK_DONE_WORDS 12/4 부장 고침] 이 창 «습니다» 말투 · 24시간 확정 메일 줄 살림
+          }
         }
         document.getElementById('modal').classList.add('show');
         // [SCH_DONEFOCUS] 대화상자 안으로 포커스 — 낭독기가 '신청이 접수되었습니다'부터 읽게
@@ -1566,7 +1577,7 @@ if(_hdw){
       .catch(function(e){ _wtLoading=false; var n=_ecN(e); _wtSay(n?'예식 가능 시간을 확인하지 못했어요 (코드 C'+n+')':_ecNet(e,'C','')); });
   }
   _hdw.innerHTML=dtPickerHtml('mphd','holdDate','예식 날짜를 선택해 주세요',{});
-  initDatePicker({wrap:'mphd_wrap',trigger:'mphd_trigger',text:'mphd_text',panel:'mphd_panel',grid:'mphd_grid',title:'mphd_title',prev:'mphd_prev',next:'mphd_next',hidden:'holdDate',onPick:_syncHoldSlots});   // 날짜는 전부 선택 가능 · 달력에 전역 가용성(인기/스케줄) 신호를 안 띄움
+  initDatePicker({floor:true /* [CAL_FLOOR_ONE_1204] */, wrap:'mphd_wrap',trigger:'mphd_trigger',text:'mphd_text',panel:'mphd_panel',grid:'mphd_grid',title:'mphd_title',prev:'mphd_prev',next:'mphd_next',hidden:'holdDate',onPick:_syncHoldSlots});   // 날짜는 전부 선택 가능 · 달력에 전역 가용성(인기/스케줄) 신호를 안 띄움
   var _chk=document.getElementById('holdChk');
   // [HOLD_FIRST] 체크하면 달력이 7일 창으로 좁아진다. 이미 창 밖 날짜를 골랐으면 비우고 달력 위에 한 줄로 알린다
   function _holdApply(){

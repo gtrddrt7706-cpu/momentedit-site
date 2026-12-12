@@ -77,7 +77,7 @@ function world() {
   ok(W.calls.every((c) => c[0] === 'GET'), '시험 모드는 DELETE 를 한 번도 부르지 않는다', W.calls.filter((c) => c[0] !== 'GET'));
   ok(W.get('A', '하객사진폴더ID') && W.get('D', '원본폴더ID') && !W.props.has('RFGONE_V1') && !W.props.has('RFPERM_V3') && W.pv[0][1] === '올림', '시험 모드는 칸 · 표시를 하나도 안 바꾼다');
   ok(by['하객 사진'].target === 2 && by['결과물'].target === 3 && by['목소리 파일'].target === 3 && by['식전 영상'].target === 2 && by['백업 사본'].target === 2, '시험 모드 대상: 하객 사진 2(A · 인도+6개월 = 오늘 · A2) · 결과물 3(D · F 옛 판 · G) · 목소리 3(V1 30일 · V3 옛 판 · V4) · 식전 영상 2 · 백업 2', r.rows);
-  ok(W.logRows.length === 7 && W.logRows[1][1] === '시험' && W.logRows[0][4].includes('시험'), '«자료정리기록» 시트에 머리 + 종류별 6줄(모드 «시험»)', W.logRows.slice(0, 2));
+  ok(W.logRows.length === 8 && W.logRows[1][1] === '시험' && W.logRows[0][4].includes('시험') && W.logRows.some((r) => r[2] === '원고'), '«자료정리기록» 시트에 머리 + 종류별 7줄(모드 «시험» · [SCRIPT_PURGE_1130] «원고» 줄 더함)', W.logRows.slice(0, 2));
   ok(!W.logRows.flat().some((v) => /^[A-Z]\d?$/.test(String(v)) || /FOLDER|FILE/.test(String(v))), '건수 시트에 개인코드 · 파일 ID 가 없다(건수만)');
 }
 // ── ③ ④ 실제 모드

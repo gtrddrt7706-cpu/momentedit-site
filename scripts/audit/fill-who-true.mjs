@@ -24,7 +24,7 @@ async function open(o) {
   await pg.route('**/*', (rt) => rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, body: '' }));
   await pg.goto(`http://127.0.0.1:${port}/order-preview.html`, { waitUntil: 'load' }); await wait(600);
   await pg.evaluate((o) => { courseStarted = true; S.on = S.on || {}; ['entry', 'prevideo'].forEach((k) => { S.on[k] = 1; }); S.guestVoice = 'couple'; S.entryVoice = 'couple'; S.pvVoice = 'couple'; S.vfill = { guest: 'ai', entry: 'ai', prevideo: 'ai' };
-    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; VC.st = { ok: true, groom: { ready: true }, bride: { ready: true } }; VC.stLast = JSON.parse(JSON.stringify(VC.st));
+    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ VC.st = { ok: true, groom: { ready: true }, bride: { ready: true } }; VC.stLast = JSON.parse(JSON.stringify(VC.st));
     window.__gone = {}; window.__mk = []; window.__t0 = Date.now();
     const other = (w) => (w === 'bride' ? 'groom' : 'bride'), say = (w) => (window.__gone[w] ? other(w) : w);
     window._vc = (op, a) => { if (op === 'make') { window.__mk.push({ t: Date.now() - window.__t0, key: a.key, one: a.one || '', bg: !!a.bg });

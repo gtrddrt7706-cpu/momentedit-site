@@ -7,7 +7,7 @@
    ③ 끝 예상 — 시작 전(개식 시각 없음) «끝 예상 HH:MM» = 지금 + 모든 큐 est(+ 사람 구간 est) (±1분) · 개식 시각을 넣으면 시각 큐 앞으로 당기지 않는다
    ④ 390 · 전체 순서는 숨고(시트 그대로) · 머리 줄 한 줄(같은 줄 · 꺾인 칸 없음)
    ⑤ 고객 화면(embed=1) — 새 칸(#u1x · #ord · #bEta)이 하나도 안 보이고 · «다음» 칸 글은 종전 그대로(멘트 글 · 누를 때 없음)
-   ⑥ 스위치 꺼짐(?nx 없음 · COO 조건) = 지금 화면과 같음 — body.nx 없음 · 새 칸 셋 숨김 · «다음» 칸 작은 글에 누를 때가 종전처럼 붙음 · 시계 HH:MM:SS 글자만 ·
+   ⑥ [NX_DEFAULT_ON_1130] 기본은 켜짐 · 되돌릴 길 ?nx=0 = 옛 화면과 같음(옛 기대 «?nx 없음 = 꺼짐»은 은퇴) — body.nx 없음 · 새 칸 셋 숨김 · «다음» 칸 작은 글에 누를 때가 종전처럼 붙음 · 시계 HH:MM:SS 글자만 ·
       CN_BASE=<옛 console.html> 을 주면 옛 판과 1280 · 390 실렌더 화소까지 같은지(로컬 깨 보기용 · CI 는 위 넷)
    ①~⑤ 는 스위치를 켠 주소(?nx=1)로 잰다 · CN_CON=<console.html>(깨 보기) · 종료 코드 0 통과 · 1 실패 · 2 재지 못함 */
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
@@ -48,7 +48,7 @@ const ENG = (p) => p.evaluate((S) => { const R = RitualCue.build(JSON.parse(JSON
   return R.cues.map((c) => ({ name: c.name, text: c.text || '', hint: c.hint || '', blockN: c.blockN || c.name, est: c.est || 0, live: c.live ? (c.live.est || 0) : 0, fire: c.fire, atMin: c.atMin, slug: c.slug })); }, S0);
 const st = (p) => p.evaluate(() => { const g = (s) => document.querySelector(s); const u1 = g('#u1');
   return { pos: g('#bPos').textContent, nx: g('#u1Nx').textContent, hn: g('#u1Hn').textContent, u1h: Math.round(u1.getBoundingClientRect().height), u1x: getComputedStyle(g('#u1x')).display,
-    ord: getComputedStyle(g('#ord')).display, eta: g('#bEta').hidden ? '' : g('#bEta').textContent, nm: g('#u1 .nm').textContent,
+    ord: getComputedStyle(g('#ord')).display, eta: g('#bEta').hidden ? '' : g('#bEta').textContent, nm: g('#u1 .nm').textContent, gap: Math.round(g('#u1Nx').getBoundingClientRect().top - g('#u1 .nm').getBoundingClientRect().bottom),
     rows: [...document.querySelectorAll('#ordL .ob')].map((e) => ({ t: e.querySelector('.t').textContent, c: e.className })), barH: Math.round(g('.bar').getBoundingClientRect().height),
     barRow: (() => { const K = [...g('.bar').children].filter((e) => e.offsetParent && e.getBoundingClientRect().width > 4), mid = K.map((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; });
       return { spread: Math.round(Math.max(...mid) - Math.min(...mid)), tall: K.filter((e) => e.getClientRects().length && e.getBoundingClientRect().height > (e.tagName === 'BUTTON' ? 36 : 20)).map((e) => e.id || e.className) }; })() }; });
@@ -67,7 +67,7 @@ try {
     ok('② 전체 순서가 PC(1280)에 늘 보인다', s0.ord === 'flex', s0.ord);
     ok('② 블록 이름 단위 · 이어진 묶음 개수와 이름이 엔진과 같다', JSON.stringify(s0.rows.map((r) => r.t)) === JSON.stringify(BL.map((x) => x.n)), { got: s0.rows.map((r) => r.t), want: BL.map((x) => x.n) });
     /* ① 처음부터 끝까지 «다음»만으로 — 시작 전(첫 큐가 다음) 포함 */
-    const seen = [], hs = new Set(); let bad = [], badH = [], badCur = [], steps = 0, lastPos = '';
+    const seen = [], hs = new Set(); let gapBad = [], noHint = 0; let bad = [], badH = [], badCur = [], steps = 0, lastPos = '';
     for (let k = 0; k < 80; k++) {
       const s = await st(p); const ci = s.pos.startsWith('0 /') ? -1 : (+s.pos.split(' / ')[0] - 1);
       if (s.pos !== lastPos) { lastPos = s.pos; steps++;
@@ -75,6 +75,7 @@ try {
         if (n1) { const wantNx = n1.text || '말 없음 · 음악만', wantHn = n1.hint ? '누를 때 · ' + n1.hint : '';
           if (s.nx !== wantNx) bad.push({ i: ci + 1, name: n1.name, got: s.nx.slice(0, 40), want: wantNx.slice(0, 40) });
           if (s.hn !== wantHn) badH.push({ i: ci + 1, got: s.hn, want: wantHn });
+          if (!n1.hint) { noHint++; if (s.gap > 16) gapBad.push({ i: ci + 1, name: n1.name, gap: s.gap }); }
           hs.add(s.u1h); seen.push(ci + 1); }
         if (ci >= 0) { const bk = BL.findIndex((x) => ci >= x.i && ci <= x.j), row = s.rows[bk];
           const doneOk = s.rows.every((r, q) => q < bk ? / done/.test(r.c) : !/ done/.test(r.c));
@@ -89,6 +90,7 @@ try {
     ok('① «다음» 칸 멘트 글 = 그 큐의 c.text 글자 그대로(쉼표까지 · 글 없는 큐는 «말 없음 · 음악만»)', bad.length === 0, bad.slice(0, 4));
     ok('① 누를 때 한 줄 = «누를 때 · » + c.hint(없으면 비움)', badH.length === 0, badH.slice(0, 4));
     ok('① «다음» 칸 높이가 순서마다 같다(글 길이 · 누를 때 유무와 상관없이)', hs.size === 1, [...hs]);
+    ok(`① [NX_HN_FOLD_1130] 누를 때가 없는 큐(${noHint}곳)는 빈 두 줄을 접어 멘트 글이 이름 바로 아래(16px 안)`, noHint > 0 && gapBad.length === 0, gapBad.slice(0, 3));
     ok('② 지금 블록 강조(.cur) · 앞 블록만 흐림(.done)', badCur.length === 0, badCur.slice(0, 2));
     ok('①② 페이지 오류 없음', errs.length === 0, errs.slice(0, 3));
     await p.close(); }
@@ -136,7 +138,7 @@ try {
 
   /* ── ⑥ 스위치 꺼짐 = 지금 화면 ── */
   for (const [w, h] of [[1280, 800], [390, 844]]) {
-    const { p, errs } = await open(w, h, 'mode=console');
+    const { p, errs } = await open(w, h, 'mode=console&nx=0');
     await p.click('#go'); await p.waitForTimeout(400);
     for (let i = 0; i < 4; i++) { await p.click('#mBtn'); await p.waitForTimeout(700); }
     const E = await ENG(p), s = await st(p), ci = +s.pos.split(' / ')[0] - 1, n1 = E[ci + 1];
@@ -151,13 +153,22 @@ try {
     BASEFILE = path.resolve(process.env.CN_BASE);
     for (const [w, h] of [[1280, 800], [390, 844]]) {
       const shot = async (file) => { const p = await b.newPage({ viewport: { width: w, height: h } });
-        await p.goto(`${BASE}/${file}?mode=console&S=${encodeURIComponent(SQ)}`, { waitUntil: 'load' }); await p.waitForTimeout(500);
+        await p.goto(`${BASE}/${file}?mode=console${file === 'console.html' ? '&nx=0' : ''}&S=${encodeURIComponent(SQ)}`, { waitUntil: 'load' }); await p.waitForTimeout(500);
         await p.click('#go'); await p.waitForTimeout(400); for (let i = 0; i < 4; i++) { await p.click('#mBtn'); await p.waitForTimeout(700); }
         const img = await p.screenshot({ mask: [p.locator('#bClock'), p.locator('#nProg'), p.locator('.tm'), p.locator('#mePreviewBar')], animations: 'disabled' }); await p.close(); return img; };
       const a = await shot('console.html'), c = await shot('__base.html');
       ok(`⑥ ${w} 스위치 꺼짐 — 옛 판(CN_BASE)과 실렌더 화소가 같다(시계 · 진행 막대 가림)`, a.equals(c), { a: a.length, c: c.length });
     }
   }
+
+  /* ── ⑧ [NX_DEFAULT_ON_1130] 주소에 nx 가 없어도 진행자 화면은 켜짐 · 고객 화면은 그대로 ── */
+  { const { p, errs } = await open(1280, 800, 'mode=console'); await p.click('#go'); await p.waitForTimeout(400);
+    const v = await p.evaluate(() => ({ nx: document.body.classList.contains('nx'), u1x: getComputedStyle(document.querySelector('#u1x')).display, ord: getComputedStyle(document.querySelector('#ord')).display, eta: !document.querySelector('#bEta').hidden }));
+    ok('⑧ [NX_DEFAULT_ON_1130] 주소에 nx 가 없어도 진행자 화면은 새 칸(다음 멘트 · 전체 순서 · 끝 예상) 켜짐', v.nx && v.u1x !== 'none' && v.ord === 'flex' && v.eta, v);
+    ok('⑧ 페이지 오류 없음', errs.length === 0, errs.slice(0, 3)); await p.close(); }
+  { const { p } = await open(390, 844, 'mode=preview&embed=1'); await p.click('#giGo').catch(() => {}); await p.waitForTimeout(1500);
+    const v = await p.evaluate(() => ({ nx: document.body.classList.contains('nx'), u1x: getComputedStyle(document.querySelector('#u1x')).display, ord: getComputedStyle(document.querySelector('#ord')).display, eta: getComputedStyle(document.querySelector('#bEta')).display }));
+    ok('⑧ 고객 화면(embed=1 · nx 없음)은 그대로 꺼짐', !v.nx && v.u1x === 'none' && v.ord === 'none' && v.eta === 'none', v); await p.close(); }
 } catch (e) { ok('재다가 멈췄다', false, String(e && e.stack || e).split('\n').slice(0, 3).join(' ')); }
 await b.close(); srv.close();
 console.log(fail ? `FAIL ${fail}` : 'ok 전부 통과');

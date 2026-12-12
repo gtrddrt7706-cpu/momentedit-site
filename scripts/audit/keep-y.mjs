@@ -13,7 +13,7 @@ await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const port = srv.addres
 const br = await pw.chromium.launch(); const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const setup = async (pg) => { await pg.route('**/*', (rt) => rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, body: '' }));
   await pg.goto(`http://127.0.0.1:${port}/order-preview.html`, { waitUntil: 'load' }); await wait(700);
-  await pg.evaluate(() => { courseStarted = true; S.on = S.on || {}; ['prevideo', 'entry'].forEach((k) => { S.on[k] = 1; }); RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; window._vc = () => new Promise(() => {}); VC.st = { groom: { ready: true }, bride: { ready: true } }; VC.loading = false; S.tipSeen = { keep: 1 }; buildSteps(); for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'listen') { idx = i; render(); } });
+  await pg.evaluate(() => { courseStarted = true; S.on = S.on || {}; ['prevideo', 'entry'].forEach((k) => { S.on[k] = 1; }); RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ window._vc = () => new Promise(() => {}); VC.st = { groom: { ready: true }, bride: { ready: true } }; VC.loading = false; S.tipSeen = { keep: 1 }; buildSteps(); for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'listen') { idx = i; render(); } });
   await wait(300); };
 try { for (const w of [390,1280]) { const pg = await br.newPage({ viewport: { width: w, height: 800 }, hasTouch: w<1000 }); const errs=[]; pg.on('pageerror',(e)=>errs.push(e.message)); await setup(pg);
   for (const mom of ['guest','entry','prevideo']) {

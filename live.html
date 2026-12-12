@@ -1640,7 +1640,7 @@ a.brand-mark-link:hover .back-arrow{transform:translateX(-3px)}
   .mobile-br{display:block}
 }
 :where(a,button,input,textarea,select,[tabindex]):focus{outline:none}
-:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius:2px}
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--seal);outline-offset:3px}:where(a:focus-visible,button:focus-visible,[tabindex]:focus-visible){border-radius:2px}/* ★[FOCUS_RADIUS_1205 2026-12-05 J-1205-07] 포커스 때 입력칸 모서리가 바뀌던 것 · 되돌리지 말 것 */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}
 </style>
 <style>html{background:#FAFAF8}body{max-width:480px;margin-left:auto;margin-right:auto}</style>

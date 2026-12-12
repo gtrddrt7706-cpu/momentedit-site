@@ -38,7 +38,7 @@ const ADM = rd('admin.html');
   const left = gone.filter(([s]) => ADM.includes(s)).map(([s, w]) => w + ' «' + s + '»');
   ok('⓪ 옛 실패 문구 · 빈 catch 가 남지 않았다', !left.length, left.join(' | '));
   ok('⓪ 토스트가 판 위에 뜬다(z-index · AI 직원실 9990 · 계약서 뷰어 99999 · 확인판 100010 보다 위) · 실패 토스트는 눌러서 닫는다', /#toast\{[^}]*z-index:100020/.test(ADM) && /#toast\.show\.err\{pointer-events:auto/.test(ADM));
-  ok('⓪ 식전 영상 소개만 두 분 목소리여도 «파일 보기»(#15)', ADM.includes("var _rfV=(s3d.guestVoice==='couple'||s3d.entryVoice==='couple'||s3d.pvVoice==='couple')") && ADM.includes("if(_rfV||_rfP) h+='<div class=\"grp-l\">'+(_rfV?'두 분 목소리 · ':'')+'받은 자료"));   // [RF_HUB_1130] 칸은 «두 분 목소리 · 받은 자료» · 준비 파일만 있어도 열린다(동작은 ②-C 가 본다)
+  ok('⓪ 식전 영상 소개만 두 분 목소리여도 «파일 보기»(#15)', ADM.includes("var _rfV=(s3d.guestVoice==='couple'||s3d.entryVoice==='couple'||s3d.pvVoice==='couple')") && ADM.includes("if(_rfV||_rfP||_rfD) h+='<div class=\"grp-l\">'+(_rfV?'두 분 목소리 · ':'')+'받은 자료"))   // [DN_ADMIN_1204] 이름판 줄도 같은 칸;   // [RF_HUB_1130] 칸은 «두 분 목소리 · 받은 자료» · 준비 파일만 있어도 열린다(동작은 ②-C 가 본다)
   ok('⓪ 검색 안내 문구가 짧아졌다(#27)', /id="q" placeholder="이름·연락처·코드 · 오류 코드"/.test(ADM));
   const B = rd('brief.html');
   ok('⓪ brief — 늦음 X5 · 끊김 X6 · 깨진 답 X7 · 화면 오류를 가른다(#31) · 옛 «연결이 끊겼어요.<br>잠시 뒤 새로고침해 주세요.» 한 줄 catch 없음',
@@ -433,8 +433,13 @@ await sec('③-tone', async () => {
 await sec('③-order-audit', async () => {
   const { ctx, pg } = await open(390, null);
   await pg.route('**/assets/ritual-cue.js', async (rt) => { const body = fs.readFileSync(path.join(ROOT, 'assets/ritual-cue.js'), 'utf8') + "\n;(function(){ var C=self.RitualCue; if(!C) return; var b=C.build, n=0; C.build=function(){ n++; if(n%40===7) throw new Error('엔진 시험 오류 '+n); return b.apply(this, arguments); }; })();"; await rt.fulfill({ status: 200, contentType: 'text/javascript', body }); });
-  await pg.goto(`${BASE}/order-audit.html`); await pg.waitForTimeout(2500);
+  await pg.goto(`${BASE}/order-audit.html`);
+  /* [AUDIT_WAIT_LEDE_1130 J-1129-186] 고정 2.5초 대신 머리 글이 엔진 결과로 바뀔 때까지(«개예요» 또는 «못 불러왔어요») 최대 60초 기다린다(실측 약 0.5초).
+     이 칸이 빨강이던 진짜 까닭은 시간이 아니라 화면 고장이었다 — order-audit 이 사라진 DECLWHO 를 읽어 «엔진을 못 불러왔어요»에 멈춰 있었다([AUDIT_DECLWHO_1130]).
+     못 바뀌면 그대로 읽어 빨강(못 잰 것을 통과로 세지 않는다) */
+  const _t0 = Date.now(); try { await pg.waitForFunction(() => /개예요|못 불러왔어요/.test(((document.querySelector('.lede') || {}).textContent || '') + ((document.getElementById('list') || {}).textContent || '')), null, { timeout: 60000 }); } catch (e) {}
   const t = await pg.evaluate(() => (document.querySelector('.lede') || {}).textContent || '');
+  console.log('   (order-audit 머리 글까지 ' + (Date.now() - _t0) + 'ms)');
   ok('③ order-audit — 엔진이 던진 조합 수와 첫 글을 머리에 적는다(#34)', /★엔진 오류 \d+건 · 그 조합의 자리는 이 목록에서 빠졌어요 · 첫 글: .*엔진 시험 오류/.test(t), t.slice(0, 200));
   await ctx.close();
 });

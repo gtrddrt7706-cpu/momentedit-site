@@ -91,7 +91,7 @@ await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const BASE = 'http://12
 async function page(st, vw, opt) {
   opt = opt || {}; const posts = [];
   const ctx = await br.newContext({ viewport: { width: vw, height: vw < 500 ? 844 : 900 }, deviceScaleFactor: opt.dsf || 1, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
-  await ctx.addInitScript("window.__ME_PREVIEW_GUARD_TEST_OFF = true; try{ localStorage.setItem('me_token','TOK'); localStorage.setItem('me_ledtip_v1','o'); }catch(e){}" + (opt.seen ? `try{ localStorage.setItem('me_prephub_seen_ME-TEST', ${JSON.stringify(JSON.stringify(opt.seen))}); }catch(e){}` : ''));
+  await ctx.addInitScript("window.__ME_PREVIEW_GUARD_TEST_OFF = true; window.__PREPCHK_FORCE = false; try{ localStorage.setItem('me_token','TOK'); localStorage.setItem('me_ledtip_v1','o'); }catch(e){}" + (opt.seen ? `try{ localStorage.setItem('me_prephub_seen_ME-TEST', ${JSON.stringify(JSON.stringify(opt.seen))}); }catch(e){}` : ''));
   await ctx.route('**/*', async (rt) => { const u = rt.request().url();
     if (u.includes('script.google.com') || u.includes('script.googleusercontent.com')) { let p = {}; try { p = JSON.parse(rt.request().postData() || '{}'); } catch {} posts.push(p);
       let j = { ok: true };

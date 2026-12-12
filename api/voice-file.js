@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
   let d = null, n = 0;
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
   try {
-    const r = await fetch(EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ritualFileGet', token, id }), signal: ctl.signal, redirect: 'follow' });
+    const r = await fetch(EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ritualFileGet', token, id, dl: 1 })   /* [AI_DL_OFF_1204] 내려받기 길 — GAS 가 AI 로 만든 소리는 내주지 않는다(식순 화면 듣기는 dl 없이 그대로) */, signal: ctl.signal, redirect: 'follow' });
     try { d = await r.json(); } catch (e) { d = null; n = (e && e.name === 'AbortError') ? 5 : 7; }
   } catch (e) { d = null; n = (e && e.name === 'AbortError') ? 5 : 4; }
   finally { clearTimeout(t); }

@@ -74,7 +74,7 @@ function res0(t) { return { getResponseCode: () => 201, getContentText: () => t 
     vm.createContext(sb); vm.runInContext(code, sb);
     return { pend: sb._rfKeepNote({ S: { up: {} } }, { weddingDate: '2026-10-10' }, { gone: '2026-10-20', aiPend: true }), done: sb._rfKeepNote({ S: { up: {} } }, { weddingDate: '2026-10-10' }, { gone: '2026-10-20', aiGone: '2026-10-11' }) }; };
   const r = run(MP); ok('④ [VC_PEND_STAY] 파일을 지운 뒤 다시 열어도 AI 목소리가 지우는 중이면 «지우는 중이에요 · 매일 다시 지워요» 한 줄 · 다 지웠으면 없음', /지우는 중이에요 · 매일 다시 지워요/.test(r.pend) && r.done === '', r);
-  const b = brk(MP, [['if(voice.gone||!L.length) return pendP;', "if(voice.gone||!L.length) return '';"]]);
+  const b = brk(MP, [['if(voice.gone||!ALL.length) return pendP;', "if(voice.gone||!ALL.length) return '';"]]   /* [AI_DL_OFF_1204] 목록 이름 L → ALL(AI 를 뺀 L 과 나눔) */);
   ok('깨 보기 ④ — 옛 꼴이면 빨강', !!b && run(b).pend === '');
   ok('[VC_DEL_DAILY] 마이페이지에 «곧 끝나요»가 남지 않았다', !/지우는 중이에요 · 곧 끝나요/.test(MP)); }
 
@@ -141,7 +141,7 @@ try {
   const pg = await br.newPage({ viewport: { width: 390, height: 900 } }); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
   await pg.route('**/*', (rt) => rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, body: '' }));
   await pg.goto(`http://127.0.0.1:${port}/order-preview.html`, { waitUntil: 'load' }); await wait(500);
-  await pg.evaluate(() => { courseStarted = true; RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true;
+  await pg.evaluate(() => { courseStarted = true; RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */
     VC.st = { ok: true, groom: { consent: true, ready: true, left: 19 }, bride: { consent: true, ready: true, left: 19 } }; window._vc0 = () => Promise.resolve({ ok: false, error: 'x' }); });
   /* ① */
   const sc1 = () => pg.evaluate(async () => { const one = async (o, cap, cut) => { window._recProcess = () => Promise.resolve(Object.assign({ wav: new Blob(['w']), dur: 30, noisy: false, silent: false }, o));
@@ -155,7 +155,7 @@ try {
     "if(_cap) o.warn=['1분이 되어 녹음이 멈췄어요\\n끝까지 읽었는지 들어 보세요'];   if(src==='rec'&&cut&&!_cap&&!o.silent) o.warn=['녹음이 중간에 멈췄어요\\n끝까지 읽었는지 들어 보세요'];"]]));
   r = await sc1(); ok('깨 보기 ① — 옛 꼴이면 빨강', !mis && (/들어 보세요/.test(r.silentCap) || !/주변 소리/.test(r.noisyCut)), { mis, r });
   await pg.reload({ waitUntil: 'load' }); await wait(500);
-  await pg.evaluate(() => { courseStarted = true; RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; VC.st = { ok: true, groom: { consent: true, ready: false, left: 19 }, bride: { consent: true, ready: false, left: 19 } }; window._vc0 = () => Promise.resolve({ ok: false, error: 'x' }); });
+  await pg.evaluate(() => { courseStarted = true; RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ VC.st = { ok: true, groom: { consent: true, ready: false, left: 19 }, bride: { consent: true, ready: false, left: 19 } }; window._vc0 = () => Promise.resolve({ ok: false, error: 'x' }); });
   /* ② */
   const sc2 = () => pg.evaluate(() => { let asked = 0; const oa = window.ordAsk; window.ordAsk = () => { asked++; return Promise.resolve(false); };
     VC.read = { who: 'groom', take: {}, phrase: 'p', step: 1, ph: 'read', err: '' }; MK_REC = { key: 'vc:groom:1', ph: 'review', url: '', dur: 30, warn: [], t: Date.now() - 2000 }; mkDlgClose(); const a = asked, stillOpen = !!MK_REC;

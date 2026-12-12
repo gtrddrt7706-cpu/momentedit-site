@@ -38,7 +38,7 @@ async function open(w) {
   await pg.evaluate((st) => { window.__res = { ok: false, down: true, error: 'x' }; window.__makes = 0;
     window.addEventListener('message', (ev) => { const m = ev.data; if (!m || m.type !== 'momentedit:voiceClone') return; const d = m.data; if (d.op === 'make') window.__makes++;
       const back = d.op === 'status' ? st : window.__res; setTimeout(() => window.postMessage(Object.assign({ type: 'momentedit:voiceCloneDone', rid: d.rid }, JSON.parse(JSON.stringify(back))), location.origin), 30); });
-    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.on.prevideo = 1; S.vsChip = 1; opSync(); }, ST);
+    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ S.on.prevideo = 1; S.vsChip = 1; opSync(); }, ST);
   await nx(); await pg.waitForTimeout(900);
   return { ctx, pg, errs };
 }

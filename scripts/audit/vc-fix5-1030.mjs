@@ -152,7 +152,7 @@ try {
   const pg = await br.newPage({ viewport: { width: 390, height: 900 } }); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
   await pg.route('**/*', (rt) => rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, body: '' }));
   await pg.goto(`http://127.0.0.1:${port}/order-preview.html`, { waitUntil: 'load' }); await wait(500);
-  await pg.evaluate(() => { courseStarted = true; RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; window.__st = 0;
+  await pg.evaluate(() => { courseStarted = true; RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ window.__st = 0;
     window._vc0 = (op) => { if (op === 'status') window.__st++; return new Promise(() => {}); }; });
   /* ① */
   const sc1 = () => pg.evaluate(async () => { const V8 = '로그인이 풀렸어요 · 마이페이지에서 다시 로그인해 주세요 (코드 V8)', V6 = '연결이 끊겼어요 · 다시 눌러 주세요 (코드 V6)';
@@ -172,7 +172,7 @@ try {
   let mis = await pg.evaluate(REDEF('_vcErrBox', [['(lg?_reloginBtn(', '(false?_reloginBtn(']]));
   r = await sc1(); ok('깨 보기 ① — 옛 꼴(로그인 풀림에도 «지금 다시 불러오기»)이면 빨강', !mis && !r.box8, { mis, box8: r.box8 });
   await pg.reload({ waitUntil: 'load' }); await wait(500);
-  await pg.evaluate(() => { courseStarted = true; RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; window.__st = 0;
+  await pg.evaluate(() => { courseStarted = true; RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ window.__st = 0;
     window._vc0 = (op) => { if (op === 'status') window.__st++; return new Promise(() => {}); }; });
   /* ② */
   const sc2 = () => pg.evaluate(() => { VC.loading = false; VC.stErr = false; VC.read = null; VC.panel = null; VC.st = { ok: true, groom: { consent: false, ready: false, left: 19 }, bride: { consent: false, ready: false, left: 19 } };
