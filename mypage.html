@@ -1773,6 +1773,9 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     <!-- 결과물 (05) — 예식완료/결과물전달 -->
     <div class="consult-sec" id="mp_result" style="display:none"></div>
 
+    <!-- [CONSULT_PREP_CARD_1205] 상담 준비 — 상담 전(신청접수 ~ 상담확정)만 · 비어 있고 상담 2일 전부터는 상담 카드 바로 아래로 올라간다(renderPrep) -->
+    <div class="consult-sec" id="mp_prep" style="display:none"></div>
+
 
     <!-- NEXT (잠금) -->
     <div class="next-sec" id="mp_upcoming"></div>
@@ -2279,6 +2282,9 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
      칩(짧은 글 한 줄)은 굵게(600) · 카드(안에 글이 여러 줄)는 굵기를 그대로 둔다(카드 안 위계를 지키려고) · 사진 칸은 테만.
    ★진사는 칠하지 않는다 — 고른 순서 번호 · ✓ 원 · «여기로 예약» 꼬리표 · 라디오 점 같은 «점»에만 남는다([SNAP_TONE] · 넓은 면 금지).
    달력의 고른 날(.dt-day.selected)은 달력 관례대로 칠한 채 둔다(칸이 작아 테로는 안 보인다). 새 선택 칸도 이 한 벌을 쓴다. */
+.cp-lab{display:block;margin:18px 0 8px;font-family:var(--serif-ko);font-size:14px;font-weight:600;color:var(--accent);text-align:left;word-break:keep-all}   /* [CONSULT_PREP_CARD_1205] 상담 준비 칸 이름 */
+.cp-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.cp-card .cc-actions{margin-top:16px}
 .rev-chip{min-height:44px;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:var(--card-white);font-family:var(--serif-ko);font-size:13px;color:var(--sub);cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 보정 요청 칩 — 인라인 스타일에서 뺐다(44px 누름 칸) */
 /* [SEL_THIN] 안쪽 1px 겹 걷음 — 테 한 겹 */
 .inv-yn button.on,.inv-dz.sel,.dn-fpill.on,.dn-showtgl.on,.srv-opts button.on,.rev-chip.on{border-color:var(--gold-deep);border-style:solid;background:var(--gold-bg);color:var(--accent);font-weight:600}
@@ -3855,7 +3861,7 @@ var ERR_ACT={login:'L',autologin:'L',verify:'L',getMyState:'L',findCode:'L',rese
   weddingAvailability:'C',changeWeddingHold:'C',cancelWeddingHold:'C',quoteWeddingChange:'C',requestWeddingChange:'C',cancelWeddingChange:'C',requestContract:'C',requestContractResend:'C',signFittingConsent:'C',signContract:'C',
   paymentSignal:'P',midSignal:'P',balanceSignal:'P',extraRetouchSignal:'P',cardConfirm:'P',cardPayConfig:'P',saveCashReceipt:'P',saveRefundAccount:'P',
   submitResultSelection:'R',requestExtraRetouch:'R',confirmRetouch:'R',requestRevision:'R',submitSurvey:'R',
-  saveProductionBase:'S',saveProductionTrack:'S',saveInvitationDraft:'S',saveInvitationPreview:'S',publishInvitation:'S',saveDressPick:'S',pvSave:'S',pvCpnReq:'S',pvCpnCancel:'S',   /* [FM_COUPON_1116] */
+  saveProductionBase:'S',saveProductionTrack:'S',saveInvitationDraft:'S',saveInvitationPreview:'S',publishInvitation:'S',saveDressPick:'S',saveConsultPrep:'S',pvSave:'S',pvCpnReq:'S',pvCpnCancel:'S',   /* [FM_COUPON_1116] */
   snapRefUpload:'U',ritualFile:'U',pvPhoto:'U',ritualFileDel:'D',ritualFilePurgeMine:'D',snapWithdraw:'D',voiceClone:'V'};   // 서버 95_notify ERR_AREA 와 같은 글자 — 브라우저에서 난 실패도 같은 글자로
 var ERR_SESS={expired:1,invalid:1,no_token:1,tab_stale:1};   // [TAB_GUARD] tab_stale = 옛 창 · 그 사이 바뀐 답(_post) — _errGoLogin 이 _tabDrop 으로 멈춘다
 var ERR_BUSY_OLD=/^잠시 후 다시 시도해 주세요\.?( \(서버 혼잡\))?$/;   // 옛 서버의 잠금 대기 문구(서버 ERR_BUSY_RE 와 같다)
@@ -4872,7 +4878,7 @@ function renderMyPage(d){
 
   // 종료 상태(취소·노쇼·미계약)면 상세 카드 전부 숨김 — 취소 안내(NOW)+상태 배지+잠긴 단계(자물쇠)만 노출
   if (d.isException){
-    ['mp_hold','mp_consult','mp_dress','mp_fitting','mp_contract','mp_payment','mp_midpayment','mp_balance','mp_snap','mp_production','mp_result','mp_ledger'].forEach(function(id){ var el=$(id); if(el){ el.innerHTML=''; el.style.display='none'; } });
+    ['mp_hold','mp_consult','mp_dress','mp_prep','mp_fitting','mp_contract','mp_payment','mp_midpayment','mp_balance','mp_snap','mp_production','mp_result','mp_ledger'].forEach(function(id){ var el=$(id); if(el){ el.innerHTML=''; el.style.display='none'; } });
     if (REBOOK_UI_ON && d.stage==='취소' && d.consult && d.consult.rebook) renderConsult(d.consult, d.product, d);   // ★[REBOOK_1130] 관리자 취소 뒤 다시 예약 허용 — 종료 화면에서도 상담 카드(«다시 예약하기»)만 그린다 · 스위치 꺼짐이면 이 줄은 아무것도 안 한다
     if (d.stage==='취소' || d.stage==='노쇼'){ var _upx=$('mp_upcoming'); if(_upx){ _upx.innerHTML=''; _upx.style.display='none'; } }   // MPD_G2 취소·노쇼 종료 고객에게 잠긴 미래 로드맵 미노출 — 종료 안내와 모순(stageIndex=-1이라 지난 단계 필터도 꺼짐). 미계약은 재시작 여지로 유지(결정 대기함)
     else renderUpcoming(d.product, d.stageIndex, d.stageList, d.contract, d.midpayment, d.balance, d);   // 자물쇠(잠긴 단계)만 유지(미계약)
@@ -4887,6 +4893,7 @@ function renderMyPage(d){
     renderHold(_holdBannerOk ? d.hold : null);                       // 예식일 임시 고정(가예약) 상태 (①)
     renderConsult(d.consult, d.product, d);                           // 상담/촬영 (P1.5) · d = [SNAP_SIGNED_LOCK] 계약 서명 여부
     renderDress(d);                                                   // [DRESS_CARD] 드레스 미리 보기(신청접수 ~ 상담확정 · 시그니처 · 스위치 켜짐일 때만 [DRESS_APPLY_OPEN])
+    renderPrep(d);                                                    // [CONSULT_PREP_CARD_1205] 상담 준비(상담 전만 · 비면 2일 전부터 상담 카드 아래로)
     renderFitting(d.fitting, d);                                      // 드레스 시착 동의 (02-2)
     renderContractPayment(d.contract, d.payment, d);                 // 본 계약+계약금 (02-3+02-4)
     renderMid(d.midpayment, d.balance);                              // 중도금 (02-4b) + 잔금 함께결제
@@ -6291,6 +6298,56 @@ function _dstWire(box, d, demo){
     io.observe(st);
   }
   /* ★[STICKER_FINISH_1024] 마우스 올림 흔들림은 걷었다 — 올림 = 위로 1px · 안내 글(CSS) · 흔들림은 처음 한 번뿐 */
+}
+/* ★★[CONSULT_PREP_CARD_1205 2026-12-05 3-0 · CEO 15:45 승인 «신청서 덜어내기» · 글 2-0 15:47] «상담 준비» 카드 — 신청서에서 뺀 세 칸(원하는 분위기 · 중요하게 생각하는 것 · 참고 링크)을 여기서 받는다.
+   보이는 때 = 상담 전(신청접수 ~ 상담확정) · 상담 예약이 있고 취소가 아님 · 서버가 consult.prep 을 준다(재배포 전 옛 서버면 숨김 — 저장 길도 없으니까).
+   자리 = 아래쪽(#mp_prep) · 세 칸이 다 비었고 상담 2일 전(오늘 · 내일 · 모레)이면 상담 카드 바로 아래로 끌어올린다(화면만 · 알림 없음 · 3-0 ⑥).
+   저장 = saveConsultPrep {mood, prio[], links[]}(서버 CONSULT_PREP_1205 · 세 칸 늘 같이). 중요한 것은 서버가 신청서 여덟 낱말만 받는다 → 자유 글 대신 그 여덟 칩(여럿 고르기).
+   링크는 붙여 넣은 글에서 http(s) 주소만 두 개까지 꺼낸다. */
+var PREP_STAGES=['신청접수','상담확정'];
+var PREP_PRIO=['기록의 완성도 (스냅·영상)','하나로 통합된 준비','투명한 단일 가격','프라이빗한 분위기','가족·어른을 위한 예우','군더더기 없는 본질적인 예식','멀리 계신 분과의 연결 (디지털 참석)','감각적인 공간·연출'];   // 서버 CONSULT_PREP.prio 와 같은 목록(scripts/audit/consult-prep-card.mjs 가 대조)
+function _prepEmpty(pp){ return !pp || (!String(pp.mood||'').trim() && !(pp.prio||[]).length && !(pp.links||[]).length); }
+function _prepDaysTo(c){   // 상담일까지 남은 날(오늘 0) · 못 읽으면 null — c.date = «2026년 12월 7일 (월)»
+  var m=String((c&&c.date)||'').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); if(!m) return null;
+  var t=new Date(+m[1], +m[2]-1, +m[3]), n=new Date(); n=new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  return Math.round((t-n)/86400000);
+}
+function _prepLinks(v){ return (String(v||'').match(/https?:\/\/[^\s<>"']+/gi)||[]).filter(function(x,i,a){ return a.indexOf(x)===i; }).slice(0,2); }
+function renderPrep(d){
+  var box=$('mp_prep'); if(!box) return;
+  var c=d&&d.consult, pp=c&&c.prep;
+  if(!pp || d.isException || PREP_STAGES.indexOf(d.stage)<0 || !c.status || c.status==='취소'){ box.style.display='none'; box.innerHTML=''; return; }
+  /* 자리 — 비었고 상담 2일 전부터면 상담 카드(#mp_consult · 드레스 자리 #mp_dress) 바로 아래 · 아니면 제자리(#mp_result 아래) */
+  var dd=_prepDaysTo(c), up=_prepEmpty(pp) && dd!=null && dd>=0 && dd<=2;
+  var anchor=up ? $('mp_dress') : $('mp_result');
+  if(anchor && anchor.parentNode && anchor.nextElementSibling!==box) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+  var pr=(pp.prio||[]).slice(), ln=(pp.links||[]).join('\n');
+  box.style.display='';
+  box.innerHTML='<div class="consult-card cp-card">'
+    +'<div class="cc-eyebrow en-22">Prepare</div>'
+    +'<div class="cc-title">상담 준비</div>'
+    +'<div class="cc-sub">상담 전에 남겨 주시면 디렉터가 미리 읽고 준비해 둘게요. 비워 두셔도 상담은 그대로 진행돼요.</div>'
+    +'<label class="cp-lab" for="mp_cpMood">원하는 분위기</label>'
+    +'<textarea class="cc-input" id="mp_cpMood" maxlength="300" rows="2" style="min-height:74px" placeholder="예: 차분하고 따뜻하게, 자연광이 많았으면 해요">'+escapeHtml(pp.mood||'')+'</textarea>'
+    +'<div class="cp-lab" id="mp_cpPrioL">가장 중요하게 생각하는 것</div>'
+    +'<div class="cp-chips" role="group" aria-labelledby="mp_cpPrioL">'+PREP_PRIO.map(function(x){ var on=pr.indexOf(x)>=0; return '<button type="button" class="rev-chip'+(on?' on':'')+'" data-cpprio="'+escapeHtml(x)+'" aria-pressed="'+(on?'true':'false')+'">'+escapeHtml(x)+'</button>'; }).join('')+'</div>'
+    +'<label class="cp-lab" for="mp_cpLinks">참고 링크</label>'
+    +'<textarea class="cc-input" id="mp_cpLinks" rows="2" style="min-height:64px" autocomplete="off" placeholder="인스타그램 · 핀터레스트 · 블로그 링크를 붙여 넣어 주세요">'+escapeHtml(ln)+'</textarea>'
+    +'<div class="cc-actions"><button type="button" class="cc-btn" id="mp_cpSave">저장</button></div>'
+    +'<div id="mp_cpMsg" class="cc-mini" style="min-height:14px;margin-top:9px" aria-live="polite"></div>'
+    +'</div>';
+  [].forEach.call(box.querySelectorAll('[data-cpprio]'), function(b){ b.addEventListener('click', function(){ var on=!b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false'); }); });
+  $('mp_cpSave').addEventListener('click', function(){
+    var btn=$('mp_cpSave'), msg=$('mp_cpMsg');
+    var mood=($('mp_cpMood').value||'').trim(), raw=($('mp_cpLinks').value||'').trim(), links=_prepLinks(raw);
+    var prio=[].map.call(box.querySelectorAll('[data-cpprio].on'), function(b){ return b.getAttribute('data-cpprio'); });
+    if(raw && !links.length){ msg.style.color='var(--seal)'; msg.textContent='링크는 http로 시작하는 주소로 붙여 넣어 주세요.'; return; }
+    btn.disabled=true; btn.textContent='저장 중…';
+    _act({ p:{action:'saveConsultPrep', token:getToken(), mood:mood, prio:prio, links:links}, L:'S', base:'상담 준비를 저장하지 못했어요 · 다시 눌러 주세요',
+      done:function(st){ var q=st&&st.consult&&st.consult.prep; return !!q && String(q.mood||'')===mood && (q.links||[]).join('\n')===links.join('\n'); },
+      ok:function(){ msg.style.color='var(--gold-deep)'; msg.textContent='저장했어요. 상담 전까지 언제든 고치실 수 있어요.'; btn.disabled=false; btn.textContent='저장'; $('mp_cpLinks').value=links.join('\n'); },
+      fail:function(line){ msg.style.color='var(--seal)'; _errSet(msg, line); btn.disabled=false; btn.textContent='저장'; } });
+  });
 }
 function renderDress(d, boxArg){
   /* ★★[DRESS_STICKER 2026-10-24 코워크 설계 명세] 따로 있던 «드레스 미리 보기» 카드는 걷었다 — 단추는 상담 카드 안내 블록의 스티커(_dstHtml · renderConsult)다.
