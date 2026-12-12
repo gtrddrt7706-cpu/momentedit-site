@@ -1465,7 +1465,8 @@
     "assets/audio/_src/153_narr-candle-in-mothers-ex4/0.flac",
     "assets/audio/_src/153_narr-candle-in-mothers-ex4/1.flac",
     "assets/audio/_src/153_narr-candle-in-mothers-ex4/2.flac",
-    "assets/audio/_src/153_narr-candle-in-mothers-ex4/3.flac"
+    "assets/audio/_src/153_narr-candle-in-mothers-ex4/3.flac",
+    "assets/audio/_src/153_narr-candle-in-mothers-ex4/4.flac"
    ],
    "voice": "우성",
    "tempo": null,
@@ -2243,7 +2244,8 @@
    "src": [
     "assets/audio/_src/191_narr-candle-in-fathers-ex4/0.flac",
     "assets/audio/_src/191_narr-candle-in-fathers-ex4/1.flac",
-    "assets/audio/_src/191_narr-candle-in-fathers-ex4/2.flac"
+    "assets/audio/_src/191_narr-candle-in-fathers-ex4/2.flac",
+    "assets/audio/_src/191_narr-candle-in-fathers-ex4/3.flac"
    ],
    "voice": "우성",
    "tempo": null,
@@ -2876,7 +2878,8 @@
    "sha256": "77ab4d0b6f8171e6a1db58acd5c0087810b1cc531a3f8296f9fc4ce9d20b6667",
    "src": [
     "assets/audio/_src/224_narr-candle-in-others-ex4/0.flac",
-    "assets/audio/_src/224_narr-candle-in-others-ex4/1.flac"
+    "assets/audio/_src/224_narr-candle-in-others-ex4/1.flac",
+    "assets/audio/_src/224_narr-candle-in-others-ex4/2.flac"
    ],
    "voice": "우성",
    "tempo": null,
