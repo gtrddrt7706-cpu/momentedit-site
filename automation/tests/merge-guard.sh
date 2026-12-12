@@ -1410,10 +1410,10 @@ chk '오픈 전 사전 예약 · 오픈 뒤 6개월 안 계약 한정' index.htm
 nochk '오픈 후 6개월 계약 한정' index.html
 nochk '오픈 후 6개월 계약 한정' api/_kb.js
 nochk '>2027 상반기 계약 한정<' index.html
-chk '의상 시착 +1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>보정 셀렉트 +10장</span>' index.html 1   # [NO_2BU_1212] 2부 드레스 뺌 · 보정 +10   # [HOME_DETAIL_R2_1130 #3] 글자 그대로 · «·»만 감싸 폰에서 숨김
+chk '드레스 시착 +1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>보정 셀렉트 +10장</span>' index.html 1   # [NO_2BU_1212] 2부 드레스 뺌 · 보정 +10   # [HOME_DETAIL_R2_1130 #3] 글자 그대로 · «·»만 감싸 폰에서 숨김
 chk '오픈 뒤 6개월 안 계약' index.html 1
-chk '오픈 전 사전 예약 · 의상 시착 +1벌 · 보정 셀렉트 +10장 /' api/_kb.js 1   # [NO_2BU_1212]
-chk '의상 시착 +1벌 · 보정 셀렉트 +10장, 오픈 뒤' assets/advisor-kb.js 1   # [NO_2BU_1212]
+chk '오픈 전 사전 예약 · 드레스 시착 +1벌 · 보정 셀렉트 +10장 /' api/_kb.js 1   # [NO_2BU_1212]
+chk '드레스 시착 +1벌 · 보정 셀렉트 +10장, 오픈 뒤' assets/advisor-kb.js 1   # [NO_2BU_1212]
 nochk '보정 셀렉트 +10장(약 35만 원 상당)' assets/advisor-kb.js
 # DAYWEAR_HOLD_1205 (CEO 15:59 · 대표님 정하기 전 임시): AI 상담은 당일 드레스 벌 수 · 추가 비용을 숫자로 말하지 않는다 · 시착과 섞지 않는다
 chk 'DAYWEAR_HOLD_1205' api/_kb.js 1
@@ -25395,7 +25395,7 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/console-smr-1130.mjs
 # ★★[RITE_PACK_1130 2026-11-30 6-0 설계 검토 통과 J-1129-173 ③-3] 예식 팩(오프라인) — 스위치 ?rpk=1 로만(꺼짐 = 지금 화면 · 소리 그대로) · 나레이션은 엔진 목록(file · alt · rescue)을 이 기기 IndexedDB 에 두고 큐 슬러그로 CLIPS 에 물린다
 #   두 분 목록 파일(입장 곡 · 입장 반주 · 축가 반주)은 GAS 답 받는 길 한 곳에서 두고 끊기면 둔 답으로 · 빠진 것은 시작 전 한 번(막지 않음) · 영상 · 서비스 워커는 없다(6-0 결정 1 · 3) · 설계 docs/handoff/rite-pack-design.md
 chk 'RITE_PACK_1130' console.html 3
-chk "var RPK_ON = !GUEST && MODE !== 'preview' && QS.get('rpk') === '1'" console.html 1   # 스위치 — 꺼져 있으면 지금 그대로
+chk "var RPK_ON = !GUEST && MODE !== 'preview' && QS.get('rpk') !== '0'" console.html 1   # [RPK_ON_1212] 기본 켜짐 · ?rpk=0 으로 끔 · 고객 미리 듣기(GUEST) · preview 에는 안 켜짐
 chk "return RitePack.attach(L, CLIPS, RF_OWN, RF_ORIG, null, RPK.url);" console.html 1   # 팩 → CLIPS(빼면 끊긴 날 나레이션이 서버로 가 멈춤)
 chk 'RITE_PACK_SLUG' assets/rite-pack.js 2   # 큐 슬러그로 짝(파일 이름에서 떼면 예시 문구 파일 4곳 멈춤 · 11/30 실측)
 chk 'RITE_PACK_MEXP' assets/rite-pack.js 1   # 팩 표 지울 날(없으면 다음 날 열 때 지워져 «안 받음»)
@@ -25762,6 +25762,27 @@ chk "  if (esdSong(c)) return '';   // ★\[SONG_ONLY_1205\]" console.html 1   #
 chk 'SONG_ONLY_1205' scripts/audit/song-only.mjs 1
 chk "{ name: i, tests: '[^']*song-only" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/song-only.mjs >/dev/null 2>&1; _so=$?; if [ "$_so" = 1 ]; then echo 'FAIL song-only: 당일 콘솔 곡만 장면(사회자 날 입장 A~F 장면 · 목소리 0 · 나레이션 요청 0 · 안내 목소리 판 그대로 · 두 분 입장 인사 걷기 · «입장 곡만» 칩 · 곡 없는 날)이 깨졌습니다 — node scripts/audit/song-only.mjs'; fail=1; fi; fi
+# ★★[CON_REMAIN_1205 · CON_FADE_BTN_1205 · CON_PRECHECK_1205 2026-12-05 6-0 · 2-0 18:27 화면 정함] 당일 콘솔 현장 준비 셋 — ③ 진행 막대 아래 «지난 · 남은»(30초 이하 인장색 · 사람 순서 «약 N분») · ④ «서서히 줄이기 3초 · 음악만»(.sub3 넷째 · 끝나면 «음악만 멈춤» 켜짐 · 말은 그대로) · ⑨ 예식 전 점검 한 장(?pck=1 · 현장 판만)
+#   동작은 con-prep 이 잰다(브라우저 · CI 칸 i · 깨 보기 16개 빨강 확인)
+chk 'CON_REMAIN_1205' console.html 5
+chk 'CON_FADE_BTN_1205' console.html 9
+chk 'CON_PRECHECK_1205' console.html 4
+chk "t.textContent = '남은 ' + fmt(left); t.classList.toggle('low', left <= 30); var pg = \$('#nProg'); if (pg) pg.classList.toggle('low', left <= 30); }" console.html 1   # 남은 시간 · 30초 이하 = 점 · 막대만 인장색(2-0 12/12)
+chk "body:not(.guest) #nProg.low i{background:var(--seal)}" console.html 1   # [2-0 12/12] 글은 밝은색 · 인장색은 점 6px · 막대 채움만
+nochk "body:not(.guest) #nTo.low{color:var(--seal)}" console.html   # 글에 인장색 금지(대비 4.5:1)
+chk "if (gr && gr.width && innerWidth >= 900) { el.style.left = Math.round(gr.left + gr.width / 2) + 'px'; el.style.bottom = Math.round(innerHeight - gr.top + 12) + 'px'; }" console.html 1   # [2-0 12/12] PC 알림 «다음» 위 가운데
+chk "\$('#pckCnt').textContent = vis.length + '개 중 ' + okN + '개 끝';" console.html 1   # [2-0 12/12] 점검 진행 한 줄
+chk "if (phase === 'live' && c && c.live && !(progS && progS.done)) { var e = +c.live.est || 0; t.textContent = e > 0 ? '사람 순서 · 약 '" console.html 1   # 사람 순서는 어림만
+chk '<button id="bFade" type="button">서서히 줄이기<small>3초 · 음악만</small></button>' console.html 1
+chk "g.linearRampToValueAtTime(0.0001, n + FADE_S);" console.html 1   # 음악 마스터만 3초에
+chk "if (FADE.u >= 1) { clearInterval(FADE.iv); FADE.on = false; FADE.u = 0; muted = false; \$('#bMute').onclick(); }" console.html 1   # 끝나면 «음악만 멈춤» 켜짐
+chk "  if (FADE.on) { fadeStop(); muted = false; }   // \[CON_FADE_BTN_1205\]" console.html 1   # 줄이는 중 «음악만 멈춤» = 바로 멈춤
+chk "var PCK_ON = !GUEST && MODE === 'console' && QS.get('pck') === '1';" console.html 1   # 현장 판 · 스위치 꺼진 채
+chk "  if (pckGate()) return;   // \[CON_PRECHECK_1205\]" console.html 1
+chk "\$('#pckGo').disabled = !all;" console.html 1   # 보이는 줄이 다 ✔ 일 때만
+chk 'CON_PRECHECK_1205' scripts/audit/con-prep.mjs 1
+chk "{ name: i, tests: '[^']*con-prep" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/con-prep.mjs >/dev/null 2>&1; _cp=$?; if [ "$_cp" = 1 ]; then echo 'FAIL con-prep: 당일 콘솔 현장 준비 셋(남은 시간 · 서서히 줄이기 · 예식 전 점검)이 깨졌습니다 — node scripts/audit/con-prep.mjs [CON_REMAIN_1205 · CON_FADE_BTN_1205 · CON_PRECHECK_1205]'; fail=1; fi; fi
 # ★[HOME_NO_TEST_1205 2026-12-05 COO 승인 · 3-0 확인] 관리 화면 홈에서 시험 고객(이름 시험 · 테스트 · 낱말 test + TEST_SEND_CODE) 빼기 · 검색 · 상세 · 알림 · 고객 화면은 그대로
 chk 'custRows = custRows.filter(function (rv) {   // \[HOME_NO_TEST_1205\]' automation/admin/admin.gs 1
 chk 'testHidden: Object.keys(_tsCodes).length,' automation/admin/admin.gs 1
@@ -26048,6 +26069,10 @@ nochk '식당 인사 때' index.html
 chk '추가 시착 5만<span class="he-mo"> ·</span><br class="he-pc"> 추가 보정 20만 원 기준' index.html 1   # [NO_2BU_1212] 2-0 19:27 근거 줄
 nochk '2부에도 단정하게' assets/dress-refs.js
 nochk '2부와 스냅' assets/dress-refs.js
+# ★[DRESS_WORD_1204 · COO 12/12 3-10 짚음] 홈 혜택 칸 · 상담 지식도 계약서 · 동의서와 같은 낱말 «드레스 시착»
+nochk '의상 시착 +1벌' index.html
+nochk '의상 시착 +1벌' api/_kb.js
+nochk '의상 시착 +1벌' assets/advisor-kb.js
 # ★[NO_PART2_1212 2026-12-12 대표님 «왜 자꾸 2부 드레스라는 거야? 우리는 2부가 없잖아»] 사전 예약 혜택 = 시착 +1벌 · 보정 +10장 · 당일 드레스 1벌 · «2부 드레스» 말 0
 nochk '2부 드레스' contract/v1-1.html
 nochk '2부 드레스' mypage.html
