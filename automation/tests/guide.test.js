@@ -23,7 +23,9 @@ sb.Utilities = { getUuid: () => 'abcdef0123456789abcdef0123456789', formatDate: 
 
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) { pass++; console.log('  ok   ' + m); } else { fail++; console.log('  FAIL ' + m + (d !== undefined ? ('  →  ' + JSON.stringify(d)) : '')); } };
-const fresh = () => { DB = { C1: { 개인코드: 'C1', 상품타입: '시그니처', 현재단계: '제작중', 신랑이름: '정희준', 신부이름: '미쿠', 예식일: '2026-11-07', eventId: 'ev_abc', 안내공유토큰: '', 좌석공유토큰: 'Sxxxxxxxxxxxxxx1', 제작임시저장: '' } }; TOK = { t1: 'C1' }; };
+/* ★[GUIDE_TEST_DATE_1212] 예식일을 고정 날짜(2026-11-07)로 두면 예식 후 자동 만료(_guideCloseInfo)가 지나는 날부터 시험이 깨진다(12/12 main guard 빨강) — 늘 오늘 + 20일 */
+const EVD = (() => { const d = new Date(Date.now() + 20 * 864e5); return d.toISOString().slice(0, 10); })();
+const fresh = () => { DB = { C1: { 개인코드: 'C1', 상품타입: '시그니처', 현재단계: '제작중', 신랑이름: '정희준', 신부이름: '미쿠', 예식일: EVD, eventId: 'ev_abc', 안내공유토큰: '', 좌석공유토큰: 'Sxxxxxxxxxxxxxx1', 제작임시저장: '' } }; TOK = { t1: 'C1' }; };
 
 console.log('── 하객 안내 허브 ──');
 
@@ -48,7 +50,7 @@ DB.C1.제작임시저장 = JSON.stringify({
   seatDraft: { tables: [{ name: '테이블 1', side: 'L', seats: ['김하객'] }] }
 });
 const gv = sb.handleGuideView({ g: 'Gyyyyyyyyyyyyyy1' });
-ok(gv.ok && gv.guide.groom === '정희준' && gv.guide.date === '2026-11-07', '4 부부 이름·예식일');
+ok(gv.ok && gv.guide.groom === '정희준' && gv.guide.date === EVD, '4 부부 이름·예식일');
 ok(gv.guide.venue === undefined && gv.guide.dress === undefined, '5 오시는 길·드레스코드 미반환(섹션 폐지)');
 ok(gv.guide.dining.rtime === '오후 1시' && gv.guide.dining.rname === '정희준', '5b 식사 예약 시간·예약자 반환(종료 후 집결 안내)');
 ok(gv.guide.dining.on && gv.guide.dining.pick === '소반' && gv.guide.dining.restos.length === 1 && gv.guide.dining.spots.length === 1, '6 다이닝(대표·식사·가볼곳)');

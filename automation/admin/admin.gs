@@ -502,6 +502,10 @@ function morningBriefData_() {
       var ps = x.picks.map(function (id, i) { return (x.pickNames[i] ? x.pickNames[i] + ' ' : '') + '(' + id + ')'; }).join(' · ');
       return (x.time + ' ' + x.names).trim() + ' · ' + ps + (x.dup && x.dup.length ? ' · 같은 날 겹침 ' + x.dup.join(', ') : '') + (x.memo ? '\n  남긴 말: ' + String(x.memo).replace(/\s+/g, ' ') : '');
     });
+  /* [CONSULT_PREP_1205] 내일 상담 · 상담 준비 비어 있음 — 고객 알림은 보내지 않고(3-0 ⑤ 가) 디렉터가 상담 전에 알게 · 코드 · 시각만 */
+  var tomorrowPrepEmpty = (d.prepEmptyUpcoming || []).filter(function (x) { return x.ymd === _tmr; })
+    .sort(function (a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); })
+    .map(function (x) { return (x.time + ' ' + x.code).trim(); });
   var q = d.queue.urgent.concat(d.queue.normal);
   var byKind = {};
   q.forEach(function (it) { byKind[it.kind] = (byKind[it.kind] || 0) + 1; });
@@ -511,7 +515,7 @@ function morningBriefData_() {
   var prepDue = (d.prepDue || []).map(function (x) {
     return x.code + ' · 예식 D-' + x.dday + ' · ' + x.rows.map(function (r) { return r.name + '(' + (r.left === 0 ? '오늘 마감' : _md(r.due) + ' 마감') + ')'; }).join(' · ');
   });
-  return { todays: todays, tomorrowDress: tomorrowDress, total: d.counts.total, urgent: d.counts.urgent, kindLine: kindLine, prepDue: prepDue,
+  return { todays: todays, tomorrowDress: tomorrowDress, tomorrowPrepEmpty: tomorrowPrepEmpty, total: d.counts.total, urgent: d.counts.urgent, kindLine: kindLine, prepDue: prepDue,
     urgentNames: d.queue.urgent.slice(0, 6).map(function (it) { return it.names + '·' + it.kind; }) };
 }
 
@@ -748,6 +752,7 @@ function adminHome() {
      이미 메모리에 올린 bookRows 를 한 번 더 도는 대신 같은 순회에서 모은다 — 시트 읽기는 늘지 않는다.
      ★morningBriefData 가 따로 훑던 같은 계산을 여기로 합쳤다. 화면과 아침 메일이 한 원천을 본다. */
   var todayConsults = [];
+  var prepEmptyRows = [];   // [CONSULT_PREP_1205] 확정된 상담 중 오늘 이후 · 상담 준비 세 칸이 모두 빈 행 — 아침 보고 «내일 상담 · 상담 준비 비어 있음»(코드 · 시각만)
   var dressRows = [];   // [DRESS_ADMIN_ROWS] 확정된 상담 중 오늘 이후 · 시착 준비를 고른 행 — 관리자 줄(작은 사진 · 이름 · 같은 날 겹침)과 아침 보고(내일)가 같이 쓴다
   bookRows.forEach(function (rv) {
     var code = String(bget(rv, '개인코드') || '').trim().toUpperCase(); if (code) bookMap[code] = rv;
@@ -755,6 +760,10 @@ function adminHome() {
     if ((_tcSt === ST.APPROVED || _tcSt === ST.CONFIRMED) && _ymdOf(bget(rv, '선택날짜')) === today) {
       todayConsults.push({ time: String(bget(rv, '선택시간') || '').trim(),
         names: _names(bget(rv, '성함(신랑)'), bget(rv, '성함(신부)')), code: code });
+    }
+    if ((_tcSt === ST.APPROVED || _tcSt === ST.CONFIRMED) && code && typeof _consultPrepEmpty_ === 'function') {   // [CONSULT_PREP_1205]
+      var _py = _ymdOf(bget(rv, '선택날짜'));
+      if (_py && _py >= today && _consultPrepEmpty_({ get: function (h) { return bget(rv, h); } })) prepEmptyRows.push({ code: code, ymd: _py, time: String(bget(rv, '선택시간') || '').trim() });
     }
     if ((_tcSt === ST.APPROVED || _tcSt === ST.CONFIRMED) && code && typeof _dressParse_ === 'function') {
       var _dv = _dressParse_(bget(rv, '시착준비')), _dy = _ymdOf(bget(rv, '선택날짜'));
@@ -1348,6 +1357,7 @@ function adminHome() {
     ok: true, name: name, today: today,
     testHidden: Object.keys(_tsCodes).length,   // [HOME_NO_TEST_1205] 홈에서 뺀 시험 고객 수
     todayConsults: todayConsults,   // [TODAY_CONSULT] 오늘 상담 — 화면(관리자 홈)과 아침 메일이 함께 쓴다
+    prepEmptyUpcoming: prepEmptyRows,   // [CONSULT_PREP_1205] 확정 상담 중 상담 준비가 빈 것(오늘 이후) — 아침 보고 «내일 상담 · 상담 준비 비어 있음»
     dressUpcoming: dressRows,       // [DRESS_ADMIN_ROWS] 확정 상담 중 시착 준비를 고른 것(오늘 이후) — 아침 보고 «내일 상담 · 준비할 드레스»
     queue: { urgent: urgent, normal: normal },
     counts: { total: urgent.length + normal.length, urgent: urgent.length },
