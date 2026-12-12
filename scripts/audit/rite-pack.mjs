@@ -84,6 +84,10 @@ ok('④-1 본문 받다 끊기면 L6(이 기기 M4 아님 · 6-0 #1937 검토)',
 const fr4 = await P.fetchNarr([{ kind: 'n', key: 'n|x', file: 'x', url: '/x', slug: 'x' }], { fetch: () => Promise.resolve(Object.assign({ blob: () => new Promise(() => {}) }, okH)), ms: 50 });
 ok('④-1 머리만 오고 본문에서 멈추면 한도에서 L5(한도는 본문까지)', fr4.fail.length === 1 && fr4.fail[0].code === 'L5', JSON.stringify(fr4));
 
+/* ④-2 [RPK_ON_1212] 콘솔 스위치 줄 — 기본 켜짐 · ?rpk=0 으로 끔(한 줄 되돌리기) */
+{ const co = fs.readFileSync(path.join(ROOT, 'console.html'), 'utf8');
+  ok("④-2 콘솔 스위치 — QS.get('rpk') !== '0'(기본 켜짐) · 손님(GUEST) · preview 는 그대로 빠짐", /var RPK_ON = !GUEST && MODE !== 'preview' && QS\.get\('rpk'\) !== '0'/.test(co) && !/QS\.get\('rpk'\) === '1'/.test(co)); }
+
 /* ⑤ 지킬 것 — 1단계는 서비스 워커 없음(6-0 결정 3) · 관리 GAS 는 부르지 않는다(7부 함수 · 읽기는 콘솔 길 그대로) */
 const src = fs.readFileSync(path.join(ROOT, 'assets/rite-pack.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 ok('⑤ 서비스 워커 · Cache Storage 를 쓰지 않는다(1단계)', !/serviceWorker|caches\./.test(src));
@@ -225,7 +229,7 @@ if (process.argv.includes('--guard')) {
     /* ① 스위치 꺼짐 — main 판과 요청 · 화면이 같다 */
     if (!MAIN) ok('⑧① main 판을 못 읽음(origin/main)', false);
     else {
-      const a = await open('console-main.html', SV, ''), b = await open('console.html', SV, '');
+      const a = await open('console-main.html', SV, 'rpk=0&'), b = await open('console.html', SV, 'rpk=0&');   /* [RPK_ON_1212] 끄는 길 = ?rpk=0(옛 판도 rpk=0 이면 꺼짐) */
       const norm = (L) => L.map((x) => x.replace('/console-main.html', '/console.html')).filter((x) => x !== '/assets/rite-pack.js').sort().join('\n');
       const vb = await b.pg.evaluate(() => ({ fetchNative: /\[native code\]/.test(String(window.fetch)), sec: document.getElementById('rpkSec').hidden, on: window.__rpk().on, rf: window.__rfState() }));
       const va = await a.pg.evaluate(() => ({ rf: window.__rfState() }));
@@ -236,6 +240,10 @@ if (process.argv.includes('--guard')) {
       ok('⑧① 스위치 꺼짐 — 정석 끝까지 · 멈춤 main 과 같다(둘 다 0) · 페이지 오류 0', ra.end && rb.end && !ra.stalls.length && !rb.stalls.length && !a.errs.length && !b.errs.length, JSON.stringify({ ra, rb, e: a.errs.concat(b.errs).slice(0, 3) }));
       await a.ctx.close(); await b.ctx.close();
     }
+    /* ①-2 [RPK_ON_1212] 대표님 «추천대로» 12/12 — 아무 표시 없이 열면 켜짐 · 고객 미리 듣기(embed=1)는 안 켜짐 */
+    { const d = await open('console.html', S0, ''); const v = await d.pg.evaluate(() => ({ on: window.__rpk().on, sec: !document.getElementById('rpkSec').hidden, wrapped: !/\[native code\]/.test(String(window.fetch)) })); await d.ctx.close();
+      const g = await open('console.html', S0, 'embed=1&'); const vg = await g.pg.evaluate(() => ({ on: window.__rpk ? window.__rpk().on : false, sec: document.getElementById('rpkSec') ? !document.getElementById('rpkSec').hidden : false })); await g.ctx.close();
+      ok('⑧①-2 기본 켜짐 — ?rpk 없이 열면 팩 켜짐 · 팩 칸 보임 · GAS 받기 길 감쌈 / 고객 미리 듣기(embed=1)는 꺼짐', v.on === true && v.sec && v.wrapped && vg.on === false && !vg.sec, JSON.stringify({ v, vg })); }
     /* ② 두 분 파일이 팩을 이긴다 — 전날 팩(나레이션 g0 자리 포함) → 다음 날 열면 CLIPS = 두 분 소리 · 팩 나레이션은 대신(RF_ORIG) */
     { const d1 = await open('console.html', SV, 'rpk=1&'); await d1.pg.click('#rpkGet'); for (let z = 0; z < 60; z++) { await d1.pg.waitForTimeout(250); const s = await d1.pg.evaluate(() => window.__rpk()); if (s.m && !s.busy) break; } await d1.pg.close();
       const d2p = await d1.ctx.newPage(); await d2p.goto(`${base}/console.html?rf=TG&rpk=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(SV)).toString('base64'))}`); await d2p.waitForTimeout(3000);

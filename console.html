@@ -3241,7 +3241,7 @@ document.addEventListener('keydown', function(e){
         — 받는 쪽 코드(rfPrefetch · esdMrPrep · SMR)는 그대로 · 지울 날 = 예식 다음 날 · 예식일을 모르면 두지 않는다([VC_DEC_1030_8] 같은 규칙)
      ③ 빠진 것: 시작 전에 줄마다 · «시작»을 처음 누를 때 한 번 띄우고(막지 않음 · 6-0 결정 2) 다시 누르면 시작
      ④ 영상은 담지 않는다(③-2b 맥북 로컬 파일 · 6-0 결정 1) · 서비스 워커 없음(1단계 · 탭을 다시 열려면 인터넷 · 6-0 결정 3) */
-var RPK_ON = !GUEST && MODE !== 'preview' && QS.get('rpk') === '1' && !!window.RitePack && !!window.indexedDB;
+var RPK_ON = !GUEST && MODE !== 'preview' && QS.get('rpk') !== '0' && !!window.RitePack && !!window.indexedDB;   // ★[RPK_ON_1212 대표님 «추천대로» 12/12 · 책상 리허설 12/17] 기본 켜짐 · ?rpk=0 이면 끔(되돌리기 = 이 한 줄)
 var RPK = { m: null, busy: false, step: '', saved: {}, asked: {}, shown: false, why: '', url: {}, fresh: 0 };   // url[슬러그] = 팩이 물린 주소([RITE_PACK_FRESH])
 function rpkCk(){ return segCk(); }
 function rpkNeedN(){ var sh = MODE + '|' + RitePack.sHash(S); if (RPK.nk === sh && RPK.nl) return RPK.nl;   /* 6-0 #1937 검토 ②: 모드 칩은 S 밖(MODE)을 바꾼다 — 열쇠에 함께 */   // ★[RPK_LIGHT_1130 6-0 «켜기 전 후속» ②] 식순이 바뀔 때만 엔진을 다시 돌린다
