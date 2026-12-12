@@ -37,6 +37,7 @@ async function open(w, qs, S = S0) {
   const mob = w <= 430; const ctx = await br.newContext(mob ? { viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: SHOT ? 2 : 1 } : { viewport: { width: w, height: 900 }, deviceScaleFactor: SHOT ? 2 : 1 });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route(/script\.google\.com/, (rt) => rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: '{"result":{"ok":true}}' }));
+  if (!/(^|&)(rpk|embed)=/.test(qs)) qs += '&rpk=0';   // 6-4 예식 팩 기본 켜짐(?rpk=0 끔)과 무관하게 · 팩 줄 시험은 rpk=1 로 따로
   await p.goto(`${BASE}/console.html?${qs}&S=${SQ(S)}`, { waitUntil: 'load' }); await p.waitForTimeout(500);
   return { ctx, p, errs };
 }
