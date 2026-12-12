@@ -96,6 +96,7 @@
 
 **끝 = `origin/main` 해시가 바뀐 순간**(사장님 9/19 «작업 끝나면 바로 메인에»). 가지 푸시 · «병합하겠습니다»는 끝이 아니다.
 1. `git fetch origin main` → 최신 main 에서 가지를 세우거나 `git merge origin/main`(rebase 아님 · 남의 역사를 다시 쓰지 않는다). 충돌은 날짜가 늦은 결정이 이긴다 · 자동으로 합쳐진 줄도 주석과 코드가 맞는지 본다.
+   1-1. ★[GEN_NO_CONFLICT_1205] `deploy-marks.json` 충돌은 손으로 고르지 않는다 — 다른 파일 충돌을 푼 뒤 `node scripts/merge-deploy-marks.mjs` 한 줄(두 쪽 표식 합침 · 생성 칸 다시 만듦 · git add).
 2. 로컬 확인은 **바꾼 자리의 점검 스크립트 1 ~ 2개 + 문법 검사 + 폰 화면 한 장**만. merge-guard 전체 · `sh scripts/gate.sh`(15 ~ 20분)는 PR 마다 로컬에서 돌리지 않는다 — merge-guard 는 CI `guard` 가 돈다. 전체 게이트는 요청 몇 개를 모아서, 또는 사장님이 «검사»라고 할 때 한 번.
 3. `git push -u origin <가지>` → PR → CI 필수 칸 초록 → **그 턴 안에 내가 직접 병합**(squash · `expectedHeadSha` 40자). auto-merge 는 이 저장소(Ruleset `protect-main`)에서 안 걸린다 [AUTOMERGE_WINDOW] — 걸려고 하지 않는다.
 3-1. ★[CI_LIGHT_1205 2026-12-05 대표님 «불필요한 거 전부 없애» · «나중에 한 번에»] PR 필수 = `guard`(3 ~ 4분 · 결제 · 계약 · 로그인 · 예약 · 비밀값) · 브라우저 소리 칸 `bgm-sound` 은 야간 02:30 묶음 → 빨강이면 다음 날 아침 고침 PR · docs · `.md` · 소리 파일만 바꾼 PR 은 1분 안(전수 표 · 되살리는 법 → `docs/rules/배포.md`).

@@ -27,7 +27,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 
 const ROOT = process.cwd();
 const SRC = {};
@@ -283,15 +282,30 @@ const cur = JSON.parse(fs.readFileSync(P, 'utf8'));
      처방이 듣지 않는 빨강은 사람이 손으로 자동생성 파일을 고치게 만든다(집 규칙이 금지한 짓이다).
    그래서 표식 내용의 서명을 파일에 남기고, 달라지면 «내용이 바뀐 것»으로 친다.
    [FILE_COVER] 가 .gs 커밋마다 표식 한 줄을 요구하니, 이 서명은 .gs 변경을 그대로 따라간다. */
-const marksSig = createHash('sha256').update(JSON.stringify(cur.marks || [])).digest('hex').slice(0, 12);
-const marksSame = cur._표식서명 === marksSig;
-const same = marksSame && ['fns', 'vars', 'triggers', 'columns', 'html', 'props', 'projects']
+/* ★★[GEN_NO_CONFLICT_1205 2026-12-05 0-E «PR 마다 생성물 충돌을 모든 방이 되풀이한다»] 서명(_표식서명)을 파일에서 뺐다.
+   서명 줄과 «시각 · 해시»까지 찍던 _생성 줄은 marks 를 건드린 PR 이면 늘 둘 다 바뀌어, 나란한 두 PR 은 반드시 충돌했다
+   (최근 main 40쌍 재현: 40쌍 모두 충돌 · 덩어리 95 중 _생성 40 · _표식서명 30).
+   [MARKS_STAMP] 의 뜻(표식이 바뀌면 날짜를 새로)은 그대로 — 견줄 상대를 «파일 속 서명» 대신 «HEAD 에 커밋된 marks»로 바꿨다.
+   [MARKS_STAMP] 가 막던 막다른 빨강(이미 커밋한 뒤 [LIST_AGE] 빨강)은 아래 stale 이 푼다 — 날짜가 최근 GAS 커밋보다 낡으면 찍는다. */
+let headMarks = null;
+try { headMarks = JSON.stringify(JSON.parse(execFileSync('git', ['show', 'HEAD:deploy-marks.json'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString()).marks || []); } catch (e) { headMarks = null; }
+const marksSame = headMarks !== null && headMarks === JSON.stringify(cur.marks || []);
+const kstDay = (t) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);   /* [STAMP_KST] 찍기 · 견주기 같은 시계 */
+let newestGas = '';
+try {
+  const iso = execFileSync('git', ['log', '-1', '--format=%aI', '--', 'automation/**/*.gs', 'automation/**/*.html'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  if (iso && !Number.isNaN(Date.parse(iso))) newestGas = kstDay(Date.parse(iso));
+} catch (e) {}
+const stale = !!newestGas && String(cur._생성 || '').slice(0, 10) < newestGas;   /* [LIST_AGE] 와 같은 잣대 */
+const STAMP_RE = /^\d{4}-\d{2}-\d{2}$/;   /* [GEN_NO_CONFLICT_1205] 날짜만 — 같은 날 두 PR 은 같은 줄이라 안 겹친다 */
+const same = !stale && STAMP_RE.test(String(cur._생성 || '')) && !('_표식서명' in cur) && ['fns', 'vars', 'triggers', 'columns', 'html', 'props', 'projects']
   .every((k) => JSON.stringify(cur[k] ?? null) === JSON.stringify(PACK[k]));
 
 if (process.argv.includes('--check')) {
   if (same) { console.log(`✅ 목록 최신 — 함수 ${total} · var ${varN} · 트리거 ${triggers.length} · 컬럼 ${colN} · HTML ${html.length}벌 · 속성 ${props.length} · 별도프로젝트 ${projects.length}`); process.exit(0); }
   console.error('★deploy-marks.json 의 점검 목록이 낡았습니다 → node scripts/gen-deploy-fns.mjs 로 갱신하세요');
-  if (!marksSame) console.error('  표식(marks)이 바뀌었습니다 — 「목록 만든 때」를 새로 찍어야 합니다 [MARKS_STAMP]');
+  if (stale) console.error(`  「목록 만든 때」(${String(cur._생성 || '').slice(0, 10)})가 최근 GAS 변경(${newestGas})보다 낡았습니다 [MARKS_STAMP] [LIST_AGE]`);
+  if (!STAMP_RE.test(String(cur._생성 || '')) || '_표식서명' in cur) console.error('  _생성 은 날짜만 · _표식서명 줄은 없어야 합니다 [GEN_NO_CONFLICT_1205]');
   for (const k of ['vars', 'triggers', 'columns', 'html', 'props', 'projects'])
     if (JSON.stringify(cur[k] ?? null) !== JSON.stringify(PACK[k])) console.error(`  ${k} 가 다릅니다`);
   const before = cur.fns || {};
@@ -315,15 +329,15 @@ if (process.argv.includes('--check')) {
    ★검사를 무르게 하지 않는다. 날짜를 새로 찍는 것은 사실을 적는 일이다 — 그 목록은 정말로
      그 시각의 저장소를 읽어 만든 것이다. 다만 «돌릴 때마다 바뀌면 커밋이 지저분해진다»는
      아래 원칙은 지킨다 — 그래서 자동이 아니라 --stamp 를 준 때만 찍는다. */
-if (!same || !cur._생성 || process.argv.includes('--stamp')) {
-  let sha = '';
-  try { sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim(); } catch (e) {}
+if (!same || !marksSame || !cur._생성 || process.argv.includes('--stamp')) {
   /* ★[STAMP_KST 2026-09-25] 한국 시각으로 찍는다. 종전엔 UTC(toISOString)였는데 [LIST_AGE] 가 견주는
      커밋 날짜(git %ad)는 저자 시각(+0900)이라, 한국 자정~09시에 병합된 .gs 가 있으면 --stamp 를 돌려도
      «9/25 < 9/26» 으로 빨강이 안 풀렸다(#843 · 00:10 KST 병합 뒤 실측). 사장님·GAS 도 한국 시각을 쓴다. */
-  cur._생성 = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') + (sha ? (' · ' + sha) : '');
+  /* [GEN_NO_CONFLICT_1205] 날짜만 찍는다(시각 · 커밋 해시 뺌) — 99_contractCheck · [LIST_AGE] 는 원래 앞 10자만 읽었다.
+     하루 안에 낡지 않는다 — 날짜는 오늘보다 앞설 수 없고, 낡은 날짜는 위 stale 이 잡는다. */
+  cur._생성 = kstDay(Date.now());
 }
-cur._표식서명 = marksSig;   /* [MARKS_STAMP] 다음 실행이 «표식이 바뀌었나»를 알 수 있게 */
+delete cur._표식서명;   /* [GEN_NO_CONFLICT_1205] 서명 줄은 두지 않는다 — 견줄 상대는 HEAD 의 marks */
 Object.assign(cur, PACK);
 fs.writeFileSync(P, JSON.stringify(cur, null, 1) + '\n');
 console.log(`✅ 갱신 — 함수 ${total} · var ${varN} · 트리거 ${triggers.length} · 컬럼 ${colN} · HTML ${html.length}벌 · 속성 ${props.length} · 별도프로젝트 ${projects.length} · ${(fs.statSync(P).size / 1024).toFixed(1)}KB`);
