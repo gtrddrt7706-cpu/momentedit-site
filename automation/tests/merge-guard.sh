@@ -6067,6 +6067,7 @@ chk 'MODAL_ONE' scripts/audit/save-honesty.mjs 2
 chk 'SEAT_DRINK_NOSEND' automation/platform/80_production.gs 1
 nochk 'if (_drk.length) row.drinks' automation/platform/80_production.gs   # 전체 배치도에 음료를 다시 싣지 말 것
 chk 'SEAT_Q_MIN' automation/platform/80_production.gs 1
+chk 'GUIDE_TEST_DATE_1212' automation/tests/guide.test.js 1   # 예식일 = 오늘 + 20일(고정 날짜는 만료일이 지나면 깨진다)
 chk 'SEAT_Q_MIN' automation/tests/guide.test.js 4   # 한 글자 거절 + 두 글자 질의로 고친 자리들
 chk 'q.length < 2' automation/platform/80_production.gs 1
 chk 'ADM_LOGOUT_WIPE' admin.html 1
