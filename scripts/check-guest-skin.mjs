@@ -6,7 +6,7 @@
 //   ★「종료 코드 2 도 0 이 아니라 게이트가 막는다」는 말은 여기서 성립하지 않는다 —
 //     막을 게이트가 애초에 없다. 없는 방벽을 근거로 안심하지 말 것.
 //
-//   1) 저장소 루트에서 정적 서버를 띄운다:  python3 -m http.server 8765
+//   1) 저장소 루트에서 정적 서버를 띄운다:  python3 -m http.server 8895  (다른 포트면 PORT=… · 야간 서버와 같은 8895 [GUEST_SKIN_PORT_1213])
 //   2) node scripts/check-guest-skin.mjs         → 6조합 × 390/1280 (푸시 전엔 이걸 돌린다)
 //      node scripts/check-guest-skin.mjs quick   → 2조합 × 390 · 배지 전수 단정은 건너뜀
 //
@@ -123,7 +123,9 @@ const BED_FILE = fs.existsSync(path.join(ROOT, 'assets', 'narration', 'preview-b
 const SNAPDIR = process.env.GUEST_SNAP_DIR || '/tmp/guest-skin';
 fs.mkdirSync(SNAPDIR, { recursive: true });
 const b64 = (o) => Buffer.from(JSON.stringify(o), 'utf8').toString('base64');
-const BASE = 'http://localhost:8765/console.html?mode=preview&embed=1';
+// ★[GUEST_SKIN_PORT_1213] 옛 8765 고정이라 야간 서버(8895)에 못 붙어 9월부터 «못 쟀다(2)»로만 끝났다 · 다른 검사와 같은 PORT || 8895
+const PORT = process.env.PORT || 8895;
+const BASE = `http://localhost:${PORT}/console.html?mode=preview&embed=1`;
 
 // ★기본 S 로는 own: 경로가 한 큐도 안 걸린다 — 두 분 목소리 조합을 반드시 따로 돈다
 const COMBOS = [
@@ -154,7 +156,7 @@ try {
        둘을 같은 코드로 내면, 검사가 말할 수 있는 두 가지 다른 사실이 하나로 뭉개진다.
      ★그래도 0 은 아니다. 못 본 것을 통과로 세면 검사가 거짓말을 시작한다. */
   console.log(`✗ 로컬 서버에 못 붙었습니다(${String(e.message || e)}).`);
-  console.log('  저장소 루트에서 `python3 -m http.server 8765` 를 띄운 뒤 다시 실행하세요.');
+  console.log(`  저장소 루트에서 \`python3 -m http.server ${PORT}\` 를 띄운 뒤 다시 실행하세요.`);
   console.log('  ※ 종료 코드 2 = 재지 못했다(화면 결함 아님) · 1 = 재서 틀렸다');
   process.exit(2);
 }
