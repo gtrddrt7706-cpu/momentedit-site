@@ -83,7 +83,7 @@ r = prep({ mood: 'x'.repeat(400) + '\u0001', prio: ['투명한 단일 가격', '
 ok(cellOf('분위기·스냅').length === 300 && !/\u0001/.test(cellOf('분위기·스냅')), '2-5 분위기 300자 · 제어 문자 걷음', cellOf('분위기·스냅').length);
 ok(cellOf('중요하게여김') === '투명한 단일 가격', '2-6 중요하게 생각하는 것 = 신청서 여덟 글자만 · 겹치면 하나', cellOf('중요하게여김'));
 ok(cellOf('참고링크') === 'https://ok.example/1 / https://ok.example/2', '2-7 링크 = http(s) · 따옴표 · 300자 넘음 빼고 두 개까지 · 겹치면 하나', cellOf('참고링크'));
-ok(vm.runInContext('CONSULT_PREP.prio', sb).length === 8 && vm.runInContext('CONSULT_PREP.prio', sb).every((p) => fs.readFileSync(new URL('../../inquiry.html', import.meta.url), 'utf8').indexOf('name="priority" value="' + p + '"') > -1), '2-8 여덟 글자 = 신청서(inquiry.html) priority 값과 한 글자도 같다');
+ok(vm.runInContext('CONSULT_PREP.prio', sb).length === 8 && vm.runInContext('CONSULT_PREP.prio', sb).every((p) => (fs.readFileSync(new URL('../../mypage.html', import.meta.url), 'utf8').indexOf("'" + p + "'") > -1))   /* [INQ_TRIM_1205 · 4-1 묶음] 고르는 자리가 신청서 → 마이페이지 상담 준비 카드(PREP_PRIO)로 옮겨 감 */, '2-8 여덟 글자 = 마이페이지 상담 준비 카드(PREP_PRIO) 값과 한 글자도 같다');
 fresh({ stage: '상담확정' });
 ok(prep().ok === true, '2-9 상담확정 단계도 받는다');
 fresh({ stage: '제작중' });
@@ -127,7 +127,7 @@ ok(ref({ pick: '웨딩 플랫폼', text: '모의 플랫폼' }).ok && cellOf('경
 fresh({ ref: '' });
 r = ref({ pick: '유튜브' });
 ok(r.ok === false && cellOf('경로') === '', '3-6 다섯 갈래 밖은 거절', r);
-ok(vm.runInContext('REFERRAL_PICKS', sb).every((p) => fs.readFileSync(new URL('../../inquiry.html', import.meta.url), 'utf8').indexOf('name="referral" value="' + p + '"') > -1), '3-7 다섯 갈래 = 신청서(inquiry.html) referral 값과 같다');
+ok(vm.runInContext('REFERRAL_PICKS', sb).every((p) => fs.readFileSync(new URL('../../inquiry.html', import.meta.url), 'utf8').indexOf('data-ref="' + p + '"') > -1)   /* [INQ_TRIM_1205 · 4-1 묶음] 경로는 한 번 누르는 단추(data-ref)로 바뀜 */, '3-7 다섯 갈래 = 신청서(inquiry.html) 경로 단추(data-ref) 값과 같다');
 fresh({ ref: '', applied: new Date(Date.now() - 61 * 60000) });
 r = ref();
 ok(r.ok === false && cellOf('경로') === '', '3-8 신청한 지 1시간이 지나면 거절(완료 화면에는 로그인이 없어 개인코드로 받는다 · 문을 좁힌다)', r);
