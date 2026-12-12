@@ -2589,7 +2589,7 @@ html.tap-mode .mk-pl:focus-visible::before{outline:none!important}
   <!-- [RIT_RESTART_LOW] ④ 의 «처음부터 다시 만들기» — 아래 단추 줄보다 아래(화면 맨 끝) -->
   <div class="op-reset op-reset-low" id="opResetLow" hidden><button type="button" class="prog-reset" data-fk="opresetlow" onclick="resetAll()">처음부터 다시 만들기</button></div>
 </div>
-<script src="/assets/ritual-open.js?v=1206n1"></script><script src="/assets/decl-nar.js?v=1205on"></script><!-- [DECL_NAR_PICK_1204] 성혼 선언 «문구 고르기» 글 · 길이 한 곳 --><script src="/assets/rec-process.js?v=1030a"></script><script src="/assets/entry-scene.js?v=1201b3"></script><!-- [ENTRY_SCENE_ENGINE] 입장 «음악과 함께» 계산 한 곳(당일 콘솔과 같은 식) --><script src="/assets/entry-music.js?v=1130mo"></script><!-- [ENTRY_MUSIC_1012] 입장 음악(두 분이 고른 곡 · 크게 올라오는 자리) --><script src="/assets/bgm-slots.js?v=1123r3"></script><script src="/assets/bgm-picks.js?v=1122pf"></script><script src="/assets/narration-pad.js?v=1206n1"></script><!-- [KNOBS_1031] 나레이션 앞뒤 무음 표 --><script src="/assets/bgm-bed.js?v=1125pm"></script><script src="/assets/bgm-form.js?v=1123r3"></script><!-- [BGM_FORM_1023] 순간마다 «음악» 칸(슬롯 10 · 폼만 · 곡은 나중) --><!-- [REC_SHARED] 두 분 목소리 다듬기 한 원천 --><script src="/assets/ritual-ref.js"></script><!-- [REF_TABLE] 참고 예시 표(자동 생성) --><!-- [OPEN_COURSE] 새 코스의 순간·판·시간·알림 단일 원천(엔진·AI 상담과 같은 파일) -->
+<script src="/assets/ritual-open.js?v=1206s1"></script><script src="/assets/decl-nar.js?v=1205on"></script><!-- [DECL_NAR_PICK_1204] 성혼 선언 «문구 고르기» 글 · 길이 한 곳 --><script src="/assets/rec-process.js?v=1030a"></script><script src="/assets/entry-scene.js?v=1201b3"></script><!-- [ENTRY_SCENE_ENGINE] 입장 «음악과 함께» 계산 한 곳(당일 콘솔과 같은 식) --><script src="/assets/entry-music.js?v=1130mo"></script><!-- [ENTRY_MUSIC_1012] 입장 음악(두 분이 고른 곡 · 크게 올라오는 자리) --><script src="/assets/bgm-slots.js?v=1123r3"></script><script src="/assets/bgm-picks.js?v=1122pf"></script><script src="/assets/narration-pad.js?v=1206s1"></script><!-- [KNOBS_1031] 나레이션 앞뒤 무음 표 --><script src="/assets/bgm-bed.js?v=1125pm"></script><script src="/assets/bgm-form.js?v=1123r3"></script><!-- [BGM_FORM_1023] 순간마다 «음악» 칸(슬롯 10 · 폼만 · 곡은 나중) --><!-- [REC_SHARED] 두 분 목소리 다듬기 한 원천 --><script src="/assets/ritual-ref.js"></script><!-- [REF_TABLE] 참고 예시 표(자동 생성) --><!-- [OPEN_COURSE] 새 코스의 순간·판·시간·알림 단일 원천(엔진·AI 상담과 같은 파일) -->
 <script>
 var S={course:'open',exv:2,on:{},wine:'none',tributeSay:'long',candleWho:'mothers',freeWhat:'speech',freeLen:'3',entryScene:'look',off:{},entry:'A',welcome:'self',vow:'ok',ring:'off',declare:'1',valley:'none',letter:'each',bless:'off',
        ringwarm:'family',tribute:'flower',toast:'toast',song:'family',flash:false,   /* [CAKE_OLD_OFF_1017] 기본 판 «축배»(종전 both = 케이크와 축배) */
@@ -2624,7 +2624,7 @@ var OUT_ENTRY=ENTRY_OUT.A;   /* 갈래를 모를 때의 바탕 — 종전 문안
 var OUT_RINGWARM="반지가 모두의 손을 지나, 두 사람에게 돌아왔습니다. 담긴 마음까지 함께 왔습니다.";
 var OUT_VALLEY="어우러진 맛은, 다시 나뉘지 않지요.";
 var OUT_SONG="노래로 전한 축하였습니다. 따뜻한 박수 부탁드립니다.";
-var SONG_END="우리 두 사람을 위해 다시 한 번 큰 박수 부탁드리겠습니다.", SONG_END_FRIEND="노래해 주신 분께 뜨거운 박수 부탁드립니다.";   /* ★[SONG_BY_1018 인스타 섹션 검토 6판 63] 가족 · 친구가 부른 날(안 고른 날도) 맺는 말 사본 — 원천 D.NARR.songEndFriend · 위 SONG_END 는 «두 분이 직접»만 */   /* ★[SONG_END_1018] 새 코스 축가 맺는 말 사본 — 원천 D.NARR.songEnd(자료 TT 52) · 엔진 없이 뽑는 대본(BLOCK.song)이 쓴다 · check-ritual-mirror 가 대조 */
+var SONG_END="우리 두 사람을 위해 다시 한 번 큰 박수 부탁드리겠습니다.", SONG_END_FRIEND="진심이 가득 담긴, 따뜻한 축가였습니다. 노래해 주신 분께 다시 한번 뜨거운 박수 부탁드립니다.";   /* ★[SONG_BY_1018 인스타 섹션 검토 6판 63] 가족 · 친구가 부른 날(안 고른 날도) 맺는 말 사본 — 원천 D.NARR.songEndFriend · 위 SONG_END 는 «두 분이 직접»만 */   /* ★[SONG_END_1018] 새 코스 축가 맺는 말 사본 — 원천 D.NARR.songEnd(자료 TT 52) · 엔진 없이 뽑는 대본(BLOCK.song)이 쓴다 · check-ritual-mirror 가 대조 */
 var OUT_TOAST="편안하게 즐겨 주세요.";
 /* ★[TOAST_SCENE 2026-08-09] 케이크만 고른 자리의 마무리 — 옛 판은 여기서도 잔 이야기가 나갔다.
    잔이 없는 손에 "잔은 편히 내려놓으셔도 좋습니다" 는 장면을 깬다. */
@@ -2634,7 +2634,7 @@ var OUT_CAKE="두 사람이 케이크에 첫 칼을 넣었습니다. 두 분, �
      나레이션 길은 기능 스위치 ME_DECL_NAR.ON(assets/decl-nar.js) 뒤 — ★[DECL_NAR_ON_1205] 12/5 켬(1-8 엔진이 고른 안을 트는 PR 병합 뒤) · 끄면 아래 사람 판이 그대로다
    선언문은 사람만 읽는다 — 나레이션은 여는 말(누가 선언하는지) · 맺는 말(축하 박수)만. 원천은 assets/ritual-data.js 의 NARR.declareIn · declareFamilyOut
    ★맺는 말에서 «이제 두 사람은 부부입니다»를 뺐다 — 선언문을 읽은 분이 이미 선언했다(나레이션이 다시 선언하지 않는다) · 하객에게는 합쇼체 */
-var OUT_DECLARE_FAMILY="큰 박수로 두 사람을 축하해 주세요.";   /* [SOURCE_FIRST_1016] 원천 사본(G1 91) */
+var OUT_DECLARE_FAMILY="이로써 두 사람은, 부부가 되었습니다. 축하의 큰 박수 부탁드립니다.";   /* [SOURCE_FIRST_1016] 원천 사본(G1 91) */
 /* ★★[DECLARE_ANYONE 2026-10-12 사장님 «특정한 인물을 넣어 놓지는 말자»] 여는 말은 하나 — 누가 읽든 같다(사람을 부르는 판 134 · 135 걷음) */
 var DECL_IN="오늘의 성혼 선언은 신랑 신부가 부탁드린 분께서 직접 해 주시겠습니다.";
 function _declWho(){ var R=(typeof RitualOpen!=='undefined')?RitualOpen:null; return (R&&R.declBy)?R.declBy(S):''; }
@@ -2715,13 +2715,13 @@ var ENTRY={   /* [EX_NAME_HAGE 2026-10-09] 이름표는 원천(assets/ritual-dat
     self:"각자의 길을 걸어온 저희가, 오늘부터 하나의 길을 함께 걷습니다. 하객 여러분들께서는 뜨거운 박수로 맞이해 주시기 바랍니다."},
  B:{d:"힘차게",nar:"말을 하지 않아도 마음으로 통하는 사람이 있습니다. 눈만 마주치고 있어도 웃음이 나는 사람이 있습니다. 목적지 없이 걸어도 같은 곳을 향하는 사람이 있습니다. 우리 신랑과 신부는 서로에게 그런 사람입니다. 뜨거운 박수와 함성으로, 두 사람을 맞이해 주시기 바랍니다. 신랑 신부, 입장!",
     self:"죽을 때까지 사랑하죠. 저희가 힘찬 걸음으로 들어올 때 하객 여러분께서는 큰 박수 부탁드립니다."},
- C:{d:"격식 있게",nar:"오늘 귀한 발걸음 해 주신 하객 여러분께서는 두 사람의 첫 시작을 큰 박수로 축복해 주시고 응원해 주시기 바랍니다. 서로에게 행복이 되어 줄 거란 약속을, 사랑의 결심을 다시 한번 다지면서, 함께했던 지난날보다 더 행복한 앞날들을 위하여! 신랑 신부, 입장!",
+ C:{d:"격식 있게",nar:"모두 뒤편을 함께 바라봐 주십시오. 저 문 뒤에서, 오늘의 두 사람이 이 순간을 오래 기다려 왔습니다. 문이 열리고 두 사람이 함께 들어설 때, 큰 박수로 맞이해 주시기 바랍니다. 신랑 신부, 입장!",
     self:"이제 저희의 첫 발걸음이 시작됩니다. 앞으로의 길이 언제나 사랑과 축복으로 가득하길 바라며 큰 환호와 박수로 맞아주시면 감사하겠습니다."},
  D:{d:"잔잔하게",nar:"힘든 순간이 오더라도 이 사람이라면 괜찮겠다 싶은, 그런 사람을 만났습니다. 서로의 있는 그대로의 모습을 사랑해 주는 사람, 순수하고 진실한 사랑이 가능한 사람. 이제 서로에게 그런 배우자가 되어 곁을 지키려 합니다. 서로에게 따스한 안식처가 되는 첫발을 내딛습니다. 두 사람의 새 출발을 크게 환영해 주시기 바랍니다. 신랑 신부, 입장!",
     self:"저희가 처음 서로를 알게 된 날, 오늘 같은 날이 올 거라는 걸 알고 있었을까요? 하객 여러분의 따뜻한 박수 부탁드립니다."},
  E:{d:"다정하게",nar:"오늘 예식의 주인공들을 이 자리로 모시겠습니다. 특별히, 신랑 신부가 손을 맞잡고 함께 입장합니다. 나란히 내딛는 이 짧은 걸음은, 두 사람의 인생에서 가장 빛나고, 가장 오래 기억될 한 장면입니다. 그 장면을, 여러분의 박수로 빛내 주시기 바랍니다. 신랑 신부, 입장!",
     self:"오늘은 저희에게 평생 아름답게 기억될 것 같습니다. 문이 열리는 순간, 가장 따뜻한 박수와 마음으로 맞아주시길 바랍니다."},
- F:{d:"산뜻하게",nar:"두 사람은 이제 평생이라는 영화의 멋진 이야기를 함께 써 내려갈 텐데요! 둘만의 아름다운 OST가 오래도록 울려 퍼질 수 있도록 뜨거운 박수로 축하해 주시기 바랍니다. 신랑 신부, 입장!",
+ F:{d:"산뜻하게",nar:"두 사람은 이제, 평생이라는 영화의 멋진 이야기를 함께 써 내려갑니다. 둘만의 아름다운 OST가 오래도록 울려 퍼지도록, 뜨거운 박수로 축하해 주시기 바랍니다. 신랑 신부, 입장!",
     self:"드디어 오늘 결혼식의 주인공이 등장할 시간입니다. 하객 여러분께서는 저희가 입장하면 뜨거운 박수로 축하해 주시기 바랍니다."}
 };
 /* [EX_STALE_DEPLOY 2026-10-09] 입장 인사 «옛 글»(배포 전 self) — self 글을 바꾸면 같은 글자(A~F)에 종전 글을 더한다. 그 글로 이미 만든 소리만 쪽에 들어올 때 지금 글로 맞춘다(_exFirstStale) · scripts/audit/ex-old-cover.mjs 가 origin/main 과 대조해 빠뜨리면 빨강 */
@@ -2777,7 +2777,7 @@ var TOAST={
 };
 var GUEST=[   /* ★[GUEST_TRIM_1019 검토 142] 01 둘째 «둘러보셔도 좋습니다» · 02 셋째 «지켜보실 자리» 걷음(과한 덧말 · 사장님 18:56) — 01 = 고마움 + 다시 알림 · 02 = 받은 녹음 글 · 되살리지 말 것 */ /* ★★[GUEST_FLESH_1019 검토 138-1 · 사장님 10/19 17:07 «하객 맞이 세 줄에 살을 붙이고»] 01 = 고마움 → 지금 해도 되는 것 → 다시 알림(G4 40~48 기대치 · G2 117 대안 2 «둘러보시면» · G2 3-4) · 02 셋째 = G2 137 교정 글(자리가 있다는 사실만 · 1분 전 착석의 부드러운 앞줄) · 03 둘째 = G2 50~66 3-1 상황 묘사(5분 전엔 두 분이 문밖에서 기다린다 · CEREMONY_AT_VIDEO) · 음식 · 자세 · 짐작 · «편히» 없음 · 옛 글은 첫 문장(두 분 판 옛 글은 EX_OLD_1006 "0" · G0_KEEP 와 같은 까닭) */
  ['입장 직후',
-  "바쁘신 가운데 시간을 내어, 오늘 결혼식에 참석해 주셔서 감사드립니다. 오늘 모든 안내는 신랑 신부가 정성껏 고른 목소리로 진행됩니다. 예식이 시작될 때까지 편안히 기다려 주세요.",
+  "귀한 발걸음 해 주신 여러분, 고맙습니다. 오늘 모든 안내는 신랑 신부가 정성껏 고른 목소리로 진행됩니다. 예식이 시작될 때까지 편안히 기다려 주세요.",
   "바쁘신 가운데 시간을 내어, 오늘 결혼식에 참석해 주셔서 감사드립니다. 오늘 모든 안내는 저희가 정성껏 고른 목소리로 진행됩니다."],
  ['시작 10분 전',
   "잠시 후 신랑 신부의 결혼식이 시작됩니다. 오늘의 모습은 사진과 영상으로 마음껏 남겨, 두 사람에게 선물해 주세요.",
@@ -2788,7 +2788,7 @@ var GUEST=[   /* ★[GUEST_TRIM_1019 검토 142] 01 둘째 «둘러보셔도 좋
   "시작 오 분 전입니다."],
  ['시작 1분 전',
   // ★AI고지_G1-4 — 원천 assets/ritual-data.js와 같은 문안(NAR_MIRROR 대조 대상). 한쪽만 고치지 말 것.
-  "다시 한번 말씀드립니다. 잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.",
+  "다시 한번 말씀드립니다. 잠시 후 예식이 시작됩니다. 마련된 자리에 앉아 주시고, 휴대폰은 소중한 시간을 위해, 무음으로 부탁드립니다.",
   "다시 한번 말씀드립니다. 잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주시기 바랍니다."]   /* [SOURCE_FIRST_1016] 두 분 판은 말하는 사람이 두 분이라 «신랑 신부가» → «저희가»만(G4 글 그대로 · 허용 ①) */
 ];
 /* ★[COURSE_MIRROR] 아래 COURSES 는 assets/ritual-data.js 의 COURSES 를 **프로그램으로 뽑은 사본**이다.
@@ -3470,7 +3470,7 @@ function engine(){
   if(ENG) return Promise.resolve(ENG);
   if(ENGP) return ENGP;
   var g={}, gen=++ENG_GEN, ac=null, tm=0; try{ ac=new AbortController(); }catch(e){ ac=null; }
-  var ASSET_V='1206n1';   /* [NARR_138_1206] 1205p1 → 1206n1(138 화촉 어머님 인사 = 대표님 11/30 XLmS 고른 판 · 글 · 소리) · [NARR_PR1_TEXT_1205] 1205hb → 1205p1(녹음 대본 글 27줄 · 소리 그대로) · [CANDLE_NO_DAIS_1205] 1205gw → 1205hb(155 · 159 «단상» 뺀 판 · 91 · 94 «앞으로 나오셔서» 새 글 · 길이 · 앞뒤 무음 표 · main 346 ~ 348 과 합침) · [GW10M_MEAL_1205] 1205de → 1205gw(10분 전 안내 346 · 347 · 348 새 글 · 길이 · 앞뒤 무음 표) · [DECL_ENGINE_1205] 1204dn → 1205de(성혼 선언 나레이션 엔진 연결) · [DECL_NAR_TEXT3_1204] 1204on3 → 1204dn · [ONLINE3_1204 J-1129-177] 1201b3 → 1204on3(온라인 3줄 길이 표) · [BGM_DOWN3_1201] 1130w177 → 1201b3(songGain 10 → 7) · [REC_SEC_TABLE · J-1129-177] 1129c35 → 1130w177(우성 다시 녹음 39줄 길이 표) · [CAP35_GATHER_1129] 1127mt → 1129c35 · [MATJEOL_HEAD_TIP_1127] 1123r3 → 1127mt · [DUCK20_READ_1122] 1123d5 → 1123r3 · [DUCK20_1122] 1123gu → 1123d5 · [GAP_SWEEP_GO_1122] 1123p3 → 1123gu · [PV_OUT_OFF_1122] 1122cz → 1123p3 · [CLOSE_C_GO_1122] 1122sw → 1122cz · [N20_SONG_ASK_1119] 1122tm → 1122sw · [THANKS_LEAD_FIX_1122] 1122r2 → 1122tm · [EX_ROLE_HIDE_1122] 1122t3 → 1122r2 · [THANKS_SWAP_1122] 1122tr → 1122t3 · [TRIBUTE_GO_1122] 1122v2 → 1122tr · 새 141(테이크 5) · 걷는 말 236 · 쉼 1.2 / 1.7 · [VOW_GROOM_FIRST_1122] 1122b2 → 1122v2 · [BOW_TIP_1122] 1122m1 → 1122b2 · [NARR_GO_48GAP_1122] 1122ng → 1122g2 · 316 → 48 쉼 기본 2초로 되돌림 · [NARR_GO_1122] 1120b6 → 1122ng · 엔진 순서 · 쉼 · 고르기(온라인 개식 385 · 10분 전 녹음 길이 · 성혼 · 화촉 · 맞절 252 · 서약 384) · [N20_BUNDLE6_1120] 1119l5 + 1119r3a(r3-meal-a) 합침 · [STREAM_AT_5_N20_19] 1118mj → 1119l5 · 온라인 날 5분 전 카드 한 줄(ritual-cue.js) ·  [MJ_FINAL_1118] #1658(1117m) + main(ROLE_SHIP 1117rs) 합침 · [ROLE_SHIP_1117] 축사 · 축가 «누가» 역할 줄 + 박수 한 줄 · 26클립 ×1.0 · 옛 1116wd: [WALK_LIVE_DUCK_1116] 말없이 걷기 콘솔 −12 · 옛 1116ns: [NO_SHOW_1116 · NO_INSTRUMENT_1116] 축하 공연 걷음 · 축가 악기 연주 문구 · 옛 1116H: [SHOW_PAIR_1116 · SPEECH_SONG_1115] 이 가지(1116sb) + main(1116G2 식중 영상 새 판) 합침 · 옛 1116G2: [MID_OK_1116] 식중 영상 새 판(VIDEO_V 1116g) + BGM 고침 #1655 를 한 값으로 · 옛 1116Mb:   /* [SONGS_5_1115 · BGM 고침 #1655 와 합침] · [MID_OK_1116] ritual-open VIDEO_V 1116m(식중 첫 화면 그림) · 옛 1115R1:  [RING_OK_1115] ritual-open 의 VIDEO_V(반지 장면 영상 새 판) · [MID17_NAME · MID17_ENGINE · MID17_CONSOLE] ritual-open 식중 영상 이름 · ritual-cue 58 → 129 · 식중 영상 디렉터 메모 */   // [ASSET_V] 위 주석 · [ONE_FLOW_1106] ritual-open · ritual-cue · bgm-picks · bgm-slots · bgm-bed · [B2_FIX_R1 · B2_FIX_R2] ritual-open · ritual-cue 를 바꿨다 · #1619 와 합침
+  var ASSET_V='1206s1';   /* [NARR_B2_1206] 1206n1 → 1206s1(묶음 2 소리 45줄 · 대표님 고른 글 · 옛 판 past/ · 반지 169 · 170 · 193 동작 쉼 8초 그대로) · [NARR_138_1206] 1205p1 → 1206n1(138 화촉 어머님 인사 = 대표님 11/30 XLmS 고른 판 · 글 · 소리) · [NARR_PR1_TEXT_1205] 1205hb → 1205p1(녹음 대본 글 27줄 · 소리 그대로) · [CANDLE_NO_DAIS_1205] 1205gw → 1205hb(155 · 159 «단상» 뺀 판 · 91 · 94 «앞으로 나오셔서» 새 글 · 길이 · 앞뒤 무음 표 · main 346 ~ 348 과 합침) · [GW10M_MEAL_1205] 1205de → 1205gw(10분 전 안내 346 · 347 · 348 새 글 · 길이 · 앞뒤 무음 표) · [DECL_ENGINE_1205] 1204dn → 1205de(성혼 선언 나레이션 엔진 연결) · [DECL_NAR_TEXT3_1204] 1204on3 → 1204dn · [ONLINE3_1204 J-1129-177] 1201b3 → 1204on3(온라인 3줄 길이 표) · [BGM_DOWN3_1201] 1130w177 → 1201b3(songGain 10 → 7) · [REC_SEC_TABLE · J-1129-177] 1129c35 → 1130w177(우성 다시 녹음 39줄 길이 표) · [CAP35_GATHER_1129] 1127mt → 1129c35 · [MATJEOL_HEAD_TIP_1127] 1123r3 → 1127mt · [DUCK20_READ_1122] 1123d5 → 1123r3 · [DUCK20_1122] 1123gu → 1123d5 · [GAP_SWEEP_GO_1122] 1123p3 → 1123gu · [PV_OUT_OFF_1122] 1122cz → 1123p3 · [CLOSE_C_GO_1122] 1122sw → 1122cz · [N20_SONG_ASK_1119] 1122tm → 1122sw · [THANKS_LEAD_FIX_1122] 1122r2 → 1122tm · [EX_ROLE_HIDE_1122] 1122t3 → 1122r2 · [THANKS_SWAP_1122] 1122tr → 1122t3 · [TRIBUTE_GO_1122] 1122v2 → 1122tr · 새 141(테이크 5) · 걷는 말 236 · 쉼 1.2 / 1.7 · [VOW_GROOM_FIRST_1122] 1122b2 → 1122v2 · [BOW_TIP_1122] 1122m1 → 1122b2 · [NARR_GO_48GAP_1122] 1122ng → 1122g2 · 316 → 48 쉼 기본 2초로 되돌림 · [NARR_GO_1122] 1120b6 → 1122ng · 엔진 순서 · 쉼 · 고르기(온라인 개식 385 · 10분 전 녹음 길이 · 성혼 · 화촉 · 맞절 252 · 서약 384) · [N20_BUNDLE6_1120] 1119l5 + 1119r3a(r3-meal-a) 합침 · [STREAM_AT_5_N20_19] 1118mj → 1119l5 · 온라인 날 5분 전 카드 한 줄(ritual-cue.js) ·  [MJ_FINAL_1118] #1658(1117m) + main(ROLE_SHIP 1117rs) 합침 · [ROLE_SHIP_1117] 축사 · 축가 «누가» 역할 줄 + 박수 한 줄 · 26클립 ×1.0 · 옛 1116wd: [WALK_LIVE_DUCK_1116] 말없이 걷기 콘솔 −12 · 옛 1116ns: [NO_SHOW_1116 · NO_INSTRUMENT_1116] 축하 공연 걷음 · 축가 악기 연주 문구 · 옛 1116H: [SHOW_PAIR_1116 · SPEECH_SONG_1115] 이 가지(1116sb) + main(1116G2 식중 영상 새 판) 합침 · 옛 1116G2: [MID_OK_1116] 식중 영상 새 판(VIDEO_V 1116g) + BGM 고침 #1655 를 한 값으로 · 옛 1116Mb:   /* [SONGS_5_1115 · BGM 고침 #1655 와 합침] · [MID_OK_1116] ritual-open VIDEO_V 1116m(식중 첫 화면 그림) · 옛 1115R1:  [RING_OK_1115] ritual-open 의 VIDEO_V(반지 장면 영상 새 판) · [MID17_NAME · MID17_ENGINE · MID17_CONSOLE] ritual-open 식중 영상 이름 · ritual-cue 58 → 129 · 식중 영상 디렉터 메모 */   // [ASSET_V] 위 주석 · [ONE_FLOW_1106] ritual-open · ritual-cue · bgm-picks · bgm-slots · bgm-bed · [B2_FIX_R1 · B2_FIX_R2] ritual-open · ritual-cue 를 바꿨다 · #1619 와 합침
   ENGP=Promise.all(['/assets/ritual-data.js','/assets/ritual-open.js','/assets/ritual-cue.js','/assets/ritual-story.js'].map(function(u){ u+='?v='+ASSET_V;   /* [ASSET_V] */
     return fetch(u,ac?{credentials:'same-origin',signal:ac.signal}:{credentials:'same-origin'}).then(function(r){ if(!r.ok){ var _e0=new Error(u); _e0.meN=0; throw _e0; } return r.text(); },function(){ var _e6=new Error(u); _e6.meN=6; throw _e6; });   /* [ERR_CODE_BUILDER] 못 받은 까닭 — 서버가 거절 L0 · 연결 L6 · 받은 글이 깨짐 L7 */
   })), _to=new Promise(function(_ok,no){ tm=setTimeout(function(){ var _e5=new Error('engine'); _e5.meN=5; no(_e5); try{ if(ac) ac.abort(); }catch(e){} },ENG_TO_MS); });
@@ -10716,7 +10716,7 @@ function renderStep(k){
   else if(k==='bless'){
     var famOpen=(S.course==='family');
     // ★BLESS_LONG 1단(예방) — '말씀이 있습니다'는 열어만 두고 닫지 않아 길어진다. '한 말씀 청하겠습니다'가 분량을 함께 건넨다(런북 §8 1단 · §11-A).
-    var blessNar=famOpen?'서약의 문을, 두 사람을 가장 오래 지켜봐 오신 부모님의 말씀으로, 열겠습니다. 이제, 편히 들려주십시오.':'이제 두 사람의 행복한 가정을 기원하는 부모님의 귀중한 덕담 말씀이 있겠습니다.';   /* [R11_SRC_1018] = NARR.blessMid(자료 U1) */
+    var blessNar=famOpen?'서약의 문을, 두 사람을 가장 오래 지켜봐 오신 부모님의 말씀으로, 열겠습니다. 이제, 편히 들려주십시오.':'이제, 두 사람의 행복한 가정을 기원하며, 부모님께서 덕담을 준비해 주셨습니다.';   /* [R11_SRC_1018] = NARR.blessMid(자료 U1) */
     var onCard=oc('bless','on','넣기',(famOpen?'예식의 문을 여는, 이 코스의 시그니처 순서예요':'부모님이나 가족 어른이 짧게 말씀을 전해요'),blessNar,'좋은 말씀 들려주신 부모님께 큰 박수 부탁드립니다.',{who:'부모님',t:'1~2분 덕담'},null);
     var blessEx='<div class="ex-n" style="margin:12px 0 4px 2px">부모님께 보여드릴 참고 예시예요 · 그대로 전하셔도, 부모님 말씀으로 바꾸셔도 좋아요</div>'
       +'<div class="ex-i">"두 사람이 손잡고 있는 모습만 봐도 오늘 하루가 다 채워집니다. 서로 아끼며, 오래오래 지금처럼 웃고 살아라. 와 주신 모든 분께도 감사드립니다."</div>'
@@ -11101,7 +11101,7 @@ var BLOCK={
     //   고객 화면에 '3분'을 노출하면 두 분이 부모님께 시간 제한을 전하게 되어 §8 1단(예방)의 의도와 정면으로 충돌한다.
     //   그래도 여기 두는 이유: assets/ritual-data.js가 원천이고 이 파일은 인라인 사본이라, 빠지면 두 곳의 문안이 갈린다.
     //   ★지우지 말 것 — scripts/check-ritual-mirror.js가 전수 대조해 즉시 실패한다.
-    return {n:'부모님 덕담',nar:famOpen?'서약의 문을, 두 사람을 가장 오래 지켜봐 오신 부모님의 말씀으로, 열겠습니다. 이제, 편히 들려주십시오.':'이제 두 사람의 행복한 가정을 기원하는 부모님의 귀중한 덕담 말씀이 있겠습니다.',self:(S.blessProxy?'나레이션이 부모님 말씀 대독 (부담 완화)':'부모님 말씀'),end:"좋은 말씀 들려주신 부모님께 큰 박수 부탁드립니다.",endLong:"부모님의 진심어린, 그리고 따뜻한 말씀 참으로 고맙습니다.",cue:(S.blessProxy?'나레이션 소개 → 미리 받은 말씀을 나레이션이 대독 (마이크 없이·부모 부담 완화) · 한 톤 낮춰 따뜻하게':famOpen?'나레이션 소개 → 부모님께 마이크 전달 · 말씀 끝나면 서약으로':'나레이션 소개 → 부모님께 마이크 전달 · 말씀 끝나면 다음 · 편지 뒤라 한 톤 낮춰 따뜻하게(정점 반복 아님)')};
+    return {n:'부모님 덕담',nar:famOpen?'서약의 문을, 두 사람을 가장 오래 지켜봐 오신 부모님의 말씀으로, 열겠습니다. 이제, 편히 들려주십시오.':'이제, 두 사람의 행복한 가정을 기원하며, 부모님께서 덕담을 준비해 주셨습니다.',self:(S.blessProxy?'나레이션이 부모님 말씀 대독 (부담 완화)':'부모님 말씀'),end:"좋은 말씀 들려주신 부모님께 큰 박수 부탁드립니다.",endLong:"부모님의 진심어린, 그리고 따뜻한 말씀 참으로 고맙습니다.",cue:(S.blessProxy?'나레이션 소개 → 미리 받은 말씀을 나레이션이 대독 (마이크 없이·부모 부담 완화) · 한 톤 낮춰 따뜻하게':famOpen?'나레이션 소개 → 부모님께 마이크 전달 · 말씀 끝나면 서약으로':'나레이션 소개 → 부모님께 마이크 전달 · 말씀 끝나면 다음 · 편지 뒤라 한 톤 낮춰 따뜻하게(정점 반복 아님)')};
   }
 };
 function fullBlocks(){
