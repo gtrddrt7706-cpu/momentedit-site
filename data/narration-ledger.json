@@ -712,7 +712,7 @@
    "cond": "기본 · 새 코스 전체 켬",
    "cond_src": "engine",
    "order": 6,
-   "text": "두 사람의 이야기를 함께 만나보시겠습니다.",
+   "text": "두 사람의 이야기, 화면으로 함께 만나 보시겠습니다.",
    "file": "assets/audio/narration/90_narr-prevideo-in.mp3",
    "sha256": "6a08af6a34b88389357ca154d0a0f698349c4cb82ef00f71d5ea3da2a1348e1a",
    "src": [
@@ -722,7 +722,7 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "#1927 다시 받은 판 · 11/30 1HJXn 1차 좋음(안 누름 = 좋음 규칙) · 소리 = 11/24 확정판 글 → 사이트 글 고침 대기 | 앞: 다시 · 2026-11-30 08:45 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__90_narr-prevideo-in",
+   "picked": "P0099 · 6a08af6a34b8 · 글을 소리(11/24 확정판 · 1HJXn 고른 글)에 맞춤(CEO 12/12 21:49 · 1-8 · 번호원장 «고른 글(소리 쪽)») | #1927 다시 받은 판 · 11/30 1HJXn 1차 좋음(안 누름 = 좋음 규칙) · 소리 = 11/24 확정판 글 → 사이트 글 고침 대기 | 앞: 다시 · 2026-11-30 08:45 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__90_narr-prevideo-in",
    "past": [],
    "check": {
     "why": "소리 ≠ 사이트 글 후보 — #1927(J-1129-177) 11/24 FINAL_LINES 글로 녹음 · 사이트 글은 그대로",
@@ -1458,7 +1458,7 @@
    "cond": "candle 예시 4",
    "cond_src": "engine",
    "order": 8,
-   "text": "하객 여러분, 어릴 땐 엄마가 좋다며 엄마 뒤만 졸졸 쫓아다니던 우리 어린아이들이 지금은 전화 한 통도 참 쉽지 않습니다. 세월은 빠르게 흘러 어느덧 결혼할 나이가 되었지만, 아직도 '차 조심해라' 말씀하시는 우리 어머님들의 시간은 아직도 두 사람의 어린 시절에 멈춰 있는 듯합니다. 오늘은 그 멈춰 있던 시간이 어머님들을 위해 다시 흐르길 바라며, 하객분들의 따뜻한 박수와 함께 두 분을 모시겠습니다. 단상 위로 올라와 주십시오. 두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.",
+   "text": "하객 여러분, 어릴 땐 엄마가 좋다며 엄마 뒤만 졸졸 쫓아다니던 우리 어린아이들이 지금은 전화 한 통도 참 쉽지 않습니다. 세월은 빠르게 흘러 어느덧 결혼할 나이가 되었지만, 아직도 '차 조심해라' 말씀하시는 우리 어머님들의 시간은 아직도 두 사람의 어린 시절에 멈춰 있는 듯합니다. 오늘, 그 멈춰 있던 시계가 다시 움직여, 두 분을 위해 흐르길 바라며, 하객 여러분의 따뜻한 박수로 두 분을 모시겠습니다. 앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다.",
    "file": "assets/audio/narration/153_narr-candle-in-mothers-ex4.mp3",
    "sha256": "3cfc56f4a0596b0d1d8cdecbc4c01e0858fa0fc8b604cf0e81ed7328d967e631",
    "src": [
@@ -1472,7 +1472,7 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 21:54 · 고름 1판 · https://claude.ai/artifact/8ycVybaJeKZTrBWGaeoias r3/ws670 | #1927 소리 = 11/24 확정판 글(«추천대로 전부») · 11/30 1HJXn 1차 좋음 → 사이트 글 고침 대기",
+   "picked": "P0100 · 3cfc56f4a059 · 글을 소리(11/24 확정판 · 1HJXn 고른 글)에 맞춤(CEO 12/12 21:49 · 1-8 · 번호원장 «고른 글(소리 쪽)») | 확정 · 2026-11-30 21:54 · 고름 1판 · https://claude.ai/artifact/8ycVybaJeKZTrBWGaeoias r3/ws670 | #1927 소리 = 11/24 확정판 글(«추천대로 전부») · 11/30 1HJXn 1차 좋음 → 사이트 글 고침 대기",
    "past": [],
    "check": {
     "why": "소리 ≠ 사이트 글 후보 — #1927(J-1129-177) 11/24 FINAL_LINES 글로 녹음 · 사이트 글은 그대로",
@@ -2238,7 +2238,7 @@
    "cond": "candle 예시 4 · 화촉 fathers",
    "cond_src": "engine",
    "order": 7,
-   "text": "먼저 양가 아버님의 촛불 점화가 있겠습니다. 평생을 거센 비바람으로부터 가족을 지켜내고 자녀들이 그늘 아래에서 편히 쉴 수 있도록 묵묵히 가지를 뻗어주신 우리들의 아버지입니다. 단상 위로 올라와 주십시오. 두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.",
+   "text": "먼저, 양가 아버님의 화촉점화가 있겠습니다. 평생을 거센 비바람으로부터 가족을 지켜 내고, 자녀들이 그늘 아래에서 편히 쉴 수 있도록, 묵묵히 가지를 뻗어 주신, 우리들의 아버지입니다. 앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다.",
    "file": "assets/audio/narration/191_narr-candle-in-fathers-ex4.mp3",
    "sha256": "bfb7349372735bdf95fa1deef817e95a325c9c33f796e7972a45e647b424c95c",
    "src": [
@@ -2251,7 +2251,7 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "#1927 다시 받은 판 · 11/30 1HJXn 1차 좋음(안 누름 = 좋음 규칙) · 소리 = 11/24 확정판 글 → 사이트 글 고침 대기 | 앞: 다시 · 2026-11-30 08:50 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o3__191_narr-candle-in-fathers-ex4",
+   "picked": "P0101 · bfb734937273 · 글을 소리(11/24 확정판 · 1HJXn 고른 글)에 맞춤(CEO 12/12 21:49 · 1-8 · 번호원장 «고른 글(소리 쪽)») | #1927 다시 받은 판 · 11/30 1HJXn 1차 좋음(안 누름 = 좋음 규칙) · 소리 = 11/24 확정판 글 → 사이트 글 고침 대기 | 앞: 다시 · 2026-11-30 08:50 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o3__191_narr-candle-in-fathers-ex4",
    "past": [],
    "check": {
     "why": "소리 ≠ 사이트 글 후보 — #1927(J-1129-177) 11/24 FINAL_LINES 글로 녹음 · 사이트 글은 그대로",
@@ -2600,7 +2600,7 @@
    "cond": "song 예시 5",
    "cond_src": "engine",
    "order": 26,
-   "text": "여러분, 나란히 선 두 사람, 참 잘 어울리죠? 서로가 있어 매일이 기대가 되고, 서로가 있기에 하루하루가 설렙니다. 지금껏 그래왔던 것처럼 행복한 시간은 더욱 행복하게 즐기고, 다투거나 힘든 날에는 언제나 대화로 잘 풀어가며, 앞으로의 그 모든 날들이 오늘 이 순간처럼 빛나길 바라겠습니다. 그럼 마음을 담아 준비한 노래, 큰 박수로 맞아 주세요.",
+   "text": "여러분, 나란히 선 두 사람, 참 잘 어울리죠? 서로가 있어 매일이 기대가 되고, 서로가 있기에 하루하루가 설렙니다. 지금껏 그래왔던 것처럼 행복한 시간은 더욱 행복하게 즐기고, 다투거나 힘든 날에는 언제나 대화로 잘 풀어가며, 앞으로의 그 모든 날들이 오늘 이 순간처럼 빛나길 바라겠습니다. 그럼 두 사람을 위한 축가, 함께 들어 보시겠습니다.",
    "file": "assets/audio/narration/209_narr-song-ex5.mp3",
    "sha256": "6e5e519d26839a31d7361dc72ab09a9aff626eb9b2e016ee41aa95f29cba12bf",
    "src": [
@@ -2613,7 +2613,7 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 21:54 · 고름 1판 · https://claude.ai/artifact/8ycVybaJeKZTrBWGaeoias r3/ws670 | #1927 소리 = 11/24 확정판 글(«추천대로 전부») · 11/30 1HJXn 1차 좋음 → 사이트 글 고침 대기",
+   "picked": "P0102 · 6e5e519d2683 · 글을 소리(11/24 확정판 · 1HJXn 고른 글)에 맞춤(CEO 12/12 21:49 · 1-8 · 번호원장 «고른 글(소리 쪽)») | 확정 · 2026-11-30 21:54 · 고름 1판 · https://claude.ai/artifact/8ycVybaJeKZTrBWGaeoias r3/ws670 | #1927 소리 = 11/24 확정판 글(«추천대로 전부») · 11/30 1HJXn 1차 좋음 → 사이트 글 고침 대기",
    "past": [],
    "check": {
     "why": "소리 ≠ 사이트 글 후보 — #1927(J-1129-177) 11/24 FINAL_LINES 글로 녹음 · 사이트 글은 그대로",
@@ -2873,7 +2873,7 @@
    "cond": "candle 예시 4 · 화촉 others",
    "cond_src": "engine",
    "order": 7,
-   "text": "그럼 먼저, 두 사람의 앞날을 밝혀 줄 양가를 대표하는 두 분의 화촉 점화 순서가 있겠습니다. 단상 위로 올라와 주십시오. 두 분께서는 마련된 초에 함께 점화해 주시기 바랍니다.",
+   "text": "그럼 먼저, 두 사람의 앞날을 밝혀 줄, 양가를 대표하는 두 분의 화촉점화 순서가 있겠습니다. 앞으로 나오셔서, 마련된 초에 함께 점화해 주시기 바랍니다.",
    "file": "assets/audio/narration/224_narr-candle-in-others-ex4.mp3",
    "sha256": "77ab4d0b6f8171e6a1db58acd5c0087810b1cc531a3f8296f9fc4ce9d20b6667",
    "src": [
@@ -2885,7 +2885,7 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "다시 · 2026-11-30 08:51 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o3__224_narr-candle-in-others-ex4",
+   "picked": "P0103 · 77ab4d0b6f81 · 글을 소리(11/24 확정판 · 1HJXn 고른 글)에 맞춤(CEO 12/12 21:49 · 1-8 · 번호원장 «고른 글(소리 쪽)») | 다시 · 2026-11-30 08:51 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o3__224_narr-candle-in-others-ex4",
    "past": []
   },
   {
@@ -3156,7 +3156,7 @@
    "cond": "tribute 예시 4",
    "cond_src": "engine",
    "order": 34,
-   "text": "신랑 신부는 부모님 앞으로 가서 서 주시기 바랍니다.",
+   "text": "신랑 신부는 부모님 앞으로 향해 서 주시기 바랍니다.",
    "file": "assets/audio/narration/237_tribute-in-ex4.mp3",
    "sha256": "2e24850857a7a0f5f330fa3ab851dba038a8f92fdf4e7c56af91e476a742f1cd",
    "src": [
@@ -3166,7 +3166,7 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "#1927 다시 받은 판 · 11/30 1HJXn 1차 좋음(안 누름 = 좋음 규칙) · 소리 = 11/24 확정판 글 → 사이트 글 고침 대기 | 앞: 다시 · 2026-11-30 09:06 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__237_tribute-in-ex4",
+   "picked": "P0104 · 2e24850857a7 · 글을 소리(11/24 확정판 · 1HJXn 고른 글)에 맞춤(CEO 12/12 21:49 · 1-8 · 번호원장 «고른 글(소리 쪽)») | #1927 다시 받은 판 · 11/30 1HJXn 1차 좋음(안 누름 = 좋음 규칙) · 소리 = 11/24 확정판 글 → 사이트 글 고침 대기 | 앞: 다시 · 2026-11-30 09:06 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__237_tribute-in-ex4",
    "past": [],
    "check": {
     "why": "소리 ≠ 사이트 글 후보 — #1927(J-1129-177) 11/24 FINAL_LINES 글로 녹음 · 사이트 글은 그대로",
@@ -3695,7 +3695,7 @@
    "src": [
     "assets/audio/_src/264_narr-photo-upload/0.flac"
    ],
-   "voice": "진희",
+   "voice": "문정",
    "tempo": null,
    "layer": 1,
    "status": "live",
@@ -4179,7 +4179,7 @@
     "assets/audio/_src/297_guest-w-arrival/1.flac",
     "assets/audio/_src/297_guest-w-arrival/2.flac"
    ],
-   "voice": "진희",
+   "voice": "문정",
    "tempo": null,
    "layer": 1,
    "status": "live",
@@ -4406,7 +4406,7 @@
    "cond": "식사 있음(전체)",
    "cond_src": "engine",
    "order": 44,
-   "text": "단체 사진을 마쳤습니다. 이어서 가족 사진을 찍겠습니다. 신랑 신부와 사진을 더 남기실 분들은 잠시 남아 주세요. 다른 분들은 먼저 가셔서 식사하셔도 좋습니다. 식사 장소는 모바일 청첩장의 하객 안내에서 확인하실 수 있습니다. 신랑 신부는 촬영과 정리를 마친 뒤 찾아뵙습니다.",
+   "text": "단체 사진을 마쳤습니다. 이어서 가족 사진을 찍겠습니다. 신랑 신부와 사진을 더 남기실 분들은 잠시 남아 주세요. 다른 분들은 먼저 가셔서 식사하셔도 좋습니다. 식사 장소는 모바일 청첩장의 하객 안내에서 확인하실 수 있습니다. 신랑 신부는 촬영과 정리를 마친 뒤 찾아뵙습니다. 오늘 하루 행복한 추억 가득하시길 바랍니다.",
    "file": "assets/audio/narration/324_after-photo-meal.mp3",
    "sha256": "21597963e51f71888eb7b875c2756b443c87677fb07138b6698c8877a93f68bb",
    "src": [
@@ -4421,7 +4421,7 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-12-05 13:18 · «추천대로» — 사회자 날 방송 유지 목록 · transcript 5e38f327-2d20-508b-a6c1-3c5c960bb7fd.jsonl @2026-12-05T06:30:48Z(COO 전달 · PmKQ ",
+   "picked": "P0105 · 21597963e51f · 글을 소리(11/24 확정판 · 1HJXn 고른 글)에 맞춤(CEO 12/12 21:49 · 1-8 · 번호원장 «고른 글(소리 쪽)») | 확정 · 2026-12-05 13:18 · «추천대로» — 사회자 날 방송 유지 목록 · transcript 5e38f327-2d20-508b-a6c1-3c5c960bb7fd.jsonl @2026-12-05T06:30:48Z(COO 전달 · PmKQ ",
    "past": [],
    "check": {
     "why": "소리 ≠ 사이트 글 후보 — #1927(J-1129-177) 11/24 FINAL_LINES 글로 녹음 · 사이트 글은 그대로",
