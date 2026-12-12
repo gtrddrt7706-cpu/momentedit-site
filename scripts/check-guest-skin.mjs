@@ -106,9 +106,10 @@ const FORBID = [
 const BED = `(() => {
   window.__bedOn = false;
   /* ★[BGM_PLAYED_1213 · PREVIEW_BGM2_1122 · RULES_SLIM_1107 ⑧] 소리 쪽 원천 — 배경 음악 재생기(aBgm · aBgm2 · aBgm3)가 실제로 흘렀나.
-     셋 다 body 안에 있어 문서에서 'playing' 을 붙잡으면 된다(미디어 이벤트는 위로 안 올라가 capture 로 본다). */
+     ★'playing' 이벤트로 세지 않는다 — 시작 직후 재생기를 깨우는 짧은 play→pause(0.7초 실측 · aBgm2)가 있어 늘 «흐름»으로 읽혔다.
+       그래서 0.5초마다 들여다보고, 멈추지 않은 채 0.5초 넘게 나아간 재생기가 있을 때만 «흘렀다»로 센다. */
   window.__bgmPlayed = false;
-  document.addEventListener('playing', (e) => { const t = e.target; if (t && /^aBgm[23]?$/.test(t.id || '')) window.__bgmPlayed = true; }, true);
+  setInterval(() => { for (const id of ['aBgm', 'aBgm2', 'aBgm3']) { const t = document.getElementById(id); if (t && !t.paused && t.currentTime > 0.5) window.__bgmPlayed = true; } }, 500);
   const wire = () => {
     const el = document.querySelector('#gBed');
     if (!el) return false;
