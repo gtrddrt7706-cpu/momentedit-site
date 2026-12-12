@@ -5463,14 +5463,21 @@
    "order": 1,
    "text": "귀한 걸음 해 주신 하객 여러분, 고맙습니다. 사진은 편하게, 마음껏 담아 주세요.",
    "file": "assets/audio/narration/390_guest-w-arrival-host.mp3",
-   "sha256": "d196301a4d01c344655284485a8e36cccf7a591a62f6fdc1c1e42d1805842557",
+   "sha256": "070430fa4b5fd812eef881276edf82264cb8e016365d0155354d960135356cbb",
    "src": [],
    "voice": "문정",
    "tempo": null,
    "layer": 1,
    "status": "live",
    "picked": "",
-   "past": []
+   "past": [
+    {
+     "sha256": "d196301a4d01c344655284485a8e36cccf7a591a62f6fdc1c1e42d1805842557",
+     "text": "귀한 걸음 해 주신 하객 여러분, 고맙습니다. 사진은 편하게, 마음껏 담아 주세요.",
+     "picked": "",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": "decl-A",
