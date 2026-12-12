@@ -25868,7 +25868,8 @@ chk '하객석은 지정석' api/_kb.js 1   # [SEAT_ASSIGNED_1205] 1-0 결정 ·
 chk 'NARR_KEEP_1205' scripts/audit/narr-keep.mjs 1
 chk 'CANDLE_OUT_BALK_1206' assets/ritual-cue.js 1   # 211 대표님 고른 글 «밝혀졌습니다»도 «밝히» 겹침 → 가족 화촉 맺는 말 95(11/22 ⑥)
 chk 'CLOSE_387_REC_1206' assets/ritual-cue.js 1   # 387 글 = 11/22 녹음 글(185 만 바뀜) · 387 다시 받으면 뺀다
-chk 'DECL_OUT_DONE_1206' scripts/audit/declare-by-person.mjs 1   # CEO 12/06 10:04 · 57 · 171 «부부가 되었습니다» = 대표님 11/30 고른 판 · 검사를 고름에 맞춤
+chk 'DECL_OUT_DONE_1206' scripts/audit/declare-by-person.mjs 1
+chk 'NARR_B2_PICK_1212' scripts/audit/narr-words.mjs 2   # 묶음 2 고른 글(129 · 170 · 193 · 178 · 250 · 이음말 둘)만 그 낱말 예외 · CEO 12/06 10:04   # CEO 12/06 10:04 · 57 · 171 «부부가 되었습니다» = 대표님 11/30 고른 판 · 검사를 고름에 맞춤
 chk 'core.quotepath=false' scripts/audit/narr-keep.mjs 1   # [NARR_138_1206] 한글 옛 판 이름(«…_1206전_…» · «…_1204전_…») 을 past 에서 찾게
 # ★★[KEEP_SLOT_1205 · CEO 23:37 «하나라도 잃지 않게» ④] 반영 PR1 로 문장 수가 바뀐 27클립 — 문장 창고 옛 자리는 지우지(--prune) · 옮겨 덮지(--rebind) 않는다 · 목록 docs/plans/식순연구/창고보관_1205.json
 chk 'KEEP_SLOT_1205' scripts/sent-lib.mjs 3
