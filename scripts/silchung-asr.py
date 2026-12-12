@@ -44,7 +44,7 @@ for x in todo:
     f, t = x.get('f') or '', x.get('t') or ''
     head = ['ROW', x['id'], x['no'], f]
     if not f: print('\t'.join(head + ['', '소리 없음', '', '', '', '', '', one(t)]), flush=True); continue
-    if x.get('dir') in ('p', 'a'):
+    if x.get('dir') in ('p', 'a', 'm'):
         path = '_asr_in/' + x['dir'] + '/' + f
         if sha(path)[:12] != x.get('sha'):
             print('\t'.join(head + [path, '파일 다름(' + sha(path)[:12] + ' ≠ ' + str(x.get('sha')) + ')', '', '', '', '', '', one(t)]), flush=True); continue
