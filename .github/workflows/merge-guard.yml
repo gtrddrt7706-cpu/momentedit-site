@@ -70,6 +70,12 @@ jobs:
             | wc -l > "$RUNNER_TEMP/secret.txt" || true
           n=$(cat "$RUNNER_TEMP/secret.txt"); if [ "$n" -gt 0 ]; then echo "✗ 새로 넣은 줄에 비밀값 모양 ${n}건(값은 로그에 안 찍는다) — 값을 지우고 키를 바꿀 것"; exit 1; fi
           echo "ok 비밀값 모양 0"
+      # ★★[NARR_KEEP_1205 나레이션 수습 «지우기 0 · 추가만» · 1-0 12/05 21:26] 나레이션 소리를 지우거나 · 이름을 바꾸거나 · 옛 판 없이 덮으면 빨강(가벼운 판에서도 · 몇 초).
+      #   덮을 때는 같은 PR 에서 옛 판을 assets/audio/_src/picks/<번호_슬러그>/past/ 에 복사해 남긴다 · 검사: scripts/audit/narr-keep.mjs
+      - name: 나레이션 소리 지우기 0 (가벼운 판에서도)
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: node scripts/audit/narr-keep.mjs --base "${{ github.event.pull_request.base.sha }}"
       # ★★[GUARD_FAIL_TAIL 2026-10-12] 출력을 파일로도 받아 두고, 빨개지면 다음 단계가 실패 줄을 끝에 모아 다시 찍는다.
       #   왜 — 게이트 출력이 만 줄을 넘는다. 로그를 «끝에서 몇천 줄»만 주는 도구로는 앞쪽의 빨간 줄이 안 보여
       #   PR #1205 에서 원인을 찾느라 로컬에서 게이트를 통째로 다시 돌렸다(15분 넘게). 끝에 모아 두면 꼬리 몇 줄로 끝난다.
