@@ -25750,6 +25750,27 @@ chk "  if (esdSong(c)) return '';   // ★\[SONG_ONLY_1205\]" console.html 1   #
 chk 'SONG_ONLY_1205' scripts/audit/song-only.mjs 1
 chk "{ name: i, tests: '[^']*song-only" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/song-only.mjs >/dev/null 2>&1; _so=$?; if [ "$_so" = 1 ]; then echo 'FAIL song-only: 당일 콘솔 곡만 장면(사회자 날 입장 A~F 장면 · 목소리 0 · 나레이션 요청 0 · 안내 목소리 판 그대로 · 두 분 입장 인사 걷기 · «입장 곡만» 칩 · 곡 없는 날)이 깨졌습니다 — node scripts/audit/song-only.mjs'; fail=1; fi; fi
+# ★★[CON_REMAIN_1205 · CON_FADE_BTN_1205 · CON_PRECHECK_1205 2026-12-05 6-0 · 2-0 18:27 화면 정함] 당일 콘솔 현장 준비 셋 — ③ 진행 막대 아래 «지난 · 남은»(30초 이하 인장색 · 사람 순서 «약 N분») · ④ «서서히 줄이기 3초 · 음악만»(.sub3 넷째 · 끝나면 «음악만 멈춤» 켜짐 · 말은 그대로) · ⑨ 예식 전 점검 한 장(?pck=1 · 현장 판만)
+#   동작은 con-prep 이 잰다(브라우저 · CI 칸 i · 깨 보기 16개 빨강 확인)
+chk 'CON_REMAIN_1205' console.html 5
+chk 'CON_FADE_BTN_1205' console.html 9
+chk 'CON_PRECHECK_1205' console.html 4
+chk "t.textContent = '남은 ' + fmt(left); t.classList.toggle('low', left <= 30); var pg = \$('#nProg'); if (pg) pg.classList.toggle('low', left <= 30); }" console.html 1   # 남은 시간 · 30초 이하 = 점 · 막대만 인장색(2-0 12/12)
+chk "body:not(.guest) #nProg.low i{background:var(--seal)}" console.html 1   # [2-0 12/12] 글은 밝은색 · 인장색은 점 6px · 막대 채움만
+nochk "body:not(.guest) #nTo.low{color:var(--seal)}" console.html   # 글에 인장색 금지(대비 4.5:1)
+chk "if (gr && gr.width && innerWidth >= 900) { el.style.left = Math.round(gr.left + gr.width / 2) + 'px'; el.style.bottom = Math.round(innerHeight - gr.top + 12) + 'px'; }" console.html 1   # [2-0 12/12] PC 알림 «다음» 위 가운데
+chk "\$('#pckCnt').textContent = vis.length + '개 중 ' + okN + '개 끝';" console.html 1   # [2-0 12/12] 점검 진행 한 줄
+chk "if (phase === 'live' && c && c.live && !(progS && progS.done)) { var e = +c.live.est || 0; t.textContent = e > 0 ? '사람 순서 · 약 '" console.html 1   # 사람 순서는 어림만
+chk '<button id="bFade" type="button">서서히 줄이기<small>3초 · 음악만</small></button>' console.html 1
+chk "g.linearRampToValueAtTime(0.0001, n + FADE_S);" console.html 1   # 음악 마스터만 3초에
+chk "if (FADE.u >= 1) { clearInterval(FADE.iv); FADE.on = false; FADE.u = 0; muted = false; \$('#bMute').onclick(); }" console.html 1   # 끝나면 «음악만 멈춤» 켜짐
+chk "  if (FADE.on) { fadeStop(); muted = false; }   // \[CON_FADE_BTN_1205\]" console.html 1   # 줄이는 중 «음악만 멈춤» = 바로 멈춤
+chk "var PCK_ON = !GUEST && MODE === 'console' && QS.get('pck') === '1';" console.html 1   # 현장 판 · 스위치 꺼진 채
+chk "  if (pckGate()) return;   // \[CON_PRECHECK_1205\]" console.html 1
+chk "\$('#pckGo').disabled = !all;" console.html 1   # 보이는 줄이 다 ✔ 일 때만
+chk 'CON_PRECHECK_1205' scripts/audit/con-prep.mjs 1
+chk "{ name: i, tests: '[^']*con-prep" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/con-prep.mjs >/dev/null 2>&1; _cp=$?; if [ "$_cp" = 1 ]; then echo 'FAIL con-prep: 당일 콘솔 현장 준비 셋(남은 시간 · 서서히 줄이기 · 예식 전 점검)이 깨졌습니다 — node scripts/audit/con-prep.mjs [CON_REMAIN_1205 · CON_FADE_BTN_1205 · CON_PRECHECK_1205]'; fail=1; fi; fi
 # ★[HOME_NO_TEST_1205 2026-12-05 COO 승인 · 3-0 확인] 관리 화면 홈에서 시험 고객(이름 시험 · 테스트 · 낱말 test + TEST_SEND_CODE) 빼기 · 검색 · 상세 · 알림 · 고객 화면은 그대로
 chk 'custRows = custRows.filter(function (rv) {   // \[HOME_NO_TEST_1205\]' automation/admin/admin.gs 1
 chk 'testHidden: Object.keys(_tsCodes).length,' automation/admin/admin.gs 1
