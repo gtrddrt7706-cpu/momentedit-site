@@ -975,7 +975,7 @@ Object.keys(OPT).forEach(function(id){
 function rfSlugOf(key){ return key === 'entry' ? ('entry-' + (S.entry || 'A')) : RF_SLUG[key]; }   // [PV_INTRO] pv → narr-prevideo-in
 function rfKindLab(k){ var v = (S.up || {})[k]; return v && v.src === 'ai' ? 'AI 목소리' : '두 분 녹음'; }   // [RF_KIND_0928]
 function rfKeys(){ var ks = []; if (S.guestVoice === 'couple') ks = ks.concat(['g0','g1','g3']);   /* [GUEST_5MIN_OFF_1023] 5분 전 줄(g2)은 걷었다 */ if (S.entryVoice === 'couple') ks.push('entry'); if (S.pvVoice === 'couple') ks.push('pv'); if (typeof rfDnKeys === 'function') ks = ks.concat(rfDnKeys());   /* [RF_DN_1204] 이름판 · 날짜판 — 아래 거름(엔진 큐에 있는 자리만)을 그대로 지난다 */ /* ★[BGM_CONSOLE2_1023 RF_IN_ENGINE] 엔진 큐에 있는 자리만 받는다 — 대본에서 하객 맞이 «5분 전»(03 · 검토 159)이 빠지면 g2 를 받지 않는다(줄 · 요청이 남지 않게) · 엔진을 못 만들면 종전 그대로 */
-  try { var _sl = {}; (RitualCue.build(S, { mode: MODE }).cues || []).forEach(function(c){ _sl[c.slug] = 1; }); ks = ks.filter(function(k){ return k === 'entry' || !RF_SLUG[k] || _sl[RF_SLUG[k]] || (k === 'g3' && _sl['guest-4-1min-pre']); }); } catch (e) {}
+  try { var _sl = {}, _song = false; (RitualCue.build(S, { mode: MODE }).cues || []).forEach(function(c){ _sl[c.slug] = 1; if (esdSong(c) && esdMain(c)) _song = true; }); ks = ks.filter(function(k){ return k === 'entry' ? !_song : (!RF_SLUG[k] || _sl[RF_SLUG[k]] || (k === 'g3' && _sl['guest-4-1min-pre'])); }); } catch (e) {}   /* ★[SONG_ONLY_1205 6-0 17:15 ②] 곡만 장면 날(지인 사회자 · 입장 큐 songOnly)엔 두 분 입장 인사를 받지 않는다 — 설정 칸 줄 숨김 · 미리 받기 안 함(사회자 날 방송은 390 · 264 · 324/317 · 1-0 16:47) */
   return ks; }   // [PV_INTRO] 식전 영상 소개 — 파일이 없으면 스튜디오 나레이션 그대로
 function rfPaint(){ var sec = $('#rfSec'), box = $('#rfChk'), ks = rfKeys(), mu = esdWant(); if (!sec || !box) return; sec.hidden = !ks.length && !mu; if (!ks.length && !mu) return;   // [ENTRY_SCENE_DAY] 입장 음악만 있어도 칸을 연다
   /* ★[RF_KIND_0928 코워크 0928 6-5] 줄마다 «두 분 녹음 · 받아 둠» · «AI 목소리 · 받아 둠» · «나레이션으로 나감» — 올린 파일도 두 분이 녹음한 것이라 «두 분 녹음» */
@@ -1761,11 +1761,18 @@ var ES = window.EntryScene || null, ESD = { Sg: null, st: '', why: '', V0: null,
 function hintOf(c){ if (!c) return ''; if (c.slug === 'bridge-b7-entry-ready' && esdWant() && ESD.st === 'ok') return '두 분과 현장 준비가 끝나면 입장 GO. 문은 화면의 ‘문 열기 시작’ 신호에 맞춰 엽니다.'; return c.hint || ''; }
 function esdWant(){ return !!(ES && MODE !== 'preview' && !GUEST && S && S.mu && (S.mu.src === 'up' || (S.mu.src === 'rec' && /^[A-Za-z0-9_-]{1,16}$/.test(String(S.mu.k || '')))) && S.mu.hook != null); }   // [REC_SONG_1012] 두 분이 올린 곡 · 추천 곡(곡 키) 둘 다
 function esdMain(c){ return !!(c && c.k === 'entry' && c.slug === 'entry-' + (S.entry || 'A')); }
+/* ★★[SONG_ONLY_1205 2026-12-05 6-0 J-1205-04 · 1-0 16:49 «추천대로»] 곡만 장면 — 지인 사회자 날 엔진(1-8)이 입장 큐에 songOnly:true(소리 주소 · 파일 없음)를 달면
+   입장 장면을 목소리 없이 연다(곡 · 문 열림 · 줄임만 · 사회자가 육성으로) — 빈 목소리(ESD_NOV)로 ES.plan 이 돈다 · 나레이션 · 두 분 목소리 요청 0 · vurl 비교 건너뜀
+   songOnly 가 없는 큐(안내 목소리 판 · 종전 입장)는 한 칸도 안 바뀐다 · 검사 song-only.mjs */
+function esdSong(c){ return !!(c && c.songOnly === true); }
+var ESD_NOV = { buf: null, gain: 0, pieces: [], gaps: [], none: true };   // [SONG_ONLY_1205] 빈 목소리 — 조각 0 · 크기 0(voiceStart 가 아무것도 걸지 않는다)
 function esdIn(c){ return !!(c && (c.k === 'entry' || c.k === 'matjeol' || c.slug === 'bridge-b8-face-guests')); }   /* ★[BRIDGE_FIRST_1101] 맞절 뒤 «하객 쪽으로» 이음말(b8)까지 입장 곡이 잇는다 — 감사 인사(서약) 첫 멘트에서 잦아들며 구간 곡으로 */   // ★[MATJEOL_SPLIT_1013 · ESD_BUNDLE] 맞절은 10/13 부터 따로 순간(matjeol)이지만 입장 묶음으로 잇는다 — 곡이 그 큐 덕 값으로 낮게 이어지고 그다음 묶음에서 잦아든다
 function esdDecode(ab){ var O = window.OfflineAudioContext || window.webkitOfflineAudioContext, dc = new O(1, 1, 48000); return new Promise(function(ok, no){ try { var p = dc.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); } catch (e) { no(e); } }); }
 function esdEntryCue(){ try { var src = R || RitualCue.build(S, { mode: MODE }), cs = (src && src.cues) || []; for (var i = 0; i < cs.length; i++) if (esdMain(cs[i])) return cs[i]; } catch (e) {} return null; }
 /* 입장 대사 — 콘솔이 그 큐에 틀 바로 그 소리(srcOf · 두 분 목소리를 받았으면 그것 · 아니면 나레이션)를 미리 풀어 문장 조각까지 잰다 */
-function esdPrepVoice(){ if (!esdWant()) return; var c = esdEntryCue(); if (!c) return; var url = srcOf(c); if (!url || (ESD.vurl === url && (ESD.V0 || ESD.vBusy))) return;
+function esdPrepVoice(){ if (!esdWant()) return; var c = esdEntryCue(); if (!c) return;
+  if (esdSong(c)) { if (ESD.V0 !== ESD_NOV) { ESD.vBusy = null; ESD.vurl = ''; ESD.V0 = ESD_NOV; try { rfPaint(); } catch (e) {} try { render(); } catch (e) {} } return; }   // [SONG_ONLY_1205] 받을 목소리가 없다 — 빈 목소리로 바로 준비됨
+  var url = srcOf(c); if (!url || (ESD.vurl === url && (ESD.V0 || ESD.vBusy))) return;
   /* 나레이션인가 · 몇 문장인가는 «실제로 나가는 소리»로 정한다 — 두 분 목소리 자리여도 파일을 못 받았으면 스튜디오 나레이션(ENTRY.nar)이 나간다
      (c.text · c.own 은 두 분 글이라 문장 수가 달라 «마지막 말 앞 한 번 더 낮추기»가 한 문장 일찍 온다) */
   /* ★[ESD_NAR_KIND 2026-10-30 GPT 5차 점검(당일 3) · VC_FIX5_1030] 나레이션인가는 주소 모양이 아니라 «두 분 소리가 물렸나»로 — 종전엔 서버 주소(clipDir)만 나레이션으로 봐서,
@@ -1780,7 +1787,7 @@ function esdPrepVoice(){ if (!esdWant()) return; var c = esdEntryCue(); if (!c) 
             if (RF_OWN[c.slug] && CLIPS[c.slug] === url) { delete RF_OWN[c.slug]; if (RF_ORIG[c.slug]) CLIPS[c.slug] = RF_ORIG[c.slug]; else delete CLIPS[c.slug]; RF_ST.entry = 'fail'; RF_WHY.entry = '받은 파일을 이 기기에서 열지 못했어요 (코드 M6)'; try { rfPaint(); } catch (e) {} esdPrepVoice(); return; }
             try { render(); } catch (e) {} }); }
 function esdNone(c){ return !!(esdMain(c) && MODE !== 'preview' && !GUEST && !esdReady(c)); }   /* ★[ENTRY_NONE_1116] 입장 장면이 서지 않는 날(곡을 골랐는데 못 받음 · 곡이 아예 없음) — 본식 피아노(M4) 첫 곡 · 멘트 아래 −15(ENTRY_NOFILE_OWNER_1115 · ENTRY_NOFILE_DUCK15_1115) · 고객 미리 듣기 · 하객 화면은 그대로 */
-function esdReady(c){ return !!(esdMain(c) && esdWant() && ESD.Sg && ESD.V0 && ESD.vurl === srcOf(c) && wired && AC && AC.state !== 'closed'); }
+function esdReady(c){ return !!(esdMain(c) && esdWant() && ESD.Sg && ESD.V0 && ESD.vurl === srcOf(c) && wired && AC && AC.state !== 'closed'); }   // [SONG_ONLY_1205] 곡만 장면 = 빈 목소리(ESD_NOV) · vurl '' = srcOf '' 라 그대로 준비됨
 /* ★★[MR_CONSOLE_1129 2026-11-29 대표님 결정 «원곡 그대로 · 가사 빼고 · 잔잔하게»] 입장 곡 «멘트 아래» — 음악 시작(off) ~ 하이라이트 0.3초 전은 두 분이 고른 소리,
      H − 0.3 ~ H 0.3초 동안 같은 힘(sin · cos) 크로스페이드로 원곡 스테레오로 넘긴다(같은 곡 시각 · 같은 원점 · 문이 열리며 «활짝 펼쳐지는» 연출) · 그 뒤는 종전 그대로.
      S.mu.mr = 'orig'(없음도) · 'ai'(③ 가사 빼고 · AI 반주 · 스테레오) · 'soft'(① 잔잔하게 · 가운데 소리 지우기 · 모노 · assets/mr-center.js 한 곳 · 크기 맞춤 없음).
@@ -2051,6 +2058,7 @@ function recOk(c){
 function narOf(c){ return CLIPS[c.no] || (RF_OWN[c.slug] ? RF_ORIG[c.slug] : CLIPS[c.slug]) || (c.src ? c.src : PARAM.clipDir + c.file + '.mp3'); }   // ★[DECL_SRC_1205 6-0 #1969 검토 A] 이름판 재생 실패 → 고른 안의 이름 없는 판(c.src · c.file 없음)
 function srcOf(c){
   if (!c.slug) return '';
+  if (esdSong(c)) return '';   // ★[SONG_ONLY_1205] 곡만 장면 큐는 목소리가 없다(엔진이 소리 주소 · 파일을 주지 않는다) — 나레이션 폴더 «undefined.mp3» 를 찾지 않는다 · 장면이 못 서면 종전 «녹음 없음» 카드
   if (RF_OWN[c.slug] && CLIPS[c.slug]) return CLIPS[c.slug];   // [CON_OWN_FIRST]
   if (CLIPS[c.no]) return CLIPS[c.no];
   if (CLIPS[c.slug]) return CLIPS[c.slug];
@@ -2484,7 +2492,8 @@ function render(){
   function pill(cls, t){ var s = document.createElement('span'); s.className = 'pill ' + cls; s.textContent = t; tag.appendChild(s); }
   /* ★가장 벅찬 순간 ★ 알약 · 다음 칸 ★ 금지 — 2026-10-08 사용자 지시로 삭제 [PEAK_PICK_OFF] 사장님 «그래프만 바뀌는 거면 의미가 없지 · 저 기능 빼 버려» */
   /* [VOICE_KIND] 큐마다 갈래 — 두 분 목소리 자리는 받아 둔 파일이 있으면 «두 분 녹음» · 없으면 «나레이션으로» · 뒤에 사람이 말하면 «당일 직접» */
-  function vkPill(q){ if (GUEST || !q) return; var key = null; Object.keys(RF_SLUG).forEach(function(k){ if (RF_SLUG[k] === q.slug) key = k; }); if (q.slug === 'entry-' + (S.entry || 'A')) key = 'entry';
+  function vkPill(q){ if (GUEST || !q) return; if (esdSong(q)) { pill('vk', '입장 곡만'); return; }   /* ★[SONG_ONLY_1205 6-0 17:38] 곡만 장면 큐(사회자 날 입장)는 갈래 칩 하나 «입장 곡만» — 목소리가 안 나가니 «두 분 목소리 · 나레이션 · 당일 직접»을 붙이지 않는다 */
+    var key = null; Object.keys(RF_SLUG).forEach(function(k){ if (RF_SLUG[k] === q.slug) key = k; }); if (q.slug === 'entry-' + (S.entry || 'A')) key = 'entry';
     if (key && rfKeys().indexOf(key) > -1 && typeof rfDnIs === 'function' && rfDnIs(key)) pill('vk', RF_OWN[q.slug] ? '이름판' : '이름 없는 판');   // [RF_DN_1204] 이름판 큐 갈래
     else if (key && rfKeys().indexOf(key) > -1) pill('vk', RF_OWN[q.slug] ? rfKindLab(key) + (rfUnchecked(key) ? ' · 스튜디오 확인 안 함' : '') : '두 분 목소리 없음 · 나레이션으로');   // [VC_DEC_1030_5]   // [CON_OWN_FIRST] 폴더의 성우 파일을 «AI 목소리»로 이름 붙이지 않는다   // [RF_KIND_0928] 두 분 녹음 · AI 목소리
     else if (q.live) pill('vk', (window.RitualOpen && RitualOpen.voiceLab) ? RitualOpen.voiceLab(q.k, S, { talk: true }) : '당일 직접');
@@ -2584,7 +2593,7 @@ function render(){
 
   pill(c.fire === 'manual' ? 'm' : (c.fire === 'clock' ? 'k' : 'c'), fireLabel(c.fire));
   if (c.no) { var no = document.createElement('span'); no.className = 'no'; no.textContent = c.no + '번'; tag.appendChild(no); }
-  if (c.pick) pill('p', c.pick);
+  if (c.pick && !esdSong(c)) pill('p', c.pick);   // [SONG_ONLY_1205] 곡만 장면 큐엔 «입장 멘트 ○○ · 두 분 목소리»(고른 멘트 · 목소리)를 띄우지 않는다 — 사회자가 읽는다
   if (c.altSec) pill('p', '길어짐 대응 · ' + fmt(c.altSec) + ' 경과');
   vkPill(c); muPill(c);   // [VOICE_KIND] · [ENTRY_SCENE_DAY] 입장 음악 칩
   if (phase === 'live') pill('l', liveBadge(c.live));

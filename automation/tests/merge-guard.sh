@@ -1410,10 +1410,10 @@ chk '오픈 전 사전 예약 · 오픈 뒤 6개월 안 계약 한정' index.htm
 nochk '오픈 후 6개월 계약 한정' index.html
 nochk '오픈 후 6개월 계약 한정' api/_kb.js
 nochk '>2027 상반기 계약 한정<' index.html
-chk '의상 시착 +1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>보정 셀렉트 +10장</span>' index.html 1   # [NO_2BU_1212] 2부 드레스 뺌 · 보정 +10   # [HOME_DETAIL_R2_1130 #3] 글자 그대로 · «·»만 감싸 폰에서 숨김
+chk '드레스 시착 +1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>보정 셀렉트 +10장</span>' index.html 1   # [NO_2BU_1212] 2부 드레스 뺌 · 보정 +10   # [HOME_DETAIL_R2_1130 #3] 글자 그대로 · «·»만 감싸 폰에서 숨김
 chk '오픈 뒤 6개월 안 계약' index.html 1
-chk '오픈 전 사전 예약 · 의상 시착 +1벌 · 보정 셀렉트 +10장 /' api/_kb.js 1   # [NO_2BU_1212]
-chk '의상 시착 +1벌 · 보정 셀렉트 +10장, 오픈 뒤' assets/advisor-kb.js 1   # [NO_2BU_1212]
+chk '오픈 전 사전 예약 · 드레스 시착 +1벌 · 보정 셀렉트 +10장 /' api/_kb.js 1   # [NO_2BU_1212]
+chk '드레스 시착 +1벌 · 보정 셀렉트 +10장, 오픈 뒤' assets/advisor-kb.js 1   # [NO_2BU_1212]
 nochk '보정 셀렉트 +10장(약 35만 원 상당)' assets/advisor-kb.js
 # DAYWEAR_HOLD_1205 (CEO 15:59 · 대표님 정하기 전 임시): AI 상담은 당일 드레스 벌 수 · 추가 비용을 숫자로 말하지 않는다 · 시착과 섞지 않는다
 chk 'DAYWEAR_HOLD_1205' api/_kb.js 1
@@ -25738,6 +25738,18 @@ chk "function mcPaint(){ var t = GUEST ? '' : mcLine();" console.html 1   # 고�
 chk 'MC_LINE_1205' scripts/audit/mc-line.mjs 1
 chk "{ name: i, tests: '[^']*mc-line" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/mc-line.mjs >/dev/null 2>&1; _ml=$?; if [ "$_ml" = 1 ]; then echo 'FAIL mc-line: 당일 콘솔 지인 사회자 표시 줄(설정 맨 위 · 진행 머리 · 이름 · 안내 목소리 판 그대로 · 고객 화면 없음 · 엔진이 들어오면 287 → 324/317 · 소리 남는 큐)이 깨졌습니다 — node scripts/audit/mc-line.mjs'; fail=1; fi; fi
+# ★★[SONG_ONLY_1205 2026-12-05 6-0 J-1205-04 · 1-0 16:49] 곡만 장면 — 지인 사회자 날 입장 큐 songOnly:true(소리 주소 · 파일 없음)면 입장 장면을 목소리 없이(빈 목소리 ESD_NOV) · 곡 · 문 열림 · 줄임만
+#   안내 목소리 판(songOnly 없음)은 그대로 · 동작은 song-only 가 잰다(브라우저 · CI 칸 i · 엔진 1-8 이 오기 전엔 흉내 · 오면 실제 엔진)
+chk 'SONG_ONLY_1205' console.html 8
+chk "if (esdSong(q)) { pill('vk', '입장 곡만'); return; }" console.html 1   # [6-0 17:38] 곡만 장면 큐 갈래 칩 하나
+chk "  if (c.pick && !esdSong(c)) pill('p', c.pick);" console.html 1   # 고른 입장 멘트 칩을 안 띄운다(사회자가 읽음)
+chk "ks = ks.filter(function(k){ return k === 'entry' ? !_song : " console.html 1   # [6-0 17:15 ②] 곡만 장면 날엔 두 분 입장 인사 받지 않음 · 줄 없음
+chk "function esdSong(c){ return !!(c && c.songOnly === true); }" console.html 1
+chk "  if (esdSong(c)) { if (ESD.V0 !== ESD_NOV) { ESD.vBusy = null; ESD.vurl = ''; ESD.V0 = ESD_NOV;" console.html 1   # 받을 목소리 없음 · 바로 준비됨
+chk "  if (esdSong(c)) return '';   // ★\[SONG_ONLY_1205\]" console.html 1   # 나레이션 폴더 undefined.mp3 를 찾지 않는다
+chk 'SONG_ONLY_1205' scripts/audit/song-only.mjs 1
+chk "{ name: i, tests: '[^']*song-only" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/song-only.mjs >/dev/null 2>&1; _so=$?; if [ "$_so" = 1 ]; then echo 'FAIL song-only: 당일 콘솔 곡만 장면(사회자 날 입장 A~F 장면 · 목소리 0 · 나레이션 요청 0 · 안내 목소리 판 그대로 · 두 분 입장 인사 걷기 · «입장 곡만» 칩 · 곡 없는 날)이 깨졌습니다 — node scripts/audit/song-only.mjs'; fail=1; fi; fi
 # ★[HOME_NO_TEST_1205 2026-12-05 COO 승인 · 3-0 확인] 관리 화면 홈에서 시험 고객(이름 시험 · 테스트 · 낱말 test + TEST_SEND_CODE) 빼기 · 검색 · 상세 · 알림 · 고객 화면은 그대로
 chk 'custRows = custRows.filter(function (rv) {   // \[HOME_NO_TEST_1205\]' automation/admin/admin.gs 1
 chk 'testHidden: Object.keys(_tsCodes).length,' automation/admin/admin.gs 1
@@ -26024,6 +26036,10 @@ nochk '식당 인사 때' index.html
 chk '추가 시착 5만<span class="he-mo"> ·</span><br class="he-pc"> 추가 보정 20만 원 기준' index.html 1   # [NO_2BU_1212] 2-0 19:27 근거 줄
 nochk '2부에도 단정하게' assets/dress-refs.js
 nochk '2부와 스냅' assets/dress-refs.js
+# ★[DRESS_WORD_1204 · COO 12/12 3-10 짚음] 홈 혜택 칸 · 상담 지식도 계약서 · 동의서와 같은 낱말 «드레스 시착»
+nochk '의상 시착 +1벌' index.html
+nochk '의상 시착 +1벌' api/_kb.js
+nochk '의상 시착 +1벌' assets/advisor-kb.js
 # ★[NO_PART2_1212 2026-12-12 대표님 «왜 자꾸 2부 드레스라는 거야? 우리는 2부가 없잖아»] 사전 예약 혜택 = 시착 +1벌 · 보정 +10장 · 당일 드레스 1벌 · «2부 드레스» 말 0
 nochk '2부 드레스' contract/v1-1.html
 nochk '2부 드레스' mypage.html
