@@ -141,7 +141,8 @@ body:not(.guest) .tm{min-height:26px;align-items:center}   /* [BLESS_PER_SPEAKER
 .tm .spk:active{background:var(--gold);color:#20180F}
 /* ★[CON_REMAIN_1205 2026-12-05 6-0 · 2-0 18:27 화면 정함] 진행 막대 아래 시간 줄 양끝 — 왼쪽 «지난 0:42» · 오른쪽 «남은 1:18»(같은 크기 · 굵기 600 · 숫자 폭 고정) · 30초 이하면 남은 시간만 인장색 · 사람 순서는 «사람 순서 · 약 2분»(어림 없으면 비움) · 고객 미리 듣기는 종전 그대로 */
 body:not(.guest) #nTo{font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
-body:not(.guest) #nTo.low{color:var(--seal)}
+body:not(.guest) #nTo.low::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--seal);margin-right:6px;vertical-align:middle}   /* [CON_REMAIN_1205 2-0 12/12] 30초 아래 — 글은 밝은색 그대로(대비 4.5:1) · 인장색은 숫자 앞 점 6px 과 막대 채움에만 */
+body:not(.guest) #nProg.low i{background:var(--seal)}
 body.guest .tmL{display:none}
 
 .up{margin-top:12px;display:grid;gap:8px}
@@ -595,6 +596,7 @@ body.guest .now .hint{font-size:12.5px}
 #pck[hidden]{display:none}
 #pck .pin{flex:1 0 auto;width:100%;max-width:640px;margin:0 auto;padding:24px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
 #pck h2{font-family:var(--serif-ko);font-size:22px;font-weight:600;margin:0}
+#pck .pcnt{margin:0 0 -4px;font-size:15px;color:var(--gold-text);font-variant-numeric:tabular-nums}   /* [CON_PRECHECK_1205 2-0 12/12] 제목 위 진행 한 줄 · 폰에서 위가 덜 비게 */
 #pck .prow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:12px;min-height:64px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
 #pck .prow[hidden],#pck [hidden]{display:none}   /* 위 display 가 hidden 을 덮지 않게(스위치가 꺼진 예식 팩 줄 · 숨긴 단추) */
 #pck .pst{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;background:var(--bg3);color:var(--sub)}
@@ -735,6 +737,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 <!-- ★[CON_PRECHECK_1205 2026-12-05 6-0 · 2-0 18:27] 예식 전 점검 한 장 — 현장 판(MODE console · 고객 미리 듣기 아님) · 스위치 ?pck=1(꺼진 채 들어간다) · 글은 모두 textContent -->
 <section id="pck" hidden aria-labelledby="pckH">
   <div class="pin">
+    <p class="pcnt" id="pckCnt" aria-live="polite"></p>
     <h2 id="pckH">예식 전 점검</h2>
     <div class="prow" id="pckSnd" data-st="wait"><span class="pst" aria-hidden="true">…</span><div class="ptx"><b>소리 받기</b><span class="pv"></span></div><div class="pact"><button type="button" id="pckSndRe" hidden>다시 받기</button></div></div>
     <div class="prow" id="pckSpk" data-st="wait"><span class="pst" aria-hidden="true">…</span><div class="ptx"><b>스피커 시험</b><span class="pv"></span></div><div class="pact"><button type="button" id="pckTone">시험 소리 내기</button><button type="button" class="y" id="pckHeard" hidden>들렸어요</button><button type="button" id="pckNot" hidden>안 들려요</button></div></div>
@@ -2070,7 +2073,9 @@ function conMark(i){ if (GUEST) return; try { var c = R && R.cues[i]; if (c) ses
 function conMarkOff(){ try { sessionStorage.removeItem('me_con_at'); } catch (e) {} }
 window.addEventListener('beforeunload', function(e){ try { if (GUEST || !R || cur < 0 || phase === 'end' || !$('#run').classList.contains('on')) return; e.preventDefault(); e.returnValue = ''; } catch (x) {} });
 function toast(m){
-  var el = $('#toast'); el.textContent = m; el.classList.add('on');
+  var el = $('#toast'); el.textContent = m;
+  try { var gb = !GUEST && $('#mBtn'), pk = $('#pck'), gr = (gb && gb.offsetParent && !(pk && !pk.hidden)) ? gb.getBoundingClientRect() : null; if (gr && gr.width && innerWidth >= 900) { el.style.left = Math.round(gr.left + gr.width / 2) + 'px'; el.style.bottom = Math.round(innerHeight - gr.top + 12) + 'px'; } else { el.style.left = ''; el.style.bottom = ''; } } catch (e) {}   // ★[CON_REMAIN_1205 2-0 12/12] PC — 알림은 «다음» 단추 위 가운데(음악 줄 «음악» 글자를 덮던 것) · 폰 · 손님 · 점검 화면은 종전 자리
+  el.classList.add('on');
   clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('on'); }, 2200);
 }
 
@@ -2257,8 +2262,8 @@ function runProg(sec, done, fromSec){
 function tmTo(sec, el){ var t = $('#nTo'); if (!t) return;
   if (GUEST) { t.textContent = fmt(sec); return; }
   var c = (R && cur >= 0) ? cueAt(cur) : null;
-  if (phase === 'live' && c && c.live && !(progS && progS.done)) { var e = +c.live.est || 0; t.textContent = e > 0 ? '사람 순서 · 약 ' + (e < 60 ? Math.max(10, Math.round(e / 10) * 10) + '초' : Math.round(e / 60) + '분') : '';   /* 1분이 안 되면 10초 단위(8초를 «약 1분»이라 하지 않는다) */ t.classList.remove('low'); return; }
-  var left = Math.max(0, Math.ceil((+sec || 0) - (+el || 0))); t.textContent = '남은 ' + fmt(left); t.classList.toggle('low', left <= 30); }
+  if (phase === 'live' && c && c.live && !(progS && progS.done)) { var e = +c.live.est || 0; t.textContent = e > 0 ? '사람 순서 · 약 ' + (e < 60 ? Math.max(10, Math.round(e / 10) * 10) + '초' : Math.round(e / 60) + '분') : '';   /* 1분이 안 되면 10초 단위(8초를 «약 1분»이라 하지 않는다) */ t.classList.remove('low'); var pg0 = $('#nProg'); if (pg0) pg0.classList.remove('low'); return; }
+  var left = Math.max(0, Math.ceil((+sec || 0) - (+el || 0))); t.textContent = '남은 ' + fmt(left); t.classList.toggle('low', left <= 30); var pg = $('#nProg'); if (pg) pg.classList.toggle('low', left <= 30); }
 
 function setPill(kind, why){
   // ★GUEST_SKIN — 고객 화면에는 '문안 카드 · 녹음 없음'을 띄우지 않는다.
@@ -3410,6 +3415,8 @@ function pckPaint(){ if (!PCK.open) return;
       if (!m || !m.at || stale) PCK.pack = false;
       pckRow('#pckPack', (!m || !m.at || stale) ? 'bad' : PCK.pack ? 'ok' : 'wait', ln + (stale ? ' · 식순이 바뀌었어요' : ''));
       $('#pckPackGet').hidden = !!(m && m.at && !stale); $('#pckPackGet').textContent = m && m.at ? '다시 받기' : '예식 팩 받기'; $('#pckPackGet').disabled = !!RPK.busy; $('#pckPackOk').hidden = !(m && m.at && !stale) || PCK.pack; }
+    var vis = [].slice.call(document.querySelectorAll('#pck .prow')).filter(function(r){ return !r.hidden; }), okN = vis.filter(function(r){ return r.getAttribute('data-st') === 'ok'; }).length;
+    $('#pckCnt').textContent = vis.length + '개 중 ' + okN + '개 끝';   // [CON_PRECHECK_1205 2-0 12/12] 진행 한 줄
     var all = [].slice.call(document.querySelectorAll('#pck .prow')).filter(function(r){ return !r.hidden; }).every(function(r){ return r.getAttribute('data-st') === 'ok'; });
     $('#pckGo').disabled = !all; }); }
 function pckDay(ymd){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || '')); if (!m) return ''; var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return (+m[2]) + '월 ' + (+m[3]) + '일(' + '일월화수목금토'.charAt(d.getUTCDay()) + ')'; }
