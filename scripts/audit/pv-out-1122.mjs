@@ -18,8 +18,12 @@ for (const e of ['standard', 'family', 'brief', 'record']) for (const pv of [0, 
   ok(no(a) === '263' && a.fire === 'manual' && a.goLeadMs === 6000 && a.leadDb != null && a.duck > -60 && /영상이 끝나면/.test(a.hint || ''), `② ${e} 판 ${pv + 1} 영상 끝 GO → 곡 6초 뜸 → 263(말 아래)`);
   ok(b && b.k === 'candle' && /^narr-candle-in-/.test(b.slug || '') && b.fire === 'chain' && b.gapMs === 1200 && !b.goLeadMs, `② ${e} 판 ${pv + 1} 263 → 여는 말(${no(b)}) 사슬 1.2초`);
 }
-{ const cs = build({ course: 'open', on: { candle: 1, prevideo: 1 }, candleWho: 'fathers' }), i = cs.findIndex((c) => c.k === 'prevideo'), a = cs[i + 1];
-  ok(no(a) === '93' && a.fire === 'manual' && a.goLeadMs === 6000 && !cs.some((c) => c.slug === 'bridge-b14-candle-name'), '③ 아버님 화촉(첫 문장 «촛불») — 263 없이 93 이 첫 줄 · GO · 곡 뜸'); }
+/* ★[NARR_PR1_TEXT_1205] 93 글을 대표님 11/30 고른 판(녹음 대본 «… 두 사람의 앞날을 환하게 밝혀 주시겠습니다»)에 맞추니 첫 문장에 «촛불»이 없다 →
+   같은 규칙(B14_SKIP_CANDLE_1023)으로 263 이 앞에 선다 · 첫 문장이 «화촉»인 여는 말(94 «먼저, 양가를 대표하는 두 분의 화촉점화가 있겠습니다.»)이 «263 없이 첫 줄» 자리를 잰다 */
+{ const cs = build({ course: 'open', on: { candle: 1, prevideo: 1 }, candleWho: 'others' }), i = cs.findIndex((c) => c.k === 'prevideo'), a = cs[i + 1];
+  ok(no(a) === '94' && a.fire === 'manual' && a.goLeadMs === 6000 && !cs.some((c) => c.slug === 'bridge-b14-candle-name'), '③ 대표 두 분 화촉(첫 문장 «화촉») — 263 없이 94 가 첫 줄 · GO · 곡 뜸'); }
+{ const cs = build({ course: 'open', on: { candle: 1, prevideo: 1 }, candleWho: 'fathers' }), i = cs.findIndex((c) => c.k === 'prevideo'), a = cs[i + 1], b = cs[i + 2] || {};
+  ok(no(a) === '263' && no(b) === '93' && b.fire === 'chain', '③ 아버님 화촉(93 첫 문장에 «촛불» 없음 · NARR_PR1_TEXT_1205) — 263 → 93 사슬'); }
 { const S = ex('standard'); delete S.on.candle; const cs = build(S), i = cs.findIndex((c) => c.k === 'prevideo'), a = cs[i + 1];
   ok(no(a) === '243' && a.fire === 'manual' && a.duck <= -60, '④ 화촉 없는 날 — 영상 끝 GO → B7(정적) · 입장 곡은 입장 GO'); }
 { const S = ex('standard'); delete S.on.prevideo; const cs = build(S), i = cs.findIndex((c) => c.k === 'candle');
