@@ -24108,7 +24108,9 @@ nochk '"pending": {"285' assets/audio/_src/_layers/끊김_허용_1114.json
 if [ ! -f assets/audio/_src/_layers/redo/REC_285_1115_k12.wav ]; then echo 'REVERT? [CHOP_FIX_1114] 285 새 녹음 원본 REC_285_1115_k12.wav 가 없다'; fail=1; fi
 chk "★\[LAYER7_FACE_LEAD_1110\] 7층과 하나로" assets/ritual-cue.js 1
 # ★[CI_RUNNER_2404 11/10] CI 러너 24.04 고정 — ubuntu-latest(26.04)는 Playwright 1.56.1 브라우저 설치 실패 · ffmpeg 없음으로 bgm-sound 5칸 · guard 소리 검사가 테스트 전에 떨어졌다(PR #1647)
-chk 'runs-on: ubuntu-24.04   # ★\[CI_RUNNER_2404' .github/workflows/merge-guard.yml 2
+# ★[CI_RUNNER_SWITCH 12/05 6-0] 옛 기대(줄 머리 runs-on: ubuntu-24.04)를 새 꼴로 바꿈 · 기본값은 여전히 24.04 고정(검사 은퇴 길 RULES_SLIM_1107 ⑧)
+chk "|| 'ubuntu-24.04' }}   # ★\\[CI_RUNNER_SWITCH" .github/workflows/merge-guard.yml 2
+chk '★\[CI_RUNNER_2404 11/10\]' .github/workflows/merge-guard.yml 2
 nochk 'runs-on: ubuntu-latest' .github/workflows/merge-guard.yml
 chk 'CAKE_FILES_OFF_1110' scripts/build-rev1013.mjs 1   # 원고 표 케이크 줄(41 · 42 · 76 · 77 · 107)은 «소리 없음»으로 세지 않는다 — 이 줄을 빼면 NARR AUDIO FAIL 4(11/10 CI)
 # ★★[NO_RELIFT_XF_1114 2026-11-14 BGM 섹션 · 직접 넘겨 보기] 당일 콘솔 — 정적 뒤 새 곡 큐에서 꺼져 있던 앞 곡을 겹쳐 넘기지 않는다(NO_RELIFT_1102 의 콘솔 재생기 판) · 소리는 CI bgm-sound e 칸 console-relift 가 잰다
@@ -25974,6 +25976,25 @@ chk '<meta name="referrer" content="no-referrer">' mc-script.html 1
 chk "var _cS=JSON.parse(JSON.stringify(s3d)); if(String(rd.mc==null?'':rd.mc).trim()==='지인 사회자') _cS.mc='지인 사회자'; else delete _cS.mc;" admin.html 1   # [MC_CONSOLE_1205] 당일 콘솔 S.mc(6-3 #1997) · 없음이면 안 실림 · 시험 mc-friend-1205 ⑧-7
 nochk "innerHTML" mc-script.html   # [MC_FRIEND_1205] 대본 글은 textContent 로만
 if command -v node >/dev/null 2>&1; then node scripts/audit/mc-friend-1205.mjs >/dev/null 2>&1; _mcf=$?; if [ "$_mcf" != 0 ]; then echo "FAIL mc-friend-1205: 지인 사회자 할 일 · 확인 · 대본 링크 · 보기 입구 · 30일 정리가 어긋났습니다 — node scripts/audit/mc-friend-1205.mjs [MC_FRIEND_1205]"; fail=1; else echo "ok mc-friend-1205 [MC_FRIEND_1205]"; fi; fi
+# ★★[MACMINI_SETUP_1205 2026-12-05 6-0 · 0-S «바로 6» · CEO 15:27 확정] 맥미니 설치 · 되돌리기 · 예약 검사 넷 · 검사 되돌림 스위치
+#   install.sh · uninstall.sh 는 맥 명령 흉내 시험(scripts/macmini/test/mock-run.sh · 몇 초)으로 잰다 —
+#   순서 · 두 번 실행해도 바꾸는 호출 0 · 등록 토큰이 출력 · 명령줄 · 파일 어디에도 안 남음 · 되돌리기 · SHA 다르면 멈춤 · 알림 이슈 한 건.
+#   예약 검사 넷은 저장소 변수 MACMINI_ON 없이는 돌지 않는다(공개 저장소인 동안 맥미니로 검사를 보내지 않음 · 0-S 결정 2 · 3).
+#   PR · push 로는 맥미니 러너가 뜨지 않는다(남의 포크 PR 이 집 맥에서 돌지 않게) — 스위치는 CI_RUNNER 변수 하나.
+chk 'MACMINI_SETUP_1205' scripts/macmini/install.sh 1
+chk 'MACMINI_SETUP_1205' scripts/macmini/uninstall.sh 1
+chk '<key>UserName</key><string>$RUNNER_USER</string>' scripts/macmini/install.sh 1   # ① LaunchDaemon · 실행 사용자 = runner
+chk 'sudo pmset -a sleep 0 disksleep 0 autorestart 1' scripts/macmini/install.sh 1   # ③
+chk 'AutomaticallyInstallMacOSUpdates=0' scripts/macmini/install.sh 1                 # ③ 설치 끔
+chk "IFS= read -rs TOKEN < \"\$TTY\"" scripts/macmini/install.sh 1                   # ② 토큰은 실행 때만 · 화면에 안 보임
+nochk 'config.sh.*--token' scripts/macmini/install.sh                                # ② 토큰을 명령줄(ps)에 싣지 않는다
+chk "if: vars.MACMINI_ON == '1'" .github/workflows/macmini-nightly.yml 1
+chk "if: vars.MACMINI_ON == '1'" .github/workflows/macmini-site-watch.yml 1
+chk "if: vars.MACMINI_ON == '1'" .github/workflows/macmini-watch.yml 1
+chk "if: github.event_name == 'workflow_dispatch' || vars.MACMINI_ON == '1'" .github/workflows/macmini-heartbeat.yml 1
+for _mw in .github/workflows/macmini-*.yml; do nochk '^  pull_request' "$_mw"; nochk '^  push' "$_mw"; done
+chk 'CI_RUNNER_SWITCH' .github/workflows/merge-guard.yml 2
+if bash scripts/macmini/test/mock-run.sh > /dev/null 2>&1; then echo 'ok macmini mock-run: 설치 · 되돌리기 맥 흉내 시험 [MACMINI_SETUP_1205]'; else echo 'FAIL macmini mock-run: 맥미니 설치 · 되돌리기 흉내 시험이 깨졌습니다 — bash scripts/macmini/test/mock-run.sh [MACMINI_SETUP_1205]'; fail=1; fi
 
 # ── 2026-12-05 3-10 · 부장 15:55 · 대표님 16:00 «보정 사진 10장 더 이건 똑같이 가자» · 16:02 «예» · 혜택 묶음
 # [HONOR_TEN_1205 · CONTRACT_V121] 사전 예약 보정 셀렉트 +8 → +10장 · 계약서 v1.21(13조 ④ 1호 10장 · 3호 단서 뺌) · v1.20 서명자는 보존본 · 가치 «약 35만 원 상당»(0-S · 시착 5 + 2부 드레스 10 + 보정 20) · 오픈 뒤 «20만 원 상당» 그대로
