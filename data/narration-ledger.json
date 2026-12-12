@@ -11,9 +11,9 @@
    "cond": "대장 이름표: 입장 직후",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "바쁘신 가운데 시간을 내어, 오늘 결혼식에 참석해 주셔서 감사드립니다. 오늘 모든 안내는 신랑 신부가 정성껏 고른 목소리로 진행됩니다. 예식이 시작될 때까지 편안히 기다려 주세요.",
+   "text": "귀한 발걸음 해 주신 여러분, 고맙습니다. 오늘 모든 안내는 신랑 신부가 정성껏 고른 목소리로 진행됩니다. 예식이 시작될 때까지 편안히 기다려 주세요.",
    "file": "assets/audio/narration/01_guest-1-arrival.mp3",
-   "sha256": "e41c05d038d1661ae644bf67b5078a7929001e3c4c6a5ba98ce8ef687eb93446",
+   "sha256": "2f23ee5bb2673edf5b835458db02b3a49b406e3ba49c0062bb6b9ca14634fbbc",
    "src": [
     "assets/audio/_src/01_guest-1-arrival/0.flac",
     "assets/audio/_src/01_guest-1-arrival/1.flac",
@@ -23,8 +23,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-29 23:48 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o1__01_guest-1-arrival",
-   "past": []
+   "picked": "P0015 · 2f23ee5bb267 · 확정 · 2026-11-29 23:48 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o1__01_guest-1-arrival",
+   "past": [
+    {
+     "sha256": "e41c05d038d1661ae644bf67b5078a7929001e3c4c6a5ba98ce8ef687eb93446",
+     "text": "바쁘신 가운데 시간을 내어, 오늘 결혼식에 참석해 주셔서 감사드립니다. 오늘 모든 안내는 신랑 신부가 정성껏 고른 목소리로 진행됩니다. 예식이 시작될 때까지 편안히 기다려 주세요.",
+     "picked": "확정 · 2026-11-29 23:48 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o1__01_guest-1-arrival",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 2,
@@ -81,9 +88,9 @@
    "cond": "대장 이름표: 시작 1분 전",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "다시 한번 말씀드립니다. 잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.",
+   "text": "다시 한번 말씀드립니다. 잠시 후 예식이 시작됩니다. 마련된 자리에 앉아 주시고, 휴대폰은 소중한 시간을 위해, 무음으로 부탁드립니다.",
    "file": "assets/audio/narration/04_guest-4-1min.mp3",
-   "sha256": "d4c62106fecb0da3cd2934a1c4615d5faeac485705d0ba3bef483bbc7f03dd78",
+   "sha256": "b0bd8c1e8e5b4dc9d39d8b769f6601f50d941ba893056207e0b6f1402bdd1499",
    "src": [
     "assets/audio/_src/04_guest-4-1min/0.flac",
     "assets/audio/_src/04_guest-4-1min/1.flac",
@@ -93,8 +100,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__04_guest-4-1min",
-   "past": []
+   "picked": "P0059 · b0bd8c1e8e5b · 확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__04_guest-4-1min",
+   "past": [
+    {
+     "sha256": "d4c62106fecb0da3cd2934a1c4615d5faeac485705d0ba3bef483bbc7f03dd78",
+     "text": "다시 한번 말씀드립니다. 잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.",
+     "picked": "확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__04_guest-4-1min",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 5,
@@ -158,9 +172,9 @@
    "cond": "입장 C",
    "cond_src": "engine",
    "order": 12,
-   "text": "오늘 귀한 발걸음 해 주신 하객 여러분께서는 두 사람의 첫 시작을 큰 박수로 축복해 주시고 응원해 주시기 바랍니다. 서로에게 행복이 되어 줄 거란 약속을, 사랑의 결심을 다시 한번 다지면서, 함께했던 지난날보다 더 행복한 앞날들을 위하여! 신랑 신부, 입장!",
+   "text": "모두 뒤편을 함께 바라봐 주십시오. 저 문 뒤에서, 오늘의 두 사람이 이 순간을 오래 기다려 왔습니다. 문이 열리고 두 사람이 함께 들어설 때, 큰 박수로 맞이해 주시기 바랍니다. 신랑 신부, 입장!",
    "file": "assets/audio/narration/07_entry-C.mp3",
-   "sha256": "e6f088d038ce1189a7ad4d23bc0f02b6cd0239411034d48dd49f795f35f2a228",
+   "sha256": "87f4810d1b1a76c4455634aa00a1564c338902d6bd7f0326da211239723d7a76",
    "src": [
     "assets/audio/_src/07_entry-C/0.flac",
     "assets/audio/_src/07_entry-C/1.flac",
@@ -170,8 +184,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:52 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o4__07_entry-C",
-   "past": []
+   "picked": "P0040 · 87f4810d1b1a · 확정 · 2026-11-30 08:52 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o4__07_entry-C",
+   "past": [
+    {
+     "sha256": "e6f088d038ce1189a7ad4d23bc0f02b6cd0239411034d48dd49f795f35f2a228",
+     "text": "오늘 귀한 발걸음 해 주신 하객 여러분께서는 두 사람의 첫 시작을 큰 박수로 축복해 주시고 응원해 주시기 바랍니다. 서로에게 행복이 되어 줄 거란 약속을, 사랑의 결심을 다시 한번 다지면서, 함께했던 지난날보다 더 행복한 앞날들을 위하여! 신랑 신부, 입장!",
+     "picked": "확정 · 2026-11-30 08:52 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o4__07_entry-C",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 8,
@@ -237,9 +258,9 @@
    "cond": "입장 F",
    "cond_src": "engine",
    "order": 11,
-   "text": "두 사람은 이제 평생이라는 영화의 멋진 이야기를 함께 써 내려갈 텐데요! 둘만의 아름다운 OST가 오래도록 울려 퍼질 수 있도록 뜨거운 박수로 축하해 주시기 바랍니다. 신랑 신부, 입장!",
+   "text": "두 사람은 이제, 평생이라는 영화의 멋진 이야기를 함께 써 내려갑니다. 둘만의 아름다운 OST가 오래도록 울려 퍼지도록, 뜨거운 박수로 축하해 주시기 바랍니다. 신랑 신부, 입장!",
    "file": "assets/audio/narration/10_entry-F.mp3",
-   "sha256": "f53a439e5d9c7abfe68502fd8e7636a03bf58d99c9c7ca66875708cfae634f73",
+   "sha256": "845bea1b34135e656ae36bc9e10c74ddaee642e720d4b225135790a1e5fdff49",
    "src": [
     "assets/audio/_src/10_entry-F/0.flac",
     "assets/audio/_src/10_entry-F/1.flac",
@@ -249,8 +270,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:53 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o4__10_entry-F",
-   "past": []
+   "picked": "P0041 · 845bea1b3413 · 확정 · 2026-11-30 08:53 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o4__10_entry-F",
+   "past": [
+    {
+     "sha256": "f53a439e5d9c7abfe68502fd8e7636a03bf58d99c9c7ca66875708cfae634f73",
+     "text": "두 사람은 이제 평생이라는 영화의 멋진 이야기를 함께 써 내려갈 텐데요! 둘만의 아름다운 OST가 오래도록 울려 퍼질 수 있도록 뜨거운 박수로 축하해 주시기 바랍니다. 신랑 신부, 입장!",
+     "picked": "확정 · 2026-11-30 08:53 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o4__10_entry-F",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 13,
@@ -391,9 +419,9 @@
    "cond": "기본 · 새 코스 전체 켬",
    "cond_src": "engine",
    "order": 24,
-   "text": "이제 두 사람의 행복한 가정을 기원하는 부모님의 귀중한 덕담 말씀이 있겠습니다.",
+   "text": "이제, 두 사람의 행복한 가정을 기원하며, 부모님께서 덕담을 준비해 주셨습니다.",
    "file": "assets/audio/narration/23_narr-bless-mid.mp3",
-   "sha256": "29870548308c9db39d08671bb5aed1a287dbc165935923dd9f43f597825d86b1",
+   "sha256": "872dbc244e4c75d6af415d5607aad3f87978cb30a91df9e96174380cb7b41e5d",
    "src": [
     "assets/audio/_src/23_narr-bless-mid/0.flac"
    ],
@@ -401,8 +429,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:59 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__23_narr-bless-mid",
-   "past": []
+   "picked": "P0018 · 872dbc244e4c · 확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:59 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__23_narr-bless-mid",
+   "past": [
+    {
+     "sha256": "29870548308c9db39d08671bb5aed1a287dbc165935923dd9f43f597825d86b1",
+     "text": "이제 두 사람의 행복한 가정을 기원하는 부모님의 귀중한 덕담 말씀이 있겠습니다.",
+     "picked": "확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:59 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__23_narr-bless-mid",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 24,
@@ -582,9 +617,9 @@
    "cond": "기본 · 새 코스 전체 켬",
    "cond_src": "engine",
    "order": 21,
-   "text": "큰 박수로 두 사람을 축하해 주세요.",
+   "text": "이로써 두 사람은, 부부가 되었습니다. 축하의 큰 박수 부탁드립니다.",
    "file": "assets/audio/narration/57_narr-declare-family-out.mp3",
-   "sha256": "2f13774c41e00fff51fa1a78db789dd775e48a5bfd98c0c8132fb79bec1b1ec3",
+   "sha256": "6ea90dfc8caadb040310f33f34ba0c5b4eb605707220cdabc02465968bf6d4a2",
    "src": [
     "assets/audio/_src/57_narr-declare-family-out/0.flac"
    ],
@@ -592,8 +627,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:57 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o6__57_narr-declare-family-out",
-   "past": []
+   "picked": "P0019 · 6ea90dfc8caa · 확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:57 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o6__57_narr-declare-family-out",
+   "past": [
+    {
+     "sha256": "2f13774c41e00fff51fa1a78db789dd775e48a5bfd98c0c8132fb79bec1b1ec3",
+     "text": "큰 박수로 두 사람을 축하해 주세요.",
+     "picked": "확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:57 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o6__57_narr-declare-family-out",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 58,
@@ -643,9 +685,9 @@
    "cond": "대장 이름표: 사진 부탁 (예식 직전)",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "모바일 청첩장의 하객 안내에서 사진 올리기를 누르시면, 담아 주신 장면을 신랑 신부에게 바로 보내실 수 있어요.",
+   "text": "모바일 청첩장의 하객 안내에서 사진 올리기를 누르시면, 담아 주신 장면을, 신랑 신부에게 바로 선물로 보내실 수 있어요.",
    "file": "assets/audio/narration/84_narr-photo-ask.mp3",
-   "sha256": "1436a40c98d46eeaecd8421f7504d0da5e3dbbf5ae94c4a1b42a44346758b6a6",
+   "sha256": "6179a2b7a4cecc26714b76b565cc328219cabe8820777a1ecb8c23267bc83dba",
    "src": [
     "assets/audio/_src/84_narr-photo-ask/0.flac"
    ],
@@ -653,8 +695,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:16 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o12__84_narr-photo-ask",
-   "past": []
+   "picked": "P0042 · 6179a2b7a4ce · 확정 · 2026-11-30 09:16 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o12__84_narr-photo-ask",
+   "past": [
+    {
+     "sha256": "1436a40c98d46eeaecd8421f7504d0da5e3dbbf5ae94c4a1b42a44346758b6a6",
+     "text": "모바일 청첩장의 하객 안내에서 사진 올리기를 누르시면, 담아 주신 장면을 신랑 신부에게 바로 보내실 수 있어요.",
+     "picked": "확정 · 2026-11-30 09:16 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o12__84_narr-photo-ask",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 90,
@@ -765,7 +814,7 @@
    "order": 9,
    "text": "두 가정의 따뜻한 마음이 하나의 불꽃이 되었습니다.",
    "file": "assets/audio/narration/95_narr-candle-out.mp3",
-   "sha256": "aa1d73e6fcd3be183c801eacbd38cf87e5baecaccfcb1915a1b60e2ce6eb4836",
+   "sha256": "9b09c48d39e33e24245721938f344d8110630560babfb570a4859f3bb74d1434",
    "src": [
     "assets/audio/_src/95_narr-candle-out/0.flac"
    ],
@@ -773,8 +822,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 미반영(우성 6.70 확정판 6.74 · XLmS WS_670_2 · 11/30 18:19 · 사이트 = 옛 판 · 0-D 12/05 대조) | 확정 · 2026-11-30 08:48 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__95_narr-candle-out",
-   "past": []
+   "picked": "P0017 · 9b09c48d39e3 · 확정 · 미반영(우성 6.70 확정판 6.74 · XLmS WS_670_2 · 11/30 18:19 · 사이트 = 옛 판 · 0-D 12/05 대조) | 확정 · 2026-11-30 08:48 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__95_narr-candle-out",
+   "past": [
+    {
+     "sha256": "aa1d73e6fcd3be183c801eacbd38cf87e5baecaccfcb1915a1b60e2ce6eb4836",
+     "text": "두 가정의 따뜻한 마음이 하나의 불꽃이 되었습니다.",
+     "picked": "확정 · 미반영(우성 6.70 확정판 6.74 · XLmS WS_670_2 · 11/30 18:19 · 사이트 = 옛 판 · 0-D 12/05 대조) | 확정 · 2026-11-30 08:48 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__95_narr-candle-out",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 103,
@@ -783,9 +839,9 @@
    "cond": "대장 이름표: 준비한 순서 여는 말 · 친구 · 가족의 축사",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "오늘의 축사는요, 신랑 신부가 부탁드린 분께서 두 분의 새로운 출발을 축하하는 마음을 담아 진심 어린 축사를 준비해 주셨습니다.",
+   "text": "오늘 축사는, 신랑 신부가 부탁드린 분께서, 두 분의 새로운 출발을 축하하는 마음을 담아 준비해 주셨습니다.",
    "file": "assets/audio/narration/103_narr-free-in-speech.mp3",
-   "sha256": "d81a141f93dac1a423a5157ed78e65b54ebf7a074880114fd1fafea1b3dca566",
+   "sha256": "97a76b410e3e1beb75f28359748d21aa2936229eee849c5e24636d65c95d82aa",
    "src": [
     "assets/audio/_src/103_narr-free-in-speech/0.flac"
    ],
@@ -793,8 +849,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__103_narr-free-in-speech",
-   "past": []
+   "picked": "P0020 · 97a76b410e3e · 확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__103_narr-free-in-speech",
+   "past": [
+    {
+     "sha256": "d81a141f93dac1a423a5157ed78e65b54ebf7a074880114fd1fafea1b3dca566",
+     "text": "오늘의 축사는요, 신랑 신부가 부탁드린 분께서 두 분의 새로운 출발을 축하하는 마음을 담아 진심 어린 축사를 준비해 주셨습니다.",
+     "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__103_narr-free-in-speech",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 108,
@@ -872,9 +935,9 @@
    "cond": "대장 이름표: 식전 영상 소개 예시 3 · 잔잔하게",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "한 장면씩 여러분의 마음에도 남겨 보시길 바랍니다. 영상 함께 감상하시겠습니다.",
+   "text": "사랑이 어떻게 시작되고 어떻게 자라 왔는지, 한 장면씩 여러분의 마음에도 남겨 보시길 바랍니다. 영상, 함께 감상하시겠습니다.",
    "file": "assets/audio/narration/129_narr-prevideo-in-ex3.mp3",
-   "sha256": "f47def73307dc71d788f382cdd809459f0d704944ce6701efd56e70470ca0ccb",
+   "sha256": "d9f603697a3c6601f7e99c469854a162084fec68eb563e253d1adc118dfbcf5d",
    "src": [
     "assets/audio/_src/129_narr-prevideo-in-ex3/0.flac",
     "assets/audio/_src/129_narr-prevideo-in-ex3/1.flac"
@@ -883,8 +946,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__129_narr-prevideo-in-ex3",
-   "past": []
+   "picked": "P0052 · d9f603697a3c · 확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__129_narr-prevideo-in-ex3",
+   "past": [
+    {
+     "sha256": "f47def73307dc71d788f382cdd809459f0d704944ce6701efd56e70470ca0ccb",
+     "text": "한 장면씩 여러분의 마음에도 남겨 보시길 바랍니다. 영상 함께 감상하시겠습니다.",
+     "picked": "확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__129_narr-prevideo-in-ex3",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 130,
@@ -913,9 +983,9 @@
    "cond": "기본 · 새 코스 전체 켬",
    "cond_src": "engine",
    "order": 38,
-   "text": "신랑 신부가, 오늘 참석해 주신 하객 여러분의 테이블마다 찾아뵙고, 감사의 인사를 드리겠습니다.",
+   "text": "곧이어 신랑 신부가, 직접 하객 여러분이 계신 곳으로 찾아가 인사드리겠습니다. 맞이하실 때에는 많은 축하와 격려 말씀 부탁드립니다.",
    "file": "assets/audio/narration/131_narr-table-in.mp3",
-   "sha256": "1492b334f8924c54a376e3589e0bef7f27bee6a7a589a561da85424513659afa",
+   "sha256": "47b4903f79c6f450bb1a46ee84c59bae1cbafba72053b28ded998bbad1d285e9",
    "src": [
     "assets/audio/_src/131_narr-table-in/0.flac"
    ],
@@ -923,8 +993,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 09:08 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__131_narr-table-in",
-   "past": []
+   "picked": "P0043 · 47b4903f79c6 · 확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 09:08 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__131_narr-table-in",
+   "past": [
+    {
+     "sha256": "1492b334f8924c54a376e3589e0bef7f27bee6a7a589a561da85424513659afa",
+     "text": "신랑 신부가, 오늘 참석해 주신 하객 여러분의 테이블마다 찾아뵙고, 감사의 인사를 드리겠습니다.",
+     "picked": "확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 09:08 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__131_narr-table-in",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 132,
@@ -1121,9 +1198,9 @@
    "cond": "기본 · 새 코스 전체 켬",
    "cond_src": "engine",
    "order": 13,
-   "text": "사랑하는 가족과 소중한 하객 여러분의 축복 속에 두 사람이 한자리에 섰습니다.",
+   "text": "사랑하는 가족과 소중한 하객 여러분의 축복 속에, 두 사람이 한자리에 섰습니다.",
    "file": "assets/audio/narration/144_narr-entry-arrive.mp3",
-   "sha256": "5bfae422d45f5f013c9189d84144536391f7f220d56b3b7a8a545bc0105ae21e",
+   "sha256": "82b454af3599cc3133a4bb4f8d72bf1f36f85bf03031fa2920cfc35241e31ff8",
    "src": [
     "assets/audio/_src/144_narr-entry-arrive/0.flac"
    ],
@@ -1131,8 +1208,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:52 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/2__144_narr-entry-arrive",
-   "past": []
+   "picked": "P0054 · 82b454af3599 · 확정 · 2026-11-30 08:52 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/2__144_narr-entry-arrive",
+   "past": [
+    {
+     "sha256": "5bfae422d45f5f013c9189d84144536391f7f220d56b3b7a8a545bc0105ae21e",
+     "text": "사랑하는 가족과 소중한 하객 여러분의 축복 속에 두 사람이 한자리에 섰습니다.",
+     "picked": "확정 · 2026-11-30 08:52 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/2__144_narr-entry-arrive",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 145,
@@ -1478,9 +1562,9 @@
    "cond": "기본 · 새 코스 전체 켬",
    "cond_src": "engine",
    "order": 14,
-   "text": "이어서 신랑 신부의 맞절이 있겠습니다. 맞절은 부부로서의 첫 예를 올리는 인사인데요. 서로를 존중하는 마음으로, 신랑 신부, 맞절.",
+   "text": "이어서 신랑 신부의 맞절이 있겠습니다. 맞절은 부부로서 올리는 첫 예입니다. 서로를 존중하는 마음으로, 신랑 신부, 맞절.",
    "file": "assets/audio/narration/160_narr-entry-bow.mp3",
-   "sha256": "0fdfa08782cd993a3a49a5420748ede057b5f8f11aa1a5dac347bdc0b44da3d9",
+   "sha256": "83b7b1f77249a0fa467b42f37993183d2e4df85a866756b6807254f010b5d21d",
    "src": [
     "assets/audio/_src/160_narr-entry-bow/0.flac",
     "assets/audio/_src/160_narr-entry-bow/1.flac",
@@ -1490,8 +1574,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:55 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__160_narr-entry-bow",
-   "past": []
+   "picked": "P0044 · 83b7b1f77249 · 확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:55 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__160_narr-entry-bow",
+   "past": [
+    {
+     "sha256": "0fdfa08782cd993a3a49a5420748ede057b5f8f11aa1a5dac347bdc0b44da3d9",
+     "text": "이어서 신랑 신부의 맞절이 있겠습니다. 맞절은 부부로서의 첫 예를 올리는 인사인데요. 서로를 존중하는 마음으로, 신랑 신부, 맞절.",
+     "picked": "확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:55 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__160_narr-entry-bow",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 161,
@@ -1598,9 +1689,9 @@
    "cond": "vow 예시 4",
    "cond_src": "engine",
    "order": 16,
-   "text": "사랑하는 가족, 소중한 친구, 고마운 지인들 앞에서 평생 하나 됨을 약속하는 사랑의 서약 순서입니다. 신랑 신부는 서로 마주 보고 서주시기 바랍니다. 준비한 서약을 천천히 읽어 주세요.",
+   "text": "사랑하는 가족, 소중한 친구, 고마운 지인들 앞에서 평생 하나 됨을 약속하는 사랑의 서약 순서입니다. 신랑 신부는 서로 마주 보고 서주시기 바랍니다. 준비한 서약을, 천천히 읽어 주십시오.",
    "file": "assets/audio/narration/165_narr-vow-in-ex4.mp3",
-   "sha256": "100609a68505a9e77f2417d59b791d636a0ea95847b797f14e495df2c578c931",
+   "sha256": "228f55fe1765a720d2deb19f245db8e307c50f94bc02ad079c1ce2c124247b59",
    "src": [
     "assets/audio/_src/165_narr-vow-in-ex4/0.flac",
     "assets/audio/_src/165_narr-vow-in-ex4/1.flac",
@@ -1610,8 +1701,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:56 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__165_narr-vow-in-ex4",
-   "past": []
+   "picked": "P0021 · 228f55fe1765 · 확정 · 2026-11-30 08:56 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__165_narr-vow-in-ex4",
+   "past": [
+    {
+     "sha256": "100609a68505a9e77f2417d59b791d636a0ea95847b797f14e495df2c578c931",
+     "text": "사랑하는 가족, 소중한 친구, 고마운 지인들 앞에서 평생 하나 됨을 약속하는 사랑의 서약 순서입니다. 신랑 신부는 서로 마주 보고 서주시기 바랍니다. 준비한 서약을 천천히 읽어 주세요.",
+     "picked": "확정 · 2026-11-30 08:56 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__165_narr-vow-in-ex4",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 169,
@@ -1620,9 +1718,9 @@
    "cond": "ring 예시 2",
    "cond_src": "engine",
    "order": 18,
-   "text": "먼저 신랑님께서 신부님의 손에 사랑의 반지를 끼워 주시겠습니다. 이어서 신부님께서도 신랑의 손에 약속의 반지를 끼워 주시겠습니다.",
+   "text": "먼저 신랑님께서 신부님의 손에 사랑의 반지를 끼워 주시겠습니다. 이어서 신부님께서도 신랑님의 손에 약속의 반지를 끼워 주시겠습니다.",
    "file": "assets/audio/narration/169_narr-ring-in-ex2.mp3",
-   "sha256": "141cadf530c27599f361bc32bc14ca26884b98d5794cf6651940c6253bb93ddf",
+   "sha256": "69a4bc17d2f3c89d3a899e26a48d209eafd01a60e813faf36c8f89999264a6da",
    "src": [
     "assets/audio/_src/169_narr-ring-in-ex2/0.flac",
     "assets/audio/_src/169_narr-ring-in-ex2/1.flac"
@@ -1631,8 +1729,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:56 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__169_narr-ring-in-ex2",
-   "past": []
+   "picked": "P0045 · 69a4bc17d2f3 · 확정 · 2026-11-30 08:56 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__169_narr-ring-in-ex2",
+   "past": [
+    {
+     "sha256": "141cadf530c27599f361bc32bc14ca26884b98d5794cf6651940c6253bb93ddf",
+     "text": "먼저 신랑님께서 신부님의 손에 사랑의 반지를 끼워 주시겠습니다. 이어서 신부님께서도 신랑의 손에 약속의 반지를 끼워 주시겠습니다.",
+     "picked": "확정 · 2026-11-30 08:56 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__169_narr-ring-in-ex2",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 170,
@@ -1641,9 +1746,9 @@
    "cond": "ring 예시 3",
    "cond_src": "engine",
    "order": 18,
-   "text": "먼저 신랑님께서는 다시 한번 프러포즈하는 마음으로, 신부님의 왼손 약지에 반지를 끼워 주세요. 이번에는 신부님께서도 그 마음에 답하듯, 신랑님께 반지를 끼워 주세요.",
+   "text": "먼저 신랑님께서, 다시 한번 프러포즈하는 마음으로 신부님의 왼손 약지에 반지를 끼워 주시겠습니다. 이번에는 신부님께서도 그 마음에 답하듯, 신랑님께 반지를 끼워 주시기 바랍니다.",
    "file": "assets/audio/narration/170_narr-ring-in-ex3.mp3",
-   "sha256": "e6588063505df98aec8c105c5a791acebace3ee998ec442018836e6f7009058c",
+   "sha256": "b3c6ed336cdfa0bb79f8b409457bbcd71d64145db5b5200dd9a0dc90cbc676ef",
    "src": [
     "assets/audio/_src/170_narr-ring-in-ex3/0.flac",
     "assets/audio/_src/170_narr-ring-in-ex3/1.flac"
@@ -1652,8 +1757,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:56 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__170_narr-ring-in-ex3",
-   "past": []
+   "picked": "P0046 · b3c6ed336cdf · 확정 · 2026-11-30 08:56 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__170_narr-ring-in-ex3",
+   "past": [
+    {
+     "sha256": "e6588063505df98aec8c105c5a791acebace3ee998ec442018836e6f7009058c",
+     "text": "먼저 신랑님께서는 다시 한번 프러포즈하는 마음으로, 신부님의 왼손 약지에 반지를 끼워 주세요. 이번에는 신부님께서도 그 마음에 답하듯, 신랑님께 반지를 끼워 주세요.",
+     "picked": "확정 · 2026-11-30 08:56 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__170_narr-ring-in-ex3",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 171,
@@ -1662,9 +1774,9 @@
    "cond": "declare 예시 2",
    "cond_src": "engine",
    "order": 21,
-   "text": "이상으로 성혼 선언을 마치겠습니다. 두 사람의 새로운 출발에 큰 박수 부탁드립니다.",
+   "text": "이제 두 사람은, 비로소 부부가 되었습니다. 앞날에 기쁨이 가득하도록, 축복의 박수 부탁드립니다.",
    "file": "assets/audio/narration/171_narr-declare-family-out-ex2.mp3",
-   "sha256": "5a17f9fc6b3f3a8871ccab9f5c7776d68dd17666beeb5fdc3977df79597e8ab4",
+   "sha256": "16ffbd83574b715a9038196c08d3c680b25b07fcb249af34bb9a0710ee11c0f4",
    "src": [
     "assets/audio/_src/171_narr-declare-family-out-ex2/0.flac",
     "assets/audio/_src/171_narr-declare-family-out-ex2/1.flac"
@@ -1673,8 +1785,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:57 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o6__171_narr-declare-family-out-ex",
-   "past": []
+   "picked": "P0022 · 16ffbd83574b · 확정 · 2026-11-30 08:57 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o6__171_narr-declare-family-out-ex",
+   "past": [
+    {
+     "sha256": "5a17f9fc6b3f3a8871ccab9f5c7776d68dd17666beeb5fdc3977df79597e8ab4",
+     "text": "이상으로 성혼 선언을 마치겠습니다. 두 사람의 새로운 출발에 큰 박수 부탁드립니다.",
+     "picked": "확정 · 2026-11-30 08:57 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o6__171_narr-declare-family-out-ex",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 172,
@@ -1683,9 +1802,9 @@
    "cond": "bless 예시 2",
    "cond_src": "engine",
    "order": 24,
-   "text": "다음은 정식으로 부부가 된 우리 신랑 신부의 빛나는 앞날을 축복하기 위한 덕담의 순서가 있겠습니다.",
+   "text": "이제, 결혼 선배이자 인생 선배이신 부모님께서, 두 사람을 위한 말씀을 준비해 주셨습니다.",
    "file": "assets/audio/narration/172_narr-bless-mid-ex2.mp3",
-   "sha256": "db71b6b31d4564756cb9bbf0e2c6bb788ff3ea5c39bbd430626aae10a23c9d32",
+   "sha256": "23c7287748488b244713317fae6370802cb8835b64b2decd42a3b361da273402",
    "src": [
     "assets/audio/_src/172_narr-bless-mid-ex2/0.flac"
    ],
@@ -1693,8 +1812,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:59 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__172_narr-bless-mid-ex2",
-   "past": []
+   "picked": "P0023 · 23c728774848 · 확정 · 2026-11-30 08:59 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__172_narr-bless-mid-ex2",
+   "past": [
+    {
+     "sha256": "db71b6b31d4564756cb9bbf0e2c6bb788ff3ea5c39bbd430626aae10a23c9d32",
+     "text": "다음은 정식으로 부부가 된 우리 신랑 신부의 빛나는 앞날을 축복하기 위한 덕담의 순서가 있겠습니다.",
+     "picked": "확정 · 2026-11-30 08:59 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__172_narr-bless-mid-ex2",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 173,
@@ -1744,9 +1870,9 @@
    "cond": "대장 이름표: 축사 멘트 예시 3 · 다정하게",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "다음은 두 사람을 위해 준비된 축사 순서입니다.",
+   "text": "다음은 두 사람을 축하하기 위해 준비한, 소중한 축사입니다.",
    "file": "assets/audio/narration/175_narr-free-in-speech-ex3.mp3",
-   "sha256": "2f0c996eff4ce09530297d2567695782835ec8c1d87c89ff94f7fed677f6ef51",
+   "sha256": "c13d56e60b7816034345e3b65f9c00c9f1e3c1fd0d393ecfa8249682a47f7378",
    "src": [
     "assets/audio/_src/175_narr-free-in-speech-ex3/0.flac"
    ],
@@ -1754,8 +1880,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__175_narr-free-in-speech-ex3",
-   "past": []
+   "picked": "P0024 · c13d56e60b78 · 확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__175_narr-free-in-speech-ex3",
+   "past": [
+    {
+     "sha256": "2f0c996eff4ce09530297d2567695782835ec8c1d87c89ff94f7fed677f6ef51",
+     "text": "다음은 두 사람을 위해 준비된 축사 순서입니다.",
+     "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__175_narr-free-in-speech-ex3",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 176,
@@ -1764,9 +1897,9 @@
    "cond": "letter 예시 2",
    "cond_src": "engine",
    "order": 31,
-   "text": "두 사람의 아름다운 고백과 다짐을 따뜻한 마음으로 함께 들어 주시길 바랍니다. 그럼 지금부터 편지를 낭독해 주시기 바랍니다.",
+   "text": "서로를 향한 진심을 담은 편지로, 평생의 약속을 나누겠습니다. 그럼 지금부터 편지를 낭독해 주시기 바랍니다.",
    "file": "assets/audio/narration/176_letter-each-ex2.mp3",
-   "sha256": "4b5f1c8b179f22b3584ae1865a5a86b743e782a5d6c2d1557cbbab929bbf1239",
+   "sha256": "a088e14f91351d27095e376a323e3e6a9b5a350f8edf09541e134fba7de4575f",
    "src": [
     "assets/audio/_src/176_letter-each-ex2/0.flac",
     "assets/audio/_src/176_letter-each-ex2/1.flac"
@@ -1775,8 +1908,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:03 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__176_letter-each-ex2",
-   "past": []
+   "picked": "P0025 · a088e14f9135 · 확정 · 2026-11-30 09:03 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__176_letter-each-ex2",
+   "past": [
+    {
+     "sha256": "4b5f1c8b179f22b3584ae1865a5a86b743e782a5d6c2d1557cbbab929bbf1239",
+     "text": "두 사람의 아름다운 고백과 다짐을 따뜻한 마음으로 함께 들어 주시길 바랍니다. 그럼 지금부터 편지를 낭독해 주시기 바랍니다.",
+     "picked": "확정 · 2026-11-30 09:03 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__176_letter-each-ex2",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 177,
@@ -1785,9 +1925,9 @@
    "cond": "대장 이름표: 편지 멘트 예시 3 · 잔잔하게",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "그동안 서로에게 전하고 싶었던 마음을 담아, 직접 쓴 편지로 약속을 대신한다고 합니다. 그럼 지금부터 편지를 낭독해 주시기 바랍니다.",
+   "text": "두 사람이 서로를 향한 진심을 담아, 직접 쓴 편지로 약속을 대신한다고 합니다. 그럼 지금부터 편지를 낭독해 주시기 바랍니다.",
    "file": "assets/audio/narration/177_letter-each-ex3.mp3",
-   "sha256": "f40f529f7f760d50157f906a8690f633e00ac06cb5fea1d75345993fadb3f055",
+   "sha256": "41f9cdf6be64e4d8aa27836d56217c17428c876d1375a1903c0baed164a71884",
    "src": [
     "assets/audio/_src/177_letter-each-ex3/0.flac",
     "assets/audio/_src/177_letter-each-ex3/1.flac"
@@ -1796,8 +1936,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:03 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__177_letter-each-ex3",
-   "past": []
+   "picked": "P0026 · 41f9cdf6be64 · 확정 · 2026-11-30 09:03 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__177_letter-each-ex3",
+   "past": [
+    {
+     "sha256": "f40f529f7f760d50157f906a8690f633e00ac06cb5fea1d75345993fadb3f055",
+     "text": "그동안 서로에게 전하고 싶었던 마음을 담아, 직접 쓴 편지로 약속을 대신한다고 합니다. 그럼 지금부터 편지를 낭독해 주시기 바랍니다.",
+     "picked": "확정 · 2026-11-30 09:03 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__177_letter-each-ex3",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 178,
@@ -1806,9 +1953,9 @@
    "cond": "letter 예시 2",
    "cond_src": "engine",
    "order": 32,
-   "text": "서로가 서로에게 전한 그 약속을 꼭 지키셔서 행복만 가득한 결혼 생활이 되기를 바라겠습니다.",
+   "text": "두 사람의 사랑이 변치 않길 바라며, 큰 박수 부탁드립니다.",
    "file": "assets/audio/narration/178_narr-letter-end-ex2.mp3",
-   "sha256": "330b46b8658323be3d04aded7d4db97a25fdc5057dd8fc819d5a596093cc7e36",
+   "sha256": "3dde61a560c42fe01de9773c51e43c0ceb4678de5fbd3a7f7a3de7d9424a74eb",
    "src": [
     "assets/audio/_src/178_narr-letter-end-ex2/0.flac"
    ],
@@ -1816,8 +1963,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:03 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__178_narr-letter-end-ex2",
-   "past": []
+   "picked": "P0068 · 3dde61a560c4 · 확정 · 2026-11-30 09:03 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__178_narr-letter-end-ex2",
+   "past": [
+    {
+     "sha256": "330b46b8658323be3d04aded7d4db97a25fdc5057dd8fc819d5a596093cc7e36",
+     "text": "서로가 서로에게 전한 그 약속을 꼭 지키셔서 행복만 가득한 결혼 생활이 되기를 바라겠습니다.",
+     "picked": "확정 · 2026-11-30 09:03 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__178_narr-letter-end-ex2",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 179,
@@ -1926,9 +2080,9 @@
    "cond": "tribute 예시 4",
    "cond_src": "engine",
    "order": 37,
-   "text": "양가 부모님께 부부로 처음 인사를 드리는 따뜻한 시간이었습니다. 이제 두 분께서는 중앙으로 오셔서, 하객 여러분을 향해 서 주시기 바랍니다.",
+   "text": "양가 부모님께, 다시 한번 따뜻한 박수 부탁드립니다. 이제 두 분께서는 중앙으로 오셔서, 하객 여러분을 향해 서 주시기 바랍니다.",
    "file": "assets/audio/narration/184_tribute-out-ex4.mp3",
-   "sha256": "90c408b97739575691918ea180b086a198399b4282545df98e4f3aa54a0c7960",
+   "sha256": "df8d4800f204b63bc646c55d6918ed33c30583a48dee6712898fcf3434fff8ae",
    "src": [
     "assets/audio/_src/184_tribute-out-ex4/0.flac",
     "assets/audio/_src/184_tribute-out-ex4/1.flac"
@@ -1937,8 +2091,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:06 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__184_tribute-out-ex4",
-   "past": []
+   "picked": "P0028 · df8d4800f204 · 확정 · 2026-11-30 09:06 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__184_tribute-out-ex4",
+   "past": [
+    {
+     "sha256": "90c408b97739575691918ea180b086a198399b4282545df98e4f3aa54a0c7960",
+     "text": "양가 부모님께 부부로 처음 인사를 드리는 따뜻한 시간이었습니다. 이제 두 분께서는 중앙으로 오셔서, 하객 여러분을 향해 서 주시기 바랍니다.",
+     "picked": "확정 · 2026-11-30 09:06 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__184_tribute-out-ex4",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 185,
@@ -1947,9 +2108,9 @@
    "cond": "close 예시 2",
    "cond_src": "engine",
    "order": 41,
-   "text": "신랑 신부의 매일이 항상 행복하고 찬란하길 바라면서, 오늘 결혼식을 모두 마치겠습니다. 마지막까지 큰 박수 부탁드립니다. 신랑 신부, 하객 여러분께 인사!",
+   "text": "신랑 신부의 하루하루가 행복하고 찬란하길 바라면서, 오늘 결혼식을 모두 마치겠습니다. 마지막까지 큰 박수 부탁드립니다. 신랑 신부, 하객 여러분께 인사!",
    "file": "assets/audio/narration/185_narr-close-bow-ex2.mp3",
-   "sha256": "56a7818027b6b35e8ca9f41fde7c066b549098c7892ddc67465e97486d30c663",
+   "sha256": "9f983dbffa5561874f2e73fdfbc71e5444af7eb88c8db6d5014638c79963c2e4",
    "src": [
     "assets/audio/_src/185_narr-close-bow-ex2/0.flac",
     "assets/audio/_src/185_narr-close-bow-ex2/1.flac",
@@ -1959,8 +2120,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:09 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o11__185_narr-close-bow-ex2",
-   "past": []
+   "picked": "P0047 · 9f983dbffa55 · 확정 · 2026-11-30 09:09 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o11__185_narr-close-bow-ex2",
+   "past": [
+    {
+     "sha256": "56a7818027b6b35e8ca9f41fde7c066b549098c7892ddc67465e97486d30c663",
+     "text": "신랑 신부의 매일이 항상 행복하고 찬란하길 바라면서, 오늘 결혼식을 모두 마치겠습니다. 마지막까지 큰 박수 부탁드립니다. 신랑 신부, 하객 여러분께 인사!",
+     "picked": "확정 · 2026-11-30 09:09 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o11__185_narr-close-bow-ex2",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 186,
@@ -2014,9 +2182,9 @@
    "cond": "toast 예시 2",
    "cond_src": "engine",
    "order": 40,
-   "text": "이 잔에는 두 사람의 영원한 사랑이 이어지길 바라는 모두의 마음이 담겨있는데요. 신랑 신부가 선창하면 '위하여'라고 해 주세요.",
+   "text": "모두 잔을 들어 주세요. 이 잔에는 두 사람의 영원한 사랑이 이어지길 바라는, 모두의 마음이 담겨 있습니다. 신랑 신부가 선창하면 '위하여'라고 해 주세요.",
    "file": "assets/audio/narration/188_toast-toast-ex2.mp3",
-   "sha256": "06497703910de49b6cb8cf086d56a90af6028f0db010ce4c2a9b7387e9661df0",
+   "sha256": "b7b4c77a22cb8b190e3bf172cb9517b93608c78cf6b3d52d595bdb0a564b267f",
    "src": [
     "assets/audio/_src/188_toast-toast-ex2/0.flac",
     "assets/audio/_src/188_toast-toast-ex2/1.flac"
@@ -2025,8 +2193,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:07 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__188_toast-toast-ex2",
-   "past": []
+   "picked": "P0048 · b7b4c77a22cb · 확정 · 2026-11-30 09:07 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__188_toast-toast-ex2",
+   "past": [
+    {
+     "sha256": "06497703910de49b6cb8cf086d56a90af6028f0db010ce4c2a9b7387e9661df0",
+     "text": "이 잔에는 두 사람의 영원한 사랑이 이어지길 바라는 모두의 마음이 담겨있는데요. 신랑 신부가 선창하면 '위하여'라고 해 주세요.",
+     "picked": "확정 · 2026-11-30 09:07 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__188_toast-toast-ex2",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 189,
@@ -2035,9 +2210,9 @@
    "cond": "toast 예시 3",
    "cond_src": "engine",
    "order": 40,
-   "text": "두 분의 앞날이 맑고 따뜻하기를 바라며 축배를 들겠습니다. 신랑 신부가 선창하면 '위하여'라고 해 주세요.",
+   "text": "두 분의 앞날이 맑고 따뜻하기를 바라며, 모두 잔을 높이 들어 주세요. 신랑 신부가 선창하면 '위하여'라고 해 주세요.",
    "file": "assets/audio/narration/189_toast-toast-ex3.mp3",
-   "sha256": "4554a2b9b14aa44d14089adee3ccd78d0e1e1d666f5b72cca4dc51332763ebdf",
+   "sha256": "256daac6a7a994c5bbb1baadebcd2bcef511d1ddc13c52812b552efed9d54959",
    "src": [
     "assets/audio/_src/189_toast-toast-ex3/0.flac",
     "assets/audio/_src/189_toast-toast-ex3/1.flac"
@@ -2046,8 +2221,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:07 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__189_toast-toast-ex3",
-   "past": []
+   "picked": "P0029 · 256daac6a7a9 · 확정 · 2026-11-30 09:07 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__189_toast-toast-ex3",
+   "past": [
+    {
+     "sha256": "4554a2b9b14aa44d14089adee3ccd78d0e1e1d666f5b72cca4dc51332763ebdf",
+     "text": "두 분의 앞날이 맑고 따뜻하기를 바라며 축배를 들겠습니다. 신랑 신부가 선창하면 '위하여'라고 해 주세요.",
+     "picked": "확정 · 2026-11-30 09:07 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o10__189_toast-toast-ex3",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 191,
@@ -2115,9 +2297,9 @@
    "cond": "ring 예시 4",
    "cond_src": "engine",
    "order": 18,
-   "text": "이제 두 사람의 언약의 증표로 예물 교환이 있겠습니다. 신랑이 먼저 신부에게 반지를 끼워 주도록 하겠습니다. 이번에는 신부가 사랑의 마음을 담아 신랑에게 반지를 끼워 주도록 하겠습니다.",
+   "text": "이제 두 사람의 언약의 증표로 예물 교환이 있겠습니다. 신랑이 먼저 신부에게 반지를 끼워 주겠습니다. 이번에는 신부가 사랑의 마음을 담아, 신랑에게 반지를 끼워 주겠습니다.",
    "file": "assets/audio/narration/193_narr-ring-in-ex4.mp3",
-   "sha256": "b801ce45e75f3fa11b6fe21927d24796406921db7b0ba72fd16b42e91361245a",
+   "sha256": "4580d48db793136bfac25b930e5ad7b63d0e4a27f8e3d3331fe6775596ad1925",
    "src": [
     "assets/audio/_src/193_narr-ring-in-ex4/0.flac",
     "assets/audio/_src/193_narr-ring-in-ex4/1.flac",
@@ -2127,8 +2309,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:57 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__193_narr-ring-in-ex4",
-   "past": []
+   "picked": "P0049 · 4580d48db793 · 확정 · 2026-11-30 08:57 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__193_narr-ring-in-ex4",
+   "past": [
+    {
+     "sha256": "b801ce45e75f3fa11b6fe21927d24796406921db7b0ba72fd16b42e91361245a",
+     "text": "이제 두 사람의 언약의 증표로 예물 교환이 있겠습니다. 신랑이 먼저 신부에게 반지를 끼워 주도록 하겠습니다. 이번에는 신부가 사랑의 마음을 담아 신랑에게 반지를 끼워 주도록 하겠습니다.",
+     "picked": "확정 · 2026-11-30 08:57 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o5__193_narr-ring-in-ex4",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 194,
@@ -2343,9 +2532,9 @@
    "cond": "bless 예시 3",
    "cond_src": "engine",
    "order": 25,
-   "text": "오늘을 위해 훌륭한 덕담을 준비해 주신 부모님께 다시 한번 큰 박수 부탁드립니다.",
+   "text": "오늘을 위해 훌륭한 덕담을 준비해 주신 부모님께, 다시 한번 큰 박수 부탁드립니다.",
    "file": "assets/audio/narration/206_narr-bless-end-ex3.mp3",
-   "sha256": "4ebbb4876e674fe98592bbbb3007c1d95c33dbe02e7644a80a281d0706ec17cd",
+   "sha256": "042d26627e3d7003ab994107e26d494ec19a85f2f3c44814aec8d5345ec49a58",
    "src": [
     "assets/audio/_src/206_narr-bless-end-ex3/0.flac"
    ],
@@ -2353,8 +2542,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:59 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__206_narr-bless-end-ex3",
-   "past": []
+   "picked": "P0055 · 042d26627e3d · 확정 · 2026-11-30 08:59 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__206_narr-bless-end-ex3",
+   "past": [
+    {
+     "sha256": "4ebbb4876e674fe98592bbbb3007c1d95c33dbe02e7644a80a281d0706ec17cd",
+     "text": "오늘을 위해 훌륭한 덕담을 준비해 주신 부모님께 다시 한번 큰 박수 부탁드립니다.",
+     "picked": "확정 · 2026-11-30 08:59 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__206_narr-bless-end-ex3",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 207,
@@ -2451,12 +2647,12 @@
    "no": 211,
    "slug": "narr-candle-out-ex2",
    "scene": "화촉 마무리",
-   "cond": "candle 예시 2 · 화촉 fathers",
+   "cond": "candle 예시 2 · 화촉 others",
    "cond_src": "engine",
-   "order": 9,
-   "text": "두 사람의 예식을 위해 축복의 촛불을 밝혔습니다.",
+   "order": 8,
+   "text": "두 사람의 밝은 미래를 상징하는 화촉에, 불이 밝혀졌습니다.",
    "file": "assets/audio/narration/211_narr-candle-out-ex2.mp3",
-   "sha256": "3bfb2786629ac084d98b5dfd710da074c5def086659c908ebfeea11e347d8b5b",
+   "sha256": "a83103fe8443a22155bf7a15f4c7f0459a91e35327e0605b607d611c7098e4f2",
    "src": [
     "assets/audio/_src/211_narr-candle-out-ex2/0.flac"
    ],
@@ -2464,8 +2660,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:50 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o3__211_narr-candle-out-ex2",
-   "past": []
+   "picked": "P0053 · a83103fe8443 · 확정 · 2026-11-30 08:50 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o3__211_narr-candle-out-ex2",
+   "past": [
+    {
+     "sha256": "3bfb2786629ac084d98b5dfd710da074c5def086659c908ebfeea11e347d8b5b",
+     "text": "두 사람의 예식을 위해 축복의 촛불을 밝혔습니다.",
+     "picked": "확정 · 2026-11-30 08:50 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o3__211_narr-candle-out-ex2",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 212,
@@ -2474,9 +2677,9 @@
    "cond": "candle 예시 3",
    "cond_src": "engine",
    "order": 9,
-   "text": "한 쌍의 화촉에는, 두 사람에게 밝은 미래만 가득하길 바라는 소중한 바람이 담겨 있습니다.",
+   "text": "한 쌍의 화촉에는, 두 사람에게 밝은 미래만 가득하길 바라는, 소중한 바람이 담겨 있습니다.",
    "file": "assets/audio/narration/212_narr-candle-out-ex3.mp3",
-   "sha256": "27f06cdb27eceba99736ced5da87062e559ba1382aad448b7224eb41c8b3fa30",
+   "sha256": "5ad3a5dd13357e3a972482ee43c4ddcf7bc6d5f6e1db6dd6af1b555d4dfbf22b",
    "src": [
     "assets/audio/_src/212_narr-candle-out-ex3/0.flac"
    ],
@@ -2484,8 +2687,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:51 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o3__212_narr-candle-out-ex3",
-   "past": []
+   "picked": "P0056 · 5ad3a5dd1335 · 확정 · 2026-11-30 08:51 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o3__212_narr-candle-out-ex3",
+   "past": [
+    {
+     "sha256": "27f06cdb27eceba99736ced5da87062e559ba1382aad448b7224eb41c8b3fa30",
+     "text": "한 쌍의 화촉에는, 두 사람에게 밝은 미래만 가득하길 바라는 소중한 바람이 담겨 있습니다.",
+     "picked": "확정 · 2026-11-30 08:51 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o3__212_narr-candle-out-ex3",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 213,
@@ -2878,9 +3088,9 @@
    "cond": "대장 이름표: 편지 멘트 예시 3 · 뭉클하게",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "우리가 살다 보면 부모님께 속마음을 말씀드리지 못할 때가 많습니다. 그래서 오늘 이 자리를 빌려, 부모님께 전하고 싶은 말들을 두 사람이 직접 전해 드리겠습니다.",
+   "text": "우리가 살다 보면, 부모님께 속마음을 말씀드리지 못할 때가 많습니다. 그래서 오늘 이 자리를 빌려, 그동안 하지 못했던 말들을, 두 사람이 직접 전해 드리겠습니다.",
    "file": "assets/audio/narration/234_letter-parent-ex3.mp3",
-   "sha256": "b24020154f0fb9cbc72d3a660d8be8c60be12cd03d5373bef1ca4413e8d47386",
+   "sha256": "be6a95c58f2a3448922420c557fbc98aec3cb7c6d8e513ca2a27350047adb2c0",
    "src": [
     "assets/audio/_src/234_letter-parent-ex3/0.flac",
     "assets/audio/_src/234_letter-parent-ex3/1.flac"
@@ -2889,8 +3099,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:04 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__234_letter-parent-ex3",
-   "past": []
+   "picked": "P0030 · be6a95c58f2a · 확정 · 2026-11-30 09:04 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__234_letter-parent-ex3",
+   "past": [
+    {
+     "sha256": "b24020154f0fb9cbc72d3a660d8be8c60be12cd03d5373bef1ca4413e8d47386",
+     "text": "우리가 살다 보면 부모님께 속마음을 말씀드리지 못할 때가 많습니다. 그래서 오늘 이 자리를 빌려, 부모님께 전하고 싶은 말들을 두 사람이 직접 전해 드리겠습니다.",
+     "picked": "확정 · 2026-11-30 09:04 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__234_letter-parent-ex3",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 235,
@@ -3136,9 +3353,9 @@
    "cond": "대장 이름표: 이음말 · 축가 → 부모님께 인사",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "이제 분위기를 잠시 바꿔서, 조금 경건한 시간을 함께하겠습니다.",
+   "text": "부모님 손을 잡고 세상을 배웠던 두 사람이, 오늘은 서로의 손을 잡고 그 앞에 섭니다.",
    "file": "assets/audio/narration/248_bridge-b12-tribute-calm.mp3",
-   "sha256": "8458867573e6a525401fb6976add4d290aca38c5917096e7e6fc53320338bcce",
+   "sha256": "5c5f9e3176c7baf4f69ab30c029e847de18c5c84ac1f9376ee32edf78d6752e3",
    "src": [
     "assets/audio/_src/248_bridge-b12-tribute-calm/0.flac"
    ],
@@ -3146,8 +3363,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:04 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/3__248_bridge-b12-tribute-calm",
-   "past": []
+   "picked": "P0016 · 5c5f9e3176c7 · 확정 · 2026-11-30 09:04 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/3__248_bridge-b12-tribute-calm",
+   "past": [
+    {
+     "sha256": "8458867573e6a525401fb6976add4d290aca38c5917096e7e6fc53320338bcce",
+     "text": "이제 분위기를 잠시 바꿔서, 조금 경건한 시간을 함께하겠습니다.",
+     "picked": "확정 · 2026-11-30 09:04 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/3__248_bridge-b12-tribute-calm",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 249,
@@ -3176,9 +3400,9 @@
    "cond": "기본 · 새 코스 전체 켬",
    "cond_src": "engine",
    "order": 28,
-   "text": "노래해 주신 분께 뜨거운 박수 부탁드립니다.",
+   "text": "진심이 가득 담긴, 따뜻한 축가였습니다. 노래해 주신 분께 다시 한번 뜨거운 박수 부탁드립니다.",
    "file": "assets/audio/narration/250_narr-song-end-friend.mp3",
-   "sha256": "c5a2a5bcf957fe0e31a7cab19beadeda92448977a5c66f490a5868793d03df6a",
+   "sha256": "9a854e11636f61f3095c32643a4fa701ed5bf213cd789833da5cd90b5730e862",
    "src": [
     "assets/audio/_src/250_narr-song-end-friend/0.flac"
    ],
@@ -3186,8 +3410,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 09:01 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/2__250_narr-song-end-friend",
-   "past": []
+   "picked": "P0031 · 9a854e11636f · 확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 09:01 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/2__250_narr-song-end-friend",
+   "past": [
+    {
+     "sha256": "c5a2a5bcf957fe0e31a7cab19beadeda92448977a5c66f490a5868793d03df6a",
+     "text": "노래해 주신 분께 뜨거운 박수 부탁드립니다.",
+     "picked": "확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 09:01 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/2__250_narr-song-end-friend",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 251,
@@ -3335,9 +3566,9 @@
    "cond": "open 예시 6",
    "cond_src": "engine",
    "order": 5,
-   "text": "바쁘신 와중에도 두 사람의 결혼식을 빛내 주시기 위해 이 자리에 참석해 주신 친지, 하객 여러분께 양가의 가족을 대신하여 깊은 감사의 말씀을 드립니다. 오늘 예식은 조금 특별하게 진행됩니다. 신랑 신부가 진정한 주인공이 되는, 주례가 없는 예식으로 진행되는데요. 주례가 없는 것이 아니라, 이 자리에 계신 가족과 친지, 그리고 함께해 주시는 모든 분들이, 오늘의 주례 선생님이자 사랑의 증인이 되어 주시는 것입니다. 그럼 지금부터 신랑 신부의 결혼식을 시작하겠습니다.",
+   "text": "오래 기다리셨습니다. 바쁘신 와중에도 두 사람의 결혼식을 빛내 주시기 위해, 이 자리에 참석해 주신 친지, 하객 여러분께, 양가의 가족을 대신하여 깊은 감사의 말씀을 드립니다. 오늘 예식은 조금 특별합니다. 주례 없이, 신랑 신부가 진정한 주인공이 되는 예식입니다. 주례가 없는 것이 아니라, 이 자리에 계신 가족과 친지, 그리고 함께해 주시는 모든 분들이, 오늘의 주례 선생님이자, 사랑의 증인이 되어 주시는 것입니다. 그럼 지금부터 신랑 신부의 결혼식을 시작하겠습니다.",
    "file": "assets/audio/narration/257_narr-open-ex6.mp3",
-   "sha256": "7718506df983189b0c478f71f1e6f26640eda18c5f1390e37871d036843fca6f",
+   "sha256": "d67c49f8f3c0e3c44b6f1a13ca3bddceb367511b623c1c931474eccb5a770254",
    "src": [
     "assets/audio/_src/257_narr-open-ex6/0.flac",
     "assets/audio/_src/257_narr-open-ex6/1.flac",
@@ -3349,8 +3580,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 08:47 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__257_narr-open-ex6",
-   "past": []
+   "picked": "P0050 · d67c49f8f3c0 · 확정 · 2026-11-30 08:47 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__257_narr-open-ex6",
+   "past": [
+    {
+     "sha256": "7718506df983189b0c478f71f1e6f26640eda18c5f1390e37871d036843fca6f",
+     "text": "바쁘신 와중에도 두 사람의 결혼식을 빛내 주시기 위해 이 자리에 참석해 주신 친지, 하객 여러분께 양가의 가족을 대신하여 깊은 감사의 말씀을 드립니다. 오늘 예식은 조금 특별하게 진행됩니다. 신랑 신부가 진정한 주인공이 되는, 주례가 없는 예식으로 진행되는데요. 주례가 없는 것이 아니라, 이 자리에 계신 가족과 친지, 그리고 함께해 주시는 모든 분들이, 오늘의 주례 선생님이자 사랑의 증인이 되어 주시는 것입니다. 그럼 지금부터 신랑 신부의 결혼식을 시작하겠습니다.",
+     "picked": "확정 · 2026-11-30 08:47 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__257_narr-open-ex6",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 258,
@@ -4412,9 +4650,9 @@
    "cond": "대장 이름표: 식중 영상 받는 말 · 감사(① 뒤) (MID17_CLIPS_1107)",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "두 사람의 마음이 부모님께 잘 전해졌으리라 생각합니다. 따뜻한 박수 부탁드립니다.",
+   "text": "영상을 준비한 두 사람에게, 따뜻한 박수 부탁드립니다.",
    "file": "assets/audio/narration/354_midvideo-out-thanks.mp3",
-   "sha256": "3cf2b45f6faf51beec2c6c3ee9f9cb510c01ab995fbe4a3f406d8cd42c6be0bd",
+   "sha256": "30cbbabd692a5fa6086772a532e63b8b9e9c2a826825f89bddeca7881ab036cf",
    "src": [
     "assets/audio/_src/354_midvideo-out-thanks/0.flac",
     "assets/audio/_src/354_midvideo-out-thanks/1.flac"
@@ -4423,8 +4661,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:04 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__354_midvideo-out-thanks",
-   "past": []
+   "picked": "P0051 · 30cbbabd692a · 확정 · 2026-11-30 09:04 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__354_midvideo-out-thanks",
+   "past": [
+    {
+     "sha256": "3cf2b45f6faf51beec2c6c3ee9f9cb510c01ab995fbe4a3f406d8cd42c6be0bd",
+     "text": "두 사람의 마음이 부모님께 잘 전해졌으리라 생각합니다. 따뜻한 박수 부탁드립니다.",
+     "picked": "확정 · 2026-11-30 09:04 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o9__354_midvideo-out-thanks",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 355,
@@ -4516,9 +4761,9 @@
    "cond": "대장 이름표: 덕담 한 분 · 신부 아버님 (NARR_ROLE_1115)",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "이제 두 사람의 행복한 가정을 기원하는 신부 아버님의 귀중한 덕담 말씀이 있겠습니다.",
+   "text": "이제, 신부 아버님께서, 두 사람의 행복한 가정을 기원하며 덕담을 준비해 주셨습니다.",
    "file": "assets/audio/narration/359_bless-one-bf.mp3",
-   "sha256": "24a5f8036073dee1f67ac3f6defac0fee7edced287e3d0f7ca52cfa26b60599b",
+   "sha256": "c2556a99dc372dd6b18082580147a8c4aa832626f79f34cbb81a89125404ef60",
    "src": [
     "assets/audio/_src/359_bless-one-bf/0.flac"
    ],
@@ -4526,8 +4771,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:00 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__359_bless-one-bf",
-   "past": []
+   "picked": "P0032 · c2556a99dc37 · 확정 · 2026-11-30 09:00 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__359_bless-one-bf",
+   "past": [
+    {
+     "sha256": "24a5f8036073dee1f67ac3f6defac0fee7edced287e3d0f7ca52cfa26b60599b",
+     "text": "이제 두 사람의 행복한 가정을 기원하는 신부 아버님의 귀중한 덕담 말씀이 있겠습니다.",
+     "picked": "확정 · 2026-11-30 09:00 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__359_bless-one-bf",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 360,
@@ -4536,9 +4788,9 @@
    "cond": "대장 이름표: 덕담 한 분 · 신랑 어머님 (NARR_ROLE_1115)",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "이제 두 사람의 행복한 가정을 기원하는 신랑 어머님의 귀중한 덕담 말씀이 있겠습니다.",
+   "text": "이제, 신랑 어머님께서, 두 사람의 행복한 가정을 기원하며 덕담을 준비해 주셨습니다.",
    "file": "assets/audio/narration/360_bless-one-gm.mp3",
-   "sha256": "bf02bc28b557ae7dfb72441be9b14e808ad3f38bd1e4ccb1a76350dd1a37352d",
+   "sha256": "4cd17764e30dd094ec6ea965bcea5aa08e66a30e8382c0410c7aa71de9fb51e6",
    "src": [
     "assets/audio/_src/360_bless-one-gm/0.flac"
    ],
@@ -4546,8 +4798,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:00 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__360_bless-one-gm",
-   "past": []
+   "picked": "P0033 · 4cd17764e30d · 확정 · 2026-11-30 09:00 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__360_bless-one-gm",
+   "past": [
+    {
+     "sha256": "bf02bc28b557ae7dfb72441be9b14e808ad3f38bd1e4ccb1a76350dd1a37352d",
+     "text": "이제 두 사람의 행복한 가정을 기원하는 신랑 어머님의 귀중한 덕담 말씀이 있겠습니다.",
+     "picked": "확정 · 2026-11-30 09:00 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__360_bless-one-gm",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 361,
@@ -4556,9 +4815,9 @@
    "cond": "대장 이름표: 덕담 한 분 · 신부 어머님 (NARR_ROLE_1115)",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "이제 두 사람의 행복한 가정을 기원하는 신부 어머님의 귀중한 덕담 말씀이 있겠습니다.",
+   "text": "이제, 신부 어머님께서, 두 사람의 행복한 가정을 기원하며 덕담을 준비해 주셨습니다.",
    "file": "assets/audio/narration/361_bless-one-bm.mp3",
-   "sha256": "c8499ccb730a042f87c4d0f4de6d305935ead0d9a2d35aec1c406efab7174a65",
+   "sha256": "97ef096ba1dc05880276b2506033953ccbbaeb71cc8cf799bc4f8e82307e25c1",
    "src": [
     "assets/audio/_src/361_bless-one-bm/0.flac"
    ],
@@ -4566,8 +4825,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:00 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__361_bless-one-bm",
-   "past": []
+   "picked": "P0034 · 97ef096ba1dc · 확정 · 2026-11-30 09:00 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__361_bless-one-bm",
+   "past": [
+    {
+     "sha256": "c8499ccb730a042f87c4d0f4de6d305935ead0d9a2d35aec1c406efab7174a65",
+     "text": "이제 두 사람의 행복한 가정을 기원하는 신부 어머님의 귀중한 덕담 말씀이 있겠습니다.",
+     "picked": "확정 · 2026-11-30 09:00 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__361_bless-one-bm",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 362,
@@ -4736,9 +5002,9 @@
    "cond": "대장 이름표: 축사 여는 말 · 두 사람 친구 (NARR_ROLE_1115)",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "신랑 신부의 친구분께서 진심 어린 축사를 준비해 주셨습니다.",
+   "text": "신랑 신부의 친구분께서, 진심 어린 축사를 준비해 주셨습니다.",
    "file": "assets/audio/narration/370_speech-cfr.mp3",
-   "sha256": "ebc0f51fcbd268909125c84e2ae2e1ac3c7dc0b3f5001f9a498b3acc3b0ed810",
+   "sha256": "a7effaf63ba115c6c78a4195565921d571dbabef9316b7717e74370da0635692",
    "src": [
     "assets/audio/_src/370_speech-cfr/0.flac"
    ],
@@ -4746,8 +5012,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__370_speech-cfr",
-   "past": []
+   "picked": "P0057 · a7effaf63ba1 · 확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__370_speech-cfr",
+   "past": [
+    {
+     "sha256": "ebc0f51fcbd268909125c84e2ae2e1ac3c7dc0b3f5001f9a498b3acc3b0ed810",
+     "text": "신랑 신부의 친구분께서 진심 어린 축사를 준비해 주셨습니다.",
+     "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__370_speech-cfr",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 371,
@@ -4756,9 +5029,9 @@
    "cond": "대장 이름표: 축가 여는 말 · 신랑 친구 (NARR_ROLE_1115)",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "신랑의 친구분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+   "text": "신랑의 친구분께서, 두 사람의 앞날을 축복하는 노래 선물을 준비해 주셨습니다.",
    "file": "assets/audio/narration/371_song-who-gfr.mp3",
-   "sha256": "d0a941caeff797d1df089d4416e185f9f4e71e243e02fbc5478ff210c4947807",
+   "sha256": "a4ad1bda539fde27270ff0e1f876b70a865ed5a9d6de8a009c1e5104e9f4469e",
    "src": [
     "assets/audio/_src/371_song-who-gfr/0.flac"
    ],
@@ -4766,8 +5039,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:01 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__371_song-who-gfr",
-   "past": []
+   "picked": "P0035 · a4ad1bda539f · 확정 · 2026-11-30 09:01 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__371_song-who-gfr",
+   "past": [
+    {
+     "sha256": "d0a941caeff797d1df089d4416e185f9f4e71e243e02fbc5478ff210c4947807",
+     "text": "신랑의 친구분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+     "picked": "확정 · 2026-11-30 09:01 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__371_song-who-gfr",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 372,
@@ -4776,9 +5056,9 @@
    "cond": "대장 이름표: 축가 여는 말 · 신부 친구 (NARR_ROLE_1115)",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "신부의 친구분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+   "text": "신부의 친구분께서, 두 사람의 앞날을 축복하는 노래 선물을 준비해 주셨습니다.",
    "file": "assets/audio/narration/372_song-who-bfr.mp3",
-   "sha256": "f4b18ae623109a14d1e4b2cd41a0ee872730c6c0bb2610507f1bc6c846464055",
+   "sha256": "3526c02a790bf626373f8bfb8473be37189eb73ad142ccf7448e20b3214ee764",
    "src": [
     "assets/audio/_src/372_song-who-bfr/0.flac"
    ],
@@ -4786,8 +5066,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:01 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__372_song-who-bfr",
-   "past": []
+   "picked": "P0036 · 3526c02a790b · 확정 · 2026-11-30 09:01 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__372_song-who-bfr",
+   "past": [
+    {
+     "sha256": "f4b18ae623109a14d1e4b2cd41a0ee872730c6c0bb2610507f1bc6c846464055",
+     "text": "신부의 친구분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+     "picked": "확정 · 2026-11-30 09:01 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__372_song-who-bfr",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 373,
@@ -4796,9 +5083,9 @@
    "cond": "대장 이름표: 축가 여는 말 · 신랑 가족 (NARR_ROLE_1115)",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "신랑의 가족분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+   "text": "신랑의 가족분께서, 두 사람의 앞날을 축복하는 노래 선물을 준비해 주셨습니다.",
    "file": "assets/audio/narration/373_song-who-gfa.mp3",
-   "sha256": "c1933f0655a0de675dc328f38278e8308da540def844ddec62a52ed317caeead",
+   "sha256": "4028bb39496a8c871501d4c2025008ebeb75cf899b4a0f96d989c8a3ba57243c",
    "src": [
     "assets/audio/_src/373_song-who-gfa/0.flac"
    ],
@@ -4806,8 +5093,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__373_song-who-gfa",
-   "past": []
+   "picked": "P0037 · 4028bb39496a · 확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__373_song-who-gfa",
+   "past": [
+    {
+     "sha256": "c1933f0655a0de675dc328f38278e8308da540def844ddec62a52ed317caeead",
+     "text": "신랑의 가족분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+     "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__373_song-who-gfa",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 374,
@@ -4816,9 +5110,9 @@
    "cond": "대장 이름표: 축가 여는 말 · 신부 가족 (NARR_ROLE_1115)",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "신부의 가족분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+   "text": "신부의 가족분께서, 두 사람의 앞날을 축복하는 노래 선물을 준비해 주셨습니다.",
    "file": "assets/audio/narration/374_song-who-bfa.mp3",
-   "sha256": "15f1c052c57a7dfd4f8b96f42982b69a93c54b7d02ac8a5edc043d1c09346cc9",
+   "sha256": "cf6dfb2189b53ba88781c65f71d39f17279b9c0166f89c7fe0a082a1e2c0fc63",
    "src": [
     "assets/audio/_src/374_song-who-bfa/0.flac"
    ],
@@ -4826,8 +5120,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__374_song-who-bfa",
-   "past": []
+   "picked": "P0038 · cf6dfb2189b5 · 확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__374_song-who-bfa",
+   "past": [
+    {
+     "sha256": "15f1c052c57a7dfd4f8b96f42982b69a93c54b7d02ac8a5edc043d1c09346cc9",
+     "text": "신부의 가족분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+     "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__374_song-who-bfa",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 375,
@@ -4836,9 +5137,9 @@
    "cond": "대장 이름표: 축가 여는 말 · 두 사람 친구 (NARR_ROLE_1115)",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "신랑 신부의 친구분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+   "text": "신랑 신부의 친구분께서, 두 사람의 앞날을 축복하는 노래 선물을 준비해 주셨습니다.",
    "file": "assets/audio/narration/375_song-who-cfr.mp3",
-   "sha256": "7d2c240d5986f8f26847ec9b7176fa7369a4994f2bcb276c184ce43f27e145f9",
+   "sha256": "016d475c5a8dc99025fbbec741489506617131f973fa8917101dde6d732bf7e9",
    "src": [
     "assets/audio/_src/375_song-who-cfr/0.flac"
    ],
@@ -4846,8 +5147,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__375_song-who-cfr",
-   "past": []
+   "picked": "P0039 · 016d475c5a8d · 확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__375_song-who-cfr",
+   "past": [
+    {
+     "sha256": "7d2c240d5986f8f26847ec9b7176fa7369a4994f2bcb276c184ce43f27e145f9",
+     "text": "신랑 신부의 친구분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+     "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__375_song-who-cfr",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 376,
@@ -4916,9 +5224,9 @@
    "cond": "대장 이름표: 축사 여는 말 · 안 고른 날 · 그 밖의 분 (ROLE_SHIP_1117)",
    "cond_src": "manifest-label",
    "order": null,
-   "text": "신랑 신부가 부탁드린 분께서 진심 어린 축사를 준비해 주셨습니다.",
+   "text": "신랑 신부가 부탁드린 분께서, 진심 어린 축사를 준비해 주셨습니다.",
    "file": "assets/audio/narration/379_speech-none.mp3",
-   "sha256": "6090d3a339a231390593e7605c5f0ee6eadfa853aad1fc3140386ba2a72acce5",
+   "sha256": "b3bd9921a02a3fb27ac1606cf5cc6a0f5eeaf983494b987a4179cdf3515b56be",
    "src": [
     "assets/audio/_src/379_speech-none/0.flac"
    ],
@@ -4926,8 +5234,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__379_speech-none",
-   "past": []
+   "picked": "P0058 · b3bd9921a02a · 확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__379_speech-none",
+   "past": [
+    {
+     "sha256": "6090d3a339a231390593e7605c5f0ee6eadfa853aad1fc3140386ba2a72acce5",
+     "text": "신랑 신부가 부탁드린 분께서 진심 어린 축사를 준비해 주셨습니다.",
+     "picked": "확정 · 2026-11-30 09:02 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o8__379_speech-none",
+     "until": "2026-12-12"
+    }
+   ]
   },
   {
    "no": 380,
