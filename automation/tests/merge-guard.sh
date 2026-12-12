@@ -1410,10 +1410,10 @@ chk '오픈 전 사전 예약 · 오픈 뒤 6개월 안 계약 한정' index.htm
 nochk '오픈 후 6개월 계약 한정' index.html
 nochk '오픈 후 6개월 계약 한정' api/_kb.js
 nochk '>2027 상반기 계약 한정<' index.html
-chk '의상 시착 +1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>보정 셀렉트 +10장</span>' index.html 1   # [NO_2BU_1212] 2부 드레스 뺌 · 보정 +10   # [HOME_DETAIL_R2_1130 #3] 글자 그대로 · «·»만 감싸 폰에서 숨김
+chk '드레스 시착 +1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>보정 셀렉트 +10장</span>' index.html 1   # [NO_2BU_1212] 2부 드레스 뺌 · 보정 +10   # [HOME_DETAIL_R2_1130 #3] 글자 그대로 · «·»만 감싸 폰에서 숨김
 chk '오픈 뒤 6개월 안 계약' index.html 1
-chk '오픈 전 사전 예약 · 의상 시착 +1벌 · 보정 셀렉트 +10장 /' api/_kb.js 1   # [NO_2BU_1212]
-chk '의상 시착 +1벌 · 보정 셀렉트 +10장, 오픈 뒤' assets/advisor-kb.js 1   # [NO_2BU_1212]
+chk '오픈 전 사전 예약 · 드레스 시착 +1벌 · 보정 셀렉트 +10장 /' api/_kb.js 1   # [NO_2BU_1212]
+chk '드레스 시착 +1벌 · 보정 셀렉트 +10장, 오픈 뒤' assets/advisor-kb.js 1   # [NO_2BU_1212]
 nochk '보정 셀렉트 +10장(약 35만 원 상당)' assets/advisor-kb.js
 # DAYWEAR_HOLD_1205 (CEO 15:59 · 대표님 정하기 전 임시): AI 상담은 당일 드레스 벌 수 · 추가 비용을 숫자로 말하지 않는다 · 시착과 섞지 않는다
 chk 'DAYWEAR_HOLD_1205' api/_kb.js 1
@@ -26036,6 +26036,10 @@ nochk '식당 인사 때' index.html
 chk '추가 시착 5만<span class="he-mo"> ·</span><br class="he-pc"> 추가 보정 20만 원 기준' index.html 1   # [NO_2BU_1212] 2-0 19:27 근거 줄
 nochk '2부에도 단정하게' assets/dress-refs.js
 nochk '2부와 스냅' assets/dress-refs.js
+# ★[DRESS_WORD_1204 · COO 12/12 3-10 짚음] 홈 혜택 칸 · 상담 지식도 계약서 · 동의서와 같은 낱말 «드레스 시착»
+nochk '의상 시착 +1벌' index.html
+nochk '의상 시착 +1벌' api/_kb.js
+nochk '의상 시착 +1벌' assets/advisor-kb.js
 # ★[NO_PART2_1212 2026-12-12 대표님 «왜 자꾸 2부 드레스라는 거야? 우리는 2부가 없잖아»] 사전 예약 혜택 = 시착 +1벌 · 보정 +10장 · 당일 드레스 1벌 · «2부 드레스» 말 0
 nochk '2부 드레스' contract/v1-1.html
 nochk '2부 드레스' mypage.html
