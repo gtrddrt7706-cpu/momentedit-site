@@ -2478,7 +2478,10 @@ chk 'PREVIEW_BED' console.html 6                        # 상수·감쇠·폴백
 chk 'gBed' console.html 6                               # 고지 줄 — CSS · 마크업 · playing/pause/error 세 리스너
 chk 'BED_TRIM_DB' console.html 2                        # 미리듣기 전용 감쇠 — 현장 더킹 수치는 예식장 PA 전제다
 chk 'PREVIEW_BED' scripts/check-guest-skin.mjs 4        # 실렌더: 곡 유무를 기대값으로 삼아 양쪽을 다 본다
-chk 'BED_FILE' scripts/check-guest-skin.mjs 3           # 기대값의 원천이 파일 존재 하나뿐(곡을 놓는 날 검사가 저절로 반대편을 본다)
+# [BGM_PLAYED_1213 · RULES_SLIM_1107 ⑧] 옛 «BED_FILE(파일 존재) 3» 은퇴 — PREVIEW_BGM2_1122 뒤 미리듣기 곡은 두 분이 고른 곡 · 기대 원천은 재생기(aBgm·2·3)가 실제로 흘렀나
+chk 'BGM_PLAYED_1213' scripts/check-guest-skin.mjs 4
+chk 'if (bedOn !== bgmPlayed)' scripts/check-guest-skin.mjs 1
+nochk 'const BED_FILE' scripts/check-guest-skin.mjs
 # ── 커버 8종 세로 균형 통일 [COVER_BAL] (2026-08-03 · 사용자 "비슷한균형으로 셋팅" + 03 실기기 지적)
 # 16종 전부 록업 중심을 화면 중심 10px 위(광학 중심)에 맞춰 두었다. 실측 폭 390/430/1440 전부 -11~+5.
 # ★마커가 0이 되면 그 디자인만 다시 처지고, 갤러리에서 나란히 놓았을 때 한 장만 어긋나 보인다.

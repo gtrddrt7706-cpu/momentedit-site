@@ -105,6 +105,10 @@ const FORBID = [
    끝나면 음악이 pause 되면서 줄도 내려가므로, 마지막 한 장면만 보면 늘 false 로 읽힌다. */
 const BED = `(() => {
   window.__bedOn = false;
+  /* ★[BGM_PLAYED_1213 · PREVIEW_BGM2_1122 · RULES_SLIM_1107 ⑧] 소리 쪽 원천 — 배경 음악 재생기(aBgm · aBgm2 · aBgm3)가 실제로 흘렀나.
+     셋 다 body 안에 있어 문서에서 'playing' 을 붙잡으면 된다(미디어 이벤트는 위로 안 올라가 capture 로 본다). */
+  window.__bgmPlayed = false;
+  document.addEventListener('playing', (e) => { const t = e.target; if (t && /^aBgm[23]?$/.test(t.id || '')) window.__bgmPlayed = true; }, true);
   const wire = () => {
     const el = document.querySelector('#gBed');
     if (!el) return false;
@@ -116,9 +120,9 @@ const BED = `(() => {
   if (!wire()) document.addEventListener('DOMContentLoaded', wire);
 })();`;
 
-/* ★기대값을 파일 존재로 정한다 — 곡을 놓는 날 검사가 저절로 반대편을 보게 된다.
-   (곡이 없는 지금은 "소리가 없으면 그 줄도 서지 않는다"를 지킨다 — 안 나는 소리를 설명하면 거짓말이다) */
-const BED_FILE = fs.existsSync(path.join(ROOT, 'assets', 'narration', 'preview-bed.mp3'));
+/* ★[BGM_PLAYED_1213 · PREVIEW_BGM2_1122 · RULES_SLIM_1107 ⑧ 은퇴 길 · 6-0 12/13] 옛 기대(BED_FILE = preview-bed.mp3 파일이 있나)는 은퇴.
+   11/22 PREVIEW_BGM2_1122 부터 미리듣기 음악은 예시 파일이 아니라 두 분이 고른 곡이다 — 파일 유무로는 «소리가 났나»를 알 수 없다.
+   새 기대: 배경 음악 재생기가 실제로 흘렀으면 고지 줄(#gBed)이 섰고, 안 흘렀으면 서지 않았다(소리와 고지가 같이 간다). */
 
 // [GUEST_SKIN_BED_FAKE_1213] 곡 받기 흉내에 돌려줄 짧은 소리(저장소에 이미 있는 파일 · 내용은 재지 않는다)
 const FAKE_BED_B64 = fs.readFileSync(path.join(ROOT, 'assets', 'audio', 'narration-draft', 'rev1010', 'narr-free-in.mp3')).toString('base64');
@@ -144,6 +148,7 @@ const RUNS = QUICK ? COMBOS.slice(0, 2) : COMBOS;
 const SIZES = QUICK ? [[390,844,'m']] : [[390,844,'m'],[1280,860,'d']];
 
 let bad = 0;
+const bedSeen = [];   // [BGM_PLAYED_1213] 조합마다 흘렀나(보고용)
 const pillsAll = new Set();
 
 // ★서버가 없으면 조용히 통과시키지 않는다 — 안 본 것을 통과로 세면 검사가 거짓말을 시작한다
@@ -198,7 +203,8 @@ for (const [w, h, tag] of SIZES) {
     if (tag === 'm') await p.screenshot({path:path.join(SNAPDIR, `${slug}-4-end.png`)});
     const snaps = await p.evaluate(() => window.__snaps);
     const pills = await p.evaluate(() => window.__pills);
-    const bedOn = await p.evaluate(() => window.__bedOn);   // ★PREVIEW_BED
+    const bedOn = await p.evaluate(() => window.__bedOn);   // ★PREVIEW_BED 고지 줄
+    const bgmPlayed = await p.evaluate(() => window.__bgmPlayed);   // ★BGM_PLAYED_1213 실제 소리
     /* ★★[GUEST_CTL_EMPTY 2026-08-09] 조작부에 고객이 볼 것은 「다음 순서로」 하나뿐이다.
        왜 글자 블랙리스트로는 못 잡았나 — 위 FORBID 는 **미리 적어 둔 낱말**을 찾는다.
        2026-08-08 에 촬영 안내 판(#pcBoard)이 조작부에 새로 생겼는데, 그 판의 글자
@@ -271,11 +277,12 @@ for (const [w, h, tag] of SIZES) {
     // ★GUEST_CTL_EMPTY — 조작부에 「다음 순서로」 말고 보이는 것이 있으면 디렉터 도구가 샌 것이다
     if (ctlLeak.length) hits.push('조작부에 디렉터 도구가 보입니다 → ' + ctlLeak.join(' , '));
     // ★PREVIEW_BED — 소리와 고지가 같이 가야 한다. 어긋나면 화면이 거짓말을 한 것이다.
-    if (bedOn !== BED_FILE) {
-      hits.push(BED_FILE
-        ? '배경 음악 파일은 있는데 고지 줄이 한 번도 안 섰습니다(고객이 곡을 당일 곡으로 오해한다)'
-        : '배경 음악 파일이 없는데 고지 줄이 섰습니다(안 나는 소리를 설명하고 있다)');
+    if (bedOn !== bgmPlayed) {
+      hits.push(bgmPlayed
+        ? '배경 음악이 흘렀는데 고지 줄이 한 번도 안 섰습니다(고객이 곡을 당일 곡으로 오해한다) [BGM_PLAYED_1213]'
+        : '배경 음악이 안 흘렀는데 고지 줄이 섰습니다(안 나는 소리를 설명하고 있다) [BGM_PLAYED_1213]');
     }
+    bedSeen.push(`${tag}${w} ${label.slice(0,1)} ${bgmPlayed ? '흐름' : '무음'}`);
     if (hits.length || errs.length || !ended) bad = 1;
     console.log(`${tag}${w} ${label.padEnd(16)} 완주=${String(ended).padEnd(5)} 스냅 ${String(snaps.length).padStart(3)} 배지 ${String(pills.length).padStart(2)} JS오류 ${errs.length} ${hits.length ? '✗ LEAK '+hits.length : '✓'}`);
     if (errs.length) console.log('    ERR ' + errs.slice(0,3).join('\n    ERR '));
@@ -284,7 +291,7 @@ for (const [w, h, tag] of SIZES) {
   await b.close();
 }
 
-console.log('\n── 배경 음악 [PREVIEW_BED] — preview-bed.mp3 ' + (BED_FILE ? '있음 → 고지 줄이 서야 한다' : '없음 → 무음 · 고지 줄도 서지 않아야 한다'));
+console.log('\n── 배경 음악 [PREVIEW_BED · BGM_PLAYED_1213] — 흐르면 고지 줄이 서고 무음이면 안 선다 · ' + bedSeen.join(' / '));
 console.log('\n── 화면에 실제로 뜬 배지 ' + pillsAll.size + '종');
 [...pillsAll].sort().forEach(x => console.log('   · ' + x));
 
