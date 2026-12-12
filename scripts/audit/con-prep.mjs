@@ -46,7 +46,7 @@ const shot = async (p, n) => { if (!SHOT) return; fs.mkdirSync(SHOT, { recursive
 async function toNarr(p, max = 12) { for (let i = 0; i < max; i++) { const s = await p.evaluate(() => ({ t: document.querySelector('#nTo').textContent, el: document.querySelector('#nEl').textContent, pl: !document.querySelector('#aNarr').paused }));
     if (s.pl && /^남은 0:[3-4]\d$/.test(s.t)) return true; await p.click('#mBtn').catch(() => {}); await p.waitForTimeout(1200); } return false; }
 const tmSt = (p) => p.evaluate(() => { const a = document.querySelector('#nEl'), b = document.querySelector('#nTo'), L = document.querySelector('.tmL'), ca = getComputedStyle(a), cb = getComputedStyle(b);
-  return { el: a.textContent, to: b.textContent, low: b.classList.contains('low'), fsA: ca.fontSize, fsB: cb.fontSize, fw: cb.fontWeight, num: cb.fontVariantNumeric, col: cb.color, lab: L ? L.textContent.trim() : '', labOn: L ? getComputedStyle(L).display !== 'none' : false,
+  return { el: a.textContent, to: b.textContent, low: b.classList.contains('low'), fsA: ca.fontSize, fsB: cb.fontSize, fw: cb.fontWeight, num: cb.fontVariantNumeric, col: cb.color, dot: getComputedStyle(b, '::before').backgroundColor, dotW: getComputedStyle(b, '::before').width, bar: getComputedStyle(document.querySelector('#nProg i')).backgroundColor, lab: L ? L.textContent.trim() : '', labOn: L ? getComputedStyle(L).display !== 'none' : false,
     seal: getComputedStyle(document.documentElement).getPropertyValue('--seal').trim(), ph: (window.__esd && window.__esd.s) ? '' : '' }; });
 const rgb = (hex) => { const h = hex.replace('#', ''); return `rgb(${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)})`; };
 
@@ -61,7 +61,13 @@ try {
     await shot(c.p, 'remain_1280');
     let s2 = s1; for (let i = 0; i < 30 && !s2.low; i++) { await c.p.waitForTimeout(500); s2 = await tmSt(c.p); }
     const n2 = +(s2.to.match(/0:(\d\d)/) || [])[1];
-    ok('③ 30초 이하 — 남은 시간만 인장색(--seal) · 왼쪽 글은 그대로', s2.low && n2 <= 30 && s2.col === rgb(s2.seal) && +s2.fw >= 600, s2);
+    ok('③ 30초 이하 — 글은 밝은색 그대로(인장색 아님 · 대비 4.5:1) · 숫자 앞 점 6px 과 막대 채움만 인장색(2-0 12/12)', s2.low && n2 <= 30 && s2.col !== rgb(s2.seal) && s2.col === s1.col && s2.dot === rgb(s2.seal) && s2.dotW === '6px' && s2.bar === rgb(s2.seal) && s1.bar !== rgb(s1.seal) && +s2.fw >= 600, s2);
+    await shot(c.p, 'remain_low_1280');
+    /* PC 알림 자리 — «방금 눌렀어요»가 음악 줄 «음악» 글자를 덮던 것(2-0 12/12) → «다음» 단추 위 가운데 */
+    await c.p.evaluate(() => { const g = document.querySelector('#mBtn'); g.click(); g.click(); }); await c.p.waitForTimeout(350);
+    const ts = await c.p.evaluate(() => { const t = document.querySelector('#toast').getBoundingClientRect(), g = document.querySelector('#mBtn').getBoundingClientRect(); return { on: document.querySelector('#toast').classList.contains('on'), txt: document.querySelector('#toast').textContent, t: [t.left, t.top, t.right, t.bottom].map(Math.round), g: [g.left, g.top, g.right, g.bottom].map(Math.round) }; });
+    ok('③ 1280 알림 — «다음» 단추 바로 위 · 단추 폭 안 가운데(오른쪽 음악 줄과 안 겹침)', ts.on && /방금 눌렀어요/.test(ts.txt) && ts.t[3] <= ts.g[1] && ts.t[3] >= ts.g[1] - 30 && ts.t[0] >= ts.g[0] && ts.t[2] <= ts.g[2] && Math.abs((ts.t[0] + ts.t[2]) / 2 - (ts.g[0] + ts.g[2]) / 2) <= 2, ts);
+    await shot(c.p, 'toast_1280');
     ok('③ 화면 오류 0', !c.errs.length, c.errs.slice(0, 3));
     await c.ctx.close();
     /* 사람 순서 — GO 를 기다리는 사람 구간(짧은 소리 · 시험 식순 첫 사람 구간 = 개식 뒤 8초 · 식전 영상 180초) */
@@ -112,13 +118,13 @@ try {
   /* ── ⑨ 예식 전 점검 [CON_PRECHECK_1205] ── */
   const pk = (p) => p.evaluate(() => { const v = (s) => document.querySelector(s); const row = (id) => { const r = v(id); return { hid: !r.offsetParent || getComputedStyle(r).display === 'none', st:   /* 실제로 안 보임(속성만 보지 않는다) */ r.getAttribute('data-st'), mk: r.querySelector('.pst').textContent, t: r.querySelector('.pv').textContent, h: Math.round(r.getBoundingClientRect().height) }; };
     const btn = [...document.querySelectorAll('#pck button')].filter((b) => !b.hidden && b.offsetParent).map((b) => { const r = b.getBoundingClientRect(); return { t: b.textContent, h: Math.round(r.height), fs: parseFloat(getComputedStyle(b).fontSize), bot: Math.round(r.bottom) }; });
-    return { open: !v('#pck').hidden, run: v('#run').classList.contains('on'), snd: row('#pckSnd'), spk: row('#pckSpk'), pack: row('#pckPack'), go: v('#pckGo').disabled, btn, vh: innerHeight, txt: parseFloat(getComputedStyle(v('#pckSnd .ptx')).fontSize), log: window.__pck().log }; });
+    return { open: !v('#pck').hidden, run: v('#run').classList.contains('on'), snd: row('#pckSnd'), spk: row('#pckSpk'), pack: row('#pckPack'), go: v('#pckGo').disabled, cnt: v('#pckCnt').textContent, cntUp: v('#pckCnt').getBoundingClientRect().bottom <= v('#pckH').getBoundingClientRect().top + 1, btn, vh: innerHeight, txt: parseFloat(getComputedStyle(v('#pckSnd .ptx')).fontSize), log: window.__pck().log }; });
   for (const W of [390, 1280]) {
     const c = await open(W, 'mode=console&nx=0&pck=1');
     await c.p.evaluate(() => { try { localStorage.removeItem('me_con_pck'); } catch {} });
     await c.p.click('#go'); await c.p.waitForTimeout(600);
     const a = await pk(c.p);
-    ok(`⑨ ${W} 시작 → 점검 한 장(진행 화면 아직 아님) · 줄 둘(예식 팩 스위치 꺼짐 → 팩 줄 숨김) · 줄 높이 64 이상 · 글 15px 이상`, a.open && !a.run && !a.snd.hid && !a.spk.hid && a.pack.hid && a.snd.h >= 64 && a.spk.h >= 64 && a.txt >= 15, a);
+    ok(`⑨ ${W} 시작 → 점검 한 장(진행 화면 아직 아님) · 줄 둘(예식 팩 스위치 꺼짐 → 팩 줄 숨김) · 줄 높이 64 이상 · 글 15px 이상`, a.open && !a.run && !a.snd.hid && !a.spk.hid && a.pack.hid && a.snd.h >= 64 && a.spk.h >= 64 && a.txt >= 15 && a.cnt === '2개 중 1개 끝' && a.cntUp, a);
     ok(`⑨ ${W} 소리 받기 — 받아 둘 소리가 없는 시험 식순 → ✔ «받아 둘 소리 없음» · 스피커 … · 큰 단추 꺼짐`, a.snd.st === 'ok' && a.snd.mk === '✔' && a.snd.t === '받아 둘 소리 없음' && a.spk.st === 'wait' && a.spk.mk === '…' && a.go, a);
     ok(`⑨ ${W} 단추 — 모두 48px 이상 · 글 15px 이상 · 큰 단추 56 이상 · 화면 아래쪽(아래 절반)`, a.btn.length >= 3 && a.btn.every((b) => b.h >= 48 && b.fs >= 15 && b.bot > a.vh / 2) && a.btn.some((b) => b.t === '점검 끝 · 진행 화면으로' && b.h >= 56), a.btn);
     await shot(c.p, `precheck_${W}`);
@@ -131,7 +137,7 @@ try {
     await shot(c.p, `precheck_bad_${W}`);
     await c.p.click('#pckTone'); await c.p.waitForTimeout(300); await c.p.click('#pckHeard'); await c.p.waitForTimeout(300);
     const b3 = await pk(c.p);
-    ok(`⑨ ${W} 들렸어요 → ✔ · 보이는 줄 다 ✔ → 큰 단추 켜짐`, b3.spk.st === 'ok' && b3.spk.mk === '✔' && !b3.go, b3);
+    ok(`⑨ ${W} 들렸어요 → ✔ · 보이는 줄 다 ✔ → 큰 단추 켜짐`, b3.spk.st === 'ok' && b3.spk.mk === '✔' && !b3.go && b3.cnt === '2개 중 2개 끝', b3);
     await c.p.click('#pckGo'); await c.p.waitForTimeout(700);
     const b4 = await pk(c.p);
     ok(`⑨ ${W} 점검 끝 → 진행 화면 · 기록 한 줄(건너뛰기 아님 · 스피커 들림)`, !b4.open && b4.run && b4.log.length === 1 && b4.log[0].skip === false && b4.log[0].spk === 'yes', b4);
