@@ -18,7 +18,7 @@ for (const ex of ['standard', 'family', 'brief', 'record']) for (const dg of [fa
   ok(no(c) === want && c.slug === 'narr-close-bow', `①② ${tag} 폐식 = ${want}`);
   ok(!cs.some((q) => q.slug === 'narr-online-in'), `①② ${tag} 62 없음`);
   ok(/^narr-closing/.test(nx.slug || '') && !!nx.liveEnd === dg && !nx.goLeadMs, `①② ${tag} 다음 = 마무리 멘트 · 송출 종료 ${dg ? '여기' : '없음'} · 뜸 없음`);
-  if (dg) { const k = c.file; ok(c.text.endsWith(LINE + ' ' + CALL) && REC[k] && REC[k].text === c.text && MAN.includes(LINE) && MAN.includes(k.split("_").slice(1).join("_")) && fs.existsSync(path.join(ROOT, 'assets/audio/narration', k + '.mp3')), `③ ${tag} 글 = 녹음 기록 = 녹음 대본 · 소리 있음`); }
+  if (dg) { const k = c.file; ok(c.text.endsWith(CALL) && (k !== '386_narr-close-bow-online' ? c.text.endsWith(LINE + ' ' + CALL) && MAN.includes(LINE) : /화면으로 함께해 주신 여러분/.test(c.text)) /* ★[NARR_PR1_TEXT_1205] 386 = 대표님 11/30 고른 판(녹음 대본 «… 현장과 화면으로 함께해 주신 여러분입니다 …») · 11/22 «현장과 화면 너머에서 …» 줄은 387 ~ 389 */ && REC[k] && REC[k].text === c.text && MAN.includes(k.split("_").slice(1).join("_")) && fs.existsSync(path.join(ROOT, 'assets/audio/narration', k + '.mp3')), `③ ${tag} 글 = 녹음 기록 = 녹음 대본 · 소리 있음`); }
 }
 { const cs = C.build(C.norm({ course: 'record', digital: true }), { mode: 'console' }).cues; ok(!cs.some((q) => /-online$/.test(q.ex || q.slug || '')), '④ 옛 코스 온라인 날 — 386 ~ 389 안 씀'); }
 console.log(bad ? `✗ CLOSE_C_GO_1122 실패 ${bad}건` : '✓ CLOSE_C_GO_1122 맞음'); process.exit(bad ? 1 : 0);
