@@ -25948,6 +25948,6 @@ nochk '2부 드레스' index.html
 nochk '2부 드레스' api/_kb.js
 nochk '2부 드레스' assets/advisor-kb.js
 nochk '식당 인사 때' index.html
-chk '추가 시착 5만 ·<br class="he-pc"> 추가 보정 20만 원 기준' index.html 1   # [NO_2BU_1212] 2-0 19:27 근거 줄
+chk '추가 시착 5만<span class="he-mo"> ·</span><br class="he-pc"> 추가 보정 20만 원 기준' index.html 1   # [NO_2BU_1212] 2-0 19:27 근거 줄
 nochk '2부에도 단정하게' assets/dress-refs.js
 nochk '2부와 스냅' assets/dress-refs.js
