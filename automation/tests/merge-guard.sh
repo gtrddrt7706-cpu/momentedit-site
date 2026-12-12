@@ -25783,6 +25783,12 @@ chk "\$('#pckGo').disabled = !all;" console.html 1   # 보이는 줄이 다 ✔ 
 chk 'CON_PRECHECK_1205' scripts/audit/con-prep.mjs 1
 chk "{ name: i, tests: '[^']*con-prep" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/con-prep.mjs >/dev/null 2>&1; _cp=$?; if [ "$_cp" = 1 ]; then echo 'FAIL con-prep: 당일 콘솔 현장 준비 셋(남은 시간 · 서서히 줄이기 · 예식 전 점검)이 깨졌습니다 — node scripts/audit/con-prep.mjs [CON_REMAIN_1205 · CON_FADE_BTN_1205 · CON_PRECHECK_1205]'; fail=1; fi; fi
+# ★[CON_SERIF_NUM_1212 2026-12-12 2-0 덧말 · 6-0] 당일 콘솔 제목 «시작 10분 전» 숫자만 다른 명조 — 콘솔은 글꼴 파일을 안 받는다(현장 오프라인) · 기기에 깔린 한글 명조를 기본 명조보다 먼저
+chk 'CON_SERIF_NUM_1212' console.html 1
+chk "  --serif-ko:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Noto Serif CJK KR','Batang','바탕',serif;" console.html 1
+chk 'CON_SERIF_NUM_1212' scripts/audit/con-serif-num.mjs 1
+chk "{ name: i, tests: '[^']*con-serif-num" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/con-serif-num.mjs >/dev/null 2>&1; _sn=$?; if [ "$_sn" = 1 ]; then echo 'FAIL con-serif-num: 당일 콘솔 제목 글꼴에서 한글과 숫자가 다른 글꼴로 갈라집니다 — node scripts/audit/con-serif-num.mjs [CON_SERIF_NUM_1212]'; fail=1; fi; fi
 # ★[HOME_NO_TEST_1205 2026-12-05 COO 승인 · 3-0 확인] 관리 화면 홈에서 시험 고객(이름 시험 · 테스트 · 낱말 test + TEST_SEND_CODE) 빼기 · 검색 · 상세 · 알림 · 고객 화면은 그대로
 chk 'custRows = custRows.filter(function (rv) {   // \[HOME_NO_TEST_1205\]' automation/admin/admin.gs 1
 chk 'testHidden: Object.keys(_tsCodes).length,' automation/admin/admin.gs 1
