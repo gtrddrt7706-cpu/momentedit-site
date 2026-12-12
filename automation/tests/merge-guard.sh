@@ -25788,6 +25788,10 @@ chk "\$('#pckGo').disabled = !all;" console.html 1   # 보이는 줄이 다 ✔ 
 chk 'CON_PRECHECK_1205' scripts/audit/con-prep.mjs 1
 chk "{ name: i, tests: '[^']*con-prep" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/con-prep.mjs >/dev/null 2>&1; _cp=$?; if [ "$_cp" = 1 ]; then echo 'FAIL con-prep: 당일 콘솔 현장 준비 셋(남은 시간 · 서서히 줄이기 · 예식 전 점검)이 깨졌습니다 — node scripts/audit/con-prep.mjs [CON_REMAIN_1205 · CON_FADE_BTN_1205 · CON_PRECHECK_1205]'; fail=1; fi; fi
+# ★[GBED_ON_OPEN_1213 2026-12-13 6-0 · 3-10 BGM_PLAYED_1213] 고객 미리 듣기 — 고른 곡이 aBgm2 · aBgm3 에서 흐르면 고지 줄(#gBed)을 곡을 연 자리(fin · BED.on = nx 뒤)에서 세운다
+#   'playing' 리스너는 BED.on = nx 보다 먼저 와 늘 거짓이었다(A · B · E · F 조합에서 한 번도 안 섬) · 동작은 scripts/check-guest-skin.mjs [BGM_PLAYED_1213](3-10 #2037)이 6조합 × 390/1280 으로 잰다
+chk 'GBED_ON_OPEN_1213' console.html 1
+chk "pvsNote(); if (GUEST) { var _gb = \$('#gBed'); if (_gb) _gb.classList.add('on'); }" console.html 1
 # ★[CON_SERIF_NUM_1212 2026-12-12 2-0 덧말 · 6-0] 당일 콘솔 제목 «시작 10분 전» 숫자만 다른 명조 — 콘솔은 글꼴 파일을 안 받는다(현장 오프라인) · 기기에 깔린 한글 명조를 기본 명조보다 먼저
 chk 'CON_SERIF_NUM_1212' console.html 1
 chk "  --serif-ko:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Noto Serif CJK KR','Batang','바탕',serif;" console.html 1
