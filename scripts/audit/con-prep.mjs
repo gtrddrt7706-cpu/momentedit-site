@@ -109,7 +109,7 @@ try {
     await c.ctx.close();
   }
   /* ── ⑨ 예식 전 점검 [CON_PRECHECK_1205] ── */
-  const pk = (p) => p.evaluate(() => { const v = (s) => document.querySelector(s); const row = (id) => { const r = v(id); return { hid: r.hidden, st: r.getAttribute('data-st'), mk: r.querySelector('.pst').textContent, t: r.querySelector('.pv').textContent, h: Math.round(r.getBoundingClientRect().height) }; };
+  const pk = (p) => p.evaluate(() => { const v = (s) => document.querySelector(s); const row = (id) => { const r = v(id); return { hid: !r.offsetParent || getComputedStyle(r).display === 'none', st:   /* 실제로 안 보임(속성만 보지 않는다) */ r.getAttribute('data-st'), mk: r.querySelector('.pst').textContent, t: r.querySelector('.pv').textContent, h: Math.round(r.getBoundingClientRect().height) }; };
     const btn = [...document.querySelectorAll('#pck button')].filter((b) => !b.hidden && b.offsetParent).map((b) => { const r = b.getBoundingClientRect(); return { t: b.textContent, h: Math.round(r.height), fs: parseFloat(getComputedStyle(b).fontSize), bot: Math.round(r.bottom) }; });
     return { open: !v('#pck').hidden, run: v('#run').classList.contains('on'), snd: row('#pckSnd'), spk: row('#pckSpk'), pack: row('#pckPack'), go: v('#pckGo').disabled, btn, vh: innerHeight, txt: parseFloat(getComputedStyle(v('#pckSnd .ptx')).fontSize), log: window.__pck().log }; });
   for (const W of [390, 1280]) {

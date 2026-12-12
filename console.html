@@ -595,20 +595,21 @@ body.guest .now .hint{font-size:12.5px}
 #pck[hidden]{display:none}
 #pck .pin{flex:1 0 auto;width:100%;max-width:640px;margin:0 auto;padding:24px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
 #pck h2{font-family:var(--serif-ko);font-size:22px;font-weight:600;margin:0}
-#pck .prow{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
-#pck .pst{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;background:var(--bg3);color:var(--sub)}
+#pck .prow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:12px;min-height:64px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+#pck .prow[hidden],#pck [hidden]{display:none}   /* 위 display 가 hidden 을 덮지 않게(스위치가 꺼진 예식 팩 줄 · 숨긴 단추) */
+#pck .pst{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;background:var(--bg3);color:var(--sub)}
 #pck .prow[data-st="ok"] .pst{background:var(--live);color:#fff}
 #pck .prow[data-st="bad"] .pst{background:var(--seal);color:#fff}
-#pck .ptx{flex:1 1 auto;min-width:0;font-size:15px;line-height:1.4}
+#pck .ptx{min-width:0;font-size:15px;line-height:1.4}
 #pck .ptx b{display:block;font-weight:600;color:var(--text)}
 #pck .ptx span{display:block;color:var(--sub);overflow-wrap:anywhere}
-#pck .pact{flex:0 0 auto;display:flex;gap:6px}
+#pck .pact{display:flex;gap:6px;justify-content:flex-end}
 #pck .pact button,#pck .pskip{min-height:48px;padding:0 14px;font-size:15px;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--bg3);color:var(--text)}
 #pck .pact button.y{border-color:var(--gold)}
 #pck .go{min-height:56px;margin-top:6px}
 #pck .go:disabled{opacity:.38;cursor:default}
 #pck .pskip{background:transparent;border:0;color:var(--sub);font-weight:400;text-decoration:underline;text-underline-offset:3px;align-self:center}
-@media (max-width:420px){ #pck .prow{flex-wrap:wrap} #pck .pact{flex:1 0 100%;justify-content:flex-end} }
+@media (max-width:420px){ #pck .prow{grid-template-columns:28px minmax(0,1fr)} #pck .pact{grid-column:2 / -1;margin-top:6px} #pck .pact:empty,#pck .pact:not(:has(button:not([hidden]))){display:none} }   /* 폰 — 상태 · 글은 한 줄 · 단추는 그 아래 오른쪽(단추가 없으면 칸도 없음) */
 html{caret-color:transparent}
 input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-color:auto}
 </style>
