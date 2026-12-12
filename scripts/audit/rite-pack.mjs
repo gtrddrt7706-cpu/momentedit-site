@@ -177,8 +177,8 @@ if (process.argv.includes('--console')) {
       await pg.evaluate(() => { window.__stalls = []; window.__srcs = new Set(); });
       const d2 = await pg.evaluate(() => Object.assign(window.__rpk(), { line: document.getElementById('rpkLine').textContent }));
       if (k === 'standard') { await pg.evaluate(() => { const e = document.getElementById('rpkSec'); e.scrollIntoView({ block: 'center' }); }); await pg.waitForTimeout(1700); await pg.screenshot({ path: path.join(SHOT, `pack-offline-before-start-${W}.png`) }); }
-      await pg.click('#go'); await pg.waitForTimeout(400); const g1 = await pg.evaluate(() => ({ cur: window.__bgmSt().cur, shown: window.__rpk().miss.length }));
-      if (g1.cur < 0) { await pg.click('#go'); }
+      const shownBefore = await pg.evaluate(() => window.__rpk().miss.length); await pg.click('#go'); await pg.waitForTimeout(900); const g1 = await pg.evaluate(() => ({ started: !document.getElementById('go').offsetParent, shown: window.__rpk().miss.length, toast: (document.getElementById('toast') || {}).textContent || '' })); g1.before = shownBefore;   /* [RPK_ON_1212] «시작» 한 번에 바로 · 빠진 것은 알림 한 줄 */
+      if (!g1.started) { await pg.click('#go'); }
       let last = '', same = 0, end = null; const t0 = Date.now();
       while (Date.now() - t0 < 240000) { await pg.waitForTimeout(200);
         const st = await pg.evaluate(() => { const r = window.__rpk(); if (r.src) window.__srcs.add(r.src); if (r.stall >= 0 && window.__stalls.indexOf(r.stall + ':' + r.stallWhy) < 0) window.__stalls.push(r.stall + ':' + r.stallWhy); const b = window.__bgmSt(); return { cur: b.cur, phase: b.phase, n: window.__bgmR().length }; });
@@ -190,7 +190,7 @@ if (process.argv.includes('--console')) {
       ok(`⑦ ${k} ${W} 전날 받기 — ${d1.line}`, !!d1.m && /^예식 팩 (\d+)\/\1 · /.test(d1.line) && !d1.why, JSON.stringify(d1));
       ok(`⑦ ${k} ${W} 다음 날 다시 열어도 팩 한 줄 그대로(받은 때 · 식순 판 · 바뀜 없음) — ${d2.line}`, d2.line === d1.line.replace(/ · 받는 중.*$/, '') && !/바뀌었어요/.test(d2.line), JSON.stringify({ d1: d1.line, d2: d2.line }));
       if (k === 'family') ok('⑦ family 축가 반주 — 전날 받아 이 기기에 둠 · 다음 날 GAS 가 끊겨도 받아 둠(ok)', d1.saved.indexOf('MR1') > -1 && d2.smr === 'ok', JSON.stringify({ d1: d1.saved, smr2: d2.smr }));
-      ok(`⑦ ${k} ${W} 시작 전 빠진 목록을 한 번 보이고(막지 않음) 다시 누르면 시작`, g1.cur < 0 && g1.shown > 0 && (end || d3.st.cur >= 0), JSON.stringify(g1));
+      ok(`⑦ ${k} ${W} 빠진 목록은 시작 전 팩 칸에 보이고 · «시작» 한 번에 바로 시작(붙잡지 않음) · 알림 «빠진 소리 N곳»`, g1.before > 0 && g1.started && /빠진 소리 \d+곳/.test(g1.toast) && (end || d3.st.cur >= 0), JSON.stringify(g1));
       ok(`⑦ ${k} ${W} 인터넷 끊긴 채 끝까지 — 소리 멈춤 0 · 나레이션은 모두 blob · 서버 나레이션 받기(GET) 0(판 맞추기 HEAD 는 ⑧⑤ 가 시작 지연 0 으로 잰다)`, !!end && d3.stalls.length === 0 && d3.srcs.every((x) => x === 'blob:') && narrHits === n0, JSON.stringify({ end: !!end, d3, hits: narrHits - n0 }));
       ok(`⑦ ${k} ${W} 페이지 오류 0`, errs.length === 0, errs.slice(0, 3).join(' | '));
       await ctx.setOffline(false); await ctx.close(); }
