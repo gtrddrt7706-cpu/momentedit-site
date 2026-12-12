@@ -1410,10 +1410,10 @@ chk '오픈 전 사전 예약 · 오픈 뒤 6개월 안 계약 한정' index.htm
 nochk '오픈 후 6개월 계약 한정' index.html
 nochk '오픈 후 6개월 계약 한정' api/_kb.js
 nochk '>2027 상반기 계약 한정<' index.html
-chk '의상 시착 +1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>신부 2부 드레스 1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>보정 셀렉트 +8장' index.html 1   # [HOME_DETAIL_R2_1130 #3] 글자 그대로 · «·»만 감싸 폰에서 숨김
+chk '의상 시착 +1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>보정 셀렉트 +10장</span>' index.html 1   # [NO_2BU_1212] 2부 드레스 뺌 · 보정 +10   # [HOME_DETAIL_R2_1130 #3] 글자 그대로 · «·»만 감싸 폰에서 숨김
 chk '오픈 뒤 6개월 안 계약' index.html 1
-chk '의상 시착 +1벌 · 신부 2부 드레스 1벌 · 보정 셀렉트 +8장 (약 30만 원 상당)' api/_kb.js 1
-chk '의상 시착 +1벌 · 신부 2부 드레스 1벌 · 보정 셀렉트 +8장(약 30만 원 상당)' assets/advisor-kb.js 1
+chk '오픈 전 사전 예약 · 의상 시착 +1벌 · 보정 셀렉트 +10장 /' api/_kb.js 1   # [NO_2BU_1212]
+chk '의상 시착 +1벌 · 보정 셀렉트 +10장, 오픈 뒤' assets/advisor-kb.js 1   # [NO_2BU_1212]
 chk 'HOME_TAP40' index.html 1                   # 텍스트 링크 히트영역 ::before (규칙 블록)
 # ★★[FOLD_319 2026-09-06 사용자 "추천대로"] 320px 미만에서만 도는 블록.
 #   280px 에서 가로로 12px, 300px 에서 2px 이 샜다(갤럭시 폴드 커버 화면 정도).
@@ -25845,6 +25845,12 @@ chk 'aria-label="혼주라는 이름, 주인공이라는 이름 낭독 듣기"' 
 chk 'aria-label="신혼여행 첫날, 가장 깨어있기 위하여 낭독 듣기"' index.html 1
 chk 'HOME_TWO_REVERT_1205' scripts/audit/section-rhythm.mjs 2
 chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
+# ★[HONOR_EARLY_1205 2026-12-05 CEO 16:01/16:03 · 0-D 통과 · 부장 16:11] 히어로 뒤 사전 예약 혜택 카드(새 칸 하나 · 글은 0-S 확정판 그대로)
+chk '<section id="honor-early" aria-labelledby="he-title">' index.html 1
+chk '브랜드의 시작을 함께해 주시는<br class="he-mo"> 부부께 드리는 예우</h2>' index.html 1
+nochk '35만 원 상당' index.html   # [NO_2BU_1212] 값 줄 지움
+chk '<a href="#rsvp" class="cta-btn he-btn">상담 신청하기</a>' index.html 1   # 홈 상담 단추 꼴 그대로 · 하나만
+chk 'HONOR_EARLY_1205' scripts/audit/btn-tier.mjs 1                          # 채움 상담 단추 3(혜택 카드 · 가격 끝 · RSVP)
 # ★[MC_OPTION_1205 2026-12-05 J-1205-03 · CEO 14:57 대표님 · 0-S 한 장] 사회 = 기본 안내 목소리 · 선택 지인 사회자 · 추가 요금 없음 · 스튜디오 섭외는 없음
 #   FAQ 질문 «사회자 없이도 …되나요?»는 그대로(검색어) · 답 첫 줄에 선택지 · 상담 칩 셋 · 상담 지식 · 하객 안내문 두 갈래
 chk '원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다' index.html 2   # FAQ 화면 + 검색용(JSON-LD)
@@ -25937,3 +25943,11 @@ chk 'NARR_PR1_TEXT_1205' scripts/audit/narr-words.mjs 2   # 246 W1 · W7 · 263 
 chk 'node scripts/audit/narr-keep.mjs --base "${{ github.event.pull_request.base.sha }}"' .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/narr-keep.mjs --selftest >/dev/null 2>&1 || { echo 'FAIL narr-keep 깨 보기: 지움 · 이름 바꿈 · 옛 판 없는 덮어쓰기를 못 잡는다 — node scripts/audit/narr-keep.mjs --selftest'; fail=1; }; fi
 chk 'INQ_TRIM_1205 · 4-1 묶음' automation/tests/consult-prep.test.js 2   # #2000 뒤 상담 준비 우선순위 = mypage PREP_PRIO · 경로 = inquiry data-ref (12/12 main guard 빨강 고침)
+# ★[NO_2BU_1212 2026-12-12 CEO 19:22 대표님 «왜 자꾸 2부 드레스라는 거야? 우리는 2부가 없잖아»] 홈 · 상담 · 챗봇에서 «2부» 말 지움 · 사전 예약 혜택 = 시착 +1벌 · 보정 +10장 (계약서 13조 ④ 는 3-10 몫)
+nochk '2부 드레스' index.html
+nochk '2부 드레스' api/_kb.js
+nochk '2부 드레스' assets/advisor-kb.js
+nochk '식당 인사 때' index.html
+chk '추가 시착 5만<span class="he-mo"> ·</span><br class="he-pc"> 추가 보정 20만 원 기준' index.html 1   # [NO_2BU_1212] 2-0 19:27 근거 줄
+nochk '2부에도 단정하게' assets/dress-refs.js
+nochk '2부와 스냅' assets/dress-refs.js
