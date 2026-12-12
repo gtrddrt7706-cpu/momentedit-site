@@ -221,7 +221,7 @@ ctx.findRowByPersonalCode = () => null;
   r = ctx._refundQuote(snap({ 예식일: addDays(ASOF, 40), 동의기록: JSON.stringify({ 계약: { docVersion: 'snap-v1.0' } }) }), ASOF);
   check('[L20] 스냅 옛 판(snap-v1.0 · 환불 조항 다름) → 확인 필요', r.review.some((x) => /snap-v1\.0/.test(x)));
   r = ctx._refundQuote(snap({ 예식일: addDays(ASOF, 40), 동의기록: JSON.stringify({ 계약: { docVersion: 'snap-v1.1' } }) }), ASOF);
-  check('[L20] 스냅 옛 판(snap-v1.1 · 환불 조항 같음) → 확인 필요 없음', r.review.length === 0, JSON.stringify(r.review));
+  check('[L20 · CONTRACT_SNAP_V14] 스냅 옛 판(snap-v1.1 · 9조 표 기준 금액이 지금 판과 다름) → 확인 필요', r.review.some((x) => /snap-v1\.1/.test(x)), JSON.stringify(r.review));
 }
 
 // 철회기한 경계 — 서명일+15일까지 철회, +16일부터 위약 표(D-100 → 10%)
