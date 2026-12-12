@@ -2113,7 +2113,7 @@ chk '\[CAST_COVER\]' scripts/build-course-story.mjs 1        # 배역 매핑 커
 chk 'GUEST_SKIN' console.html 3                              # 고객 스킨 분기 · 빠지면 디렉터 설정 패널·조작 문구가 고객에게 그대로 보인다
 chk 'TIMER_REARM' console.html 1                             # 미리듣기 타이머 재무장 · 빠지면 중간에 멈춘 채 끝까지 안 간다
 chk '\[GUEST_SKIN_RENDER\]' scripts/check-guest-skin.mjs 1   # 6조합 × 390/1280 실렌더 검증 자체
-#   ※ check-guest-skin.mjs 는 여기서 실행하지 않는다 — 브라우저와 로컬 서버(:8765)가 필요해서다.
+#   ※ check-guest-skin.mjs 는 여기서 실행하지 않는다 — 브라우저와 로컬 서버(:8895 · PORT)가 필요해서다. [GUEST_SKIN_PORT_1213]
 #     console.html · ritual-story.js · ritual-cue.js 를 고쳤으면 푸시 전에 손으로 한 번 돌릴 것.
 
 # ── 덕담 길어짐 대응 (2026-08-01 · 런북 §8 4단 · §11-A) ─────────
@@ -26107,3 +26107,5 @@ nochk '2부 드레스' inquiry.html
 chk '<tr><td>예식 당일 드레스 1벌</td><td></td></tr>' contract/v1-1.html 1
 # ★[BRIEF_SERIF_FB_1212 2026-12-12 2-0 22:00 · COO 22:25] brief.html 한글 명조 대체 글꼴 차례(글꼴 파일 없음 · 숫자 · 한글 갈라짐 막기)
 chk "--serif-ko:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Noto Serif CJK KR','Batang','바탕',serif;" brief.html 1
+chk 'GUEST_SKIN_PORT_1213' scripts/check-guest-skin.mjs 1
+nochk 'localhost:8765' scripts/check-guest-skin.mjs
