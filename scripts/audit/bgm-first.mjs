@@ -25,7 +25,7 @@ const song = (dur, extra) => Object.assign({ dur, gain: 1, buf: null }, extra ||
 // 1 · 2 — 곡 앞부분이 넉넉한 곡(문 열림 40초 · 멘트 17초)
 { const V0 = voice(17), PL = ES.plan(V0, song(150), 40), T = ES.BED_TRIM;
   ok('1 장면 — 음악이 멘트보다 10초 먼저(tv 10 · tm 0) [ENTRY_BGM_1019]', PL.tv === 10 && PL.tm === 0 && PL.H === 40, PL);
-  const g05 = dB(ES.envGain(PL, 0.5)), g13 = dB(ES.envGain(PL, 3.0)), g26 = dB(ES.envGain(PL, 6.1)), g30 = dB(ES.envGain(PL, 8.0)), gv = dB(ES.envGain(PL, PL.tv + 0.2)), gpk = dB(ES.envGain(PL, PL.th + 1));
+  const g05 = dB(ES.envGain(PL, 0.5)), g13 = dB(ES.envGain(PL, 3.0)), g26 = dB(ES.envGain(PL, 6.1)), g30 = dB(ES.envGain(PL, 8.0)), gv = dB(ES.envGain(PL, PL.tv + 0.2)), gpk = dB(ES.envGain(PL, PL.th + ES.SP.swell + 0.5));   /* [ENTRY_SWELL_1213] 하이라이트 뒤 swell 3초가 지나야 끝 크기(옛 th + 1) */
   ok(`1 멘트 앞 음악이 들린다 — 6.1초 ${g26.toFixed(1)}dB · 8초 ${g30.toFixed(1)}dB ≥ intro(${(ES.SP.intro + T).toFixed(0)}dB)`,
     Math.abs(g26 - (ES.SP.intro + T)) < 0.6 && Math.abs(g30 - (ES.SP.intro + T)) < 0.6, { g26, g30 });
   let up = true; for (let x = 0.01; x <= ES.SP.fade; x += 0.01) if (ES.envGain(PL, x) < ES.envGain(PL, x - 0.01)) up = false;
@@ -36,7 +36,7 @@ const song = (dur, extra) => Object.assign({ dur, gain: 1, buf: null }, extra ||
   ok(`2 멘트가 시작되면 목소리 밑 크기(${gv.toFixed(1)}dB ≤ ${(ES.SP.under - ES.SP.build + T + 0.5).toFixed(1)}) · 하이라이트 뒤 ${gpk.toFixed(1)}dB`,
     gv <= ES.SP.under - ES.SP.build + T + 0.5 && Math.abs(gpk - T) < 0.6 && Math.abs(PL.th - (PL.tv + PL.V + ES.SP.breath)) < 1e-9, { gv, gpk, th: PL.th });
   const gd = dB(ES.envGain(PL, PL.tv - ES.SP.duck + 0.05)), ge = dB(ES.envGain(PL, PL.tv - 0.02)), gh = dB(ES.envGain(PL, PL.tv - ES.SP.duck - 0.05));
-  ok(`2 멘트 1.5초 전부터 내려간다(duck ${ES.SP.duck}) — ${gh.toFixed(1)} · ${gd.toFixed(1)} → ${ge.toFixed(1)}dB · 그 앞(6.1초 ~ 8.5초)은 intro 그대로`, ES.SP.duck === 1.5 && gd > ge + 3 && Math.abs(gh - g26) < 0.1, { gd, ge, gh, g26 }); }
+  ok(`2 멘트 1.5초 전부터 내려간다(duck ${ES.SP.duck}) — ${gh.toFixed(1)} · ${gd.toFixed(1)} → ${ge.toFixed(1)}dB · 그 앞(6.1초 ~ 8.5초)은 intro 그대로`, ES.SP.duck === 1.5 && gd > ge + (ES.SP.intro - (ES.SP.under - ES.SP.build)) - 0.2 &&   /* [ENTRY_SWELL_1213] 낮춤 폭 = intro − (under − build) = 3 dB(옛 under −12 · 9 dB) */ Math.abs(gh - g26) < 0.1, { gd, ge, gh, g26 }); }
 // 3 — 문 열림 자리 고르기
 if (typeof ES.pickHook !== 'function') { ok('3 pickHook 이 엔진에 있다', false); console.log('bgm-first: FAIL ' + fail); process.exit(1); }
 { const H = 16.11, hs = [16.11, 49.93, 101.48], need = (V) => V + ES.SP.breath + ES.SP.lead;
@@ -59,5 +59,20 @@ if (typeof ES.pickHook !== 'function') { ok('3 pickHook 이 엔진에 있다', f
   const gA = dB(ES.envGain(PL, PL.th + 29.9)), gB = dB(ES.envGain(PL, PL.th + 32))   /* [WALK_HALF_1106] 옛 59.9 · 62 */, gC = ES.envGain(PL, PL.tend + 0.01);
   ok(`7 «도착»까지 ${(PL.tend - PL.th).toFixed(1)}초(after ${ES.SP.after} · 잦아듦 ${ES.OUTF}) · 29.9초 ${gA.toFixed(1)}dB(크게 그대로) · 32초 ${gB.toFixed(1)}dB(잦아드는 중) · 끝 뒤 0 · 당일 콘솔 장면 끝 = 곡 끝`,
     ES.SP.after === 30 /* [WALK_HALF_1106] 옛 60 */ && ES.OUTF === 4 && Math.abs(PL.tend - PL.th - 34) < 1e-9 && Math.abs(gA - ES.BED_TRIM) < 0.6 && gB < gA - 10 && gC === 0 && Math.abs(DAY.tend - (DAY.tm + 200 - DAY.off)) < 1e-9, { th: PL.th, tend: PL.tend, gA, gB, day: DAY.tend }); }
+// 8 — ★[ENTRY_SWELL_1213 2026-12-13 대표님 연구안] 멘트 밑 −6(옛 −12) · 문 열림 = «입장!» 끝에서 −4 dB 까지 한 번에 → 3초에 걸쳐 끝 크기 · 사회자 날(목소리 없음)도 같은 곡선
+{ const V0 = voice(17), PL = ES.plan(V0, song(200), 40), T = ES.BED_TRIM, at = (x) => dB(ES.envGain(PL, x));
+  const g0 = at(PL.th), g1 = at(PL.th + 1.5), g3 = at(PL.th + ES.SP.swell + 0.01), gu = at(PL.tv + (PL.tdip - PL.tv) * 0.99);
+  let up = true; for (let x = PL.th; x <= PL.th + ES.SP.swell; x += 0.05) if (ES.envGain(PL, x + 0.05) < ES.envGain(PL, x) - 1e-9) up = false;
+  ok(`8 [ENTRY_SWELL_1213] 멘트 밑 ${gu.toFixed(1)}dB(under ${ES.SP.under}) · 문 열림 ${g0.toFixed(1)} → 1.5초 ${g1.toFixed(1)} → ${ES.SP.swell}초 ${g3.toFixed(1)}dB · 줄곧 커진다`,
+    ES.SP.under === -6 && ES.SP.swell === 3 && ES.SP.jump === -4 && Math.abs(gu - (ES.SP.under + T)) < 0.3 && Math.abs(g0 - (ES.SP.jump + T)) < 0.05 && Math.abs(g1 - (ES.SP.jump / 2 + T)) < 0.05 && Math.abs(g3 - T) < 0.05 && up, { gu, g0, g1, g3 });
+  const NOV = { buf: null, gain: 0, pieces: [], gaps: [], none: true }, PM = ES.plan(NOV, song(200), 40), am = (x) => dB(ES.envGain(PM, x));
+  ok(`8 사회자 날(곡만 · SONG_ONLY_1205) — 문 열림 ${am(PM.th).toFixed(1)} → ${ES.SP.swell}초 ${am(PM.th + ES.SP.swell + 0.01).toFixed(1)}dB(3초 상승 같이)`,
+    Math.abs(am(PM.th) - (ES.SP.jump + T)) < 0.05 && Math.abs(am(PM.th + ES.SP.swell + 0.01) - T) < 0.05 && am(PM.th + 1.5) < T - 1, { th: PM.th }); }
+// 9 — ★[SWELL_SHORT_1214 0-D 12/13 23:10] 곡이 문 열린 뒤 3초 상승 안에 잦아들기 시작하면(문 열린 뒤 7초 안에 끝나는 곡) 잦아듦은 그 순간 크기에서 — 종전 0 dB 로 한 번 뛰었다
+{ const PL = ES.plan(voice(17), song(200, { end: 45 }), 40), at = (x) => ES.envGain(PL, x), fs = PL.tend - ES.OUTF;
+  let mx = 0, dn = true; for (let x = fs; x <= PL.tend; x += 0.01) { mx = Math.max(mx, at(x)); if (x > fs + 0.01 && at(x) > at(x - 0.01) + 1e-9) dn = false; }
+  const g0 = at(fs - 0.001);
+  ok(`9 [SWELL_SHORT_1214] 짧은 곡(문 열린 뒤 ${(PL.tend - PL.th).toFixed(1)}초) — 잦아듦 시작 ${dB(g0).toFixed(1)}dB · 그 뒤 최대 ${dB(mx).toFixed(1)}dB(뛰지 않음) · 줄곧 작아짐`,
+    PL.tend - PL.th < ES.SP.swell + ES.OUTF && fs < PL.th + ES.SP.swell && mx <= g0 * 1.001 && dn, { th: PL.th, tend: PL.tend, fs, g0: dB(g0), mx: dB(mx) }); }
 console.log(fail ? `bgm-first: FAIL ${fail}` : 'bgm-first: ok');
 process.exit(fail ? 1 : 0);
