@@ -26278,3 +26278,8 @@ fi
 chk '<script src="/assets/mc-mode.js"></script><!-- .HOME_VOICE_MC_1213' index.html 1   # ★[HOME_VOICE_MC_1213 2-0 17:12] 홈 끝 문장이 ME_MC.ON 을 따르려면 mc-mode.js 가 «안내 목소리» 인라인보다 먼저 실려야 한다
 chk 'data-src="/assets/audio/narration/137_narr-open.mp3"><i class="tri" aria-hidden="true"></i><span class="lb">안내 목소리 들어 보기</span><span class="dur">0:22</span>' index.html 1   # ★[HOME_VOICE_1213 COO 17:17] 소리는 지금 것(137 · 지문 6361024a42c6) · 대표님 고르시면 한 줄 PR
 chk '<p class="what">예식을 여는 첫 안내 한 대목이에요.</p>' index.html 1
+
+# ── 2026-12-13 3-10 · 2-0 17:58 «안내 목소리» 설명 문장마다 줄 나누기 [FITO_VOICE_LINE_1213]
+chk 'FITO_VOICE_LINE_1213' assets/fit-ours.js 1
+chk "차분한 목소리가 순서마다 안내해요\.\\\\n따로 준비하실 건 없어요\." assets/fit-ours.js 1
+chk "esc(o\.sub)\.replace(/\\\\n/g, '<br>')" assets/fit-ours.js 1
