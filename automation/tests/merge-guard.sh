@@ -26191,5 +26191,6 @@ if command -v node >/dev/null 2>&1; then _cf=$(node scripts/audit/caret-fab-gap.
     1) echo 'FAIL caret-fab-gap: 폰 입력칸 글 자리가 떠 있는 단추 줄 밑으로 들어간다 — node scripts/audit/caret-fab-gap.mjs'; printf '%s\n' "$_cf" | grep -E '^FAIL' | sed 's/^/    | /'; fail=1 ;;
     *) echo 'ok caret-fab-gap: 화면은 재지 못했습니다(브라우저 없음)' ;;
   esac
-  node scripts/audit/caret-fab-gap.mjs --selftest >/dev/null 2>&1 || { r=$?; [ "$r" = 1 ] && { echo 'FAIL caret-fab-gap --selftest: 여백을 걷어도 빨강을 못 냈다(죽은 검사)'; fail=1; }; }
+  node scripts/audit/caret-fab-gap.mjs --selftest >/dev/null 2>&1; _cfs=$?
+  if [ "$_cfs" = 1 ]; then echo 'FAIL caret-fab-gap --selftest: 여백을 걷어도 빨강을 못 냈다(죽은 검사)'; fail=1; fi   # 2 = 브라우저 없음(재지 못함) · ★if 꼴 — «A && B» 로 쓰면 이 블록이 파일 끝이라 스크립트 끝 상태가 1이 된다
 fi
