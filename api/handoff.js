@@ -13,7 +13,13 @@ const KNOWLEDGE = require('./_kb');
 const RITUAL_KB = require('./_ritual-kb');   // 접점 '식순' 인계는 식순 지식으로 브리핑(일반 KB엔 이벤트 상세가 없어 없는 옵션을 지어낼 위험 · 기획 v3 §1-2)
 const MODEL = 'claude-opus-5';   // 핸드오프는 드물고 관리자 응대 품질이 중요 → 상위 모델   // [MODEL_GEN5 2026-08-03] Opus 4.8 → Opus 5. 인계는 관리자만 보는 출력이라 고객 노출 위험이 가장 낮다.
 const API_URL = 'https://api.anthropic.com/v1/messages';
-const MAX_MSG_LEN = 800, MAX_HISTORY = 16, MAX_TOKENS = 1300;
+const MAX_MSG_LEN = 800, MAX_HISTORY = 16, MAX_TOKENS = 2500;
+/* ★[HANDOFF_CUT_1204 2026-12-04 J-1204-03 · 4-1 «인계 브리핑 동작» 502 why=parse(11/28 전부터)] 1300 → 2500 · 생각 깊이 low.
+   ★원인(추정 · 비용 로그 시트를 이 방이 못 봄): Opus 5 는 thinking 을 안 적으면 adaptive 생각이 켜진 채(effort 기본 high) 돌고,
+     생각 토큰도 max_tokens 안에서 쓴다. 지식(_kb · _ritual-kb)이 늘어 생각 + 네 칸 글(제안 답변 · 근거)이 1300 을 넘으면
+     stop_reason = max_tokens 로 끊겨 JSON 이 닫히지 않거나(생각에서 끊기면) 글 블록이 아예 없어 JSON.parse 가 실패했다.
+   ★처방: 한도 2500(네 칸 글 최대 약 1500 + 생각 여유) · effort low(요약 · 초안이라 깊은 생각이 필요 없고, 25초 끊기 안에 끝나게).
+     품질이 아쉬우면 effort 만 medium 으로 올리고 아래 handoff_parse_fail 로그의 output_tokens · stop_reason 을 먼저 본다. */
 
 const SYSTEM_HEAD = `당신은 웨딩 브랜드 "모먼트에디트"의 대표(디렉터)를 돕는 내부 비서입니다. 고객과 AI 상담사의 대화를 검토해, 대표가 빠르고 정확하게 응대하도록 "관리자 전용 브리핑"을 작성합니다. 이 브리핑은 고객에게 보이지 않습니다.
 
@@ -96,7 +102,7 @@ module.exports = async (req, res) => {
                 try { const facts = await require('./_facts')(); if (facts) blocks.push({ type: 'text', text: '[운영 핵심정보 · 최신·최우선]\n' + facts }); } catch (e) {}   // 제안답변의 가격·기한이 낡지 않게(advisor와 동일)
                 return blocks;
               })(),
-              output_config: { format: { type: 'json_schema', schema: SCHEMA } },
+              output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },   // [HANDOFF_CUT_1204] 생각 깊이 low — 생각이 한도를 먹지 않게
               messages: [{ role: 'user', content: userMsg }],
             }),
           });
@@ -108,8 +114,16 @@ module.exports = async (req, res) => {
           const data = await anthRes.json();
           /* [AI_TEST_TAG 2026-08-07] 끄지 말고 태깅 */
           try { await require('./_costlog')(page === '식순' ? '핸드오프:식순' : '핸드오프', MODEL, data.usage, { isTest: !!(body && body.test) }); } catch (e) {}   // 식순발 인계 비용의 기원 보존(인건비 집계)
-          try { brief = JSON.parse((data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('')); } catch (e) { brief = null; }
-          if (!brief || typeof brief !== 'object' || !brief.summary) { brief = null; briefWhy = 'parse'; }
+          /* [HANDOFF_CUT_1204] 끊김(max_tokens) · 거절(refusal) · 깨진 JSON 을 따로 적는다 — 로그엔 끝난 까닭 · 출력 토큰 · 블록 종류만(고객 글 · 개인정보 금지) */
+          const stop = String((data && data.stop_reason) || '');
+          let txt = (data.content || []).filter((b) => b && b.type === 'text').map((b) => b.text).join('').trim();
+          txt = txt.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');   // 혹시 코드펜스로 감싸 오면 벗긴다
+          try { brief = JSON.parse(txt); } catch (e) { brief = null; }
+          if (!brief || typeof brief !== 'object' || !brief.summary) {
+            brief = null;
+            briefWhy = stop === 'max_tokens' ? 'cut' : stop === 'refusal' ? 'refusal' : 'parse';
+            console.error('handoff_parse_fail', JSON.stringify({ stop_reason: stop, output_tokens: (data.usage && data.usage.output_tokens) || 0, blocks: (data.content || []).map((b) => b && b.type) }));
+          }
         }
       } catch (e) { console.error('handoff_brief_fail', e && e.message); briefWhy = (e && e.name === 'AbortError') ? 'timeout' : 'exception'; }
     }

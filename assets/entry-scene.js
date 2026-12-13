@@ -6,7 +6,14 @@
 (function(){
   'use strict';
   var _W=(typeof window!=='undefined'&&window.RitualOpen&&window.RitualOpen.WALK)||null;   /* ★[WALK_HALF_1106] 문 열린 뒤 크게 머무는 초 = RitualOpen.WALK.scene 한 곳(옛 60 · 엔진이 먼저 실린다 · 없으면 같은 값 30) */
-  var SP={lead:10,fade:6,intro:-6,duck:1.5,under:-12,build:3,dip:4,breath:0.3,rise:0.3,after:(_W&&_W.scene>0?_W.scene:30),call:1.8}, PREV_FADE=2.5, FADE_DN=0.4, OUTF=4, LATE_T=0.3, VOICE_LUFS=-16, SONG_LUFS=-12, BED_TRIM=-6, PRE_ROLL=0.3;
+  var SP={lead:10,fade:6,intro:-6,duck:1.5,under:-6,build:3,dip:4,breath:0.3,rise:0.3,swell:3,jump:-4,after:(_W&&_W.scene>0?_W.scene:30),call:1.8}, PREV_FADE=2.5, FADE_DN=0.4, OUTF=4, LATE_T=0.3, VOICE_LUFS=-16, SONG_LUFS=-15,   /* ★[BGM_DOWN3_1201 CEO 01:14] 입장 곡 −12 → −15(−3 dB) · 나레이션 −19 깨끗 판과 함께 */ BED_TRIM=-6, PRE_ROLL=0.3;
+  /* ★★[ENTRY_SWELL_1213 2026-12-13 대표님 22:37 고름 «목소리보다 14.5 dB 아래 + 문 열릴 때 3초 크게 · 연구안»(WZEQK6 ④ · db entry_bed = r6s3)]
+       CEO 20:57 «멘트 나올 때 입장 BGM 너무 작다» → 듣기 판 넷(지금 / −9 / −6 / 연구안) 중 연구안.
+       ① 멘트 밑 SP.under −12 → −6(원래 값 −12 · 목소리와 차 실측 20.3 → 14.5 dB · Torcoli 2019 JAES ≥10 LU · 일반 청자 +4 LU · EBU Fuchs 2012 청력 약하면 +3 dB)
+       ② 문 열림: «입장!» 끝에서 SP.rise 0.3초에 SP.jump(−4 dB)까지 한 번에 → SP.swell 3초에 걸쳐 끝(0 dB)까지(원래 = 0.3초에 0 dB 까지 한 번에)
+          근거: 소름은 «갑작스러운 크기 변화» · «점점 커짐»에서 잦다(Sloboda 1991 · Grewe 2007 · 정리 PMC4107937 · 실험실 · 상관) · 올림 1.5 ~ 3초(실무)
+       BED_TRIM(−6)은 그대로 — 그것은 문 열린 뒤 음악까지 통째로 올려 넘친다(실측 정점 1.37 · 2-0 21:14 ①). 사회자 날(곡만 · SONG_ONLY_1205)도 같은 곡선이라 3초 상승이 같이 들어간다.
+       ★값을 되돌리지 말 것 — scripts/audit/bgm-first.mjs 2 · 8 이 잰다 */
   /* ★★[ENTRY_BGM_1019 2026-10-19 사장님 «처음도입부분을 좀더 길게 늘리고 서서히 0에서 볼륨을 높였다가 멘트 직전에 낮출것이고 모든 bgm전부(입장)» ·
        «도착 까지 시간을 좀더 늘릴거야 행진이후 1분이상»] (BGM 섹션 설계 명세 1 · 10/19)
      음악이 멘트보다 10초 먼저(lead · 종전 4초) — 첫소리 0 에서 6초에 걸쳐 올라와(fade · u² · 종전 2.5초) 6 ~ 8.5초 intro(-6dB)로 깔리고
@@ -105,9 +112,10 @@
     else if(x<PL.tdip) d=lerp(L1,P.under,(x-PL.tv)/Math.max(0.01,PL.tdip-PL.tv));
     else if(x<PL.tdip+dr) d=lerp(PL.n>1?P.under:L1,Ld,(x-PL.tdip)/dr);
     else if(x<hr) d=Ld;
-    else if(x<PL.th) d=lerp(Ld,0,(x-hr)/Math.max(0.01,PL.th-hr));
+    else if(x<PL.th) d=lerp(Ld,P.jump,(x-hr)/Math.max(0.01,PL.th-hr));   /* [ENTRY_SWELL_1213] 원래 lerp(Ld,0,…) — 한 번에 끝까지였다 */
     else { var fs=PL.th+after, fo=OUTF; if(PL.tend!=null&&PL.tend<PL.th+after+OUTF){ fs=Math.max(PL.th,PL.tend-OUTF); fo=Math.max(0.3,PL.tend-fs); }   /* ★[SHORT_SONG_FADE_1115 · 음성 쉼 방 5] 곡이 «크게 머묾(after) + 잦아듦(OUTF)»보다 먼저 끝나면 곡 끝에 맞춰 OUTF 앞부터 잦아든다 — 종전엔 0 dB 로 흐르다 파일 끝에서 뚝 끊겼다(짧은 업로드 곡 60초 · 강조 0:50) · 검사 entry-five-1115 ⑤ */
-      d=x<fs?0:lerp(0,-80,(x-fs)/fo); }
+      var f0=fs<PL.th+P.swell?lerp(P.jump,0,(fs-PL.th)/P.swell):0;   /* ★[SWELL_SHORT_1214 0-D 12/13 23:10] 잦아듦은 그 순간 크기에서 — 곡이 문 열린 뒤 7초 안에 끝나면 종전엔 0 dB 에서 잦아들어 최대 +4 dB 한 번 뛰었다 */
+      d=x<fs?(x<PL.th+P.swell?lerp(P.jump,0,(x-PL.th)/P.swell):0):lerp(f0,-80,(x-fs)/fo); }   /* [ENTRY_SWELL_1213] 문 열린 뒤 swell 초에 걸쳐 jump → 0 dB(원래 바로 0) */
     return d+BED_TRIM; }
   function envGain(PL,x){ var g=db2g(envDb(PL,x)), u=(x-PL.tm)/Math.max(0.05,SP.fade); if(u<1) g*=u<=0?0:u*u; return g; }   /* 처음 SP.fade(6초 [ENTRY_BGM_1019] · 종전 2.5초 [SOFT_START_1013] · 1.2초 [BGM_FIRST_1013] · 그 전 5초)는 0 에서 */
   function fadeCurve(lv,F){ var n=Math.max(2,Math.ceil(F*200)+1), c=new Float32Array(n); for(var i=0;i<n;i++){ var u=i/(n-1); c[i]=lv*u*u; } return c; }   /* [SOFT_START_1013] 미리 듣기 첫소리 — 장면 처음(envGain)과 같은 u² 로 0 → lv · 길이는 PREV_FADE 2.5초([ENTRY_BGM_1019] 장면만 6초) */

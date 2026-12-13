@@ -21,8 +21,8 @@ const loadCue = (src) => { if (src == null) return require(P('assets/ritual-cue.
 
 /* ── ① 엔진 — 개식 칩마다 개식 → 다음 큐 */
 /* ★[FINAL_APPLY_1115 묶음 3 · 대표님 FINAL2 11/14 · 안내 = 문정] «본식» → «예식» · 식사 줄 «촬영을 마친 뒤, 신랑 신부와» — 옛 «십 분 뒤 본식을 …» · «본식을 마친 뒤에는 …» · «식사는 촬영 뒤에 함께합니다.» */
-const TEXT_299S = '십 분 뒤 예식이 시작됩니다. 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다.';   /* ★[MJ_FINAL_1118 문구 확정 m1 · m2] «예식을 시작하겠습니다» → «예식이 시작됩니다» · «예식을 마친 뒤에는» → «마친 뒤에는» */   /* ★[NARR_DEPLOY_1116 검사 기대 갱신] NARR_FIX_1115_1 R10 새 글(옛 «기념 촬영이 있습니다») */
-const TEXT_345S = TEXT_299S + ' 식사는 단체 사진 뒤에 안내해 드립니다.';   /* ★[NARR_DEPLOY_1116] R6 새 글 */
+const TEXT_299S = '하객 여러분, 십 분 뒤 예식이 시작됩니다. 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다. 자리에 앉아 잠시만 기다려 주세요.';   /* ★[GW10M_MEAL_1205 대표님 12/05] 348 최종 확인 판 */   /* ★[MJ_FINAL_1118 문구 확정 m1 · m2] «예식을 시작하겠습니다» → «예식이 시작됩니다» · «예식을 마친 뒤에는» → «마친 뒤에는» */   /* ★[NARR_DEPLOY_1116 검사 기대 갱신] NARR_FIX_1115_1 R10 새 글(옛 «기념 촬영이 있습니다») */
+const TEXT_345S = '십 분 뒤 예식이 시작됩니다. 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다. 식사는 단체 사진 뒤에 안내해 드립니다.';   /* [GW10M_MEAL_1205] 349 는 그대로 — 348 새 글과 갈라 적는다 */   /* ★[NARR_DEPLOY_1116] R6 새 글 */
 function pvRows(C) {
   const out = [];
   for (const on of [{ prevideo: 1 }, { prevideo: 1, candle: 1 }]) for (const digital of [0, 1]) for (const mode of ['console', 'preview']) for (let n = 0; n < 6; n++) {
@@ -33,12 +33,16 @@ function pvRows(C) {
 }
 /* 당일 콘솔이 기다리는 값(console.html 의 셈과 같다 — 사슬이면 gapMs, GO 면 사람 · 뒤에 뜸 max(내림 필요 ? fadeMs : 0, goLeadMs) · 개식이 −90 이라 내림 필요 없음) */
 const waitMs = (x) => (x.fire === 'chain' ? x.gap : 0) + x.lead;
+/* ★[NARR_PR1_TEXT_1205] 개식 칩 2(148 · 대표님 11/30 고른 판 «따뜻한 눈빛과 박수로 … 축복해 주시기 바랍니다»)가 박수를 청한다 →
+   박수 GO 판은 칩 1 · 2(n 0 · 1) · 박수 없는 개식은 칩 3 ~ 6(n 2 ~ 5) · 엔진이 고른 박수 칩이 이 둘과 다르면 빨강(조용히 넓어지지 않게) */
+const CLAP_CHIPS = new Set([0, 1]);
 function pvCheck(C, label) {
   const rows = pvRows(C), bad = [];
+  rows.filter((x) => x.mode === 'console').forEach((x) => { if (x.clap !== CLAP_CHIPS.has(x.n)) bad.push(x.tag + ' 박수 칩이 ' + (x.clap ? '늘었다' : '줄었다')); });
   rows.forEach((x) => {
     if (x.slug !== 'narr-prevideo-in') { bad.push(x.tag + ' 다음 큐 ' + x.slug); return; }
-    if (x.mode === 'console' && x.n === 0) { if (!(x.clap && x.fire === 'manual' && x.lead === 3000)) bad.push(x.tag + ' 박수 GO 판 바뀜 ' + JSON.stringify(x)); return; }
-    if (x.mode === 'preview' && x.n === 0) { if (!(x.fire === 'chain' && x.gap === 4500 && x.lead === 3000)) bad.push(x.tag + ' 미리 듣기 박수 판 바뀜 ' + JSON.stringify(x)); return; }
+    if (x.mode === 'console' && CLAP_CHIPS.has(x.n)) { if (!(x.clap && x.fire === 'manual' && x.lead === 3000)) bad.push(x.tag + ' 박수 GO 판 바뀜 ' + JSON.stringify(x)); return; }
+    if (x.mode === 'preview' && CLAP_CHIPS.has(x.n)) { if (!(x.fire === 'chain' && x.gap === 4500 && x.lead === 3000)) bad.push(x.tag + ' 미리 듣기 박수 판 바뀜 ' + JSON.stringify(x)); return; }
     if (!(x.fire === 'chain' && x.gap === 3000 && x.lead === 0 && x.duck === -90 && x.odk === -90 && waitMs(x) <= 3000)) bad.push(x.tag + ' 기다림 ' + waitMs(x) + 'ms ' + JSON.stringify(x));
   });
   if (label) ok(label, !bad.length, bad.slice(0, 4));

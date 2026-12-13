@@ -161,7 +161,7 @@ function sweep(){
   var ERRS = { n: 0, first: '' };
   var EX = {welcome:1,bless:1,ringwarm:1,valley:1,letter:1,tribute:1,toast:1,song:1,free:1};
   var OPTS = {
-    entry:Object.keys(D.ENTRY), declare:Object.keys(D.DECLARE), declareWho:Object.keys(D.DECLWHO),
+    entry:Object.keys(D.ENTRY), declare:Object.keys(D.DECLARE), declareWho:(D.DECLWHO ? Object.keys(D.DECLWHO) : ['', 'gdad', 'bdad', 'ask', '친구 한 명']),   /* ★[AUDIT_DECLWHO_1130 J-1129-186] DECLWHO 표가 DECLBY 로 바뀌며 사라져([DECLARE_ANYONE] · 읽는 분 = 두 분이 적은 글) Object.keys(undefined) 로 이 화면이 «엔진을 못 불러왔어요»에 멈춰 있었다 — 엔진이 실제로 받는 값(안 고름 · 옛 칩 gdad · bdad · ask · 적은 글)으로 돈다 */
     letter:Object.keys(D.LETTER), ringwarm:Object.keys(D.RINGWARM), tribute:Object.keys(D.TRIBUTE),
     toast:Object.keys(D.TOAST), valley:['none','wine','cake'], song:['family','live'],
     bless:['on','off'], ring:['on','off'], welcome:['self','nar','off'], vow:['ok','off'],

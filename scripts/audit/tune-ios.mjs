@@ -21,7 +21,7 @@ try {
       navigator.mediaDevices.getUserMedia = () => Promise.resolve({ getTracks: () => [{ readyState: 'live', stop() { this.readyState = 'ended'; } }] }); });
     await pg.route('**/*', (rt) => rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, body: '' }));
     await pg.goto(`http://127.0.0.1:${port}/order-preview.html`, { waitUntil: 'load' }); await wait(700);
-    await pg.evaluate(() => { courseStarted = true; RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; VC.st = { ok: true, on: true, groom: { consent: true, ready: true }, bride: {} };
+    await pg.evaluate(() => { courseStarted = true; RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ VC.st = { ok: true, on: true, groom: { consent: true, ready: true }, bride: {} };
       for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'listen') { idx = i; render(); }
       VC.sraw = VC.sraw || {}; VC.sraw.groom = { x: new Float32Array(16000), sr: 8000, text: _tuneText() }; _vcTuneOpen('groom', 'enroll'); });
     await wait(500);

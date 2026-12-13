@@ -85,7 +85,7 @@ async function open(o) {
   const f = await frame(pg); if (!f) throw new Error('식순 화면을 못 열었다');
   if (await until(pg, f, () => typeof S === 'object' && typeof mkGo === 'function' && typeof _exFirst === 'function', 20000) < 0) throw new Error('식순 화면이 준비되지 않았다');
   const keys = await f.evaluate((o) => { courseStarted = true; S.on = S.on || {}; ['entry', 'prevideo'].forEach((k) => { S.on[k] = 1; });
-    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; RitualOpen.FEATURE.practiceTts = true;
+    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ RitualOpen.FEATURE.practiceTts = true;
     S.up = {}; const out = [];
     if (o.mode === 'nar') { S.guestVoice = S.entryVoice = S.pvVoice = 'nar'; S.vfill = {}; }
     else { S.guestVoice = S.entryVoice = S.pvVoice = 'couple'; S.vfill = { guest: 'ai', entry: 'ai', prevideo: 'ai' }; S.pvText = PV_EX[0][1];

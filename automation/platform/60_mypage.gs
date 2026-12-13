@@ -66,9 +66,11 @@ function handleGetMyState(body) { _gsr_(); /* [GSR_GATE 2026-10-09] 공개 함�
     midpayment: buildMidState(r),   // [02-4b] 중도금 카드용(결제 마일스톤·D-30). 계약 후 첫 실결제
     balance: buildBalanceState(r),  // [02-5] 잔금 카드용(결제 마일스톤·단계 아님). 제작 단계에서 노출
     production: buildProductionState(r),  // [03] 제작 화면(기초정보·3트랙). 입금완료/제작중에 노출
+    fit: (typeof buildFitState === 'function') ? buildFitState(r) : null,  // [FIT_1205] 우리 예식 맞추기(스위치 FIT_ON 꺼짐 = null · 80_production)
     invitation: buildInvitationState(r),  // [04] 청첩장 트랙(draft·발행 결과). 제작 단계에 노출
     result: buildResultState(r),  // [05] 결과물 단계(예식완료/결과물전달). 링크 표시(읽기). 없으면 null
     coupon: buildCouponState(r),  // [보상] 커피쿠폰 — 관리자가 발급하면 마이페이지에 바코드 표시(없으면 null)
+    pubConsent: (typeof buildPubConsentState === 'function') ? buildPubConsentState(r) : null,   // [PUBCONSENT_1129] 사진 공개 동의(답 없으면 null = 쓰지 않음)
     ledger: buildLedgerState(r),  // [02-6] '내 내역' · 결제·현금영수증·서류를 단계와 무관하게 한곳에(없으면 null)
     refund: buildRefundQuote(r),  // [02-8] 지금 취소 시 환불 예상(계약서 7조·9조·4조⑧ · 70_journey). 서명완료 또는 예약금 입금 후에만 · 취소·노쇼·미계약은 null
     change: buildChangeState(r),  // [02-9] 예식일 변경(계약서 8조① · 70_journey). 서명완료·시그니처만 · {request,used,history,eligible}(없으면 null)
@@ -293,6 +295,11 @@ function buildConsultState(code) { _gsr_(); /* [B19_LOCK 2026-10-09] 취소 링�
      ★옛 서버(이 칸 없음)면 화면이 줄을 안 그린다 — 재배포 전에도 깨지지 않는다. */
   var deposit = null;
   try { deposit = { amount: Number(PAYMENT.예약금) || 0, confirmed: String(cr.get('입금확인') || '').trim() === '확인' }; } catch (e) { deposit = null; }
+  /* ★[DEP_ACCT_PICKED_1205 2026-12-05 부장 판정 · 상담 · 계약 라운드 R1-6] 시간선택완료 · 입금 확인 전 · 카드 아님이면 입금 계좌를 함께 싣는다 —
+     계좌는 일정 화면(handleScheduleState · CONFIG.ACCOUNT · ACCOUNT_HOLDER)과 같은 값 · 자리 글('[…]')이면 싣지 않는다 · 마이페이지로만 들어온 분도 보낼 곳을 안다 */
+  try { if (deposit && !deposit.confirmed && !byCard && status === ST.PICKED) {
+    var _dpA = (CONFIG.ACCOUNT && String(CONFIG.ACCOUNT).charAt(0) !== '[') ? String(CONFIG.ACCOUNT) : '';
+    if (_dpA) { deposit.account = _dpA; deposit.holder = (CONFIG.ACCOUNT_HOLDER && String(CONFIG.ACCOUNT_HOLDER).charAt(0) !== '[') ? String(CONFIG.ACCOUNT_HOLDER) : ''; } } } catch (e) {}
 
   return {
     status: status,                                  // 신청접수·시간선택완료·승인완료·확정·변경제안·취소
@@ -302,13 +309,20 @@ function buildConsultState(code) { _gsr_(); /* [B19_LOCK 2026-10-09] 취소 링�
     canCancel: within || picked,
     byCard: byCard,                                  // [DEPOSIT_CARD] 카드로 낸 예약금 — 환불은 카드 취소(계좌 불요)
     deposit: deposit,                                // [CONSULT_DEPOSIT] {amount, confirmed} — 상담 카드 예약금 한 줄
-    scheduleUrl: consultToken ? (scheduleUrl(consultToken) + '&me=1') : '',  // ?page=schedule&token=&me=1 (마이페이지 진입 → 완료 후 마이페이지 복귀)
+    scheduleUrl: consultToken ? (scheduleUrl(consultToken) + '&me=1') : '',
+    /* ★[REBOOK_1130 J-1129-174] 관리자 취소 뒤 «다시 예약하기» — 스위치 + 허용 표시(REBOOK_OK_<코드>)가 있을 때만 true · 꺼져 있으면 늘 false(카드 그대로)
+       rebookPick = 환불 송금 전 예약금이 있어 고객이 «새 예약에 씀 / 환불 받고 새로 냄»을 골라야 하는가 · rebookPicked = 이미 고른 값('use' | 'refund' | '') */
+    rebook: (status === ST.CANCELLED && typeof _rebookOk_ === 'function') ? _rebookOk_(code) : false,
+    rebookPick: (function () { try { if (status !== ST.CANCELLED || typeof _rebookOk_ !== 'function' || !_rebookOk_(code)) return false; if (String(cr.get('입금확인') || '').trim() !== '확인') return false; var _c = findCustomerByCode(code); return !(_c && _parseJsonSafe(_c.get('동의기록')).환불완료); } catch (e) { return false; } })(),
+    rebookPicked: (function () { try { var _c = findCustomerByCode(code); var p = _c ? String((_parseJsonSafe(_c.get('동의기록')).rebookDeposit || {}).pick || '') : ''; return (p === 'use' || p === 'refund') ? p : ''; } catch (e) { return ''; } })(),  // ?page=schedule&token=&me=1 (마이페이지 진입 → 완료 후 마이페이지 복귀)
     cancelUrl: (within && consultToken) ? cancelPageUrl_(consultToken) : '',  // [③-1] 예약취소 → 자사몰 momentedit.kr/cancel(이메일 취소와 동일 경로 · GAS HtmlService Drive오류 우회). 확정+24h前에만.
     proposedDate: cr.get('변경제안날짜') ? prettyDate(cr.get('변경제안날짜')) : '',
     proposedTime: String(cr.get('변경제안시간') || '').trim(),
     proposedNote: String(cr.get('변경제안메모') || '').trim(),
     /* [DRESS_STATE_MP 2026-10-23] 시착 준비 카드 판정용 — 의상 · 상담일 · 마감(open) · 저장값. 읽기만(consultation-booking _dressState_) · 그 파일이 옛 판이면 null(카드가 숨는다) */
-    dress: (typeof _dressState_ === 'function') ? _dressState_(cr) : null
+    dress: (typeof _dressState_ === 'function') ? _dressState_(cr) : null,
+    /* [CONSULT_PREP_1205] 상담 준비 카드 미리 채우기 — {mood, prio[], links[]} · 읽기만(consultation-booking _consultPrepState_) · 그 파일이 옛 판이면 null */
+    prep: (typeof _consultPrepState_ === 'function') ? _consultPrepState_(cr) : null
   };
 }
 

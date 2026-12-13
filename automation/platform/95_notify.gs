@@ -79,6 +79,8 @@ var NOTIFY_EVENTS = {
   'cust.resultRetouch':   { to: 'customer', need: true,  desc: '보정본 도착 — 확인(컨펌) 요청 · RESULT_NOTIFY_STEPS' },
   'cust.consultDone':     { to: 'customer', need: true,  desc: '상담 완료 · 마이페이지에서 계약 진행 요청(예식일·정보 입력) · 카톡(못 가면 메일 · KAKAO_FIRST)' },
   'cust.depositToProduction':{ to: 'customer', need: true, desc: '계약금 입금 확인 + 다음 단계 안내(시그=제작 정보 입력 / 스냅=촬영 준비) · 2026-06-23 신규' },
+  /* ★[CANCEL_T26_1130] 관리자 상담 · 촬영 취소 안내(T26 «상담 취소» · 3-0 검수 신청 yB21CVvJ7F) — 승인 전엔 off · 승인 뒤 off 를 떼는 PR 에서 관리 화면 취소 창 줄도 «카톡이 자동으로 가요»로 */
+  'cust.consultCanceled': { to: 'customer', need: false, off: true, desc: '상담 · 촬영 예약 취소(관리자) — T26 · 승인 전 꺼 둠' },
   'cust.refundAcctReq':   { to: 'customer', need: true,  desc: '취소됨 · 환불 계좌 입력 요청(강제취소 등 계좌 미입력·수령분 있음 시 1회) · REFUND_ACCT_REQ' },
   // ── 고객: 안내성 — off:true는 발송 안 함(2026-06-12 사용자 결정: '없으면 진행 막히는 알림'만 유지 · 줄 지우면 즉시 복구) ──
   'cust.paymentConfirmed':{ to: 'customer', need: false, off: true, desc: '입금 확인됨' },
@@ -98,6 +100,11 @@ var NOTIFY_EVENTS = {
   'cust.holdExpiring':    { to: 'customer', need: true,  desc: '임시고정 만료 임박(D-3) — 상담/연장 안내' },
   'cust.holdReleased':    { to: 'customer', need: false, off: true, desc: '예식일 임시고정 해제됨' },
   'cust.consultDayBefore':{ to: 'customer', need: false, desc: '상담 하루 전 안내' },
+  /* ★[EVE_T25_1130 2026-11-30 부장 J-1129-151 · 솔라피 T25 «내일 예식» 15:04 승인] 예식 하루 전 18시(70_journey sendEveReminders) · 같은 예식에 한 번.
+     ★스위치 — off:true 인 동안은 sendEveReminders 가 아무것도 보내지 않고 기록도 남기지 않는다. 준비 체크(마이페이지 PREPCHK_ON)를 켜는 날 함께 off 를 뗀다 */
+  'cust.eveReminder':     { to: 'customer', need: false, off: false, desc: '내일 예식 안내(예식 하루 전 18시 · 도착 시각 · 남은 챙길 것) — T25 · ★[PREPCHK_T24_1204] 준비 체크 켜는 날(12/4) off 뗌' },
+  /* ★[PREPCHK_T24_1204 2026-12-04 부장 J-1129-151 · 솔라피 T24 «준비 체크» 12/1 승인] 예식 14일 · 3일 전(70_journey sendPrepChecks · 11시) · 남은 것이 있을 때만 · 회차마다 한 번 */
+  'cust.prepCheck':       { to: 'customer', need: false, off: false, desc: '준비 체크 안내(예식 14일 · 3일 전 · 남은 것 목록) — T24' },
   'cust.archiveExpiring': { to: 'customer', need: true,  off: true, desc: '결과물 보관 만료 임박 · 다운로드 안내(2026-06-23 카톡 끔 · 메일로만 = sendArchiveExpiryNotices가 메일 발송)' }
 };
 
@@ -174,6 +181,16 @@ function _kakaoSend_(to, event, code, extra, opts) {
      → 까닭과 상관없이 알림톡이 안 나가면 고객 메일로 대신 보내고, 메일이 나갔으면 'mail' 을 돌려준다
        (아침 재시도는 false 일 때만 · 고객에게 아무것도 안 닿았을 때만 다시 한다). 관리자에게는 까닭별로 하루 한 통. */
   var _kfMark = '[KAKAO_FAIL_MAIL]';
+  /* ★[T24_DDAY_GUARD_1204 부장 · 대표님 폰 시험 «(예식 D--8)»] T24 #{디데이}는 1 이상 정수만 — 예식이 지났거나(0 · 음수) 비었으면
+     어느 길(정기 · 시험 · 밤 보류 뒤 아침)로 와도 보내지 않는다(마지막 문 · 보류 큐에도 넣지 않는다) · 관리자에게 한 줄 */
+  if (event === 'cust.prepCheck') {
+    var _t24d = (extra || {}).dday, _t24s = String(_t24d == null ? '' : _t24d).trim();
+    if (!/^[0-9]+$/.test(_t24s) || +_t24s < 1) {
+      Logger.log('[notify] T24 디데이 값이 1 이상 정수가 아님(' + code + ' · ' + _t24s + ') — 발송 안 함');
+      try { if (typeof _nfAdminLineEmail === 'function') _nfAdminLineEmail('T24 준비 체크 안내를 보내지 않았어요 · 디데이 값 «' + _t24s + '» (' + code + ') · 예식이 지났거나 예식일이 비어 있어요'); } catch (e) {}
+      return false;
+    }
+  }
   var _noCfg = (!cfg.key || !cfg.secret || !cfg.sender);   // [ADMIN_MAIL_UNCHAINED] 고객 알림만 막는다 — 이제 막는 것은 알림톡뿐(메일은 간다)
   if (_noCfg) Logger.log('[notify] 설정 누락(SOLAPI_API_KEY/SECRET/SENDER) — 알림톡 생략 · 이메일로 대체');
 
@@ -234,7 +251,7 @@ function _kakaoSend_(to, event, code, extra, opts) {
   if (_badPhone) {
     var _csMark = '[CONTACT_SILENT]';   // 배포 점검 표식 — 지우지 말 것(99_deployCheck 가 이 줄을 읽는다)
     /* ★★[CONTACT_SILENT 2026-09-21 사장님 지적에서 드러났다] 종전엔 Logger 한 줄만 남기고 조용히 끝냈다 · 되돌리지 말 것.
-       로그는 «보는 사람이 있을 때만» 알림이다. 실제로는 아무도 안 봤고, 연락처가 `821-0734-9770`
+       로그는 «보는 사람이 있을 때만» 알림이다. 실제로는 아무도 안 봤고, 연락처가 `821-0000-0000`(PHONE_REDACT_1204 · 실제 번호는 뺐다)
        (+82 10 을 잘못 붙인 값)로 들어간 고객의 알림톡이 전부 생략되고 있었는데 관리자는 몰랐다.
        게다가 그때는 관리자가 연락처를 «고칠 길»도 없었다(admin.gs 의 CONTACT_FIX 에서 만들었다 · ★대괄호로 쓰지 말 것 — 아래 참고).
        → 관리자 메일로 한 번 알린다. 그래야 고칠 수 있다.
@@ -489,6 +506,8 @@ function _nfWon(n) { _gsr_();
 function _nfDday(d) { _gsr_(); return (typeof d === 'number' && isFinite(d) && d >= 0) ? ('D-' + d) : '예정'; }
 
 var NF_MYPAGE = 'momentedit.kr/mypage.html';
+var EVE_NONE = '· 준비 체크는 모두 마치셨어요';   // [EVE_T25_1130] #{남은} 빈 날 값(부장 판정 11/30 · 마이페이지 «준비 체크» 이름 · 버튼 «준비 확인하기»와 이어진다)
+var EVE_REST = '· 남은 준비는 마이페이지에서 확인해 주세요';   // [EVE_T25_1130] 챙길 물건은 다 챙겼는데 다른 남은 것이 있는 날(부장 판정 (가) 11/30)
 // [MPD3_D2 2026-07-25] 알림 → 카드 딥링크 — 마이페이지 링크에 이벤트별 ?focus= 부여(프론트가 해당 카드로 스크롤+1회 강조 · 미지 값은 프론트가 무시).
 //   이벤트↔카드 매핑표: consult=상담/예약 카드(mp_consult) · fitting=시착 동의(mp_fitting) · contract=계약서/계약정보·예식일 변경(mp_contract)
 //   mid=중도금(mp_midpayment) · balance=잔금(mp_balance) · result=결과물(mp_result) · production=예식 준비(mp_production)
@@ -543,6 +562,18 @@ function _nfCustomerMsg(event, name, x) { _gsr_();
     case 'cust.midDue':
       return { vars: { '#{이름}': name, '#{디데이}': String(x.dday != null ? x.dday : '') },
         text: '[모먼트에디트] ' + name + '님, 중도금 일정을 안내드립니다(예식 ' + _nfDday(x.dday) + '). 금액과 계좌는 마이페이지에 정리해 두었어요. 입금자명을 남겨주시면 확인이 더 빨라요. ' + _nfMy('mid') };
+    case 'cust.prepCheck': {   /* ★[PREPCHK_T24_1204] 준비 체크 마감 안내 — 승인 요청본(신청문안 T24) 변수 #{이름} · #{디데이} · #{목록}(한 줄 · 두 개 + «외 n개» · 25자 안 · sendPrepChecks 가 만든다) · 대체 글(이메일 · 문자)도 같은 뜻 */
+      var _pd = String(x.dday != null ? x.dday : '').trim(), _pl = String(x.list || '').trim();
+      if (!/^[0-9]+$/.test(_pd) || +_pd < 1) return null;   // [T24_DDAY_GUARD_1204] «D--8» · «D-0» · «D-» 글을 만들지 않는다(보내는 쪽 _kakaoSend_ 가 먼저 막는다)
+      return { vars: { '#{이름}': name, '#{디데이}': _pd, '#{목록}': _pl },
+        text: '[모먼트에디트] ' + name + '님, 계약하신 예식의 준비 체크 항목 중 마감이 다가온 항목이 있어요(예식 D-' + _pd + '). 마감이 다가온 항목: ' + _pl + '. 마이페이지 «준비 체크»에서 답하실 수 있어요. ' + _nfMy('production') };   // [PREPCHK_T24_1204] 승인 요청본 글(12/4)
+    }
+    case 'cust.eveReminder': {   /* ★[EVE_T25_1130] 내일 예식 — #{도착}(두 분 도착 시각 «오후 12시 20분») · #{남은}(«· 챙기실 것: …» 한 줄 · 없으면 «· 준비 체크는 모두 마치셨어요» 부장 판정)
+                                     값은 sendEveReminders 가 _eveVars_ 로 만들어 넘긴다 · 비어 오면 같은 규칙으로 채운다(승인 본문 줄이 비지 않게) */
+      var _ea = String(x.arrive || '').trim() || '마이페이지에서 확인해 주세요', _el = String(x.left || '').trim() || EVE_NONE;
+      return { vars: { '#{이름}': name, '#{도착}': _ea, '#{남은}': _el },
+        text: '[모먼트에디트] ' + name + '님, 모먼트에디트와 계약하신 예식이 내일이에요. 두 분 도착: ' + _ea + '. ' + _el.replace(/^·\s*/, '') + (/[.!?]$/.test(_el) ? '' : '.') + (_el === EVE_REST ? '' : ' 준비는 마이페이지에서 확인하실 수 있어요.') + ' ' + _nfMy('production') };   // ★[EVE_REST_ONCE 2026-12-04 3-1 11/30 덧] «남은 준비는 마이페이지에서 확인해 주세요» 날은 뒷 문장(같은 말) 빼기   // [EVE_T25_1130] 마침표 한 번(3-1 검토)
+    }
     case 'cust.videoDue': {   /* ★[MID_VIDEO_1106 체크리스트 13] 영상 확정 기한 — 무엇(식전 영상 · 식중 영상) · 기한(예식 7일 전 23:59) · 안 보내면 영상 없이 */
       var _vd = String(x.due || ''), _vm = _vd.match(/^(\d{4})-(\d{2})-(\d{2})$/), _vt = _vm ? ((+_vm[2]) + '월 ' + (+_vm[3]) + '일') : '예식 7일 전';
       return { vars: { '#{이름}': name, '#{영상}': String(x.what || '영상'), '#{기한}': _vt },
@@ -595,6 +626,10 @@ function _nfCustomerMsg(event, name, x) { _gsr_();
     case 'cust.archiveExpiring':
       return { vars: { '#{이름}': name, '#{만료일}': _nfDate(x.expires) },
         text: '[모먼트에디트] ' + name + '님, 결과물 보관 기간이 ' + _nfDate(x.expires) + '에 끝나요. 만료 후에는 파일이 삭제될 수 있어요. 마이페이지에서 미리 다운로드해 주세요. ' + _nfMy('result') };
+    case 'cust.consultCanceled':   // [CANCEL_T26_1130] T26 #{이름}#{유형}#{일시} — 문안은 3-0 검수판(마이페이지 취소 카드와 같은 말 · 버튼 «마이페이지 보기»)
+      d = _nfDate(x.date) + (x.time ? (' ' + x.time) : '');
+      return { vars: { '#{이름}': name, '#{유형}': (x.snap ? '촬영' : '상담'), '#{일시}': d },
+        text: '[모먼트에디트] ' + name + '님, ' + d + ' ' + (x.snap ? '촬영' : '상담') + ' 예약이 취소되었어요. 다시 진행을 원하시면 카카오톡으로 문의해 주세요. 이미 결제하신 금액이 있다면 환불은 따로 안내해 드립니다. ' + _nfMy('consult') };
     case 'cust.refundAcctReq':   // REFUND_ACCT_REQ · 취소 후 환불 계좌 미입력 고객에게 계좌 요청(계좌 남기면 그 계좌로 환불)
       return { vars: { '#{이름}': name },
         text: '[모먼트에디트] ' + name + '님, 예약이 취소되었어요. 환불 계좌를 남겨주시면 입력하신 계좌로 환불해 드릴게요. 마이페이지에서 남겨주세요. ' + _nfMy('refund') };
@@ -685,7 +720,7 @@ function notifyTestCustomerByCode(code) { _requireAdmin();
 // 3-1) 카톡(알림톡) 직접 테스트 — 지정 번호로 승인·매핑된 템플릿 1건 실발송(카톡만, SMS 대체 끔).
 //   사용: notifyTestKakao()  → ADMIN_PHONE으로 발송 · 다른 번호: notifyTestKakao('01012345678','cust.contractArrived')
 //   KAKAO_TEMPLATES에 그 이벤트 템플릿ID가 매핑돼 있어야 카톡으로 나감(없으면 로그로 알려줌).
-function notifyTestKakao(phone, event) { _requireAdmin();
+function notifyTestKakao(phone, event, over) { _requireAdmin();   // [TEST_T26_1130] over = 시험 값 덮어쓰기(예: 앞날짜) · 없으면 예전 그대로
   var cfg = _nfProps_();
   phone = String(phone == null ? cfg.adminPhone : phone).replace(/[^0-9]/g, '');
   event = event || 'cust.consultConfirmed';
@@ -697,7 +732,9 @@ function notifyTestKakao(phone, event) { _requireAdmin();
     Logger.log('템플릿 매핑 없음/임시값: ' + event + ' = "' + tplId + '" → importKakaoTemplates() 또는 setKakaoTemplates()로 등록해야 카톡 발송. (지금은 이메일로 대체됨)');
     return;
   }
-  var m = _nfCustomerMsg(event, '테스트', { date: '2026-07-01', time: '19:30', snap: false, kind: '중도금', amount: 300000, dday: 9, expires: '2026-12-01', slot: '12:20', reason: '테스트', left: 2 });
+  var _tx = { date: '2026-07-01', time: '19:30', snap: false, kind: '중도금', amount: 300000, dday: 9, expires: '2026-12-01', slot: '12:20', reason: '테스트', left: 2 };
+  if (over) Object.keys(over).forEach(function (k) { _tx[k] = over[k]; });   // [TEST_T26_1130]
+  var m = _nfCustomerMsg(event, '테스트', _tx);
   if (!m) { Logger.log('문구 빌더 없는 이벤트: ' + event); return; }
   var r = _solapiSend(cfg, { to: phone, from: cfg.sender, text: m.text, kakaoOptions: { pfId: cfg.pfId, templateId: tplId, variables: m.vars, disableSms: true } }, { code: 'TEST', event: event });
   Logger.log('카톡 테스트(' + event + ' · tpl ' + tplId + ') → ' + phone + ' : ' + (r !== false ? '솔라피 접수 성공(2xx) — 폰에서 카톡 도착 확인' : '실패 — 위 로그/솔라피 콘솔 확인'));
@@ -746,6 +783,9 @@ function addKakaoTemplate(event, templateId) { _requireAdmin();
 function addT17() { _requireAdmin(); return addKakaoTemplate('cust.consultDone', 'KA01TP260612112333511yHo1QiOBlDb'); }
 function testKakaoT17() { _requireAdmin(); return notifyTestKakao(null, 'cust.consultDone'); }   // ADMIN_PHONE으로 발송(하드코딩 개인번호 제거)
 function testKakaoAll() { _requireAdmin(); return notifyTestKakaoAll(); }                        // ADMIN_PHONE으로 발송
+// [TEST_T26_1130 2026-11-30 COO · 4-1 부탁] T26(상담 · 촬영 취소) 시험 1건 — ADMIN_PHONE 으로만 · 발송 스위치(off)와 상관없이 · 편집기 임시 함수 대신 이것을 실행
+function testKakaoT26() { _requireAdmin(); /* [TEST_T26_1130] 받는 사람은 늘 ADMIN_PHONE(인자 없음) · 고객 번호로 가는 길 없음 */ var d = Utilities.formatDate(new Date(Date.now() + 14 * 864e5), 'Asia/Seoul', 'yyyy-MM-dd');   /* 시험 취소 일시는 앞날짜(2주 뒤) — 지난 날짜로 가면 «이미 지난 일정 취소»로 읽힌다(COO 11/30) */
+  return notifyTestKakao(null, 'cust.consultCanceled', { date: d, time: '14:50' }); }
 
 // 3-2) 카톡 템플릿코드 일괄 등록 — 솔라피 콘솔 각 템플릿의 '템플릿 코드'를 아래 빈칸에 채우고 1회 실행하면 KAKAO_TEMPLATES에 더한다.
 //   ★빈칸은 건드리지 않는다(이미 매핑된 알림은 그대로 · TPL_KEEP). 보통은 이것 대신 importKakaoTemplates 가 편하다(이름 T## 으로 자동).
@@ -754,6 +794,8 @@ function setKakaoTemplates() { _requireAdmin();
   var map = {
     'cust.consultConfirmed':    '',   // T01 상담확정
     'cust.consultDayBefore':    '',   // T02 하루전
+    'cust.eveReminder':         '',   // T25 내일 예식 [EVE_T25_1130]
+    'cust.prepCheck':           '',   // T24 준비 체크 [PREPCHK_T24_1204]
     'cust.timeProposed':        '',   // T03 시간변경
     'cust.fittingRequest':      '',   // T04 시착동의서
     'cust.contractArrived':     '',   // T05 계약서도착
@@ -766,6 +808,7 @@ function setKakaoTemplates() { _requireAdmin();
     'cust.resultDelivered':     '',   // T10 결과물
     'cust.resultOriginal':      '',   // T20 원본 도착(승인 후 채우기 · 그 전엔 이메일 폴백) RESULT_NOTIFY_STEPS
     'cust.resultRetouch':       '',   // T21 보정본 도착(동일) RESULT_NOTIFY_STEPS
+    'cust.consultCanceled':     '',   // T26 상담 취소(관리자 · CANCEL_T26_1130 · 승인 전 off)
     'cust.refundAcctReq':       '',   // T22 취소 후 환불 계좌 요청(동일) REFUND_ACCT_REQ
     'cust.holdExpiring':        '',   // T13 임시고정만료
     'cust.changeConfirmed':     '',   // T14 예식일변경적용
@@ -831,6 +874,9 @@ function importKakaoTemplates() { _requireAdmin();
     '14': ['cust.changeConfirmed'], '15': ['cust.changeDeclined'], '17': ['cust.consultDone'], '18': ['cust.depositToProduction'],
     '19': ['cust.couponIssued'],   // CPN_NOTIFY
     '20': ['cust.resultOriginal'], '21': ['cust.resultRetouch'], '22': ['cust.refundAcctReq'],   // TPL_KEEP 2026-09-25 신청분
+    '26': ['cust.consultCanceled'],   // [CANCEL_T26_1130] 상담 취소(관리자) · 3-0 신청 yB21CVvJ7F
+    '24': ['cust.prepCheck'],   // [PREPCHK_T24_1204] 준비 체크 · 2026-12-01 승인
+    '25': ['cust.eveReminder'],   // [EVE_T25_1130] 내일 예식 · 2026-11-30 15:04 승인(보내는 코드가 생겨 «제외»에서 «매핑»으로)
     '23': ['cust.videoDue']   // [MID_VIDEO_1106] 영상 확정 기한(신청 전 · 그 전엔 이메일)
   };
   var date = new Date().toISOString();
@@ -1117,6 +1163,8 @@ var NF_EMAIL_TITLE = {
   'cust.balancePre':          { subj: '잔금 일정을 안내드립니다', head: '잔금 안내', btn: '금액·계좌 확인' },
   'cust.balanceDue':          { subj: '잔금 일정을 안내드립니다', head: '잔금 안내', btn: '금액·계좌 확인' },
   'cust.videoDue':            { subj: '영상 확정 기한이 다가와요', head: '영상 확정 기한', btn: '영상 확인하기' },   // [MID_VIDEO_1106]
+  'cust.eveReminder':         { subj: '내일 예식 안내', head: '내일 예식이에요', btn: '준비 확인하기' },
+  'cust.prepCheck':           { subj: '준비 체크 마감 안내', head: '준비 체크 마감 안내', btn: '준비 체크 열기' },   // [PREPCHK_T24_1204] 알림톡 버튼과 같은 이름   // [EVE_T25_1130] 알림톡 버튼과 같은 이름
   'cust.holdExpiring':        { subj: '예식일 임시고정 만료 안내', head: '임시고정 만료 임박', btn: '상담 확정하러 가기' },
   'cust.changeConfirmed':     { subj: '예식일 변경이 적용되었습니다', head: '예식일 변경 적용', btn: '변경 내용 확인' },
   'cust.changeDeclined':      { subj: '예식일 변경 안내', head: '예식일 변경 보류', btn: '다시 요청하기' },
@@ -1124,6 +1172,7 @@ var NF_EMAIL_TITLE = {
   'cust.resultDelivered':     { subj: '결과물이 준비되었습니다', head: '결과물이 준비되었어요', btn: '결과물 확인' },
   'cust.resultOriginal':      { subj: '원본 사진이 도착했습니다', head: '원본이 도착했어요', btn: '보정 컷 고르기' },
   'cust.resultRetouch':       { subj: '보정본이 도착했습니다', head: '보정본이 도착했어요', btn: '보정본 확인' },
+  'cust.consultCanceled':     { subj: '예약이 취소되었어요', head: '예약 취소 안내', btn: '마이페이지 보기' },   // [CANCEL_T26_1130]
   'cust.refundAcctReq':       { subj: '예약 취소 · 환불 계좌 안내', head: '환불 계좌 안내', btn: '환불 계좌 남기기' },   /* [MAIL_FOCUS_URL] 종전엔 제목이 «안내드립니다»뿐이었다 */
   'cust.couponIssued':        { subj: '후기 감사 선물이 도착했습니다', head: '작은 선물을 올려 두었어요', btn: '바코드 확인' }   /* [CPN_NOTIFY] */
 };
@@ -1287,19 +1336,22 @@ var ERR_AREA = {   // [ERR_CODE_GAS] 자리 글자 — assets/err-codes.js 의 a
   V: ['voiceClone'],
   U: ['ritualFile', 'snapRefUpload', 'pvPhoto'],
   D: ['ritualFileDel', 'ritualFilePurgeMine', 'snapWithdraw'],
-  S: ['saveProductionBase', 'saveProductionTrack', 'saveInvitationDraft', 'saveInvitationPreview', 'publishInvitation', 'pvSave', 'pvCpnReq', 'pvCpnCancel', 'saveDressPick'],   // [FM_COUPON_1116] 협력사 쿠폰 요청 · 취소도 S(저장)   // 시착 준비 저장(아래 _errArea 의 DRESS_ERR_AREA)
-  L: ['login', 'autologin', 'verify', 'getMyState', 'findCode', 'resetPw', 'doResetPw', 'ritualFileGet', 'snapThumbs', 'getSignature', 'getResultGallery', 'pvThumbs'],
+  S: ['saveProductionBase', 'saveProductionTrack', 'saveInvitationDraft', 'saveInvitationPreview', 'publishInvitation', 'setDigitalOn', 'saveFit', 'pvSave', 'pvCpnReq', 'pvCpnCancel', 'savePubConsent', 'saveDressPick'],   // [FM_COUPON_1116] 협력사 쿠폰 요청 · 취소도 S(저장)   // 시착 준비 저장(아래 _errArea 의 DRESS_ERR_AREA)
+  L: ['login', 'autologin', 'verify', 'getMyState', 'findCode', 'resetPw', 'doResetPw', 'ritualFileGet', 'snapThumbs', 'getSignature', 'getResultGallery', 'pvThumbs', 'mcScriptLink'],   // [MC_FRIEND_1205] 대본 링크 받기 = L
   P: ['paymentSignal', 'midSignal', 'balanceSignal', 'extraRetouchSignal', 'cardConfirm', 'cardPayConfig', 'saveCashReceipt', 'saveRefundAccount'],
   C: ['weddingAvailability', 'changeWeddingHold', 'cancelWeddingHold', 'quoteWeddingChange', 'requestWeddingChange', 'cancelWeddingChange', 'requestContract', 'requestContractResend', 'signFittingConsent', 'signContract'],
-  B: ['signup', 'getAvailability', 'submitSchedule', 'cancelReservation', 'emailCancelInfo', 'emailCancel', 'acceptProposal', 'leadCapture', 'openNotice', ''],   // [OPEN_NOTICE_1129] 오픈 소식 받기도 B   // [ERR_AREA_SIGNUP_B 2026-10-08] 신청서 보내기(signup)는 B — 종전 L 이라 같은 신청 화면에 L1 · L9 와 B5 · B6 이 섞였다
+  B: ['signup', 'getAvailability', 'submitSchedule', 'cancelReservation', 'emailCancelInfo', 'emailCancel', 'acceptProposal', 'rebookPick', 'leadCapture', 'openNotice', ''],   // [OPEN_NOTICE_1129] 오픈 소식 받기도 B   // [ERR_AREA_SIGNUP_B 2026-10-08] 신청서 보내기(signup)는 B — 종전 L 이라 같은 신청 화면에 L1 · L9 와 B5 · B6 이 섞였다
   A: ['aiHandoff', 'aiAvailability'],
-  G: ['seatView', 'guideView', 'guestPhoto', 'guestLetter', 'getCouple'],
+  G: ['seatView', 'guideView', 'guestPhoto', 'guestLetter', 'getCouple', 'mcScriptView'],   // [MC_FRIEND_1205] 사회자 대본 보기 = G(하객 화면과 같은 자리)
   R: ['submitResultSelection', 'requestExtraRetouch', 'confirmRetouch', 'requestRevision', 'submitSurvey']
 };
 function _errArea(a) { _gsr_();   // [ERR_CODE_GAS]
+  /* [REBOOK_1130] 다시 예약 전 예약금 고르기(rebookPick)도 B — 위 표가 옛 판이면 그 실패가 X 로 떨어진다 */
+  // [PUBCONSENT_1129] savePubConsent(사진 공개 동의 저장)은 S 자리
   /* [OPEN_NOTICE_1129] 오픈 소식 받기(openNotice)도 B — 위 표가 옛 판이면 그 실패가 X 로 떨어진다 */
   // [PV_CAT_1031] 식전 영상 — pvPhoto(U) · pvSave(S) · pvThumbs(L) 를 ERR_AREA 에 적었다
   /* [DRESS_ERR_AREA 2026-10-23] 시착 준비 저장(saveDressPick)도 S — 위 표가 옛 판이면 그 실패가 X 로 떨어진다 */
+  /* [MC_FRIEND_1205] 대본 링크 받기(mcScriptLink)는 L · 사회자 대본 보기(mcScriptView)는 G — 위 표가 옛 판이면 그 실패가 X 로 떨어진다 */
   a = String(a == null ? '' : a);
   for (var k in ERR_AREA) if (ERR_AREA[k].indexOf(a) > -1) return k;   // [FM_COUPON_1116] pvCpnReq · pvCpnCancel 도 S(위 표) — 협력사 쿠폰 요청 · 취소 실패 문구 «(코드 S#)»
   return 'X';
@@ -1372,10 +1424,12 @@ function _errRecord(act, ec, text, why, eid, extra) { _gsr_();   // [ERR_CODE_GA
     var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(ERR_LOG_SHEET);
     if (!sh) { sh = ss.insertSheet(ERR_LOG_SHEET); sh.appendRow(['시각', '사고번호', '코드', '동작', '개인코드', '고객이 본 글', '내부 까닭', '덧']); sh.setFrozenRows(1); }
     var D = (typeof _deFormula === 'function') ? _deFormula : function (v) { return (typeof v === 'string' && /^[=\t\r]/.test(v)) ? ("'" + v) : v; };   // [ERR_LOG_SAFE] 모든 칸
-    sh.appendRow([fmtKST(new Date()), D(String(eid || '')), D(String(ec || '')), D(String(act).slice(0, 40)), D(who), D(String(text || '').slice(0, 200)), D(String(why || '').slice(0, 200)), D(String(extra || '').slice(0, 60))]);
+    sh.appendRow([fmtKST(new Date()), D(String(eid || '')), D(String(ec || '')), D(String(act).slice(0, 40)), D(who), D(String(text || '').slice(0, 200)), D(String(why || '').slice(0, 200)), D(String(((typeof __ERR_PROBE !== 'undefined' && __ERR_PROBE === true) ? '시험 ' : '') + (extra || '')).slice(0, 60))]);   // [ERR_PROBE_QUIET] 시험 줄 표시
     if (sh.getLastRow() > 5000) sh.deleteRows(2, 1000);
     var n = +String(ec).charAt(1);
-    if (n === 9 || (n === 3 && ec !== 'V3') || (n === 4 && /^[PCBUGD]/.test(ec))) _errAlert(ec, act, text, why, eid);   // V3(목소리 스위치 · 시험 예식 목록)은 종전 결정대로 메일 없음 — VCERR_ 에만(VC_GATE_WHY)
+    var _probe = (typeof __ERR_PROBE !== 'undefined') && __ERR_PROBE === true;   // ★[ERR_PROBE_QUIET 2026-12-13 CEO 17:48 «진짜 손님 오류가 하루 동안 안 오는 건 큰 구멍»] 우리 확인 · 시험(probe:'quiet')은 하루 한 통 칸을 쓰지 않는다 · 기록 줄 «덧» 칸에 시험
+    var _off = /^\[SWITCH_OFF\]/.test(String(why || ''));   // ★[ERR_SWITCH_OFF_QUIET 2026-12-13 3-0 실측] 꺼진 기능 스위치(S3 saveFit 등)의 «준비 중» 답은 설정대로 동작한 것 — 기록은 남기고 메일은 안 보낸다(시험 한 번이 그날 진짜 S3 메일을 막았다)
+    if (!_probe && (n === 9 || (n === 3 && ec !== 'V3' && !_off) || (n === 4 && /^[PCBUGD]/.test(ec)))) _errAlert(ec, act, text, why, eid);   // V3(목소리 스위치 · 시험 예식 목록)은 종전 결정대로 메일 없음 — VCERR_ 에만(VC_GATE_WHY)
   } catch (e) { try { console.warn('[ERR_CODE_GAS] 기록 실패 ' + ec + ' ' + (e && e.message)); } catch (_) {} }
 }
 function _errAlert(ec, act, text, why, eid) { _gsr_();   // [ERR_CODE_GAS] 관리자 메일 — 코드마다 하루 한 통(9 · 3 · 결제 · 계약 · 예약 · 올리기 · 하객 · 지우기의 4)
@@ -1386,6 +1440,19 @@ function _errAlert(ec, act, text, why, eid) { _gsr_();   // [ERR_CODE_GAS] 관�
     if (p.getProperty(k) === d) return; p.setProperty(k, d);
     _nfAdminLineEmail('고객 화면 오류 ' + ec + (eid ? ' · 사고번호 ' + eid : '') + ' · 동작 ' + (act || '없음') + ' · 고객이 본 글 «' + String(text || '').slice(0, 80) + '»' + (why ? ' · 까닭 ' + String(why).slice(0, 140) : '') + ' · 같은 코드는 오늘 더 보내지 않아요(오류기록 시트에 다 남아요) / 오류 확인');
   } catch (e) {}
+}
+/* ★[ERR_ALERT_UNLOCK_1213 2026-12-13 CEO 17:48 · COO 18:32 · 4-2 제안] 오늘 우리 확인이 묶은 «하루 한 통» 칸 풀기 — 편집기에서 한 번 실행(95_notify 파일 → errAlertUnlockToday)
+   스크립트 속성 화면은 읽기 전용이라 손으로 못 지운다. ERRALERT_X3 · ERRALERT_S3 두 줄만, 값이 오늘(KST) 날짜일 때만 지운다 · 다른 ERRALERT_(L3 등)는 건드리지 않는다 · 메일 · 문자 안 냄 · 로그 한 줄 */
+function errAlertUnlockToday() { _requireAdmin();   // [ERR_ALERT_UNLOCK_1213]
+  var p = PropertiesService.getScriptProperties(), d = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), out = [];
+  ['ERRALERT_X3', 'ERRALERT_S3'].forEach(function (k) {
+    var v = p.getProperty(k);
+    if (v === d) { p.deleteProperty(k); out.push(k + ' 지움(' + v + ')'); } else out.push(k + ' 그대로(' + (v == null ? '없음' : v) + ')');
+  });
+  var left = Object.keys(p.getProperties()).filter(function (k) { return /^ERRALERT_/.test(k); }).sort();
+  var msg = '[ERR_ALERT_UNLOCK_1213] ' + out.join(' · ') + ' · 남은 ERRALERT_ ' + (left.length ? left.join(', ') : '없음');
+  console.log(msg);
+  return msg;
 }
 function adminErrLog(code, n, eid) { _requireAdmin();   // [ERR_CODE_GAS] 관리자 화면 — 오류기록 최근 n줄(개인코드 · 사고번호로 거른다) · 읽기 전용 · adminCall
   n = Math.max(1, Math.min(50, +n || 10)); code = String(code || '').trim().toUpperCase(); eid = String(eid || '').trim().toUpperCase();

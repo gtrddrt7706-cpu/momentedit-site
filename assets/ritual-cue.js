@@ -48,7 +48,7 @@
     /* ★[LISTEN_LOOK_LEVEL_1101 ② 사장님 «나레이션에 나오는 BGM 소리가 좀 작은 것 같은데?»] 곡 보정 = 구간 곡 파일(−23 LUFS)을 나레이션(−16 LUFS) 기준으로 +7 dB ·
        엔진 크기(−16 · −8 · 0)는 시판 음원 기준으로 정한 값이라 −23 파일 아래서는 26 LU 아래(약 −42 LUFS)로 너무 작았다 → 나레이션 아래 ≈ −35 · 큐 사이 ≈ −27 · 축배 ≈ −19.
        그 길 끝에 리미터(−1 dB · 20:1 · 2ms · 150ms · 곡 카드와 같다) · 당일 콘솔 · 식순 화면 미리 듣기 같은 값 · 입장 곡(−12 LUFS 따로 체계)은 손대지 않는다 · 리허설 칸 «곡 보정» */
-    songGain: 10,   /* ★[DUCK20_1122 2026-11-22 사장님 «BGM 소리를 조금만 더 올리고»] 7 → 10(+3 dB) · 말 아래는 −20 으로 더 내려가 나레이션 아래 크기는 종전보다 2 dB 작다 */
+    songGain: 7,   /* ★[BGM_DOWN3_1201 CEO 01:14 · 6-0 01:3x] 10 → 7(−3 dB) — 나레이션 새 녹음(−19 LUFS 깨끗 판 · J-1129-177)과 함께 비율을 맞춘다 · 되살리기 금지 */   /* ★[DUCK20_1122 2026-11-22 사장님 «BGM 소리를 조금만 더 올리고»] 7 → 10(+3 dB) · 말 아래는 −20 으로 더 내려가 나레이션 아래 크기는 종전보다 2 dB 작다 */
     toastLevel: 0,         // [BGM_CONSOLE2_1023 TOAST_GO] 축배 «위하여!» 뒤 GO 로 오르는 크기(리허설 칸이 덮는다 · 시작값 0)
     toastUpMs: 600,        // 그 오름 시간
     entry: { doorLeadSec: 3.0 },   // ★[BGM_CONSOLE2_1023 DOOR_LEAD] 문 여는 시간(리허설 시작값) — 콘솔 진행 막대에 «입장!» 발화 끝(하이라이트 · 출발) − 이만큼 자리에 «문 열기 시작» 표시만(새 GO · 소리 없음)
@@ -299,7 +299,11 @@
          385 = 온라인 날 개식(우성 · 첫 문장만 새 녹음 ONLINE_GREET_1119 후보 a · 둘째 · 셋째는 137 소리 그대로 · 첫 문장 뒤 쉼 137 과 같은 1.17초) */
     'narr-vow-in-face', 'narr-open-online',
     /* ★★[CLOSE_C_GO_1122 대표님 11/22 19:17 «추천대로» · CLOSE_ONE_BOW_1122] 386 ~ 389 — 온라인 날 폐식 인사(108 · 185 · 186 · 187 판마다) 구령 앞에 감사 한 줄(CLOSE_C_TUNE r1 · 받은 소리 그대로 · 크기만) · 구령 앞 1.2초 · scripts/splice-close-c-1122.py */
-    'narr-close-bow-online', 'narr-close-bow-ex2-online', 'narr-close-bow-ex3-online', 'narr-close-bow-ex4-online'
+    'narr-close-bow-online', 'narr-close-bow-ex2-online', 'narr-close-bow-ex3-online', 'narr-close-bow-ex4-online',
+    /* ★[HOST_ARRIVAL_1205 1-0 15:31 · 대표님 13:18 방송 줄 목록(297 · 264 · 309/346~348 · 324)] 390 — 지인 사회자 날 하객 입장 때(297 사회자 판) ·
+       글 «귀한 걸음 해 주신 하객 여러분, 고맙습니다. 사진은 편하게, 마음껏 담아 주세요.»(대표님 4판 글 · 소리는 새 5판 HsNu t5 · 1-1 새 녹음 · «미리 준비한 목소리로 안내» 문장 없음 · 사회자가 진행하니까) ·
+       사회자 판 엔진(MC_HOST_ENGINE_1205)이 부른다 · 298 은 그대로 */
+    'guest-w-arrival-host'
   ];
   var SLUG = {};
   for (var _i = 0; _i < FILES.length; _i++) SLUG[FILES[_i]] = _i + 1;
@@ -321,7 +325,7 @@
        ★[PHOTO_ASK_R6_1016 라운드 6 · SOURCE_ALL_1016] 자료 G4 표 2 다정 «1분 전 바로 뒤» 글자에 단어 둘만 바꿈(«를 통해 → 로» · «전해 주실 → 보내실»).
          사진 허락(«마음껏 담아 …»)은 라운드 5 에서 10분 전으로 옮겼다 — 첫 문장만으로는 «무엇을 보내나»가 비어 «여러분의 시선이 담긴 장면을»이 그 자리를 채운다.
          옛 둘째 문장(«같은 장면도, 계신 곳마다 …» · 지적 4 · 플레이 01)의 뜻은 «여러분의 시선이 담긴»이 한 문장으로 말한다 · 되살리지 말 것 */
-    'narr-photo-ask': '모바일 청첩장의 하객 안내에서 사진 올리기를 누르시면, 담아 주신 장면을 신랑 신부에게 바로 보내실 수 있어요.',   /* ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · 안내 = 문정] 84 = MJ_1114 mj84n · 옛 글 «안내 페이지의 사진 올리기를 통해, 간직하신 장면을 신랑 신부에게 보내실 수 있습니다.» */
+    'narr-photo-ask': '모바일 청첩장의 하객 안내에서 사진 올리기를 누르시면, 담아 주신 장면을, 신랑 신부에게 바로 선물로 보내실 수 있어요.',   /* ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · 안내 = 문정] 84 = MJ_1114 mj84n · 옛 글 «안내 페이지의 사진 올리기를 통해, 간직하신 장면을 신랑 신부에게 보내실 수 있습니다.» */
     /* ★[PHOTO_ASK] 버튼 이름을 낫표로 인용하지 않는다 — 타입캐스트가 괄호·낫표를 읽는다.
        이름을 부르는 대신 «보내 주시면 전해집니다»로 행동만 말한다. */
     /* ★[PHOTO_UP_1019 검토 138-2] 85 = 5분 전 안내와 같은 길 · 같은 이름(청첩장 속 하객 안내 → 사진 올리기)으로 한 번 더 · 바로 뒤 45 «받으신 … 에서» 되풀이를 풀었다 · 바깥 링크 날에도 맞는 말(«바로» 뺌)
@@ -376,8 +380,8 @@
     /* ★[NARR_GO_1122] 385 · 384 글 — 385 는 137 첫 문장만 «현장에 자리해 주신 하객분들과, 온라인으로 함께해 주시는 분들께»(ONLINE_GREET_1119 대표님 11/19 21:58 «추천대로» · 11/22 반영 승인) · 384 는 13 의 둘째 문장을 뺀 글(소리는 13 그대로 잘라 씀) */
     'narr-open-online': '오늘 두 사람을 축복해 주시기 위하여 현장에 자리해 주신 하객분들과, 온라인으로 함께해 주시는 분들께 양가를 대표하여 감사의 말씀을 드립니다. 오늘 예식은 하객 여러분께서 증인이 되어 주시는, 주례 없는 결혼식으로 진행됩니다. 지금부터 신랑과 신부의 예식을 여러분의 박수로 시작하겠습니다!',
     /* ★[CLOSE_C_GO_1122] 386 ~ 389 글 — 폐식 판 글의 구령 바로 앞에 «현장과 화면 너머에서 함께해 주신 모든 분들, 정말 고맙습니다.» */
-    'narr-close-bow-online': D.NARR.closeBow.replace('신랑 신부, 하객 여러분께 인사!', '현장과 화면 너머에서 함께해 주신 모든 분들, 정말 고맙습니다. 신랑 신부, 하객 여러분께 인사!'),
-    'narr-vow-in-face': '다음은 혼인 서약의 순서가 있겠습니다. 두 사람의 사랑의 서약을 함께 듣겠습니다. 신랑님, 혼인 서약을 읽어 주세요.',
+    'narr-close-bow-online': '이상으로 오늘의 결혼식을 마치겠습니다. 준비는 두 사람이 했지만, 오늘을 완성해 주신 건, 현장과 화면으로 함께해 주신 여러분입니다. 신랑 신부는 와 주신 한 분 한 분을, 눈에 잘 담아 주시기 바랍니다. 마지막까지 큰 박수 부탁드립니다. 신랑 신부, 하객 여러분께 인사!'   /* ★[NARR_PR1_TEXT_1205] 녹음 대본 글(1HJXn · 소리 94683c14b0bd) — 108 closeBow 를 바꿔 파생 대신 글 그대로 */,
+    'narr-vow-in-face': '다음은 혼인 서약의 순서가 있겠습니다. 두 사람이 직접 준비한 사랑의 서약을, 하객 여러분과 함께 귀 기울여 듣겠습니다. 먼저 신랑님께서, 신부를 바라보며 읽어 주십시오.',
     'bridge-4-wait-emotion': '잠시 이대로 두겠습니다. 이 시간도, 예식의 한 부분입니다.',
     'bridge-5-wait-setup': '다음 순서를 준비하고 있습니다. 끝나는 대로 이어 가겠습니다.',
     'bridge-6-resume': '기다려 주셔서 감사합니다. 이어서 진행하겠습니다.',
@@ -425,12 +429,12 @@
     'midvideo-in-thanks': "오늘 두 사람이 부모님께 꼭 전하고 싶은 마음이 있다고 합니다.",   // [MID17_CLIPS_1107] ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · MIDV_1114/RX2_1114 새 녹음] 351 = v351c2(반쯤 알림 · 따뜻) · 옛 글 «다음은 오늘 예식에서 … 함께 보시겠습니다.»(세 문장)
     'midvideo-in-story': "두 사람이 함께 걸어온 이야기를 영상에 담았습니다. 함께 보시겠습니다.",   // [MID17_CLIPS_1107] ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · MIDV_1114/RX2_1114 새 녹음] 352 = v352n · 옛 글 «두 사람이 오늘을 위해 정성스레 준비한 영상이 있습니다. 두 사람이 함께 걸어온 이야기, 함께 보시겠습니다.»
     'midvideo-in-plain': "두 사람이 준비한 영상 한 편, 함께 보시겠습니다.",   // [MID17_CLIPS_1107] ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · MIDV_1114/RX2_1114 새 녹음] 353 = v353n · 옛 글 «오늘의 특별한 순간을 더 특별하게 만들어 줄 영상을 두 사람이 준비했습니다. 함께 보시겠습니다.»
-    'midvideo-out-thanks': "두 사람의 마음이 부모님께 잘 전해졌으리라 생각합니다. 따뜻한 박수 부탁드립니다.",   // [MID17_CLIPS_1107] ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · MIDV_1114/RX2_1114 새 녹음] 354 = 글 그대로 · 다시 녹음 v354
+    'midvideo-out-thanks': "영상을 준비한 두 사람에게, 따뜻한 박수 부탁드립니다.",   // [MID17_CLIPS_1107] ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · MIDV_1114/RX2_1114 새 녹음] 354 = 글 그대로 · 다시 녹음 v354
     /* ★[NARR_ROLE_1115] 358 ~ 378 «누가» 줄 — 자료 U1 176 ~ 180 · 185 ~ 187 · NN 186 · 12_축가 376 · 321 원문의 이름 칸에 역할만(SOURCE_FIRST_1016 ①) · ★[ROLE_SHIP_1117] 366 ~ 378 은 대표님 11/17 고른 새 글(축사 S1 · 축가 G2 · 두 분 직접 E1) */
     'bless-one-gf': "이제 두 사람의 행복한 가정을 기원하는 신랑 아버님의 귀중한 덕담 말씀이 있겠습니다.",
-    'bless-one-bf': "이제 두 사람의 행복한 가정을 기원하는 신부 아버님의 귀중한 덕담 말씀이 있겠습니다.",
-    'bless-one-gm': "이제 두 사람의 행복한 가정을 기원하는 신랑 어머님의 귀중한 덕담 말씀이 있겠습니다.",
-    'bless-one-bm': "이제 두 사람의 행복한 가정을 기원하는 신부 어머님의 귀중한 덕담 말씀이 있겠습니다.",
+    'bless-one-bf': "이제, 신부 아버님께서, 두 사람의 행복한 가정을 기원하며 덕담을 준비해 주셨습니다.",
+    'bless-one-gm': "이제, 신랑 어머님께서, 두 사람의 행복한 가정을 기원하며 덕담을 준비해 주셨습니다.",
+    'bless-one-bm': "이제, 신부 어머님께서, 두 사람의 행복한 가정을 기원하며 덕담을 준비해 주셨습니다.",
     'bless-first-gf': "먼저, 신랑 아버님의 따뜻한 덕담 말씀 듣겠습니다.",
     'bless-first-bf': "먼저, 신부 아버님의 따뜻한 덕담 말씀 듣겠습니다.",
     'bless-first-gm': "먼저, 신랑 어머님의 따뜻한 덕담 말씀 듣겠습니다.",
@@ -439,17 +443,17 @@
     'speech-bfr': "신부의 친구분께서 진심 어린 축사를 준비해 주셨습니다.",
     'speech-gfa': "신랑의 가족분께서 진심 어린 축사를 준비해 주셨습니다.",
     'speech-bfa': "신부의 가족분께서 진심 어린 축사를 준비해 주셨습니다.",
-    'speech-cfr': "신랑 신부의 친구분께서 진심 어린 축사를 준비해 주셨습니다.",
-    'song-who-gfr': "신랑의 친구분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
-    'song-who-bfr': "신부의 친구분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
-    'song-who-gfa': "신랑의 가족분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
-    'song-who-bfa': "신부의 가족분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
-    'song-who-cfr': "신랑 신부의 친구분께서 두 사람의 앞날을 축복하는 노래를 준비해 주셨습니다.",
+    'speech-cfr': "신랑 신부의 친구분께서, 진심 어린 축사를 준비해 주셨습니다.",
+    'song-who-gfr': "신랑의 친구분께서, 두 사람의 앞날을 축복하는 노래 선물을 준비해 주셨습니다.",
+    'song-who-bfr': "신부의 친구분께서, 두 사람의 앞날을 축복하는 노래 선물을 준비해 주셨습니다.",
+    'song-who-gfa': "신랑의 가족분께서, 두 사람의 앞날을 축복하는 노래 선물을 준비해 주셨습니다.",
+    'song-who-bfa': "신부의 가족분께서, 두 사람의 앞날을 축복하는 노래 선물을 준비해 주셨습니다.",
+    'song-who-cfr': "신랑 신부의 친구분께서, 두 사람의 앞날을 축복하는 노래 선물을 준비해 주셨습니다.",
     'song-self-g': "신랑이 신부를 위해 직접 부르는 축가입니다.",
     'song-self-b': "신부가 신랑을 위해 직접 부르는 축가입니다.",
     'song-self-c': "신랑 신부가 직접 부르는 축가입니다.",
     /* ★[ROLE_SHIP_1117] 대표님 11/17 고름 — 축사 S1 · 축가 G2 · 두 분 직접 E1 · 뒤 붙임 A1 · B1 · C1(릴스 방 ROLE_FOLLOW_1117) · 366 ~ 378 도 이 판 글 */
-    'speech-none': "신랑 신부가 부탁드린 분께서 진심 어린 축사를 준비해 주셨습니다.",
+    'speech-none': "신랑 신부가 부탁드린 분께서, 진심 어린 축사를 준비해 주셨습니다.",
     'song-none': "두 사람의 앞날을 축복하는 축가입니다.",
     'clap-speech': "따뜻한 박수로 맞이해 주시기 바랍니다.",
     'clap-song': "큰 박수로 모시겠습니다.",
@@ -463,10 +467,14 @@
   (O.narExClips ? O.narExClips() : []).forEach(function (x) { EXTRA[x.slug] = x.text; });
   /* ★[CLOSE_C_GO_1122] 폐식 칩 판(185 · 186 · 187)의 온라인 날 글 — 칩 글에서 구령 바로 앞에 감사 한 줄(386 은 위 기본 글) */
   ['narr-close-bow-ex2', 'narr-close-bow-ex3', 'narr-close-bow-ex4'].forEach(function (k) { if (EXTRA[k]) EXTRA[k + '-online'] = EXTRA[k].replace('신랑 신부, 하객 여러분께 인사!', '현장과 화면 너머에서 함께해 주신 모든 분들, 정말 고맙습니다. 신랑 신부, 하객 여러분께 인사!'); });
+  /* ★[CLOSE_387_REC_1206] 185 는 대표님 11/30 고른 판(«하루하루가»)으로 바뀌었고 387(온라인 판) 소리는 11/22 녹음(«매일이 항상») 그대로다 — 387 글은 녹음 글로 둔다(글 = 소리). 387 을 다시 받으면 이 줄을 뺀다 */
+  if (EXTRA['narr-close-bow-ex2-online']) EXTRA['narr-close-bow-ex2-online'] = '신랑 신부의 매일이 항상 행복하고 찬란하길 바라면서, 오늘 결혼식을 모두 마치겠습니다. 마지막까지 큰 박수 부탁드립니다. 현장과 화면 너머에서 함께해 주신 모든 분들, 정말 고맙습니다. 신랑 신부, 하객 여러분께 인사!';
   /* ★[DECL_TITLE_1031] 호칭 판 글 — 원천 ritual-open(declInText · declSeatText · 말투 앞 문장 DECL_TONE_HEAD) 하나 */
   if (O.DECL_TITLES) O.DECL_TITLES.slice(0, 4).forEach(function (t) {
     ['', '-ex2', '-ex3', '-ex4'].forEach(function (ex, i) { EXTRA[O.declInSlug('narr-declare-in-friend' + ex, t[0])] = O.declInText(i, t[1]); });
     EXTRA[O.declInSlug('bridge-b9-declare-seat-end', t[0])] = O.declSeatText(t[1]); });
+  /* ★[J177_268_NEW_1201 J-1129-177 · CEO 23:05 · RECON 62f762e] 268(신부 아버님 · 기본 말투)만 새 녹음(3안 글)과 같은 글 — 다른 호칭 · 말투 갈래는 틀 그대로 · 옛 «오늘의 성혼 선언은 신부 아버님께서 직접 …» 되살리기 금지 */
+  if (EXTRA['narr-declare-in-friend-bdad']) EXTRA['narr-declare-in-friend-bdad'] = '다음은 성혼선언입니다. 두 사람이 부부가 되었음을, 오늘은 신부 아버님의 목소리로 선언해 주시겠습니다.';
   /* ★★[CLOSING_LINE_1031 검토 178] 마무리 멘트 글 — 이미 녹음된 문장만(새 글 0) · 원천 문장은 그 클립의 EXTRA 하나(손으로 옮겨 적지 않는다) ·
        [줄 주인 · 문장] 묶음 — 줄 주인은 녹음한 목소리(안내 = 진희 · 진행 = 우성 · 빌려 오는 자리 그대로) */
   var _sents = function (t) { return String(t || '').match(/[^.!?]+[.!?]/g).map(function (x) { return x.trim(); }); };
@@ -521,7 +529,7 @@
   var GW_SRC = '검토 191 · GPT 6라운드 · 자료 G «스튜디오 웨딩 사전 안내 대본»';
   var gw = function (t, b) { return ['안내', t, b || null, GW_SRC]; };
   var GW = {
-    hi: gw('발걸음해 주신 여러분, 고맙습니다.'), voice: gw('오늘 예식은 신랑 신부가 미리 준비한 목소리로 안내해 드립니다.'), snap: gw('사진은 편하게, 마음껏 담아 주세요.'),
+    hi: gw('발걸음해 주신 여러분, 고맙습니다.'), hiHost: gw('귀한 걸음 해 주신 하객 여러분, 고맙습니다.') /* [HOST_ARRIVAL_1205] 390 대표님 4판 글(1-0 16:47 · 17:00) */, voice: gw('오늘 예식은 신랑 신부가 미리 준비한 목소리로 안내해 드립니다.'), snap: gw('사진은 편하게, 마음껏 담아 주세요.'),
     up: gw('모바일 청첩장의 하객 안내에서 사진 올리기를 누르시면, 신랑 신부에게 바로 보내실 수 있습니다.'),   /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] R11 «있어요» → «있습니다»(안내 말투 하나로) */   /* ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · 안내 = 문정] 298 넷째 · 옛 글 «받으신 모바일 청첩장을 열고, 하객 안내에서 사진 올리기를 누르시면 두 분께 바로 보내실 수 있습니다.» */
     ten: gw('십 분 뒤 예식이 시작됩니다.'), oTen: gw('십 분 뒤 본식을 시작하겠습니다.'),   /* [FINAL_APPLY_1115] «본식» → «예식» · oTen = 쉬는 판(-mgr · -mg · -mr · -m) 옛 글 */
     seat: gw('천천히 자리를 잡아 주세요.'),   /* [MJ_FINAL_1118] 문정 문구 확정 m3(309 · 347) */   /* [FINAL_APPLY_1115] 본식 이십 분 판(309 · 347) 끝 */
@@ -540,6 +548,7 @@
     /* ★[FINAL_APPLY_1115 대표님 FINAL2 11/14 · 안내 = 문정] 317 = RX3_1114 «안내 밝게» 여섯 문장(한 톤) — 남기 → 이동 허락 → 물건 → 작별 · 옛 stay · things · goHome · day 는 319 · 324 · 쉬는 판이 쓴다 */
     stay2: gw('신랑 신부와 사진을 더 남기실 분들은 잠시 남아 주세요.'), goHome2: gw('다른 분들은 편히 돌아가셔도 좋습니다.'),   /* ★[MJ_FINAL_1118 대표님 11/18 문장별 판 «골랐어»] 317 여섯 문장 · 319 · 324 앞 셋도 317 과 같은 글 · 같은 소리(대본 MJ_319_324_HEAD_1118) */
     things2: gw('두고 가시는 물건이 없는지 한 번 살펴 주세요.'), day2: gw('남은 하루 행복하게 보내세요.'),   /* [MJ_FINAL_1118] 317 다섯째 · 여섯째 새 글(문장별 새 테이크 · 47 의 같은 글 소리를 빌리지 않는다) */
+    dayMemory: gw('오늘 하루 행복한 추억 가득하시길 바랍니다.'),   /* [NARR_TEXT_SOUND_1212] 324 끝 문장 · 324 만 쓴다 */
     mealWhere: gw('식사 자리는 모바일 청첩장의 하객 안내에서 확인하실 수 있습니다.'),   /* [FINAL_APPLY_1115] 옛 324 끝 — [NARR_FIX_1115_1] 뒤로 쉬는 글(받은 소리 기록) */
     /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] 촬영 후 안내 — 식사 날 324 = 앞 셋 + R1 · R2 · R3 · 카페 · 다과만 날 319 = 앞 셋 + R4 · R5 · 물건 문장(things2)과 «먼저 식사 자리로 이동하셔도»(goMeal)는 뺐다(되살리지 말 것) */
     eatArr: gw('다른 분들은 먼저 가셔서 식사하셔도 좋습니다.'),   /* [MJ_FINAL_1118] 문정 문구 확정 m8(324) */ placeAt: gw('식사 장소는 모바일 청첩장의 하객 안내에서 확인하실 수 있습니다.'), visitAfter: gw('신랑 신부는 촬영과 정리를 마친 뒤 찾아뵙습니다.'),
@@ -556,12 +565,12 @@
     pUp: gw('오늘 담으신 사진은 모바일 청첩장의 하객 안내에서 올리실 수 있습니다.'),
     things: gw('두고 가시는 물건이 없는지 한 번 살펴 주세요.'), bye: gw('조심히 돌아가세요.')
   };
-  var GUEST_PARTS = { 'guest-w-arrival': [GW.hi, GW.voice, GW.snap], 'guest-w-arrival-guide': [GW.hi, GW.voice, GW.snap, GW.up],
+  var GUEST_PARTS = { 'guest-w-arrival': [GW.hi, GW.voice, GW.snap], 'guest-w-arrival-host': [GW.hiHost, GW.snap] /* [HOST_ARRIVAL_1205] 390 */, 'guest-w-arrival-guide': [GW.hi, GW.voice, GW.snap, GW.up],
     'guest-w-5m-online': [GW.five, GW.online5], 'guest-w-1m': [GW.soon, GW.sit], 'guest-w-1m-online': [GW.soon, GW.sitOn],   /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] 316 + 315 셋째(새 녹음 0 · 315 와 같은 소리 · 같은 값) */
     /* ★[END_FLOW_200 최종] 앞 셋(마침 · 가족 사진 · 남아 주세요) → 식사(예약 시각 ±) → 경로(하객 안내: 장소 + 사진 · 예외 예식: 현장 디렉터 · 사진 줄 없음) → 식사 날 합류 → 물건 → 이동 허락(맨 끝) ·
          카페 · 다과만인 날은 «식사»라 하지 않고 함께 이동하니 이동 허락 · 귀가 말 없이 물건에서 끝(AFTER_PHOTO_191 그대로) */
     /* ★[INFO_SPLIT_200] 촬영 후 안내 = 남기 · 물건 · 이동 허락(+ 작별) — 식사 있음 324 · 없음 317 · 카페 · 다과만 319(함께 이동하는 날이라 이동 허락 · 귀가 말 없이 · AFTER_PHOTO_191 그대로) · 나머지 다섯 판은 쉰다(글은 옛 기록) */
-    'after-photo': [GW.done, GW.fam, GW.stay2, GW.goHome2, GW.things2, GW.day2],   /* [FINAL_APPLY_1115] */ 'after-photo-meal': [GW.done, GW.fam, GW.stay2, GW.eatArr, GW.placeAt, GW.visitAfter],   /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] 324 */   /* ★[FINAL_APPLY_1115 대본 11/15 «319 · 324 읽은 방식 맞음»] 324 = 317 T3 1 · 2 · 3 · 5문장 + 식사 두 문장 */
+    'after-photo': [GW.done, GW.fam, GW.stay2, GW.goHome2, GW.things2, GW.day2],   /* [FINAL_APPLY_1115] */ 'after-photo-meal': [GW.done, GW.fam, GW.stay2, GW.eatArr, GW.placeAt, GW.visitAfter, GW.dayMemory],   /* ★[NARR_TEXT_SOUND_1212 CEO 12/12 21:49 · 원장 P0105] 324 소리 끝 문장(12/01 AJMv6 «고름 1판» · 받아쓰기 1.000) — 글을 소리에 맞춤 */   /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] 324 */   /* ★[FINAL_APPLY_1115 대본 11/15 «319 · 324 읽은 방식 맞음»] 324 = 317 T3 1 · 2 · 3 · 5문장 + 식사 두 문장 */
     'after-photo-cafe': [GW.done, GW.fam, GW.stay2, GW.teaWhere, GW.greetThere],   /* ★[NARR_FIX_1115_1 대표님 11/15 12:09 «추천대로» · 12:24 «줄인 판으로(추천)» · EARLY_EAT_OWNER_1115 · CAFE_OPEN_OWNER_1115 · MEAL_SHORT_OWNER_1115 · 결정 기록 docs 저장소 runbook/결정기록_식사안내_1115.md] 319 */   /* [FINAL_APPLY_1115] 319 = 317 T3 1 · 2 · 3 · 5문장 */
     'after-photo-guide': [GW.oDone, GW.oThx, GW.oStay, GW.pUp, GW.things, GW.day], 'after-photo-cafe-guide': [GW.oDone, GW.oThx, GW.oStay, GW.pUp, GW.things],   /* 쉬는 판 — 옛 글 그대로(받은 소리를 5분 전이 빌린다) */
     'after-photo-resv-guide': [GW.oDone, GW.oThx, GW.oStay, GW.resv, GW.oMealUp, GW.things], 'after-photo-resv': [GW.oDone, GW.oThx, GW.oStay, GW.resv, GW.oResv, GW.things],
@@ -572,8 +581,14 @@
     /* 쉬는 판 — 옛 글 그대로(받은 경로 문장을 5분 전이 빌린다) */
     GUEST_PARTS['guest-w-10m-n' + n + '-mgr'] = o.concat([GW.oMeal, GW.mgr]); GUEST_PARTS['guest-w-10m-n' + n + '-mg'] = o.concat([GW.oMeal, GW.mg]);
     GUEST_PARTS['guest-w-10m-n' + n + '-mr'] = o.concat([GW.oMeal, GW.mr]); GUEST_PARTS['guest-w-10m-n' + n + '-m'] = o.concat([GW.oMeal, GW.m]); });
+  /* ★[GW309_NEW_1201 J-1129-177 · 대표님 01:11 T309_1 · CEO 00:43] 309(이십 분 · 식사 없는 날) 새 글 — 347(식사 날)은 [GW10M_MEAL_1205] 새 글(아래) · 옛 309 «십 분 뒤 … 약 이십 분간 진행되고 … 천천히 자리를 잡아 주세요.» 되살리기 금지 — 12/01 대표님 */
+  GUEST_PARTS['guest-w-10m-n20'] = [gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.'), gw('예식은 이십 분쯤 이어지고, 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다.'), gw('안내된 자리에 앉아 기다려 주세요.')];
+  /* ★[GW10M_MEAL_1205 대표님 12/05 «10분 전 안내 최종 확인 · 346~348 전부 좋아» · 1-0 15:46 글] 346 · 347(식사 날) · 348(10분 미만) 새 글 — 최종 확인 판(문정 · 47-3 ⑦) 그대로 ·
+       옛 346 · 347 «십 분 뒤 … 약 N 분간 진행되고 … 식사는 단체 사진 뒤에 안내해 드립니다.» · 옛 348 «십 분 뒤 … 마친 뒤에는 …»(두 문장) 되살리기 금지 */
+  GUEST_PARTS['guest-w-10m-n15-meal'] = [gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.'), gw('예식은 십오 분쯤 이어지고, 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다.'), gw('예식 뒤 식사 장소는 모바일 청첩장의 하객 안내에서 확인하실 수 있습니다.'), gw('자리에 앉아 잠시만 기다려 주세요.')];
+  GUEST_PARTS['guest-w-10m-n20-meal'] = [gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.'), gw('예식은 이십 분쯤 이어지고, 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다.'), gw('예식 뒤 식사 장소는 모바일 청첩장의 하객 안내에서 확인하실 수 있습니다.'), gw('자리에 앉아 잠시만 기다려 주세요.')];
   /* [K3_SHORT_1106] 299s · 345s = 10분 미만 본식 판(시작 예고 + 길이 없는 촬영 예고 ± 식사) */
-  GUEST_PARTS['guest-w-10m-n10-short'] = [GW.ten, GW.nShort]; GUEST_PARTS['guest-w-10m-n10-short-meal'] = [GW.ten, GW.nShort, GW.meal];
+  GUEST_PARTS['guest-w-10m-n10-short'] = [gw('하객 여러분, 십 분 뒤 예식이 시작됩니다.'), GW.nShort, gw('자리에 앉아 잠시만 기다려 주세요.')];   /* [GW10M_MEAL_1205] 348 */ GUEST_PARTS['guest-w-10m-n10-short-meal'] = [GW.ten, GW.nShort, GW.meal];
   /* ★[INFO_SPLIT_200] 5분 전 = 시작 오 분 전 + 확인 경로(식사 날 · 하객 안내 / 현장 디렉터 × 예약 시각) + 사진(하객 안내) ± 온라인(맨 끝) · 식사도 하객 안내도 없는 날은 03 · 314 그대로 */
   /* ★★[PHOTO_ALWAYS_NI02 2026-11-05 이음매 NI02] 사진 올리기 안내는 하객 안내를 끈 예외 예식에도 나간다 — 입장 때는 늘 298 · 5분 전 현장 디렉터 판(331 · 332 · 335 · 336)은
          장소 문장 뒤에 333 의 사진 문장(pUp)을 붙인다(새 녹음 0 · 창고 문장 이어 붙임) · 식사 없는 날은 하객 안내와 상관없이 333 · 334 · 온라인 문장은 늘 맨 끝 ·
@@ -592,7 +607,7 @@
        이 식순의 실제 줄(build) 그대로 · 개식(narr-open) ~ 닫는 인사(narr-close-bow · 목례 박수까지) · 줄마다 녹음 길이(REC_SEC · 없으면 글로 잰 값) + 사람 순간(live.est) + 쉼(gapMs) ·
        10분 미만 판(K3_SHORT_1106)도 같은 자로 · 새 코스가 아니거나(개식 없음) 셈이 안 되면 종전 bodySec 가운데 · 화면 시간(띠 · 계약 범위 RANGE)은 그대로 bodySec(이 셈은 10분 전 판 고르기에만) */
   /* [REC_SEC_TABLE] 나레이션 파일 길이(초 · 소수 한 자리) — node scripts/rec-sec.mjs --write 가 쓴다 · scripts/audit/rec-sec.mjs 가 파일과 대조(손으로 고치지 않는다) */
-  var REC_SEC = {"01_guest-1-arrival":16,"02_guest-2-10min":9.9,"03_guest-3-5min":2.5,"04_guest-4-1min":10.2,"05_entry-A":19.8,"06_entry-B":39.5,"07_entry-C":25.1,"08_entry-D":35.4,"09_entry-E":35.4,"10_entry-F":18.1,"11_narr-welcome-in":4.9,"12_narr-welcome-out":3.4,"13_narr-vow-in":16.2,"14_narr-vow-out":4.2,"15_narr-ring-in":15.9,"16_narr-ring-out":4,"17_narr-valley-wine":7.9,"18_narr-valley-cake":6.4,"19_narr-song":3.8,"20_narr-letter-end":2.1,"21_narr-declare-family-intro":6.7,"22_narr-bless-open":8.4,"23_narr-bless-mid":6.5,"24_narr-bless-end":4.1,"25_narr-bless-end-long":5.4,"26_narr-close":10.8,"27_letter-parent":8.7,"28_letter-each":8.3,"29_letter-both":9.2,"30_declare-1-solemn":13.7,"31_declare-2-warm":11.5,"32_declare-family":9.4,"33_declare-ask-a":6.2,"34_declare-ask-b":16.5,"35_declare-ask-c":5.7,"36_ringwarm-family":16.7,"37_ringwarm-all":16.9,"38_tribute-in":4.4,"39_tribute-out":11.8,"40_toast-toast":10.7,"43_parents-letter":237.3,"44_end-0-photo":3.8,"45_end-1a-farewell":20.7,"46_end-1b-farewell-online":13.5,"47_end-2-goodbye":9,"48_online-3-welcome":3.8,"49_bridge-4-wait-emotion":5.1,"50_bridge-5-wait-setup":5.3,"51_bridge-6-resume":5.6,"52_narr-entry-out":5.8,"54_narr-valley-out":3.5,"55_narr-song-out":5.7,"56_narr-toast-out":2.4,"57_narr-declare-family-out":3.2,"58_narr-free-in":5.4,"59_narr-free-out":6.9,"60_narr-photo-split":2.2,"61_narr-round-open":12.1,"62_narr-online-in":8.5,"63_narr-final-warn":4.4,"64_narr-final-call":2.4,"65_narr-photo-out":5.1,"66_call-family-all":7,"67_call-parents":7,"68_fx-seatrow":4.1,"69_fx-vshape":3.9,"70_fx-clink":3,"71_fx-wave":4.2,"72_fx-surround":3.7,"73_fx-lean":3,"74_fx-clap":2.6,"75_fx-selfie":3.4,"78_fx-count":4.3,"79_narr-entry-out-B":4.6,"80_narr-entry-out-C":6.3,"81_narr-entry-out-D":8,"82_narr-entry-out-E":7.4,"83_narr-entry-out-F":6.7,"84_narr-photo-ask":8.7,"85_narr-photo-send":8.8,"86_narr-round-mid":10.7,"87_narr-toast-none":8,"88_guide-meal":8.7,"89_guest-4-1min-pre":10.2,"90_narr-prevideo-in":3.6,"91_narr-candle-in-mothers-ex2":35.3,"92_narr-candle-in-parents":16.9,"93_narr-candle-in-fathers":15.7,"94_narr-candle-in-others":12.8,"95_narr-candle-out":4.5,"96_declare-clap-a":9,"97_declare-clap-b":7.6,"98_toast-pour-mix":7.1,"99_toast-pour-family":4.8,"100_narr-free-in-video":2.9,"101_narr-free-in-stage":5.4,"102_narr-free-in-gift":3,"103_narr-free-in-speech":10.1,"104_narr-free-out-clap":2.7,"105_narr-free-fail":6.2,"106_tribute-bow-groom":6.1,"108_narr-close-bow":10.7,"109_fx-free":5,"110_end-1c-thanks-nomeal":19.3,"111_bridge-b3-clap-thanks":2.1,"112_bridge-b4-breath":3.8,"113_bridge-b5-video-out":2.3,"114_bridge-b6-lighter":3.5,"115_guest-ex2-1-arrival":14.6,"116_guest-ex2-2-10min":10.9,"117_guest-ex2-3-5min":2.9,"118_guest-ex2-4-1min":10,"119_guest-ex3-1-arrival":14.4,"120_guest-ex3-2-10min":9.1,"121_guest-ex3-3-5min":3.1,"122_guest-ex3-4-1min":7.2,"123_guest-ex4-1-arrival":13.9,"124_guest-ex4-2-10min":11.7,"125_guest-ex4-3-5min":2.5,"126_guest-ex4-4-1min":12,"127_narr-vow-in-b":16.2,"128_narr-prevideo-in-ex2":5.8,"129_narr-prevideo-in-ex3":7.6,"130_narr-prevideo-in-ex4":4.3,"131_narr-table-in":7.2,"132_narr-entry-bow-ex2":24,"133_narr-thanks-in":3.3,"136_narr-declare-in-friend":5.7,"137_narr-open":20.7,"138_narr-candle-bow":16,"139_narr-candle-bow-four":11.9,"140_narr-candle-out-formal":4.5,"141_narr-tribute-name":8,"142_narr-tribute-pair":7,"143_tribute-call":2.7,"144_narr-entry-arrive":6.6,"145_tribute-call-say":3.8,"146_narr-candle-bow-fathers":15.9,"147_narr-candle-bow-others":15.4,"148_narr-open-ex2":23.2,"149_narr-open-ex3":25.3,"150_narr-open-ex4":25.5,"151_narr-candle-in-mothers":15,"152_narr-candle-in-mothers-ex3":19.6,"153_narr-candle-in-mothers-ex4":38.7,"154_narr-candle-in-fathers-ex2":14.7,"155_narr-candle-in-fathers-ex3":19.4,"156_narr-candle-in-parents-ex2":12.6,"157_narr-candle-in-parents-ex3":14.8,"158_narr-candle-in-parents-ex4":25.5,"159_narr-candle-in-others-ex3":19.9,"160_narr-entry-bow":12.8,"161_narr-entry-bow-ex3":27.6,"162_narr-entry-bow-ex4":27.6,"163_narr-vow-in-ex2":15.5,"164_narr-vow-in-ex3":16.7,"165_narr-vow-in-ex4":16.9,"166_narr-vow-in-b-ex2":15.5,"167_narr-vow-in-b-ex3":16.7,"168_narr-vow-in-b-ex4":16.8,"169_narr-ring-in-ex2":17.9,"170_narr-ring-in-ex3":19.8,"171_narr-declare-family-out-ex2":7,"172_narr-bless-mid-ex2":7.7,"173_narr-bless-mid-ex3":14.3,"174_narr-free-in-speech-ex2":3.3,"175_narr-free-in-speech-ex3":4.1,"176_letter-each-ex2":10.2,"177_letter-each-ex3":10.8,"178_narr-letter-end-ex2":7.3,"179_narr-tribute-name-ex2":4.6,"180_narr-tribute-name-ex3":7.8,"181_narr-tribute-name-ex4":4.2,"182_tribute-in-ex3":4,"183_tribute-call-ex3":4.3,"184_tribute-out-ex4":12,"185_narr-close-bow-ex2":13.9,"186_narr-close-bow-ex3":21.4,"187_narr-close-bow-ex4":16.5,"188_toast-toast-ex2":9.9,"189_toast-toast-ex3":8.9,"190_narr-table-in-ex2":16.7,"191_narr-candle-in-fathers-ex4":22.5,"192_narr-candle-in-others-ex2":12.3,"193_narr-ring-in-ex4":21.6,"194_narr-bless-mid-ex4":4,"195_narr-bless-end-ex4":4.2,"196_narr-free-in-speech-ex4":5.1,"197_narr-declare-family-out-ex3":6.6,"198_narr-declare-family-out-ex4":8.4,"199_letter-each-ex4":14,"200_narr-letter-end-ex4":6.5,"202_narr-song-ex2":9,"203_narr-table-in-ex3":13.4,"204_narr-song-ex3":9.9,"205_narr-song-ex4":6.7,"206_narr-bless-end-ex3":6.3,"207_toast-toast-ex4":8.2,"208_narr-welcome-in-ex2":6.8,"209_narr-song-ex5":27.3,"210_narr-song-end":4.1,"211_narr-candle-out-ex2":4.4,"212_narr-candle-out-ex3":7.3,"213_narr-candle-out-ex4":2.5,"214_narr-welcome-in-ex3":28.8,"215_narr-welcome-in-ex4":8.7,"216_narr-ring-out-ex2":10.2,"217_narr-ring-out-ex3":11.8,"218_narr-declare-in-friend-ex2":10.6,"219_narr-close-ex2":10.4,"220_narr-close-ex3":13.5,"221_narr-close-ex4":11.2,"222_narr-table-in-ex4":12.3,"223_narr-table-in-ex5":10.5,"224_narr-candle-in-others-ex4":15,"225_narr-vow-out-ex2":3,"226_narr-vow-out-ex3":10.7,"227_narr-vow-out-ex4":5.7,"228_narr-thanks-in-ex2":20.4,"229_narr-thanks-in-ex3":8.9,"230_narr-declare-in-friend-ex3":11.1,"231_narr-declare-in-friend-ex4":8.8,"232_narr-bless-end-ex2":3.1,"233_letter-parent-ex2":8.6,"234_letter-parent-ex3":13.4,"235_letter-parent-ex4":3.4,"236_tribute-in-ex2":4.6,"237_tribute-in-ex4":4.1,"238_tribute-call-ex2":3.5,"239_tribute-call-ex4":11.4,"240_tribute-call-say-ex2":7.2,"241_tribute-call-say-ex3":8.2,"242_tribute-call-say-ex4":7.3,"243_bridge-b7-entry-ready":4.2,"244_bridge-b8-face-guests":4.5,"245_bridge-b9-declare-seat":5.1,"246_bridge-b10-speech-clap":3.2,"248_bridge-b12-tribute-calm":5.5,"249_bridge-b13-toast-stay":3.5,"250_narr-song-end-friend":3.6,"251_narr-open-ex5":24,"252_narr-entry-bow-ex5":13.7,"253_narr-ring-out-ex9":8.6,"254_narr-tribute-name-ex5":7.6,"255_bridge-b9-declare-seat-end":4.3,"256_tribute-hug":4.3,"257_narr-open-ex6":36.1,"258_narr-entry-bow-ex6":19.2,"259_narr-tribute-name-ex6":6.6,"260_narr-thanks-in-ex4":21.4,"261_narr-prevideo-out":4.3,"262_narr-photo-free":6.3,"263_bridge-b14-candle-name":6.3,"264_narr-photo-upload":6.9,"265_narr-photo-pre":18.6,"266_narr-photo-pre-meal":30.1,"267_narr-declare-in-friend-gdad":4.9,"268_narr-declare-in-friend-bdad":4.8,"269_narr-declare-in-friend-gmom":4.7,"270_narr-declare-in-friend-bmom":4.8,"271_narr-declare-in-friend-ex2-gdad":9.7,"272_narr-declare-in-friend-ex2-bdad":9.8,"273_narr-declare-in-friend-ex2-gmom":9.7,"274_narr-declare-in-friend-ex2-bmom":9.7,"275_narr-declare-in-friend-ex3-gdad":10.6,"276_narr-declare-in-friend-ex3-bdad":10.4,"277_narr-declare-in-friend-ex3-gmom":10.3,"278_narr-declare-in-friend-ex3-bmom":10.5,"279_narr-declare-in-friend-ex4-gdad":8,"280_narr-declare-in-friend-ex4-bdad":8.1,"281_narr-declare-in-friend-ex4-gmom":8,"282_narr-declare-in-friend-ex4-bmom":8,"283_bridge-b9-declare-seat-end-gdad":4.2,"284_bridge-b9-declare-seat-end-bdad":4.2,"285_bridge-b9-declare-seat-end-gmom":4.3,"286_bridge-b9-declare-seat-end-bmom":4.2,"287_narr-closing":14.6,"288_narr-closing-guide":21.1,"289_narr-closing-soft":13.8,"290_narr-closing-soft-guide":21,"291_narr-closing-meal":29.7,"292_narr-closing-nt":8.9,"293_narr-closing-guide-nt":15.5,"294_narr-closing-soft-nt":8.2,"295_narr-closing-soft-guide-nt":15.5,"296_narr-closing-meal-nt":24.2,"297_guest-w-arrival":12.2,"298_guest-w-arrival-guide":20.1,"299_guest-w-10m-n10":8.2,"300_guest-w-10m-n10-mgr":16.1,"301_guest-w-10m-n10-mg":15.5,"302_guest-w-10m-n10-mr":15.3,"303_guest-w-10m-n10-m":15,"304_guest-w-10m-n15":8.7,"305_guest-w-10m-n15-mgr":16.4,"306_guest-w-10m-n15-mg":15.8,"307_guest-w-10m-n15-mr":15.6,"308_guest-w-10m-n15-m":15.3,"309_guest-w-10m-n20":12.4,"310_guest-w-10m-n20-mgr":16.4,"311_guest-w-10m-n20-mg":15.8,"312_guest-w-10m-n20-mr":15.6,"313_guest-w-10m-n20-m":15.3,"314_guest-w-5m-online":8.3,"315_guest-w-1m":6.6,"316_guest-w-1m-online":7.4,"317_after-photo":21.1,"318_after-photo-guide":18.1,"319_after-photo-cafe":21.5,"320_after-photo-cafe-guide":15.7,"321_after-photo-resv-guide":20.8,"322_after-photo-resv":19.2,"323_after-photo-meal-guide":19.6,"324_after-photo-meal":23.7,"325_narr-closing-nt-nc":3.5,"326_narr-closing-guide-nt-nc":10.3,"327_narr-closing-soft-guide-nt-nc":10.3,"328_narr-closing-meal-nt-nc":19,"329_guest-w-5m-mgr":12.1,"330_guest-w-5m-mg":11.5,"331_guest-w-5m-mr":12.3,"332_guest-w-5m-m":12,"333_guest-w-5m-g":7.8,"334_guest-w-5m-mgr-online":17.1,"335_guest-w-5m-mg-online":16.5,"336_guest-w-5m-mr-online":17.3,"337_guest-w-5m-m-online":17,"338_guest-w-5m-g-online":12.8,"339_narr-closing-mealnr":18.2,"340_narr-closing-mealnr-nt":13.7,"341_narr-closing-mealnr-nt-nc":8.3,"342_narr-closing-mealr":22.9,"343_narr-closing-mealr-nt":17.2,"344_narr-closing-mealr-nt-nc":11.8,"345_guest-w-10m-n10-meal":12.6,"346_guest-w-10m-n15-meal":12.6,"347_guest-w-10m-n20-meal":16.4,"348_guest-w-10m-n10-short":7.3,"349_guest-w-10m-n10-short-meal":10.9,"350_narr-welcome-in-face":7.3,"351_midvideo-in-thanks":4.7,"352_midvideo-in-story":5.6,"353_midvideo-in-plain":4.1,"354_midvideo-out-thanks":6.7,"355_midvideo-out-story":4.6,"356_guest-w5-meal":9.1,"357_guest-w5-meal-online":15,"358_bless-one-gf":5.7,"359_bless-one-bf":6.1,"360_bless-one-gm":6.1,"361_bless-one-bm":5.8,"362_bless-first-gf":4.1,"363_bless-first-bf":4.2,"364_bless-first-gm":4,"365_bless-first-bm":4.4,"366_speech-gfr":4.7,"367_speech-bfr":4.4,"368_speech-gfa":4.8,"369_speech-bfa":4.6,"370_speech-cfr":4.8,"371_song-who-gfr":5.5,"372_song-who-bfr":5.2,"373_song-who-gfa":5.4,"374_song-who-bfa":5.4,"375_song-who-cfr":5.8,"376_song-self-g":3.9,"377_song-self-b":3.7,"378_song-self-c":3.3,"379_speech-none":5.3,"380_song-none":3.3,"381_clap-speech":3.3,"382_clap-song":2.4,"383_clap-self":2.9,"384_narr-vow-in-face":11.6,"385_narr-open-online":21.5,"386_narr-close-bow-online":15.6,"387_narr-close-bow-ex2-online":18.9,"388_narr-close-bow-ex3-online":26.3,"389_narr-close-bow-ex4-online":21.4};   // [REC_SEC_DATA]
+  var REC_SEC = {"01_guest-1-arrival":13.3,"02_guest-2-10min":10.2,"03_guest-3-5min":2.5,"04_guest-4-1min":12.1,"05_entry-A":19.8,"06_entry-B":26.9,"07_entry-C":21,"08_entry-D":35.4,"09_entry-E":25,"10_entry-F":17.2,"11_narr-welcome-in":4.9,"12_narr-welcome-out":3.4,"13_narr-vow-in":16.2,"14_narr-vow-out":4.2,"15_narr-ring-in":15.9,"16_narr-ring-out":4,"17_narr-valley-wine":7.9,"18_narr-valley-cake":6.4,"19_narr-song":3.8,"20_narr-letter-end":3.6,"21_narr-declare-family-intro":6.7,"22_narr-bless-open":8.4,"23_narr-bless-mid":5.8,"24_narr-bless-end":4.1,"25_narr-bless-end-long":5.4,"26_narr-close":10.8,"27_letter-parent":8.7,"28_letter-each":8.3,"29_letter-both":9.2,"30_declare-1-solemn":13.7,"31_declare-2-warm":11.5,"32_declare-family":9.4,"33_declare-ask-a":6.2,"34_declare-ask-b":16.5,"35_declare-ask-c":5.7,"36_ringwarm-family":16.7,"37_ringwarm-all":16.9,"38_tribute-in":4.4,"39_tribute-out":11,"40_toast-toast":20.3,"43_parents-letter":237.3,"44_end-0-photo":3.8,"45_end-1a-farewell":20.7,"46_end-1b-farewell-online":13.5,"47_end-2-goodbye":9,"48_online-3-welcome":3.8,"49_bridge-4-wait-emotion":5.1,"50_bridge-5-wait-setup":5.3,"51_bridge-6-resume":5.6,"52_narr-entry-out":5.8,"54_narr-valley-out":3.5,"55_narr-song-out":5.7,"56_narr-toast-out":2.4,"57_narr-declare-family-out":6.1,"58_narr-free-in":5.4,"59_narr-free-out":6.9,"60_narr-photo-split":2.2,"61_narr-round-open":12.1,"62_narr-online-in":8.5,"63_narr-final-warn":4.4,"64_narr-final-call":2.4,"65_narr-photo-out":5.1,"66_call-family-all":7,"67_call-parents":7,"68_fx-seatrow":4.1,"69_fx-vshape":3.9,"70_fx-clink":3,"71_fx-wave":4.2,"72_fx-surround":3.7,"73_fx-lean":3,"74_fx-clap":2.6,"75_fx-selfie":3.4,"78_fx-count":4.3,"79_narr-entry-out-B":4.6,"80_narr-entry-out-C":6.3,"81_narr-entry-out-D":8,"82_narr-entry-out-E":7.4,"83_narr-entry-out-F":6.7,"84_narr-photo-ask":8.9,"85_narr-photo-send":8.8,"86_narr-round-mid":10.7,"87_narr-toast-none":8,"88_guide-meal":8.7,"89_guest-4-1min-pre":10.2,"90_narr-prevideo-in":3.7,"91_narr-candle-in-mothers-ex2":30.2,"92_narr-candle-in-parents":16.9,"93_narr-candle-in-fathers":11.7,"94_narr-candle-in-others":9.5,"95_narr-candle-out":4.2,"96_declare-clap-a":9,"97_declare-clap-b":7.6,"98_toast-pour-mix":7.1,"99_toast-pour-family":4.8,"100_narr-free-in-video":2.9,"101_narr-free-in-stage":5.4,"102_narr-free-in-gift":3,"103_narr-free-in-speech":7.4,"104_narr-free-out-clap":2.7,"105_narr-free-fail":6.2,"106_tribute-bow-groom":6.1,"108_narr-close-bow":24,"109_fx-free":5,"110_end-1c-thanks-nomeal":19.3,"111_bridge-b3-clap-thanks":2.1,"112_bridge-b4-breath":3.8,"113_bridge-b5-video-out":2.3,"114_bridge-b6-lighter":3.5,"115_guest-ex2-1-arrival":14.6,"116_guest-ex2-2-10min":10.9,"117_guest-ex2-3-5min":2.9,"118_guest-ex2-4-1min":10,"119_guest-ex3-1-arrival":14.4,"120_guest-ex3-2-10min":9.1,"121_guest-ex3-3-5min":3.1,"122_guest-ex3-4-1min":7.2,"123_guest-ex4-1-arrival":13.9,"124_guest-ex4-2-10min":11.7,"125_guest-ex4-3-5min":2.5,"126_guest-ex4-4-1min":12,"127_narr-vow-in-b":16.2,"128_narr-prevideo-in-ex2":5.8,"129_narr-prevideo-in-ex3":9.9,"130_narr-prevideo-in-ex4":4.3,"131_narr-table-in":10.8,"132_narr-entry-bow-ex2":18.9,"133_narr-thanks-in":3.3,"136_narr-declare-in-friend":5.7,"137_narr-open":21.6,"138_narr-candle-bow":21.4,"139_narr-candle-bow-four":11.9,"140_narr-candle-out-formal":4.5,"141_narr-tribute-name":8.2,"142_narr-tribute-pair":7,"143_tribute-call":2.7,"144_narr-entry-arrive":5.8,"145_tribute-call-say":7.3,"146_narr-candle-bow-fathers":15.5,"147_narr-candle-bow-others":17.8,"148_narr-open-ex2":23.1,"149_narr-open-ex3":23.7,"150_narr-open-ex4":23.8,"151_narr-candle-in-mothers":19.2,"152_narr-candle-in-mothers-ex3":27.6,"153_narr-candle-in-mothers-ex4":35,"154_narr-candle-in-fathers-ex2":19.9,"155_narr-candle-in-fathers-ex3":15,"156_narr-candle-in-parents-ex2":12.6,"157_narr-candle-in-parents-ex3":14.8,"158_narr-candle-in-parents-ex4":25.5,"159_narr-candle-in-others-ex3":15.5,"160_narr-entry-bow":11.9,"161_narr-entry-bow-ex3":27.6,"162_narr-entry-bow-ex4":27.6,"163_narr-vow-in-ex2":15.2,"164_narr-vow-in-ex3":16.7,"165_narr-vow-in-ex4":14.8,"166_narr-vow-in-b-ex2":15.5,"167_narr-vow-in-b-ex3":16.7,"168_narr-vow-in-b-ex4":16.8,"169_narr-ring-in-ex2":17.9,"170_narr-ring-in-ex3":21.4,"171_narr-declare-family-out-ex2":8.2,"172_narr-bless-mid-ex2":6.4,"173_narr-bless-mid-ex3":14.3,"174_narr-free-in-speech-ex2":3.3,"175_narr-free-in-speech-ex3":4.6,"176_letter-each-ex2":8.8,"177_letter-each-ex3":9.7,"178_narr-letter-end-ex2":4.3,"179_narr-tribute-name-ex2":4.6,"180_narr-tribute-name-ex3":7.8,"181_narr-tribute-name-ex4":4.2,"182_tribute-in-ex3":4,"183_tribute-call-ex3":4.3,"184_tribute-out-ex4":10,"185_narr-close-bow-ex2":13.9,"186_narr-close-bow-ex3":21.4,"187_narr-close-bow-ex4":16.5,"188_toast-toast-ex2":13.1,"189_toast-toast-ex3":8.9,"190_narr-table-in-ex2":16.7,"191_narr-candle-in-fathers-ex4":18.7,"192_narr-candle-in-others-ex2":9.4,"193_narr-ring-in-ex4":21.3,"194_narr-bless-mid-ex4":4,"195_narr-bless-end-ex4":4.2,"196_narr-free-in-speech-ex4":5.1,"197_narr-declare-family-out-ex3":6.6,"198_narr-declare-family-out-ex4":8.4,"199_letter-each-ex4":14,"200_narr-letter-end-ex4":6.5,"202_narr-song-ex2":9,"203_narr-table-in-ex3":13.4,"204_narr-song-ex3":9.9,"205_narr-song-ex4":6.7,"206_narr-bless-end-ex3":5.9,"207_toast-toast-ex4":8.2,"208_narr-welcome-in-ex2":6.8,"209_narr-song-ex5":28.9,"210_narr-song-end":4.1,"211_narr-candle-out-ex2":4.7,"212_narr-candle-out-ex3":6.5,"213_narr-candle-out-ex4":2.5,"214_narr-welcome-in-ex3":28.8,"215_narr-welcome-in-ex4":8.7,"216_narr-ring-out-ex2":10.2,"217_narr-ring-out-ex3":11.8,"218_narr-declare-in-friend-ex2":10.6,"219_narr-close-ex2":10.4,"220_narr-close-ex3":13.5,"221_narr-close-ex4":11.2,"222_narr-table-in-ex4":12.3,"223_narr-table-in-ex5":10.5,"224_narr-candle-in-others-ex4":10.9,"225_narr-vow-out-ex2":3,"226_narr-vow-out-ex3":9.9,"227_narr-vow-out-ex4":5.7,"228_narr-thanks-in-ex2":20.4,"229_narr-thanks-in-ex3":8.9,"230_narr-declare-in-friend-ex3":11.1,"231_narr-declare-in-friend-ex4":8.8,"232_narr-bless-end-ex2":3.1,"233_letter-parent-ex2":7.6,"234_letter-parent-ex3":12,"235_letter-parent-ex4":3.4,"236_tribute-in-ex2":4.6,"237_tribute-in-ex4":4,"238_tribute-call-ex2":3.5,"239_tribute-call-ex4":11.4,"240_tribute-call-say-ex2":7.2,"241_tribute-call-say-ex3":8.2,"242_tribute-call-say-ex4":7.3,"243_bridge-b7-entry-ready":4.2,"244_bridge-b8-face-guests":4.5,"245_bridge-b9-declare-seat":5.1,"246_bridge-b10-speech-clap":9.6,"248_bridge-b12-tribute-calm":6,"249_bridge-b13-toast-stay":3.5,"250_narr-song-end-friend":7.6,"251_narr-open-ex5":24,"252_narr-entry-bow-ex5":12.7,"253_narr-ring-out-ex9":8.6,"254_narr-tribute-name-ex5":7.6,"255_bridge-b9-declare-seat-end":3.1,"256_tribute-hug":4.3,"257_narr-open-ex6":36.4,"258_narr-entry-bow-ex6":18.3,"259_narr-tribute-name-ex6":8.8,"260_narr-thanks-in-ex4":21.4,"261_narr-prevideo-out":4.3,"262_narr-photo-free":6.3,"263_bridge-b14-candle-name":6.3,"264_narr-photo-upload":7.7,"265_narr-photo-pre":18.6,"266_narr-photo-pre-meal":30.1,"267_narr-declare-in-friend-gdad":4.9,"268_narr-declare-in-friend-bdad":8.1,"269_narr-declare-in-friend-gmom":4.7,"270_narr-declare-in-friend-bmom":4.8,"271_narr-declare-in-friend-ex2-gdad":9.7,"272_narr-declare-in-friend-ex2-bdad":9.8,"273_narr-declare-in-friend-ex2-gmom":9.7,"274_narr-declare-in-friend-ex2-bmom":9.7,"275_narr-declare-in-friend-ex3-gdad":10.6,"276_narr-declare-in-friend-ex3-bdad":10.4,"277_narr-declare-in-friend-ex3-gmom":10.3,"278_narr-declare-in-friend-ex3-bmom":10.5,"279_narr-declare-in-friend-ex4-gdad":8,"280_narr-declare-in-friend-ex4-bdad":8.1,"281_narr-declare-in-friend-ex4-gmom":8,"282_narr-declare-in-friend-ex4-bmom":8,"283_bridge-b9-declare-seat-end-gdad":4.2,"284_bridge-b9-declare-seat-end-bdad":4.2,"285_bridge-b9-declare-seat-end-gmom":4.3,"286_bridge-b9-declare-seat-end-bmom":4.2,"287_narr-closing":14.6,"288_narr-closing-guide":21.1,"289_narr-closing-soft":13.8,"290_narr-closing-soft-guide":21,"291_narr-closing-meal":29.7,"292_narr-closing-nt":8.9,"293_narr-closing-guide-nt":15.5,"294_narr-closing-soft-nt":8.2,"295_narr-closing-soft-guide-nt":15.5,"296_narr-closing-meal-nt":24.2,"297_guest-w-arrival":15,"298_guest-w-arrival-guide":20.1,"299_guest-w-10m-n10":8.2,"300_guest-w-10m-n10-mgr":16.1,"301_guest-w-10m-n10-mg":15.5,"302_guest-w-10m-n10-mr":15.3,"303_guest-w-10m-n10-m":15,"304_guest-w-10m-n15":8.7,"305_guest-w-10m-n15-mgr":16.4,"306_guest-w-10m-n15-mg":15.8,"307_guest-w-10m-n15-mr":15.6,"308_guest-w-10m-n15-m":15.3,"309_guest-w-10m-n20":14.3,"310_guest-w-10m-n20-mgr":16.4,"311_guest-w-10m-n20-mg":15.8,"312_guest-w-10m-n20-mr":15.6,"313_guest-w-10m-n20-m":15.3,"314_guest-w-5m-online":8.3,"315_guest-w-1m":6.6,"316_guest-w-1m-online":7.4,"317_after-photo":21.1,"318_after-photo-guide":18.1,"319_after-photo-cafe":21.5,"320_after-photo-cafe-guide":15.7,"321_after-photo-resv-guide":20.8,"322_after-photo-resv":19.2,"323_after-photo-meal-guide":19.6,"324_after-photo-meal":29.6,"325_narr-closing-nt-nc":3.5,"326_narr-closing-guide-nt-nc":10.3,"327_narr-closing-soft-guide-nt-nc":10.3,"328_narr-closing-meal-nt-nc":19,"329_guest-w-5m-mgr":12.1,"330_guest-w-5m-mg":11.5,"331_guest-w-5m-mr":12.3,"332_guest-w-5m-m":12,"333_guest-w-5m-g":7.8,"334_guest-w-5m-mgr-online":17.1,"335_guest-w-5m-mg-online":16.5,"336_guest-w-5m-mr-online":17.3,"337_guest-w-5m-m-online":17,"338_guest-w-5m-g-online":12.8,"339_narr-closing-mealnr":18.2,"340_narr-closing-mealnr-nt":13.7,"341_narr-closing-mealnr-nt-nc":8.3,"342_narr-closing-mealr":22.9,"343_narr-closing-mealr-nt":17.2,"344_narr-closing-mealr-nt-nc":11.8,"345_guest-w-10m-n10-meal":12.6,"346_guest-w-10m-n15-meal":19.5,"347_guest-w-10m-n20-meal":19.2,"348_guest-w-10m-n10-short":11.2,"349_guest-w-10m-n10-short-meal":10.9,"350_narr-welcome-in-face":7.3,"351_midvideo-in-thanks":4.7,"352_midvideo-in-story":5.6,"353_midvideo-in-plain":4.1,"354_midvideo-out-thanks":4.6,"355_midvideo-out-story":4.6,"356_guest-w5-meal":9.1,"357_guest-w5-meal-online":15,"358_bless-one-gf":5.7,"359_bless-one-bf":5.9,"360_bless-one-gm":6,"361_bless-one-bm":6,"362_bless-first-gf":4.1,"363_bless-first-bf":3.3,"364_bless-first-gm":3.4,"365_bless-first-bm":4.4,"366_speech-gfr":4.7,"367_speech-bfr":4.4,"368_speech-gfa":4.8,"369_speech-bfa":4.6,"370_speech-cfr":4.7,"371_song-who-gfr":5.8,"372_song-who-bfr":5.7,"373_song-who-gfa":5.7,"374_song-who-bfa":5.7,"375_song-who-cfr":6,"376_song-self-g":3.9,"377_song-self-b":3.7,"378_song-self-c":3.3,"379_speech-none":4.8,"380_song-none":3.3,"381_clap-speech":3.3,"382_clap-song":2.4,"383_clap-self":2.9,"384_narr-vow-in-face":14,"385_narr-open-online":21.2,"386_narr-close-bow-online":22.8,"387_narr-close-bow-ex2-online":18.9,"388_narr-close-bow-ex3-online":26.1,"389_narr-close-bow-ex4-online":21.2,"390_guest-w-arrival-host":7};   // [REC_SEC_DATA]
   var _recPass = 0, _recMemo = {}, _recN = 0;
   function bodyRecSec(S) {
     if (_recPass || !S || !(D.COURSES[S.course] && D.COURSES[S.course].open)) return null;
@@ -932,11 +947,11 @@
   var GADD = { welcome: 1, bless: 1, letter: 1, tribute: 1, toast: 1, free: 1 };   // [RINGWARM_RETIRED] ringwarm 제거 · [SONG_RETIRED] song 제거 · [WINE_RETIRED] valley 제거
   /* ★★[EST_TRUE_1031 2026-10-31 BGM 섹션 · GPT 2라운드 검증] 행동별 실제 시간(live.est)
        두 분이 적어 둔 글이 있으면 그 글 길이(음절 ÷ 4 + 5초 · 분당 240음절 · RitualOpen.textSec) · 없으면 종전 값 ·
-       단체 사진 앞으로 모임 = 하객 수(20명 이하 60 · 30명 75 · 40명 90 · 사이는 선형 · 칸이 없거나 비면 정원 30명) */
+       단체 사진 앞으로 모임 = 하객 수(20명 이하 60 · 30명 75 · 40명 90 · 사이는 선형 · 칸이 없거나 비면 정원 35명 [CAP35_GATHER_1129]) */
   function txSec(S, k, d) { var v = O.textSec ? O.textSec(S, k) : 0; return v || d; }
   /* ★[EST_TRUE_1031 GATHER_FIXED] 단체 사진 모임 = 하객 30명 기준 75초. 하객 수는 아직 빌더 · 미리듣기 · 콘솔 어디서도 엔진에 안 넘어온다
      (S.guestN 을 읽으면 미리듣기 KEYS 검사 [PREVIEW_KEYS] 가 «값을 만드는 곳 없음»으로 막는다). 넘기는 곳이 생기면 그때 KEYS · INJECT 와 함께 늘린다. */
-  function gatherSec(S) { return 75; }
+  function gatherSec(S) { return 83; }   /* ★[CAP35_GATHER_1129 J-1129-167] 정원 30 → 35명(2026-11-22 결정) — 위 선형식(20명 60 · 30명 75 · 40명 90)으로 35명 = 82.5 → 83초 · 옛 30명 기준 75 */
   var RANK = { guest: 0, entry: 10, welcome: 20, bless: 25, vow: 30, ringwarm: 35, ring: 40, declare: 50, letter: 60, tribute: 65, valley: 70, free: 75, song: 80, toast: 85 };
   function isGAdd(S, k) {
     var c = D.COURSES[S.course];
@@ -981,6 +996,9 @@
   /* [MID17_ENGINE 2026-11-07] 식전 영상 소개 슬러그 한 곳 — 두 분 목소리 판은 90 자리(두 분 소리 · 없으면 90 나레이션) · 스튜디오 나레이션 판만 예시(S.pvEx 1 · 2 → 128 · 129 · [PV_EX_NAR]) ·
        식전 영상(prevideo)과 식중 영상(free 영상 갈래 · 129 겹침)이 같은 값을 본다 */
   function pvSlugOf(S) { var px = (S && S.pvVoice === 'couple') ? 0 : (+(S && S.pvEx) || 0); return px ? 'narr-prevideo-in-ex' + (px + 1) : 'narr-prevideo-in'; }
+  /* ★[DECL_ENGINE_1205] 성혼 선언 «나레이션으로» 스위치 · 글 · 소리 자리 = assets/decl-nar.js 한 곳(브라우저 window.ME_DECL_NAR · Node require) */
+  function dnNar() { try { if (typeof window !== 'undefined' && window.ME_DECL_NAR) return window.ME_DECL_NAR; if (typeof module !== 'undefined' && module.exports && typeof require === 'function') return require('./decl-nar.js'); } catch (e) {} return null; }
+  function declNarr(S) { var N = dnNar(); return !!(S && S.declHow === 'narr' && N && N.on && N.on()); }
   function cue(o) {
     var c = {
       slug: o.slug || '', no: o.slug ? noOf(o.slug) : '', file: o.slug ? fileOf(o.slug) : '',
@@ -1351,6 +1369,23 @@
       /* ★★[DECLARE_ANYONE 2026-10-12 사장님 «특정한 인물을 넣어 놓지는 말자» · «낭독자는 지정해야 하는 건 맞아 · 나레이션이 안 하기 때문에»]
          읽는 분 = 두 분이 «읽어 주실 분» 칸에 적은 글(S.declareWho · O.declBy) — 칩 · 고정 목록 없음. 여는 말은 누가 읽든 하나(136 «신랑 신부가 부탁드린 분께서»).
          적은 이름은 대본 · 콘솔(디렉터가 마이크와 카드를 건넬 분)에만 쓰고 나레이션은 부르지 않는다(녹음된 소리라 이름을 말할 수 없다). */
+      /* ★★[DECL_ENGINE_1205 J-1129-201 · 1-0 12/05 10:07 · 10:09(6-0 큐 꼴 확정) · 10:10] «나레이션으로»(S.declHow 'narr' · 스위치 ME_DECL_NAR.ON 켜짐)면
+           사람 판 여는 말(136 · 호칭 판)과 낭독(live)을 걷고 고른 안 한 파일만 튼다 → 마무리 57(박수) 그대로.
+           큐 = slug 'narr-declare-pick'(고정 · 이름판 dn 열쇠가 이 슬러그에 물린다) · c.src = assets/audio/declare/narr-{안}.mp3(나레이션 폴더 밖이라 src 직접 · c.file 없음 · 콘솔 · 예식 팩이 c.src 를 먼저 본다)
+           안 = S.declPick 이 A · B · D · E · F 중 하나면 그것 · 아니면(빈 값 · 옛 'C') 'A'([DECL_FIVE_1204] · [DECL_DEF_A_1204]) · 글 = 이름 없는 판(소리와 같은 글).
+           자리로 이음말(255 · 283 ~ 286)은 아래 이음 두 곳에서 뺀다(읽은 분이 없다). 스위치가 꺼져 있으면 지금 사람 판 그대로. */
+      if (declNarr(S)) {
+        var N = dnNar(), pk = (N.ORDER || []).indexOf(S.declPick) > -1 ? S.declPick : 'A', P = N.PICKS[pk] || {};
+        var nc = cue({ k: 'declare', blockN: '성혼 선언', slug: 'narr-declare-pick', name: '성혼 선언 · 나레이션(' + (P.nm || pk) + ')',
+          text: N.textOf(pk, {}), est: P.sec || 0, pick: '나레이션 · ' + pk + ' ' + (P.nm || ''), duck: PARAM.duckOff,   /* [BGM_FIX_1030] 선언은 음악 없이 — 사람 판과 같다 */
+          note: '나레이션 성혼 선언(고른 안 한 파일) · 이름판이 확인됐으면 콘솔이 그 파일로' });
+        nc.file = ''; nc.no = ''; nc.src = (N.AUDIO_DIR ? '/' + N.AUDIO_DIR : '/assets/audio/declare/') + 'narr-' + pk + '.mp3'; nc.declPick = pk;
+        return [nc, cue({
+          k: 'declare', blockN: '성혼 선언', slug: 'narr-declare-family-out', name: '성혼 선언 마무리',
+          text: D.NARR.declareFamilyOut, duck: PARAM.duckOff,
+          live: (function () { var a = applause('하객 박수 · 두 사람이 부부가 되었다', PARAM.declare.applauseMs / 1000); a.upMs = PARAM.declare.toLetterMs; return a; })()
+        })];
+      }
       var w = O.declBy(S);
       var who = w || '선언하실 분';
       var slug = 'narr-declare-in-friend';
@@ -1744,6 +1779,60 @@
   /* 바꾼 여는 말 뒤 1.25초 사슬 박수 한 줄(릴스 방 ROLE_FOLLOW_1117 · 대표님 A1 · B1 · C1) — 축사 381 · 축가 382 · 두 분 직접 383 */
   function roleClapOf(s4) { return !s4 ? '' : /^speech-/.test(s4) ? 'clap-speech' : /^song-self-/.test(s4) ? 'clap-self' : 'clap-song'; }
 
+  /* ★★[MC_HOST_ENGINE_1205 J-1205-03 · 1-0 15:48 · 16:26 · 6-0 과 맞춘 셋 · 대표님 13:18 «추천대로» 방송 목록 · docs operations/narration/사회자_대본_1205.md]
+       지인 사회자 날(S.mc 가 «지인» · «개인 섭외» · «지인 사회자» = admin admMcLabel 과 같은 말 · 사회자 이름 칸 = S.mcName) 당일 콘솔만(새 코스) —
+       방송 유지 = 입장 때 390(297 문장 1 뺀 판) + 264 사진 올리기 · 10분 전 안내(309 · 346 ~ 348 · 두 분 목소리 판이면 그 소리) · 촬영 뒤 안내(324 · 317 · after-photo 판).
+       그 밖의 소리 줄은 «사회자 읽음» 사람 구간 — 소리 없는 동작 큐(act · actId 'mc-read')에 글 그대로 · 사회자가 읽는 동안 음악은 그 줄 크기 그대로 · 다 읽으면 디렉터 GO.
+       그 줄 뒤에 붙던 음향(post · 박수 · 영상 · 정적)과 사람 구간(live)은 GO 뒤 따로 한 큐(actId 'mc-after')로 — 사회자 말과 박수 효과음이 겹치지 않는다.
+       287(마무리)도 빼지 않고 사회자 읽음 → 단체 사진(동작 큐) → 324(식사 없으면 317) 디렉터 GO · 콘솔 새 규칙 없음(act 는 END_FLOW_1030 그대로) · 미리 듣기 · 옛 코스는 그대로 */
+  var MC_HOST = { '지인': 1, '개인 섭외': 1, '지인 사회자': 1 };
+  function mcHost(S) { return !!(S && MC_HOST[String(S.mc || '').trim()]); }
+  function mcKeep(c) { var s = c.slug || '';
+    return c.k === 'guest' && c.atMin === -10 || s === 'narr-photo-upload' || s === 'guest-w-arrival-host' || /^after-photo/.test(s); }
+  function mcAfterName(c) { var L = c.live, P = c.post || [];
+    if (L) return L.applause ? '박수' : /영상/.test(L.t || '') && /상영/.test(L.t || '') ? '영상 틀기' : c.name;
+    if (P.some(function (x) { return x.music === 'next'; })) return '음악 바뀜';
+    var m = P.filter(function (x) { return x.music === 'to'; })[0];
+    return m && m.v <= -60 ? '정적' : m ? '음악 올림' : c.name; }
+  function mcHostCues(cues, S) {
+    var out = [], who = '사회자' + (S.mcName ? ' ' + String(S.mcName).trim() + ' 님이' : '가'), arr = false;
+    var recSec = function (c) { var f = String(c.file || '').replace(/\.mp3$/, ''); return REC_SEC[f] != null ? REC_SEC[f] : (c.est || sylSec(c.text)); };
+    cues.forEach(function (c) {
+      /* 입장 때 첫 하객 맞이(298 · 297 · 두 분 목소리 판) = 390 혼자 · 2분 반복(298 과 같은 repeatMs) — 1-0 16:47 ② «390 → 264 사슬 풀기» */
+      if (!arr && c.k === 'guest' && c.atMin == null) { arr = true;
+        var h = cue({ k: 'guest', blockN: c.blockN, slug: 'guest-w-arrival-host', name: c.name, text: EXTRA['guest-w-arrival-host'], duck: c.duck, fire: c.fire || 'manual', hint: c.hint, repeatMs: c.repeatMs || PARAM.guestRepeatMs,
+          note: '2분마다 다시 · 10분 전 안내가 시작되면 멈춰요' });   /* 진행자 화면에 보이는 말 — 슬러그 · 표식은 주석에만(6-0 17:13 [MC_NOTE_PLAIN_1205]) · 입장 때 안내(«미리 준비한 목소리로 안내» 문장 뺀 판) */
+        h.est = recSec(h); h.mcKeep = 1; out.push(h); return; }
+      /* 264 사진 올리기 = 10분 전 안내(309 · 346 ~ 348) 바로 뒤 사슬로 한 번 — 1-0 16:47 ② */
+      if (c.k === 'guest' && c.atMin === -10 && (c.file || c.src)) { c.mcKeep = 1; out.push(c);
+        var u = cue({ k: 'guest', blockN: c.blockN, slug: 'narr-photo-upload', name: '사진 올리기 안내', text: EXTRA['narr-photo-upload'], duck: c.duck, fire: 'chain',
+          note: '10분 전 안내 바로 뒤 한 번' });   /* [MC_NOTE_PLAIN_1205] */
+        u.est = recSec(u); u.mcKeep = 1; out.push(u); return; }
+      if (c.act || !(c.file || c.src) || mcKeep(c)) { if (mcKeep(c)) c.mcKeep = 1; out.push(c); return; }
+      var tail = !!(c.live || (c.post && c.post.length)), sec = recSec(c);
+      var r = { slug: '', no: '', file: '', name: c.name, text: c.text || '', est: 0, duck: c.duck, k: c.k, blockN: c.blockN, pick: c.pick || '', own: false,
+        fire: c.fire, atMin: c.atMin, gapMs: c.gapMs || 0, goLeadMs: c.goLeadMs || 0, hint: c.hint || '', note: '',   /* [MC_NOTE_PLAIN_1205 6-0 17:13] 진행자 화면에 슬러그 · 표식을 띄우지 않는다 — live.t «사회자 … 님이 읽음»이 같은 말 · 원래 소리는 mcRead 에 */
+        alt: null, act: true, actId: 'mc-read', mcRead: c.ex || c.slug || '', repeatMs: 0, endHold: false, rescue: null, post: [],
+        live: { t: who + ' 읽음', est: sec, self: false, doing: 'say', duck: c.duck, mc: true, hintNext: '사회자가 다 읽으면' } };
+      ['fadeMs', 'fadeWith', 'leadDb', 'atSec', 'ord'].forEach(function (key) { if (c[key] != null) r[key] = c[key]; });
+      out.push(r);
+      if (!tail) return;
+      c.slug = ''; c.no = ''; c.file = ''; delete c.src; delete c.ex; c.text = ''; c.est = 0; c.act = true; c.actId = 'mc-after'; c.alt = null; c.own = false;
+      c.fire = 'manual'; c.hint = '사회자 말 끝나면 GO'; c.gapMs = 0; c.goLeadMs = 0; delete c.leadDb; delete c.fadeWith; c.atMin = null; c.repeatMs = 0;
+      /* ★[MC_AFTER_NAME_1205 1-0 17:14 · 6-0 17:13] GO 한 번 더는 맞다(사회자 말 끝 → 디렉터가 음향 시작) — 카드 이름은 그 소리로:
+           박수(live.applause) · 영상 틀기(영상 상영 live) · 사람 구간 없이 음향만이면 정적(음악을 거의 끔) · 음악 바뀜(다음 곡) · 음악 올림 · 그 밖의 사람 구간은 순간 이름 그대로 */
+      c.name = mcAfterName(c); c.mcAfter = 1;
+      /* ★[MC_ENTRY_SONG_1205 1-0 16:50 ① (나) · 6-0 16:49] 입장 — 사회자 «신랑 신부, 입장!» 읽음 → GO 뒤 이 큐가 입장 곡 장면을 연다:
+           k 'entry' · slug 'entry-'+S.entry(콘솔 esdMain 이 찾는 열쇠) · songOnly(목소리 없이 곡 · 문 열림 · 줄임 = 6-3 콘솔 갈래) · 소리 주소 없음 */
+      if (r.mcRead === 'entry-' + (S.entry || 'A') || (c.k === 'entry' && /^entry-[A-F]$/.test(r.mcRead))) { c.k = 'entry'; c.slug = 'entry-' + (S.entry || 'A'); c.songOnly = true; }
+      out.push(c);
+    });
+    /* 사회자 읽음 뒤 사슬로 붙던 줄은 디렉터 GO(CUE_FIRE_RULE «앞 큐에 사람 구간이 있으면 수동»과 같은 뜻) · idx 다시 */
+    for (var i = 0; i < out.length; i++) { var p = out[i - 1];
+      if (p && p.actId === 'mc-read' && out[i].fire === 'chain') { out[i].fire = 'manual'; out[i].hint = p.live.hintNext; out[i].gapMs = 0; }
+      out[i].idx = i; }
+    return out; }
+
   // ── 본체
   function build(S0, opts) {
     opts = opts || {};
@@ -1839,8 +1928,8 @@
         /* ★★[DECL_TITLE_1031 검토 174 4] 글자 추측(«아버 · 어머 · 부모»)을 걷었다 — «아버지 친구»도 같은 분으로 봐서 자리 안내가 빠졌다(GPT 큐 생성으로 확인).
              바로 다음이 덕담이면 묻는다(S.declBless · declBlessOf): 네 → 자리로 생략 · 그분이 첫 덕담 / 아니요 · 안 고름 → 자리로(호칭 판 · 그 밖의 분 255) → 귀석 · 마이크 전달 → 디렉터 GO.
              다음이 덕담이 아니면 늘 자리로 → 귀석까지 디렉터 GO 로 기다린다. ★옛 «비어 있으면 바로 덕담»(COMBO_171 C02 의 빈 칸 갈래)은 추정이라 걷었다(사장님 «미선택 → 추정하지 않음») */
-        var _declStay = bc.k === 'declare' && bn.k === 'bless' && O.declBlessOf && O.declBlessOf(S) === 'yes';
-        if (slugB === 'bridge-b3-clap-thanks' && !_declStay) { _more.push('bridge-b9-declare-seat-end'); bn.fire = 'manual'; bn.hint = bn.k === 'bless' ? '선언하신 분이 자리로 돌아가고 마이크가 부모님께 넘어가면' : '선언하신 분이 자리로 돌아가면'; }
+        var _declStay = bc.k === 'declare' && bn.k === 'bless' && !declNarr(S) && O.declBlessOf && O.declBlessOf(S) === 'yes';   /* [DECL_ENGINE_1205] 나레이션 판은 읽은 분이 없다 */
+        if (slugB === 'bridge-b3-clap-thanks' && !_declStay && !declNarr(S)) { _more.push('bridge-b9-declare-seat-end'); bn.fire = 'manual'; bn.hint = bn.k === 'bless' ? '선언하신 분이 자리로 돌아가고 마이크가 부모님께 넘어가면' : '선언하신 분이 자리로 돌아가면'; }
         if (_declStay) bn.note = (bn.note ? bn.note + ' · ' : '') + '첫 덕담 · 성혼 선언을 읽으신 ' + O.declBy(S) + '께서 그 자리에서 이어서(마이크 그대로)';   // [DECL_TITLE_1031] 네
         /* ★[B2_FIX_NA_35 2026-11-06 재검증 재수정] 축사 → 축가는 축가 여는 말이 박수를 청해도(«따뜻하게» · «다정하게») 246 «축사해 주신 분께 박수 부탁드립니다.» + 박수를 먼저 —
              여는 말의 박수는 축가 몫이라 축사하신 분 박수가 빠졌다 · 기존 녹음 246 · 그 밖의 다음 순간은 ⑤ 그대로(바로 뒤 줄이 박수를 청하면 뺀다) */
@@ -1858,7 +1947,9 @@
              NARR_GO ⑤(영상 뒤 263 걷기 · 여는 말 3초)는 이 결정이 덮는다 · 고른 여는 말이 «이제 …»로 열거나 글 안에서 «화촉 · 촛불»을 말해도(91) 영상 뒤는 263 으로 순서 이름을 먼저(영상 받는 말 261 이 빠져 순서를 알리는 줄이 이것뿐) · 첫 문장부터 «촛불»이면(93) 5초 안 두 번이라 종전대로 뺀다 ·
              개식 바로 뒤(영상 없는 날)는 종전 그대로(BRIDGE_OPEN · B14_SKIP_CANDLE) */
         var _b14Pv = bc.k === 'prevideo';
-        if (bn.k === 'candle' && bc.k !== 'candle' && (_b14Pv || !BRIDGE_OPEN.test(_nxT)) && !/촛불|화촉/.test(String(_nxT).split(/[.!?]/)[0])) _more.push('bridge-b14-candle-name');   /* B14_SKIP_CANDLE_1023(첫 문장이 «촛불 · 화촉» — 아버님 93 등)은 영상 뒤에도 그대로 · 그날은 여는 말이 곡 뜸 뒤 첫 줄 */   /* ★[B14_SKIP_CANDLE_1023 검토 152 엔진 2)] 고른 화촉 여는 말 첫 문장이 «촛불 · 화촉»을 이미 말하면 B14 를 끼우지 않는다(5초 안 «촛불» 두 번 · «밝히» 세 번) */
+        /* ★[J177_151_NEW_1201 · CEO 23:56 · 대표님 00:15 «좋아요»] 151 어머님 여는 말이 새 글(«오늘의 두 사람이 있기까지 …»)로 바뀌어 «이제»로 열지 않는다 — 영상 없는 날(개식 바로 뒤)은 종전 흐름 그대로(263 없이 개식 → 151) · 대표님이 들으신 흐름 · 영상 뒤는 종전대로 263 */
+        var _b14Cue = (O.narExCue && bn.slug && O.narExCue(S, bn.slug)) || bn.slug, _b14Same = !_b14Pv && _b14Cue === 'narr-candle-in-mothers';
+        if (bn.k === 'candle' && bc.k !== 'candle' && !_b14Same && (_b14Pv || !BRIDGE_OPEN.test(_nxT)) && !/촛불|화촉/.test(String(_nxT).split(/[.!?]/)[0])) _more.push('bridge-b14-candle-name');   /* B14_SKIP_CANDLE_1023(첫 문장이 «촛불 · 화촉» — 아버님 93 등)은 영상 뒤에도 그대로 · 그날은 여는 말이 곡 뜸 뒤 첫 줄 */   /* ★[B14_SKIP_CANDLE_1023 검토 152 엔진 2)] 고른 화촉 여는 말 첫 문장이 «촛불 · 화촉»을 이미 말하면 B14 를 끼우지 않는다(5초 안 «촛불» 두 번 · «밝히» 세 번) */
         var pushMore = function (sm) {
           var _pre = sm === 'bridge-b8-face-guests' || sm === 'bridge-b12-tribute-calm' || sm === 'bridge-b14-candle-name', _at = _pre ? bn : bc;   // 다음 순간 앞에 서는 줄은 그 순간 몫(순간 쪽 · 미리 듣기 자르기가 그 순간에서 들린다) · B7 은 앞 순간 몫 — 입장 첫 줄은 디렉터가 손으로 낸다(CUE_FIRE_RULE · 신부 준비 완료 뒤)
           _bl.push(cue({ k: _at.k, blockN: _at.blockN, slug: sm, name: '이음말 · ' + ({ 'bridge-b7-entry-ready': '입장 앞', 'bridge-b8-face-guests': '하객 쪽으로', 'bridge-b9-declare-seat': '읽은 분 자리로', 'bridge-b9-declare-seat-end': '읽은 분 자리로',
@@ -1893,7 +1984,7 @@
     var _cSeam = '', _cLast = cues[cues.length - 1];
     if (D.COURSES[S.course] && D.COURSES[S.course].open && _cLast && seq.indexOf(_cLast.k) > -1) {
       if (_cLast.k === 'free' && O.FREE_KIND[S.freeWhat] === 'speech') _cSeam = 'bridge-b10-speech-clap';
-      else if (_cLast.k === 'declare' && _cLast.live && _cLast.live.applause) _cSeam = 'bridge-b9-declare-seat-end';   // [REVIEW13_1018 검토 112] 닫는 판(남은 순서 없음)
+      else if (_cLast.k === 'declare' && _cLast.live && _cLast.live.applause && !declNarr(S)) _cSeam = 'bridge-b9-declare-seat-end';   /* [DECL_ENGINE_1205] 나레이션 판은 자리로 없음 */   // [REVIEW13_1018 검토 112] 닫는 판(남은 순서 없음)
       /* ★[REVIEW26_1023 검토 150-1 5)] 마지막 순간이 서약(감사문 아님) · 편지(서로에게) · 반지인 날 — 두 분이 마주 본 채 108 «… 하객 여러분께 인사!»가 사슬로 2 ~ 4.5초 만에 나갔다 → B8 244 «… 하객 여러분을 향해 서시겠습니다.» 뒤 108 은 디렉터 GO */
       else if ((_cLast.k === 'vow' || (_cLast.k === 'letter' && S.letter === 'each') || _cLast.k === 'ring') && !O.onOf(S, 'table')) _cSeam = 'bridge-b8-face-guests';   /* ★[SEAM_WORD_1107 c 대본 18:40] 테이블 인사가 다음이면 244 를 빼다(곧 테이블로 걸어간다 · ex3 «하객 여러분을 직접 찾아뵙고»와 겹침) · 닫는 인사 · 축배 앞 244 는 그대로 */
       if (_cSeam) cues.push(cue({ k: _cLast.k, blockN: _cLast.blockN, slug: _cSeam, name: '이음말 · ' + (_cSeam === 'bridge-b9-declare-seat-end' ? '읽은 분 자리로' : _cSeam === 'bridge-b8-face-guests' ? '하객 쪽으로' : '축사 박수'),
@@ -2381,13 +2472,15 @@
     (function () { var _txt = function (c) { return String((c && c.text) || ''); };
       for (var ni = 0; ni < cues.length; ni++) { var nc = cues[ni], np = null, nsw = '';
         for (var pj = ni - 1; pj >= 0; pj--) { if (cues[pj].slug) { np = cues[pj]; break; } }
-        if (nc.slug === 'narr-candle-out' && nc.ex && /밝히|밝혔/.test(_txt(nc)) && np && np.k === 'candle' && /밝히/.test(_txt(np))) nsw = 'narr-candle-out';
+        if (nc.slug === 'narr-candle-out' && nc.ex && /밝[히혀혔]/.test(_txt(nc)) && np && np.k === 'candle' && /밝[히혀]/.test(_txt(np))) nsw = 'narr-candle-out';   /* ★[CANDLE_OUT_BALK_1206] 211 대표님 11/30 고른 글 «불이 밝혀졌습니다»도 «밝히»와 겹친다 — 찾는 말에 «밝혀» 더함(11/22 결정 ⑥ 그대로) */
         else if (nc.slug === 'narr-vow-in' && !nc.ex && np && np.k === 'matjeol' && /마주 보고 서/.test(_txt(np))) nsw = 'narr-vow-in-face';
         else if (nc.slug === 'narr-open' && !nc.ex && S.digital && D.COURSES[S.course] && D.COURSES[S.course].open) nsw = 'narr-open-online';
         else if (nc.slug === 'narr-close-bow' && S.digital && D.COURSES[S.course] && D.COURSES[S.course].open) nsw = (nc.ex || 'narr-close-bow') + '-online';   /* ★[CLOSE_C_GO_1122] 온라인 날 폐식 인사 = 구령 앞 감사 한 줄 판(386 ~ 389) · 오프라인 날은 그대로 */
         if (!nsw || !SLUG[nsw] || !EXTRA[nsw]) continue;
         var e5 = sylSec(nc.text); if (nsw === nc.slug) delete nc.ex; else nc.ex = nsw; nc.no = noOf(nsw); nc.file = fileOf(nsw); if (nc.est === e5) nc.est = sylSec(EXTRA[nsw]); nc.text = EXTRA[nsw]; }
       if (cues.some(function (c) { return c.ex === 'narr-open-online'; })) cues = cues.filter(function (c) { return c.slug !== 'online-3-welcome'; }); })();
+
+    if (mode === 'console' && mcHost(S) && D.COURSES[S.course] && D.COURSES[S.course].open) cues = mcHostCues(cues, S);   /* ★[MC_HOST_ENGINE_1205] 지인 사회자 날 — 아래 mcHostCues */
 
     /* [PREVIEW_UPTO] 자른 사실을 **결과에 실어** 보낸다 — 화면이 「이 뒤는 아직」이라고 말할 근거다.
        ★소리로는 아무 말도 만들지 않는다(새 음원 없음). 화면 글로만 닫는다. */

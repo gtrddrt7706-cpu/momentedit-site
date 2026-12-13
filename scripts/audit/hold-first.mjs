@@ -193,11 +193,11 @@ await step({ server: NEAR }, async (page, errors) => {
   await page.click('#submitBtn'); await page.waitForTimeout(400);
   ok((await submits(page)).length === 0, '⑧ 번호를 비운 채 신청이 나갔다');
   ok(await shown(page, '#depCRErr'), '⑧ 신청을 막았는데 까닭(#depCRErr)이 안 보인다');
-  const v = await page.evaluate(() => { const el = document.getElementById('depCR'); el.value = '+82 10-7349-7706'; el.dispatchEvent(new Event('input', { bubbles: true })); return el.value; });
-  ok(v === '01073497706', `⑨ 자동완성 +82 가 «${v}» 로 남았다`);
+  const v = await page.evaluate(() => { const el = document.getElementById('depCR'); el.value = '+82 10-0000-0001'; el.dispatchEvent(new Event('input', { bubbles: true })); return el.value; });
+  ok(v === '01000000001', `⑨ 자동완성 +82 가 «${v}» 로 남았다`);
   await page.click('#submitBtn'); await page.waitForTimeout(500);
   const s = await submits(page);
-  ok(s.length === 1 && s[0].cashReceipt === '01073497706', `⑨ 신청에 실린 현금영수증 번호가 «${s[0] && s[0].cashReceipt}»`);
+  ok(s.length === 1 && s[0].cashReceipt === '01000000001', `⑨ 신청에 실린 현금영수증 번호가 «${s[0] && s[0].cashReceipt}»`);
 });
 await step({ server: NEAR }, async (page, errors) => {
   await page.click('#holdChk'); await page.waitForTimeout(300);

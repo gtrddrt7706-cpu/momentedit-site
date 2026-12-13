@@ -34,10 +34,10 @@ function wav(sec, hook) { const sr = 22050, n = sr * sec, b = Buffer.alloc(44 + 
   let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647 - 0.5; };
   for (let i = 0; i < n; i++) { const t = i / sr, a = t >= hook ? 0.45 * ((t % 0.5) < 0.06 ? 1 : 0.35) : 0.05; const v = a * (Math.sin(2 * Math.PI * 220 * t) * 0.6 + Math.sin(2 * Math.PI * 330 * t) * 0.3 + rnd() * 0.2); b.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(v * 32767))), 44 + i * 2); }
   return b.toString('base64'); }
-const MR0 = ' · 멘트 아래 · 원곡 그대로';   /* ★[MR_CONSOLE_1129 2026-11-29] 점검 줄에 «멘트 아래» 소리가 붙는다 — 이 검사의 곡은 mr 이 없어 원곡 그대로(세 칩 · 대체는 entry-mr-console 이 잰다) */
+const MR0 = ' · 멘트 나올 때 · 그대로';   /* ★[MR_CONSOLE_1129 2026-11-29] 점검 줄에 «멘트 아래» 소리가 붙는다 — 이 검사의 곡은 mr 이 없어 원곡 그대로(세 칩 · 대체는 entry-mr-console 이 잰다) */
 const SHORT = '';   /* ★[ESD_DAY_1106 · WALK_HALF_1106] 걷기 절반으로 콘솔 ESD_NEED 180 → 90 — 150초 곡 · 하이라이트 40초 → 뒤 110초 ≥ 90 이라 «곡 길이 모자람»이 붙지 않는다(이름표는 그대로 그려진다 · 옛 꼬리 «· 곡 길이 모자람 · 곡이 끝나면 피아노가 이어요») · 모자람 갈래는 1c 가 하이라이트 70초(뒤 80초)로 대조한다 */   // [BGM_SEG8_1023 ENTRY_SHORT] 150초 곡 · 하이라이트 40초 → 뒤 110초
 const SONG = wav(150, 40), FID = 'SONGID0123456789abcd';
-const S_OK = { course: 'open', entry: 'A', entryVoice: 'nar', mu: { src: 'up', name: 'song-day', t: '시험 곡', a: '', dur: 150, hook: 40, typed: null, sid: 'x1', fid: FID } };
+const S_OK = { course: 'open', entry: 'A', entryVoice: 'nar', mu: { src: 'up', name: 'song-day', t: '시험 곡', a: '', dur: 150, hook: 40, typed: null, sid: 'x1', fid: FID, mr: 'orig' } };   /* ★[MR_DEF_AI_1214] «그대로»를 고른 판으로 고정 — 안 고른 판(모노 · 반주만)은 entry-mr-console ①b · ①c 가 잰다 */
 async function open(S0, mode, W) {
   const ctx = await br.newContext({ viewport: { width: W || 1280, height: 900 } }); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
   await pg.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; });
@@ -160,7 +160,7 @@ try {
   }
   // 9 — [REC_SONG_1012] 추천 곡을 고른 예식: 곡은 드라이브 ME_추천곡 폴더에서(adminRitualFileGet 'rec:<곡 키>') · 이름표 · 장면은 두 분이 올린 곡과 같다
   {
-    const S0 = { course: 'open', entry: 'A', entryVoice: 'nar', mu: { src: 'rec', k: 'r1', t: 'Popcorn', a: '도경수', dur: 150, hook: 40 } };
+    const S0 = { course: 'open', entry: 'A', entryVoice: 'nar', mu: { src: 'rec', k: 'r1', t: 'Popcorn', a: '도경수', dur: 150, hook: 40, mr: 'orig' } };   /* [MR_DEF_AI_1214] 그대로 고정 */
     const { ctx, pg, errs, gets } = await open(S0, '');
     await pg.waitForFunction(() => window.__esd.s().st === 'ok', null, { timeout: 30000 }).catch(() => {});
     const A = await st(pg);
@@ -173,7 +173,7 @@ try {
   }
   // 10 — [BGM_FIRST_1013] 문 열림 자리가 멘트보다 앞이면(8초) 같은 소절이 다시 나오는 뒤 자리(60초)에 — 식순 화면과 같은 식(S.mu.hooks) · 음악이 4초 먼저
   {
-    const S0 = { course: 'open', entry: 'A', entryVoice: 'nar', mu: { src: 'rec', k: 'r1', t: 'Popcorn', a: '도경수', dur: 150, hook: 8, hooks: [8, 60] } };
+    const S0 = { course: 'open', entry: 'A', entryVoice: 'nar', mu: { src: 'rec', k: 'r1', t: 'Popcorn', a: '도경수', dur: 150, hook: 8, hooks: [8, 60], mr: 'orig' } };   /* [MR_DEF_AI_1214] 그대로 고정 */
     const { ctx, pg, errs } = await open(S0, '');
     await pg.waitForFunction(() => window.__esd.s().st === 'ok', null, { timeout: 30000 }).catch(() => {});
     await pg.click('#go'); await pg.waitForFunction(() => window.__esd.s().v0 && window.__esd.idx().n > 0, null, { timeout: 30000 }).catch(() => {});   /* [GAP_ENTRY_1106] 큐(R)는 시작 뒤 조금 늦게 선다 · 대사 준비(v0)와 큐 둘 다 기다린다 */

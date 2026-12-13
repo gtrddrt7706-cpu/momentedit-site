@@ -197,7 +197,7 @@ let h = html({ st: 'none' });
   ok(/협력사 필메이커로 만들기/.test(st) && /필메이커는 저희 협력사예요/.test(h) && /템플릿 이용 쿠폰은 무료예요/.test(h) && /제작 대행 · USB 같은 추가는 두 분 부담이에요/.test(h) && two, '⑤ [TWO_WAY_1116] 두 길 — 협력사(쿠폰 무료 · 추가는 두 분) · 직접 준비하기(다른 곳 · 직접 · 두 분 부담 · 아래 «영상 올리기») · 번호 · ③ 없음([COUPON_GATE_1116])', st); }
 ok(/data-pvccpn="ask">쿠폰 요청하기</.test(h) && !/data-pvccpn="req"/.test(h) && !/쿠폰 코드/.test(h) && !/data-pvccpncopy/.test(h), '⑤ 요청 전 = «쿠폰 요청하기» 단추만(코드 없음 · 누르면 확인 칸 · 바로 요청 아님)', strip(h));
 h = html({ st: 'req', req: 'x' });
-ok(/요청했어요 · 디렉터가 쿠폰을 보내 드려요/.test(h) && /data-pvccpn="cancel">요청 취소</.test(h) && !/data-pvccpn="req"/.test(h) && !/쿠폰 코드/.test(h), '⑤ 요청 뒤 = «요청했어요 · 디렉터가 쿠폰을 보내 드려요» + 요청 취소', strip(h));
+ok(/요청했어요 · 디렉터가 쿠폰을 보내드려요/.test(h) && /data-pvccpn="cancel">요청 취소</.test(h) && !/data-pvccpn="req"/.test(h) && !/쿠폰 코드/.test(h), '⑤ 요청 뒤 = «요청했어요 · 디렉터가 쿠폰을 보내드려요» + 요청 취소', strip(h));
 h = html({ st: 'issued', code: 'FM-1<2>', link: '' });
 ok(/쿠폰 코드/.test(h) && /FM-1&lt;2&gt;/.test(h) && /data-pvccpncopy>복사</.test(h) && /결제 화면 쿠폰 칸에 넣어 주세요/.test(h) && /data-pvccpn="cancel">쿠폰 쓰지 않기</.test(h), '⑤ 발급 뒤 = 코드(이스케이프) · 복사 · 쓰는 법 한 줄 · 쓰지 않기', strip(h));
 h = html({ st: 'issued', code: '', link: 'https://feelmaker.example/c' });

@@ -13,13 +13,13 @@
 
 // 드레스 시착 동의서 — 마이페이지 표시 + 동의 기록의 단일 출처(문구·금액 한 곳에서만 정의).
 var FITTING_CONSENT = {
-  version: '시착동의-v4',   // v4(2026-06-12): 무상 시착 2벌·시착비 1벌당 50,000원·예약금 100,000원으로 개정. 서명 시점 스냅샷이라 구버전 서명자는 그 버전 유지
+  version: '시착동의-v5',   // ★[FIT_HONOR_1205 2026-12-05 대표님 16:02 «예»] v5: 기본 2벌 옆에 «사전 예약 혜택이 있으신 분은 1벌 더(3벌까지 포함)» · 추가 비용 줄은 «그다음 벌부터»(혜택자는 4벌째부터라 «3벌째부터»가 틀리게 읽힘) · 금액 · 공제 줄 그대로 · v4 서명자는 아래 보존 원문 그대로 본다 · v4(2026-06-12): 무상 시착 2벌·시착비 1벌당 50,000원·예약금 100,000원으로 개정. 서명 시점 스냅샷이라 구버전 서명자는 그 버전 유지
   title: '드레스 시착 동의서',
   기본벌수: 2,
   추가벌비용: 50000,   // 3벌째부터 1벌당
   예약금: 100000,
   terms: [
-    '드레스 시착은 2벌까지 포함됩니다. (3벌째부터 1벌당 50,000원)',
+    '드레스 시착은 2벌까지 포함됩니다. 사전 예약 혜택이 있으신 분은 1벌 더(3벌까지 포함) 입어 보실 수 있습니다. (그다음 벌부터 1벌당 50,000원)',
     '예약금 100,000원은 계약을 진행하시면 계약금의 일부로 전환됩니다.',
     '드레스 시착 후 계약을 진행하지 않으시면, 실제 진행한 벌수만큼(1벌당 50,000원 · 최대 100,000원) 예약금이 시착 비용으로 공제되고 나머지는 전액 환불됩니다. (시착 전 취소는 전액 환불)',
     '계약을 진행하신 뒤 청약철회(이용계약서 제7조 제1항의 기간 내)나 무상취소(예식 150일 전까지)로 전액 환급을 받으시는 경우에도, 시착이 이미 진행되었다면 진행한 벌수만큼(1벌당 50,000원 · 최대 100,000원) 시착 비용으로 공제되고 나머지는 전액 환급됩니다. (이용계약서 제4조 제8항 · 제7조, 「전자상거래법」 제17조 제2항 제5호)'
@@ -48,7 +48,13 @@ var FITTING_TERMS_BY_VERSION = {
     '드레스 시착 후 계약을 진행하지 않으시면, 실제 진행한 벌수만큼(1벌당 70,000원 · 최대 200,000원) 예약금이 시착 비용으로 공제되고 나머지는 전액 환불됩니다. (시착 전 취소는 전액 환불)',
     '계약을 진행하신 뒤 청약철회(이용계약서 제7조 제1항의 기간 내)나 무상취소(예식 150일 전까지)로 전액 환급을 받으시는 경우에도, 시착이 이미 진행되었다면 진행한 벌수만큼(1벌당 70,000원 · 최대 200,000원) 시착 비용으로 공제되고 나머지는 전액 환급됩니다. (이용계약서 제4조 제8항 · 제7조, 「전자상거래법」 제17조 제2항 제5호)'
   ],
-  '시착동의-v4': FITTING_CONSENT.terms
+  '시착동의-v4': [   // [FIT_HONOR_1205] v4 원문 보존(v5 부터 FITTING_CONSENT.terms)
+    '드레스 시착은 2벌까지 포함됩니다. (3벌째부터 1벌당 50,000원)',
+    '예약금 100,000원은 계약을 진행하시면 계약금의 일부로 전환됩니다.',
+    '드레스 시착 후 계약을 진행하지 않으시면, 실제 진행한 벌수만큼(1벌당 50,000원 · 최대 100,000원) 예약금이 시착 비용으로 공제되고 나머지는 전액 환불됩니다. (시착 전 취소는 전액 환불)',
+    '계약을 진행하신 뒤 청약철회(이용계약서 제7조 제1항의 기간 내)나 무상취소(예식 150일 전까지)로 전액 환급을 받으시는 경우에도, 시착이 이미 진행되었다면 진행한 벌수만큼(1벌당 50,000원 · 최대 100,000원) 시착 비용으로 공제되고 나머지는 전액 환급됩니다. (이용계약서 제4조 제8항 · 제7조, 「전자상거래법」 제17조 제2항 제5호)'
+  ],
+  '시착동의-v5': FITTING_CONSENT.terms
 };
 
 // [02-2] 드레스 시착 동의 서명(고객) → 시착동의일시 + 동의기록 + 시착동의상태=동의완료.
@@ -81,6 +87,7 @@ function handleSignFittingConsent(body) { _gsr_(); /* [GSR_GATE 2026-10-09] 공�
     if (fStatus !== '동의요청') return { ok: false, error: '아직 드레스 시착 동의 안내 전입니다. 디렉터 안내 후 진행됩니다.' };
 
     var now = fmtKST(new Date());
+    /* [FIT_HONOR_1205] 이 파일이 옛것이면 v5 동의서(사전 예약 혜택 1벌 더)를 본 분이 '시착동의-v4' 로 찍힌다 · v4 서명자는 FITTING_TERMS_BY_VERSION 보존 원문을 본다 */
     var sigSaved = _saveSignature(code, '시착', (body && body.signature), now, FITTING_CONSENT.version);  // 손글씨 서명 저장
     var prev = _parseJsonSafe(cust.get('동의기록'));     // 기존 기록(없으면 {}) 위에 병합
     var _prevFit = prev.시착 || {};                      // 기존 시착 객체 — 벌수 등 서명 외 기록 보존
@@ -220,8 +227,8 @@ function handleGetSignature(body) { _gsr_();
 // 계약서는 시착보다 무거운 게이트 — 서명 = 효력 발생·취소/파기 불가. 발송 +72h 기한, 미서명 자동 파기.
 var CONTRACT = {
   version: '계약서명-v1',
-  docVersion: 'v1.18',              // 계약서 '문서' 버전(시그니처) — ★[CONTRACT_V118] v1.18(2026-11-22 PAY_METHOD · MIDVIDEO_TERMS): 제3조 식중 영상(선택 · 쿠폰 무료 · 쿠폰 밖 · 협력사 밖 '갑' 부담 · 직접 만든 링크) · 제4조⑥ 결제 수단(예약금 계좌이체만 · 계약금·중도금·잔금 카드 또는 계좌이체) · ⑦ 카드 납입일 · ★[CONTRACT_V117] v1.17(2026-11-22): 하객 최대 30 → 35명(첫머리 · 3조① · 구성 표 · 8조③ · 캔들존 확정 배치 35석) · ★[CONTRACT_V116] v1.16(2026-11-06): 제5조① 식순 수정 마감(순서 14일 · 글 7일 전) · 3조① Farewell «정리» · 3조② 식전 영상 협력 제작사 · 식당 안내만 · ★[CONTRACT_V115] v1.15(2026-10-13): 3조⑥ 별도 비용에서 «부모님께 드릴 꽃 · '을' 준비» 줄 걷음(부모님께 인사는 꽃 없이 인사 · 포옹 · FLOWER_OFF_1013) · ★[CONTRACT_V114] v1.14(2026-10-13): 3조⑥ 별도 비용에서 «케이크 · '을' 준비» 줄 걷음(식순 케이크 커팅을 새로 담지 않는다 · CAKE_OFF_1013) · 3조① 예시 기준 본식 약 7~25분 · Group Record 약 15~33분(TOAST_LAST_1013) · ★[CONTRACT_V113] v1.13(2026-10-11): 3조①-3 축가(가족 · 친구 · MR 반주 한 곡 · 악기 연주 없음) · ①-2 «라이브 노래·연주는 진행하지 않는다» 걷음 · [CONTRACT_V112] v1.12(2026-10-06): 3조①-2 준비한 순서 10분 안에서 두 분이 정함(길어지면 단체 사진이 줄어든다) · ⑥ 케이크 · 부모님께 드릴 꽃 = '을' 준비(별도) · 기본 조화 부케 포함 · 생화 부케 별도. ★[CONTRACT_V111] v1.11(2026-09-26): 3조① 스냅 60 · 본식 «예시 기준 약 8~25분» · GR «약 15~32분»(하객 전체와 가족 기념 촬영 · 남는 시간은 자유 촬영) · 배웅(두 분이 하객께 인사) · 합 40 · 테이블 인사 없음. ★[CONTRACT_V110] v1.10(2026-09-25 밤): ⑥ 별도 비용에 케이크 · 부모님께 드릴 꽃(직접 준비 또는 '을' 준비 · 별도) · «AI 성우 나레이션». v1.9 는 archive/v1-9.html. ★[CONTRACT_V19] v1.9(2026-09-25): 3조① 스냅 50 · 본식 «예시 기준 약 12~25분» · GR «약 25~38분» · 합 50 · ①-2 준비한 순서 3분 · ② 식전 영상·착장 도움 · 부케 = 협력 플로리스트 소개(비용 직지급) · ⑥ «부케·생화 커스텀» 뺌. v1.8 은 archive/v1-8.html. v1.8(2026-08-15): 평일 금액 인상(240→250만 · 계약 시 납입 14만→15만 · 주말 330만 무변경 · PRICE_2026_08_15 · 조항 무변경). v1.7(2026-08-14): 금액 인상(주말 280→330만·평일 210→240만 · 계약 시 납입 잔액 18만→23만·11만→14만 · PRICE_2026_08 · 조항 무변경). v1.6(2026-08-13): 서명란에 AI 음성 안내 확인 줄 신설(★AI고지_부부 승인 자리 · CONTRACT_V16 · 조항 무변경). v1.5(2026-08-09): 3조① Private Snap 45분(캔들존 20·이동 5·화이트존 20)·본식 16~25분·Group Record 30~39분(합 55분 고정). v1.4(2026-08-08): 본식 16~25·GR 36~44(합 60). v1.3(2026-06-12): 예약금 100,000·계약금 잔액 납입·시착 2벌/5만. 서명 시 동의기록.계약.docVersion 스냅샷, 열람은 그 버전 문서로
-  snapDocVersion: 'snap-v1.2',      // 웨딩스냅 계약서 문서 버전 — snap-v1.2(2026-06-12): 추가 착용 1벌당 50,000원. 구버전 서명자는 archive 보존본으로 열람
+  docVersion: 'v1.21',              // 계약서 '문서' 버전(시그니처) — ★[CONTRACT_V121 · HONOR_TEN_1205] v1.21(2026-12-05 대표님 16:00): 제13조 ④ 사전 예약 보정 셀렉트 8장 → 10장 · 종전 판 단서(8장 대신 10장 유지) 문장 뺌(금액 · 시착 벌 수 · 환불 조항 그대로) · ★[CONTRACT_V120 · DRESS_WORD_1204 · GROOM_JKT_1204] v1.20(2026-12-04 대표님 승인): «의상 시착» → «드레스 시착» · '을' 직접 수행 «드레스 시착 및 신랑 예복 사이즈 확인 진행»(금액 · 벌 수 · 환불 조항 그대로) · ★[CONTRACT_V119] v1.19(2026-11-30 J-1129-187): 제4조⑨ 별도 금품의 금지 · 제13조④ Archive Opening Honor 두 단계(사전 예약 · 오픈 뒤 6개월) · ★[CONTRACT_V118] v1.18(2026-11-22 PAY_METHOD · MIDVIDEO_TERMS): 제3조 식중 영상(선택 · 쿠폰 무료 · 쿠폰 밖 · 협력사 밖 '갑' 부담 · 직접 만든 링크) · 제4조⑥ 결제 수단(예약금 계좌이체만 · 계약금·중도금·잔금 카드 또는 계좌이체) · ⑦ 카드 납입일 · ★[CONTRACT_V117] v1.17(2026-11-22): 하객 최대 30 → 35명(첫머리 · 3조① · 구성 표 · 8조③ · 캔들존 확정 배치 35석) · ★[CONTRACT_V116] v1.16(2026-11-06): 제5조① 식순 수정 마감(순서 14일 · 글 7일 전) · 3조① Farewell «정리» · 3조② 식전 영상 협력 제작사 · 식당 안내만 · ★[CONTRACT_V115] v1.15(2026-10-13): 3조⑥ 별도 비용에서 «부모님께 드릴 꽃 · '을' 준비» 줄 걷음(부모님께 인사는 꽃 없이 인사 · 포옹 · FLOWER_OFF_1013) · ★[CONTRACT_V114] v1.14(2026-10-13): 3조⑥ 별도 비용에서 «케이크 · '을' 준비» 줄 걷음(식순 케이크 커팅을 새로 담지 않는다 · CAKE_OFF_1013) · 3조① 예시 기준 본식 약 7~25분 · Group Record 약 15~33분(TOAST_LAST_1013) · ★[CONTRACT_V113] v1.13(2026-10-11): 3조①-3 축가(가족 · 친구 · MR 반주 한 곡 · 악기 연주 없음) · ①-2 «라이브 노래·연주는 진행하지 않는다» 걷음 · [CONTRACT_V112] v1.12(2026-10-06): 3조①-2 준비한 순서 10분 안에서 두 분이 정함(길어지면 단체 사진이 줄어든다) · ⑥ 케이크 · 부모님께 드릴 꽃 = '을' 준비(별도) · 기본 조화 부케 포함 · 생화 부케 별도. ★[CONTRACT_V111] v1.11(2026-09-26): 3조① 스냅 60 · 본식 «예시 기준 약 8~25분» · GR «약 15~32분»(하객 전체와 가족 기념 촬영 · 남는 시간은 자유 촬영) · 배웅(두 분이 하객께 인사) · 합 40 · 테이블 인사 없음. ★[CONTRACT_V110] v1.10(2026-09-25 밤): ⑥ 별도 비용에 케이크 · 부모님께 드릴 꽃(직접 준비 또는 '을' 준비 · 별도) · «AI 성우 나레이션». v1.9 는 archive/v1-9.html. ★[CONTRACT_V19] v1.9(2026-09-25): 3조① 스냅 50 · 본식 «예시 기준 약 12~25분» · GR «약 25~38분» · 합 50 · ①-2 준비한 순서 3분 · ② 식전 영상·착장 도움 · 부케 = 협력 플로리스트 소개(비용 직지급) · ⑥ «부케·생화 커스텀» 뺌. v1.8 은 archive/v1-8.html. v1.8(2026-08-15): 평일 금액 인상(240→250만 · 계약 시 납입 14만→15만 · 주말 330만 무변경 · PRICE_2026_08_15 · 조항 무변경). v1.7(2026-08-14): 금액 인상(주말 280→330만·평일 210→240만 · 계약 시 납입 잔액 18만→23만·11만→14만 · PRICE_2026_08 · 조항 무변경). v1.6(2026-08-13): 서명란에 AI 음성 안내 확인 줄 신설(★AI고지_부부 승인 자리 · CONTRACT_V16 · 조항 무변경). v1.5(2026-08-09): 3조① Private Snap 45분(캔들존 20·이동 5·화이트존 20)·본식 16~25분·Group Record 30~39분(합 55분 고정). v1.4(2026-08-08): 본식 16~25·GR 36~44(합 60). v1.3(2026-06-12): 예약금 100,000·계약금 잔액 납입·시착 2벌/5만. 서명 시 동의기록.계약.docVersion 스냅샷, 열람은 그 버전 문서로
+  snapDocVersion: 'snap-v1.3',      // 웨딩스냅 계약서 문서 버전 — ★[CONTRACT_SNAP_V13 · DRESS_WORD_1204] snap-v1.3(2026-12-04 대표님 승인): «의상 시착 2벌» → «드레스 시착 2벌»(금액 · 벌 수 · 환불 조항 그대로) · snap-v1.2(2026-06-12): 추가 착용 1벌당 50,000원. 구버전 서명자는 archive 보존본으로 열람
   서명기한시간: 72,                 // 발송 +72h 안에 서명
   리마인드시간: 24,                 // 마감 24h 전 리마인드(1차=마이페이지 표시, 알림톡 2차)
   effectNotice: '서명하면 계약이 성립해요. 계약 내용을 충분히 확인하신 뒤 진행해 주세요.',
@@ -230,7 +237,7 @@ var CONTRACT = {
 /* ★[REFUND_TERMS_SAME 2026-11-06 대본 지시 3 · L20] 옛 판 서명 건은 «그 판 조건»으로 — 환불 조항(시그니처 4조⑧ · 7조 · 8조 · 9조 / 스냅 7조 · 8조 · 9조)이
    지금 판과 글자까지 같은 옛 판만 여기 적는다(지금 판은 따로 적지 않아도 같다). 목록에 없는 옛 판 서명 건은 견적에 «확인 필요 — 사장님 확정»이 붙는다.
    ★손으로 늘리지 말 것 — scripts/audit/refund-terms-same.mjs 가 보존본(contract/archive)을 조문째 대조해 이 목록과 맞는지 잰다(판을 올리면 같은 PR 에서 고친다). */
-var REFUND_TERMS_SAME = { sig: ['v1.8', 'v1.9', 'v1.10', 'v1.11', 'v1.12', 'v1.13', 'v1.14', 'v1.15', 'v1.16', 'v1.17'], snap: ['snap-v1.1'] };   // [CONTRACT_V118] v1.18 도 환불 조항(4조⑧ · 7 · 8 · 9조)을 안 바꿨다(결제 수단 4조⑥⑦만) → v1.17 도 같은 판   // [CONTRACT_V117] v1.17 도 환불 조항을 안 바꿨다(인원 한도만) → v1.16 도 같은 판   // [CONTRACT_V116] v1.16 은 환불 조항(4조⑧ · 7 · 8 · 9조)을 안 바꿨다 → v1.15 도 같은 판
+var REFUND_TERMS_SAME = { sig: ['v1.8', 'v1.9', 'v1.10', 'v1.11', 'v1.12', 'v1.13', 'v1.14', 'v1.15', 'v1.16', 'v1.17', 'v1.18', 'v1.19', 'v1.20'], snap: ['snap-v1.1', 'snap-v1.2'] };   // [CONTRACT_V121] v1.21 은 13조④ 보정 장수만 바꿨다(환불 조항 그대로)   // [CONTRACT_V120 · CONTRACT_SNAP_V13] v1.20 · snap-v1.3 은 시착 낱말만 바꿨다(환불 조항 그대로)   // [CONTRACT_V119] v1.19 도 환불 조항(4조⑧ · 7 · 8 · 9조)을 안 바꿨다(4조 새 ⑨ 금품 · 13조④ 예우만)   // [CONTRACT_V118] v1.18 도 환불 조항(4조⑧ · 7 · 8 · 9조)을 안 바꿨다(결제 수단 4조⑥⑦만) → v1.17 도 같은 판   // [CONTRACT_V117] v1.17 도 환불 조항을 안 바꿨다(인원 한도만) → v1.16 도 같은 판   // [CONTRACT_V116] v1.16 은 환불 조항(4조⑧ · 7 · 8 · 9조)을 안 바꿨다 → v1.15 도 같은 판
 
 // [02-3] 계약서 서명(고객) → 계약서명일시 + 계약상태=서명완료 + 동의기록.계약 + 현재단계→계약완료.
 //   가드: 계약상태=발송 + 기한 내. 멱등(이미 서명완료). Lock + 최신 재읽기.
@@ -292,6 +299,9 @@ function handleSignContract(body) { _gsr_();
     prev.계약 = {
       type: '계약서명',
       version: CONTRACT.version,
+      /* [CONTRACT_V121 · HONOR_TEN_1205] 이 파일이 옛것이면 v1.21 문서(사전 예약 보정 10장)에 서명한 분이 'v1.20' 으로 찍혀, 나중에 옛 보존본(8장)을 보게 된다 */
+      /* [CONTRACT_V120 · DRESS_WORD_1204] 이 파일이 옛것이면 v1.20 · snap-v1.3 문서(드레스 시착 · 신랑 예복 사이즈 확인)에 서명한 분이 'v1.19' · 'snap-v1.2' 로 찍혀, 나중에 옛 보존본(의상 시착)을 보게 된다 */
+      /* [CONTRACT_V119] 이 파일이 옛것이면 v1.19 문서(4조⑨ 별도 금품의 금지 · 13조④ 예우 두 단계)에 서명한 분이 'v1.18' 로 찍혀, 나중에 옛 보존본(예우 한 줄)을 보게 된다 */
       /* [CONTRACT_V118] 이 파일이 옛것이면 v1.18 문서(카드 결제 선택 · 4조⑥)에 서명한 분이 'v1.17' 로 찍혀, 나중에 옛 보존본(계좌이체만)을 보게 된다 */
       /* [CONTRACT_V117] 이 파일이 옛것이면 v1.17 문서(하객 최대 35명)에 서명한 분이 'v1.16' 으로 찍혀, 나중에 옛 보존본(최대 30명)을 보게 된다 */
       /* [CONTRACT_V116] 이 파일이 옛것이면 v1.16 문서(식순 수정 마감 · 식전 영상 협력 제작사)에 서명한 분이 'v1.15' 로 찍혀, 나중에 옛 보존본(예식 종료까지 자유 수정 · 사진으로 3분 영상)을 보게 된다 */
@@ -440,6 +450,22 @@ function handleWeddingAvailability(body) { _gsr_();
   }
 }
 // [임시고정 셀프 관리] 변경 — 새 날짜·슬롯으로 '요청' 재등록(승인됐던 것도 디렉터 재확인). 점유 검증은 요청 생성과 동일.
+/* ★★[CAL_FLOOR_SRV_1130 2026-11-30 J-1129-181 · 대표님 09:34(J-179 «추천대로») · COO 22:4x «7부가 맡음»] 고객이 새로 고르는 예식일의 바닥(서버).
+   화면(inquiry.html · 마이페이지 · 일정 화면)만 막으면 옛 화면 · 직접 호출로 바닥 앞 새 날짜가 들어온다 → 서버도 거절한다.
+   · 값 한 곳 = CAL_FLOOR_YMD · 화면 값(assets/cal-floor.js · 지금은 inquiry.html OPEN)과 같은지는 scripts/audit/cal-floor-srv.mjs 가 대조한다.
+   · 새로 고를 때만 — 이미 저장된 날짜(예식일 · 임시고정 · 계약정보.weddingDate)와 같은 날짜는 그대로 받는다(keep).
+   · 거절 글은 화면 알림과 같은 말(입력 확인 문구 · 코드 없음 · [ERR_ONE_MEANING]) · 관리자 계약서 발송 창(adminSendContract)은 손대지 않는다.
+   · 오픈일이 정해지면 이 값과 화면 값을 함께 바꾼다(검사가 어긋나면 빨강). */
+var CAL_FLOOR_YMD = '2027-07-01';
+function _calFloorBad_(ymd, keep) { _gsr_();   // [CAL_FLOOR_SRV_1130] 바닥 앞 «새» 날짜면 거절 글 · 아니면 ''
+  var d = String(ymd || '').trim(); if (!d) return '';
+  var ks = Array.isArray(keep) ? keep : [keep];
+  for (var i = 0; i < ks.length; i++) { if (ks[i] && String(ks[i]).trim() === d) return ''; }
+  var n = _ymdNum(d), f = _ymdNum(CAL_FLOOR_YMD);
+  if (n == null || f == null || n >= f) return '';
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(CAL_FLOOR_YMD);
+  return Number(m[1]) + '년 ' + Number(m[2]) + '월 ' + Number(m[3]) + '일부터 고를 수 있어요.';
+}
 function handleChangeWeddingHold(body) { _gsr_();
   var s = resolveSession(String((body && body.token) || '').trim());
   if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
@@ -458,6 +484,7 @@ function handleChangeWeddingHold(body) { _gsr_();
     var rec = _parseJsonSafe(cust.get('동의기록'));
     if (!rec.가예약 || (rec.가예약.status !== '요청' && rec.가예약.status !== '승인')) return { ok: false, error: '변경할 임시 고정이 없습니다.' };
     if (rec.가예약.date === d && rec.가예약.slot === t) return { ok: true, same: true };
+    var _flH = _calFloorBad_(d, [rec.가예약.date, _ymdOf(cust.get('예식일'))]); if (_flH) return { ok: false, error: _flH };   // [CAL_FLOOR_SRV_1130] 새 날짜만 · 지금 임시고정 날짜는 그대로
     if (_weddingSlotTaken(sheet, colOf, d, t, code)) return { ok: false, error: '그 시간은 지금 선택이 어려워요. 다른 시간을 선택해 주세요.' };
     _holdCalDelete(rec.가예약);   // 기존 승인분 캘린더 이벤트 정리(새 일정은 재승인 시 생성)
     rec.가예약 = { date: d, slot: t, status: '요청', at: fmtKST(new Date()) };
@@ -534,8 +561,9 @@ function handleRequestContract(body) { _gsr_();
     if (String(cust.get('현재단계') || '').trim() !== '상담완료') return { ok: false, error: '아직 계약서 요청 단계가 아닙니다.' };
     var _cs = String(cust.get('계약상태') || '').trim();
     if (_cs === '발송' || _cs === '서명완료') return { ok: false, error: '이미 계약이 진행 중입니다.' };   // '미발송'(가입 기본값·만료 후)은 재요청 허용
-    if (_weddingSlotTaken(sheet, colOf, wed, wT, code)) return { ok: false, error: '선택하신 예식 시간이 이미 마감됐어요. 다른 날짜·시간을 선택해 주세요.' };
     var rec = _parseJsonSafe(cust.get('동의기록'));
+    var _flC = _calFloorBad_(wed, [_ymdOf(cust.get('예식일')), rec.가예약 && rec.가예약.date, rec.계약정보 && rec.계약정보.weddingDate]); if (_flC) return { ok: false, error: _flC };   // [CAL_FLOOR_SRV_1130] 저장된 예식일 · 임시고정 · 앞 계약 요청 날짜는 그대로
+    if (_weddingSlotTaken(sheet, colOf, wed, wT, code)) return { ok: false, error: '선택하신 예식 시간이 이미 마감됐어요. 다른 날짜·시간을 선택해 주세요.' };
     // [임시고정 연동] 요청한 예식 일정이 잡아둔 가예약과 다르면 — 이제 요청이 기준이므로 가예약 자동 해제(다른 슬롯이 몰래 점유로 남지 않게). 같으면 서명 전까지 슬롯 보호용으로 유지.
     if (rec.가예약 && (rec.가예약.date !== wed || rec.가예약.slot !== wT)) {
       var _ohd = rec.가예약.date, _ohs = rec.가예약.slot;
@@ -1095,6 +1123,7 @@ function handleQuoteWeddingChange(body) { _gsr_();
   var rec = _parseJsonSafe(cust.get('동의기록'));
   var fromDate = _ymdOf(cust.get('예식일')), fromSlot = (rec.계약정보 && rec.계약정보.weddingTime) || '';
   if (inp.toDate === fromDate && inp.toSlot === fromSlot) return { ok: false, error: '지금 예식 일정과 같아요. 다른 날짜·시간을 선택해 주세요.' };
+  var _flQ = _calFloorBad_(inp.toDate, fromDate); if (_flQ) return { ok: false, error: _flQ };   // [CAL_FLOOR_SRV_1130] 바꿀 날짜(toDate)만 · 같은 날 시간만 바꾸기는 그대로
   var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet);
   var code = String(cust.get('개인코드') || '').trim();
   if (_weddingSlotTaken(sheet, colOf, inp.toDate, inp.toSlot, code)) {
@@ -1127,6 +1156,7 @@ function handleRequestWeddingChange(body) { _gsr_();
     if (rec.변경요청 && rec.변경요청.to && rec.변경요청.to.date === inp.toDate && rec.변경요청.to.slot === inp.toSlot) {
       return { ok: true, already: true };
     }
+    var _flR = _calFloorBad_(inp.toDate, fromDate); if (_flR) return { ok: false, error: _flR };   // [CAL_FLOOR_SRV_1130] 바꿀 날짜(toDate)만
     if (_weddingSlotTaken(sheet, colOf, inp.toDate, inp.toSlot, code)) {
       return { ok: false, error: '그 시간이 방금 마감됐어요. 다른 날짜·시간을 선택해 주세요.' };
     }
@@ -1353,6 +1383,32 @@ function _crReject(raw) { _gsr_();   // 틀리면 거절 응답 · 비었거나 
   var _mk = '[CR_NUM_VALID]', n = _crNum(raw); return (n && !_crOk(n)) ? { ok: false, error: CR_BAD_MSG } : null; }
 function _cashReceiptOf(r) { _gsr_(); try { /* [PHONE_AUTOFILL_82] 이미 «8210…» 으로 저장된 번호도 읽을 때 010 으로 — 관리자가 그 값을 홈택스에 넣는다 */ return _crNum(_parseJsonSafe(r.get('동의기록')).현금영수증 || ''); } catch (e) { return ''; } }
 // [②] 현금영수증 발급 번호(소득공제용) 상시 등록/변경 — 결제 카드 밖(마이페이지 '내 내역')에서도 저장·수정. 빈값이면 등록 해제.
+/* ★[REBOOK_1130 J-1129-174] «다시 예약하기» 전에 받은 예약금을 어떻게 할지 고객이 고른다(기본 없음 · 부장 11/30).
+   pick = 'use'(새 예약에 씀) | 'refund'(환불은 그대로 받고 새로 냄) · 동의기록.rebookDeposit 에 남기고, 실제 반영은 새 시간을 잡을 때(submitSchedule → _rebookApply_).
+   스위치 · 허용 표시(_rebookOk_)가 없거나, 환불 송금 전 예약금이 없으면 받지 않는다. */
+function handleRebookPick(body) { _gsr_();   // [REBOOK_1130] 다시 예약 전 예약금 고르기(스위치가 꺼져 있으면 받지 않는다)
+  var s = resolveSession(String((body && body.token) || '').trim());
+  if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
+  var code = String(s.row.get('개인코드') || '').trim();
+  var pick = String((body && body.pick) || '');
+  if (pick !== 'use' && pick !== 'refund') return { ok: false, error: '고를 수 없는 값이에요.' };
+  if (typeof _rebookOk_ !== 'function' || !_rebookOk_(code)) return { ok: false, error: '지금은 다시 예약할 수 없어요. 카카오톡으로 문의해 주세요.' };
+  var cr = (typeof findRowByPersonalCode === 'function') ? findRowByPersonalCode(code) : null;
+  if (!cr || String(cr.get('상태') || '').trim() !== ST.CANCELLED || String(cr.get('입금확인') || '').trim() !== '확인') return { ok: false, error: '고를 예약금이 없어요.' };
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (e) { try { lockBusySignal(); } catch (_e) {} return { ok: false, error: '잠시 후 다시 시도해 주세요.' }; }
+  try {
+    var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet), cust = findCustomerByCode(code);
+    if (!cust) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+    var rec = _parseJsonSafe(cust.get('동의기록'));
+    if (rec.환불완료) return { ok: false, error: '이미 환불된 예약금이에요. 새 예약금으로 진행돼요.' };
+    if ((rec.rebookDeposit || {}).pick === pick) return { ok: true, already: true, pick: pick };
+    rec.rebookDeposit = { pick: pick, at: fmtKST(new Date()) };
+    touchCustomer(sheet, colOf, cust.num, { '동의기록': JSON.stringify(rec) });
+    try { _recordHandler(code, '다시 예약 예약금 고름 · ' + (pick === 'use' ? '새 예약에 씀' : '환불 받고 새로 냄')); } catch (_e) {}
+    return { ok: true, pick: pick };
+  } finally { try { lock.releaseLock(); } catch (e) {} }
+}
 function handleSaveCashReceipt(body) { _gsr_();
   var s = resolveSession(String((body && body.token) || '').trim());
   if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
@@ -1372,6 +1428,61 @@ function handleSaveCashReceipt(body) { _gsr_();
     touchCustomer(sheet, colOf, cust.num, { '동의기록': JSON.stringify(rec) });
     return { ok: true };
   } finally { try { lock.releaseLock(); } catch (e) {} }
+}
+/* ★★[PUBCONSENT_1129 2026-11-29 J-1129-43 · 계약서 제13조 ③ · 처리방침] 사진 공개 동의 — 결과물 단계에 마이페이지에서 고르는 옵트인.
+   동의기록.pubConsent = { level: 'none'|'noface'|'face', where: ['insta','home'], groom, bride, at, ver }
+   · 공개(noface · face)는 어디에 하나 이상 + 두 분 모두 동의가 있어야 저장한다(초상권은 두 분 각자에게 있다). 아니면 거절.
+   · 바꿀 때마다 동의기록.pubConsentLog 에 한 줄(언제 · 무엇에서 무엇으로) · 최근 50줄.
+   · 공개 → 쓰지 않음으로 바뀌면 관리자 메일 한 줄(올린 것 내리기).
+   · 답하지 않은 상태 = 쓰지 않음. 화면 스위치는 assets/pub-consent.js PUBCONSENT_ON(꺼져 있으면 이 길을 부르는 화면이 없다). */
+var PUB_LEVELS = { none: 1, noface: 1, face: 1 }, PUB_WHERE = { insta: 1, home: 1 };
+function _pubClean_(o) {   // 화면이 보낸 값 → 저장할 꼴(모르는 값은 버린다) · null = 받을 수 없는 값
+  o = o || {};
+  var level = String(o.level || '');
+  if (!PUB_LEVELS[level]) return null;
+  if (level === 'none') return { level: 'none', where: [], groom: false, bride: false };
+  var w = [], seen = {};
+  (Array.isArray(o.where) ? o.where : []).forEach(function (x) { x = String(x || ''); if (PUB_WHERE[x] && !seen[x]) { seen[x] = 1; w.push(x); } });
+  if (!w.length || o.groom !== true || o.bride !== true) return null;
+  return { level: level, where: w.sort(), groom: true, bride: true };
+}
+function _pubSig_(p) { return p ? (p.level + ':' + (p.where || []).join(',')) : 'none:'; }
+function buildPubConsentState(r) { _gsr_();   // [PUBCONSENT_1129] 마이페이지에 보이는 몫만(기록 줄은 안 보낸다)
+  var p = _parseJsonSafe(r.get('동의기록')).pubConsent;
+  if (!p || !PUB_LEVELS[p.level]) return null;
+  return { level: p.level, where: (p.where || []).slice(0, 2), at: String(p.at || '') };
+}
+function handleSavePubConsent(body) { _gsr_();   // [PUBCONSENT_1129]
+  var s = resolveSession(String((body && body.token) || '').trim());
+  if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
+  var code = String(s.row.get('개인코드') || '').trim();
+  if (!code) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+  var want = _pubClean_(body && body.pub);
+  if (!want) return { ok: false, error: '두 분 모두 동의하시고 쓸 곳을 하나 이상 골라 주세요.' };
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (e) { try { lockBusySignal(); } catch (_e) {} return { ok: false, error: '잠시 후 다시 시도해 주세요.' }; }
+  var revoked = false, names = '';
+  try {
+    var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet);
+    var cust = findCustomerByCode(code);
+    if (!cust) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+    var rec = _parseJsonSafe(cust.get('동의기록'));
+    var prev = rec.pubConsent || null, from = _pubSig_(prev), to = _pubSig_(want);
+    if (prev && from === to) return { ok: true, already: true, pubConsent: buildPubConsentState(cust) };
+    var now = fmtKST(new Date());
+    want.at = now; want.ver = String((rec.계약 || {}).docVersion || '');
+    rec.pubConsent = want;
+    var log = Array.isArray(rec.pubConsentLog) ? rec.pubConsentLog : [];
+    log.push({ at: now, from: from, to: to });
+    rec.pubConsentLog = log.slice(-50);
+    touchCustomer(sheet, colOf, cust.num, { '동의기록': JSON.stringify(rec) });
+    revoked = !!(prev && prev.level !== 'none' && want.level === 'none');
+    names = (typeof customerNames === 'function') ? customerNames(cust) : code;
+    try { _recordHandler(code, '사진 공개 동의 ' + from + ' → ' + to); } catch (_e) {}
+    var state = buildPubConsentState(cust);
+  } finally { try { lock.releaseLock(); } catch (e) {} }
+  if (revoked) { try { _nfAdminLineEmail(names + ' 님 공개 동의 거둠 · ' + code + ' · 올린 사진 · 영상 내리기'); } catch (_e) {} }   // 잠금 밖에서 보낸다
+  return { ok: true, pubConsent: state, revoked: revoked };
 }
 // 현금영수증 발행 원장 — 결제 마일스톤(예약금/계약금·중도금·잔금)별 {입금확인 여부·금액·발행기록}. 관리자 발행 큐·카드 + 마이페이지 '내 내역'이 공통으로 쓰는 단일 소스.
 //   의무발행업종 — 입금이 '확인'된 마일스톤은 현금영수증 발급 대상(미발급 20% 가산세). issued=발행완료 기록 / due=확인됐는데 미발행.
@@ -1864,6 +1975,170 @@ function _holdCalDelete(hold) { _gsr_();
 
 // [트리거·일1회] 임시고정 만료 D-3 — 고객에게 1회 안내(메일 직송+카톡 키). 가예약.expiryNoticed로 중복 방지.
 //   + 캘린더 정리/백필: 만료된 홀드의 이벤트 삭제, 승인됐는데 이벤트 없는 홀드(헬퍼 도입 전 승인분) 생성.
+/* ★★[EVE_T25_1130 2026-11-30 부장 J-1129-151 · 솔라피 T25 «내일 예식» 15:04 승인] 예식 하루 전 18시(setupAllTriggers) — 예식 계약한 고객에게 한 번.
+   대상: 계약상태 서명완료 · 현재단계 PRODUCTION_STAGES(입금완료 · 제작중) · 웨딩스냅 아님(촬영 · 예식이 아님) · 예식일 = 내일(한국 날짜 · _payWeddingYmd)
+   한 번만: 보낸 뒤 스크립트 속성 EVE_<코드>_<예식일> 를 적는다 — 같은 고객 같은 예식에 두 번 안 간다 · 예식일이 바뀌면 새 예식이라 그날 다시 한 번
+   ★스위치: NOTIFY_EVENTS['cust.eveReminder'].off 가 true 면 바로 끝난다(보냄 0 · 기록 0) — 준비 체크(마이페이지 PREPCHK_ON)를 켜는 날 함께 off 를 뗀다
+   변수: #{도착} 두 분 도착 시각(계약정보 weddingTime · 슬롯 저장값이 곧 도착 시각 · 95_notify SLOT_CLOCK 과 같은 뜻) · #{남은} 식순 준비 목록에서 두 분이 챙길 것 중 아직 체크 안 한 것
+   도착 시각이 없으면 보내지 않고 관리자 메일 한 줄(보낼 글이 거짓이 되지 않게) · 21 ~ 8시 보류 규칙은 notifyKakao 가 그대로 지킨다 */
+function sendEveReminders() { _trigIn_(arguments[0]);   // [EVE_T25_1130] 내일 예식 안내 · 예식 하루 전 18시
+  var meta = (typeof NOTIFY_EVENTS !== 'undefined') ? NOTIFY_EVENTS['cust.eveReminder'] : null;
+  if (!meta || meta.off) return { ok: true, skipped: 'off', sent: 0 };   // [EVE_T25_1130] 꺼짐 — 아무것도 안 나가고 아무것도 안 적는다
+  var sh = getCustomersSheet(), colOf = buildHeaderIndex(sh), last = sh.getLastRow();
+  if (!colOf['개인코드'] || last < P.DATA_START_ROW) return { ok: true, sent: 0 };
+  var vals = sh.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sh.getLastColumn()).getValues();
+  var tom = _shiftYmd(Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), 1), props = PropertiesService.getScriptProperties(), sent = 0, miss = [];
+  for (var i = 0; i < vals.length; i++) {
+    var row = vals[i], r = { get: function (h) { var k = colOf[h]; return k ? row[k - 1] : ''; } };
+    var code = String(r.get('개인코드') || '').trim(); if (!code) continue;
+    if (String(r.get('계약상태') || '').trim() !== '서명완료') continue;
+    if (PRODUCTION_STAGES.indexOf(String(r.get('현재단계') || '').trim()) === -1) continue;
+    if (String(r.get('상품타입') || '').trim() === '웨딩스냅') continue;
+    var wed = _payWeddingYmd(r); if (!wed || wed !== tom) continue;
+    var key = 'EVE_' + code + '_' + wed; if (props.getProperty(key)) continue;   // [EVE_T25_1130] 같은 예식에 한 번
+    var cust = null; try { cust = findCustomerByCode(code); } catch (e) { cust = null; } if (!cust) continue;
+    var x = _eveVars_(cust); if (!x.arrive) { miss.push(code); continue; }
+    var ret = false; try { ret = notifyKakao('cust.eveReminder', code, x); } catch (e) { ret = false; }
+    if (ret === true || ret === 'held' || ret === 'mail') { props.setProperty(key, fmtKST(new Date())); sent++; }   // 'off'(전역 발송 꺼짐) · false 는 보낸 것이 아니다 — 적지 않는다
+  }
+  if (miss.length) { try { if (typeof _nfAdminLineEmail === 'function') _nfAdminLineEmail('내일 예식 안내(T25)를 못 보냈어요 · 도착 시각이 비어 있음 ' + miss.length + '건 · ' + miss.join(', ')); } catch (e) {} }
+  return { ok: true, sent: sent, miss: miss.length };
+}
+/* [EVE_T25_1130] T25 변수 값 — 신청문안 «T25» 칸의 쓰는 법 그대로(#{도착} «오전 9시» · 사람 이름 없음 · 역할 · 물건 이름만)
+   #{남은}(부장 판정 (가) 11/30 · 3-1 검토) — 셋 중 하나:
+     ① 두 분이 챙길 물건이 남았으면 «· 챙기실 것: A · B 외 n개»
+     ② 물건은 다 챙겼는데 다른 남은 것이 있으면 «· 남은 준비는 마이페이지에서 확인해 주세요»
+     ③ 마이페이지 «준비 체크»의 남은 것이 0 일 때만 «· 준비 체크는 모두 마치셨어요»(EVE_NONE)
+   «남은 것» = assets/send-list.js SendList.build 의 left(보낼 것 중 못 받은 것 + 두 분이 준비할 것 중 체크 안 한 것) — 서버가 다 셀 수 없는 줄
+   (두 분 목소리 · 식전 · 식중 영상)을 고른 분은 ③ 을 말하지 않는다(«모두 마치셨어요»가 거짓이 되지 않게 · 그때는 ②) */
+function _eveVars_(cust) { _gsr_();   // [EVE_T25_1130] #{도착} · #{남은}(부장 판정 (가))
+  var rec = {}; try { rec = _parseJsonSafe(cust.get('동의기록')) || {}; } catch (e) { rec = {}; }
+  var t = String(((rec.계약정보 || {}).weddingTime) || '').trim(), m = t.match(/^(\d{1,2}):(\d{2})$/), arrive = '';
+  if (m) { var h = +m[1], mi = +m[2]; arrive = (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + '시' + (mi ? ' ' + mi + '분' : ''); }   // 09:00 → 오전 9시 · 12:20 → 오후 12시 20분
+  var names = [], other = 0, unsure = false;
+  try {
+    var code = String(cust.get('개인코드') || '').trim(), wed = _payWeddingYmd(cust);
+    var rd = (_prodLoad(cust) || {}).ritualDraft || {}, S = rd.S || {}, prep = (rd.summary && Array.isArray(rd.summary.prep)) ? rd.summary.prep : [], mkc = S.mkc || {}, jOf = {};
+    var ALWAYS = { guest: 1, entry: 1, matjeol: 1 }, RETIRED = { cake: 1 };   // send-list.js onOf 와 같은 규칙
+    var onOf = function (k) { return !!(ALWAYS[k] || (!RETIRED[k] && S.on && S.on[k])); };
+    prep.forEach(function (q) {   // send-list.js «② 두 분이 준비할 것»과 같은 셈(순간마다 순번 j · 체크 열쇠 p:<순간>:<j> · 'site' 는 체크가 아님)
+      if (!q || !q.k) return;
+      var j = jOf[q.k] = (jOf[q.k] == null ? 0 : jOf[q.k] + 1), cat = q.cat || 'send';
+      if (cat !== 'ask' && cat !== 'bring') return;
+      if ((q.k === 'bless' || q.k === 'free') && cat === 'ask') return;   // 덕담 · 축사 원고는 «보낼 것»에서 센다
+      if (!onOf(q.k)) return;
+      var v = mkc['p:' + q.k + ':' + j]; if (v && v !== 'site') return;   // 체크한 것
+      if (cat === 'bring' && (!q.who || q.who === 'couple')) { var w = String(q.what || ''), cut = w.indexOf(' · '), nm = (cut > 0 ? w.slice(0, cut) : w).trim(); if (nm && names.indexOf(nm) < 0) names.push(nm); }
+      else other++;   // 부탁 · 부모님 몫 등 — 물건은 아니지만 남은 것
+    });
+    var files = (typeof _rfPrepPub === 'function') ? _rfPrepPub(code) : {};
+    if (typeof _prepMissOf_ === 'function') other += (_prepMissOf_(S, files, wed, '').n || 0);   // 보낼 것 넷(축가 반주 · 준비한 순서 · 덕담 · 축사 원고) — 관리 화면과 같은 셈
+    else unsure = true;
+    if (S.mu && S.mu.src === 'up' && !S.mu.fid) other++;   // 직접 올리기로 한 입장 곡
+    if (S.guestVoice === 'couple' || S.entryVoice === 'couple' || (S.on && (S.on.prevideo || S.on.midvideo))) unsure = true;   // 두 분 목소리 · 상영 영상 — 서버가 화면과 같은 셈을 다 못 한다
+  } catch (e) { unsure = true; }
+  var left = names.length ? ('· 챙기실 것: ' + names.slice(0, 2).join(' · ') + (names.length > 2 ? ' 외 ' + (names.length - 2) + '개' : ''))
+    : (other || unsure) ? EVE_REST : EVE_NONE;
+  return { arrive: arrive, left: left };
+}
+/* ★★[PREPCHK_T24_1204 2026-12-04 부장 J-1129-151 · 솔라피 T24 «준비 체크» 12/1 승인 · CEO 11/30 «승인 날 바로 켬»] 예식 14일 · 3일 전 오전(11시 · setupAllTriggers) — 준비 체크에 남은 것이 있을 때만.
+   대상: T25(sendEveReminders)와 같다 — 계약상태 서명완료 · 현재단계 PRODUCTION_STAGES · 웨딩스냅 아님 · 예식일(_payWeddingYmd)
+   회차: D-14 · D-3 한 번씩(스크립트 속성 PCK_<코드>_<예식일>_<14|3>) · 하루 한 통 — D-14 에 같은 고객에게 영상 기한 안내(T23 · 10시 · 89_prevideo m.rem.d14)가 나갔으면 D-13 으로 민다 · D-3 를 놓치면 D-2 에 한 번
+   남은 것: _prepCheckItems_(아래) — 두 분이 준비할 것(부탁 · 챙길 것) 중 체크 안 한 것 + 보낼 것(축가 반주 · 준비한 순서 · 덕담 · 축사 원고) 중 못 받은 것 · 영상은 빼기(T23 이 맡음) · 0 이면 안 보낸다
+   ★스위치: NOTIFY_EVENTS['cust.prepCheck'].off 가 true 면 바로 끝난다(보냄 0 · 기록 0) */
+function sendPrepChecks() { _trigIn_(arguments[0]);   // [PREPCHK_T24_1204] 준비 체크 안내 · 예식 14일 · 3일 전
+  var meta = (typeof NOTIFY_EVENTS !== 'undefined') ? NOTIFY_EVENTS['cust.prepCheck'] : null;
+  if (!meta || meta.off) return { ok: true, skipped: 'off', sent: 0 };
+  var sh = getCustomersSheet(), colOf = buildHeaderIndex(sh), last = sh.getLastRow();
+  if (!colOf['개인코드'] || last < P.DATA_START_ROW) return { ok: true, sent: 0 };
+  var vals = sh.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sh.getLastColumn()).getValues();
+  var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), props = PropertiesService.getScriptProperties(), sent = 0;
+  for (var i = 0; i < vals.length; i++) {
+    var row = vals[i], r = { get: function (h) { var k = colOf[h]; return k ? row[k - 1] : ''; } };
+    var code = String(r.get('개인코드') || '').trim(); if (!code) continue;
+    if (String(r.get('계약상태') || '').trim() !== '서명완료') continue;
+    if (PRODUCTION_STAGES.indexOf(String(r.get('현재단계') || '').trim()) === -1) continue;
+    if (String(r.get('상품타입') || '').trim() === '웨딩스냅') continue;
+    var wed = _payWeddingYmd(r); if (!wed) continue;
+    var dd = _dayDiff(wed, today); if (dd == null) continue;
+    var round = (dd === 14 || dd === 13) ? 14 : (dd === 3 || dd === 2) ? 3 : 0; if (!round) continue;
+    var key = 'PCK_' + code + '_' + wed + '_' + round; if (props.getProperty(key)) continue;   // [PREPCHK_T24_1204] 같은 예식 같은 회차 한 번
+    if (round === 14 && dd === 14 && _pckVideoToday_(code, today)) continue;   // 하루 한 통 — 영상 기한 안내가 오늘 나갔으면 내일(D-13)
+    var cust = null; try { cust = findCustomerByCode(code); } catch (e) { cust = null; } if (!cust) continue;
+    var it = _prepCheckItems_(cust); if (!it.items.length) continue;   // 남은 것이 없으면 안 보낸다
+    var ret = false; try { ret = notifyKakao('cust.prepCheck', code, { dday: dd, list: _pckList_(it.items) }); } catch (e) { ret = false; }
+    if (ret === true || ret === 'held' || ret === 'mail') { props.setProperty(key, fmtKST(new Date())); sent++; }   // 'off' · false 는 보낸 것이 아니다 — 적지 않는다(다음 날 다시)
+  }
+  return { ok: true, sent: sent };
+}
+/* [PREPCHK_T24_1204] 오늘 이 고객에게 영상 기한 안내(T23)가 나갔나 — 89_prevideo 의 회차 기록(m.rem.d14 = 'yyyy-MM-dd HH:mm')을 읽는다 · 못 읽으면 «안 나감» */
+function _pckVideoToday_(code, today) { _gsr_();
+  try {
+    if (typeof _pvSheet_ !== 'function' || typeof _pvKey_ !== 'function' || typeof _pvRow_ !== 'function') return false;
+    var sh = _pvSheet_(); if (!sh) return false;
+    return ['pre', 'mid'].some(function (kind) { var r = _pvRow_(sh, _pvKey_(code, kind)), m = (r && r.m) || {}, t = String(((m.rem || {}).d14) || ''); return t.slice(0, 10) === today; });
+  } catch (e) { return false; }
+}
+/* [PREPCHK_T24_1204] #{목록} — 한 줄 · 항목 이름 두 개까지 + « 외 n개» · 25자 안(넘으면 하나 + « 외 n개») · 역할 이름만
+     승인 요청본(12/4 부장 · 강조표기형) «· 마감이 다가온 항목: #{목록}» 꼴 · 11/29 신청 판이 «넓은 내용»으로 반려돼 짧게 */
+function _pckList_(items) { _gsr_();
+  items = items || []; if (!items.length) return '';
+  var tail = function (n) { return n > 0 ? ' 외 ' + n + '개' : ''; };
+  var two = items.slice(0, 2).join(' · ') + tail(items.length - 2);
+  if (two.length <= 25) return two;
+  var t = tail(items.length - 1), room = 25 - t.length, one = String(items[0]);   // [PCK_LIST_CUT_1204] 꼬리(« 외 n개»)부터 세고 남은 칸에 첫 항목 · 넘으면 잘라 «…»(3-1 · 결과는 늘 25자 안)
+  if (one.length > room) one = one.slice(0, room - 1) + '…';
+  return one + t;
+}
+/* [PREPCHK_T24_1204] 준비 체크의 «남은 것» 이름 — T25 _eveVars_ 와 같은 셈(send-list.js «② 두 분이 준비할 것» · 체크 열쇠 p:<순간>:<j> · 'site' 는 체크 아님) + 보낼 것(_prepMissOf_ · 관리 화면과 같은 셈)
+   이름은 역할 · 일 이름만: 부탁 «성혼 선언 부탁» · 챙길 것 «반지 두 개 챙기기» · 보낼 것 «축가 반주 보내기» · 영상(식전 · 식중)과 두 분 목소리는 넣지 않는다 */
+var PCK_NAME = { declare: '성혼 선언 부탁', song: '축가 부탁', candle: '화촉 부탁', ring: '반지 두 개 챙기기', tribute: '부모님께 드릴 말 준비', bless: '덕담 부탁', free: '준비한 순서 부탁' };
+function _prepCheckItems_(cust) { _gsr_();
+  var items = [];
+  try {
+    var code = String(cust.get('개인코드') || '').trim(), wed = _payWeddingYmd(cust);
+    var rd = (_prodLoad(cust) || {}).ritualDraft || {}, S = rd.S || {}, prep = (rd.summary && Array.isArray(rd.summary.prep)) ? rd.summary.prep : [], mkc = S.mkc || {}, jOf = {};
+    var ALWAYS = { guest: 1, entry: 1, matjeol: 1 }, RETIRED = { cake: 1 };
+    var onOf = function (k) { return !!(ALWAYS[k] || (!RETIRED[k] && S.on && S.on[k])); };
+    prep.forEach(function (q) {
+      if (!q || !q.k) return;
+      var j = jOf[q.k] = (jOf[q.k] == null ? 0 : jOf[q.k] + 1), cat = q.cat || 'send';
+      if (cat !== 'ask' && cat !== 'bring') return;
+      if ((q.k === 'bless' || q.k === 'free') && cat === 'ask') return;   // 덕담 · 축사 원고는 «보낼 것»에서
+      if (q.k === 'prevideo' || q.k === 'midvideo') return;   // 영상은 T23
+      if (!onOf(q.k)) return;
+      var v = mkc['p:' + q.k + ':' + j]; if (v && v !== 'site') return;   // 체크한 것
+      var nm = PCK_NAME[q.k] || (function () { var w = String(q.what || ''), cut = w.indexOf(' · '); return (cut > 0 ? w.slice(0, cut) : w).trim(); })();
+      if (nm && items.indexOf(nm) < 0) items.push(nm);
+    });
+    var files = (typeof _rfPrepPub === 'function') ? _rfPrepPub(code) : {};
+    if (typeof _prepMissOf_ === 'function') (_prepMissOf_(S, files, wed, '').rows || []).forEach(function (x) { var nm = x.name + ' 보내기'; if (items.indexOf(nm) < 0) items.push(nm); });
+    if (S.mu && S.mu.src === 'up' && !S.mu.fid) items.push('입장 곡 보내기');
+  } catch (e) { items = []; }   // 못 셌으면 보내지 않는다(틀린 목록을 보내지 않게)
+  return { items: items };
+}
+/* ★[PREPCHK_T24_1204 · 부장 12/4 «시험 발송 입구»] 관리자 시험 — 개인코드 하나에만 바로 보낸다(시각 · 회차 · 하루 한 통 조건 건너뜀 · 회차 기록은 안 남기고 처리이력에 한 줄)
+   실행: 70_journey 파일 → testPrepCheckSend('개인코드') · testEveReminderSend('개인코드') · 스위치(off)가 꺼져 있어도 보낸다(시험) · 남은 것 0 이면 T24 는 «남은 것 없음»으로 끝난다 */
+function testPrepCheckSend(code) { _requireAdmin();   // [PREPCHK_T24_1204] 시험 · 코드 하나
+  code = String(code || '').trim().toUpperCase(); if (!code) return { ok: false, error: '개인코드를 넣어 주세요' };
+  var cust = findCustomerByCode(code); if (!cust) return { ok: false, error: '그 개인코드의 고객이 없어요' };
+  var wed = _payWeddingYmd(cust), today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), dd = wed ? _dayDiff(wed, today) : null;
+  if (dd == null || !(dd >= 1)) return { ok: false, error: '예식일이 지났거나 없어 T24 를 보내지 않아요 — 시험은 예식일이 남은 고객으로' };   // [T24_DDAY_GUARD_1204] 대표님 «지난 예식이면 안 보냄» · 옛 판은 dd 를 그대로(-8) 넣어 «D--8»
+  var it = _prepCheckItems_(cust); if (!it.items.length) return { ok: false, error: '남은 것이 없어 T24 를 보내지 않아요(실제 발송과 같은 규칙)' };
+  var ret = notifyKakao('cust.prepCheck', code, { dday: dd, list: _pckList_(it.items) });
+  try { _recordHandler(code, '시험 발송 T24 준비 체크 · ' + ret); } catch (e) {}
+  return { ok: ret === true || ret === 'held' || ret === 'mail', ret: ret, items: it.items };
+}
+function testEveReminderSend(code) { _requireAdmin();   // [PREPCHK_T24_1204] T25 시험 · 코드 하나
+  code = String(code || '').trim().toUpperCase(); if (!code) return { ok: false, error: '개인코드를 넣어 주세요' };
+  var cust = findCustomerByCode(code); if (!cust) return { ok: false, error: '그 개인코드의 고객이 없어요' };
+  var wed = _payWeddingYmd(cust), dd = wed ? _dayDiff(wed, Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')) : null;
+  if (dd == null || !(dd >= 1)) return { ok: false, error: '예식일이 지났거나 없어 T25 를 보내지 않아요 — 시험은 예식일이 남은 고객으로' };   // [T24_DDAY_GUARD_1204] T25 «내일 예식» 글이 거짓이 되지 않게(같은 꼴)
+  var x = _eveVars_(cust); if (!x.arrive) return { ok: false, error: '도착 시각이 비어 있어 T25 를 보내지 않아요(실제 발송과 같은 규칙)' };
+  var ret = notifyKakao('cust.eveReminder', code, x);
+  try { _recordHandler(code, '시험 발송 T25 내일 예식 · ' + ret); } catch (e) {}
+  return { ok: ret === true || ret === 'held' || ret === 'mail', ret: ret, vars: x };
+}
 function sendHoldExpiryNotices() { _trigIn_(arguments[0]);
   var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet);
   var last = sheet.getLastRow(); if (last < P.DATA_START_ROW) return;
@@ -2023,6 +2298,39 @@ function weeklyBackup() { _trigIn_(arguments[0]);
       건수를 보신 뒤 편집기에서 purgeLiveOn(70_journey) 한 번 · 다시 시험으로는 purgeLiveOff.
    ★되살리지 말 것 — 휴지통 보내기로 «지웠다» 적기 · 오류를 삼키고 지운 표시 · 예식일+180일 같은 날수 고정. */
 var PG = { LIVE: 'PURGE_LIVE', LOG: '자료정리기록', MONTHS: 6, VOICE_DAYS: 30, BACKUP_KEEP: 8 };
+/* ★★[SCRIPT_PURGE_1130 2026-11-30 대표님 결정 J-1129-188 «추천대로» · docs operations/plans/원고_자동삭제_1130.md] 붙여 넣은 덕담 · 축사 원고 글(식순 초안 S.tx 'bless.p' · 'free.p')을
+   예식 뒤 30일(파일 정리와 같은 날 · RITUAL_FILE_PURGE_DAYS)에 지운다. 곡 이름 · 부르는 분 성함(RFPREP t · w)과 파일은 _pgVoiceFiles_ 가 같은 날 지운다.
+   SCRIPT_PURGE_ON = 기능 스위치(처음 꺼짐 · 처리방침 문장이 바뀌는 날 함께 켠다) · 실제로 지우는 것은 PG.LIVE(PURGE_LIVE='Y')일 때만 — 꺼져 있으면 세기만.
+   켜는 날을 SCRIPT_PURGE_FROM 에 한 번 적고, 그날 이미 지난 분은 «켜는 날 + 7일»(3부 ③ · 7일 안내 뒤). 지운 날 SCRIPT_GONE_<코드> · 되돌림 없음 · 고객 발송 없음 */
+var SCRIPT_PURGE_ON = false;
+var SCRIPT_PURGE_KEYS = ['bless.p', 'free.p'];
+function _scriptPurgeDue_(wed, from) { _gsr_();   // [SCRIPT_PURGE_1130] 삭제 예정일 = 예식 + 30일 · 켜는 날 + 7일 중 늦은 날
+  var all = {}; try { all = PropertiesService.getScriptProperties().getProperties() || {}; } catch (e) {}
+  var days = +(all.RITUAL_FILE_PURGE_DAYS || PG.VOICE_DAYS) || PG.VOICE_DAYS;
+  var a = wed ? _pgAddDays_(wed, days) : '', b = from ? _pgAddDays_(from, 7) : '';
+  return (a && b) ? (a > b ? a : b) : (a || '');
+}
+function _scriptPurgeHas_(rd) { _gsr_(); var tx = (rd && rd.S && rd.S.tx) || {}; return SCRIPT_PURGE_KEYS.some(function (k) { return String(tx[k] || '').trim() !== ''; }); }
+/* 두 분 화면 · 관리 화면이 함께 쓰는 값 — 기능 스위치가 꺼져 있으면 null(아무것도 안 그린다).
+   ★[SCRIPT_PURGE_UI_RULE 2026-11-30 3-9 협의] 두 분 화면(admin 아님)에는 «약속을 지킬 수 있을 때만» 준다 — 실제 삭제(PG.LIVE)가 꺼져 있으면 due 가 지나도 안 지워져
+     «○월 ○일에 지워져요»가 거짓 약속이 되므로 null · due 는 «삭제 7일 전 ~ 지우는 날»에만 · gone 은 실제로 지운 분만(SCRIPT_GONE_ · 다음 날에도 계속).
+     관리 화면(opts.admin)은 늘 due · gone · live 를 받아 «시험 모드»까지 그린다. 화면은 날짜를 계산하지 않는다 — 언제 주나는 여기 한 곳 */
+function _scriptPurgeState_(code, wed, rd, opts) { _gsr_();
+  if (!SCRIPT_PURGE_ON) return null;   // [SCRIPT_PURGE_1130]
+  var admin = !!(opts && opts.admin), live = _pgLive_(), cd = String(code || '').trim().toUpperCase();
+  var props = PropertiesService.getScriptProperties(), gone = String(props.getProperty('SCRIPT_GONE_' + cd) || '');
+  /* [SCRIPT_PURGE_FILES_GONE 2026-11-30 3-9 협의] files.gone = 30일 파일 정리(_pgVoiceFiles_)가 PG.LIVE 로 실제로 영구 삭제한 날(RFPERM_ · 고객이 «모두 지우기»로 일찍 지운 RFGONE 과 다르다)
+     — 축가 반주 · 준비한 순서 · 원고 파일과 곡 이름 · 부르는 분 성함이 이날 함께 사라졌다 · 두 분 화면이 파일 줄을 «예식 뒤 30일이 지나 파일을 지웠어요»로 바꾼다 */
+  var fg = String(props.getProperty('RFPERM_' + cd) || ''), fk = []; try { fk = JSON.parse(props.getProperty('RFPERMKEYS_' + cd) || '[]') || []; } catch (e) { fk = []; }
+  /* files = { gone: 그날, keys: 그때 받아 둔 열쇠(mr · fx · bl · sp) } — 30일 정리가 PG.LIVE 로 실제로 지운 때만 · 없으면 null */
+  var files = fg ? { gone: fg, keys: fk.filter(function (x) { return /^(mr|fx|bl|sp|dn|dn2)$/.test(x); }) } : null;   // [DN_ADMIN_1204] 이름판(dn · dn2)도 «지운 파일» 줄
+  var pack = function (due, g) { var o = { due: due, gone: g, files: files }; if (admin) o.live = live; return o; };
+  if (gone) return pack('', gone);
+  var due = (wed && _scriptPurgeHas_(rd)) ? _scriptPurgeDue_(_ymdOf(wed), String(props.getProperty('SCRIPT_PURGE_FROM') || '')) : '';
+  if (due && admin) return pack(due, '');
+  if (due && live && _kstYmd(new Date()) >= _pgAddDays_(due, -7)) return pack(due, '');   // [SCRIPT_PURGE_UI_RULE] 두 분께는 실제 삭제 켜짐 · 7일 전부터만
+  return fg ? pack('', '') : null;
+}
 function _pgLive_() { try { return PropertiesService.getScriptProperties().getProperty(PG.LIVE) === 'Y'; } catch (e) { return false; } }
 // 달력 개월 — 말일이 없으면 그 달의 마지막 날(8/31 + 6개월 = 2/28 · 종전 Date 넘김은 3/3)
 function _pgAddMonths_(ymd, n) {
@@ -2096,6 +2404,9 @@ function _pgVoiceFiles_(live, today) {
     _pgHit_(o, okAll ? 'ok' : worst, code);
     if (!live || !okAll) return;
     if (!all['RFGONE_' + code]) { props.setProperty('RFGONE_' + code, today); props.setProperty('RFAIGONE_' + code, today); try { props.deleteProperty('RFSTUDIO_' + code); } catch (e) {} try { _vcPurge(code); } catch (e) {} }
+    /* [SCRIPT_PURGE_FILES_GONE] 지우기 전에 «무엇을 받았었나» 열쇠만(mr · fx · bl · sp) 남긴다 — 두 분 화면이 그 줄에만 «파일을 지웠어요»를 붙이게 · 이름 · 곡 · 성함은 남기지 않는다 */
+    try { var _pk0 = {}; try { _pk0 = JSON.parse(all['RFPREP_' + code] || '{}') || {}; } catch (e) { _pk0 = {}; } var _ks = Object.keys(_pk0).filter(function (x) { return /^(mr|fx|bl|sp)$/.test(x) && _pk0[x] && _pk0[x].id; }); try { var _dk = JSON.parse(all['RFDN_' + code] || '{}') || {}; ['dn', 'dn2'].forEach(function (x) { if (_dk[x] && _dk[x].id) _ks.push(x); }); } catch (e) {} props.setProperty('RFPERMKEYS_' + code, JSON.stringify(_ks)); } catch (e) {}   // [DN_ADMIN_1204] 이름판 열쇠도(이름 원문은 남기지 않는다)
+    try { props.deleteProperty('RFDN_' + code); } catch (e) {}   // ★[DN_ADMIN_1204] 이름판 기록(만들 때 이름 원문 = 개인정보 · 파일은 AI 폴더라 위에서 함께 지웠다)
     try { props.deleteProperty('RFPREP_' + code); } catch (e) {}   // ★[PREP_HUB_1123] «준비할 것» 받은 파일 기록(파일은 같은 폴더라 위에서 함께 지웠다)
     props.setProperty('RFPERM_' + code, today);
   });
@@ -2198,10 +2509,89 @@ function _pgBackups_(live) {
   } catch (e) { _pgHit_(o, 'fail:list', ''); }
   return o;
 }
+// (7) 붙여 넣은 원고 글 — 예식 뒤 30일(켜는 날 이미 지난 분은 켜는 날 + 7일) · S.tx 두 칸만 비운다(다른 식순 값 그대로) · [SCRIPT_PURGE_1130]
+function _pgScripts_(live, today) {
+  var o = _pgNew_('원고');
+  if (!SCRIPT_PURGE_ON) return o;   // [SCRIPT_PURGE_1130] 기능 스위치 꺼짐 — 세지도 않는다
+  var Pr = PropertiesService.getScriptProperties(), from = String(Pr.getProperty('SCRIPT_PURGE_FROM') || '');
+  if (!from) { from = today; Pr.setProperty('SCRIPT_PURGE_FROM', today); }   // 켜진 첫날을 한 번 적는다(이미 지난 분 = 이날 + 7일)
+  var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet);
+  if (!colOf[PROD_TRACK_COL.ritual]) return o;
+  var last = sheet.getLastRow(); if (last < P.DATA_START_ROW) return o;
+  var vals = sheet.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sheet.getLastColumn()).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var r = rowFromValues(colOf, vals[i], P.DATA_START_ROW + i);
+    var code = String(r.get('개인코드') || '').trim().toUpperCase(); if (!code) continue;
+    if (Pr.getProperty('SCRIPT_GONE_' + code)) continue;
+    var wed = _ymdOf(r.get('예식일')); if (!wed) continue;
+    var due = _scriptPurgeDue_(wed, from); if (!due || today < due) continue;
+    var raw = String(r.get(PROD_TRACK_COL.ritual) || ''); if (raw.indexOf('bless.p') === -1 && raw.indexOf('free.p') === -1) continue;
+    var rd0 = (_prodLoad(r) || {}).ritualDraft; if (!_scriptPurgeHas_(rd0)) continue;
+    _pgHit_(o, 'ok', code);
+    if (!live) continue;   // 시험 모드 — 세기만
+    var lock = LockService.getScriptLock();
+    try { lock.waitLock(15000); } catch (e) { o.done--; o.fail++; o.codes.push(code + '(fail:busy)'); continue; }
+    try {
+      var cust = findCustomerByCode(code); if (!cust) { o.done--; o.fail++; o.codes.push(code + '(fail:no-customer)'); continue; }
+      var _dl = _prodDraftLoadSafe(cust, code, [], 'ritual'); if (!_dl.ok) { o.done--; o.fail++; o.codes.push(code + '(fail:load)'); continue; }
+      var d2 = _dl.d, tx = (((d2.ritualDraft || {}).S || {}).tx) || null;
+      if (tx) SCRIPT_PURGE_KEYS.forEach(function (k) { if (k in tx) tx[k] = ''; });
+      var _pk = _prodPack(d2, { track: 'ritual', cust: cust }); if (_pk.err) { o.done--; o.fail++; o.codes.push(code + '(fail:pack)'); continue; }
+      touchCustomer(sheet, colOf, cust.num, _prodStoreCols(d2, {}, { pack: _pk }));
+      Pr.setProperty('SCRIPT_GONE_' + code, today);
+      try { if (typeof _recordHandler === 'function') _recordHandler(code, '원고 지움(예식 뒤 30일 · 자동)'); } catch (e) {}
+    } finally { try { lock.releaseLock(); } catch (e) {} }
+  }
+  return o;
+}
+/* ★[MC_FRIEND_1205 J-1205-03 · 7-0] 지인 사회자 — 예식 + 30일(대본 링크가 닫히는 날 · _mcClosesAt_)이 지나면 정리
+   ① «확인했음» 기록 MCACK_<코드>(확인한 날짜 하나 · 이름 · 연락처 없음) — 스크립트 속성이 쌓이지 않게 지운다(고객 줄이 없어진 것도 · 예식일이 없으면 확인 뒤 60일)
+   ② 사회자 이름 S.mcName — 같은 날(링크가 닫히는 날) 비운다 · 대표님 확정(CEO 12/5 15:38 · 스위치 없이 켜진 채) · 정리 기록 시트는 지운 수만(이름 없음)
+   시험 모드(PG.LIVE 아님)는 세기만 한다 */
+function _pgMc_(live, today) {
+  var o = _pgNew_('사회 대본'), props = PropertiesService.getScriptProperties(), all = props.getProperties();
+  var acks = Object.keys(all).filter(function (k) { return k.indexOf('MCACK_') === 0; });
+  var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet), last = sheet.getLastRow(), wedOf = {}, rows = [];
+  if (last >= P.DATA_START_ROW) {
+    var vals = sheet.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sheet.getLastColumn()).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      var r = rowFromValues(colOf, vals[i], P.DATA_START_ROW + i), code = String(r.get('개인코드') || '').trim().toUpperCase(); if (!code) continue;
+      var w = ''; try { w = _mcWedOf_(r, null); } catch (e) { w = ''; }
+      wedOf[code] = w; rows.push({ r: r, code: code, w: w });
+    }
+  }
+  acks.forEach(function (k) {   // ① 확인 기록
+    var code = k.slice(6), due = wedOf[code] ? _mcClosesAt_(wedOf[code]) : '', ack = _ymdOf(all[k]);
+    var gone = !(code in wedOf) || (due ? today >= due : (!ack || _dayDiff(today, ack) > 60));
+    if (!gone) return;
+    _pgHit_(o, 'ok', code);
+    if (live) { try { props.deleteProperty(k); } catch (e) { o.done--; o.fail++; o.codes.push(code + '(fail:prop)'); } }
+  });
+  if (!colOf[PROD_TRACK_COL.ritual]) return o;
+  rows.forEach(function (x) {   // ② 사회자 이름 — 예식 + 30일 지남 · 켜진 채(대표님 확정 12/5) [MC_FRIEND_1205]
+    var due = _mcClosesAt_(x.w); if (!due || today < due) return;
+    var raw = String(x.r.get(PROD_TRACK_COL.ritual) || ''); if (raw.indexOf('mcName') === -1) return;
+    var rd0 = (_prodLoad(x.r) || {}).ritualDraft; if (!_mcNameOf_(rd0)) return;
+    _pgHit_(o, 'ok', x.code);
+    if (!live) return;
+    var lock = LockService.getScriptLock();
+    try { lock.waitLock(15000); } catch (e) { o.done--; o.fail++; o.codes.push(x.code + '(fail:busy)'); return; }
+    try {
+      var cust = findCustomerByCode(x.code); if (!cust) { o.done--; o.fail++; o.codes.push(x.code + '(fail:no-customer)'); return; }
+      var _dl = _prodDraftLoadSafe(cust, x.code, [], 'ritual'); if (!_dl.ok) { o.done--; o.fail++; o.codes.push(x.code + '(fail:load)'); return; }
+      var d2 = _dl.d, S2 = (d2.ritualDraft && d2.ritualDraft.S) || null;
+      if (S2 && 'mcName' in S2) S2.mcName = '';
+      var _pk = _prodPack(d2, { track: 'ritual', cust: cust }); if (_pk.err) { o.done--; o.fail++; o.codes.push(x.code + '(fail:pack)'); return; }
+      touchCustomer(sheet, colOf, cust.num, _prodStoreCols(d2, {}, { pack: _pk }));
+      try { if (typeof _recordHandler === 'function') _recordHandler(x.code, '사회자 이름 지움(예식 뒤 30일 · 자동)'); } catch (e) {}
+    } finally { try { lock.releaseLock(); } catch (e) {} }
+  });
+  return o;
+}
 // 하루 정리 — 종류마다 따로(하나가 멈춰도 나머지는 돈다) · 건수 시트 · 실패는 바로 관리자 메일
 function _purgeDaily_(forceDry) {
   var live = !forceDry && _pgLive_(), today = _kstYmd(new Date()), out = [];
-  [['하객 사진', _pgGuestPhotos_], ['목소리 파일', _pgVoiceFiles_], ['식전 영상', _pgPrevideo_], ['결과물', _pgResults_], ['스냅 참고', _pgSnap_], ['백업 사본', function (lv) { return _pgBackups_(lv); }]].forEach(function (k) {
+  [['하객 사진', _pgGuestPhotos_], ['목소리 파일', _pgVoiceFiles_], ['원고', _pgScripts_], ['사회 대본', _pgMc_], ['식전 영상', _pgPrevideo_], ['결과물', _pgResults_], ['스냅 참고', _pgSnap_], ['백업 사본', function (lv) { return _pgBackups_(lv); }]].forEach(function (k) {   // [SCRIPT_PURGE_1130] «원고» 종류
     var o; try { o = k[1](live, today); } catch (e) { o = _pgNew_(k[0]); o.fail = 1; o.codes.push('(fail:' + String(e && e.message || e).slice(0, 60) + ')'); }
     out.push(o);
   });
@@ -2307,6 +2697,8 @@ function setupAllTriggers() { _requireAdmin();
     { fn: 'sendMidReminders',        hour: 10, label: '중도금 D-149 리마인드' },
     { fn: 'sendArchiveExpiryNotices', hour: 11, label: '결과물 보관 만료 7일 전 통지' },
     { fn: 'sendVideoDueNotices',     hour: 10, label: '식전 · 식중 영상 기한 안내(예식 14일 · 7일 전 · 89_prevideo) [MID_VIDEO_1106]' },
+    { fn: 'sendPrepChecks',          hour: 11, label: '준비 체크 안내(T24 · 예식 14일 · 3일 전 · 남은 것 있을 때만 · 영상 안내 10시 뒤) [PREPCHK_T24_1204]' },
+    { fn: 'sendEveReminders',        hour: 18, label: '내일 예식 안내(T25 · 예식 하루 전 · 스위치 꺼져 있으면 아무것도 안 함) [EVE_T25_1130]' },
     { fn: 'aiDaily',                 hour: 9,  label: 'AI 직원실 일일 안전점검·요약·인계 24h 리마인드' },
     { fn: 'weeklyBackup',            hour: 5,  weekly: true, label: '주간 데이터 백업(스프레드시트 사본·최근 8주 보관)' },
     { fn: 'weeklyReceiptAudit',      hour: 9,  weekly: true, label: '현금영수증 미발행 주간 점검(월)' },
@@ -2341,4 +2733,96 @@ function addBalanceColumns() { _requireAdmin();
   var need = ['예식일', '잔금상태', '잔금입금자명', '잔금입금신호', '잔금확인일시', '잔금리마인드'], added = [];
   need.forEach(function (h) { if (headers.indexOf(h) === -1) { sheet.getRange(1, sheet.getLastColumn() + 1).setValue(h); added.push(h); } });
   return added.length ? ('추가됨: ' + added.join(', ')) : '이미 모두 있음';
+}
+/* ★[TEST_PICK_1204 2026-12-04 CEO 19:24 · 대표님 «추천대로» · J-1129-151] 시험 고객 코드를 사람이 찾아 적지 않는다.
+   TEST_SEND_CODE 가 비어 있으면 Customers 에서 «이름에 시험 · 테스트 · test»(adminCountsOnly 의 isTest 와 같은 자) 이면서
+   연락처(숫자만) = 스크립트 속성 ADMIN_PHONE(숫자만) 인 줄만 후보로 삼는다 — 연락처가 대표님 번호인 줄뿐이라 남의 번호로 가지 않는다.
+   0개면 멈춘다 · 여럿이면 그 시험을 보낼 수 있는 첫 후보([TEST_PICK2_1204]). 로그에는 개수와 가린 코드(앞 2자)만 — 번호 · 이름은 찍지 않는다.
+   testSendCheckMe = 보내지 않고 준비만 본다(후보 수 · T24 남은 것 수 · T25 도착 시각 있음). */
+function _testSendPick_() { _gsr_();   // [TEST_PICK_1204] 후보 찾기 · 보내지 않음
+  var adm = String(PropertiesService.getScriptProperties().getProperty('ADMIN_PHONE') || '').replace(/[^0-9]/g, '');
+  if (!adm) return { n: 0, codes: [], why: 'ADMIN_PHONE 비어 있음' };
+  var sh = getCustomersSheet(), col = buildHeaderIndex(sh), last = sh.getLastRow(), codes = [];
+  if (last < P.DATA_START_ROW) return { n: 0, codes: [] };
+  var v = sh.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sh.getLastColumn()).getValues();
+  var g = function (r, h) { var k = col[h]; return k ? r[k - 1] : ''; };
+  v.forEach(function (r) {
+    var code = String(g(r, '개인코드') || '').trim().toUpperCase(); if (!code) return;
+    if (!/시험|테스트|test/i.test(String(g(r, '신랑이름') || '') + ' ' + String(g(r, '신부이름') || ''))) return;
+    if (String(g(r, '연락처') || '').replace(/[^0-9]/g, '') !== adm) return;
+    codes.push(code);
+  });
+  return { n: codes.length, codes: codes };
+}
+function _testSendCode_(need) { _gsr_();   // [TEST_PICK_1204] 시험 발송에 쓸 코드 하나(없으면 멈춤) · need = 't24' | 't25' | ''
+  var c = String(PropertiesService.getScriptProperties().getProperty('TEST_SEND_CODE') || '').trim();
+  if (c) return c;
+  var p = _testSendPick_();
+  if (!p.n) throw new Error('시험 고객 후보 0개' + (p.why ? ' · ' + p.why : '') + ' — 관리자에서 시험 고객 하나를 대표님 번호로');
+  /* [TEST_PICK2_1204 4-1 19:55 · 실측 후보 2개] 후보는 모두 연락처 = ADMIN_PHONE 이라 여럿이어도 대표님 폰으로만 간다 —
+     그중 «그 시험을 보낼 수 있는»(T24 = 남은 것 있음 · T25 = 도착 시각 있음) 첫 후보를 고른다 · 없으면 첫 후보(보내는 함수가 까닭을 돌려준다) */
+  for (var i = 0; i < p.codes.length; i++) {
+    var cu = null; try { cu = findCustomerByCode(p.codes[i]); } catch (e) { cu = null; } if (!cu) continue;
+    var ok = true;
+    try { if (need === 't24') ok = (_prepCheckItems_(cu).items || []).length > 0; else if (need === 't25') ok = !!_eveVars_(cu).arrive; } catch (e) { ok = false; }
+    if (ok) { Logger.log('시험 고객 ' + (i + 1) + '/' + p.n + ' · ' + p.codes[i].slice(0, 2) + '***'); return p.codes[i]; }
+  }
+  return p.codes[0];
+}
+function testSendCheckMe() { _requireAdmin();   // [TEST_PICK_1204] 보내지 않고 준비만 본다 · [TEST_PICK2_1204] 후보마다
+  var pr = String(PropertiesService.getScriptProperties().getProperty('TEST_SEND_CODE') || '').trim();
+  var p = pr ? { n: 1, codes: [pr] } : _testSendPick_(), rows = [];
+  p.codes.forEach(function (c) {
+    var cu = null; try { cu = findCustomerByCode(c); } catch (e) { cu = null; }
+    var it = { items: [] }, x = {}; if (cu) { try { it = _prepCheckItems_(cu); } catch (e) {} try { x = _eveVars_(cu); } catch (e) {} }
+    rows.push({ code: c.slice(0, 2) + '***', found: !!cu, t24Left: (it.items || []).length, t25Arrive: !!x.arrive });
+  });
+  var out = { ok: p.n > 0, n: p.n, why: p.why || '', rows: rows };
+  Logger.log(JSON.stringify(out)); return out;
+}
+/* ★[TEST_WED_1204 2026-12-04 7-0 20:59 · COO 추천 +20 · J-1129-151] 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE · T24 남은 것 있는 첫 후보)의
+   Customers «예식일» 한 칸만 오늘 +20 으로 — 정기 발송(14 · 13 · 3 · 2일)에 걸리지 않고 testPrepCheckSendMe 로 한 통만 받게.
+   원래 값은 스크립트 속성 TEST_WED_PREV 에 두고 testWedRestoreMe 로 되돌린다(시험 끝나면 꼭) · 실고객 줄은 손대지 않는다(후보 = 시험 이름 + 대표님 번호뿐).
+   countSignedMe = 계약상태 «서명완료» 줄 수와 그중 시험 고객 수만 로그(이름 · 코드 · 번호 안 찍음 · 3-0 계약서 문구용). */
+function testWedSetMe() { _requireAdmin();   // [TEST_WED_1204] 시험 고객 예식일을 오늘 +20 으로
+  var pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty('TEST_WED_PREV')) throw new Error('이미 바꿔 둔 예식일이 있음 — 먼저 testWedRestoreMe');
+  var p = _testSendPick_(), code = '';
+  for (var i = 0; i < p.codes.length && !code; i++) { var cu = findCustomerByCode(p.codes[i]); try { if (cu && (_prepCheckItems_(cu).items || []).length) code = p.codes[i]; } catch (e) {} }
+  if (!code) throw new Error('T24 남은 것이 있는 시험 고객 없음(후보 ' + p.n + '개)');
+  var sh = getCustomersSheet(), col = buildHeaderIndex(sh), c = col['예식일']; if (!c) throw new Error('예식일 칸 없음');
+  var cust = findCustomerByCode(code), cell = sh.getRange(cust.num, c), v = cell.getValue();
+  var prev = (v instanceof Date) ? { d: Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd') } : { s: String(v == null ? '' : v) };
+  var to = _shiftYmd(Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), 20);
+  pr.setProperty('TEST_WED_PREV', JSON.stringify({ code: code, prev: prev }));
+  cell.setValue(to);
+  var out = { ok: true, code: code.slice(0, 2) + '***', to: to, t24Left: (_prepCheckItems_(findCustomerByCode(code)).items || []).length };
+  Logger.log(JSON.stringify(out)); return out;
+}
+function testWedRestoreMe() { _requireAdmin();   // [TEST_WED_1204] 바꿔 둔 예식일을 원래대로
+  var pr = PropertiesService.getScriptProperties(), raw = pr.getProperty('TEST_WED_PREV'); if (!raw) throw new Error('되돌릴 것 없음');
+  var o = JSON.parse(raw), cust = findCustomerByCode(o.code); if (!cust) throw new Error('그 시험 고객이 없음');
+  var sh = getCustomersSheet(), c = buildHeaderIndex(sh)['예식일'], cell = sh.getRange(cust.num, c);
+  if (o.prev && o.prev.d) { var a = o.prev.d.split('-'); cell.setValue(new Date(+a[0], +a[1] - 1, +a[2])); } else cell.setValue((o.prev && o.prev.s) || '');
+  pr.deleteProperty('TEST_WED_PREV');
+  Logger.log('되돌림 · ' + o.code.slice(0, 2) + '***'); return { ok: true };
+}
+function countSignedMe() { _requireAdmin();   // [TEST_WED_1204] 서명완료 줄 수 · 그중 시험 고객 수(개수만)
+  var sh = getCustomersSheet(), col = buildHeaderIndex(sh), last = sh.getLastRow(), n = 0, t = 0;
+  if (last >= P.DATA_START_ROW) sh.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sh.getLastColumn()).getValues().forEach(function (r) {
+    var g = function (h) { var k = col[h]; return k ? r[k - 1] : ''; };
+    if (!String(g('개인코드') || '').trim() || String(g('계약상태') || '').trim() !== '서명완료') return;
+    n++; if (/시험|테스트|test/i.test(String(g('신랑이름') || '') + ' ' + String(g('신부이름') || ''))) t++;
+  });
+  var out = { signed: n, test: t, real: n - t }; Logger.log(JSON.stringify(out)); return out;
+}
+/* ★[TEST_SEND_ME_1204 부장 · 4-1] GAS 편집기는 함수에 인자를 넣어 실행할 수 없다 — 시험 고객 개인코드는 스크립트 속성 TEST_SEND_CODE 에 두고,
+   편집기 드롭다운에서 이 둘을 고른다. 본문은 testPrepCheckSend · testEveReminderSend(PREPCHK_T24_1204) 그대로 · 돌려준 값은 실행 로그에 */
+function testPrepCheckSendMe() { _requireAdmin();   // [TEST_SEND_ME_1204] T24 시험 · 코드는 TEST_SEND_CODE
+  var c = _testSendCode_('t24');   // [TEST_PICK_1204] 비어 있으면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 중 보낼 수 있는 하나
+  var r = testPrepCheckSend(c); Logger.log(JSON.stringify(r)); return r;
+}
+function testEveReminderSendMe() { _requireAdmin();   // [TEST_SEND_ME_1204] T25 시험 · 코드는 TEST_SEND_CODE
+  var c = _testSendCode_('t25');   // [TEST_PICK_1204] 비어 있으면 시험 고객(이름 시험 · 연락처 = ADMIN_PHONE) 중 보낼 수 있는 하나
+  var r = testEveReminderSend(c); Logger.log(JSON.stringify(r)); return r;
 }

@@ -96,8 +96,8 @@ await sec('④', async () => {
 
 /* ───────── 서버(80_production 조각) — vc-decisions-1030 의 세계를 그대로 빌린다 ───────── */
 const VD = fs.readFileSync(path.join(ROOT, 'scripts/audit/vc-decisions-1030.mjs'), 'utf8');
-const FN = eval(lineIn(VD, /const FN = \[[^\n]*\];/).replace(/^const FN = /, '').replace(/;$/, '')).concat(['_vcPracticeLeft_', '_rfOkIs_', '_rfCurId_', '_rfStudioUps', 'adminRitualFileOk']).filter((v, i, a) => a.indexOf(v) === i);
-const srvCode = (src) => [lineIn(src, /var RF_KEYS[^\n]*/), lineIn(src, /var VC_BASE[^\n]*/), lineIn(src, /var VC_DOWN[^\n]*/), lineIn(src, /var VC_COLOR[^\n]*/)].concat(FN.map((f) => grabIn(src, f))).join('\n') + '\nvar _CURRENT_ADMIN = "";';
+const FN = eval(lineIn(VD, /const FN = \[[^\n]*\];/).replace(/^const FN = /, '').replace(/;$/, '')).concat(['_vcPracticeLeft_', '_rfOkIs_', '_rfCurId_', '_rfStudioUps', '_rfPrepGet', 'adminRitualFileOk'])   /* [RF_HUB_1130] adminRitualFileOk 가 준비 파일 넷(RF_PREP · _rfPrepGet)을 본다 */.filter((v, i, a) => a.indexOf(v) === i);
+const srvCode = (src) => [lineIn(src, /var RF_KEYS[^\n]*/), lineIn(src, /var RF_PREP = [^\n]*/), lineIn(src, /var VC_BASE[^\n]*/), lineIn(src, /var VC_DOWN[^\n]*/), lineIn(src, /var VC_COLOR[^\n]*/)].concat(FN.map((f) => grabIn(src, f))).join('\n') + '\nvar _CURRENT_ADMIN = "";';
 const world = eval('(' + grabIn(VD, 'world') + ')');
 const V = (who, o) => Object.assign({ consent: { at: kst(NOW - 40 * DAY), v: '1003' }, voiceId: 'uc_' + who, made: kst(NOW - 3 * DAY), tries: 1 }, o || {});
 

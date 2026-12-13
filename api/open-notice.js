@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
         httpOk = r.ok; try { j = await r.json(); } catch (e) { j = null; }
       } finally { clearTimeout(t); }
     } catch (e) { console.error('open_notice_forward_fail', e && e.message); return out(502, { error: 'forward_failed', message: '연결이 끊겼어요 · 다시 해 주세요', ecode: 'B6' }); }
-    if (httpOk && j && j.ok === true) return out(200, { ok: true });
+    if (httpOk && j && j.ok === true) return out(200, j.already ? { ok: true, already: true } : { ok: true });   // [J-1129-54] 이미 신청한 이메일이면 화면이 «이미 신청하셨어요»
     if (!j) return out(502, { error: 'bad_reply', message: '서버가 잠깐 멈췄어요 · 다시 해 주세요', ecode: 'B7' });
     return out(200, { ok: false, error: String(j.error || '받지 못했어요').slice(0, 120), ecode: /^B\d$/.test(String(j.ecode || '')) ? j.ecode : 'B4' });
   } catch (err) {

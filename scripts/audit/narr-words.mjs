@@ -68,12 +68,22 @@ const MIDV_OUT = /^midvideo-out-(story|thanks)$/;
 /* ★[ROLE_SHIP_1117 대표님 11/17 «골랐어» · 릴스 방 ROLE_FOLLOW_1117] 축사 · 축가 여는 말 뒤 1.25초 사슬 박수 한 줄 381 ~ 383 — 박수를 청하는 것이 그 줄의 몫(엔진이 박수 줄로 둔다) · 381 «따뜻한 박수로 맞이해 …»만 W1 · 셋 다 W7 밖 */
 const ROLE_CLAP = /^clap-(speech|song|self)$/;
 const FINAL_OK = [['W1', /^clap-speech$/, '따뜻한 박수'], ['W1', MIDV_OUT, '따뜻한 박수'], ['W1', /^tribute-hug$/, '따뜻하게 안아'], ['W2', /^guest-w-10m-n20/, '천천히 자리를 잡아'], ['W13', /^guest-w-10m-n10-short/, '예식을']];
+FINAL_OK.push(['W2', /^guest-w-10m-n20$/, '자리에 앉아']);   /* [GW309_NEW_1201] [J177_309_SEAT_1201] 309 새 글 «안내된 자리에 앉아 기다려 주세요» — 지정석 안내 · 대표님 확정 12/1 00:45 · 309 한 줄 · «자리에 앉아» 한 낱말만(다른 줄에 같은 말이 오면 그대로 빨강) · 위 FINAL_OK 줄은 merge-guard 가 글자 그대로 잡아 따로 더한다 */
+FINAL_OK.push(['W2', /^guest-w-10m-n(10-short|15-meal|20-meal)$/, '자리에 앉아']);   /* ★[GW10M_MEAL_1205] 346 · 347 · 348 끝 «자리에 앉아 잠시만 기다려 주세요.» — 대표님 12/05 «10분 전 안내 최종 확인 · 346~348 전부 좋아» · 세 줄 · «자리에 앉아» 한 낱말만 */
+/* ★[NARR_PR1_TEXT_1205 반영 PR1 · 승인장부 «대표님 11/30» · CEO 23:37 ③ «추측으로 정한 줄 0»] 246 bridge-b10-speech-clap 새 글 «… 축사해 주신 분께 따뜻한 박수 부탁드립니다.»는 대표님이 11/30 고른 소리의 녹음 대본 — 옛 글도 박수를 청하던 자리(엔진 박수 자리 그대로) · «따뜻한 박수» W1 · 박수 청함 W7 을 이 한 slug 에서만 뺀다(다른 자리의 같은 말은 그대로 빨강) */
+FINAL_OK.push(['W1', /^bridge-b10-speech-clap$/, '따뜻한 박수']);
+const PR1_CLAP = /^bridge-b10-speech-clap$/;
+/* ★[NARR_B2_PICK_1212 묶음 2 · 대표님 11/30 고른 판(번호원장 P0015~P0059) · CEO 12/06 10:04 «검사를 고름에 맞춰 고침(예외 목록 · 근거 줄) — 고른 판을 바꾸지 않음»] 고른 녹음 대본이 옛 문체 자에 걸린 자리 — 그 slug · 그 낱말만 뺀다(다른 자리의 같은 말은 그대로 걸린다)
+   129 «어떻게 … 어떻게»(W13) · 170 · 193 반지 «반지를 … 반지를» · 193 «주겠습니다» 두 번(W13) · 178 편지 맺음 «큰 박수 부탁드립니다»(W7) · 250 축가 맺음 «따뜻한 축가»(W1) · «박수 부탁드립니다»(W7) · 이음말 둘(bless «부모님께서» · 식전 영상 판 2 «어떻게») */
+FINAL_OK.push(['W13', /^narr-prevideo-in-ex3$/, '어떻게'], ['W13', /^narr-ring-in(-ex\d)?$/, '반지를'], ['W13', /^narr-ring-in(-ex\d)?$/, '주겠습니다'], ['W1', /^narr-song-end-friend$/, '따뜻한 축가']);
+const B2_CLAP = /^(narr-letter-end(-ex\d)?|narr-song-end-friend)$/;
+const B2_BRIDGE_OK = { 'bless|부모님께서': 1, 'prevideo {"pvEx":2}|어떻게': 1 };
 const finalOk = (id, slug, t) => { for (const [i, re, w] of FINAL_OK) if (i === id && re.test(slug)) t = id === 'W13' ? t : t.split(w).join(' '); return t; };
 const finalOkW = (slug, w) => FINAL_OK.some(([i, re, x]) => i === 'W13' && re.test(slug) && x === w);
 function judge(slug, text) {
   const hit = [], mine = ownPart(text);   // [SOURCE_FIRST_1016] 자료 그대로 문장은 문체 자 밖
   for (const [id, re] of RULES) if (re.test(finalOk(id, slug, ALWAYS.has(id) ? text : mine))) { if (id === 'W2' && /^guest-w-1m/.test(slug)) continue; hit.push(id); }   /* ★[GUEST_WELCOME_191 검토 191] 1분 전(315 · 316)의 «자리에 앉아 주시고 · 무음»은 사장님 확정 문안 — ④ 는 착석 · 무음만(새 요청 없이) · 옛 04 도 같은 말이었다 */
-  if (CLAP_ASK.test(mine) && !CLAP_OK.test(slug) && !MIDV_OUT.test(slug) && !ROLE_CLAP.test(slug)) hit.push('W7');   // [MIDV_OUT_CLAP_1115] · [ROLE_SHIP_1117]
+  if (CLAP_ASK.test(mine) && !CLAP_OK.test(slug) && !MIDV_OUT.test(slug) && !ROLE_CLAP.test(slug) && !PR1_CLAP.test(slug) && !B2_CLAP.test(slug)) hit.push('W7');   // [MIDV_OUT_CLAP_1115] · [ROLE_SHIP_1117]
   if ((mine.match(/잠시 (후|뒤)|잠시만|잠시,|곧 /g) || []).length > 1) hit.push('W10');   // «휴대폰은 잠시 진동»의 «잠시»는 시간을 재는 말이 아니다
   if (twice(mine).filter((w) => !(/^after-photo/.test(slug) && /^(사진을|분들은)$/.test(w)) && !finalOkW(slug, w)).length) hit.push('W13');   /* ★[INFO_SPLIT_200 검토 200 수정 2] «남고 싶으신 분들은 · 그 밖의 분들은»도 확정 문안 — 남는 분과 가는 분을 가르는 말 */   /* ★[END_FLOW_200 검토 200] 촬영 후 안내 «단체 사진을 … 따로 사진을»은 사장님 확정 문안 — 다른 두 사진(단체 · 따로)을 가르는 말이라 겹침이 아니다 · 그 한 낱말만 */
   if (SONG_OPEN.test(slug) && SONG_FOR.test(mine)) hit.push('W14');
@@ -136,10 +146,14 @@ const head2 = (t) => sents(t).slice(0, 2).join(' '), tail2 = (t) => sents(t).sli
    옛 판은 자료 글을 양쪽에서 통째로 빼 «자료 글 → 우리 글» 이음매를 못 봤다(10/18 라운드 10 · 56 축배 맺는 말(AA 41) → 131 테이블 인사(우리 글) «주시면 … 주시면» · 끝말이라 TWICE_OK) */
 const jWords = (arr) => { const m = new Map(); arr.forEach((x) => { const own = !SRC.has(srcNorm(x)); x.replace(/[.,!?«»·()]/g, ' ').split(/\s+/).forEach((t) => { if ([...t].length < 3 || TWICE_OK.test(t)) return; const o = m.get(t) || { n: 0, own: false }; o.n++; o.own = o.own || own; m.set(t, o); }); }); return m; };
 function junction(a, b) { const mA = jWords(sents(a).slice(-2)), mB = jWords(sents(b).slice(0, 2)), out = []; for (const [w, oa] of mA) { const ob = mB.get(w); if (ob && oa.n === 1 && ob.n === 1 && (oa.own || ob.own)) out.push(w); } return out; }
+/* ★[CANDLE_MOM_1130 J-1129-177 · CEO 23:56 · 00:17] 151 화촉 어머님 글은 CEO 가 정한 글(새 녹음과 같은 글)이라 고치지 않는다 — 앞 263 이음말 «먼저 오늘의 …» 와의 «오늘의» 한 낱말 겹침만 봐준다(이 이음매 · 이 낱말 하나뿐 · 다른 겹침이 생기면 그대로 빨강) */
+const CHAIN_OK = { 'bridge-b14-candle-name>narr-candle-in-mothers|오늘의': 'CANDLE_MOM_1130' };
+/* ★[NARR_PR1_TEXT_1205] 154 화촉 아버님 글도 대표님 11/30 고른 소리의 녹음 대본(승인장부) — 93 첫 문장에 «촛불»이 없어져 263 이음말이 앞에 붙는다(CANDLE_NAME) · 어머님(151)과 같은 «오늘의» 한 낱말 겹침만 봐준다 · 이음매를 듣고 정하는 일은 대표님 귀 확인 대기(반영 PR1 «하객 귀 · 이음 겹침») */
+CHAIN_OK['bridge-b14-candle-name>narr-candle-in-fathers|오늘의'] = 'NARR_PR1_TEXT_1205';
 function chainEchoes() {
   const out = new Map();
   forCombos((cues) => { for (let i = 1; i < cues.length; i++) { const a = cues[i - 1], b = cues[i]; if (b.fire !== 'chain' || a.live || !a.text || !b.text) continue;
-    const hit = junction(a.text, b.text); if (!hit.length) continue; const k = a.slug + '>' + b.slug + '|' + hit.join(','); if (!out.has(k)) out.set(k, { a: (a.no || '') + ' ' + a.slug, b: (b.no || '') + ' ' + b.slug, hit, at: tail2(a.text), bt: head2(b.text) }); } });
+    const hit = junction(a.text, b.text); if (!hit.length) continue; const k = a.slug + '>' + b.slug + '|' + hit.join(','); if (!out.has(k)) out.set(k, { key: k, a: (a.no || '') + ' ' + a.slug, b: (b.no || '') + ' ' + b.slug, hit, at: tail2(a.text), bt: head2(b.text) }); } });
   return [...out.values()];
 }
 
@@ -226,9 +240,9 @@ if (arg === '--engine') {
   const waitL = bad.filter(pend), red = bad.filter((x) => !pend(x));
   red.forEach((x) => console.log(`  [${x.no}] ${x.slug}${x.tag ? ' (' + x.tag + ')' : ''} — ${x.hit.join(' · ')}\n       «${x.text}»`));
   waitL.forEach((x) => console.log(`  … 녹음 대기 [${x.no}] ${x.slug} — ${x.hit.join(' · ')} (원고 글은 자 통과 · 새 문장은 녹음 목록에 있다)`));
-  const bp = bridgePairs(), bpRed = (bp || []).filter((x) => x.hit.length);
+  const bp = bridgePairs(); (bp || []).forEach((x) => { x.hit = x.hit.filter((w) => !B2_BRIDGE_OK[x.key + '|' + w]); }); const bpRed = (bp || []).filter((x) => x.hit.length);   // [NARR_B2_PICK_1212]
   bpRed.forEach((x) => console.log(`  [이음말 ${x.key}] W13 ${x.hit.join(' · ')}\n       «${x.nar}» → «${x.br}»${x.nx ? ' → «' + x.nx + '»' : ''}`));
-  const ce = chainEchoes();
+  const ce = chainEchoes().filter((x) => !CHAIN_OK[x.key]);   // [CANDLE_MOM_1130]
   ce.forEach((x) => console.log(`  [사슬 이음 ${x.a} → ${x.b}] W13 ${x.hit.join(' · ')}\n       «${x.at}» → «${x.bt}»`));
   console.log(`\n엔진(새 코스) 나레이션 ${L.length}줄 중 자에 걸린 줄 ${red.length}${waitL.length ? ' · 녹음 대기 ' + waitL.length : ''} · 이음말 ${bp ? bp.length : '못 읽음'}개 중 앞뒤 줄과 겹침 ${bpRed.length} [BRIDGE_NO_ECHO_1014 · BRIDGE_NEXT_1015] · 사슬 이음 겹침 ${ce.length} [CHAIN_ECHO_1015]`);
   process.exit(red.length || !bp || !bp.length || bpRed.length || ce.length ? 1 : 0);

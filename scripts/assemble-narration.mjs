@@ -381,6 +381,13 @@ for (const x of pairs) {
   if (x.r < 0.85 && many) continue;   // [STAGE_ORDER_BY_NAME] 이름으로 증명된 짝은 위 ① 에서 이미 맺었다
   x.g.P = x.P; x.g.r = x.r; usedP.add(x.P.file);
 }
+/* ★[PART_FORCE_1213 2026-12-13 1-0 판단(12/12) «검사는 그대로 · 조립기가 --part 를 따른다»] --part 로 파트 하나를 주고 받은 묶음이 하나면,
+   개수가 그 파트와 맞을 때 그 파트로 정한다 — 길이 · 이름으로 다시 찾지 않는다. 종전엔 --part 가 있어도 위 짝짓기가 먼저 돌아
+   이름이 대장과 다른 폴더가 «못 찾음»으로 멈췄고, 아래 «순서 검증»(이름 차례가 다르면 r < 0.85 에서 멈춤)에 닿지 못했다.
+   순서는 그대로 아래에서 잰다 — 이름 차례 = 대장 차례면 통과 · 다르면 r < 0.85 에서 «순서가 어긋난» 으로 멈춘다. 검사 scripts/audit/stage-order-name.mjs ② */
+if (pick && todo.length === 1 && groups.length === 1 && !groups[0].P && groups[0].files.length === needOf(todo[0])) {
+  const g = groups[0]; g.P = todo[0]; g.real = g.real || g.files.map(durOf); g.r = corr(g.real, estOf(todo[0])); g.forced = true; usedP.add(todo[0].file);
+}
 
 console.log(`받은 것 ${groups.length}묶음 — 폴더 이름이 아니라 개수와 길이로 파트를 찾습니다`);
 const orphan = [];

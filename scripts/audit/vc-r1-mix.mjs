@@ -96,7 +96,7 @@ async function reopen(r, draft, o = {}) {
   const f = await frame(pg); if (!f) throw new Error('식순 화면을 못 열었다');
   await until(pg, f, () => typeof S === 'object' && typeof mkGo === 'function' && typeof RitualOpen === 'object', 20000); await adv(pg, 1500);
   await f.evaluate((o) => { courseStarted = true; S.on = S.on || {}; ['entry', 'prevideo'].forEach((k) => { S.on[k] = 1; });
-    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; RitualOpen.FEATURE.practiceTts = true;
+    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ RitualOpen.FEATURE.practiceTts = true;
     S.guestVoice = S.entryVoice = S.pvVoice = 'couple'; S.vfill = { guest: 'ai', entry: 'ai', prevideo: 'ai' }; if (!o.noPv && !String(S.pvText || '').trim() && !(S.vlines || {}).pv) S.pvText = PV_EX[0][1];
     S.vset = S.vset || {}; ['groom', 'bride'].forEach((w) => { S.vset[w] = S.vset[w] || { tempo: '1', pause: 900 }; }); if (S.vsetNeed) S.vsetNeed = {};
     for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'listen') { idx = i; render(); } mkGo(o.page || 'guest'); }, o);

@@ -169,6 +169,7 @@ function doGet(e) { _SRV = true;
     //  ★반드시 아래 handleAction 보다 위 — action 이 붙은 GET 은 전부 메일 버튼으로 떨어진다.
     if (p.action === 'getCouple') { __ERR_ON = true; __ERR_ACT = 'getCouple'; __ERR_TOK = ''; }   // [ERR_CODE_GAS] 하객 청첩장 · 라이브의 예식 정보 조회도 실패 코드 · 오류기록(아래 줄은 LETTER_ROUTE 가 글자 그대로 지킨다 — 합치지 말 것)
     if (p.action === 'getCouple') return jsonOut(ltGetCouple(p));
+    if (p.action === 'onoff') return _openNoticeOffPage_(p);   // [OPEN_NOTICE_MAIL_1129] 오픈 소식 수신 거부(확인 화면만)
     if (p.action) return handleAction(p);            // 메일 버튼(승인/변경/수락/재선택)
     if (p.page === 'schedule' && p.token) return serveScheduleB(p.token, p.me === '1'); // 화면 B (me=1: 마이페이지 진입)
     return serveApplyA();                             // 기본: 화면 A (신청 폼, 공개)
@@ -202,7 +203,7 @@ function serveScheduleB(token, fromMypage) { _gsr_();
 
   // STEP 4-1) 토큰 검증 — 없거나 만료(URL_VALID_DAYS 초과)면 안내
   if (!row) return infoPage('유효하지 않은 링크입니다', '링크가 올바르지 않거나 신청 정보를 찾을 수 없습니다. 다시 신청해 주시거나 카카오톡으로 문의해 주세요.', false);
-  if (isExpired(row.get('신청일시'))) {
+  if (isExpired(row.get('신청일시')) && !(String(row.get('상태') || '').trim() === ST.CANCELLED && _rebookOk_(row.get('개인코드')))) {   // [REBOOK_1130] 허용된 다시 예약은 처음 신청일과 상관없다
     return infoPage('링크 유효기간이 지났습니다', '전용 링크는 신청 후 ' + CONFIG.URL_VALID_DAYS + '일간만 유효합니다. 번거로우시겠지만 상담을 다시 신청해 주세요.', false);
   }
 
@@ -317,6 +318,50 @@ function handleAction(p) { _gsr_();
 // [P1.5 ★③] 단일 전이 함수 — 상담행 상태 변화 → Customers 현재단계(10) 갱신을 이 함수 한 곳으로(산재 금지).
 // transition: 'confirm'(상담/촬영확정) · 'complete'(상담완료) · 'contract'(계약완료) · 'paid'(입금완료) · 'produce'(제작중) · 'cancel'(취소). 상품타입 보고 라벨 매핑.
 // 예외상태(취소·노쇼·미계약)는 정상 자동전이가 덮지 않음(가드). P1.5=수동/래퍼 호출, P2=자동배치가 같은 함수 호출.
+/* ★★[REBOOK_1130 2026-11-30 J-1129-174 · 대표님 승인 · 부장 확인] 관리자 취소 뒤 «다시 예약하기»(고객 길).
+   · REBOOK_ON 이 꺼져 있으면 지금 그대로(취소된 예약은 submitSchedule 이 거절 · 마이페이지 단추 없음).
+   · 허용 표시는 스크립트 속성 REBOOK_OK_<개인코드>(값 = 허용한 시각) — 관리자 취소 화면 체크 · 저장은 7부. 없으면 허용 안 함.
+   · 예약금(상담 예약 «입금확인» = 확인 · 동의기록.환불완료 없음 = 환불 송금 전)은 고객이 고른다(기본 없음 · 부장 11/30):
+       use = 받은 예약금을 새 예약에 씀 → 환불 계좌 칸을 비움(거둠) · 입금확인 그대로
+       refund = 환불은 그대로 받고 새로 냄 → 입금확인을 비우고 새 예약금 안내 · 환불 대상은 동의기록.rebookDeposit 로 남김(관리자 홈 환불 줄은 7부가 이것을 봄)
+     이미 환불 끝(동의기록.환불완료) → 입금확인 · 환불완료를 비우고 새 예약금(되취소 때 환불 큐가 막히지 않게) */
+var REBOOK_ON = true;   // [REBOOK_ON_1130 · CEO 15:52 켜기 조건 충족] [REBOOK_1130] 켜는 날 대표님 승인(예약금 두 갈래) + T26 재검수(3-0) 뒤 한 줄 PR
+function _rebookOk_(code) {   // [REBOOK_1130] 스위치 + 관리자 허용 표시
+  if (!REBOOK_ON) return false;
+  code = String(code || '').trim().toUpperCase(); if (!code) return false;
+  try { return !!String(PropertiesService.getScriptProperties().getProperty('REBOOK_OK_' + code) || '').trim(); } catch (e) { return false; }
+}
+function _rebookPlan_(row) {   // [REBOOK_1130] 판정만 — {kind:'none'|'use'|'refund'|'refunded', error}
+  var code = String(row.get('개인코드') || '').trim().toUpperCase();
+  var cust = null; try { cust = findCustomerByCode(code); } catch (e) {}
+  var rec = cust ? _parseJsonSafe(cust.get('동의기록')) : {};
+  var paid = String(row.get('입금확인') || '').trim() === '확인';
+  if (!paid) return { kind: 'none' };
+  if (rec.환불완료) return { kind: 'refunded' };
+  var pick = String((rec.rebookDeposit || {}).pick || '');
+  if (pick !== 'use' && pick !== 'refund') return { error: '받은 예약금을 어떻게 할지 마이페이지에서 먼저 골라 주세요.' };
+  return { kind: pick };
+}
+function _rebookApply_(sheet, colOf, row, plan) {   // [REBOOK_1130] 슬롯을 잡은 뒤에만 부른다
+  var code = String(row.get('개인코드') || '').trim().toUpperCase();
+  if (plan.kind === 'use') { if (colOf['환불계좌']) writeCell(sheet, colOf, row.num, '환불계좌', ''); }
+  if (plan.kind === 'refund' || plan.kind === 'refunded') writeCell(sheet, colOf, row.num, '입금확인', '');
+  try {
+    var cust = findCustomerByCode(code);
+    if (cust) {
+      var cs = getCustomersSheet(), co = buildHeaderIndex(cs), rec = _parseJsonSafe(cust.get('동의기록'));
+      var log = Array.isArray(rec.rebookLog) ? rec.rebookLog : [];
+      log.push({ at: fmtKST(new Date()), deposit: plan.kind, refundDone: rec.환불완료 || '' });
+      rec.rebookLog = log.slice(-10);
+      if (plan.kind === 'refunded') delete rec.환불완료;   // 지난 환불은 rebookLog 에 남는다
+      if (plan.kind !== 'refund') delete rec.rebookDeposit;   // refund 는 7부 환불 줄이 본다
+      touchCustomer(cs, co, cust.num, { '동의기록': JSON.stringify(rec) });
+    }
+  } catch (e) { Logger.log('REBOOK 기록 실패: ' + (e && e.message)); }
+  setCustomerStage(code, 'rebook');
+  try { PropertiesService.getScriptProperties().deleteProperty('REBOOK_OK_' + code); } catch (e) {}   // 허용은 한 번만
+  try { _recordHandler(code, '다시 예약(관리자 취소 뒤) · 예약금 ' + plan.kind); } catch (e) {}
+}
 function setCustomerStage(code, transition) { _gsr_();
   code = String(code || '').trim().toUpperCase();
   if (!code) return false;
@@ -341,12 +386,14 @@ function setCustomerStage(code, transition) { _gsr_();
        뜻을 이렇게 정한다: **결과물전달 = 후기를 기다리는 중 · 후기 = 여정이 끝난 자리.**
        그래서 문은 «후기 마감»(고객 제출 또는 관리자 넘기기) 하나뿐이다. */
     review:   '후기',
-    cancel:   '취소'
+    cancel:   '취소',
+    rebook:   '신청접수'   // ★[REBOOK_1130 J-1129-174] 관리자 취소 뒤 «다시 예약하기» — «취소»에서만 · 상담 흐름 처음으로
   };
   var newStage = MAP[transition] || transition;
   var cur = String(rowObj.get('현재단계') || '').trim();
   var EX = ['취소', '노쇼', '미계약'];
-  if (EX.indexOf(cur) !== -1 && transition !== 'cancel') return false;  // 예외→정상 자동전이 금지
+  if (transition === 'rebook' && cur !== '취소') return false;   // [REBOOK_1130] 다시 예약은 «취소»에서만
+  if (EX.indexOf(cur) !== -1 && transition !== 'cancel' && transition !== 'rebook') return false;  // 예외→정상 자동전이 금지(다시 예약 · rebook 하나만 예외 · 허용 표시는 _rebookOk_ 가 본다)
   if (cur === newStage) return true;          // 멱등
   // [최고수위 보호] 정상 경로에서 이미 더 진행된 단계면 역행 금지 — 예약 재승인·변경수락(confirm 전이)이 시착/상담완료/계약완료 등을 상담확정으로 되돌리지 않게.
   if (transition !== 'cancel') {
@@ -601,7 +648,9 @@ function _maybeRefundAcctReq(sheet, colOf, r) { _gsr_();
     if (!bkPaid && !cuPaid) return;   // 수령분 없음 → 송금할 것 없음, 생략
     if (bkPaid && !cuPaid && _depositCardOf(code)) return;   // [DEPOSIT_CARD] 받은 돈이 카드 예약금뿐 — 카드 결제 취소로 돌려준다(계좌를 여쭐 일이 없다)
     notifyKakao('cust.refundAcctReq', code);
+    return true;   // [CANCEL_T26_1130] T22 를 불렀다 — 관리자 취소 알림(T26)은 이 취소에 겹쳐 보내지 않는다(한 번 취소 = 한 통)
   } catch (e) {}
+  return false;
 }
 function actCancel(sheet, colOf, r) { _gsr_();
   var names = coupleNames(r);
@@ -611,9 +660,11 @@ function actCancel(sheet, colOf, r) { _gsr_();
   var _cal = deleteCalendarEvent(sheet, colOf, r.num, names);
 
   // 2) 상태/취소일시 기록 (이미 '취소'면 상태는 그대로, 일시만 갱신)
+  var _fresh = false, _rq = false;   // [CANCEL_T26_1130] 이번에 새로 취소됐나 · T22 를 불렀나 — 관리자 취소 알림(_notifyAdminCancel_)이 본다
   if (String(r.get('상태') || '').trim() !== ST.CANCELLED) {
+    _fresh = true;
     writeCell(sheet, colOf, r.num, '상태', ST.CANCELLED);
-    _maybeRefundAcctReq(sheet, colOf, r);   // [REFUND_ACCT_REQ · FU4] 상태 전이(신규 취소)일 때만 — 재처리(이미 취소·일시만 갱신)는 이 분기 밖이라 재발송 없음
+    _rq = !!_maybeRefundAcctReq(sheet, colOf, r);   // [REFUND_ACCT_REQ · FU4] 상태 전이(신규 취소)일 때만 — 재처리(이미 취소·일시만 갱신)는 이 분기 밖이라 재발송 없음
   }
   writeCell(sheet, colOf, r.num, '취소일시', new Date());
   _bustAvailCache();   // 슬롯 해제 → 가능일 캐시 무효화
@@ -627,7 +678,7 @@ function actCancel(sheet, colOf, r) { _gsr_();
   }
   setCustomerStage(String(r.get('개인코드') || '').trim(), 'cancel');  // ★③ Customers 현재단계 → 취소(예외)
   _releaseWeddingHoldOnCancel(String(r.get('개인코드') || '').trim()); // 가예약(요청/승인) 자동 해제 · 모든 actCancel 경유 취소 공통
-  return { cal: _cal, mail: _mail };   // [CANCEL_RESULT] 부르는 곳이 «된 것만» 말하게
+  return { cal: _cal, mail: _mail, fresh: _fresh, refundReq: _rq };   // [CANCEL_RESULT] 부르는 곳이 «된 것만» 말하게 · [CANCEL_T26_1130] fresh · refundReq
 }
 
 // ── 고객 셀프 취소 ──────────────────────────────────────────
@@ -874,12 +925,24 @@ function serveAdminCancelD(token, row) { _gsr_();
 }
 
 // 관리자 취소 확정 — 캘린더 삭제 + 상태=취소 + 고객 취소 안내 메일 (계좌 입력 없음)
+/* ★★[CANCEL_T26_1130 2026-11-30 대표님 결정 J-1129-160 «보내» · J-1129-170] 관리자가 상담 · 촬영 예약을 취소하면 고객에게 알림톡 T26(cust.consultCanceled) 한 통.
+   부르는 곳 = 관리자 취소 길만(doAdminCancel: 관리 화면 · 관리자 메일 단추 / cancelByRow: 편집기 수동 취소) · 고객 스스로 취소(마이페이지 · 메일 링크)에는 안 붙인다(본인이 안다).
+   한 번 취소 = 한 통: 같은 취소에서 T22(환불 계좌 요청 · «예약이 취소되었어요»로 시작)가 나갔으면 T26 은 보내지 않는다(_maybeRefundAcctReq 가 true).
+   이번에 새로 취소된 때만(이미 취소된 행을 다시 눌러도 안 보낸다) · 실패해도 취소는 그대로 · 스위치 = 95_notify NOTIFY_EVENTS off(템플릿 승인 전 꺼 둠) */
+function _notifyAdminCancel_(row, cr) { _gsr_();
+  try {
+    if (!cr || !cr.fresh || cr.refundReq) return false;   // [CANCEL_T26_1130]
+    var code = String(row.get('개인코드') || '').trim(); if (!code) return false;
+    return notifyKakao('cust.consultCanceled', code, { date: row.get('선택날짜'), time: String(row.get('선택시간') || '').trim() }) !== false;
+  } catch (e) { return false; }
+}
 function doAdminCancel(sheet, colOf, row) { _gsr_();
   var status = String(row.get('상태') || '').trim();
   if (status === ST.CANCELLED) {
     return infoPage('이미 취소된 예약입니다', _whoWhen_(row), true);   // [CANCEL_SAME_WORDS]
   }
   var _cr = actCancel(sheet, colOf, row) || {}; // 캘린더삭제 + 상태=취소 + 취소일시 + 고객 취소안내 메일
+  _notifyAdminCancel_(row, _cr);   // [CANCEL_T26_1130] 관리자 취소 → 고객 알림톡 T26(T22 가 나갔으면 생략 · 스위치 꺼짐이면 발송 0)
   /* [CANCEL_RESULT 2026-10-09 라운드 6] 된 것만 말한다 — 캘린더를 못 지웠거나 안내 메일이 실패했는데 «삭제되고 · 발송되었습니다»라고 하지 않는다.
      빠진 것은 승인 · 수락과 같은 말(«빠진 것이 있어요» · B4)로 · 고객 처리이력에도 한 줄 */
   var _cm = []; if (_cr.cal === false) _cm.push('캘린더 일정 삭제'); if (_cr.mail === false) _cm.push('취소 안내 메일');
@@ -939,6 +1002,9 @@ function submitApplication(form, personalCode) { _SRV = true;
   /* ★[UTM_KEEP_1129 2026-11-29] 유입 꼬리표 — 영문 소문자 · 숫자 · _ . - · « / » 만 남긴다(개인정보가 섞이지 않게) · 칸이 없으면 맨 뒤에 한 번 붙인다(시착준비와 같은 방식 · writeCell 은 칸이 없으면 조용히 건너뛴다) */
   if (parsed['유입꼬리표'] != null) parsed['유입꼬리표'] = String(parsed['유입꼬리표']).toLowerCase().replace(/[^a-z0-9_.\- \/]/g, '').replace(/\s+/g, ' ').trim().slice(0, 130);
   if (parsed['유입꼬리표'] && !colOf['유입꼬리표']) { sheet.getRange(SYS.HEADER_ROW, sheet.getLastColumn() + 1).setValue('유입꼬리표'); colOf = buildHeaderIndex(sheet); }
+  /* ★[WEEKDAY_AUTO_1205 2026-12-05 3-0 · CEO 15:45] 신청서에서 «희망 요일»을 묻지 않는다 — 날짜를 고정해 보냈으면 서버가 그 날짜로 채운다(«주말 토요일» · «공휴일 수요일» · «평일 화요일» = 관리자 총액 제안과 같은 말).
+     범위 날짜 · 날짜 없음이면 빈칸 · 옛 화면이 고른 요일을 보내면 그 값 그대로 */
+  if (!_prepCell_(parsed['요일'])) { var _wa = _weekdayOfDetail_(parsed['예식일자']); if (_wa) parsed['요일'] = _wa; }
   Object.keys(parsed).forEach(function (col) {
     writeCell(sheet, colOf, rowNum, col, parsed[col]);
   });
@@ -947,6 +1013,15 @@ function submitApplication(form, personalCode) { _SRV = true;
   //   토큰은 위에서 기록됨(메일링크·ScreenB 진입·내부 보안축으로 계속 사용. getMyState가 scheduleUrl 조립).
   // ② 운영자 신규알림(sendNewInquiryEmail)은 비활성 유지 — 시간선택 시 sendAdminNotifyEmail이 최초 알림.
   return { ok: true, token: token };
+}
+
+function _weekdayOfDetail_(v) { _gsr_();   // [WEEKDAY_AUTO_1205] «날짜 고정 · 2027-10-16» → «주말 토요일» · 못 읽으면 ''
+  var m = /^날짜 고정 · (\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '').trim()); if (!m) return '';
+  var dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); if (dt.getUTCMonth() !== +m[2] - 1 || dt.getUTCDate() !== +m[3]) return '';
+  var dow = dt.getUTCDay(), k = ['일', '월', '화', '수', '목', '금', '토'][dow] + '요일';
+  if (dow === 0 || dow === 6) return '주말 ' + k;
+  var hol = false; try { hol = (typeof _isPublicHoliday === 'function') && _isPublicHoliday(m[1] + '-' + m[2] + '-' + m[3]); } catch (e) { hol = false; }
+  return (hol ? '공휴일 ' : '평일 ') + k;
 }
 
 // [P1.5 작업6] 슬롯 점유 재확인 — 같은 (선택날짜·선택시간)에 LOCKED(승인완료·확정)인 '다른' 행이 있나.
@@ -964,9 +1039,20 @@ function _slotTaken(dateKey, time, exceptRowNum) { _gsr_();
     var rn = SYS.DATA_START_ROW + i;
     if (rn === exceptRowNum) continue;                                   // 자기 행 제외
     if (LOCKED_STATES.indexOf(String(vals[i][sCol - 1]).trim()) === -1) continue;  // LOCKED 만
-    if (normalizeDateKey(vals[i][dCol - 1]) === dk && String(vals[i][tCol - 1]).trim() === tm) return true;
+    if (normalizeDateKey(vals[i][dCol - 1]) === dk && _slotOverlap_(String(vals[i][tCol - 1]).trim(), tm)) return true;   // [ETC_TIME_1130] 같은 시각 → 상담 시간(40분)이 겹치면
   }
   return false;
+}
+/* ★[ETC_TIME_1130 2026-11-30 CEO 19:12 · J-1129-124 Q2] 관리자 변경 제안에 «기타 시간»이 생겨 정해진 칸(11:30 · 14:50 · 18:10 · 19:30 · 주말 18:20) 밖 시각이 들어온다.
+   그래서 충돌은 «글자가 같은가»가 아니라 «상담 시간(SLOT_DURATION_MIN)이 겹치는가»로 잰다. 정해진 칸끼리는 80분 이상 떨어져 있어 예전과 결과가 같다.
+   시각을 못 읽으면 예전처럼 글자로만 비교한다. */
+function _slotOverlap_(a, b) { _gsr_();
+  a = String(a || '').trim(); b = String(b || '').trim();
+  if (a === b) return true;
+  var ma = /^(\d{1,2}):(\d{2})$/.exec(a), mb = /^(\d{1,2}):(\d{2})$/.exec(b);
+  if (!ma || !mb) return false;
+  var d = Math.abs((Number(ma[1]) * 60 + Number(ma[2])) - (Number(mb[1]) * 60 + Number(mb[2])));
+  return d < CONFIG.SLOT_DURATION_MIN;   // [ETC_TIME_1130]
 }
 
 // 화면 B 제출 → 선택 기록(상태=시간선택완료) + 미쿠 알림 메일②
@@ -986,16 +1072,21 @@ function submitSchedule(token, dateKey, time, flexArr, etc, hold, cashReceipt, p
   var colOf = buildHeaderIndex(sheet);
   var row = findRowByToken(sheet, colOf, token);
   if (!row) throw new Error('신청 정보를 찾을 수 없습니다.');
-  if (String(row.get('상태') || '').trim() === ST.CANCELLED) throw new Error('취소된 예약입니다. 다시 진행을 원하시면 카카오톡으로 문의해 주세요.');
+  /* ★[REBOOK_1130 J-1129-174] 취소된 예약은 거절 — 스위치(REBOOK_ON)가 켜져 있고 관리자가 다시 예약을 허용(REBOOK_OK_<코드>)한 경우만 받는다.
+     예약금 갈래는 여기서 판정만(쓰기 없음) · 쓰기는 슬롯 잠금을 지난 뒤(_rebookApply_) */
+  var _rbPlan = null;
+  if (String(row.get('상태') || '').trim() === ST.CANCELLED && _rebookOk_(row.get('개인코드'))) { _rbPlan = _rebookPlan_(row); if (_rbPlan.error) throw new Error(_rbPlan.error); }
+  if (!_rbPlan && String(row.get('상태') || '').trim() === ST.CANCELLED) throw new Error('취소된 예약입니다. 다시 진행을 원하시면 카카오톡으로 문의해 주세요.');
   /* ★★[SCHED_SESSION_NO_EXPIRE 2026-10-08 점검] «신청 후 7일» 은 옛 메일 «전용 링크»(화면 B)의 수명이다 — 마이페이지 로그인 길(handleSubmitSchedule)엔 걸지 않는다.
      종전엔 같은 함수를 타서 문의 8일째부터 마이페이지 «일정 선택 · 시간 변경»이 늘 «전용 링크 유효기간이 지났습니다»로 막혔다(마이페이지는 단추를 계속 보여 줬다). 되돌리지 말 것 */
-  if (!viaSession && isExpired(row.get('신청일시'))) throw new Error('전용 링크 유효기간이 지났습니다.');
+  if (!viaSession && !_rbPlan && isExpired(row.get('신청일시'))) throw new Error('전용 링크 유효기간이 지났습니다.');
   if (!dateKey || !time) throw new Error('날짜와 시간을 선택해 주세요.');
   /* [CR_NUM_VALID 2026-10-09 점검 C-16] 현금영수증 번호는 휴대폰 · 사업자번호만 — 쓰기 전에 거절(70_journey _crReject · 붙여넣기 전이면 종전대로) */
   var _crBad = (typeof _crReject === 'function') ? _crReject(cashReceipt) : null; if (_crBad) throw new Error(_crBad.error);
   /* [RESCHED_NOW 2026-10-09 점검 D-3] 상담 예약금을 이미 냈으면(입금 확인 · 카드 승인) 시간만 바꾼다 — 입금자명을 받지도 덮지도 않고 «카드 결제 대기»도 걸지 않는다.
      시간을 바꾸면 상태는 «시간선택완료»로 돌아가고 관리자 승인 뒤 확정 메일 · 카톡이 다시 간다(아래 그대로) · 입금확인은 지우지 않는다 */
   var _dep = { paid: false, card: false }; try { _dep = _consultDeposit(row, findCustomerByCode(String(row.get('개인코드') || '').trim())); } catch (e) {}
+  if (_rbPlan && _rbPlan.kind !== 'use' && _rbPlan.kind !== 'none') _dep.paid = false;   // [REBOOK_1130] 환불을 받거나 이미 환불됐으면 새 예약금을 받는다(처음 예약과 같은 길)
   if (_dep.paid) { payer = ''; _byCard = false; }
 
   // 제출된 시간이 그 날짜(요일)의 유효 슬롯인지 검증 — 잘못된 값 차단
@@ -1057,6 +1148,7 @@ function submitSchedule(token, dateKey, time, flexArr, etc, hold, cashReceipt, p
     writeCell(sheet, colOf, row.num, '그외가능시간대', flex);
     writeCell(sheet, colOf, row.num, '기타희망시간', String(etc || '').slice(0, 60));
     writeCell(sheet, colOf, row.num, '상태', ST.PICKED);
+    if (_rbPlan) _rebookApply_(sheet, colOf, row, _rbPlan);   // [REBOOK_1130] 예약금 갈래 · 고객 단계 · 허용 표시 지움
     // [현금영수증] 예약 단계에서 발급 번호 등록 — 동의기록.현금영수증(계약금·중도금·잔금 공유). 빈값/자진발급은 미설정 유지.
     try {
       var _crIn = ((typeof _crKR === 'function') ? _crKR(cashReceipt) : String(cashReceipt == null ? '' : cashReceipt).replace(/[^0-9]/g, '')).slice(0, 30);   // [PHONE_AUTOFILL_82] «8210…» 을 010 으로
@@ -1115,6 +1207,7 @@ function submitSchedule(token, dateKey, time, flexArr, etc, hold, cashReceipt, p
           var _cs = getCustomersSheet(), _cco = buildHeaderIndex(_cs), _cust = findCustomerByCode(_hc);
           if (_cust && !_weddingSlotTaken(_cs, _cco, _hd, _hs, _hc)) {
             var _rec = _parseJsonSafe(_cust.get('동의기록')), _ex = _rec.가예약;
+            if (typeof _calFloorBad_ === 'function' && _calFloorBad_(_hd, [_ex && _ex.date, _ymdOf(_cust.get('예식일'))])) throw new Error('hold-floor');   // [CAL_FLOOR_SRV_1130] 바닥 앞 새 임시고정은 저장하지 않는다(본 예약은 그대로 · best-effort 와 같은 길)
             if (!(_ex && _ex.status === '승인' && _ex.date === _hd && _ex.slot === _hs)) {   // 이미 승인된 동일 홀드면 보존(재제출이 승인→요청으로 되돌리지 않게)
               _rec.가예약 = { date: _hd, slot: _hs, status: '요청', at: fmtKST(new Date()) };
               touchCustomer(_cs, _cco, _cust.num, { '동의기록': JSON.stringify(_rec) });
@@ -1474,13 +1567,18 @@ function sendConfirmEmail_(to, names, dateKey, time, isChange, token, row) {
   /* ★[DRESS_NO_DEADLINE 2026-10-23 사장님 «참고용»] «두 벌을 미리 고르실 수» → «미리 둘러보실 수» — 고른 것만 입어 보는 것이 아니다 */
   /* ★[DRESS_CONFIRM_ZERO 2026-10-23 코워크 설계 명세 2] 아직 한 벌도 안 고른 분에게만 — 신청 직후부터 고를 수 있어 이미 고른 분에게는 같은 말을 또 하지 않는다 */
   try { if (row && _dressMailOk_(row) && !_dressPicked_(row)) dressLine = smallP('상담 전에 드레스를 <a href="https://momentedit.kr/mypage.html" style="color:#7A5F37;font-weight:500">마이페이지</a>에서 미리 둘러보실 수 있습니다.'); } catch (eD) { dressLine = ''; }
+  /* ★[GROOM_JKT_1204 2026-12-04 대표님 문장] 준비물 = 시그니처만 신랑 차림 한 줄(마이페이지 상담 확정 카드와 같은 글) · 웨딩스냅 · 못 가리면 옛 글 그대로.
+     알림톡(상담 확정 · 상담 전날)은 손대지 않는다(대표님 «알림톡 X») */
+  var prepLine = '특별한 준비물은 없습니다. 편하게 와 주세요.';
+  try { var _gjCode = row ? String(row.get('개인코드') || '').trim() : '', _gjCust = (_gjCode && typeof findCustomerByCode === 'function') ? findCustomerByCode(_gjCode) : null;
+    if (_gjCust && String(_gjCust.get('상품타입') || '').trim() !== P.PRODUCT_SNAP) prepLine = '신랑님은 예복 사이즈를 정확히 맞추기 위해 흰 셔츠와 검정 구두 차림으로 와 주세요.'; } catch (e) {}
   var inner =
     centerP(esc(names) + ' 님,<br>대면 상담 <b style="color:#7A5F37;font-weight:600">예약이 확정</b>되었습니다.') +
     dateCard('Confirmed', prettyDate(dateKey), esc(time)) +
     infoBlock([
       ['장소', placeValue()],
       ['소요 시간', '약 ' + CONFIG.SLOT_DURATION_MIN + '분 · 두 분 함께 방문 권장'],
-      ['준비물', '특별한 준비물은 없습니다. 편하게 와 주세요.'],
+      ['준비물', prepLine],
       ['변경 · 취소', '상담 ' + deadlineLabel() + ' 전까지 가능합니다. 이후 변경은 카카오톡으로 문의해 주세요. 드레스 시착 전 취소는 예약금이 전액 환불됩니다.']
     ]) +
     emailBtnOutline(gcalUrl('Moment Edit 상담 · ' + names, dateKey, time, CONFIG.SLOT_DURATION_MIN), '내 캘린더에 추가') +
@@ -1720,6 +1818,7 @@ function cancelByRow() { _requireAdmin();
   var when = (r.get('선택날짜') ? prettyDate(r.get('선택날짜')) : '날짜미정') + ' ' + (r.get('선택시간') || '');
   Logger.log('취소 진행: ' + TARGET_ROW + '행 · ' + names + ' · ' + when);
   var _cr = actCancel(sheet, colOf, r) || {};
+  _notifyAdminCancel_(r, _cr);   // [CANCEL_T26_1130] 편집기 수동 취소도 관리자 취소 — 같은 규칙
   Logger.log('✅ 취소 완료 · 상태=취소 · 캘린더 ' + (_cr.cal === true ? '지움' : _cr.cal === false ? '못 지움(직접 지워 주세요)' : '지울 일정 없음') + ' · 안내 메일 ' + (_cr.mail === true ? '보냄' : _cr.mail === false ? '못 보냄(직접 연락해 주세요)' : _cr.mail === 'off' ? '꺼져 있음(설정)' : '이메일 없음'));   // [CANCEL_RESULT] 된 것만
 }
 
@@ -2086,6 +2185,7 @@ function mailButtonGo(p) { _SRV = true;
   var a = _btnStr_(p.action);   // [BTN_SAFE_ARGS] 밖에서 온 값은 글자 · 숫자만 — 이상한 값은 빈 글이 되어 아래에서 거절된다(오류기록 · 경보 메일 없이)
   try {
     if (a === 'payconfirm') return _payConfirmRun_(p);
+    if (a === 'onoff') return _openNoticeOffRun_(p);   // [OPEN_NOTICE_MAIL_1129] 수신 거부(서명 확인 뒤 지움)
     if (a === 'approve' || a === 'accept') {
       var token = _btnStr_(p.token), sig = _btnStr_(p.sig);
       if (!token || !verifySig_(token, a, sig)) return { ok: false, title: '링크가 올바르지 않습니다', body: '메일의 버튼으로 다시 시도해 주세요.' };
@@ -2331,6 +2431,7 @@ function sendReminderStudio(row, dateKey, time, idx, total) { _gsr_();
   var detailRows = applicantDetailRows(row);
   /* [DRESS_PICK] 고른 두 벌 · id · 남긴 말 한 줄. ★이 메일은 지금 SEND_ADMIN_MAIL(false)로 꺼져 있다 — 실제로 매일 가는 길은 아침 운영 보고(96 aiMorningReport «내일 상담 · 준비할 드레스»)다 */
   try { var _dl = _dressBriefLine_(row.get(DRESS_PICK.col)); if (_dl) detailRows += infoRow('시착 준비', esc(_dl)); } catch (eD) {}
+  try { if (_consultPrepEmpty_(row)) detailRows += infoRow('상담 준비', '비어 있음 · 분위기 · 중요하게 생각하는 것 · 참고 링크를 아직 안 적으셨어요'); } catch (eP) {}   // [CONSULT_PREP_1205] 디렉터가 알게(고객 알림 없음 · 3-0 ⑤ 가)
   var inner =
     centerP(countTxt) +
     dateCard('Tomorrow', prettyDate(dateKey), esc(time)) +
@@ -2545,6 +2646,101 @@ function handleSaveDressPick(body) { _gsr_();
   } finally { try { lock.releaseLock(); } catch (eR) {} }
 }
 
+/* ★★[CONSULT_PREP_1205 2026-12-05 3-0 · CEO 15:45 승인 «신청서 덜어내기»] 신청서에서 빠진 세 칸(원하는 분위기 · 중요하게 생각하는 것 · 참고 링크)을
+   마이페이지 «상담 준비» 카드가 저장한다 — 새 열 없이 상담예약 시트의 «같은 열»에 덮어쓴다(옛 신청 행 · 관리 상세 · 아침 보고가 그대로 읽는다 · 시트 스키마 변경 없음).
+   받는 때 = 시착 준비와 같다(세션 · 신청접수 ~ 상담확정 · 상담 예약 취소면 거절 · 한 사람 한 시간 30번).
+   세 칸은 늘 같이 받는다(빈 값 = 비우기) · 옛 신청서의 «미입력»은 빈 값으로 읽는다 · 중요하게 생각하는 것은 신청서 여덟 글자 그대로만 · 링크는 http(s) 두 개까지 */
+var CONSULT_PREP = { col: { mood: '분위기·스냅', prio: '중요하게여김', links: '참고링크' }, moodMax: 300, linkMax: 300, linksMax: 2, capHour: 30, stages: ['신청접수', '상담확정'],
+  prio: ['기록의 완성도 (스냅·영상)', '하나로 통합된 준비', '투명한 단일 가격', '프라이빗한 분위기', '가족·어른을 위한 예우', '군더더기 없는 본질적인 예식', '멀리 계신 분과의 연결 (디지털 참석)', '감각적인 공간·연출'] };
+function _prepCell_(v) { _gsr_();   // [CONSULT_PREP_1205] 옛 신청서가 적은 «미입력»은 빈 값
+  var s = String(v == null ? '' : v).trim();
+  return s === '미입력' ? '' : s;
+}
+function _consultPrepState_(cr) { _gsr_();   // [CONSULT_PREP_1205] 마이페이지 카드 미리 채우기 — ★읽기만(getMyState · GMS_MEMO 길)
+  if (!cr) return null;
+  var C = CONSULT_PREP.col;
+  var prio = _prepCell_(cr.get(C.prio)); prio = prio ? prio.split(', ').map(function (x) { return x.trim(); }).filter(function (x) { return x; }) : [];
+  var links = _prepCell_(cr.get(C.links)); links = links ? links.split(' / ').map(function (x) { return x.trim(); }).filter(function (x) { return x; }) : [];
+  return { mood: _prepCell_(cr.get(C.mood)), prio: prio, links: links };
+}
+function _consultPrepEmpty_(cr) { _gsr_();   // [CONSULT_PREP_1205] 세 칸이 모두 비었나(스튜디오 메일 · 아침 보고 «상담 준비 비어 있음»)
+  var s = _consultPrepState_(cr);
+  return !!s && !s.mood && !s.prio.length && !s.links.length;
+}
+function _prepCap_(kind, code) { _gsr_();   // [CONSULT_PREP_1205] 한 사람 한 시간 30번 — 넘으면 true
+  try {
+    var c = CacheService.getScriptCache(), k = kind + '_' + code + '_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMddHH'), n = +(c.get(k) || 0);
+    if (n >= CONSULT_PREP.capHour) return true;
+    c.put(k, String(n + 1), 3600);
+  } catch (e) {}
+  return false;
+}
+function handleSaveConsultPrep(body) { _gsr_();
+  /* [CONSULT_PREP_1205] 상담 준비 저장 — 세션 → 상담 행 · 세 칸 덮어쓰기 */
+  body = body || {};
+  var a = _sessionToConsult(String(body.token || '').trim());
+  if (!a.ok) return { ok: false, reason: a.reason, error: a.error };
+  if (!a.consult) return { ok: false, error: '상담 예약을 찾지 못했어요' };
+  var mood = String(body.mood == null ? '' : body.mood).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, CONSULT_PREP.moodMax);
+  var prio = (Array.isArray(body.prio) ? body.prio : []).map(function (x) { return String(x == null ? '' : x).trim(); })
+    .filter(function (x, i, arr) { return CONSULT_PREP.prio.indexOf(x) >= 0 && arr.indexOf(x) === i; });
+  var links = [];
+  (Array.isArray(body.links) ? body.links : []).forEach(function (x) {
+    x = String(x == null ? '' : x).trim();
+    if (links.length < CONSULT_PREP.linksMax && x.length <= CONSULT_PREP.linkMax && /^https?:\/\/[^\s<>"'\/]+[^\s<>"']*$/i.test(x) && links.indexOf(x) < 0) links.push(x);
+  });
+  if (_prepCap_('PREPCAP', a.code)) return { ok: false, error: '잠시 후 다시 시도해 주세요.' };
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (eL) { try { lockBusySignal('saveConsultPrep'); } catch (_b) {} return { ok: false, error: '잠시 후 다시 시도해 주세요.' }; }
+  try {
+    var sheet = getSheet(), colOf = buildHeaderIndex(sheet), C = CONSULT_PREP.col;
+    var r = row(sheet, colOf, a.consult.num);
+    if (String(r.get('상태') || '').trim() === ST.CANCELLED) return { ok: false, error: '지금은 바꿀 수 없어요' };
+    if (CONSULT_PREP.stages.indexOf(String(a.cust.get('현재단계') || '').trim()) === -1) return { ok: false, error: '지금은 바꿀 수 없어요' };
+    if (!colOf[C.mood] || !colOf[C.prio] || !colOf[C.links]) return { ok: false, error: '상담 준비를 저장하지 못했어요', _why: 'no column' };   // writeCell 은 칸이 없으면 조용히 건너뛴다 — «됐다»고 말하지 않게(열은 새로 붙이지 않는다)
+    writeCell(sheet, colOf, r.num, C.mood, mood);
+    writeCell(sheet, colOf, r.num, C.prio, prio.join(', '));
+    writeCell(sheet, colOf, r.num, C.links, links.join(' / '));
+    return { ok: true, saved: { mood: mood, prio: prio, links: links } };
+  } finally { try { lock.releaseLock(); } catch (eR) {} }
+}
+
+/* ★[REFERRAL_TAP_1205 2026-12-05 3-0 · CEO 15:45] «알게 된 경로»는 신청서에서 빠지고 신청 완료 화면에서 한 번 누르기(선택)로 받는다.
+   완료 화면에는 로그인 세션이 없다(가입 답은 개인코드만 · 토큰은 메일로만) → 개인코드로 받되 문을 좁힌다:
+   신청한 지 1시간 안 · 상담 행 «경로» 칸이 비었거나 «미입력»일 때만 한 번(이미 있으면 덮지 않고 kept) · 코드 하나 한 시간 5번 ·
+   값은 신청서 다섯 갈래만 · 기타 · 웨딩 플랫폼만 글 80자(«기타 · 글» 꼴 = 신청서가 적던 모양 그대로) · 없는 코드 · 지난 신청은 같은 한 줄로 거절 */
+var REFERRAL_PICKS = ['Instagram', '지인 추천', '네이버·검색', '웨딩 플랫폼', '기타'];
+var REFERRAL_TAP = { windowMin: 60, capHour: 5 };
+function handleSaveReferral(body) { _gsr_();   // [REFERRAL_TAP_1205]
+  body = body || {};
+  var pick = String(body.pick == null ? '' : body.pick).trim();
+  if (REFERRAL_PICKS.indexOf(pick) < 0) return { ok: false, error: '고를 수 있는 값이 아니에요' };
+  var code = String(body.code == null ? '' : body.code).trim().toUpperCase();
+  var NO = { ok: false, error: '지금은 저장할 수 없어요' };
+  if (!/^[A-Z0-9-]{4,24}$/.test(code)) return NO;
+  try {
+    var _cc = CacheService.getScriptCache(), _ck = 'REFCAP_' + code + '_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMddHH'), _cn = +(_cc.get(_ck) || 0);
+    if (_cn >= REFERRAL_TAP.capHour) return { ok: false, error: '잠시 후 다시 시도해 주세요.' };
+    _cc.put(_ck, String(_cn + 1), 3600);
+  } catch (eCap) {}
+  var text = (pick === '기타' || pick === '웨딩 플랫폼') ? String(body.text == null ? '' : body.text).replace(/[\r\n\t]+/g, ' ').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80) : '';
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (eL) { try { lockBusySignal('saveReferral'); } catch (_b) {} return { ok: false, error: '잠시 후 다시 시도해 주세요.' }; }
+  try {
+    var c = findRowByPersonalCode(code);
+    if (!c) return NO;
+    var ap = c.get('신청일시'), t = (ap instanceof Date) ? ap.getTime() : new Date(ap).getTime();
+    if (isNaN(t) || Date.now() - t > REFERRAL_TAP.windowMin * 60000 || Date.now() - t < -60000) return NO;   // 신청 직후 한 시간만
+    var sheet = getSheet(), colOf = buildHeaderIndex(sheet);
+    var r = row(sheet, colOf, c.num);
+    if (_prepCell_(r.get('경로'))) return { ok: true, kept: true };
+    if (!colOf['경로']) return { ok: false, error: '저장하지 못했어요', _why: 'no column' };
+    var val = text ? (pick + ' · ' + text) : pick;
+    writeCell(sheet, colOf, r.num, '경로', val);
+    return { ok: true, saved: val };
+  } finally { try { lock.releaseLock(); } catch (eR) {} }
+}
+
 /* ★[RESCHED_NOW 2026-10-09 점검 D-3] 상담 예약금을 이미 냈나 — 예약 시트 «입금확인»(계좌 입금 확인 · 승인 때도 적힌다) 또는 카드 승인(동의기록.결제수단.예약금 = '카드').
    ★스냅의 «예약금» 결제수단 키는 계약금 카드분이라(98 _pmDepKey) 카드 판정에서 뺀다(_depositCardOf 와 같은 규칙).
    낸 예약금이면 시간 변경 화면이 예약금 · 계좌 · 입금자명을 걷고, 신청(submitSchedule)이 입금자명을 덮지 않는다 */
@@ -2569,19 +2765,26 @@ function handleGetAvailability(body) { _gsr_();
   // [취소 동기화] 관리자/고객이 취소한 예약(또는 예외 단계 고객) — 새로고침해도 선택 화면 대신 취소 상태로 전환되게 플래그
   var _bst = a.consult ? String(a.consult.get('상태') || '').trim() : '';
   var _cst = a.cust ? String(a.cust.get('현재단계') || '').trim() : '';
-  if (_bst === ST.CANCELLED || STAGE_EXCEPTIONS.indexOf(_cst) !== -1) {
+  /* ★[REBOOK_SESSION_1130 2026-11-30 J-1129-174 · 켠 판에서 찾음] 마이페이지 «다시 예약하기»는 /schedule?me=1(이 세션 길)로 온다 — 허용된 취소(_rebookOk_)는 막지 않는다.
+       종전엔 GAS 화면 길(serveScheduleB · submitSchedule)만 열려 있어, 예약금을 고르고 넘어오면 «취소된 상태»로 마이페이지로 되돌아갔다.
+       예약금을 아직 안 골랐으면(_rebookPlan_ error) 그 말로 거절 · «환불 그대로»(refund · refunded)면 예약금을 다시 받는 화면 · 취소된 옛 시간은 «지금 잡힌 시간»으로 안 보인다 */
+  var _rbA = (_bst === ST.CANCELLED && a.consult && typeof _rebookOk_ === 'function' && _rebookOk_(a.code)) ? _rebookPlan_(a.consult) : null;
+  if (_rbA && _rbA.error) return { ok: false, error: _rbA.error };
+  if (!_rbA && (_bst === ST.CANCELLED || STAGE_EXCEPTIONS.indexOf(_cst) !== -1)) {
     return { ok: false, cancelled: true, error: '취소된 예약입니다.' };
   }
   var data = _cachedAvailability();   // 전역 캐시(캘린더 쿼리 생략) → 일정선택 페이지 로딩 가속
   var names = a.consult ? coupleNames(a.consult) : (a.cust ? customerNames(a.cust) : '');
   var _hRec = a.cust ? _parseJsonSafe(a.cust.get('동의기록')).가예약 : null;   // [임시고정 연동] 재선택 방향 제한용
   var _dep = _consultDeposit(a.consult, a.cust);   // [RESCHED_NOW]
+  if (_rbA) { if (_rbA.kind !== 'use') _dep = { paid: false, card: false }; }   // [REBOOK_SESSION_1130] submitSchedule 의 _dep.paid 와 같은 판정
   return { ok: true, avail: data.avail, full: data.full,
-    currentDate: a.consult ? _padYmd(a.consult.get('선택날짜')) : '',
+    currentDate: (a.consult && !_rbA) ? _padYmd(a.consult.get('선택날짜')) : '',
     /* [RESCHED_NOW 2026-10-09 점검 D-3] 마이페이지 «시간 변경»으로 온 분 — 지금 잡힌 시간 · 상태 · 이미 낸 예약금(입금 확인 또는 카드 승인)을 화면에 알려 준다.
        화면은 이 값으로 «지금 잡힌 시간» 한 줄을 보이고, 낸 예약금이면 예약금 · 계좌 · 입금자명 · 카드 칸을 걷는다(옛 서버는 값이 없어 종전 그대로) */
-    currentTime: a.consult ? _hhmmOf_(a.consult.get('선택시간')) : '',
-    currentStatus: a.consult ? _consultStatusOf_(a.consult) : '',
+    currentTime: (a.consult && !_rbA) ? _hhmmOf_(a.consult.get('선택시간')) : '',
+    currentStatus: (a.consult && !_rbA) ? _consultStatusOf_(a.consult) : '',   // [REBOOK_SESSION_1130] 다시 예약은 «처음 고르기» 화면
+    rebook: !!_rbA,   // ★[REBOOK_DONE_WORDS 2026-12-04 J-1129-174] 다시 예약이면 완료 창이 «시간 변경» 대신 «다시 예약» 말로(schedule.html)
     depositPaid: _dep.paid, depositCard: _dep.card,
     holdActive: !!(_hRec && (_hRec.status === '요청' || _hRec.status === '승인')),
     slotsWeekday: CONFIG.SLOTS_WEEKDAY, slotsWeekend: CONFIG.SLOTS_WEEKEND, duration: CONFIG.SLOT_DURATION_MIN,
@@ -2599,7 +2802,8 @@ function handleSubmitSchedule(body) { _gsr_();
   // [취소 동기화] 페이지를 열어둔 사이 취소된 경우 — 제출 시점에도 차단(프런트가 cancelled로 마이페이지 전환)
   var _bst2 = String(a.consult.get('상태') || '').trim();
   var _cst2 = a.cust ? String(a.cust.get('현재단계') || '').trim() : '';
-  if (_bst2 === ST.CANCELLED || STAGE_EXCEPTIONS.indexOf(_cst2) !== -1) {
+  var _rbS = (_bst2 === ST.CANCELLED && typeof _rebookOk_ === 'function' && _rebookOk_(a.code));   // [REBOOK_SESSION_1130] 허용된 취소는 submitSchedule 이 예약금 판정 · 반영까지 한다
+  if (!_rbS && (_bst2 === ST.CANCELLED || STAGE_EXCEPTIONS.indexOf(_cst2) !== -1)) {
     return { ok: false, cancelled: true, error: '취소된 예약이라 일정을 선택할 수 없어요.' };
   }
   var consultToken = String(a.consult.get('토큰') || '');
@@ -2664,7 +2868,7 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
     }
     var body = Array.isArray(raw) ? {} : raw;
     var action = String((body && body.action) || '').trim();
-    __ERR_ON = true; __ERR_ACT = action; __ERR_TOK = String((body && body.token) || '');   // [ERR_CODE_GAS] jsonOut 이 실패 응답에 코드를 붙일 때 쓴다 · 토큰은 기록하지 않는다(개인코드를 찾는 데만)
+    __ERR_ON = true; __ERR_ACT = action; __ERR_TOK = String((body && body.token) || '');   __ERR_PROBE = !!(body && body.probe === 'quiet');   // [ERR_PROBE_QUIET 2026-12-13 CEO 17:48] 우리 확인 · 시험은 probe:'quiet' — 오류기록엔 «시험»으로 남고 관리자 메일 하루 한 통 칸을 쓰지 않는다   // [ERR_CODE_GAS] jsonOut 이 실패 응답에 코드를 붙일 때 쓴다 · 토큰은 기록하지 않는다(개인코드를 찾는 데만)
     switch (action) {
       // ── 통합 플랫폼 ──
       case 'signup':     return jsonOut(handleSignup(body));
@@ -2683,6 +2887,8 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       case 'emailCancel':       return jsonOut(handleEmailCancel(body));
       case 'acceptProposal':    return jsonOut(handleAcceptProposal(body));
       case 'saveDressPick':     return jsonOut(handleSaveDressPick(body));   // [DRESS_PICK] 시착 준비 «입어 볼 두 벌»(세션 인증 · 상담 확정 뒤 · 상담일 −2일까지)
+      case 'saveConsultPrep':   return jsonOut(handleSaveConsultPrep(body));   // [CONSULT_PREP_1205] 상담 준비 카드(분위기 · 중요하게 생각하는 것 · 참고 링크 · 세션)
+      case 'saveReferral':      return jsonOut(handleSaveReferral(body));      // [REFERRAL_TAP_1205] 신청 완료 화면 «알게 된 경로» 한 번 누르기(개인코드 · 신청 1시간 안 · 비었을 때만)
       // ── 02 여정(계약·입금) — 세션→Customers ──
       case 'weddingAvailability': return jsonOut(handleWeddingAvailability(body));
       case 'changeWeddingHold':   return jsonOut(handleChangeWeddingHold(body));
@@ -2701,6 +2907,8 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       case 'cardConfirm':        return jsonOut(handleCardConfirm(body));    // 98 · 카드결제 승인(토스) — 기능 플래그 OFF면 자동 차단
       case 'cardPayConfig':      return jsonOut(handleCardPayConfig(body));  // 98 · 카드결제 설정 조회(플래그 OFF면 enabled:false)
       case 'saveCashReceipt':    return jsonOut(handleSaveCashReceipt(body));
+      case 'rebookPick':         return jsonOut(handleRebookPick(body));   // [REBOOK_1130] 다시 예약 전 예약금 고르기
+      case 'savePubConsent':     return jsonOut(handleSavePubConsent(body));   // [PUBCONSENT_1129] 사진 공개 동의
       case 'submitResultSelection': return jsonOut(handleSubmitResultSelection(body));
       case 'getResultGallery': return jsonOut(handleGetResultGallery(body));   // MPD3_GAL B안 썸네일 갤러리(80_production)
       case 'requestExtraRetouch':   return jsonOut(handleRequestExtraRetouch(body));
@@ -2712,6 +2920,8 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       case 'saveProductionTrack':return jsonOut(handleSaveProductionTrack(body));
       case 'seatView':           return jsonOut(handleSeatView(body));   // 좌석 배치도 공개 조회(무인증·토큰) — seat.html
       case 'guideView':          return jsonOut(handleGuideView(body));  // 하객 안내 허브 공개 조회(무인증·토큰) — guide.html
+      case 'mcScriptLink':       return jsonOut(handleMcScriptLink(body));   // [MC_FRIEND_1205] 지인 사회자 대본 링크 받기(로그인 토큰 · 그 부부 것만) — 80_production
+      case 'mcScriptView':       return jsonOut(handleMcScriptView(body));   // [MC_FRIEND_1205] 지인 사회자 대본 보기(무인증 · 서명 열쇠 · 예식 + 30일 닫힘) — mc-script.html
       case 'ritualFile':         return jsonOut(handleRitualFile(body));  // [RITUAL_FILE 2026-09-27] 식순 빌더 두 분 목소리 녹음 올리기(로그인 토큰) — 80_production
       case 'ritualFileGet':      return jsonOut(handleRitualFileGet(body));  // [REC_UPLOAD 2026-09-27] 올린 두 분 녹음을 두 분 계정으로만 다시 받기(공개 주소 없음) — 80_production
       case 'ritualFilePurgeMine': return jsonOut(handleRitualFilePurgeMine(body));  // [VOICE_KEEP 2026-09-28] 두 분이 먼저 «목소리 파일 모두 지우기» — 80_production
@@ -2745,6 +2955,8 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       case 'saveInvitationDraft':return jsonOut(handleSaveInvitationDraft(body));
       case 'saveInvitationPreview':return jsonOut(saveInvitationPreview(body));
       case 'publishInvitation':  return jsonOut(handlePublishInvitation(body));
+      case 'setDigitalOn':       return jsonOut(handleSetDigitalOn(body));   // [DIGITAL_ON_SET_1205] 디지털 참석 켜기 · 끄기(85_invitation)
+      case 'saveFit':            return jsonOut(handleSaveFit(body));   // [FIT_1205] 우리 예식 맞추기 저장(80_production · 스위치 FIT_ON 꺼짐 = S3)
       // [LETTER_MERGED] 라이브 하객 편지(87_letter). ★live.html 이 action 을 꼭 붙인다 — 없으면 아래 case '' 가 상담 신청으로 받는다.
       case 'guestLetter':        return jsonOut(ltGuestLetter(body));
       // ── ⑧ 관리자 (momentedit.kr/admin → fetch). 인증=토큰. adminCall이 게이트웨이 ──
@@ -2754,6 +2966,8 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       // ── 옛 상담 신청 (action 없음) — [APPLY_A_RETIRE 2026-10-09] 받지 않는다 · 신청은 inquiry.html(signup) ──
       case '':
         return jsonOut({ ok: false, ecode: 'B0', moved: APPLY_URL, error: APPLY_MOVED + ' · ' + APPLY_URL });
+      case '__stamp_ping':   // [STAMP_PING_QUIET_1130] 배포 확인(4-1)이 /exec 에 보내는 빈 요청 — 지문은 위 deployStamp() 가 이미 남겼다 · 오류 메일(X3)로 가지 않게 조용히 ok · 아무것도 바꾸지 않는다
+        return jsonOut({ ok: true });
       default:   // [ERR_CODE_GAS] 화면에 새 동작이 있는데 GAS 를 새로 배포하지 않았을 때 — 설정 · 배포(3) · 관리자 메일
         return jsonOut({ ok: false, ecode: (typeof _errArea === 'function' ? _errArea(action) : 'X') + '3', _why: '알 수 없는 동작 ' + action.slice(0, 40) + ' · GAS 새 배포 확인', error: '지금은 처리할 수 없어요 · 잠시 뒤 다시 눌러 주세요' });   // [UNKNOWN_ACT_DOT 2026-10-08] 한 줄 말투(가운데 마침표가 카드에서 두 줄을 만들었다)
     }
@@ -2783,6 +2997,7 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
    doPost 가 동작 이름을 쥐고(__ERR_ON) 실패 응답(ok:false)을 내보내기 직전 _errStamp(95_notify)가 코드를 붙이고 «오류기록» 시트에 남긴다.
    ★변수는 이 파일에 둔다 — 95_notify 를 아직 안 붙여넣은 판에서도 doGet 의 jsonOut 이 ReferenceError 로 죽지 않게(typeof 로 함수만 확인한다) */
 var __ERR_ON = false, __ERR_ACT = '', __ERR_TOK = '';
+var __ERR_PROBE = false;   // [ERR_PROBE_QUIET 2026-12-13] 우리 확인 · 시험 표시(doPost 가 body.probe === 'quiet' 일 때 켬)
 function jsonOut(obj) { _gsr_();
   if (__ERR_ON && obj && obj.ok === false && typeof _errStamp === 'function') { try { obj = _errStamp(obj) || obj; } catch (_es) {} }   // [ERR_CODE_GAS]
   if (obj && obj._why !== undefined) delete obj._why;   // 내부 까닭은 고객에게 안 나간다(95_notify 를 안 붙인 판에서도)
@@ -2793,7 +3008,7 @@ function jsonOut(obj) { _gsr_();
 // 메인홈 위젯이 자유질문을 보낼 때마다 질문만 익명 적재(답변·IP 미저장) — 자주 묻는 것을 보고 KB·FAQ를 보강하는 근거.
 // 개인정보 방어: 전화·이메일·긴 숫자열 마스킹 후 저장, 300자 컷, 90일 후 자동 정리(purgeAdvisorLog · 주간 트리거).
 function _maskPII(s) { _gsr_();
-  var _mk = '[PHONE_AUTOFILL_82]';   // «+82 10-7349-7706» · «82-10-…» 는 아래 01x 규칙에 안 걸려 그대로 저장됐다 — 국가번호 꼴을 먼저 가린다
+  var _mk = '[PHONE_AUTOFILL_82]';   // «+82 10-0000-0001» · «82-10-…» 는 아래 01x 규칙에 안 걸려 그대로 저장됐다 — 국가번호 꼴을 먼저 가린다
   return String(s || '')
     .replace(/(?:\+\s*|00\s*)?82[\s.\-]*(?:\(0\)[\s.\-]*)?0?1[016789][\s.\-]?\d{3,4}[\s.\-]?\d{4}/g, '+82 1*-****-****')
     .replace(/01[016789][\s.\-]?\d{3,4}[\s.\-]?\d{4}/g, '01*-****-****')   // 구분자 공백·점·하이픈 모두(010.1234.5678 포함)
@@ -2871,16 +3086,92 @@ function handleOpenNotice(body) { _gsr_();
     var nAll = +(cache.get(kAll) || 0), nMe = +(cache.get(kMe) || 0);
     if (nAll >= 200 || nMe >= 3) return { ok: false, error: '요청이 몰렸어요 · 잠시 뒤 다시 해 주세요', ecode: 'B1' };
     cache.put(kAll, String(nAll + 1), 3700); cache.put(kMe, String(nMe + 1), 3700);
-    var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('오픈알림');
-    if (!sh) { sh = ss.insertSheet('오픈알림'); sh.appendRow(['신청일시', '이메일', '유입꼬리표', '동의', '상태']); }
+    var sh = _onSheet_();
     if (sh.getLastRow() > 5000) return { ok: true };
     if (sh.getLastRow() >= 2) {
       var em = sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues();
-      for (var i = 0; i < em.length; i++) if (String(em[i][0]).trim().toLowerCase() === email) return { ok: true, already: true };   // 같은 이메일은 한 줄만(답은 같게)
+      for (var i = 0; i < em.length; i++) if (String(em[i][0]).trim().toLowerCase() === email) return { ok: true, already: true };   // 같은 이메일은 한 줄만
     }
-    _lockedAppend(sh, [fmtKST(new Date()), _deFormula(email), _deFormula(utm), '동의', '대기']);
+    var id = makeToken().slice(0, 16), when = fmtKST(new Date());   // [J-1129-54] 번호 = 수신 거부 링크의 열쇠(서명과 함께)
+    _lockedAppend(sh, [when, _deFormula(email), _deFormula(utm), '동의', '대기', id]);
+    try { _onConfirmMail_(email, id, when); } catch (eM) { Logger.log('openNotice 확인 메일 실패 · ' + String((eM && eM.message) || eM).slice(0, 120)); }   // 실패해도 신청은 남는다
     return { ok: true };
   } catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
+}
+/* ★★[OPEN_NOTICE_MAIL_1129 · J-1129-54 2026-11-29 3-0 검토 docs #174] 오픈 소식 — 확인 메일 · 오픈 소식 메일 · 수신 거부 · 1년 파기.
+   - 확인 메일(신청 즉시): 광고 아님 → 제목에 «(광고)» 없음 · 보낸 곳 · 수신 동의 일시 · 거두기 링크 · 보관 한 줄(정보통신망법 «동의 처리 결과 통지» 겸함)
+   - 오픈 소식 메일(한 번): 제목 맨 앞 «(광고)» · 끝에 보낸 곳 이름 · 주소 · 연락처 · 수신 거부 링크 · 보낸 뒤 이메일 · 꼬리표 지움
+   - 수신 거부 링크: 열면 확인 화면만([MAIL_BTN_CONFIRM]) · «그만 받기»를 눌러야 지운다 · 처리 결과 메일 한 통
+   - 1년 파기: 주간 정리(purgeAdvisorLog)가 부른다 · PURGE_LIVE='Y' 전에는 건수만(시험 모드) */
+var ON_HEAD = ['신청일시', '이메일', '유입꼬리표', '동의', '상태', '번호'];
+var ON_FROM = '모먼트에디트 · 경기도 고양시 덕양구 향동동 · contact@momentedit.kr';
+function _onSheet_() { _gsr_();
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('오픈알림');
+  if (!sh) { sh = ss.insertSheet('오픈알림'); sh.appendRow(ON_HEAD); }
+  return sh;
+}
+function _onOffUrl_(id) { _gsr_(); return CONFIG.EXEC_URL + '?action=onoff&id=' + encodeURIComponent(id) + '&sig=' + encodeURIComponent(sign_(id, 'onoff')); }
+function _onRowById_(sh, id) { _gsr_();
+  if (!id || sh.getLastRow() < 2) return 0;
+  var v = sh.getRange(2, 6, sh.getLastRow() - 1, 1).getValues();
+  for (var i = 0; i < v.length; i++) if (String(v[i][0]) === id) return i + 2;
+  return 0;
+}
+function _onConfirmMail_(email, id, when) { _gsr_();   // [OPEN_NOTICE_MAIL_1129] 확인 메일 — 광고 문구 없음
+  var off = _onOffUrl_(id);
+  var inner = '<p style="font-family:\'Noto Serif KR\',serif;font-size:15px;line-height:1.9;color:#3A2D22;text-align:center;margin:0 0 14px">오픈일이 정해지면 한 번 알려 드려요.</p>' +   /* docs #174 4장 가 문장 그대로 */
+    smallP('보낸 곳 · ' + esc(ON_FROM)) + smallP('신청(수신 동의) 일시 · ' + esc(when) + ' (한국 시간)') +
+    smallP('보관 · 보내고 바로 지워요 · 늦어도 신청일부터 1년 · 거두시면 바로 지워요') +
+    smallP('원하지 않으시면 <a href="' + safeAttr(off) + '" style="color:#7A5F37">여기를 눌러 거두실 수 있어요</a>.');
+  GmailApp.sendEmail(email, '모먼트에디트 오픈 소식 신청을 받았어요', '', { htmlBody: emailShell('오픈 소식 신청을 받았어요', inner), name: SYS.FROM_NAME });
+}
+function _openNoticeOffPage_(p) { _gsr_();   // [OPEN_NOTICE_MAIL_1129] 수신 거부 링크(GET) — 확인 화면만
+  var id = _btnStr_(p.id), sig = _btnStr_(p.sig);
+  if (!id || !verifySig_(id, 'onoff', sig)) return infoPage('링크가 올바르지 않습니다', '메일의 링크로 다시 열어 주세요.', false);
+  var sh = _onSheet_(), r = _onRowById_(sh, id);
+  if (!r || !String(sh.getRange(r, 2).getValue() || '').trim()) return infoPage('이미 처리됐어요', '오픈 소식 이메일을 보내지 않아요.', true);
+  return _mailConfirmPage_('오픈 소식을 그만 받을까요?', '그만 받으시면 남아 있는 이메일 주소를 바로 지워요.', '그만 받기', { action: 'onoff', id: id, sig: sig });
+}
+function _openNoticeOffRun_(p) { _gsr_();   // [OPEN_NOTICE_MAIL_1129] «그만 받기»를 누른 뒤 — 지우고 처리 결과 메일 한 통
+  var id = _btnStr_(p.id), sig = _btnStr_(p.sig);
+  if (!id || !verifySig_(id, 'onoff', sig)) return { ok: false, title: '링크가 올바르지 않습니다', body: '메일의 링크로 다시 열어 주세요.' };
+  var sh = _onSheet_(), r = _onRowById_(sh, id);
+  var email = r ? String(sh.getRange(r, 2).getValue() || '').trim() : '';
+  if (!email) return { ok: true, title: '이미 처리됐어요', body: '오픈 소식 이메일을 보내지 않아요.' };
+  try { GmailApp.sendEmail(email, '모먼트에디트 오픈 소식 수신 거부를 처리했어요', '', { htmlBody: emailShell('수신 거부를 처리했어요', smallP('오픈 소식 이메일을 보내지 않아요. 남아 있던 이메일 주소도 지웠어요.') + smallP('처리 일시 · ' + esc(fmtKST(new Date())) + ' (한국 시간)') + smallP('보낸 곳 · ' + esc(ON_FROM))), name: SYS.FROM_NAME }); } catch (eM) {}
+  sh.getRange(r, 2, 1, 4).setValues([['', '', '거둠', '거부 · 파기']]);
+  return { ok: true, title: '오픈 소식을 그만 받게 했어요', body: '남아 있던 이메일 주소도 지웠어요.' };
+}
+// [OPEN_NOTICE_MAIL_1129] 편집기 도구 — 오픈 소식 메일을 한 번 보낸다. OPEN_NOTICE_SEND_LIVE='true' 전에는 받는 사람 수만 로그(시험 모드 · 아무것도 안 보내고 안 지움)
+function openNoticeSendAll() { _requireAdmin();
+  var P0 = PropertiesService.getScriptProperties(), live = String(P0.getProperty('OPEN_NOTICE_SEND_LIVE') || '') === 'true';
+  var subject = '(광고) ' + String(P0.getProperty('OPEN_NOTICE_SUBJECT') || '모먼트에디트가 문을 엽니다');   // [OPEN_NOTICE_MAIL_1129] 제목 맨 앞 «(광고)»(정보통신망법)
+  var bodyHtml = String(P0.getProperty('OPEN_NOTICE_BODY_HTML') || '');
+  var sh = _onSheet_(); if (sh.getLastRow() < 2) { Logger.log('openNoticeSendAll: 받는 사람 0'); return { ok: true, sent: 0 }; }
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues(), n = 0, sent = 0;
+  for (var i = 0; i < v.length; i++) {
+    var email = String(v[i][1] || '').trim(); if (!email || String(v[i][4]) !== '대기') continue; n++;
+    if (!live) continue;
+    var foot = smallP('보낸 곳 · ' + esc(ON_FROM)) + smallP('이 메일은 오픈 소식 받기에 동의하신 분께 한 번만 보내요. <a href="' + safeAttr(_onOffUrl_(String(v[i][5]))) + '" style="color:#7A5F37">수신 거부</a>(무료).');
+    try { GmailApp.sendEmail(email, subject, '', { htmlBody: emailShell('모먼트에디트 오픈 소식', bodyHtml + foot), name: SYS.FROM_NAME }); sent++;
+      sh.getRange(i + 2, 2, 1, 4).setValues([['', '', v[i][3], '보냄 · 파기']]);   // 보낸 뒤 이메일 · 꼬리표를 지운다(행 · 일시는 집계용으로 남김)
+    } catch (eS) { Logger.log('openNoticeSendAll 실패 · ' + String((eS && eS.message) || eS).slice(0, 120)); }
+  }
+  Logger.log('openNoticeSendAll: ' + (live ? '보냄 ' + sent + ' / ' : '시험 모드 · 보낼 사람 ') + n);
+  return { ok: true, live: live, targets: n, sent: sent };
+}
+function purgeOpenNotice() { _gsr_();   // [OPEN_NOTICE_MAIL_1129] 신청일부터 1년 지난 줄의 이메일 · 꼬리표 지움 · PURGE_LIVE='Y' 전에는 건수만
+  var sh = SpreadsheetApp.getActive().getSheetByName('오픈알림'); if (!sh || sh.getLastRow() < 2) return 0;
+  var live = String(PropertiesService.getScriptProperties().getProperty(PG.LIVE) || '') === 'Y';   // 70_journey 의 PG.LIVE(PURGE_LIVE) — 자료 정리와 한 스위치
+  var cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 365);
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues(), n = 0;
+  for (var i = 0; i < v.length; i++) {
+    var d = new Date(String(v[i][0]).replace(' ', 'T') + '+09:00'); if (isNaN(d.getTime())) d = new Date(v[i][0]);
+    if (!String(v[i][1] || '').trim() || isNaN(d.getTime()) || d >= cutoff) continue;
+    n++; if (live) sh.getRange(i + 2, 2, 1, 4).setValues([['', '', v[i][3], '1년 지남 · 파기']]);
+  }
+  Logger.log('purgeOpenNotice: ' + (live ? '파기 ' : '시험 모드 · 대상 ') + n);
+  return n;
 }
 // 관리자 — 리드 목록(adminCall · 최신순 최대 50 · pending=미처리 수)
 function adminListLeads() { _requireAdmin();
@@ -2967,6 +3258,7 @@ function purgeAdvisorLog() { _trigIn_(arguments[0]);
   try { purgeAwDemandLog(); } catch (e) {}   // 같은 주간 트리거에 얹어 함께 정리(새 트리거 불필요)
   try { purgeAiCostLog(); } catch (e) {}     // 96 · AI 비용 로그도 함께 정리(35일)
   try { purgeLeads(); } catch (e) {}         // 문의 리드 1년 경과 정리(개인정보 최소화)
+  try { purgeOpenNotice(); } catch (e) {}    // [OPEN_NOTICE_MAIL_1129] 오픈 소식 신청 1년 지남 파기(PURGE_LIVE 전에는 건수만)
   try { if (typeof purgeStaleCustomers === 'function') purgeStaleCustomers(false); } catch (e) {}  // 20 · 미계약 6개월 경과 고객 개인정보 자동 익명화(처리방침 파기 약속 이행 · 계약/입금 이력은 보호)
   try { purgeKakaoClicks(); } catch (e) {}   // 카톡연결 로그 90일 정리
   try { if (typeof purgeAiHandoff === 'function') purgeAiHandoff(); } catch (e) {}   // 97 · 30일 넘긴 '대기' 인계 자동 만료(미처리 알림 누적 방지)

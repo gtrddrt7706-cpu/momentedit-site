@@ -113,10 +113,10 @@ console.log('━━ 연락처 한 건의 생애 — 실제 GAS 소스로 돌린�
 // ── 장면 1. 사장님이 겪은 일 그대로 (고친 뒤에는 어떻게 되나)
 console.log('【장면 1】 아이폰 자동완성 «+82 10-…»(가상 번호) 으로 신청이 들어온다');
 {
-  const stored = F._phoneKR('+82 10-7349-9770');        // 40_signup 이 저장 전에 부르는 그 함수
+  const stored = F._phoneKR('+82 10-0000-0002');        // 40_signup 이 저장 전에 부르는 그 함수
   reset(stored);
   console.log(`  시트에 앉는 값            ${stored}`);
-  ok(stored === '01073499770', `저장값이 「${stored}」 — 01073499770 이어야 한다`);
+  ok(stored === '01000000002', `저장값이 「${stored}」 — 01000000002 이어야 한다`);
 
   world.night = true;
   const r1 = F._kakaoSend_('customer', 'cust.fittingRequest', 'AB12CD', null);
@@ -126,16 +126,16 @@ console.log('【장면 1】 아이폰 자동완성 «+82 10-…»(가상 번호)
   world.night = false;
   F.flushHeldNotifies();
   console.log(`  아침 8시 발송 → 나간 알림 ${world.sent.length}건 (받는 번호 ${world.sent[0] && world.sent[0].to}) · 큐 ${queue().length}건`);
-  ok(world.sent.length === 1 && world.sent[0].to === '01073499770', '아침에 그 번호로 실제 발송돼야 한다');
+  ok(world.sent.length === 1 && world.sent[0].to === '01000000002', '아침에 그 번호로 실제 발송돼야 한다');
   ok(queue().length === 0, '보낸 뒤 큐가 비어야 한다');
   ok(world.adminMails.length === 0, `관리자에게 쓸데없는 메일이 갔다: ${world.adminMails.join(' / ')}`);
 }
 
 // ── 장면 2. 이미 시트에 앉아 있는 «복원 불가» 값 — 억지로 보내면 안 된다
-// ★[PHONE_AUTOFILL_82 2026-09-25 정정] 이 값은 «+82 10-7349-7706» 을 우리 문의서 칸이 11자리로 자르며 끝자리 6 을 잃은 것이다(장면 6).
-console.log('\n【장면 2】 시트에 이미 있는 «821 0734 9770»(끝자리가 잘린 값)');
+// ★[PHONE_AUTOFILL_82 2026-09-25 정정] 이 값은 «+82 10-0000-0001» 을 우리 문의서 칸이 11자리로 자르며 끝자리 6 을 잃은 것이다(장면 6).
+console.log('\n【장면 2】 시트에 이미 있는 «821 0000 0000»(끝자리가 잘린 값)');
 {
-  reset('821 0734 9770');
+  reset('821 0000 0000');
   const r = F._kakaoSend_('customer', 'cust.fittingRequest', 'AB12CD', null);
   console.log(`  발송 시도 → ${r} · 나간 알림 ${world.sent.length}건 · 관리자 메일 ${world.adminMails.length}통`);
   ok(r !== true && world.sent.length === 0, '★복원할 수 없는 번호로 «발송»되면 안 된다(오배송)');
@@ -153,7 +153,7 @@ console.log('\n【장면 2】 시트에 이미 있는 «821 0734 9770»(끝자�
 // ── 장면 3. 사장님이 실제로 받은 그 메일 — 취소한 고객의 알림이 사흘 재시도되던 일
 console.log('\n【장면 3】 밤에 알림 5건이 쌓인 고객을 «취소»했다 (2026-09-24 메일의 그 상황)');
 {
-  reset('01073499770');
+  reset('01000000002');
   world.night = true;
   for (let i = 0; i < 5; i++) F._kakaoSend_('customer', 'cust.fittingRequest', 'AB12CD', null);
   F._nfHoldPush('cust.balanceDue', 'OTHER9', null);       // 남의 고객 1건 — 같이 지워지면 더 큰 사고다
@@ -167,8 +167,8 @@ console.log('\n【장면 3】 밤에 알림 5건이 쌓인 고객을 «취소»�
 
   world.night = false;
   F.flushHeldNotifies();
-  console.log(`  아침 8시 → 취소한 고객에게 나간 알림 ${world.sent.filter(s => s.to === '01073499770').length}건`);
-  ok(world.sent.filter(s => s.to === '01073499770').length === 0, '★취소한 고객에게 알림이 나가면 안 된다');
+  console.log(`  아침 8시 → 취소한 고객에게 나간 알림 ${world.sent.filter(s => s.to === '01000000002').length}건`);
+  ok(world.sent.filter(s => s.to === '01000000002').length === 0, '★취소한 고객에게 알림이 나가면 안 된다');
   ok(world.adminMails.length === 0, `★영문 모를 「3회 실패」 메일이 또 갔다: ${world.adminMails.join(' / ')}`);
 }
 
@@ -177,7 +177,7 @@ console.log('\n【장면 4】 되돌려 보기 — 취소가 큐를 안 내렸�
 {
   /* ★2026-09-25 부터 메일이 있는 고객은 첫 아침에 메일로 받고 재시도가 없다(KAKAO_FAIL_MAIL · 장면 5).
      «세 번 시도해도 실패» 메일은 이제 «아무것도 안 닿는» 고객에게만 생긴다 — 그 조건으로 재현한다. */
-  reset('821 0734 9770', '');
+  reset('821 0000 0000', '');
   world.night = true;
   for (let i = 0; i < 5; i++) F._kakaoSend_('customer', 'cust.fittingRequest', 'AB12CD', null);
   world.night = false;
@@ -192,7 +192,7 @@ console.log('\n【장면 4】 되돌려 보기 — 취소가 큐를 안 내렸�
 // ── 장면 5. 번호가 틀렸지만 메일은 있는 고객 — 아침에 메일 한 통, 재시도 없음 [KAKAO_FAIL_MAIL]
 console.log('\n【장면 5】 밤에 쌓인 알림 · 번호가 틀렸고 메일은 있다');
 {
-  reset('821 0734 9770');
+  reset('821 0000 0000');
   world.night = true;
   F._kakaoSend_('customer', 'cust.fittingRequest', 'AB12CD', null);
   world.night = false;
@@ -203,9 +203,9 @@ console.log('\n【장면 5】 밤에 쌓인 알림 · 번호가 틀렸고 메일
   ok(!world.adminMails.some(m => /세 번 시도해도 실패/.test(m)), '★닿았는데 «세 번 실패»라고 알리면 안 된다');
 }
 
-// ── 장면 6. [PHONE_AUTOFILL_82] 자동완성 «+82 10-7349-7706» 이 문의서 칸 → 저장 → 발송까지
+// ── 장면 6. [PHONE_AUTOFILL_82] 자동완성 «+82 10-0000-0001» 이 문의서 칸 → 저장 → 발송까지
 //   장면 2 의 «잘린 값»이 어디서 생겼는지 — 문의서 칸이 숫자만 남긴 12자를 11자로 잘랐다. 그 칸을 실제로 돌린다.
-console.log('\n【장면 6】 자동완성 «+82 10-7349-7706» 이 문의서 칸을 지나 저장·발송되기까지');
+console.log('\n【장면 6】 자동완성 «+82 10-0000-0001» 이 문의서 칸을 지나 저장·발송되기까지');
 {
   const vm = await import('node:vm');
   const w = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'shared/tel-kr.js'), 'utf8'), { window: w });
@@ -213,14 +213,14 @@ console.log('\n【장면 6】 자동완성 «+82 10-7349-7706» 이 문의서 �
   const fmtSrc = (inq.match(/phoneInput\.addEventListener\('input', \(e\) => \{([\s\S]*?)\n\}\);/) || [])[1];
   if (!fmtSrc || !w.meTelDigits) { bad.push('문의서 칸 포맷터나 meTelDigits 를 꺼내지 못했다 — 구조가 바뀌었으면 이 장면을 고칠 것'); }
   else {
-    const field = { value: '+82 10-7349-7706' };
+    const field = { value: '+82 10-0000-0001' };
     new Function('e', 'window', 'meTelDigits', fmtSrc)({ target: field }, { meTelDigits: w.meTelDigits }, w.meTelDigits);
     const stored = F._phoneKR(field.value);               // 40_signup 이 저장 전에 부르는 그 함수
     reset(stored);
     const r = F._kakaoSend_('customer', 'cust.fittingRequest', 'AB12CD', null);
     console.log(`  칸에 보이는 값 ${field.value} → 시트 ${stored} → 발송 ${r} (받는 번호 ${world.sent[0] && world.sent[0].to})`);
-    ok(field.value === '010-7349-7706', `★문의서 칸이 「${field.value}」 — 끝자리를 자르면 안 된다(종전 821-0734-9770)`);
-    ok(stored === '01073497706' && r === true && world.sent.length === 1 && world.sent[0].to === '01073497706', '그 번호로 알림톡이 실제로 나가야 한다');
+    ok(field.value === '010-0000-0001', `★문의서 칸이 「${field.value}」 — 끝자리를 자르면 안 된다(종전 821-0000-0000)`);
+    ok(stored === '01000000001' && r === true && world.sent.length === 1 && world.sent[0].to === '01000000001', '그 번호로 알림톡이 실제로 나가야 한다');
   }
 }
 

@@ -135,7 +135,7 @@ var FINAL_CONFIRM = { 착석: 35, 최대: 35, 초과단가: 0 };
 var PROD_LEGACY_COL = '제작임시저장';                 // 구세대 단일 셀(동결 · 읽기 폴백 전용)
 var PROD_META_COL = '제작_meta';                      // 크로스트랙 키 전용
 var PROD_TRACK_COL = { ritual: '제작_ritual', dining: '제작_dining', seat: '제작_seat', guideinfo: '제작_guideinfo', snap: '제작_snap', final: '제작_final', invitation: '제작_invitation' };
-var PROD_META_KEYS = ['base', 'tracks', 'confirm', 'confirmStale', 'eventId', 'invitationUrls', 'snapMeta'];   // snapMeta = [SNAP_PICK_V2] 디렉터 확인·올린 사진 기록·브리프(스냅 트랙 지문을 흔들지 않게 메타에 둔다)
+var PROD_META_KEYS = ['base', 'tracks', 'confirm', 'confirmStale', 'eventId', 'invitationUrls', 'snapMeta', 'fit'];   // fit = [FIT_1205] 우리 예식 맞추기(첫 열림 시각 · 바꾼 시각 · 1 · 2번 답)   // snapMeta = [SNAP_PICK_V2] 디렉터 확인·올린 사진 기록·브리프(스냅 트랙 지문을 흔들지 않게 메타에 둔다)
 //   컬럼별 캡 — ritual·dining은 종전 12k 유지(고객 글이 실제로 들어가는 트랙) · 나머지 20k · meta 20k.
 //   합산 상한: 셀당 5만은 컬럼 분리로 풀리지만 시트 '행' 전체 한도는 그대로라 느슨한 총량 상한을 남긴다.
 var PROD_CAP = { ritual: 12000, dining: 12000, meta: 20000, other: 20000, total: 120000, cellHard: 45000 };   // cellHard = 이전(마이그레이션) 중에만 적용하는 셀 하드 한도(시트 셀 5만 미만) — 기존 합법 데이터가 이전에서 막히지 않게
@@ -1398,6 +1398,14 @@ function _rfFileIn(code, id) { _gsr_();
   var ps = f.getParents(), ok = false; while (ps.hasNext()) { if (ps.next().getId() === folder.getId()) { ok = true; break; } }
   return ok && !f.isTrashed() ? f : null;
 }
+/* ★[AI_DL_OFF_1204 J-1129-234 · CEO 11/30 22:26] AI로 만든 소리(두 분 목소리 복제 · 타입캐스트)인가 — 저장된 식순 초안의 그 자리(S.up)가 src 'ai' 이거나 파일 이름이 «… · AI.확장자»(식순 화면이 AI 소리를 «AI»로 올린다) */
+function _rfIsAiFile_(row, f) {
+  try { if (/ · AI\.[a-z0-9]+$/i.test(String(f.getName() || ''))) return true;
+    var d = _prodAssemble(function (h) { return row.get(h); }), rd = d && d.ritualDraft, up = (rd && rd.S && rd.S.up) || {}, id = f.getId();
+    for (var k in up) { if (up.hasOwnProperty(k) && up[k] && typeof up[k] === 'object' && up[k].id === id && up[k].src === 'ai') return true; }
+  } catch (e) {}
+  return false;
+}
 function handleRitualFileGet(body) { _gsr_();
   body = body || {};   // [REC_UPLOAD]
   var s = resolveSession(String(body.token || '').trim());
@@ -1410,6 +1418,7 @@ function handleRitualFileGet(body) { _gsr_();
   try {   // [ERR_CODE_GAS] 드라이브 실패는 L4 로(종전엔 doPost 의 일반 문구)
     var f = _rfFileIn(code, String(body.id || '').trim());
     if (!f) return { ok: false, error: '파일을 찾을 수 없어요.' };
+    if (body.dl && _rfIsAiFile_(s.row, f)) return { ok: false, ecode: 'L0', error: 'AI로 만든 소리는 내려받을 수 없어요 · 마이페이지에서 들어 주세요.' };   // [AI_DL_OFF_1204] 내려받기 길(api/voice-file.js dl)만 막는다 · 식순 화면 듣기는 그대로
     var b = f.getBlob(); if (b.getBytes().length > GP_MAX_FILE_MB * 1048576) return { ok: false, error: '파일이 너무 커요.' };
     return { ok: true, key: String(body.key || ''), id: f.getId(), mime: b.getContentType() || 'audio/wav', data: Utilities.base64Encode(b.getBytes()) };
   } catch (e) { return { ok: false, ecode: 'L4', _why: 'drive ' + String(e && e.message || e).slice(0, 180), error: '파일을 불러오지 못했어요. 다시 눌러 주세요.' }; }
@@ -1613,7 +1622,7 @@ function handleRitualFilePurgeMine(body) { _gsr_();
      업체 · 드라이브가 아직 다 지웠다고 답하지 않은 것이 있으면 pend — 화면은 «지우는 중이에요 · 곧 끝나요» */
   var _vpn = 0; try { _vpn = _vcPurgeNow(code); } catch (e) { return { ok: false, ecode: 'D4', _why: 'vc ' + String(e && e.message || e).slice(0, 180), error: '파일을 다 지우지 못했어요. 다시 눌러 주세요.' }; }
   if (_vpn === -1) return { ok: false, ecode: 'D1', error: VC_DEL_BUSY };   // ★[VC_DEL_LOCKED 2026-10-09 E2-5] 목소리 지우기 잠금을 못 잡았다 — «지웠다»(RFGONE)를 적지 않고 다시 누르게(폴더는 다시 휴지통으로 보내도 탈이 없다)
-  props.setProperty('RFGONE_' + code, today); try { props.deleteProperty('RFSTUDIO_' + code); } catch (e) {} try { props.deleteProperty('RFPREP_' + code); } catch (e) {}   // [PREP_HUB_1123] 받은 파일 기록도
+  props.setProperty('RFGONE_' + code, today); try { props.deleteProperty('RFSTUDIO_' + code); } catch (e) {} try { props.deleteProperty('RFPREP_' + code); } catch (e) {} try { props.deleteProperty('RFDN_' + code); } catch (e) {}   // [PREP_HUB_1123] 받은 파일 기록도 · [DN_ADMIN_1204] 이름판 기록(만들 때 이름 원문)도
   return { ok: true, gone: today, pend: !!(_vpn && _vpn.pend) };
 }
 /* [REC_UPLOAD] 두 분이 먼저 지우기 — 휴지통으로(드라이브 30일 뒤 완전 삭제) · 그 폴더 안의 파일만 */
@@ -1667,7 +1676,12 @@ function adminRitualFiles(code) {
     /* ★[VC_ON_CODE 2026-10-08 목소리 1라운드 86] 칸 정보는 모든 예식이 같이 쓰는 10분 캐시라 on 도 «예식 없이» 잰 값이었다 — 스위치 studio(시험 예식만)면 시험 예식에서도 «스위치 꺼짐».
        on 은 이 예식 기준으로 다시 단다 */
     vc.on = !!_vcCfg_(code).clone; } } catch (e) { vc = null; }   // [VC_SLOTS] 쓰는 칸 / 전체 칸 · 이 예식의 AI 목소리(키가 없으면 null · 화면에 안 보인다)
-  return { ok: true, code: code, wedding: wy, lateAfter: late, files: out, okMap: okMap, gone: props.getProperty('RFGONE_' + code) || '', vc: vc, sup: _rfStudioUps(code) };   // [RF_CON_NOOLD] 스튜디오가 대신 올린 기록 — 콘솔 · 관리 화면이 빈 줄에 쓰는 유일한 대체 파일
+  /* ★[RF_HUB_1130 2026-11-30 7부 받은 자료 한 판 J-1129-146] 준비 파일 넷(RF_PREP) 받은 기록을 덧붙인다 — 관리 화면이 줄 · 상태 · 곡 이름 · 부르는 분을 그린다.
+     덧붙임만(files · okMap · sup · vc 그대로) · 콘솔(6부)은 읽기만 · 꼴을 바꿀 땐 6-0 에 먼저 한 줄(11/30 창구) */
+  var prep = {}; try { prep = _rfPrepGet(code); } catch (e) { prep = {}; }   // [RF_HUB_1130]
+  var sp = null; try { sp = (typeof _scriptPurgeState_ === 'function' && cust) ? _scriptPurgeState_(code, cust.get('예식일'), (_prodLoad(cust) || {}).ritualDraft, { admin: true }) : null; } catch (e) { sp = null; }   // ★[SCRIPT_PURGE_1130] 관리 화면 «삭제 예정일» 한 줄 · 덧붙임만(6-0 창구)
+  var dnp = null; try { if (typeof _dnPub_ === 'function') dnp = _dnPub_(code, okMap); } catch (e) { dnp = null; }   // ★[DN_ADMIN_1204] 성혼 선언 이름판 dn · dn2({id, okNow, why} · 콘솔 계약) · 덧붙임만(admin.gs)
+  return { ok: true, code: code, wedding: wy, lateAfter: late, files: out, okMap: okMap, gone: props.getProperty('RFGONE_' + code) || '', vc: vc, sup: _rfStudioUps(code), prep: prep, decl: dnp ? dnp.decl : null, dn: dnp ? dnp.dn : null, dn2: dnp ? dnp.dn2 : null, scriptPurge: sp, fileDue: (wy ? _pgAddDays_(wy, +(PropertiesService.getScriptProperties().getProperty('RITUAL_FILE_PURGE_DAYS') || PG.VOICE_DAYS) || PG.VOICE_DAYS) : ''), purgeLive: (typeof _pgLive_ === 'function') ? _pgLive_() : false };   // [SCRIPT_PURGE_1130] fileDue · purgeLive   // [RF_CON_NOOLD] 스튜디오가 대신 올린 기록 — 콘솔 · 관리 화면이 빈 줄에 쓰는 유일한 대체 파일
 }
 /* ★[RF_STUDIO_UP 2026-09-28 코워크 0928 6-7] 스튜디오 대신 올리기 — 카톡 · 메일로 파일을 보낸 고객을 위해 관리 화면이 줄마다 올린다.
    다듬기(6-3)는 관리 화면이 올리기 전에 같은 모듈(assets/rec-process.js)로 거친다. 기록 RFSTUDIO_<코드> = {자리: {id,name,at}} —
@@ -1687,6 +1701,7 @@ function adminRitualFileUp(code, key, name, mime, data) {
 function adminRitualFileGet(code, id) {
   _requireAdmin('');   // [REC_ADMIN]
   // [REC_SONG_1012] 당일 콘솔이 두 분이 고른 «추천 곡»을 미리 받는다 — id 'rec:<곡 키>'(관리자 토큰 · 받기 횟수 상한 없음)
+  if (/^dn2?:/.test(String(id || '')) && typeof _dnFileGet_ === 'function') return _dnFileGet_(String(code || '').trim(), String(id));   // ★[DN_ADMIN_1204] 이름판 — AI 폴더 안 · RFDN_ id 와 같을 때만(admin.gs)
   if (/^rec:/.test(String(id || ''))) { try { return _recGet_(String(code || '').trim(), String(id).slice(4), true); } catch (e) { return { ok: false, ecode: 'L4', _why: 'drive ' + String(e && e.message || e).slice(0, 180), error: '곡을 불러오지 못했어요.' }; } }
   var f = _rfFileIn(String(code || '').trim(), String(id || '').trim()); if (!f) return { ok: false, error: '파일을 찾을 수 없어요.' };
   var b = f.getBlob(); return { ok: true, id: f.getId(), key: _rfKeyOfName(f.getName()), mime: b.getContentType() || 'audio/wav', data: Utilities.base64Encode(b.getBytes()) };
@@ -1698,13 +1713,32 @@ function _rfCurId_(code, key) { try { var cust = findCustomerByCode(code), S = c
 function _rfOkIs_(ok, id) { return !!(ok && ok.id && id && String(ok.id) === String(id)); }
 function adminRitualFileOk(code, key, on, fid) {
   _requireAdmin('');   // [REC_ADMIN]
-  code = String(code || '').trim(); key = String(key || '').trim(); if (!code || !RF_KEYS[key]) return { ok: false, error: '자리를 알 수 없어요.' };
+  code = String(code || '').trim(); key = String(key || '').trim();
+  if (code && (key === 'dn' || key === 'dn2') && typeof _dnOkSet_ === 'function') return _dnOkSet_(code, key, !!on);   // ★[DN_ADMIN_1204] 이름판 ✓ = 지금 쓸 수 있는 판에만(admin.gs)
+  if (!code || !(RF_KEYS[key] || RF_PREP[key])) return { ok: false, error: '자리를 알 수 없어요.' };   // [RF_HUB_1130] 준비 파일 넷(mr · fx · bl · sp)도 확인 ✓
   var props = PropertiesService.getScriptProperties(), m = {}; try { m = JSON.parse(props.getProperty('RFOK_' + code) || '{}') || {}; } catch (e) { m = {}; }
   /* ★[RFOK_FILE 2026-10-30 GPT 14차 점검(고객) 14-08] 확인 ✓ 는 «들은 파일»에 묶는다(id) — 종전엔 자리 이름에만 묶여, A 를 확인한 뒤 B 로 다시 만들어도 B 를 «확인함»으로 셌다(아침 보고 · 콘솔 둘 다).
      관리 화면이 지금 줄의 파일 id 를 넘긴다(옛 관리 화면이면 두 분 초안 → 스튜디오가 올린 파일 차례로 찾는다) · 확인 여부는 _rfOkIs_ 한 곳 */
-  fid = String(fid || '').trim(); if (on && !fid) fid = _rfCurId_(code, key);
+  var isPrep = !!RF_PREP[key], pm = isPrep ? _rfPrepGet(code) : null;   // [RF_HUB_1130]
+  fid = String(fid || '').trim(); if (on && !fid) fid = isPrep ? String(((pm || {})[key] || {}).id || '') : _rfCurId_(code, key);
+  if (on && isPrep && !fid) return { ok: false, error: '받은 파일이 없어요.' };   // [RF_HUB_1130] 없는 파일에 ✓ 를 달지 않는다
   if (on) m[key] = { by: _CURRENT_ADMIN || '관리자', at: fmtKST(new Date()), id: fid }; else delete m[key];
-  props.setProperty('RFOK_' + code, JSON.stringify(m)); return { ok: true, okMap: m };
+  props.setProperty('RFOK_' + code, JSON.stringify(m));
+  /* [RF_HUB_1130] 준비 파일의 ✓ = 두 분 화면 «당일 준비 완료»(st ready) · ✓ 를 풀면 상태도 비운다 — 두 분 화면과 콘솔이 같은 말을 하게 */
+  if (isPrep && pm && pm[key]) { pm[key].st = on ? 'ready' : ''; props.setProperty('RFPREP_' + code, JSON.stringify(pm)); }
+  return { ok: true, okMap: m, prep: isPrep ? (pm || {}) : undefined };
+}
+function adminRitualPrepSt(code, key, st) {
+  _requireAdmin('');   // [RF_HUB_1130]
+  /* ★[RF_HUB_1130 2026-11-30 7부 받은 자료 한 판] 준비 파일 «다듬는 중» 표시 — st 는 trim(다듬는 중) · ''(받음)만 받는다.
+     «당일 준비 완료»(ready)는 확인 ✓(adminRitualFileOk)가 함께 매긴다 · 두 분 화면(_rfPrepPub)이 읽는다 · 고객 발송 없음 */
+  code = String(code || '').trim(); key = String(key || '').trim(); st = String(st || '').trim();
+  if (!code || !RF_PREP[key]) return { ok: false, error: '자리를 알 수 없어요.' };
+  if (st !== 'trim' && st !== '') return { ok: false, error: '바꿀 수 없는 상태예요.' };
+  var props = PropertiesService.getScriptProperties(), pm = _rfPrepGet(code); if (!pm[key] || !pm[key].id) return { ok: false, error: '받은 파일이 없어요.' };
+  pm[key].st = st; props.setProperty('RFPREP_' + code, JSON.stringify(pm));
+  if (st === 'trim') { var m = {}; try { m = JSON.parse(props.getProperty('RFOK_' + code) || '{}') || {}; } catch (e) { m = {}; } if (m[key]) { delete m[key]; props.setProperty('RFOK_' + code, JSON.stringify(m)); } }   // 다시 다듬으면 ✓ 는 풀린다
+  return { ok: true, prep: pm };
 }
 /* ★[REC_PURGE 2026-09-27 코워크 3-7] 예식 뒤 30일 — 두 분 목소리 파일을 지운다(휴지통 · 드라이브가 30일 뒤 완전 삭제) · 기록 RFGONE_<코드>=지운 날.
    purgeAdvisorLog(주간 트리거)가 함께 부른다 · dry=true 면 지울 대상만 로그(previewRitualFiles). ScriptProperty RITUAL_FILE_PURGE_DAYS 로 일수 조정 */
@@ -1833,13 +1867,13 @@ function vcLastErrors() { _requireAdmin();   // [VC_WHY] GAS 편집기에서 80_
   Logger.log(out.length ? out.join('\n') : '실패 기록 없음'); return out; }
 function _vcAlert(tag, text) { _gsr_(); var p = PropertiesService.getScriptProperties(), k = 'VCALERT_' + tag, d = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
   if (p.getProperty(k) === d) return; p.setProperty(k, d); try { if (typeof _nfAdminLineEmail === 'function') _nfAdminLineEmail('[두 분 목소리] ' + text); } catch (e) {} }
-function _vcCharLog(n) { _gsr_(); if (!(n > 0)) return; var p = PropertiesService.getScriptProperties(), k = 'VCCHARS_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM');
+function _vcCharLog(n, surface) { _gsr_(); /* [DN_ADMIN_1204] surface = 비용표 접점(기본 «목소리» · 이름판 만들기는 «이름판» — 4-1 _dnMake_ 가 부른다) */ if (!(n > 0)) return; var p = PropertiesService.getScriptProperties(), k = 'VCCHARS_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM');
   /* ★[VC_CNT_ZERO 2026-10-30 GPT 2차 점검 8] 이번 달 글자도 잠근 채 더한다 — 같은 때 두 줄이 같은 값을 읽어 하나가 빠졌다. 잠금을 못 잡으면 그래도 더한다(관리 화면 통계 · 고객 상태가 아니다) */
   var lk = LockService.getScriptLock(), held = false; try { lk.waitLock(5000); held = true; } catch (e) {}
   var tot = 0; try { tot = (+p.getProperty(k) || 0) + n; p.setProperty(k, String(tot)); } finally { if (held) { try { lk.releaseLock(); } catch (e) {} } }
   /* ★[VC_DEC_1030_6 2026-10-30 사장님 «추천대로»] 이번 달 계정 글자가 기준(VC_MONTH_CHARS · 없으면 VC_LIM.month)의 70% 를 넘으면 관리자 메일 한 달 한 통(VCWARN70_<달> 표시 · 이모지 없이) */
   try { _vcMonthWarn_(p, k.slice(8), tot); } catch (e) {}
-  try { if (typeof handleAiCostLog === 'function') handleAiCostLog({ surface: '목소리', model: 'typecast-' + VC_MODEL, in: n }); } catch (e) {} }   // 글자 수만 · 글은 남기지 않는다
+  try { if (typeof handleAiCostLog === 'function') handleAiCostLog({ surface: String(surface || '목소리').slice(0, 16), model: 'typecast-' + VC_MODEL, in: n }); } catch (e) {} }   // 글자 수만 · 글은 남기지 않는다
 function _vcMonthCap_(p) { var c = +((p || PropertiesService.getScriptProperties()).getProperty('VC_MONTH_CHARS') || 0); return c > 0 ? c : VC_LIM.month; }   // [VC_DEC_1030_6] 이번 달 계정 글자 기준
 function _vcMonthWarn_(p, ym, tot) {   // [VC_DEC_1030_6] 70% 넘음 — 한 달 한 통 · 표시를 먼저 적고 보낸다(같은 달에 두 번 가지 않게)
   var cap = _vcMonthCap_(p), wk = 'VCWARN70_' + ym; if (!(tot >= cap * 0.7) || p.getProperty(wk)) return false;
@@ -3003,6 +3037,7 @@ function buildProductionState(r) { _gsr_();
     photoFriendOk: true,                       // [PHOTO_FRIEND] 이 서버는 «친구들과 자유롭게»(photoFriend)를 안다 — 부부 화면은 이 표시가 있을 때만 그 칸을 연다(옛 서버는 버린다)
     snapZoneNoteOk: true,                      // ★[SNAP_ZONE_NOTE] 이 서버는 공간별 «사진작가에게 전할 말»(zones[k].note)을 안다 — 부부 화면은 이 표시가 있을 때만 그 칸을 연다(옛 서버는 버린다)
     voice: _voicePub(String(r.get('개인코드') || '').trim()),
+    scriptPurge: (typeof _scriptPurgeState_ === 'function') ? _scriptPurgeState_(String(r.get('개인코드') || '').trim(), r.get('예식일'), draft.ritualDraft) : null,   // ★[SCRIPT_PURGE_1130] 원고 삭제 예정일 · 지운 날 — 스위치 꺼짐이면 null(3부 안내 줄이 이 값 하나로 뜬다)
     prepFiles: _rfPrepPub(String(r.get('개인코드') || '').trim()),   // ★[PREP_HUB_1123] «준비할 것» — 두 분이 올린 축가 반주 · 준비한 순서 · 덕담 · 축사 원고(열쇠 → 이름 · 때 · 상태) · 없으면(옛 GAS) 화면은 «받음»을 못 그린다   // ★[VOICE_UP_FROM 2026-09-28] 두 분 목소리 날짜 문 · 시험 예식 · AI 스위치(켜짐 여부만) — 빌더가 새 칸을 보일지 정한다
     snapPick: SNAP_V2.pick,                    // ★[SNAP_PICK_ALL] 고르기 상한 — 부부 화면은 min(목록 8, 이 값)을 쓴다 · 이 값이 없는 옛 서버(4)면 화면도 4
     snapV2: _snapV2Live(),                     // ★[SNAP_PICK_V2] 새 기획을 아는 서버 — 부부 화면은 이 표시가 있을 때만 새 기획을 연다(옛 서버는 새 칸을 걸러 버린다) · [SNAP_V2_FROM] 처리방침 시행일 전에는 false
@@ -3524,3 +3559,404 @@ function backfillProduceStage(dry) { _requireAdmin();
 //   backfillProduceStageApply = 실제 반영
 //   ★이 래퍼 삭제 금지 — 없으면 운영자가 매번 편집기에 임시 함수를 붙여야 하고, 파일 교체 때 그게 사라진다(2026-07-25 실제 겪음).
 function backfillProduceStageApply() { _requireAdmin(); return backfillProduceStage(false); }
+
+/* ★★[DN_NAME_1201 J-1129-201 · 4-1 API 뼈대 초안 · 7-8 · 2026-12-05] 성혼 선언 이름판 만들기 — 관리 화면 adminDnMake(admin.gs · [DN_ADMIN_1204])만 부른다(고객 길 없음).
+   흐름: 이름 토막 «신랑 {읽는 법} 군, 신부 {읽는 법} 양은,» · 날짜 토막 «이천이십칠 년 오월 십오 일,»을 타입캐스트로 만들고(빠르기 DN_TEMPO 0.90 · wav)
+         저장해 둔 안의 고정 본문 wav 와 서버에서 바이트로 이어 붙여(이름 토막 뒤 무음 DN_GAP 0.16초) 부부 폴더 «AI»에 «이름판 · …» 한 파일로 둔다.
+   본문 순서는 코드에 박지 않는다 — 스크립트 속성 DN_BODY = { "A": { "dn": ["@name", "<본문 파일 id>", "@date", "<맺음 파일 id>"] }, "C": { "dn": [...], "dn2": [...] } }
+         ( '@name' = 이름 토막 · '@date' = 날짜 토막 · '~0.3' = 무음 초 · 그 밖 = 드라이브 파일 id ) · 안 · 열쇠마다 «이름/날짜 자리가 있어야 하는가»를 맞춰 본다.
+   설정(값은 코드에 없음): TYPECAST_API_KEY · DN_VOICE_ID(성우) · DN_MODEL(기본 VC_MODEL) · DN_TEMPO(0.90) · DN_GAP(0.16) · DN_LUFS(-19) · DN_PAUSE_MODE(mark 기본 | split) · DN_PAUSE_MARK · DN_SPLIT_GAP(0.3) · DN_EMOTION · 하루 상한 DN_DAY_MAX(40) · DN_CODE_DAY_MAX(8)
+   ★4-1 확인 필요(추측으로 박지 않은 것): 쉼 표시 글꼴(DN_PAUSE_MARK · 비면 쉼표만) · 감정 칸(DN_EMOTION=preset 일 때만 싣는다 · 예전 prompt 422) · wav 응답 꼴 · 본문 파일 자리 · mp3 192k 변환(GAS 는 못 한다) · 이은 뒤 꼭대기 −1 dBTP 재기.
+   돌려주는 꼴: { ok: true, id, name } | { ok: false, error, ecode? }(짧은 한국어 · 상한은 V1 · 그 밖은 관리 화면이 V4 를 붙인다) · 실제 발송 0(관리 화면 단추만). */
+function _dnCfg_() { _gsr_();   // [DN_NAME_1201] 열쇠가 든 설정 · 서버 코드 안에서만(이름 끝 _)
+  var p = PropertiesService.getScriptProperties(), num = function (k, d, lo, hi) { var v = parseFloat(p.getProperty(k)); return isFinite(v) && v >= lo && v <= hi ? v : d; };
+  var body = {}; try { body = JSON.parse(p.getProperty('DN_BODY') || '{}') || {}; } catch (e) { body = {}; }
+  return { key: p.getProperty('TYPECAST_API_KEY') || '', voice: String(p.getProperty('DN_VOICE_ID') || '').trim(), model: String(p.getProperty('DN_MODEL') || '').trim() || VC_MODEL,
+    tempo: num('DN_TEMPO', 0.9, 0.5, 1.5), gap: num('DN_GAP', 0.16, 0, 2), lufs: num('DN_LUFS', -19, -40, -6), splitGap: num('DN_SPLIT_GAP', 0.3, 0, 2),
+    mode: String(p.getProperty('DN_PAUSE_MODE') || '').trim().toLowerCase() === 'split' ? 'split' : 'mark', mark: String(p.getProperty('DN_PAUSE_MARK') || ''),
+    emo: String(p.getProperty('DN_EMOTION') || '').trim().toLowerCase() === 'preset', body: body,
+    peakMax: num('DN_PEAK_MAX', 0.89, 0.1, 1), lufsTol: num('DN_LUFS_TOL', 2, 0, 12), dayMax: Math.floor(num('DN_DAY_MAX', 40, 0, 10000)), codeDayMax: Math.floor(num('DN_CODE_DAY_MAX', 8, 0, 1000)) };   // [DN_DAY_MAX_1205] 하루 전체 · 부부당 하루 만들기 상한(고침 3판 셈과 따로)
+}
+/* ★[DN_DAY_MAX_1205 7-0 · 4-1 지킬 것 ⑤] 크레딧을 쓰는 만들기는 하루 상한 둘 — 전체 DN_DAY_MAX(기본 40) · 부부당 DN_CODE_DAY_MAX(기본 8) · 한국 날짜로 셈 · 넘으면 V1.
+   셈은 타입캐스트를 실제로 부르기 직전에 한 번(다시 안 만드는 판은 안 셈 · 실패해도 셈 = 업체가 글자를 셌을 수 있다) · 기록은 스크립트 속성 DNDAY 한 칸(날이 바뀌면 새로) */
+function _dnDayTake_(code, c) { _gsr_();   // [DN_DAY_MAX_1205] 받을 수 있으면 셈을 하나 올리고 '' · 넘으면 까닭 글
+  var lock = LockService.getScriptLock(); try { lock.waitLock(10000); } catch (e) { return '지금 이름판 만들기가 몰려 있어요'; }
+  try { var p = PropertiesService.getScriptProperties(), d = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), r = {}; try { r = JSON.parse(p.getProperty('DNDAY') || '{}') || {}; } catch (e) { r = {}; }
+    if (r.d !== d) r = { d: d, all: 0, c: {} }; r.c = r.c || {}; var k = String(code);
+    if ((+r.all || 0) >= c.dayMax) return '오늘 이름판 만들기 상한(' + c.dayMax + '번)을 넘었어요';
+    if ((+r.c[k] || 0) >= c.codeDayMax) return '이 예식은 오늘 이름판 만들기 상한(' + c.codeDayMax + '번)을 넘었어요';
+    r.all = (+r.all || 0) + 1; r.c[k] = (+r.c[k] || 0) + 1; p.setProperty('DNDAY', JSON.stringify(r)); return '';
+  } finally { try { lock.releaseLock(); } catch (e) {} } }
+/* [DN_NAME_1201] 날짜 읽는 법(설계서 «날짜 읽는 법») — 해 = 한자어 수 + 년 · 달 = 유월 · 시월 · 그 밖 일월 ~ 십이월 · 날 = 한자어 수 + 일 · 끝 쉼표 */
+function _dnNumKo_(n) { _gsr_(); n = Math.floor(+n); if (!(n > 0) || n > 9999) return ''; var D = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], U = ['', '십', '백', '천'], s = '', i, d, str = String(n);
+  for (i = 0; i < str.length; i++) { d = +str[i]; var u = str.length - 1 - i; if (!d) continue; s += (d === 1 && u > 0 ? '' : D[d]) + U[u]; } return s; }
+function _dnDateKo_(w) { _gsr_();   // [DN_NAME_1201] «이천이십칠 년 오월 십오 일,»
+  var m = String(w || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return ''; var y = +m[1], mo = +m[2], d = +m[3]; if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+  var M = mo === 6 ? '유월' : mo === 10 ? '시월' : _dnNumKo_(mo) + '월'; return _dnNumKo_(y) + ' 년 ' + M + ' ' + _dnNumKo_(d) + ' 일,'; }
+/* [DN_NAME_1201] 토막 하나 — 기존 _vcTts 와 같은 입구 · 다른 점: wav · 빠르기 0.90 · 크기 DN_LUFS · 감정 칸은 DN_EMOTION=preset 일 때만 */
+function _dnTts_(c, text) { _gsr_();
+  var out = { target_lufs: c.lufs, audio_tempo: c.tempo, audio_format: 'wav' }, j = { voice_id: c.voice, text: text, model: c.model, language: 'kor', output: out };
+  if (c.emo) j.prompt = { emotion_type: 'preset', emotion_preset: 'normal' };   // ★4-1 확인 필요 — 칸 이름 · 자리(예전 prompt 422 · VC_TTS_422)
+  var x; try { x = _vcFetch(c, 'post', '/v1/text-to-speech', { json: j }); } catch (e) { var t = new Error('소리 만들기 시간이 넘었어요'); t.dnWhy = 'timeout'; throw t; }
+  if (x.code !== 200) { var er = new Error('소리 만들기 거절(HTTP ' + x.code + ')'); er.http = x.code; throw er; }
+  _vcCharLog(String(text).length, '이름판');   // DN_ADMIN_1204 ⑤ 둘째 값은 #1960 의 _vcCharLog 가 받는다(없어도 글자 수는 잡힌다)
+  return x.r.getBlob().getBytes(); }
+/* ★[DN_JOIN_WAV_1201] wav 이어 붙이기 — RIFF 를 읽어 fmt · data 만 꺼내고, 꼴(PCM · 채널 · 표본율 · 비트)이 모두 같을 때만 잇는다. 무음 = 0 바이트(16비트 이상만).
+   GAS 바이트는 -128 ~ 127 이라 읽을 때 & 255 · 쓸 때 그대로 넣는다(Utilities.newBlob 이 받는다) */
+function _dnWav_(b) { _gsr_(); var u = function (i) { return b[i] & 255; }, s4 = function (i) { return String.fromCharCode(u(i), u(i + 1), u(i + 2), u(i + 3)); }, le = function (i, n) { var v = 0; for (var k = n - 1; k >= 0; k--) v = v * 256 + u(i + k); return v; };
+  if (!b || b.length < 12 || s4(0) !== 'RIFF' || s4(8) !== 'WAVE') return null;
+  var i = 12, fmt = null, data = null; while (i + 8 <= b.length) { var id = s4(i), sz = le(i + 4, 4), st = i + 8;
+    if (id === 'fmt ' && sz >= 16) fmt = { af: le(st, 2), ch: le(st + 2, 2), sr: le(st + 4, 4), ba: le(st + 12, 2), bits: le(st + 14, 2) };
+    else if (id === 'data') { data = { st: st, len: Math.min(sz, b.length - st) }; }
+    i = st + sz + (sz % 2); }
+  if (!fmt || !data || !fmt.ba || !fmt.bits) return null;   // [DN_FMT_1205] 꼴(PCM 16비트 모노)은 _dnMake_ 가 _dnFmtBad_ 로 본다 · 여기선 RIFF 만
+  return { fmt: fmt, st: data.st, len: data.len - (data.len % fmt.ba), b: b }; }
+/* ★[DN_PEAK_1205 7-0 · 4-1 검토] 토막 꼭대기 — 표본 절댓값의 가장 큰 값(0 ~ 1) · 16 · 24 · 32비트 정수와 32비트 실수(af 3)
+   이름 · 날짜 토막이 DN_PEAK_MAX(기본 0.89 = −1 dBFS)를 넘으면 _dnMake_ 가 실패로 돌린다(파일 0 · 셈은 상한과 같은 규칙 = 이미 셌다) */
+function _dnPeak_(w) { _gsr_();   // [DN_PEAK_1205]
+  var b = w.b, st = w.st, e = w.st + w.len, by = w.fmt.bits / 8, mx = 0, i, v;
+  if (w.fmt.af === 3 && by === 4) { var dv = new DataView(new ArrayBuffer(4)); for (i = st; i + 3 < e; i += 4) { for (var k = 0; k < 4; k++) dv.setUint8(k, b[i + k] & 255); v = Math.abs(dv.getFloat32(0, true)); if (v > mx) mx = v; } return mx; }
+  var full = Math.pow(2, w.fmt.bits - 1);
+  for (i = st; i + by - 1 < e; i += by) { v = 0; for (var j = by - 1; j >= 0; j--) v = v * 256 + (b[i + j] & 255); if (v >= full) v -= full * 2; v = Math.abs(v) / full; if (v > mx) mx = v; }
+  return mx; }
+/* ★[DN_FMT_1205 CEO 12/5 10:28 · 7-0] 이름판 파일은 wav 16비트 모노 그대로 허용(매뉴얼 47-3 ⑦ 예외) — 조각이 PCM(af 1) · 모노 · 16비트가 아니면 실패(오류 글에 꼴만) */
+function _dnFmtBad_(w) { _gsr_(); var f = w.fmt;   // [DN_FMT_1205]
+  return (f.af === 1 && f.ch === 1 && f.bits === 16) ? '' : ((f.af === 1 ? 'PCM' : f.af === 3 ? '실수' : '꼴 ' + f.af) + ' · ' + f.bits + '비트 · ' + f.ch + '채널'); }
+/* ★[DN_LOUD_1205 CEO 12/5 10:28 · 7-0] 통합 음량(LUFS · ITU-R BS.1770) — K 가중 두 필터(계수는 표본 빈도로 계산 · libebur128 꼴 · 48k 에서 ITU 표 계수와 같음)
+   · 400ms 블록 75% 겹침 · −70 절대 게이트 + −10 상대 게이트 · 블록보다 짧은 토막은 통째로 한 블록 · 16비트 모노만(그 밖 NaN) · 소리 없음 = -Infinity */
+function _dnLufs_(w) { _gsr_();   // [DN_LOUD_1205]
+  var f = w.fmt; if (!(f.af === 1 && f.bits === 16 && f.ch === 1)) return NaN;
+  var fs = f.sr, b = w.b, n = Math.floor(w.len / 2), st = w.st, K, Vh, Vb, Q, a0;
+  K = Math.tan(Math.PI * 1681.974450955533 / fs); Vh = Math.pow(10, 3.999843853973347 / 20); Vb = Math.pow(Vh, 0.4996667741545416); Q = 0.7071752369554196; a0 = 1 + K / Q + K * K;
+  var sb0 = (Vh + Vb * K / Q + K * K) / a0, sb1 = 2 * (K * K - Vh) / a0, sb2 = (Vh - Vb * K / Q + K * K) / a0, sa1 = 2 * (K * K - 1) / a0, sa2 = (1 - K / Q + K * K) / a0;
+  K = Math.tan(Math.PI * 38.13547087602444 / fs); Q = 0.5003270373238773; a0 = 1 + K / Q + K * K;
+  var ha1 = 2 * (K * K - 1) / a0, ha2 = (1 - K / Q + K * K) / a0;
+  var x1 = 0, x2 = 0, y1 = 0, y2 = 0, u1 = 0, u2 = 0, z1 = 0, z2 = 0, cs = new Float64Array(n + 1), i;   // cs = 제곱 누적(블록 합을 빼기 한 번으로)
+  for (i = 0; i < n; i++) { var v = (b[st + 2 * i] & 255) | ((b[st + 2 * i + 1] & 255) << 8); if (v >= 32768) v -= 65536; var x = v / 32768;
+    var y = sb0 * x + sb1 * x1 + sb2 * x2 - sa1 * y1 - sa2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y;
+    var zz = y - 2 * u1 + u2 - ha1 * z1 - ha2 * z2; u2 = u1; u1 = y; z2 = z1; z1 = zz; cs[i + 1] = cs[i] + zz * zz; }
+  var bl = Math.round(0.4 * fs), hop = Math.round(0.1 * fs), ms = [];
+  if (n <= bl) { if (n) ms.push(cs[n] / n); } else for (var s0 = 0; s0 + bl <= n; s0 += hop) ms.push((cs[s0 + bl] - cs[s0]) / bl);
+  var L = function (m) { return -0.691 + 10 * Math.log(m) / Math.LN10; }, g1 = ms.filter(function (m) { return m > 0 && L(m) > -70; });
+  if (!g1.length) return -Infinity;
+  var avg = function (a) { var t = 0; for (var j = 0; j < a.length; j++) t += a[j]; return t / a.length; }, rel = L(avg(g1)) - 10, g2 = g1.filter(function (m) { return L(m) > rel; });
+  return L(avg(g2.length ? g2 : g1)); }
+/* [DN_LOUD_1205] 본문 파일 음량은 무겁다(30초대 · 표본 140만) — 파일 id + 수정 시각 열쇠로 6시간 둔다 · 본문 파일 자체는 고치지 않는다(1-0 파일) */
+function _dnLufsOf_(bf, w) { _gsr_();   // [DN_LOUD_1205]
+  var ck = null, k = ''; try { ck = CacheService.getScriptCache(); k = 'DNL_' + bf.getId() + '_' + (+bf.getLastUpdated()); var hit = ck.get(k); if (hit != null && hit !== '') return +hit; } catch (e) { ck = null; }
+  var L = _dnLufs_(w); try { if (ck && isFinite(L)) ck.put(k, String(L), 21600); } catch (e) {} return L; }
+function _dnJoin_(parts) { _gsr_();   // [DN_JOIN_WAV_1201] parts = [{ wav } | { gap: 초 }] → wav 바이트 · 꼴이 다르면 throw
+  var f = null, total = 0, i, p; for (i = 0; i < parts.length; i++) { p = parts[i]; if (!p.wav) continue;
+    var g = p.wav.fmt; if (!f) f = g; else if (g.af !== f.af || g.ch !== f.ch || g.sr !== f.sr || g.bits !== f.bits) throw new Error('소리 꼴이 서로 달라요(' + f.sr + '/' + f.bits + ' · ' + g.sr + '/' + g.bits + ')'); }
+  if (!f) throw new Error('이을 소리가 없어요');
+  var gapB = function (sec) { var n = Math.round(sec * f.sr) * f.ba; return n > 0 ? n : 0; };
+  for (i = 0; i < parts.length; i++) total += parts[i].wav ? parts[i].wav.len : gapB(parts[i].gap);
+  var out = new Array(44 + total), w = function (o, v, n) { for (var k = 0; k < n; k++) { var x = v % 256; out[o + k] = x > 127 ? x - 256 : x; v = Math.floor(v / 256); } }, ws = function (o, s) { for (var k = 0; k < 4; k++) out[o + k] = s.charCodeAt(k); };
+  ws(0, 'RIFF'); w(4, 36 + total, 4); ws(8, 'WAVE'); ws(12, 'fmt '); w(16, 16, 4); w(20, f.af === 65534 ? 1 : f.af, 2); w(22, f.ch, 2); w(24, f.sr, 4); w(28, f.sr * f.ba, 4); w(32, f.ba, 2); w(34, f.bits, 2); ws(36, 'data'); w(40, total, 4);
+  var o = 44; for (i = 0; i < parts.length; i++) { p = parts[i];
+    if (p.wav && p.g != null && p.g < 1 && f.af === 1 && f.bits === 16) { var sb2 = p.wav.b, a2 = p.wav.st, e2 = a2 + p.wav.len, gg = Math.max(0, p.g);   // [DN_LOUD_1205] 낮추기만(이득 ≤ 1) · 반올림 · 자르기 없음(넘칠 일 없음)
+      for (var k2 = a2; k2 + 1 < e2; k2 += 2) { var sv = (sb2[k2] & 255) | ((sb2[k2 + 1] & 255) << 8); if (sv >= 32768) sv -= 65536; var nv = Math.round(sv * gg); if (nv < 0) nv += 65536; out[o++] = (nv & 255) > 127 ? (nv & 255) - 256 : (nv & 255); var hi = (nv >> 8) & 255; out[o++] = hi > 127 ? hi - 256 : hi; } }
+    else if (p.wav) { var src = p.wav.b, a = p.wav.st, e = a + p.wav.len; for (var k = a; k < e; k++) out[o++] = src[k]; }
+    else { var z = gapB(p.gap); for (var q = 0; q < z; q++) out[o++] = 0; } }
+  return out; }
+/* [DN_NAME_1201] 본체 — o = { key, pick, groom, bride, date, n, split, hasDate, readG?, readB? }(adminDnMake 가 넘긴다 · readG/readB = 스튜디오가 고친 읽는 법 · 녹음 글에만) */
+function _dnMake_(code, o) { _gsr_();   // [DN_NAME_1201] 관리 화면 adminDnMake 만 부른다
+  o = o || {}; var key = o.key === 'dn2' ? 'dn2' : 'dn', pick = String(o.pick || ''), c = _dnCfg_();
+  if (!c.key) return { ok: false, error: '타입캐스트 열쇠가 없어요' };
+  if (!c.voice) return { ok: false, error: '이름판 성우(DN_VOICE_ID)가 없어요' };
+  var plan = c.body[pick] && c.body[pick][key]; if (!Array.isArray(plan) || !plan.length) return { ok: false, error: '안 ' + pick + ' 본문 소리가 아직 없어요' };
+  var needName = key === 'dn', needDate = !!o.hasDate && (key === 'dn2' || !o.split), hasN = plan.indexOf('@name') > -1, hasD = plan.indexOf('@date') > -1;
+  if (hasN !== needName || hasD !== needDate) return { ok: false, error: '안 ' + pick + ' 본문 순서가 맞지 않아요(' + (needName ? '이름 ' : '') + (needDate ? '날짜 ' : '') + '자리)' };
+  var clean = function (x) { return String(x || '').replace(/[\u0000-\u001f\u007f<>|{}]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20); };   // 쉼 표시 글꼴과 겹치는 글자는 이름에서 뺀다
+  var g = clean(o.readG || o.groom), br = clean(o.readB || o.bride), dt = needDate ? _dnDateKo_(o.date) : '';
+  if (needName && (!g || !br)) return { ok: false, error: '이름이 비었어요' };
+  if (needDate && !dt) return { ok: false, error: '예식일을 읽지 못했어요' };
+  /* 이름 토막 글 — mark: 한 번에(«군,» 뒤 쉼 표시) · split: 두 토막 + 무음 DN_SPLIT_GAP */
+  var nameT = c.mode === 'split' ? ['신랑 ' + g + ' 군,', '신부 ' + br + ' 양은,'] : ['신랑 ' + g + ' 군,' + (c.mark ? c.mark : '') + ' 신부 ' + br + ' 양은,'];
+  var sig = [c.voice, c.model, c.tempo, c.gap, c.lufs, c.lufsTol, c.mode, c.mark, c.splitGap, c.emo ? 'e' : '', key, pick, plan.join(','), needName ? nameT.join('/') : '', dt].join('|');
+  var nm = '이름판 · ' + key + ' · ' + pick + ' · ' + _vcHash(sig) + '.wav';   // 파일 이름 머리 «이름판»(«연습 소리»로 시작하면 다음 날 지워짐) · 이름 원문은 이름에 안 남긴다
+  var dir = _vcAiFolder(code), it = dir.getFilesByName(nm); if (it.hasNext()) { var f0 = it.next(); return { ok: true, id: f0.getId(), name: nm, cached: true }; }   // 같은 글 · 성우 · 빠르기 → 다시 안 만든다(글자 0)
+  var parts = [], i, tok, w, bad, files = {};   // [DN_FMT_1205] bad = 꼴 · files = 본문 파일(먼저 읽음)
+  /* [DN_FMT_1205 · DN_LOUD_1205 · 7-0 12/5] 본문 파일을 셈 · TTS 보다 먼저 읽어 꼴 · 음량을 본다 — 업체를 부르지 않았으니 셈하지 않는다(«실패해도 셈»은 업체를 부른 뒤만) */
+  try {
+    for (i = 0; i < plan.length; i++) { tok = String(plan[i] || ''); if (tok === '@name' || tok === '@date' || /^~\d+(\.\d+)?$/.test(tok) || files[tok]) continue;
+      var bf; try { bf = DriveApp.getFileById(tok); } catch (e) { return { ok: false, error: '안 ' + pick + ' 본문 파일을 못 열었어요' }; }
+      w = _dnWav_(bf.getBlob().getBytes()); if (!w) return { ok: false, error: '안 ' + pick + ' 본문 파일이 wav 가 아니에요' };
+      bad = _dnFmtBad_(w); if (bad) return { ok: false, error: '안 ' + pick + ' 본문 파일 꼴이 PCM 16비트 모노가 아니에요(' + bad + ')' };
+      var bl = _dnLufsOf_(bf, w); if (!isFinite(bl) || Math.round(bl * 10) / 10 < c.lufs - c.lufsTol) return { ok: false, error: '본문 소리가 너무 작아요(' + (isFinite(bl) ? bl.toFixed(1) + ' LUFS' : '소리 없음') + ' · 목표 ' + c.lufs + ' · 허용 ' + c.lufsTol + ' LU)' };
+      files[tok] = { wav: w, L: bl, what: '본문' }; }
+  } catch (e) { return { ok: false, error: String(e && e.message || e).slice(0, 100) }; }
+  var lim = _dnDayTake_(code, c); if (lim) return { ok: false, error: lim, ecode: 'V1' };   // [DN_DAY_MAX_1205] 다시 안 만드는 판(위) · 본문이 틀린 판(위)은 셈하지 않는다
+  try {
+    var piece = function (text, what) { var x = _dnWav_(_dnTts_(c, text)); if (!x) throw new Error(what + ' 토막이 wav 가 아니에요');
+      var bd = _dnFmtBad_(x); if (bd) throw new Error(what + ' 토막 꼴이 PCM 16비트 모노가 아니에요(' + bd + ')');
+      var q = _dnPeak_(x); if (q > c.peakMax) throw new Error(what + ' 토막 소리가 너무 커요(꼭대기 ' + q.toFixed(2) + ' · 한도 ' + c.peakMax + ')');   // [DN_PEAK_1205] 이름 · 날짜 토막 꼭대기
+      return { wav: x, L: _dnLufs_(x), what: what }; };
+    for (i = 0; i < plan.length; i++) { tok = String(plan[i] || '');
+      if (tok === '@name') { for (var k = 0; k < nameT.length; k++) { if (k) parts.push({ gap: c.splitGap }); parts.push(piece(nameT[k], '이름')); } parts.push({ gap: c.gap }); }
+      else if (tok === '@date') parts.push(piece(dt, '날짜'));
+      else if (/^~\d+(\.\d+)?$/.test(tok)) parts.push({ gap: Math.min(2, +tok.slice(1)) });
+      else parts.push({ wav: files[tok].wav, L: files[tok].L, what: files[tok].what }); }
+    /* ★[DN_LOUD_1205] 조각 음량 맞추기 — T = min(목표 DN_LUFS, 가장 작은 조각) · T(0.1 LU 로 반올림)가 목표 − DN_LUFS_TOL 보다 작으면 실패(키우지 않는다)
+       · 조각마다 이득 10^((T − L)/20) ≤ 1 (0.01 LU 안이면 1 그대로 = 바이트 그대로) · 리미터 없음 */
+    var T = c.lufs, lo = null; for (i = 0; i < parts.length; i++) if (parts[i].wav) { var Li = parts[i].L; if (!isFinite(Li)) return { ok: false, error: parts[i].what + ' 소리가 너무 작아요(소리 없음)' }; if (Li < T) { T = Li; lo = parts[i]; } }
+    if (Math.round(T * 10) / 10 < c.lufs - c.lufsTol) return { ok: false, error: lo.what + ' 소리가 너무 작아요(' + T.toFixed(1) + ' LUFS · 목표 ' + c.lufs + ' · 허용 ' + c.lufsTol + ' LU)' };
+    for (i = 0; i < parts.length; i++) if (parts[i].wav) { var d = T - parts[i].L; parts[i].g = d < -0.01 ? Math.pow(10, d / 20) : 1; }
+    var bytes = _dnJoin_(parts), file = dir.createFile(Utilities.newBlob(bytes, 'audio/wav', nm));
+    return { ok: true, id: file.getId(), name: nm };
+  } catch (e) { return { ok: false, error: String(e && e.message || e).slice(0, 100) }; }
+}
+/* ★★[DN_CFG_SET_1205 7-0 · 4-1 검토] 이름판 설정 넣기 — 스크립트 속성이 50개를 넘어 편집기 화면에서 읽기 전용이라 손으로 못 넣는다.
+   편집기에서 인자 없이 dnConfigSetMe 를 돌리면 이 스프레드시트(비공개)의 «설정 넣기» 탭(A 키 | B 값 | C 결과)을 읽어
+   허용 키(DN_CFG_KEYS)만 스크립트 속성에 넣고, 값 칸은 허용 여부와 상관없이 바로 비운다(비밀값이 시트에 남지 않게 · 버전 기록은 남는다 — 시트 편집 권한 = 속성을 볼 수 있는 사람과 같은 범위일 때만 쓴다).
+   값에 «지움»만 적으면 그 속성을 지운다. 로그 · 결과 칸 · 돌려주는 값에는 키 이름 · 있음/없음 · 길이만(값은 앞 몇 자도 안 싣는다).
+   비밀값을 코드 · 함수 인자로 넘기지 않는다(B19_LOCK). 탭이 없으면 만들고 멈춘다. */
+/* ★[DN_CFG_SET_1205 4-1 검토 12/5 10:41] TYPECAST_API_KEY 는 허용 목록에 넣지 않는다 — 목소리 만들기가 이미 쓰는 열쇠라 탭으로 잘못 덮거나 «지움» 하면 목소리 만들기 전체가 멈추고 시트 버전 기록에 열쇠가 남는다 · 이름판은 있는 열쇠를 그대로 쓴다(허용 키 14개 · 그 줄은 notAllowed · 값 칸은 비움) */
+var DN_CFG_KEYS = ['DN_NAME', 'DN_VOICE_ID', 'DN_BODY', 'DN_MODEL', 'DN_TEMPO', 'DN_GAP', 'DN_LUFS', 'DN_PAUSE_MODE', 'DN_SPLIT_GAP', 'DN_PAUSE_MARK', 'DN_EMOTION', 'DN_DAY_MAX', 'DN_CODE_DAY_MAX', 'DN_PEAK_MAX', 'DN_LUFS_TOL'];
+var DN_CFG_TAB = '설정 넣기';
+function dnConfigSetMe() { _requireAdmin();   // [DN_CFG_SET_1205] 편집기 · 인자 없음
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(DN_CFG_TAB), p = PropertiesService.getScriptProperties();
+  if (!sh) { sh = ss.insertSheet(DN_CFG_TAB); sh.getRange('A:B').setNumberFormat('@'); sh.getRange(1, 1, 1, 3).setValues([['키', '값', '결과']]); console.log('[DN_CFG_SET_1205] «' + DN_CFG_TAB + '» 탭을 만들었어요 · A 키 | B 값을 적고 다시 돌려 주세요'); return { ok: true, made: true, put: [], skip: [], state: _dnCfgState_() }; }
+  sh.getRange('A:B').setNumberFormat('@');   // [DN_CFG_SET_1205 7-0 ②] 일반 텍스트 — 0.90 · 12-05 · = 로 시작하는 글을 시트가 숫자 · 날짜 · 수식으로 바꾸지 않게(손으로 만든 탭도 다음 줄부터)
+  var last = sh.getLastRow(), put = [], skip = [], at = fmtKST(new Date());
+  if (last >= 2) {
+    var rows = sh.getRange(2, 1, last - 1, 2).getDisplayValues();   // [DN_CFG_SET_1205 7-0 ②] 적은 그대로(getValues 는 0.90 → 0.9 · 날짜 → Date)
+    for (var i = 0; i < rows.length; i++) {
+      var k = String(rows[i][0] == null ? '' : rows[i][0]).trim(), v = String(rows[i][1] == null ? '' : rows[i][1]).replace(/^\s+|\s+$/g, ''), row = i + 2, msg;
+      if (!v) continue;   // 값이 빈 줄은 건드리지 않는다(지난 결과 그대로)
+      if (DN_CFG_KEYS.indexOf(k) < 0) { msg = '허용 밖 키 · 안 넣음'; skip.push({ row: row, why: 'notAllowed' }); /* [DN_CFG_SET_1205 7-0 ①] 허용 밖 키는 이름도 안 싣는다(키 칸에 비밀값을 잘못 넣어도 안 샘) · 줄 번호만 */ }
+      else if (v === '지움') { p.deleteProperty(k); msg = '지움'; put.push({ key: k, len: 0, del: true }); }
+      else if (k === 'DN_BODY' && !_dnCfgJsonOk_(v)) { msg = 'JSON 이 아니라 안 넣음'; skip.push({ row: row, key: k, why: 'badJson' }); }
+      else { p.setProperty(k, v); msg = '넣음 · 길이 ' + v.length; put.push({ key: k, len: v.length }); }
+      sh.getRange(row, 2).clearContent(); sh.getRange(row, 3).setValue(msg + ' · ' + at);   // 값 칸은 어느 경우든 바로 비운다
+      console.log('[DN_CFG_SET_1205] ' + (k && DN_CFG_KEYS.indexOf(k) > -1 ? k : '(허용 밖 키)') + ' — ' + msg);   // 값 · 허용 밖 키 이름은 로그에 안 남긴다
+    }
+  }
+  return { ok: true, put: put, skip: skip, state: _dnCfgState_() };
+}
+function _dnCfgJsonOk_(v) { _gsr_(); try { var o = JSON.parse(v); return !!o && typeof o === 'object' && !Array.isArray(o); } catch (e) { return false; } }   // [DN_CFG_SET_1205]
+function _dnCfgState_() { _gsr_();   // [DN_CFG_SET_1205] 허용 키마다 있음/없음 · 길이만
+  var p = PropertiesService.getScriptProperties(), o = {}; DN_CFG_KEYS.forEach(function (k) { var v = p.getProperty(k); o[k] = v ? { has: true, len: String(v).length } : { has: false, len: 0 }; }); return o; }
+
+/* ★★[FIT_1205 2026-12-05 J-1205-06 · 대표님 «전부 진행시켜»(COO 18:17) · 0-S 명세 · 3-0 나눔(화면 3-10 · 서버 7-0)] «우리 예식 맞추기» — 결제 뒤 첫 열림 네 질문의 저장 · 내려주기.
+   - 스위치 FIT_ON 은 꺼진 채 들어간다(대표님 시안 확인 뒤 켬) · 꺼져 있으면 getMyState 에 fit 이 없고 saveFit 은 거절(S3) — 지금 동작 한 글자도 안 바뀐다
+   - 저장 자리(새 시트 칸 없음 · 제작_meta 안 fit 열쇠 하나 + 이미 있는 초안 칸):
+       1 진행 방식 mc  '없음' | '지인 사회자'(J-1205-03 ME_MC 두 말) → fit.mc · 식순 초안(_v3)이 이미 있으면 그 꼭대기 rd.mc 에도(관리 화면 admMcLabel · 엔진이 읽는 칸)
+         ★초안이 없으면 만들지 않는다 — 빌더는 «초안은 있는데 _v3 가 아님»을 «예전 식순 초안은 이어지지 않아요»로 읽는다(order-preview 2875)
+       2 꼭 넣을 순서 order  FIT_ORDER 중 고른 것 → fit.order(빌더가 새 식순을 열 때 S.on 기본값으로 받음 · 3-9) · S.on 을 서버가 바로 쓰지 않는다(축사 · 축가 둘 중 하나 · 담기 상한 같은 빌더 규칙)
+       3 화면 참석 digital  'Y' | 'N' → 청첩장 초안 digitalOn(7-8 DIGITAL_ON_SET_1205 의 열쇠 그대로) · 스위치가 켜지면 'Y' 켬 · 'N' 끔이 method 와 상관없이(_invCouplesFields FIT_DIGITAL_1205)
+       4 청첩장 invite  online | offline | both | self | none → 청첩장 초안 method(종이 디자인 · QR 은 청첩장 단계에서)
+   - 보낸 열쇠만 쓴다 — 빠진 질문(«나중에 정할게요»)은 지금 값 그대로 · skip:true(«나중에 할게요»)는 아무것도 안 쓰고 firstOpenAt 만
+   - fit = { firstOpenAt, changedAt, set:{ mc|order|digital|invite: 시각 }, mc?, order? } · 시각은 fmtKST · 누가 바꿨는지는 모른다(로그인 하나)
+   - 첫 열림을 띄우는 때(show) = 스위치 켜짐 · 진행단계가 제작 단계(입금완료 · 제작중) · firstOpenAt 없음 · 계약서 서명이 FIT_FROM 이후(지금 계약 고객은 요약 카드만)
+   - D-14(lockFrom) 는 화면이 «바꾸기»를 숨기는 날짜만 준다 · 서버 잠금은 넣지 않는다(명세 3 · 관리자는 계속 바꿈)
+   - 가격 · 계약에 닿지 않는다 · 예식 확인서는 실제로 바뀐 칸이 있을 때만 풀린다(다른 저장과 같은 규칙) */
+var FIT_ON = false;   /* [FIT_ON] 켜기는 대표님 시안 확인 뒤 — 켤 때 FIT_FROM 에 그 시각을 함께 넣는다 */
+var FIT_FROM = '';    /* 'YYYY-MM-DD HH:mm' — 이 시각 전에 계약서에 서명한 고객 = 지금 계약 고객(첫 열림 없이 요약 카드만) · 비어 있으면 아무에게도 띄우지 않는다 */
+var FIT_MC = ['없음', '지인 사회자'];
+var FIT_ORDER = ['declare', 'candle', 'song', 'free', 'letter'];   // 성혼선언 · 화촉 점화 · 축가 · 축사 · 부모님께 드리는 편지(이름은 빌더 S.on 과 맞춘다 · 3-9)
+var FIT_INVITE = ['online', 'offline', 'both', 'self', 'none'];
+var FIT_CAP = 30;     // 한 고객 6시간 저장 횟수(밖에서 누를 수 있는 동작 · B19)
+var FIT_LOCK_DAYS = 14;
+
+function _fitClean(src) { _gsr_();   // [FIT_1205] 받은 답 거르기 — 정해진 말 밖은 버린다(빠진 것으로 본다)
+  src = (src && typeof src === 'object') ? src : {};
+  var o = {};
+  if (FIT_MC.indexOf(String(src.mc)) !== -1) o.mc = String(src.mc);
+  if (Object.prototype.toString.call(src.order) === '[object Array]') {
+    var seen = {}, ord = [];
+    src.order.forEach(function (k) { k = String(k); if (FIT_ORDER.indexOf(k) !== -1 && !seen[k]) { seen[k] = 1; ord.push(k); } });
+    o.order = ord;   // 빈 배열 = «하나도 안 넣음»으로 고른 것
+  }
+  if (src.digital === 'Y' || src.digital === 'N') o.digital = src.digital;
+  if (FIT_INVITE.indexOf(String(src.invite)) !== -1) o.invite = String(src.invite);
+  return o;
+}
+function _fitMemoDigital_(code) { _gsr_();   // [FIT_1205] 신청서 «디지털 참석»(예약 시트 디지털참석 칸) — 3번 설명 두 갈래 · 'Y' 희망함 · 'N' 희망하지 않음 · '' 모름
+  try { var cr = findRowByPersonalCode(String(code || '').trim()); var v = cr ? String(cr.get('디지털참석') || '').trim() : ''; return v === '희망하지 않음' ? 'N' : (v === '희망함' ? 'Y' : ''); } catch (e) { return ''; }
+}
+function _fitLockFrom(wedYmd) { _gsr_();   // [FIT_1205] 예식 2주 전 날짜(YYYY-MM-DD) · 예식일을 모르면 ''
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(wedYmd || ''));
+  if (!m) return '';
+  var t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]) - FIT_LOCK_DAYS * 86400000);
+  return t.getUTCFullYear() + '-' + ('0' + (t.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + t.getUTCDate()).slice(-2);
+}
+function _fitView(r, d, code) { _gsr_();   // [FIT_1205] getMyState · saveFit 응답이 같은 모양을 쓴다
+  d = d || {};
+  var f = (d.fit && typeof d.fit === 'object') ? d.fit : {}, rd = d.ritualDraft || {}, inv = d.invitationDraft || {};
+  var stage = String(r.get('현재단계') || '').trim();
+  var signed = ''; try { signed = String(((_parseJsonSafe(r.get('동의기록')) || {}).계약 || {}).signedAt || '').trim(); } catch (e) {}
+  var b = d.base || {}, wed = _ymdOf(r.get('예식일')) || String(b.weddingDate || '');
+  var mc = (FIT_MC.indexOf(String(rd.mc)) !== -1) ? String(rd.mc) : (FIT_MC.indexOf(String(f.mc)) !== -1 ? String(f.mc) : '');
+  return {
+    show: !!(PRODUCTION_STAGES.indexOf(stage) !== -1 && !f.firstOpenAt && FIT_FROM && signed && signed >= FIT_FROM),
+    firstOpenAt: String(f.firstOpenAt || ''),
+    changedAt: String(f.changedAt || ''),
+    set: (f.set && typeof f.set === 'object') ? f.set : {},
+    now: {
+      mc: mc,
+      order: (Object.prototype.toString.call(f.order) === '[object Array]') ? f.order : null,
+      digital: (inv.digitalOn === 'Y' || inv.digitalOn === 'N') ? inv.digitalOn : '',
+      invite: (FIT_INVITE.indexOf(String(inv.method)) !== -1) ? String(inv.method) : ''
+    },
+    memoDigital: _fitMemoDigital_(code),
+    lockFrom: _fitLockFrom(wed)
+  };
+}
+function buildFitState(r) { _gsr_();   // [FIT_1205] getMyState d.fit — 스위치가 꺼져 있거나 제작 단계 전이면 null(화면이 아무것도 안 그림)
+  if (!FIT_ON || !r) return null;
+  if (PRODUCTION_STAGES.indexOf(String(r.get('현재단계') || '').trim()) === -1) return null;
+  try { return _fitView(r, _prodLoad(r), String(r.get('개인코드') || '').trim()); } catch (e) { return null; }
+}
+function handleSaveFit(body) { _gsr_();   // [FIT_1205] 동작 saveFit { token, fit:{mc?,order?,digital?,invite?}, skip? }
+  if (!FIT_ON) return { ok: false, ecode: 'S3', error: '아직 준비 중이에요', _why: '[SWITCH_OFF] FIT_ON' };   // [ERR_SWITCH_OFF_QUIET] 스위치 꺼짐은 오류기록 한 줄만 · 관리자 메일 없음
+  var s = resolveSession(String((body && body.token) || '').trim());
+  if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
+  var code = String(s.row.get('개인코드') || '').trim();
+  if (!code) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+  var cc = CacheService.getScriptCache(), ck = 'fitN_' + code + '_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd'), cn = Number(cc.get(ck)) || 0;
+  if (cn >= FIT_CAP) return { ok: false, ecode: 'S0', error: '잠시 뒤 다시 눌러 주세요' };
+  cc.put(ck, String(cn + 1), 21600);
+  var skip = !!(body && body.skip === true), a = skip ? {} : _fitClean(body && body.fit);
+  var _nq = [];
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (e) { try { lockBusySignal(); } catch (_e) {} return { ok: false, error: '잠시 후 다시 시도해 주세요.' }; }
+  try {
+    var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet);
+    var cust = findCustomerByCode(code);
+    if (!cust) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+    if (PRODUCTION_STAGES.indexOf(String(cust.get('현재단계') || '').trim()) === -1) return { ok: false, error: '아직 제작 단계가 아닙니다.' };
+    var _cm = _prodColsMissingError(colOf, code, _nq); if (_cm) return _cm;
+    var needI = (a.digital !== undefined || a.invite !== undefined);
+    var _dl = _prodDraftLoadSafe(cust, code, _nq, a.mc !== undefined ? 'ritual' : (needI ? 'invitation' : '')); if (!_dl.ok) return _dl.res;   // 손상 칸 위에 쓰지 않는다
+    if (needI && a.mc !== undefined) { var _dl2 = _prodDraftLoadSafe(cust, code, _nq, 'invitation'); if (!_dl2.ok) return _dl2.res; }
+    var d = _dl.d, now = fmtKST(new Date());
+    var f = (d.fit && typeof d.fit === 'object') ? d.fit : {}; f.set = (f.set && typeof f.set === 'object') ? f.set : {};
+    var rev0 = _prodStateRev(d), touchR = false, touchI = false;
+    if (a.mc !== undefined) {
+      f.mc = a.mc; f.set.mc = now;
+      var rd = d.ritualDraft;
+      if (rd && rd._v === 3 && rd.S && rd.mc !== a.mc) { rd.mc = a.mc; touchR = true; }   // 초안이 있을 때만 · 없으면 만들지 않는다(위 주석)
+    }
+    if (a.order !== undefined) { f.order = a.order; f.set.order = now; }
+    if (needI) {
+      d.invitationDraft = d.invitationDraft || {};
+      if (a.digital !== undefined) { if (d.invitationDraft.digitalOn !== a.digital) { d.invitationDraft.digitalOn = a.digital; touchI = true; } f.set.digital = now; }
+      if (a.invite !== undefined) { if (d.invitationDraft.method !== a.invite) { d.invitationDraft.method = a.invite; touchI = true; } f.set.invite = now; }
+    }
+    if (!f.firstOpenAt) f.firstOpenAt = now;
+    if (!skip) f.changedAt = now;
+    d.fit = f;
+    if (touchR || touchI) { if (_prodStateRev(d) !== rev0) _prodConfirmVoid(d); }   // 실제로 바뀐 칸이 있을 때만 확인서를 푼다
+    var upd = {}, opts = { cust: cust };
+    if (touchR) { opts.track = 'ritual'; var e1 = _prodSizeError(d, opts); if (e1) return { ok: false, error: e1 }; _prodStoreCols(d, upd, { track: 'ritual', cust: cust }); }
+    if (touchI) { var e2 = _prodSizeError(d, { track: 'invitation', cust: cust }); if (e2) return { ok: false, error: e2 }; _prodStoreCols(d, upd, { track: 'invitation', cust: cust }); }
+    if (!touchR && !touchI) { var e3 = _prodSizeError(d, { cust: cust }); if (e3) return { ok: false, error: e3 }; _prodStoreCols(d, upd, { cust: cust }); }   // 메타만(fit)
+    touchCustomer(sheet, colOf, cust.num, upd);
+    if (touchI) { var eid = d.eventId || String(cust.get('eventId') || '').trim(); if (eid && typeof _ltBustCouple === 'function') _ltBustCouple(eid); }   // 하객 쪽 라이브 판정 캐시
+    try { _recordHandler(code, '우리 예식 맞추기 ' + (skip ? '나중에' : '저장') + ' · ' + Object.keys(a).join(',')); } catch (e) {}
+    return { ok: true, fit: _fitView(cust, d, code) };
+  } finally { try { lock.releaseLock(); } catch (e) {} _nq.forEach(function (fn) { try { fn(); } catch (e) {} }); }
+}
+
+/* ★★[MC_FRIEND_1205 2026-12-05 J-1205-03 · 7-0 · 값은 3-9 확정] 지인 사회자 — 관리 할 일 · 대본 링크 · 30일 정리
+   rd.mc(식순 초안 맨 위 칸) 값은 이 상수 하나만 본다: '없음' / '지인 사회자' / 열쇠 없음(안내 목소리). S.mc 는 빌더 복원용이라 읽지 않는다.
+   관리 할 일(admin adminHome) · 관리 상세(adminDetail → d.mc) · 대본 링크(handleMcScriptLink) · 보기 입구(handleMcScriptView)가 모두 _mcFriendOf_ 를 읽는다 —
+   값 이름이 바뀌면 MC_FRIEND_VALUES 한 줄만 바꾼다. 사회자 이름 = S.mcName(20자 · 선택). */
+var MC_FRIEND_VALUES = ['지인 사회자'];
+var MC_SCRIPT_DAYS = 30;        // 대본 링크가 닫히는 날 = 예식일 + 30일(그날부터 닫힘) · 같은 날 사회자 이름 · «확인했음» 기록을 지운다(70_journey _pgMc_)
+var MC_LINK_CAP = 20;           // 부부 한 쌍 · 링크 받기 상한(CacheService 6시간 = 실제로 «6시간마다 20번»)
+var MC_VIEW_CAP = 60;           // 링크 하나 · 보기 상한(6시간)
+var MC_VIEW_BAD_CAP = 200;      // 맞지 않는 링크 · 한 시간 상한(시트를 읽는 길이라 막는다)
+function _mcFriendOf_(rd) { _gsr_();   // [MC_FRIEND_1205] 지인 사회자를 골랐나 — 읽는 곳은 여기 하나
+  return !!rd && typeof rd === 'object' && MC_FRIEND_VALUES.indexOf(String(rd.mc == null ? '' : rd.mc).trim()) > -1;
+}
+function _mcNameOf_(rd) { _gsr_();   // [MC_FRIEND_1205] 사회자 이름(선택) — 빈 글이면 ''
+  var S = (rd && rd.S && typeof rd.S === 'object') ? rd.S : {};
+  return String(S.mcName == null ? '' : S.mcName).replace(/\s+/g, ' ').trim().slice(0, 20);
+}
+function _mcWedOf_(row, d) { _gsr_();   // [MC_FRIEND_1205] 예식일 — 시트 «예식일» 먼저 · 없으면 초안 base(PREP_MISS 와 같은 차례)
+  var w = _ymdOf(row && row.get ? row.get('예식일') : '');
+  if (w) return w;
+  try { return _ymdOf((((d || _prodLoad(row)) || {}).base || {}).weddingDate); } catch (e) { return ''; }
+}
+function _mcClosesAt_(wed) { _gsr_();   // [MC_FRIEND_1205] 'YYYY-MM-DD' 예식일 + MC_SCRIPT_DAYS
+  var m = String(wed || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return '';
+  var t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]) + MC_SCRIPT_DAYS * 86400000);
+  return t.getUTCFullYear() + '-' + ('0' + (t.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + t.getUTCDate()).slice(-2);
+}
+function _mcSig_(code, closesAt) {   // [MC_FRIEND_1205] 비밀값 서명 · 서버 코드 안에서만(이름 끝 _) — 코드는 주소에 싣지 않는다
+  var raw = Utilities.computeHmacSha256Signature('mcscript:' + code + ':' + closesAt, getSecret_());
+  return Utilities.base64EncodeWebSafe(raw).replace(/=+$/, '').slice(0, 24);
+}
+function _mcToken_(code, closesAt) { return String(closesAt).replace(/-/g, '') + '.' + _mcSig_(code, closesAt); }   // [MC_FRIEND_1205] 같은 부부 · 같은 예식일 = 같은 주소
+function _mcAckOk_(ack, wed) { _gsr_();   // [MC_FRIEND_1205] «확인했음»(MCACK_ = 확인한 날짜 하나)이 이번 예식 창(D-7 ~ 예식일)의 것인가 — 예식일이 미뤄지면 다시 뜬다
+  var a = _ymdOf(ack), dd = (a && wed) ? _dayDiff(wed, a) : null;
+  return dd != null && dd >= 0 && dd <= 7;
+}
+function _mcCapHit_(key, cap, ttl) { _gsr_();   // [MC_FRIEND_1205] 횟수 상한 — 넘었으면 true(이번 것은 세지 않음)
+  var cc = CacheService.getScriptCache(), n = Number(cc.get(key)) || 0;
+  if (n >= cap) return true;
+  cc.put(key, String(n + 1), ttl || 21600); return false;
+}
+/* [MC_FRIEND_1205 · 7-0 12/5 · 3-9 실측 61개 − 2] 공개 보기 입구가 돌려주는 식순 초안 S 열쇠 — 대본 짜는 함수(빌더와 같은 브라우저 엔진)가 읽는 것만 · 공개 링크라 최소로
+   up(올린 녹음 파일 표시) · mk(녹음 상태)는 처음부터 뺀다 · S 를 통째로 주지 않는다 · 목록이 바뀌면 3-9 함수 빼기 PR 이 알려 준다 */
+var MC_SCRIPT_S_KEYS = ['bless', 'blessN', 'blessProxy', 'candleWho', 'course', 'ctSplit', 'declBless', 'declHow', 'declPick', 'declRef', 'declTitle', 'declare', 'declareWho', 'digital', 'entry', 'entryScene', 'entryVoice', 'extra', 'exv', 'flash', 'freeLen', 'freeWhat', 'growth', 'growthLink', 'guestVoice', 'letter', 'letterText', 'mClose', 'mPeak', 'meal', 'midLen', 'mkc', 'mood', 'narEx', 'off', 'on', 'ord', 'pvVoice', 'ring', 'ringwarm', 'song', 'tableN', 'toast', 'touched', 'tribHug', 'tribute', 'tributeSay', 'tributeText', 'tune', 'tx', 'txLn', 'valley', 'vow', 'vowHow', 'vowText', 'welcome', 'welcomeKind', 'welcomeText', 'wine'];
+function _mcPickS_(rd) { _gsr_();   // [MC_FRIEND_1205] 허용 목록 열쇠만 새 그릇에 옮긴다
+  var S = (rd && rd.S && typeof rd.S === 'object' && !Array.isArray(rd.S)) ? rd.S : {}, out = {};
+  MC_SCRIPT_S_KEYS.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(S, k) && S[k] !== undefined) out[k] = S[k]; });
+  return out;
+}
+/* 부부 → 대본 링크 받기(로그인 토큰 · 그 부부 것만 · 읽기만) — {ok, url, closesAt} · 지인 사회자가 아니면 거절 */
+function handleMcScriptLink(body) { _gsr_();   // [MC_FRIEND_1205]
+  var s = resolveSession(String((body && body.token) || '').trim());
+  if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
+  var code = String(s.row.get('개인코드') || '').trim().toUpperCase();
+  if (!code) return { ok: false, error: '고객 정보를 찾을 수 없습니다.' };
+  if (_mcCapHit_('mcL_' + code + '_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd'), MC_LINK_CAP)) return { ok: false, ecode: 'L1', error: '잠시 뒤 다시 눌러 주세요' };
+  if (STAGE_EXCEPTIONS.indexOf(String(s.row.get('현재단계') || '').trim()) > -1) return { ok: false, ecode: 'L0', error: '대본 링크를 열 수 없는 예약이에요' };
+  var d = _prodLoad(s.row) || {}, rd = d.ritualDraft;
+  if (!_mcFriendOf_(rd)) return { ok: false, ecode: 'L0', error: '지인 사회자를 고른 식순에서 열 수 있어요' };
+  var wed = _mcWedOf_(s.row, d), closesAt = _mcClosesAt_(wed);
+  if (!closesAt) return { ok: false, ecode: 'L0', error: '예식 날짜가 정해지면 열 수 있어요' };
+  if (_kstYmd(new Date()) >= closesAt) return { ok: false, ecode: 'L0', error: '링크가 닫혔어요' };   // closesAt = 닫히는 날(그날부터 닫힘 · 이름도 그날 지움)
+  return { ok: true, url: 'https://www.momentedit.kr/mc-script.html?t=' + _mcToken_(code, closesAt), closesAt: closesAt };
+}
+/* 사회자 → 대본 보기(로그인 없음 · 서명 확인 · 읽기만) — 닫힌 날 지나면 «링크가 닫혔어요» 한 줄 */
+function handleMcScriptView(body) { _gsr_();   // [MC_FRIEND_1205]
+  var t = String((body && body.t) || '').trim(), m = t.match(/^(\d{4})(\d{2})(\d{2})\.([A-Za-z0-9_-]{24})$/);
+  var bad = function () { _mcCapHit_('mcVbad_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMddHH'), MC_VIEW_BAD_CAP, 3600); return { ok: false, ecode: 'G0', error: '링크를 열 수 없어요 · 받은 주소를 다시 확인해 주세요' }; };
+  if (Number(CacheService.getScriptCache().get('mcVbad_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMddHH'))) >= MC_VIEW_BAD_CAP) return { ok: false, ecode: 'G1', error: '잠시 뒤 다시 열어 주세요' };
+  if (!m) return bad();
+  var closesAt = m[1] + '-' + m[2] + '-' + m[3], sig = m[4];
+  if (_kstYmd(new Date()) >= closesAt) return { ok: false, closed: true, ecode: 'G0', error: '링크가 닫혔어요' };   // 시트를 읽기 전에 닫는다 · 닫히는 날 당일부터
+  if (_mcCapHit_('mcV_' + sig, MC_VIEW_CAP)) return { ok: false, ecode: 'G1', error: '잠시 뒤 다시 열어 주세요' };
+  var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet), last = sheet.getLastRow();
+  if (last < P.DATA_START_ROW) return bad();
+  var vals = sheet.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sheet.getLastColumn()).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var r = rowFromValues(colOf, vals[i], P.DATA_START_ROW + i);
+    var code = String(r.get('개인코드') || '').trim().toUpperCase(); if (!code) continue;
+    var w0 = _ymdOf(r.get('예식일')); if (w0 && _mcClosesAt_(w0) !== closesAt) continue;   // 예식일이 다른 줄은 서명을 셈하지 않는다
+    var d = null; if (!w0) { try { d = _prodLoad(r) || {}; } catch (e) { continue; } if (_mcClosesAt_(_mcWedOf_(r, d)) !== closesAt) continue; }
+    if (_mcSig_(code, closesAt) !== sig) continue;
+    if (STAGE_EXCEPTIONS.indexOf(String(r.get('현재단계') || '').trim()) > -1) return { ok: false, closed: true, ecode: 'G0', error: '링크가 닫혔어요' };
+    d = d || _prodLoad(r) || {}; var rd = d.ritualDraft;
+    if (!_mcFriendOf_(rd)) return { ok: false, closed: true, ecode: 'G0', error: '링크가 닫혔어요' };   // 지인 사회자를 뺀 식순
+    var nm = function (v) { return String(v == null ? '' : v).trim(); };
+    return { ok: true, cust: { groom: nm(r.get('신랑이름')), bride: nm(r.get('신부이름')), weddingDate: _mcWedOf_(r, d) }, mcName: _mcNameOf_(rd), closesAt: closesAt, S: _mcPickS_(rd) };   // [MC_FRIEND_1205] 대본은 화면이 엔진으로 짠다(7-0 · 3-9)
+  }
+  return bad();
+}
+/* 관리 «사회 대본 전달 확인» — MCACK_<코드> = 확인한 날짜 하나(이름 · 연락처 없음) · 지인 사회자 · D-7 ~ 예식 전날에만 받는다 */
+function adminMcAck(code) { _requireAdmin();   // [MC_FRIEND_1205]
+  code = String(code || '').trim().toUpperCase();
+  var cust = code ? findCustomerByCode(code) : null;
+  if (!cust) return { ok: false, error: '고객을 찾을 수 없습니다.' };
+  var d = _prodLoad(cust) || {}, wed = _mcWedOf_(cust, d), today = _kstYmd(new Date()), dd = wed ? _dayDiff(wed, today) : null;
+  if (!_mcFriendOf_(d.ritualDraft)) return { ok: false, error: '지인 사회자를 고른 식순이 아니에요' };
+  if (dd == null || dd < 1 || dd > 7) return { ok: false, error: '예식 7일 전부터 전날까지 확인할 수 있어요' };
+  PropertiesService.getScriptProperties().setProperty('MCACK_' + code, today);
+  try { if (typeof _recordHandler === 'function') _recordHandler(code, '사회 대본 전달 확인'); } catch (e) {}
+  return { ok: true, ack: today };
+}

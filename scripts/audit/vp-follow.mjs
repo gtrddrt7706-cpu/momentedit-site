@@ -15,7 +15,7 @@ try {
   const pg = await br.newPage({ viewport: { width: 390, height: 844 } }); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
   await pg.route('**/*', (rt) => rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, body: '' }));
   await pg.goto(`http://127.0.0.1:${port}/order-preview.html`, { waitUntil: 'load' }); await wait(700);
-  const st = await pg.evaluate(() => { RitualOpen.FEATURE.voiceClone = true; RitualOpen.FEATURE.upLive = true; courseStarted = true; S.on = S.on || {}; S.on.entry = 1; S.on.prevideo = 1; for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'listen') { idx = i; render(); } return { live: _upLive(), vc: _vcOn() }; });
+  const st = await pg.evaluate(() => { RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ RitualOpen.FEATURE.upLive = true; courseStarted = true; S.on = S.on || {}; S.on.entry = 1; S.on.prevideo = 1; for (let i = 0; i < STEPS.length; i++) if (STEPS[i].k === 'listen') { idx = i; render(); } return { live: _upLive(), vc: _vcOn() }; });
   if (!st.live) { console.log('못 쟀다 — 안내 목소리 칩 줄이 없는 판(_upLive false)'); process.exit(2); }
   await wait(300); await pg.evaluate(() => mkGo('guest')); await wait(600);
   const before = await pg.evaluate(() => ({ e: _vpUnpicked('entry'), p: _vpUnpicked('prevideo') }));

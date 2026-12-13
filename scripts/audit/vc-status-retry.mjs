@@ -21,7 +21,7 @@ async function open(failN) {
   await pg.route('**/*', (rt) => rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, body: '' }));
   await pg.goto(`http://127.0.0.1:${port}/order-preview.html`, { waitUntil: 'load' }); await wait(600);
   await pg.evaluate((failN) => { courseStarted = true; S.on = S.on || {}; ['entry', 'prevideo'].forEach((k) => { S.on[k] = 1; }); S.guestVoice = 'couple'; S.entryVoice = 'couple'; S.pvVoice = 'couple'; S.vfill = { guest: 'ai', entry: 'ai', prevideo: 'ai' };
-    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; window.__st = 0; window.__fail = failN;
+    RitualOpen.FEATURE.upLive = true; RitualOpen.FEATURE.voiceClone = true; S.vsAsked = 1; /* [GUEST_VS_FIRST_1130] 하객 맞이 첫 진입 설명 창은 voice-setup 이 잰다 */ window.__st = 0; window.__fail = failN;
     const _st = window.setTimeout; window.setTimeout = (f, ms, ...a) => _st(f, ms === 3000 ? 100 : ms === 8000 ? 200 : ms, ...a);   /* _vc 안의 3초 · 8초만 빠르게 — 10초 타이머는 그대로(돌면 T2 의 «또 묻지 않는다»를 못 잰다 · 실측) */
     window._vc0 = (op, a) => { if (op === 'status') { window.__st++; if (window.__st <= window.__fail) return Promise.resolve({ ok: false, down: true, error: 'x' }); return Promise.resolve({ ok: true, groom: { consent: true, ready: true, left: 2, made: '2026-10-04 10:00' }, bride: { consent: true, ready: true, left: 2, made: '2026-10-04 10:00' }, per: {} }); }
       return Promise.resolve({ ok: true, parts: [{ who: a.one || 'groom' }], left: 5 }); };

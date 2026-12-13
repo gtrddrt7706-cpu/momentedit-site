@@ -39,7 +39,15 @@ for (const [W, touch] of [[390, true], [1280, false]]) {
   await nx(); await pg.waitForTimeout(1400);
   /* ★[VOICE_ONCE 2026-10-03 사장님] 종전 «② 처음 들어오면 창이 먼저(S.vsAsked)» → 저절로 뜨지 않는다 — 예식 흐름 다음 «두 분 목소리 만들기» 쪽이 그 일을 한다.
      창 자체(고르기 · AI 사람 줄 · 동의로 이어짐)는 그대로라 «나레이션 자세히»(mkVsOpen)로 열어 아래를 잰다 */
-  ok(W + ' ② 처음 들어와도 창이 저절로 뜨지 않는다 [VOICE_ONCE]', await pg.evaluate(() => !document.getElementById('mkRecDlg')));
+  /* ★[GUEST_VS_FIRST_1130 대표님 11/30 14:25 «처음 하객 맞이 부분에서는 이 팝업이 떠 있는 걸 기본으로 · 저기서 선택 바로»] ② 하객 맞이에 처음 들어오면 설명 창이 열린 채 —
+     옛 «정하기 창(pick) 자동 금지»(VOICE_ONCE)는 그대로 · 열리는 것은 설명 창(info)이고 «고르기» 둘 + «나중에 고를게요» · 닫으면 S.vsAsked 로 다시 안 뜬다 */
+  await pg.evaluate(() => mkGo('guest')); await pg.waitForTimeout(500);
+  const a0 = await pg.evaluate(() => { const d = document.getElementById('mkRecDlg'); return { t: d ? d.querySelector('.mk-dlg-t').textContent : '', go: d ? [...d.querySelectorAll('[data-fk^="mkvsigo:"]')].map((b) => b.textContent).join('|') : '', done: d ? (d.querySelector('[data-fk="mkvsdone"]') || {}).textContent : '', pick: !!(d && d.querySelector('[data-fk^="mkvs:"]')) }; });
+  ok(W + ' ② 하객 맞이 첫 진입 = 설명 창 열림(고르기 둘 · 나중에 고를게요 · 정하기 창 아님) [GUEST_VS_FIRST_1130]', a0.t === '안내 목소리, 무엇이 다른가요' && a0.go === '고르기|고르기' && a0.done === '나중에 고를게요' && !a0.pick, JSON.stringify(a0));
+  await pg.click('[data-fk="mkvsdone"]'); await pg.waitForTimeout(400);
+  const a1 = await pg.evaluate(() => ({ open: !!document.getElementById('mkRecDlg'), asked: S.vsAsked }));
+  await pg.evaluate(() => mkGo('entry')); await pg.waitForTimeout(300); await pg.evaluate(() => mkGo('guest')); await pg.waitForTimeout(400);
+  ok(W + ' «나중에 고를게요» → 닫힘 · 다시 와도 안 뜬다(S.vsAsked) [GUEST_VS_FIRST_1130]', !a1.open && a1.asked === 1 && await pg.evaluate(() => !document.getElementById('mkRecDlg')), JSON.stringify(a1));
   await pg.evaluate(() => mkVsOpen()); await pg.waitForTimeout(400);
   const d0 = await pg.evaluate(() => { const d = document.getElementById('mkRecDlg'); return { open: !!d, t: d ? d.querySelector('.mk-dlg-t').textContent : '', opts: d ? [...d.querySelectorAll('[data-fk^="mkvs:"]')].map((b) => b.querySelector('b').textContent).join('|') : '' }; });
   ok(W + ' «나레이션 자세히» 창 — «안내 목소리 정하기» · [AI 두 분 목소리 | 스튜디오 나레이션]', d0.open && d0.t === '안내 목소리 정하기' && d0.opts === 'AI 두 분 목소리|스튜디오 나레이션', JSON.stringify(d0));
@@ -110,8 +118,8 @@ for (const [W, touch] of [[390, true], [1280, false]]) {
     S.vtext = JSON.parse(keep.vt); S.up.g3 = keep.up; S.g3Open = keep.open; return a; });
   ok(W + ' 옛 «뒤만» 초안 → 글 전체(앞 두 문장 + 뒤) · 만든 AI 소리는 그대로 맞음(stale 아님) · 두 번 불러도 한 번만 [G3_OPEN]', mg.v === mg.head + ' 조금 뒤에 뵙겠습니다.' && !mg.stale && mg.open === 1 && mg.v2 === mg.v, JSON.stringify(mg).slice(0, 300));
   await pg.click('[data-fk="mkvsopen"]'); await pg.waitForTimeout(400);
-  const dI = await pg.evaluate(() => { const d = document.getElementById('mkRecDlg'); return { t: d ? d.querySelector('.mk-dlg-t').textContent : '', cols: d ? d.querySelectorAll('.mk-vsi-c').length : 0, pick: !!(d && d.querySelector('[data-fk^="mkvs:"]')), play: d ? d.querySelectorAll('[data-fk^="mkvsi:"], .mk-vsi .mk-vgo').length : -1, todo: d ? [...d.querySelectorAll('.mk-vsi-t')].map((x) => x.textContent) : [] }; });   /* [VS_INFO_MIN 2026-10-07] 들어 보기 단추 없음 · 갈래마다 «할 일» 한 줄 */
-  ok(W + ' «나레이션 자세히» = 설명 창(두 갈래 · 할 일 한 줄 · 들어 보기 없음) · 고르기 없음 [VS_INFO · VS_INFO_MIN]', dI.t === '안내 목소리, 무엇이 다른가요' && dI.cols === 2 && !dI.pick && dI.play === 0 && dI.todo.length === 2, JSON.stringify(dI));
+  const dI = await pg.evaluate(() => { const d = document.getElementById('mkRecDlg'); return { t: d ? d.querySelector('.mk-dlg-t').textContent : '', cols: d ? d.querySelectorAll('.mk-vsi-c').length : 0, pick: !!(d && d.querySelector('[data-fk^="mkvs:"]')), go: d ? d.querySelectorAll('[data-fk^="mkvsigo:"]').length : 0, play: d ? d.querySelectorAll('[data-fk^="mkvsi:"], .mk-vsi .mk-vgo').length : -1, todo: d ? [...d.querySelectorAll('.mk-vsi-t')].map((x) => x.textContent) : [] }; });   /* [VS_INFO_MIN 2026-10-07] 들어 보기 단추 없음 · 갈래마다 «할 일» 한 줄 */
+  ok(W + ' «나레이션 자세히» = 설명 창(두 갈래 · 할 일 한 줄 · 들어 보기 없음) · 갈래마다 «고르기»(GUEST_VS_FIRST_1130 · 옛 기대 «고르기 없음») · 정하기 창 단추는 없음 [VS_INFO · VS_INFO_MIN]', dI.t === '안내 목소리, 무엇이 다른가요' && dI.cols === 2 && !dI.pick && dI.go === 2 && dI.play === 0 && dI.todo.length === 2, JSON.stringify(dI));
   await pg.evaluate(() => mkVsClose()); await pg.evaluate(() => mkVsOpen()); await pg.waitForTimeout(400);   /* 한 번에 정하기 창은 안쪽 길(mkVsOpen)로만 */
   const d4 = await pg.evaluate(() => { const d = document.getElementById('mkRecDlg'); return { t: d ? d.querySelector('.mk-dlg-t').textContent : '', ai: d ? d.querySelector('[data-fk="mkvs:ai"]').getAttribute('aria-pressed') : '' }; });
   ok(W + ' 한 번에 정하기 창(안쪽 길)은 지금 값(AI)이 눌린 모양', d4.t === '안내 목소리 정하기' && d4.ai === 'true', JSON.stringify(d4));
