@@ -21057,7 +21057,7 @@ chk "filter(function(v){ return !(S.course==='record'&&v==='E'); })" order-previ
 chk '오늘의 두 주인공을 만나 뵙기 전에 먼저 영상으로 함께하겠습니다.' assets/ritual-open.js 1   # 128 = NN
 chk '양가 어머님께서 화촉에 불을 밝히실 때, 내빈 여러분들도 같은 마음으로 행복을 빌어 주시면 대단히 감사하겠습니다.' assets/ritual-open.js 1   # 91 = WW5
 chk '묵묵히 가지를 뻗어 주신, 우리들의 아버지입니다.' assets/ritual-open.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105)   # 191 = SS 41
-chk '이어서, 하객 여러분께 인사. 이제 두 분께서는 자리에 착석해 주시기 바랍니다.' assets/ritual-open.js 1   # [NARR_138_YNNO_1213] 138 끝 줄 = 대표님 12/13 문장마다 고른 판 «ynno»(새 판 ⓪①② + 예전 판 ③ · 원장 P0113 · P0126)
+chk '이어서, 하객 여러분께 인사. 이제 두 분께서는 자리에 착석해 주시기 바랍니다.' assets/ritual-open.js 1   # [NARR_138_YNNO_1213] 138 끝 줄 = 대표님 12/13 문장마다 고른 판 «ynno»(새 판 ⓪①② + 예전 판 ③ · 원장 P0121 ~ P0125)
 chk '자리로 돌아가셔도 좋습니다.' assets/ritual-open.js 2   # [NARR_138_1206 → NARR_138_YNNO_1213] 146 · 147 끝 줄(138 은 12/13 «착석» 판으로) 138 · 146 · 147 끝 줄 = 대표님 고른 판 녹음 대본(146 · 147 은 #2017 NARR_PR1_TEXT_1205 · 138 은 12/06) · 옛 U1 79 «이제 두 분께서는 자리에 착석해 주시기 바랍니다.» 핀을 바꿈
 nochk '불을 밝혀 주신 두 분은, 이제 자리로 돌아가 예식을 지켜봐 주십시오.' assets/ritual-open.js   # G2 AI 글 걷음
 chk '곧바로 순서를 시작하겠습니다. 자리에 착석해 주시길 바랍니다. 원활한 진행을 위해 주머니 속' order-preview.html 1   # 두 분 유쾌 g3 = 122 글
