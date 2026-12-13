@@ -101,6 +101,12 @@ try {
     if (!c.ready || !c.go) { console.log('못 쟀다 — ①c 입장 장면이 서지 않았다'); fail++; }
     else ok("①c [MR_DEF_AI_1214] 안 고름 · 추천 곡 — 반주 파일 받기 'rec:r4-ai'(반주만)", c.asked.includes('rec:r4-ai') && !c.er.length, r);
     await c.cx.close(); }
+  /* ★[MR_DEF_AI_1214 · 3-1 12/14 덧] ①d 안 고름 · 연주곡(r3 · ESD_NOVOC) — 반주 파일을 찾지 않고 원곡 그대로 · 점검 줄 «멘트 나올 때 · 그대로» */
+  { const c = await open({ src: 'rec', k: 'r3' }); const r = { 준비: [c.ready, c.go], 줄: c.before.line, 받기: c.asked, run: c.s.mr.run };
+    console.log('  재 본 값 ①d', JSON.stringify(r));
+    if (!c.ready || !c.go) { console.log('못 쟀다 — ①d 입장 장면이 서지 않았다'); fail++; }
+    else ok("①d [MR_DEF_AI_1214] 안 고름 · 연주곡 r3 — 'rec:r3-ai' 안 찾음 · 그대로", c.asked.includes('rec:r3') && !c.asked.includes('rec:r3-ai') && c.s.mr.run === null && c.before.line === '멘트 나올 때 · 그대로' && !c.er.length, r);
+    await c.cx.close(); }
   { const c = await open({ src: 'up', fid: FID, mr: 'orig' }); const r = { 준비: [c.ready, c.go], 줄: c.before.line, 칸: lab(c), run: c.s.mr.run };
     console.log('  재 본 값 ①', JSON.stringify(r));
     if (!c.ready || !c.go) { console.log('못 쟀다 — ① 입장 장면이 서지 않았다'); fail++; }
