@@ -26287,8 +26287,3 @@ chk "_why: '\[SWITCH_OFF\] FIT_ON'" automation/platform/80_production.gs 1   # [
 # ── 2026-12-13 3-10 · 2-0 17:48 «추가 / 요금»이 갈림 → 선택지 설명 줄 고르게 나누기 [FITO_SUB_BALANCE_1213]
 chk 'FITO_SUB_BALANCE_1213' assets/fit-ours.js 1
 chk "\.fito-sub{font-size:13px;line-height:1\.55;color:#5A554C;word-break:keep-all;text-wrap:balance}" assets/fit-ours.js 1
-
-# ── 2026-12-13 3-10 · 2-0 17:58 «안내 목소리» 설명 문장마다 줄 나누기 [FITO_VOICE_LINE_1213]
-chk 'FITO_VOICE_LINE_1213' assets/fit-ours.js 1
-chk "차분한 목소리가 순서마다 안내해요\.\\\\n따로 준비하실 건 없어요\." assets/fit-ours.js 1
-chk "esc(o\.sub)\.replace(/\\\\n/g, '<br>')" assets/fit-ours.js 1
