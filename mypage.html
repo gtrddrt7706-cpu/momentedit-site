@@ -995,6 +995,7 @@ body.snp-open #mpToast{bottom:calc(var(--snp-toast-b,34px) + env(safe-area-inset
 .pm-nm{grid-column:1;min-width:5em;text-align:left;white-space:nowrap;font-family:var(--serif-ko);font-size:16px;font-weight:500;line-height:1.5;color:var(--accent)}   /* ② 이름 = 왼쪽 정렬 · 칸 5em 기준(길면 늘어남) · 원래 띄어쓰기 */
 .pm-tl{grid-column:3;font-family:var(--sans);font-size:12px;font-weight:400;letter-spacing:.01em;line-height:1.5;color:var(--light);white-space:nowrap}   /* ③ 코멘트 = 날짜 바로 왼쪽 · 옅은 글 */
 .pm-tl-late{color:var(--seal);font-weight:500}   /* «…지남»만 진사 */
+.pm-tl-do{color:var(--text)}   /* ★[PREP_MAP_LINE_1214 3-0 01:48 · 2-0 01:50] 코멘트 색 세 단계 — --light 400 알아 두기 / --text 400 하실 일(확인 필요 · 다시 확정) / --seal 500 지남 */
 .pm-dt{grid-column:4;font-family:var(--sans);font-size:13px;font-weight:400;line-height:1.5;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}   /* ④ 날짜 오른쪽 끝 · 모든 줄 같은 색 */
 .pm-dt:empty{display:none}.pm-row.pm-nodt .pm-tl{grid-column:3/5;justify-self:end}   /* ★[PREP_MAP_LINE_1214 3-0 01:31] 날짜 없는 줄의 코멘트는 날짜 끝선(오른쪽 끝)에 붙는다 · 빈 날짜 칸 + 사이 8 로 8px 안쪽이던 것 */
 .pm-row.pm-sub{min-height:44px;padding-left:12px}.pm-sub .pm-nm{font-size:14px}   /* 들여쓰기 12px */
@@ -9515,7 +9516,7 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
     var _vuOpen=!!window._vuFoldOpen, _vuA=_pmVid({id:'mp_pvcStart', nm:'식전 영상', cls:'pm-sub'}, _vuP, p.prevideo, false), _vuB2=_pmVid({id:'mp_mvcStart', nm:'식중 영상', cls:'pm-sub'}, _vuM, p.midvideo, true);
     /* ★[PREP_MAP_B_1213] 머리 줄 = 남은 쪽(식전 먼저)의 날짜 · 꼬리 · 펼치면 식전 · 식중 두 줄(같은 줄 모양 · 들여쓰기) · 단추 id 그대로 */
     var _vuH=(!_vuA.done)?_vuA:((!_vuB2.done)?_vuB2:null);
-    _pvRow={ id:'mp_vuOpen', nm:VU_NAME, done:!_vuH, ymd:_vuH?_vuH.ymd:'', tail:_vuH?_vuH.tail:'', late:_vuH?_vuH.late:false, doneTail:(_vuAll?'완료':(_vuA.doneTail===_vuB2.doneTail?_vuA.doneTail:'완료')),
+    _pvRow={ id:'mp_vuOpen', nm:VU_NAME, done:!_vuH, ymd:_vuH?_vuH.ymd:'', tail:_vuH?_vuH.tail:'', late:_vuH?_vuH.late:false, vis:!!(_vuH&&(_vuA.vis||_vuB2.vis)), doneTail:(_vuAll?'완료':(_vuA.doneTail===_vuB2.doneTail?_vuA.doneTail:'완료')),
       attr:' aria-expanded="'+_vuOpen+'" aria-controls="mp_vuFold"', after:'<div id="mp_vuFold" class="vu-fold"'+(_vuOpen?'':' hidden')+'>'+_pmRowH(_vuA)+_pmRowH(_vuB2)+'</div>' };
     _mvRow={ done:true, none:true };
   } }catch(e){}
@@ -9550,7 +9551,7 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
   ].filter(function(r){ return r && r.id; });
   /* [PREP_MAP_B_1213] 셋으로 나눈다 — 보이는 줄(7일 안 · 지난 줄 · 다가오는 날짜 순 다음 지난 줄) / 나머지(청첩장 · 날짜 순 · 날짜 없는 줄 · 준비 체크) / 끝난 일(원래 순서) */
   var _pmVis=[], _pmRest=[], _pmDone=[];
-  _prepRows.forEach(function(r, i){ r._i=i; var l=r.ymd?_pmLeft(r.ymd):null; if(r.done) _pmDone.push(r); else if(r.late || (l!=null && l<=7)) _pmVis.push(r); else _pmRest.push(r); });
+  _prepRows.forEach(function(r, i){ r._i=i; var l=r.ymd?_pmLeft(r.ymd):null; if(r.done) _pmDone.push(r); else if(r.late || r.vis || (l!=null && l<=7)) _pmVis.push(r); else _pmRest.push(r); });
   _prepRows=_prepRows.map(function(r, i){ return {r:r, i:i, k:(r.sk||r.ymd||'9997')}; }).sort(function(a, b){ return a.k<b.k?-1:a.k>b.k?1:a.i-b.i; }).map(function(x){ return x.r; });   /* [PREP_MAP_1213] 마감 순 */
   var _pmOrd=function(L){ return _prepRows.filter(function(r){ return L.indexOf(r)>-1; }); };
   var _pmPast=function(r){ var l=r.ymd?_pmLeft(r.ymd):null; return l!=null && l<0; };   /* ★[PREP_MAP_B_1213 3-0 23:25 ①] 차례는 그 줄 날짜로 — «● 순서 마감 지남» 식순 글 줄은 글 마감(D-7)이 아직이라 위쪽 · 날짜가 지난 줄만 맨 아래 */
@@ -9558,14 +9559,17 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
   if(!_pmVis.length){ var _pmNx=_pmRest.filter(function(r){ return !!r.ymd; }).sort(function(a, b){ return a.ymd<b.ymd?-1:a.ymd>b.ymd?1:a._i-b._i; })[0]; if(_pmNx){ _pmVis=[_pmNx]; _pmRest=_pmRest.filter(function(r){ return r!==_pmNx; }); } }   /* ★[PREP_MAP_B_1213 3-0 22:53 ①] 먼 날(7일 안 · 지난 줄 0)은 가장 가까운 마감 줄 하나만 보이고 나머지는 접는다 · 마감 줄이 하나도 없을 때만 펼친다 */
   var _pmH=function(r){ return _pmRowH(r.done?{id:r.id, nm:r.nm, tail:r.doneTail||'', attr:r.attr, cls:'pm-fin'}:r)+(r.after||''); };
   /* 확인 · 전달 두 줄 — 하객 안내(링크 · QR 판) · 예식 확인서(확정 판) · 판은 줄 바로 아래(_panelToggle 그대로) · [MYPAGE_ALL_1114 F4] ✓ 없음(할 일이 아니라 확인 · 전달) · [INV_LINK_LIVE] 안내 말 갈래 그대로 */
+  var _pmCfStale=!!p.confirmStale;   /* ★[PREP_MAP_LINE_1214 3-1 01:47 · 3-0 (가) ②] 다시 확정이 필요하면 확인서 줄을 접힘 밖 보이는 줄로(NOW «아래 「예식 확인서」에서»가 접힌 줄을 가리키지 않게) */
+  var _pmCfRowH=_pmRowH({id:'mp_cfOpen', nm:'예식 확인서', tail:_pmCfStale?'다시 확정':(_cfOk?'확정함':'')})   // [TRK_ACT_ALIGN] 상태는 꼬리 한 낱말 · 날짜 · 설명(cfSub)은 판 첫 줄
+      + '<div class="trk-panel" id="mp_cfPanel"'+(_cfPanelOpen?'':' style="display:none"')+'>'+_pmLeadH(cfSub)+prodConfirmHtml(p, inv)+'</div>';
   var _pmCfH=_pmRowH({id:'mp_guideOpen', nm:'하객 안내', tail:(_gTok&&_gClosed)?'기간 종료':''})
       + '<div class="trk-panel" id="mp_guidePanel" style="display:none">'+_pmLeadH(_invLinkAlive(inv,'family')?'청첩장에 자동으로 들어가는 안내예요':'식사·자리를 담는 하객 안내 페이지예요')+guideHubHtml(p, inv)+'</div>'
-      + _pmRowH({id:'mp_cfOpen', nm:'예식 확인서', tail:p.confirmStale?'다시 확정':(_cfOk?'확정함':'')})   // [TRK_ACT_ALIGN] 상태는 꼬리 한 낱말 · 날짜 · 설명(cfSub)은 판 첫 줄
-      + '<div class="trk-panel" id="mp_cfPanel"'+(_cfPanelOpen?'':' style="display:none"')+'>'+_pmLeadH(cfSub)+prodConfirmHtml(p, inv)+'</div>';
-  var _pmRestN=_pmRest.length+2;
-  var _pmMoreOpen=!_pmVis.length || !!window._pmMoreOpen || !!_cfPanelOpen, _pmDoneOpen=!!window._pmDoneOpen;   /* 확정 직후 확인서 판이 열려 있으면(_cfOpenNext) 나머지도 편 채 */   /* 마감 줄이 하나도 없으면(보이는 줄 0) 나머지를 접지 않는다 · 펼침은 다시 그려도 기억 */
-  var _prepHtml=_pmVis.map(_pmH).join('')
-    + ((_pmVis.length?_pmFoldBtn('mp_pmMore', 'mp_pmMoreBox', _pmMoreOpen, '나머지 '+_pmRestN+'개 보기', '나머지 접기'):'')+'<div id="mp_pmMoreBox" class="pm-box"'+(_pmMoreOpen?'':' hidden')+'>'+_pmRest.map(_pmH).join('')+_pmCfH+'</div>')
+      + (_pmCfStale?'':_pmCfRowH);
+  var _pmRestN=_pmRest.length+(_pmCfStale?1:2);
+  var _pmMoreOpen=!(_pmVis.length+(_pmCfStale?1:0)) || !!window._pmMoreOpen || (!!_cfPanelOpen && !_pmCfStale), _pmDoneOpen=!!window._pmDoneOpen;   /* 확정 직후 확인서 판이 열려 있으면(_cfOpenNext) 나머지도 편 채 */   /* 마감 줄이 하나도 없으면(보이는 줄 0) 나머지를 접지 않는다 · 펼침은 다시 그려도 기억 */
+  var _pmVisN=_pmVis.length+(_pmCfStale?1:0);
+  var _prepHtml=_pmVis.map(_pmH).join('')+(_pmCfStale?_pmCfRowH:'')
+    + ((_pmVisN?_pmFoldBtn('mp_pmMore', 'mp_pmMoreBox', _pmMoreOpen, '나머지 '+_pmRestN+'개 보기', '나머지 접기'):'')+'<div id="mp_pmMoreBox" class="pm-box"'+(_pmMoreOpen?'':' hidden')+'>'+_pmRest.map(_pmH).join('')+_pmCfH+'</div>')
     + (_pmDone.length?(_pmFoldBtn('mp_pmDone', 'mp_pmDoneBox', _pmDoneOpen, '끝난 일 '+_pmDone.length+'개 보기', '끝난 일 접기')+'<div id="mp_pmDoneBox" class="pm-box"'+(_pmDoneOpen?'':' hidden')+'>'+_pmDone.map(_pmH).join('')+'</div>'):'');
   var tracks = '<div class="trk-list pm-list">'
       + _prepHtml
@@ -12867,14 +12871,14 @@ function _pmMd(ymd){ var m=String(ymd||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); i
 function _pmLeft(ymd){ try{ return ymd?_kstDdayOf(ymd):null; }catch(e){ return null; } }
 /* ★[PREP_MAP_B_1213] 예식 준비 한 줄 — <button> 하나(줄 전체 누름 · 44px 이상) · 이름 칸 고정 · 날짜만 · 꼬리 한 칸 */
 function _pmNmH(nm){ return '<span class="pm-nm" data-nm="'+escapeHtml(nm)+'">'+escapeHtml(nm)+'</span>'; }   // ★[PREP_MAP_LINE_1214 CEO 01:10 · 3-0 01:13] 이름은 원래 띄어쓰기 그대로 · 왼쪽 정렬(균등 배분 · 글자 칸 · 빈칸 붙이기는 걷었다 · 되살리지 말 것) · 세로선 = 이름 왼쪽 끝 + 날짜 오른쪽 끝
-var PM_TL=['순서 마감','글 마감','순서 지남','반주 음원','영상 없음','지남'];   // ★[PREP_MAP_LINE_1214 CEO 00:37 · 3-0 00:43 ③] 코멘트는 이 한 벌만(2~4자) · 밖의 말은 비운다 · «…지남»만 진사
-function _pmRowH(o){ var late=!!o.late, dt=o.ymd?_pmMd(o.ymd):'', tl=(PM_TL.indexOf(o.tail)>-1)?o.tail:''; return '<button type="button" class="pm-row'+(late?' pm-late':'')+(dt?'':' pm-nodt')+(o.cls?' '+o.cls:'')+'" id="'+o.id+'"'+(o.attr||'')+'>'+_pmNmH(o.nm)+'<span class="pm-tl'+(/지남$/.test(tl)?' pm-tl-late':'')+'">'+escapeHtml(tl)+'</span><span class="pm-dt">'+escapeHtml(dt)+'</span></button>'; }   // ★[PREP_MAP_LINE_1214] 한 줄 = 이름 ··· 코멘트 날짜 · 점(.pm-dot · .prh-dot) 없음
+var PM_TL=['순서 마감','글 마감','순서 지남','반주 음원','영상 없음','확인 필요','다시 확정','지남'];   // ★[PREP_MAP_LINE_1214 3-1 01:47 · 3-0 (가)] 손님 할 일 신호 둘(«확인 필요» 영상 st=review · «다시 확정» 확인서 confirmStale)을 더함 · 꾸밈은 다른 코멘트와 같음(진사 아님)   // ★[PREP_MAP_LINE_1214 CEO 00:37 · 3-0 00:43 ③] 코멘트는 이 한 벌만(2~4자) · 밖의 말은 비운다 · «…지남»만 진사
+function _pmRowH(o){ var late=!!o.late, dt=o.ymd?_pmMd(o.ymd):'', tl=(PM_TL.indexOf(o.tail)>-1)?o.tail:''; return '<button type="button" class="pm-row'+(late?' pm-late':'')+(dt?'':' pm-nodt')+(o.cls?' '+o.cls:'')+'" id="'+o.id+'"'+(o.attr||'')+'>'+_pmNmH(o.nm)+'<span class="pm-tl'+(/지남$/.test(tl)?' pm-tl-late':((tl==='확인 필요'||tl==='다시 확정')?' pm-tl-do':''))+'">'+escapeHtml(tl)+'</span><span class="pm-dt">'+escapeHtml(dt)+'</span></button>'; }   // ★[PREP_MAP_LINE_1214] 한 줄 = 이름 ··· 코멘트 날짜 · 점(.pm-dot · .prh-dot) 없음
 function _pmLeadH(t){ return '<p class="pm-lead">'+escapeHtml(t)+'</p>'; }   // ★[PREP_MAP_B_1213] 목록 줄 밑 설명 → 눌러 들어간 화면 첫 줄(청첩장 · 예식 후 식사 · 가족 · 친구 스냅 · 좌석 · 음료 지남)
 function _pmFoldBtn(id, ctl, open, lb, olb){ return '<button type="button" class="pm-fold" id="'+id+'" aria-expanded="'+!!open+'" aria-controls="'+ctl+'" data-lb="'+escapeHtml(lb)+'" data-olb="'+escapeHtml(olb)+'"><span class="pm-fold-t">'+escapeHtml(open?olb:lb)+'</span><i class="pt-ar" aria-hidden="true"></i></button>'; }   // ★[PREP_MAP_B_1213 3-0 23:25 ③ · 23:47 ②] 펼치면 «나머지 접기» / «끝난 일 접기»(둘이어도 무엇인지 보이게) + 위 꺾쇠([FOLD_CHEVRON] .pt-ar 그대로)
 /* 영상 줄 → 목록 한 줄 · 식전이 지나면 «영상 없이 진행»(계약서 3조 · 끝난 일) · ★[PREP_MAP_MID_PAST_1213] 식중이 지나면 지난 줄(«● 지남») */
 function _pmVid(o, R, v, mid){ o.done=!!R.done; o.ymd=(v&&v.due)||''; o.tail=_pmVTag(R.tag)||''; o.doneTail=o.tail||(R.st==='완료'?'완료':'');
   if(R.tag==='영상 없이 진행'){ if(mid){ o.done=false; o.late=true; o.tail='지남'; } else { o.done=true; o.doneTail='영상 없음'; } }   /* [PREP_MAP_LINE_1214] 계약 3조 ② — D-7 지난 뒤에만 */
-  if(o.done && !o.doneTail) o.doneTail='완료'; return o; }
+  if(o.done && !o.doneTail) o.doneTail='완료'; if(o.tail==='확인 필요') o.vis=true; return o; }   /* [PREP_MAP_LINE_1214 3-0 (가) ②] 영상 확인이 손님 차례면 보이는 줄 */
 /* «준비 체크» 꼬리 = 아직 안 받은 것 중 가장 가까운 마감(오늘 포함 · 영상 빼고) · 없으면 빈칸 */
 function _pmPrhNext(L){ var b=null; ((L&&L.send)||[]).forEach(function(r){ if(r.got||r.closed||!r.dueYmd||r.kind==='video') return;   /* 영상은 «상영 영상» 줄이 말한다(두 번 말하지 않는다) */ var l=_pmLeft(r.dueYmd); if(l==null||l<0) return; if(!b||r.dueYmd<b.dueYmd) b=r; }); return b?{ymd:b.dueYmd, nm:String(b.name||''), id:b.id}:{ymd:'', nm:''}; }
 function _pmVTag(t){ return /까지$|^기한 지남$|^영상 없이 진행$/.test(String(t||''))?null:t; }   // [PREP_MAP_1213] 영상 줄 기한 꼬리표 → 날짜 줄로 옮김(상태 꼬리표는 그대로)

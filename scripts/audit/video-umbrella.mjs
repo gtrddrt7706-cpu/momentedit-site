@@ -136,8 +136,8 @@ try {
       ok(`③ ${tag} 두 줄 단추 id 그대로 · 오른쪽 끝 같은 자리 · 같은 폭 · 머리 줄과도 같은 오른쪽 끝`, R.pvVis && R.mvVis && Math.abs(R.pvR - R.mvR) < 1 && Math.abs(R.pvW - R.mvW) < 1 && Math.abs(R.pvR - R.head.right) < 1, R.pvR + '/' + R.mvR + '/' + R.head.right + ' ' + R.pvW + '/' + R.mvW);
       ok(`③ ${tag} 기한 꼬리표는 머리 줄에만(두 줄엔 없음)`, R.rows.every((x) => !/까지$|기한 지남/.test(x.tag)), JSON.stringify(R.rows));
       if (name === 'both') {
-        ok(`③ ${tag} 머리 줄 = 확정 기한 날짜만(PREP_MAP_B_1213) · 꼬리 = 빈칸(코멘트 한 벌 밖 «확인 필요»는 비움 · PREP_MAP_LINE_1214) · 끝난 일 아님`, R0.vuTag === '' && /^\d+월 \d+일\(.\)$/.test(R0.vuSub) && !R0.vuDone, JSON.stringify([R0.vuNm, R0.vuTag, R0.vuSub, R0.vuDone]));
-        ok(`③ ${tag} 두 줄 꼬리도 한 벌 밖 말은 비움(식전 «확인 필요» → 빈칸 · PREP_MAP_LINE_1214)`, R.rows[0].tag === '' && R.rows[1].tag === '', JSON.stringify(R.rows));
+        ok(`③ ${tag} 머리 줄 = 확정 기한 날짜만(PREP_MAP_B_1213) · 꼬리 = 식전 상태 «확인 필요»(코멘트 한 벌 · PREP_MAP_LINE_1214 3-0 (가)) · 끝난 일 아님`, R0.vuTag === '확인 필요' && /^\d+월 \d+일\(.\)$/.test(R0.vuSub) && !R0.vuDone, JSON.stringify([R0.vuNm, R0.vuTag, R0.vuSub, R0.vuDone]));
+        ok(`③ ${tag} 상태 꼬리는 줄마다(식전 «확인 필요» · 식중 빈칸 · PREP_MAP_LINE_1214 3-0 (가))`, R.rows[0].tag === '확인 필요' && R.rows[1].tag === '', JSON.stringify(R.rows));
         ok(`④ ${tag} 확인서 — 이름 줄 + 영상마다 상태 · 열기`, R.cf && R.cf.vu === 2 && R.cf.p === 1 && R.cf.m === 1 && R.cf.txt.indexOf(nm(MP) + '은 각 영상 화면에서 따로 확정해요.') > -1 && /식전 영상 · 확인해 주세요영상 확인/.test(R.cf.txt) && /식중 영상 · 준비 중이에요이어하기/.test(R.cf.txt), JSON.stringify(R.cf));
       } else if (name === 'done') {
         ok(`③ ${tag} 둘 다 확정 — 머리 줄은 «끝난 일» 안 · 꼬리 없음(«완료»는 한 벌 밖 · PREP_MAP_LINE_1214) · 날짜 없음`, R0.vuDone && R0.vuTag === '' && !R0.vuSub, JSON.stringify([R0.vuNm, R0.vuTag, R0.vuSub, R0.vuDone]));

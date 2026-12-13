@@ -44,6 +44,8 @@ function patch(out, c) { const p = out && out.production; if (!p) return out;
   p.prevideo = { up: true, kind: 'pre', st: '', d: null, consent: true, conf: null, due: plus(c.wed, -7), wed: c.wed };
   p.midvideo = c.mid ? { up: true, kind: 'mid', st: '', d: null, consent: true, conf: null, on: true, len: 4, due: plus(c.wed, -7), wed: c.wed } : { up: true, kind: 'mid', st: '', on: false, len: 0, due: plus(c.wed, -7), wed: c.wed };
   if (c.pvDone) p.prevideo.st = 'done';
+  if (c.tag === 'review') p.prevideo.st = 'review';   // [PREP_MAP_LINE_1214 3-0 (가)] 영상 확인이 손님 차례
+  if (c.tag === 'stale') { p.confirmStale = true; p.confirm = Object.assign({ at: '2026-12-01 10:00' }, p.confirm || {}); }   // 다시 확정
   if (c.inv) { p.tracks = Object.assign({}, p.tracks, { invitation: '완료' }); p.invitation = Object.assign({}, p.invitation, { status: '완료' }); out.invitation = Object.assign({}, out.invitation, { status: '완료' }); }
   return out; }
 const CASES = [];
@@ -52,7 +54,8 @@ CASES.push({ D: 2, inv: false });   // [PREP_MAP_INV_LATE_1213] 마감이 다 �
 CASES.push({ D: 5, inv: true, mid: true, pvDone: true, tag: 'midpast' });   // [PREP_MAP_MID_PAST_1213] 식전 확정 · 식중 지남 → 묶음 머리 «지났어요 …»
 CASES.push({ D: 10, inv: true, mid: true, pvDone: true, tag: 'midopen' });   // 짝: 식중 기한 전 → 날짜 줄
 for (const D of [15, 14, 13, 10, 9, 8, 7, 6, 4, 3, 2]) CASES.push({ D, inv: true });
-CASES.push({ D: 8, inv: true, noRit: true, tag: 'norit' });   // [PREP_MAP_LINE_1214 3-0 00:45] 순서를 하나도 저장 안 한 분 D-8 → «순서 지남»
+CASES.push({ D: 8, inv: true, noRit: true, tag: 'norit' });
+for (const t of ['stale', 'review', 'plain']) CASES.push({ D: 20, inv: true, tag: t });   // [PREP_MAP_LINE_1214 3-1 01:47 · 3-0 (가)] 손님 할 일 신호 둘 · plain = 짝(신호 없음)   // [PREP_MAP_LINE_1214 3-0 00:45] 순서를 하나도 저장 안 한 분 D-8 → «순서 지남»
 for (const c of CASES) c.wed = plus(today, c.D);
 const PORT = 8600 + Math.floor(Math.random() * 90);
 const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--directory', ROOT], { stdio: 'ignore' });
@@ -119,12 +122,17 @@ function expect(R) {
   if (!V.length) { const nx = rest.filter((x) => x.ymd).sort((a, b) => (a.ymd < b.ymd ? -1 : a.ymd > b.ymd ? 1 : a.i - b.i))[0]; if (nx) { V.push(nx); rest.splice(rest.indexOf(nx), 1); } }   // 3-0 22:53 ① 먼 날 = 가장 가까운 마감 줄 하나
   return { V, rest: rest.concat(CF), done };
 }
-const GOLD = 'rgb(184, 154, 117)', SEAL = 'rgb(107, 42, 36)', LIGHT = 'rgb(110, 105, 89)';   // --gold · --seal · --light
+const TEXT = 'rgb(28, 27, 25)', GOLD = 'rgb(184, 154, 117)', SEAL = 'rgb(107, 42, 36)', LIGHT = 'rgb(110, 105, 89)';   // --gold · --seal · --light
 const same = (got, exp) => got.length === exp.length && exp.every((x, i) => got[i].nm === x.nm);
 for (const R of OUT) {
   const tag = `D-${R.D} ${R.W}${R.tag ? ' ' + R.tag : ''}${R.inv ? ' 청첩장 끝' : ''}`;
   ok(`⑤ ${tag} 가로 넘침 0 · 쪽 오류 0`, R.over <= 0 && R.geo.over <= 0 && !R.errs.length, R.over + ' ' + R.geo.over + ' ' + R.errs.join(' | '));
   const X = expect(R);
+  if (['stale', 'review', 'plain'].indexOf(R.tag) > -1) { const cf = find(R, '예식 확인서'), vu = find(R, '상영 영상'), inV = (nm) => R.rows.some((x) => x.nm === nm);
+    if (R.tag === 'stale') ok(`⑦ ${tag} 다시 확정 → 예식 확인서 줄이 접힘 밖 보이는 줄 · 코멘트 «다시 확정» 먹빛 400(하실 일) · «나머지»엔 없음 (3-0 (가) ②③ · 01:48)`, inV('예식 확인서') && cf && cf.tl === '다시 확정' && cf.tlC === TEXT && cf.tlW === '400' && !R.rest.some((x) => x.nm === '예식 확인서') && R.restHidden, JSON.stringify({ rows: R.rows.map((x) => x.nm), cf, hid: R.restHidden }));
+    if (R.tag === 'review') ok(`⑦ ${tag} 영상 확인 필요 → 상영 영상 줄이 보이는 줄 · 코멘트 «확인 필요» 먹빛 400(하실 일) (3-0 (가) ②③ · 01:48)`, inV('상영 영상') && vu && vu.tl === '확인 필요' && vu.tlC === TEXT && vu.tlW === '400', JSON.stringify({ rows: R.rows.map((x) => x.nm), vu }));
+    if (R.tag === 'plain') ok(`⑦ ${tag} 짝: 신호 없으면 확인서 · 영상 줄은 «나머지» 안 · 코멘트 없음`, !inV('예식 확인서') && !inV('상영 영상') && cf && cf.tl === '' && vu && vu.tl === '', JSON.stringify({ rows: R.rows.map((x) => x.nm), cf, vu }));
+    continue; }
   if (R.tag === 'norit') { const g = find(R, '식순'); ok(`⑥ ${tag} 순서를 저장 안 한 분 D-8 식순 줄 하나 = «순서 지남» 진사 · 날짜 글 마감(D-7) (3-0 00:43 ③ · 계약 5조 ①)`, ALL(R).filter((x) => x.nm === '식순').length === 1 && g && g.tl === '순서 지남' && g.tlC === SEAL && g.dt === md(plus(plus(today, R.D), -7)), JSON.stringify(g)); continue; }
   ok(`① ${tag} 보이는 줄 = ${X.V.map((x) => x.nm).join(' · ') || '(없음)'}`, same(R.rows, X.V), JSON.stringify(R.rows.map((x) => x.nm)));
   ok(`① ${tag} 나머지 = ${X.rest.map((x) => x.nm).join(' · ')}`, same(R.rest, X.rest), JSON.stringify(R.rest.map((x) => x.nm)));
@@ -137,7 +145,7 @@ for (const R of OUT) {
   ok(`① ${tag} 줄 밑 설명 0 · 반주 줄 0 · 다른 덩이 0`, R.subs === 0 && !find(R, '축가 반주 음원') && R.extra === 0, `subs=${R.subs} extra=${R.extra}`);
   for (const x of X.V.concat(X.rest)) { const g = find(R, x.nm); if (!g) continue;
     ok(`② ${tag} ${x.nm} 날짜 «${x.ymd ? md(x.ymd) : ''}» · 꼬리 «${x.tail}»${/지남$/.test(x.tail) ? ' · 진사 글자' : ''} · 점 없음`, g.dt === (x.ymd ? md(x.ymd) : '') && g.tl === x.tail && g.late === !!x.late && !g.dot, JSON.stringify({ dt: g.dt, tl: g.tl, late: g.late, dot: g.dot }));
-    if (x.tail) ok(`② ${tag} ${x.nm} 코멘트 색 = ${/지남$/.test(x.tail) ? '진사 #6B2A24 · 500' : '옅은 --light #6E6959 · 400'} (3-0 00:43 ③)`, /지남$/.test(x.tail) ? (g.tlC === SEAL && g.tlW === '500') : (g.tlC === LIGHT && g.tlW === '400'), JSON.stringify({ tlC: g.tlC, tlW: g.tlW })); }
+    if (x.tail) { const lv = /지남$/.test(x.tail) ? ['지남 · 진사 500', SEAL, '500'] : (/^(확인 필요|다시 확정)$/.test(x.tail) ? ['하실 일 · 먹빛 400', TEXT, '400'] : ['알아 두기 · 옅은 400', LIGHT, '400']); ok(`② ${tag} ${x.nm} 코멘트 색 세 단계 = ${lv[0]} (3-0 00:43 ③ · 01:48)`, g.tlC === lv[1] && g.tlW === lv[2], JSON.stringify({ tlC: g.tlC, tlW: g.tlW })); } }
   for (const x of X.done) { const g = find(R, x.nm); if (g) ok(`② ${tag} 끝난 ${x.nm} 꼬리 «${x.doneTail || ''}» · 날짜 없음`, g.dt === '' && g.tl === (x.doneTail || ''), JSON.stringify(g)); }
   for (const g of ALL(R)) if (!/D-\d|까지|남음/.test(g.dt + g.tl)) {} else ok(`② ${tag} ${g.nm} D-n · «까지» · «남음» 없음`, false, g.dt + ' ' + g.tl);
   for (const g of R.rows) ok(`③ ${tag} ${g.nm} 줄 = 단추 하나(안에 단추 0)`, g.tag === 'BUTTON' && g.btns === 0, JSON.stringify({ tag: g.tag, b: g.btns }));
@@ -145,7 +153,7 @@ for (const R of OUT) {
   ok(`⑥ ${tag} 이름 왼쪽 끝 한 자리(CEO 01:10 · 3-0 01:13 세로선)`, R.geo.opened && R.geo.nr.length === 1, JSON.stringify(R.geo.nr));
   ok(`⑥ ${tag} 날짜 오른쪽 끝 한 자리`, R.geo.opened && R.geo.dx.length <= 1, JSON.stringify(R.geo.dx));
   for (const t of R.geo.lt) ok(`⑥ ${tag} ${t.nm} 이름 = 원래 띄어쓰기 그대로 · 왼쪽 정렬 · 글자 칸 없음 · 넘침 없음 (CEO 01:10)`, t.txt === t.nm && t.kids === 0 && /^(left|start)$/.test(t.ta) && t.disp !== 'flex' && !t.over, JSON.stringify(t));
-  const TL1 = ['', '순서 마감', '글 마감', '순서 지남', '반주 음원', '영상 없음', '지남'];
+  const TL1 = ['', '순서 마감', '글 마감', '순서 지남', '반주 음원', '영상 없음', '확인 필요', '다시 확정', '지남'];
   for (const r of R.geo.hh) ok(`⑥ ${tag} ${r.nm} 한 줄 · 줄 높이 56 · 세로 가운데 · 코멘트 «${r.tl}» 한 벌 안 · 날짜 바로 왼쪽 (3-0 00:43 ①③)`, r.h === 56 && r.ai === 'center' && TL1.indexOf(r.tl) > -1 && (!r.tl || !r.dt || (r.tlR <= r.dtL && r.dtL - r.tlR <= 9 && Math.abs(r.tlTop - r.dtTop) <= 2)), JSON.stringify(r));
   const ritN = ALL(R).filter((g) => g.nm === '식순').length;
   if ([20, 8, 5].indexOf(R.D) > -1) ok(`⑥ ${tag} 식순 줄 하나 · 코멘트 단계 «${(X.V.concat(X.rest).find((x) => x.nm === '식순') || {}).tail || '(끝남)'}» (3-0 00:45)`, ritN === 1 && (find(R, '식순') || {}).tl === ((X.V.concat(X.rest).find((x) => x.nm === '식순') || {}).tail || ''), ritN + ' ' + JSON.stringify(find(R, '식순')));
