@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /* ★★[MR_CONSOLE_1129 2026-11-29 대표님 결정 «원곡 그대로 · 가사 빼고 · 잔잔하게»] 당일 콘솔 입장 곡 «멘트 아래» 칩대로 소리를 내나
    ⓪ 식 — assets/mr-center.js 가 시험실(assets/mrlab-c41f-worker.js center()) 과 같은 출력인가(44.1 kHz) · 48 kHz 계수가 다른 길(극점 · 쌍선형)로 낸 4차 버터워스 120 Hz 와 같은가
-   ① 원곡 그대로(mr 없음) — 반주 없음 · 점검 줄 «멘트 아래 · 원곡 그대로»
-   ② 가사 빼고 · 두 분이 올린 곡 + 반주 파일(mumr · a 초부터) — 반주 파일(스테레오)로 · 곡 시각 맞춤(mo = off − a) · H − 0.3 에서 0.3초에 원곡으로 넘어간다(실측) · «멘트 아래 · 가사 빼고»
-   ③ 잔잔하게 · 두 분이 올린 곡 — 실시간 ①(모노) · 버퍼가 식 그대로(HPF(L − R) + LPF((L + R) / 2)) · «멘트 아래 · 잔잔하게»
-   ④ 가사 빼고 · 반주 파일 없음 · mrf.st 'studio' — 실시간 잔잔하게로 · H − 0.3 크로스페이드(실측) · «가사 빼기 · 스튜디오가 만들 것 · 지금은 잔잔하게로»
-   ⑤ 가사 빼고 · 반주 파일이 구간을 못 덮음(a > off) — 실시간 잔잔하게로 · «가사 빼고 반주 없음 · 잔잔하게로»
-   ⑥ 추천 곡 · 가사 빼고 · 받기 실패 — 받기 id 'rec:<k>-ai' · 실시간 잔잔하게로 · «가사 빼고 반주 없음 · 잔잔하게로»
-   ⑦ 추천 곡 · 잔잔하게 · 반주 파일(통째 · 모노) — 받기 id 'rec:<k>-soft' · 파일로(mo = off) · «멘트 아래 · 잔잔하게»
+   ① 원곡 그대로(mr 없음) — 반주 없음 · 점검 줄 «멘트 나올 때 · 그대로»
+   ② 가사 빼고 · 두 분이 올린 곡 + 반주 파일(mumr · a 초부터) — 반주 파일(스테레오)로 · 곡 시각 맞춤(mo = off − a) · H − 0.3 에서 0.3초에 원곡으로 넘어간다(실측) · «멘트 나올 때 · 반주만»
+   ③ 잔잔하게 · 두 분이 올린 곡 — 실시간 ①(모노) · 버퍼가 식 그대로(HPF(L − R) + LPF((L + R) / 2)) · «멘트 나올 때 · 모노»
+   ④ 가사 빼고 · 반주 파일 없음 · mrf.st 'studio' — 실시간 잔잔하게로 · H − 0.3 크로스페이드(실측) · «반주만 · 스튜디오가 만들 것 · 지금은 모노로»
+   ⑤ 가사 빼고 · 반주 파일이 구간을 못 덮음(a > off) — 실시간 잔잔하게로 · «반주 파일 없음 · 모노로»
+   ⑥ 추천 곡 · 가사 빼고 · 받기 실패 — 받기 id 'rec:<k>-ai' · 실시간 잔잔하게로 · «반주 파일 없음 · 모노로»
+   ⑦ 추천 곡 · 잔잔하게 · 반주 파일(통째 · 모노) — 받기 id 'rec:<k>-soft' · 파일로(mo = off) · «멘트 나올 때 · 모노»
    BP_CON=<console.html>(깨 보기) · 종료 코드 0 통과 · 1 실패 · 2 재지 못함 */
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import http from 'node:http'; import vm from 'node:vm'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -93,7 +93,7 @@ try {
   { const c = await open({ src: 'up', fid: FID }); const r = { 준비: [c.ready, c.go], 줄: c.before.line, 칸: lab(c), run: c.s.mr.run };
     console.log('  재 본 값 ①', JSON.stringify(r));
     if (!c.ready || !c.go) { console.log('못 쟀다 — ① 입장 장면이 서지 않았다'); fail++; }
-    else ok('① 원곡 그대로(mr 없음) — 반주 없이 원곡만 · 점검 줄 «멘트 아래 · 원곡 그대로» [MR_CONSOLE_1129]', c.s.mr.run === null && c.before.line === '멘트 아래 · 원곡 그대로' && /0:40 하이라이트 · 받아 둠 · 멘트 아래 · 원곡 그대로/.test(lab(c)) && !c.er.length, r);
+    else ok('① 원곡 그대로(mr 없음) — 반주 없이 원곡만 · 점검 줄 «멘트 나올 때 · 그대로» [MR_CONSOLE_1129]', c.s.mr.run === null && c.before.line === '멘트 나올 때 · 그대로' && /0:40 하이라이트 · 받아 둠 · 멘트 나올 때 · 그대로/.test(lab(c)) && !c.er.length, r);
     await c.cx.close(); }
   { const c = await open({ src: 'up', fid: FID, mr: 'ai', mrf: { fid: MRID, a: 20, b: 40.5, st: 'ok' } }, [{ key: 'mumr', id: MRID, name: '입장 반주 · song-day.wav' }], { [MRID]: MRSEG(20, 40.5) });
     const m = c.s.mr.run, r = { 준비: [c.ready, c.go], 줄: c.before.line, 받기: c.asked, run: m, pl: c.s.pl };
@@ -101,7 +101,7 @@ try {
     console.log('  재 본 값 ②', JSON.stringify(r));
     if (!c.ready || !c.go) { console.log('못 쟀다 — ② 입장 장면 · 반주가 서지 않았다'); fail++; }
     else if (!m) ok('② 가사 빼고 · 반주 파일이 장면에 걸리지 않았다', false, r);
-    else { ok('② 가사 빼고 · 반주 파일 — 파일(스테레오 · 20.5초)로 · 곡 시각 맞춤(mo = off − a) · «멘트 아래 · 가사 빼고» [MR_CONSOLE_1129]', !!m && m.kind === 'ai' && m.file && m.ch === 2 && Math.abs(m.dur - 20.5) < 0.05 && Math.abs(m.mo - (c.s.pl.off - 20)) < 0.01 && c.asked.includes(MRID) && c.before.line === '멘트 아래 · 가사 빼고' && !c.er.length, r);
+    else { ok('② 가사 빼고 · 반주 파일 — 파일(스테레오 · 20.5초)로 · 곡 시각 맞춤(mo = off − a) · «멘트 나올 때 · 반주만» [MR_CONSOLE_1129]', !!m && m.kind === 'ai' && m.file && m.ch === 2 && Math.abs(m.dur - 20.5) < 0.05 && Math.abs(m.mo - (c.s.pl.off - 20)) < 0.01 && c.asked.includes(MRID) && c.before.line === '멘트 나올 때 · 반주만' && !c.er.length, r);
       ok('② 크로스페이드 자리 = 곡 시각 H − 0.3(장면 시각 th − 0.3) [MR_CONSOLE_1129]', txOk(c.s), { tx: m.tx, pl: c.s.pl });
       ok('② H − 0.3 전에는 반주만(원곡 0.01 아래) · 0.3초 뒤 원곡만(반주 0.01 아래) · 가운데 같은 힘(합 제곱 0.9 ~ 1.1)', r.넘김.앞.xo < 0.01 && r.넘김.앞.xm > 0.99 && r.넘김.뒤.xo > 0.99 && r.넘김.뒤.xm < 0.01 && r.넘김.가운데.힘 > 0.9 && r.넘김.가운데.힘 < 1.1, r.넘김); }
     await c.cx.close(); }
@@ -109,30 +109,30 @@ try {
     let d = null; if (m) { const b = await c.pg.evaluate(() => window.__esd.mrBuf(30000)); if (b) { d = { sr: b.sr, 차이: maxd(b.m, centerRef(b.L, b.R, b.sr)), 원곡과: maxd(b.m, b.L) }; } } r.식 = d;
     console.log('  재 본 값 ③', JSON.stringify(r));
     if (!c.ready || !c.go) { console.log('못 쟀다 — ③ 입장 장면 · 잔잔하게가 서지 않았다'); fail++; }
-    else { ok('③ 잔잔하게 · 두 분이 올린 곡 — 실시간 ①(모노 · 파일 받기 없음) · «멘트 아래 · 잔잔하게» · 크로스페이드 H − 0.3 [MR_CONSOLE_1129]', !!m && m.kind === 'soft' && !m.file && m.ch === 1 && Math.abs(m.mo - c.s.pl.off) < 0.01 && txOk(c.s) && c.before.line === '멘트 아래 · 잔잔하게' && c.asked.length === 1 && !c.er.length, r);
+    else { ok('③ 잔잔하게 · 두 분이 올린 곡 — 실시간 ①(모노 · 파일 받기 없음) · «멘트 나올 때 · 모노» · 크로스페이드 H − 0.3 [MR_CONSOLE_1129]', !!m && m.kind === 'soft' && !m.file && m.ch === 1 && Math.abs(m.mo - c.s.pl.off) < 0.01 && txOk(c.s) && c.before.line === '멘트 나올 때 · 모노' && c.asked.length === 1 && !c.er.length, r);
       ok('③ 실시간 잔잔하게 버퍼 = HPF(L − R) + LPF((L + R) / 2) · 4차 버터워스 120 Hz(차이 1e-5 아래 · 원곡과는 다른 소리) [MR_CENTER_ONE]', d && d.차이 < 1e-5 && d.원곡과 > 0.05, d); }
     await c.cx.close(); }
   { const c = await open({ src: 'up', fid: FID, mr: 'ai', mrf: { st: 'studio' } }); const m = c.s.mr.run, r = { 준비: [c.ready, c.go], 줄: c.before.line, 칸: lab(c), run: m };
     if (c.ready && c.go && m) r.넘김 = await cross(c);
     console.log('  재 본 값 ④', JSON.stringify(r));
     if (!c.ready || !c.go) { console.log('못 쟀다 — ④ 입장 장면이 서지 않았다'); fail++; }
-    else ok('④ 가사 빼고 · 반주 파일 없음(스튜디오가 만들 것) — 실시간 잔잔하게로 · H − 0.3 에서 원곡으로(실측) · «가사 빼기 · 스튜디오가 만들 것 · 지금은 잔잔하게로» [MR_CONSOLE_1129]', !!m && m.kind === 'soft' && !m.file && txOk(c.s) && r.넘김.앞.xm > 0.99 && r.넘김.뒤.xo > 0.99 && r.넘김.뒤.xm < 0.01 && c.before.line === '가사 빼기 · 스튜디오가 만들 것 · 지금은 잔잔하게로' && lab(c).includes(c.before.line) && !c.er.length, r);
+    else ok('④ 가사 빼고 · 반주 파일 없음(스튜디오가 만들 것) — 실시간 잔잔하게로 · H − 0.3 에서 원곡으로(실측) · «반주만 · 스튜디오가 만들 것 · 지금은 모노로» [MR_CONSOLE_1129]', !!m && m.kind === 'soft' && !m.file && txOk(c.s) && r.넘김.앞.xm > 0.99 && r.넘김.뒤.xo > 0.99 && r.넘김.뒤.xm < 0.01 && c.before.line === '반주만 · 스튜디오가 만들 것 · 지금은 모노로' && lab(c).includes(c.before.line) && !c.er.length, r);
     await c.cx.close(); }
   { const c = await open({ src: 'up', fid: FID, mr: 'ai', mrf: { fid: MRID, a: 30, b: 40.5, st: 'ok' } }, [{ key: 'mumr', id: MRID, name: '입장 반주 · song-day.wav' }], { [MRID]: MRSEG(30, 40.5) });
     const m = c.s.mr.run, r = { 준비: [c.ready, c.go], 줄: c.before.line, mr: c.s.mr.st, run: m, off: c.s.pl && c.s.pl.off };
     console.log('  재 본 값 ⑤', JSON.stringify(r));
     if (!c.ready || !c.go) { console.log('못 쟀다 — ⑤ 입장 장면이 서지 않았다'); fail++; }
-    else ok('⑤ 가사 빼고 · 반주 파일이 음악 시작 ~ H 를 못 덮음(a 30 > off) — 실시간 잔잔하게로 · «가사 빼고 반주 없음 · 잔잔하게로» [MR_CONSOLE_1129]', c.s.mr.st === 'ok' && !!m && m.kind === 'soft' && !m.file && txOk(c.s) && c.before.line === '가사 빼고 반주 없음 · 잔잔하게로' && !c.er.length, r);
+    else ok('⑤ 가사 빼고 · 반주 파일이 음악 시작 ~ H 를 못 덮음(a 30 > off) — 실시간 잔잔하게로 · «반주 파일 없음 · 모노로» [MR_CONSOLE_1129]', c.s.mr.st === 'ok' && !!m && m.kind === 'soft' && !m.file && txOk(c.s) && c.before.line === '반주 파일 없음 · 모노로' && !c.er.length, r);
     await c.cx.close(); }
   { const c = await open({ src: 'rec', k: 'r4', mr: 'ai' }); const m = c.s.mr.run, r = { 준비: [c.ready, c.go], 줄: c.before.line, 받기: c.asked, mr: c.s.mr.st, run: m };
     console.log('  재 본 값 ⑥', JSON.stringify(r));
     if (!c.ready || !c.go) { console.log('못 쟀다 — ⑥ 추천 곡 입장 장면이 서지 않았다'); fail++; }
-    else ok("⑥ 추천 곡 · 가사 빼고 · 받기 실패 — 받기 id 'rec:r4-ai' · 실시간 잔잔하게로 · «가사 빼고 반주 없음 · 잔잔하게로» [MR_CONSOLE_1129]", c.asked.includes('rec:r4') && c.asked.includes('rec:r4-ai') && c.s.mr.st === 'fail' && !!m && m.kind === 'soft' && !m.file && txOk(c.s) && c.before.line === '가사 빼고 반주 없음 · 잔잔하게로' && !c.er.length, r);
+    else ok("⑥ 추천 곡 · 가사 빼고 · 받기 실패 — 받기 id 'rec:r4-ai' · 실시간 잔잔하게로 · «반주 파일 없음 · 모노로» [MR_CONSOLE_1129]", c.asked.includes('rec:r4') && c.asked.includes('rec:r4-ai') && c.s.mr.st === 'fail' && !!m && m.kind === 'soft' && !m.file && txOk(c.s) && c.before.line === '반주 파일 없음 · 모노로' && !c.er.length, r);
     await c.cx.close(); }
   { const MONO = wav(SEC, 196, 22050).toString('base64'); const c = await open({ src: 'rec', k: 'r4', mr: 'soft' }, [], { 'rec:r4-soft': MONO }); const m = c.s.mr.run, r = { 준비: [c.ready, c.go], 줄: c.before.line, 받기: c.asked, run: m };
     console.log('  재 본 값 ⑦', JSON.stringify(r));
     if (!c.ready || !c.go) { console.log('못 쟀다 — ⑦ 추천 곡 입장 장면이 서지 않았다'); fail++; }
-    else ok("⑦ 추천 곡 · 잔잔하게 · 반주 파일(통째) — 받기 id 'rec:r4-soft' · 파일로(곡 시각 그대로 mo = off) · «멘트 아래 · 잔잔하게» [MR_CONSOLE_1129]", c.asked.includes('rec:r4-soft') && !!m && m.kind === 'soft' && m.file && Math.abs(m.mo - c.s.pl.off) < 0.01 && Math.abs(m.dur - SEC) < 0.1 && txOk(c.s) && c.before.line === '멘트 아래 · 잔잔하게' && !c.er.length, r);
+    else ok("⑦ 추천 곡 · 잔잔하게 · 반주 파일(통째) — 받기 id 'rec:r4-soft' · 파일로(곡 시각 그대로 mo = off) · «멘트 나올 때 · 모노» [MR_CONSOLE_1129]", c.asked.includes('rec:r4-soft') && !!m && m.kind === 'soft' && m.file && Math.abs(m.mo - c.s.pl.off) < 0.01 && Math.abs(m.dur - SEC) < 0.1 && txOk(c.s) && c.before.line === '멘트 나올 때 · 모노' && !c.er.length, r);
     await c.cx.close(); }
 } catch (e) { console.log('못 쟀다 —', String(e && e.stack || e).slice(0, 500)); fail++; }
 await br.close(); srv.close();

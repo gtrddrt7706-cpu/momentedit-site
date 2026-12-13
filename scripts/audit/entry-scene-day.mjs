@@ -34,7 +34,7 @@ function wav(sec, hook) { const sr = 22050, n = sr * sec, b = Buffer.alloc(44 + 
   let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647 - 0.5; };
   for (let i = 0; i < n; i++) { const t = i / sr, a = t >= hook ? 0.45 * ((t % 0.5) < 0.06 ? 1 : 0.35) : 0.05; const v = a * (Math.sin(2 * Math.PI * 220 * t) * 0.6 + Math.sin(2 * Math.PI * 330 * t) * 0.3 + rnd() * 0.2); b.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(v * 32767))), 44 + i * 2); }
   return b.toString('base64'); }
-const MR0 = ' · 멘트 아래 · 원곡 그대로';   /* ★[MR_CONSOLE_1129 2026-11-29] 점검 줄에 «멘트 아래» 소리가 붙는다 — 이 검사의 곡은 mr 이 없어 원곡 그대로(세 칩 · 대체는 entry-mr-console 이 잰다) */
+const MR0 = ' · 멘트 나올 때 · 그대로';   /* ★[MR_CONSOLE_1129 2026-11-29] 점검 줄에 «멘트 아래» 소리가 붙는다 — 이 검사의 곡은 mr 이 없어 원곡 그대로(세 칩 · 대체는 entry-mr-console 이 잰다) */
 const SHORT = '';   /* ★[ESD_DAY_1106 · WALK_HALF_1106] 걷기 절반으로 콘솔 ESD_NEED 180 → 90 — 150초 곡 · 하이라이트 40초 → 뒤 110초 ≥ 90 이라 «곡 길이 모자람»이 붙지 않는다(이름표는 그대로 그려진다 · 옛 꼬리 «· 곡 길이 모자람 · 곡이 끝나면 피아노가 이어요») · 모자람 갈래는 1c 가 하이라이트 70초(뒤 80초)로 대조한다 */   // [BGM_SEG8_1023 ENTRY_SHORT] 150초 곡 · 하이라이트 40초 → 뒤 110초
 const SONG = wav(150, 40), FID = 'SONGID0123456789abcd';
 const S_OK = { course: 'open', entry: 'A', entryVoice: 'nar', mu: { src: 'up', name: 'song-day', t: '시험 곡', a: '', dur: 150, hook: 40, typed: null, sid: 'x1', fid: FID } };
