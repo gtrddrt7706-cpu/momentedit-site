@@ -274,6 +274,7 @@ function adminCall(token, fn, args) { _gsr_();
         // [REC_ADMIN] 두 분 목소리 — 관리 화면 목록 · 들어 보기 · 확인 ✓ / 당일 콘솔 미리 받기(80_production)
       adminNotifyText: adminNotifyText,   // [ADM_AC5]
       adminRebookOk: adminRebookOk,
+      adminMcAck: adminMcAck,   // [MC_FRIEND_1205] «사회 대본 전달 확인» — 화이트리스트에 없으면 큐 단추가 «알 수 없는 요청»으로 죽는다
       adminDnMake: adminDnMake,   // [DN_ADMIN_1204] 성혼 선언 이름판 만들기(스튜디오에서만 · 스위치 DN_NAME)   // [REBOOK_OK_BTN_1130] 취소된 고객 «다시 예약 허용» 켜기 · 끄기
       adminErrLog: adminErrLog,   // [ERR_CODE_GAS] 오류기록 — 고객 상세 «최근 실패» · 검색창의 사고번호(95_notify)
       /* ★★[CONTACT_FIX] 여기 등록을 빠뜨리면 화면·서버를 다 만들어도 기능이 통째로 죽는다 —
@@ -1023,6 +1024,19 @@ function adminHome() {
         }
       } catch (e) {}   // 한 고객의 깨진 초안이 홈 전체를 막지 않게
     }
+    /* ★[MC_FRIEND_1205 J-1205-03] 지인 사회자 · D-7 ~ 예식 전날 · 아직 «확인했음» 없음 → «사회 대본 전달 확인» 한 줄(예식이 지나면 사라진다)
+       값 판정은 _mcFriendOf_ 한 곳(80_production · MC_FRIEND_VALUES) · 확인 기록 = 스크립트 속성 MCACK_<코드>(확인한 날짜 하나) */
+    if (!isSnap && STAGE_EXCEPTIONS.indexOf(stage) === -1) {
+      try {
+        if (_mcFriendOf_(draft.ritualDraft)) {
+          var _mcW = _ymdOf(cget(rv, '예식일')) || _ymdOf(draft.base && draft.base.weddingDate),   // _mcWedOf_ 와 같은 차례(확인 단추 · 대본 링크와 같은 날)
+               _mcD = _mcW ? _dayDiff(_mcW, today) : null;
+          if (_mcD != null && _mcD >= 1 && _mcD <= 7 && !_mcAckOk_(_pmProps()['MCACK_' + code], _mcW))
+            pushQ({ code: code, names: names, product: product, kind: '사회대본확인', sub: '지인 사회자 · 예식 D-' + _mcD + ' · 두 분이 사회자께 대본 링크를 전했는지 확인해 주세요',
+              badge: { level: 'yellow', text: 'D-' + _mcD }, _urgent: false, _stage: 6, _wait: _mcW });
+        }
+      } catch (e) {}   // 한 고객의 깨진 초안이 홈 전체를 막지 않게
+    }
     var consultYmd = _ymdOf(bk ? bget(bk, '선택날짜') : '');
     var bookingStatus = bk ? String(bget(bk, '상태') || '').trim() : '';
     var bookingLocked = (bookingStatus === ST.APPROVED || bookingStatus === ST.CONFIRMED);   // 예약이 실제 승인/확정됨. 현재단계(최고수위)와 별개 — 미승인(신청·시간선택·변경제안) 예약엔 시착 안내 안 띄움
@@ -1577,6 +1591,14 @@ function adminDetail(code) {
   // product-aware 카드 세트 — 스냅은 시착·제작(청첩장) 없음
   d.cards = isSnap ? ['consult', 'contract', 'payment', 'result']
                    : ['consult', 'fitting', 'contract', 'payment', 'production', 'result'];
+  /* ★[MC_FRIEND_1205 J-1205-03] 관리 상세 «진행: 지인 사회자 · 이름» · 대본 전달 확인 — 값 판정은 서버 한 곳(_mcFriendOf_) · 화면은 d.mc 만 읽는다 */
+  try {
+    var _mcDr = _prodLoad(cust) || {}, _mcRd = _mcDr.ritualDraft;
+    if (_mcFriendOf_(_mcRd)) {
+      var _mcWd = _mcWedOf_(cust, _mcDr), _mcAk = String(PropertiesService.getScriptProperties().getProperty('MCACK_' + code) || '');
+      d.mc = { friend: true, name: _mcNameOf_(_mcRd), ack: _mcAckOk_(_mcAk, _mcWd) ? _ymdOf(_mcAk) : '', closesAt: _mcClosesAt_(_mcWd) };
+    }
+  } catch (e) {}   // 깨진 초안이 상세를 막지 않게
 
   // 동의기록(proof) — 시착·계약(version·금액·termsHash·시각). 마이페이지 비노출분.
   var consent = _parseJsonSafe(cust.get('동의기록'));
