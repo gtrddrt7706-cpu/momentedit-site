@@ -11,7 +11,7 @@
 
   var Q = [
     { id:'mc', q1:'예식 진행은', q2:'어떻게 할까요?', help:'고르신 대로 식순과 준비할 일을 맞춰 둘게요.', multi:false, opts:[
-      { id:'voice', label:'모먼트 에디트 안내 목소리', sub:'차분한 목소리가 순서마다 안내해요. 따로 준비하실 건 없어요.' },
+      { id:'voice', label:'모먼트 에디트 안내 목소리', sub:'차분한 목소리가 순서마다 안내해요.\n따로 준비하실 건 없어요.' },   // ★[FITO_VOICE_LINE_1213 2-0 17:58] 문장마다 줄 나누기(\n → 줄바꿈)
       { id:'friend', label:'지인 사회자와 함께', sub:'두 분 식순에 맞춘 사회 대본을 드려요. 추가 요금은 없어요.' } ] },
     { id:'order', q1:'꼭 넣고 싶은 순서를', q2:'골라 주세요', help:'여럿 고르실 수 있어요. 기본 식순에 있는 순서에 «추천»을 달아 두었어요.', multi:true, opts:[
       { id:'vow', label:'성혼 선언', sub:'기본 식순에 있어요', short:'성혼 선언' },
@@ -181,7 +181,7 @@
       var o = q.opts[j], on = cur.indexOf(o.id) >= 0, isRec = rec.indexOf(o.id) >= 0;
       opts += '<button type="button" class="fito-opt" role="' + (q.multi ? 'checkbox' : 'radio') + '" aria-checked="' + (on ? 'true' : 'false') + '" data-o="' + esc(o.id) + '">' +
         '<span class="fito-mk">' + CHECK + '</span>' +
-        '<span class="fito-tx"><span class="fito-lb">' + esc(o.label) + '</span>' + (o.sub ? '<span class="fito-sub">' + esc(o.sub) + '</span>' : '') + '</span>' +
+        '<span class="fito-tx"><span class="fito-lb">' + esc(o.label) + '</span>' + (o.sub ? '<span class="fito-sub">' + esc(o.sub).replace(/\n/g, '<br>') + '</span>' : '') + '</span>' +
         (isRec ? '<span class="fito-rec">추천</span>' : '') + '</button>';
     }
     var col = paint('<div class="fito-sc fito-q">' +
