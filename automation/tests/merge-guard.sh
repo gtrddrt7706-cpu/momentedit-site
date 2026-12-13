@@ -26280,7 +26280,7 @@ fi
 chk '<script src="/assets/mc-mode.js"></script><!-- .HOME_VOICE_MC_1213' index.html 1   # ★[HOME_VOICE_MC_1213 2-0 17:12] 홈 끝 문장이 ME_MC.ON 을 따르려면 mc-mode.js 가 «안내 목소리» 인라인보다 먼저 실려야 한다
 chk 'data-src="/assets/audio/home/home-listen-entry.mp3"><i class="tri" aria-hidden="true"></i><span class="lb">예식 소리 들어 보기</span><span class="dur">0:25</span>' index.html 1   # ★HOME_VOICE_ENTRY_1213 입장 소리 자리 · 165 핀은 이 결정으로 은퇴
 nochk 'narration/137_narr-open.mp3"><i class="tri"' index.html
-chk '<p class="what">신랑 신부 입장 — 안내 목소리와 음악이 함께 나와요.</p>' index.html 1   # HOME_VOICE_ENTRY_1213
+chk '<p class="what">신랑 신부 입장 · 안내 목소리와 음악이 함께 나와요.</p>' index.html 1   # HOME_VOICE_ENTRY_1213
 
 # ── 2026-12-13 7-0 · 3-0 실측(saveFit 가짜 토큰 시험이 S3 관리자 메일 한 통 · 하루 한 통 규칙이라 그날 진짜 S3 메일을 막음) — 꺼진 기능 스위치 답은 기록만 · 메일 없음
 chk "if (!_probe && (n === 9 || (n === 3 && ec !== 'V3' && !_off) ||" automation/platform/95_notify.gs 1   # [ERR_SWITCH_OFF_QUIET] [ERR_PROBE_QUIET]
