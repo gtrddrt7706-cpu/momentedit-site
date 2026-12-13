@@ -888,7 +888,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 <script src="/assets/narration-pad.js"></script><!-- [KNOBS_1031] 나레이션 앞뒤 무음 표(쉼 = 말끝 → 말머리) -->
 <script src="/assets/ritual-story.js"></script>
 <script src="/assets/bgm-picks.js"></script><!-- [BGM_PICKS_1023] 구간 음악 추천 곡(콘솔만 싣는다 · 고객 화면은 싣지 않는다) -->
-<script src="/assets/rec-process.js?v=1007u"></script><script src="/assets/entry-scene.js?v=1213sw"></script><script src="/assets/mr-center.js?v=1129a"></script><!-- [MR_CONSOLE_1129] 입장 곡 «잔잔하게»(① 가운데 소리 지우기) 식 한 곳 --><!-- [ENTRY_SCENE_DAY] 입장 음악 — 식순 화면과 같은 계산(entry-scene.js) · 소리 크기(rec-process.js) -->
+<script src="/assets/rec-process.js?v=1007u"></script><script src="/assets/entry-scene.js?v=1214ss"></script><script src="/assets/mr-center.js?v=1129a"></script><!-- [MR_CONSOLE_1129] 입장 곡 «잔잔하게»(① 가운데 소리 지우기) 식 한 곳 --><!-- [ENTRY_SCENE_DAY] 입장 음악 — 식순 화면과 같은 계산(entry-scene.js) · 소리 크기(rec-process.js) -->
 <script src="/assets/rite-pack.js?v=1205ds"></script><!-- ★[RITE_PACK_1130] 예식 팩(③-3 오프라인) · 스위치 ?rpk=1 · 설계 docs/handoff/rite-pack-design.md -->
 <script>
 (function(){
@@ -1841,7 +1841,9 @@ function esdReady(c){ return !!(esdMain(c) && esdWant() && ESD.Sg && ESD.V0 && E
      대체: 반주 파일이 없음 · 받지 못함 · 음악 시작 ~ H 를 덮지 못함 → 그 자리에서 원곡으로 «잔잔하게»를 만든다(멘트 구간만 · 오프라인 한 번) · 원곡이 한 채널이면 원곡 그대로.
      반주도 원곡과 같은 장면 곡선(eg) · 곡 크기(mg) · 덕킹(dk) · 리미터 아래로 들어간다 · 검사 scripts/audit/entry-mr-console.mjs */
 var ESD_MR_XF = 0.3;
-function esdMrWant(){ var m = String((S && S.mu && S.mu.mr) || ''); return (m === 'ai' || m === 'soft') ? m : 'orig'; }
+/* ★★[MR_DEF_AI_1214 CEO 12/13 22:39 D1] 안 고르면(S.mu.mr 없음) 추천 곡 = 반주만 · 연주곡(ESD_NOVOC = entry-music.js MU_NOVOC 과 같은 표) = 그대로 · 올린 곡 = 모노 — 식순 화면 mrEff 와 같은 판정 · 종전 안 고르면 그대로 */
+var ESD_NOVOC = { r3: 1 };
+function esdMrWant(){ var mu = (S && S.mu) || {}, m = String(mu.mr || ''); if (m === 'ai' && mu.src === 'rec' && ESD_NOVOC[mu.k]) return 'orig'; if (m === 'ai' || m === 'soft' || m === 'orig') return m; return mu.src === 'rec' ? (ESD_NOVOC[mu.k] ? 'orig' : 'ai') : 'soft'; }
 function esdMrPrep(){ var X = ESD.mrCtx, mu = (S && S.mu) || {}, w = esdMrWant(), mrf = (mu.mrf && typeof mu.mrf === 'object') ? mu.mrf : {}, id = '', own = false;
   if (!X || !esdWant() || ESD.st !== 'ok' || !ESD.Sg) return;
   if (w !== 'orig') { try { esdMrLive(null); } catch (e) {} }   /* 대체(실시간 잔잔하게)는 미리 만들어 둔다 — GO 순간에 셈하지 않게 */

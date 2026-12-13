@@ -90,10 +90,21 @@ const cross = async (c) => { const tx = c.s.mr.run.tx, at = async (x) => { await
 const txOk = (s) => { const r = s.mr.run, p = s.pl; return !!(r && p && Math.abs(r.tx - (p.th - 0.3)) < 0.01 && Math.abs(p.off + (r.tx - p.tm) - (p.H - 0.3)) < 0.01); };
 const lab = (c) => String(c.before.lab || '');
 try {
-  { const c = await open({ src: 'up', fid: FID }); const r = { 준비: [c.ready, c.go], 줄: c.before.line, 칸: lab(c), run: c.s.mr.run };
+  /* ★[MR_DEF_AI_1214 CEO 12/13 22:39 D1] 안 고르면(mr 없음) 올린 곡 = 모노(그 자리) · 추천 곡 = 반주만 — ① 은 «그대로»를 고른 판(mr orig)으로 · ①b · ①c 가 안 고른 판 */
+  { const c = await open({ src: 'up', fid: FID }); const m = c.s.mr.run, r = { 준비: [c.ready, c.go], 줄: c.before.line, 칸: lab(c), run: m };
+    console.log('  재 본 값 ①b', JSON.stringify(r));
+    if (!c.ready || !c.go) { console.log('못 쟀다 — ①b 입장 장면이 서지 않았다'); fail++; }
+    else ok('①b [MR_DEF_AI_1214] 안 고름 · 올린 곡 — 그 자리 모노(반주 파일 받기 없음) · 점검 줄 «멘트 나올 때 · 모노»', !!m && m.kind === 'soft' && !m.file && c.before.line === '멘트 나올 때 · 모노' && !c.er.length, r);
+    await c.cx.close(); }
+  { const c = await open({ src: 'rec', k: 'r4' }); const r = { 준비: [c.ready, c.go], 줄: c.before.line, 받기: c.asked };
+    console.log('  재 본 값 ①c', JSON.stringify(r));
+    if (!c.ready || !c.go) { console.log('못 쟀다 — ①c 입장 장면이 서지 않았다'); fail++; }
+    else ok("①c [MR_DEF_AI_1214] 안 고름 · 추천 곡 — 반주 파일 받기 'rec:r4-ai'(반주만)", c.asked.includes('rec:r4-ai') && !c.er.length, r);
+    await c.cx.close(); }
+  { const c = await open({ src: 'up', fid: FID, mr: 'orig' }); const r = { 준비: [c.ready, c.go], 줄: c.before.line, 칸: lab(c), run: c.s.mr.run };
     console.log('  재 본 값 ①', JSON.stringify(r));
     if (!c.ready || !c.go) { console.log('못 쟀다 — ① 입장 장면이 서지 않았다'); fail++; }
-    else ok('① 원곡 그대로(mr 없음) — 반주 없이 원곡만 · 점검 줄 «멘트 나올 때 · 그대로» [MR_CONSOLE_1129]', c.s.mr.run === null && c.before.line === '멘트 나올 때 · 그대로' && /0:40 하이라이트 · 받아 둠 · 멘트 나올 때 · 그대로/.test(lab(c)) && !c.er.length, r);
+    else ok('① 원곡 그대로(mr orig) — 반주 없이 원곡만 · 점검 줄 «멘트 나올 때 · 그대로» [MR_CONSOLE_1129]', c.s.mr.run === null && c.before.line === '멘트 나올 때 · 그대로' && /0:40 하이라이트 · 받아 둠 · 멘트 나올 때 · 그대로/.test(lab(c)) && !c.er.length, r);
     await c.cx.close(); }
   { const c = await open({ src: 'up', fid: FID, mr: 'ai', mrf: { fid: MRID, a: 20, b: 40.5, st: 'ok' } }, [{ key: 'mumr', id: MRID, name: '입장 반주 · song-day.wav' }], { [MRID]: MRSEG(20, 40.5) });
     const m = c.s.mr.run, r = { 준비: [c.ready, c.go], 줄: c.before.line, 받기: c.asked, run: m, pl: c.s.pl };
