@@ -79,7 +79,7 @@ curl -fsSLo /tmp/me-install.sh https://raw.githubusercontent.com/gtrddrt7706-cpu
 
 ## 맥 전용 줄 · 공식 문서 근거표 (12/5 첫 판 · 12/12 에 빈칸 채움)
 
-이 방에서 `support.apple.com` · `docs.github.com` 은 열리지 않았고, Apple 옛 man 페이지 주소는 404 였다. 원문을 받아 인용한 것만 «확인», 못 단 칸은 «미확인»(COO 12/05 15:53).
+이 방에서 `support.apple.com` · `docs.github.com` 은 열리지 않았고, Apple 옛 man 페이지 주소는 404 였다. 원문을 받아 인용한 것만 «확인», 못 단 칸은 «미확인»(COO 12/05 15:53). ★[MACMINI_EVIDENCE_1213] 12/13 4-1 이 공식 문서 · 원본 코드로 다시 채움 — 남은 미확인은 맥에서만 볼 수 있는 두 줄(launchctl 새 하위 명령 · sysadminctl/createhomedir).
 
 | 줄 | 근거 | 상태 |
 |---|---|---|
@@ -88,13 +88,13 @@ curl -fsSLo /tmp/me-install.sh https://raw.githubusercontent.com/gtrddrt7706-cpu
 | 토큰을 `ACTIONS_RUNNER_INPUT_TOKEN` 환경 변수로 | actions/runner `CommandSettings.cs`: `string envPrefix = "ACTIONS_RUNNER_INPUT_";` | 앞머리 확인 · `TOKEN` 이름 맞춤은 12/12(Constants 파일) |
 | 러너 묶음 SHA-256 | 공식 릴리스 본문 `<!-- BEGIN SHA osx-arm64 -->…<!-- END SHA osx-arm64 -->`(v2.338.2 · 2026-10-26) | 확인(12/5) |
 | `runsvc.sh` 가 러너 서비스 본체를 띄움 | actions/runner `src/Misc/layoutbin/runsvc.sh`(Node 24) | 확인(12/5) |
-| GitHub 기본 `svc.sh` 는 macOS 에서 LaunchAgent(로그인해야 돎) | GitHub Docs «Configuring the self-hosted runner application as a service»(macOS) | 미확인(12/12 다시) |
-| 자체 러너는 비공개 저장소에만 권장 · 등록 토큰 약 1시간 | GitHub Docs «About self-hosted runners» · 러너 추가 화면 | 미확인(12/12 다시) |
-| `pmset -a sleep 0 disksleep 0 autorestart 1` | pmset(1) — Apple man 페이지(맥에서 `man pmset`) | 미확인(12/12 다시) |
-| `launchctl bootstrap / bootout / print system/…` | launchctl(1) — `man launchctl` | 미확인(12/12 다시) |
-| `com.apple.SoftwareUpdate` 키 다섯 | Apple Device Management «SoftwareUpdate» 페이로드 · Apple Platform Deployment | 미확인(12/12 다시) |
-| `sysadminctl -addUser / -deleteUser` · `createhomedir` · `dscl … IsHidden 1` | Apple Platform Deployment · support «Hide a user account» | 미확인(12/12 다시) |
-| FileVault 켜짐 → 재부팅 뒤 잠금 화면에서 기다림(데몬은 잠금이 풀린 뒤 시작) | Apple Platform Security «FileVault» | 미확인(12/12 다시 · 12/21 재부팅 시험으로도 확인) |
+| GitHub 기본 `svc.sh` 는 macOS 에서 LaunchAgent(로그인해야 돎) | actions/runner `src/Misc/layoutbin/darwin.svc.sh.template`: `LAUNCH_PATH="${HOME}/Library/LaunchAgents"` · `launchctl load -w` (main · 12/13 받음 · 파일 지문 4b03b3bec00f) · GitHub Docs «Configuring … as a service» 본문은 «default launchd service configuration»까지만 적음 | 확인(12/13 · 4-1 · 원본 코드) |
+| 자체 러너는 비공개 저장소에만 권장 · 등록 토큰 약 1시간 | GitHub Docs «Adding self-hosted runners»: 자체 러너는 비공개 저장소에만 쓰라고 권함 · 토큰 «expires after one hour» · «Secure use reference»: «self-hosted runners should almost never be used for public repositories» | 확인(12/13 · 4-1) |
+| `pmset -a sleep 0 disksleep 0 autorestart 1` | pmset(1) 원본 — apple-oss-distributions/PowerManagement `pmset/pmset.1`(main · 12/13 받음 · 지문 2c197bfcaec6): `sleep` · `disksleep` · `autorestart` 인자와 `-a`(모든 전원) | 확인(12/13 · 4-1 · 원본 man) |
+| `launchctl bootstrap / bootout / print system/…` | launchctl(1) — 공개 원본(apple-oss-distributions/launchd `man/launchctl.1`)은 옛 판이라 `bootstrap` · `bootout` 하위 명령이 없음(12/13 4-1 확인) → 맥에서 `man launchctl` 로만 확인 가능 | 미확인(12/20 맥에서 `man launchctl` 한 번 · mock 29/29 는 흉내) |
+| `com.apple.SoftwareUpdate` 키 다섯 | apple/device-management `mdm/profiles/com.apple.SoftwareUpdate.yaml`(release · 12/13 받음 · 지문 caa06a6930bc): `AutomaticallyInstallMacOSUpdates` · `CriticalUpdateInstall` · `AutomaticDownload` · `AutomaticCheckEnabled` · `ConfigDataInstall` 다섯 모두 정의됨 · install.sh 3단계 `SU_WANT` 와 이름 같음 | 확인(12/13 · 4-1 · 키 이름) |
+| `sysadminctl -addUser / -deleteUser` · `createhomedir` · `dscl … IsHidden 1` | `dscl . create /Users/… IsHidden 1` = Apple 지원 «Hide a user account in macOS»(support.apple.com/en-us/102099 · 보관 문서)의 명령 그대로 · `sysadminctl` · `createhomedir` 는 공개 설명서 없음 | IsHidden 확인(12/13 · 4-1) · sysadminctl · createhomedir 미확인(12/20 맥에서 `sysadminctl -h` · `man createhomedir`) |
+| FileVault 켜짐 → 재부팅 뒤 잠금 화면에서 기다림(데몬은 잠금이 풀린 뒤 시작) | Apple Platform Security «Volume encryption with FileVault in macOS»: «After a user turns on FileVault on a Mac, their credentials are required during the boot process.» | 확인(12/13 · 4-1 · 문서) · 데몬 시작 때는 12/21 재부팅 시험으로 |
 
 ## 시험 결과 (12/5 · 이 방)
 
