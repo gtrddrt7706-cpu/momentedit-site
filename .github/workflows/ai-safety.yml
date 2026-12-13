@@ -10,7 +10,7 @@ name: AI 안전점검(일일 백업)
 
 on:
   schedule:
-    - cron: '0 0 * * *'   # 매일 00:00 UTC = 09:00 KST
+    - cron: '11 0 * * *'   # 매일 00:11 UTC = 09:11 KST (정각 몰림 피함 · CRON_OFFHOUR_1214)
   workflow_dispatch: {}
 
 jobs:
