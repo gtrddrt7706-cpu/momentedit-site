@@ -26218,6 +26218,19 @@ chk '참석 여부는 청첩장에서 받지 않아요.' assets/advisor-kb.js 1
 nochk '재촬영 관련 안내는 상담에서 도와드립니다.' assets/advisor-kb.js
 nochk '공간 견학·사전 방문 관련 안내는 상담에서 도와드립니다.' assets/advisor-kb.js
 nochk '- 외부 음식 반입, 휠체어' api/_kb.js
+# ★[HOME_VOICE_1213 2-0 12/13 16:38 · 대표님 16:24 시안 A] 홈 «안내 목소리» 섹션 · 글 한 글자도 바꾸지 말 것 · FAQ 낱말 «안내 음성» → «안내 목소리»(index 7078 · JSON-LD · advisor-kb extra-host · time-mc)
+chk 'HOME_VOICE_1213' index.html 3
+chk '안내 목소리로 진행하는 결혼식<span class="opt">지인 사회자도 고르실 수 있어요</span>' index.html 1
+chk '순서마다 미리 준비한 목소리가 하객께 다음 순서를 알려 드리고, 음악과 현장 동선은 스튜디오가 맞춰요.' index.html 1
+chk '<li>입장</li><li>혼인 서약</li><li>성혼 선언</li><li>부모님께 인사</li>' index.html 1
+chk 'data-faq-open="faq-mc"' index.html 1
+chk 'id="faq-mc"' index.html 1
+chk '<strong>미리 준비한 안내 목소리</strong>로 진행하고' index.html 1
+nochk '안내 목소리</strong>으로' index.html
+chk '기본은 미리 준비한 안내 목소리로' index.html 1
+chk '기본은 미리 준비한 안내 목소리로' assets/advisor-kb.js 2
+nochk '기본은 미리 준비한 안내 음성으로' assets/advisor-kb.js
+nochk '장내 방송' index.html
 # ── 2026-12-13 3-10 · J-1205-07 «입력칸 커서» · CEO 16:13 대표님 «너가 직접 테스트해 봐» · 3-0 조사 1차 [CARET_FAB_GAP_1213]
 #   폰(680 이하)에서 떠 있는 단추 줄(.me-fab-stack · [RAIL_LOCKED] 손대지 않음)이 입력칸 오른쪽 끝을 덮던 것 → 칸 쪽 오른쪽 여백 44px(신청서 · 마이페이지)
 chk 'CARET_FAB_GAP_1213' inquiry.html 1
@@ -26237,3 +26250,6 @@ if command -v node >/dev/null 2>&1; then _cf=$(node scripts/audit/caret-fab-gap.
   node scripts/audit/caret-fab-gap.mjs --selftest >/dev/null 2>&1; _cfs=$?
   if [ "$_cfs" = 1 ]; then echo 'FAIL caret-fab-gap --selftest: 여백을 걷어도 빨강을 못 냈다(죽은 검사)'; fail=1; fi   # 2 = 브라우저 없음(재지 못함) · ★if 꼴 — «A && B» 로 쓰면 이 블록이 파일 끝이라 스크립트 끝 상태가 1이 된다
 fi
+chk '<script src="/assets/mc-mode.js"></script><!-- .HOME_VOICE_MC_1213' index.html 1   # ★[HOME_VOICE_MC_1213 2-0 17:12] 홈 끝 문장이 ME_MC.ON 을 따르려면 mc-mode.js 가 «안내 목소리» 인라인보다 먼저 실려야 한다
+chk 'data-src="/assets/audio/narration/137_narr-open.mp3"><i class="tri" aria-hidden="true"></i><span class="lb">안내 목소리 들어 보기</span><span class="dur">0:22</span>' index.html 1   # ★[HOME_VOICE_1213 COO 17:17] 소리는 지금 것(137 · 지문 6361024a42c6) · 대표님 고르시면 한 줄 PR
+chk '<p class="what">예식을 여는 첫 안내 한 대목이에요.</p>' index.html 1
