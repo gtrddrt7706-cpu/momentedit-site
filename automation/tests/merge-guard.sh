@@ -16067,7 +16067,7 @@ chk "slug: S.songBy === 'self' ? 'narr-song-end' : 'narr-song-end-friend', name:
 chk "'하객 박수 · 노래해 주신 분과 두 사람께'" assets/ritual-story.js 1
 nochk '노래를 잘 하는 건 아니에요' assets/ritual-data.js 1   # 한도 1 = 뺀 까닭을 적은 주석 한 줄 · 녹음은 노래를 듣고 평하지 않는다(④ 현장 단정)
 chk "names: \['담백하게', '다정하게', '', '격식 있게', '따뜻하게'\]" assets/ritual-open.js 1   # ★[SONG_OPEN_PLAIN_1023 코워크 10/23] 첫 문장 뺌 · 칩 «담백하게» · [SONG_DEF_NN_1023] 예시 1 = 옛 예시 3(NN «유쾌하게») · 3 자리는 비움 · 옛 핀 «names: ['담백하게', '다정하게', '유쾌하게', …]»
-chk '그럼 마음을 담아 준비한 노래, 큰 박수로 맞아 주세요.' assets/ritual-open.js 1   # [RETAKE_168_1030]
+chk '그럼 두 사람을 위한 축가, 함께 들어 보시겠습니다.' assets/ritual-open.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105) · 옛 핀 [RETAKE_168_1030]
 nochk '두 사람의 축가 출발합니다' assets/ritual-open.js 1   # 한도 1 = 뺀 까닭을 적은 주석 한 줄 · 친구 · 가족이 부르는 날 틀린 말(SONG_OPEN_ANYONE_1013)
 chk 'SONG_TILE_SELF_1018' assets/ritual-open.js 1
 chk "song: '가까운 분이나 두 분이 직접 불러요'" assets/ritual-open.js 1   # [NARROW_170_1030 N1]
@@ -17866,7 +17866,7 @@ nochk "'이 영상을 만들다가 저희가 처음으로 크게 다툴 뻔했�
 #   (옛 하객 맞이 예시 글은 옮기기용 EX_OLD_1006 에 남아 있어 nochk 로 막지 않는다 · ex-prebake 가 새 글을 잰다)
 # ★[NAR_1006 2026-10-07 코워크 지시 · 사장님 확인 · 진희 다시 녹음 12클립] 90 · 115~117 · 119 · 120 · 123 · 125 · 126 · 128~130 — 녹음과 같은 글(원천 ritual-open NAR)
 chk 'NAR_1006' assets/ritual-open.js 3
-chk "prevideoIn: '두 사람의 이야기를 함께 만나보시겠습니다.'," assets/ritual-open.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «prevideoIn: '두 사람이 들어오기 전에, 영상을 먼저…» · 옛 주석 ★[NAR_ENGINE_1014] 10/14 원고 3단계(지적 5 · 플레이 01)   # [REVIEW13_1018 검토 119]
+chk "prevideoIn: '두 사람의 이야기, 화면으로 함께 만나 보시겠습니다.'," assets/ritual-open.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105)   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «prevideoIn: '두 사람이 들어오기 전에, 영상을 먼저…» · 옛 주석 ★[NAR_ENGINE_1014] 10/14 원고 3단계(지적 5 · 플레이 01)   # [REVIEW13_1018 검토 119]
 nochk '팝콘은 없지만' assets/ritual-open.js
 # ★[VOICE_INTRO_ONE 2026-10-07 사장님 «이거 합쳐서 안내하자 · 디자이너 시선 · 고객 입장»] 두 분 목소리 쪽 머리 안내 두 줄 → 한 단락 두 문장(무엇이 되나 / 아쉬우면 다시 녹음 · 자세히 보기)
 chk 'VOICE_INTRO_ONE' order-preview.html 2
@@ -20438,7 +20438,7 @@ chk 'B5_OFF_1023' assets/ritual-cue.js 2   # B5 «영상은 여기까지입니�
 nochk "slugB = 'bridge-b5-video-out'" assets/ritual-cue.js   # [B5_OFF_1023] 되살리지 말 것
 nochk 'playLoose(rc.rescue' console.html   # [FREE_FAIL_VOICE_OFF_1023] 녹음 한 줄은 쉰다 · [AUTO_ONLY_1031] 큐 밖 재생 길 없음
 nochk "slug: 'narr-free-fail'" assets/ritual-cue.js   # [FREE_FAIL_VOICE_OFF_1023] 재생 안 됨 한 줄(105)은 쉰다 · 디렉터가 말로
-chk '하객분들의 따뜻한 박수와 함께 두 분을 모시겠습니다. 단상 위로 올라와 주십시오.' assets/ritual-open.js 1   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) «두 분을» 더함 — 옛 «… 박수와 함께 모시겠습니다. …»   # [검토 151-1 5)] 153 = FF 1-1 원문
+chk '하객 여러분의 따뜻한 박수로 두 분을 모시겠습니다. 앞으로 나오셔서,' assets/ritual-open.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105)   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) «두 분을» 더함 — 옛 «… 박수와 함께 모시겠습니다. …»   # [검토 151-1 5)] 153 = FF 1-1 원문
 chk '이 잔에는 두 사람의 영원한 사랑이 이어지길 바라는, 모두의 마음이 담겨 있습니다.' assets/ritual-open.js 1   # [검토 151-1 6)] 188 = SS 묶음 d   # ★[NARR_B2_1206 CEO 12/06 · 1-0 08:45] 묶음 2 대표님 고른 글(5SsbjD) · 옛 핀 (188) «이 잔에는 두 사람의 영원한 사랑이 이어지길 바라는 모두의 마음이 담겨있…»
 chk ' entryArrive:"사랑하는 가족과 소중한 하객 여러분의 축복 속에, 두 사람이 한자리에 섰습니다.",' assets/ritual-data.js 1   # [검토 151-2] 144 = WW29 한 문장 그대로   # ★[NARR_B2_1206 CEO 12/06 · 1-0 08:45] 묶음 2 대표님 고른 글(5SsbjD) · 옛 핀 (144) « entryArrive:"사랑하는 가족과 소중한 하객 여러분의 축복 속에…»
 chk '그럼 지금부터 신랑 신부의 결혼식을 시작하겠습니다.' assets/ritual-open.js 1   # [검토 152] 149 = T2 36 끝말(151-2 의 «거행하도록»은 출처 착오)   # [MODERN_WORDS_1024 검토 164] 새 글
@@ -21055,7 +21055,7 @@ chk "(S.course === 'record' && S.entry === 'E') ? 'F' : S.entry" assets/ritual-c
 chk "filter(function(v){ return !(S.course==='record'&&v==='E'); })" order-preview.html 3   # [ENTRY_E_NODOOR_1023] 칩 숨김
 chk '오늘의 두 주인공을 만나 뵙기 전에 먼저 영상으로 함께하겠습니다.' assets/ritual-open.js 1   # 128 = NN
 chk '양가 어머님께서 화촉에 불을 밝히실 때, 내빈 여러분들도 같은 마음으로 행복을 빌어 주시면 대단히 감사하겠습니다.' assets/ritual-open.js 1   # 91 = WW5
-chk '묵묵히 가지를 뻗어주신 우리들의 아버지입니다.' assets/ritual-open.js 1   # 191 = SS 41
+chk '묵묵히 가지를 뻗어 주신, 우리들의 아버지입니다.' assets/ritual-open.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105)   # 191 = SS 41
 chk '자리로 돌아가셔도 좋습니다.' assets/ritual-open.js 3   # [NARR_138_1206] 138 · 146 · 147 끝 줄 = 대표님 고른 판 녹음 대본(146 · 147 은 #2017 NARR_PR1_TEXT_1205 · 138 은 12/06) · 옛 U1 79 «이제 두 분께서는 자리에 착석해 주시기 바랍니다.» 핀을 바꿈
 nochk '불을 밝혀 주신 두 분은, 이제 자리로 돌아가 예식을 지켜봐 주십시오.' assets/ritual-open.js   # G2 AI 글 걷음
 chk '곧바로 순서를 시작하겠습니다. 자리에 착석해 주시길 바랍니다. 원활한 진행을 위해 주머니 속' order-preview.html 1   # 두 분 유쾌 g3 = 122 글
@@ -21241,7 +21241,7 @@ nochk '이전에도 그랬듯이 앞으로 두 사람의 삶은' assets/ritual-o
 # ── 2026-10-24 [MUST_FIX_165_1024 검토 165] GPT 694줄 전수 검토 → 사장님 확정 «꼭 고칠 것» 27줄(나레이션 9 · 두 분 예시 1 · 참고 예시 15 · 안내 글 2) — 검사 open-course «MUST_FIX_165_1024»
 chk 'MUST_FIX_165_1024' assets/ritual-open.js 1
 chk '각자의 와인을 한 잔에 부어 주시면' assets/ritual-data.js 1
-chk '오늘은 그 멈춰 있던 시간이 어머님들을 위해 다시 흐르길' assets/ritual-open.js 1   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) 153 — 옛 «오늘 그 멈춰 있던 시간이 다시 흐르길»
+chk '오늘, 그 멈춰 있던 시계가 다시 움직여, 두 분을 위해 흐르길' assets/ritual-open.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105)   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) 153 — 옛 «오늘 그 멈춰 있던 시간이 다시 흐르길»
 chk '중간에 숨 돌릴 틈이 생겨요' assets/ritual-open.js 5   # 줄 수(805 한 줄에 둘)
 nochk '사이가 풀려요' assets/ritual-open.js
 nochk '축의금 많이 내거라' assets/ritual-ref.js
@@ -21596,7 +21596,7 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/vc-fix6-1030.mjs >/d
 chk '신랑 신부, 서로 마주 보고 서 주십시오. 평생 아끼고 지켜 주겠다는 약속을 담아, 첫인사를 나누겠습니다. 신랑 신부… 맞절.' assets/ritual-open.js 1   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) 맞절 구호 «신랑 신부… 맞절.» — 옛 «신랑 신부, 맞절.» # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «252 신랑 신부, 서로 마주 보고 서 주십시오. 평생을 함께할 동반자로서, 서…»
 chk '오늘 모든 안내는 신랑 신부가 미리 준비한 목소리로 진행돼요.' assets/ritual-open.js 2   # ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15 «핀을 새 글로»] 대표님 FINAL2 11/14 확정 문정 글 — 옛 «오늘 모든 안내는 신랑 신부가 미리 준비한 안내 음성으로 진행됩니다.…»
 chk '먼저 신랑님께서, 다시 한번 프러포즈하는 마음으로 신부님의 왼손 약지에 반지를 끼워 주시겠습니다. 이번에는 신부님께서도 그 마음에 답하듯, 신랑님께 반지를 끼워 주시기 바랍니다.' assets/ritual-open.js 1   # [RING_HONOR_1031 검토 179 덧] 존칭 «신랑님 · 신부님»(자료 S 원본과 같은 존칭)   # ★[NARR_B2_1206 CEO 12/06 · 1-0 08:45] 묶음 2 대표님 고른 글(5SsbjD) · 옛 핀 (170) «먼저 신랑님께서는 다시 한번 프러포즈하는 마음으로, 신부님의 왼손 약지에…»
-chk '그럼 마음을 담아 준비한 노래, 큰 박수로 맞아 주세요.' assets/ritual-open.js 1
+chk '그럼 두 사람을 위한 축가, 함께 들어 보시겠습니다.' assets/ritual-open.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105)
 chk '나란히 내딛는 이 짧은 걸음은, 두 사람의 인생에서 가장 빛나고, 가장 오래 기억될 한 장면입니다.' assets/ritual-data.js 1 # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «09 나란히 내딛는 이 짧은 걸음은 두 사람의 인생에서 가장 빛나는, 또 가장…»
 chk 'RETAKE_168_1030' scripts/audit/guho-one-take.mjs 1
 nochk '신랑 신부, 맞절!' assets/ritual-open.js
@@ -24342,7 +24342,7 @@ chk '예식이 시작될 때까지 편안히 기다려 주세요.' assets/ritual
 chk "'guest-w-1m': \[GW.soon, GW.sit\]" assets/ritual-cue.js 1   # ★[MJ_FINAL_1118 대본 11/18 315 = 후보 2] 셋째 문장(snapOk) 걷음 · 되살리지 않는다
 nochk 'snapOk: gw(' assets/ritual-cue.js
 chk "'after-photo': \[GW.done, GW.fam, GW.stay2, GW.goHome2, GW.things2, GW.day2\]" assets/ritual-cue.js 1
-chk "'after-photo-meal': \[GW.done, GW.fam, GW.stay2, GW.eatArr, GW.placeAt, GW.visitAfter\]" assets/ritual-cue.js 1   # ★[NARR_DEPLOY_1116 대본 11/16 03:09 «정말 낡은 기대만»] NARR_FIX_1115_1 · MEAL_SHORT_OWNER_1115 324 = 물건 줄 빼고 R1 · R2 · R3 · 옛 핀(things2 · goMeal · mealWhere) 은퇴
+chk "'after-photo-meal': \[GW.done, GW.fam, GW.stay2, GW.eatArr, GW.placeAt, GW.visitAfter, GW.dayMemory\]" assets/ritual-cue.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105)   # ★[NARR_DEPLOY_1116 대본 11/16 03:09 «정말 낡은 기대만»] NARR_FIX_1115_1 · MEAL_SHORT_OWNER_1115 324 = 물건 줄 빼고 R1 · R2 · R3 · 옛 핀(things2 · goMeal · mealWhere) 은퇴
 chk "'narr-closing-mealnr': \[CL_THX2, CL_CHEER, CL_NJ, CL_GA\]" assets/ritual-cue.js 1
 nochk '식사는 두 분과 함께합니다.' docs/plans/식순연구/타입캐스트/manifest.json
 chk 'FINAL_APPLY_1115' assets/audio/_src/_layers/끊김_허용_1114.json 1
