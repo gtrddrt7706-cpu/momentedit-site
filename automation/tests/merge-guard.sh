@@ -24560,6 +24560,11 @@ chk "{ name: h, tests: 'entry-mr-console' }" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/entry-mr-console.mjs >/dev/null 2>&1; _emr=$?; if [ "$_emr" = 1 ]; then echo 'FAIL entry-mr-console: 당일 콘솔 입장 곡 멘트 아래(원곡 그대로 · 가사 빼고 · 잔잔하게 · 대체 · H − 0.3 크로스페이드)가 깨졌습니다 — node scripts/audit/entry-mr-console.mjs'; fail=1; elif [ "$_emr" = 0 ]; then echo 'ok entry-mr-console: 당일 콘솔 입장 곡 멘트 아래'; else echo 'skip entry-mr-console: 브라우저가 없어 재지 못함(CI 칸 h 가 잰다)'; fi; fi
 # ★[TRIBUTE_DUCK_OWNER_1115 2026-11-15 대표님 «추천대로» · BGM 결정 카드 ③ A] 부모님께 인사 구호 · 포옹 청하는 줄 아래 음악 −12 그대로(일반 말 −15 로 맞추지 않는다)
 chk 'TRIBUTE_DUCK_OWNER_1115' assets/ritual-cue.js 1
+# ★★[TRIB_SAY_145_1214 2026-12-14 대표님 결정 ⓐ «멘트 밑 음악은 깔되 −14.5로 조금 더 낮추기»] 인사 구호 · 포옹 청하기 멘트 밑 −14.5 · 동작 −12 그대로(1115 의 −12 를 덮는다)
+chk 'TRIB_SAY_145_1214' assets/ritual-cue.js 3
+chk "text: EXTRA\['tribute-hug'\], duck: -14.5" assets/ritual-cue.js 1
+chk "live: Object.assign({ duck: -12 }, act)" assets/ritual-cue.js 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/trib-say-145.mjs >/dev/null 2>&1 || { echo 'FAIL trib-say-145: 부모님께 인사 구호 · 포옹 청하기 멘트 밑 −14.5(동작 −12)가 되돌아갔습니다 — node scripts/audit/trib-say-145.mjs'; fail=1; }; fi
 chk "if (/\^tribute-in/.test(_rs) && _rc.live) _rc.live.walkDuck = PARAM.duckMove != null ? PARAM.duckMove : -12;" assets/ritual-cue.js 1
 # ★[WALK_LIVE_DUCK_1116 2026-11-16 BGM 섹션 · GPT 라운드 2 · 대본 «병합»] «말없이» 부모님께 걷는 사람 구간(doing move)은 콘솔도 걷기 값 −12(종전 큐 값 −15 · 미리 듣기 walkDuck 과 갈림)
 chk 'WALK_LIVE_DUCK_1116' assets/ritual-cue.js 1
