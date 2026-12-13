@@ -19869,6 +19869,12 @@ chk 'ENTRY_SWELL_1213' scripts/audit/bgm-first.mjs 4
 chk 'ENTRY_SWELL_1213' scripts/audit/entry-bgm.mjs 1
 chk 'CALL_PAUSE_HAVE_1214' scripts/audit/entry-bgm.mjs 2   # ★[CALL_PAUSE_HAVE_1214] «입장!» 앞 쉼 = 띄웠거나 녹음에 이미 1.8초(#2021 새 녹음 A·C·D) · 옛 «모든 판에 쉼 조각» 기대 은퇴
 nochk '쉼 조각이 선 판' scripts/audit/entry-bgm.mjs
+# ── 2026-12-14 [EMG_SONG_1214] CEO 12/13 22:39 D2 하객용 비상 곡 — 멈춘 줄 «비상 곡 틀기» → 대기 멘트 → 곡 되풀이(duckMusic) → 다음 GO 4초 빠짐 · ★스위치 끔 · 곡 빈 자리(권리 증빙 · 대표님 허락 전)
+chk 'EMG_SONG_1214' console.html 6
+chk "var EMG_ON = false, EMG_SONG = '', EMG_WAIT = '', EMG_FADE_MS = 4000;" console.html 1
+chk '  emgStop(EMG_FADE_MS);   /\* ★\[EMG_SONG_1214\]' console.html 1
+chk 'EMG_SONG_1214' scripts/audit/emg-song.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/emg-song.mjs >/dev/null 2>&1; _emg=$?; if [ "$_emg" != 0 ]; then echo 'FAIL emg-song: 비상 곡(스위치 끔 · 멈춘 줄 단추 · 대기 멘트 → 곡 · GO 4초 빠짐 · 전체 정지) 판정이 어긋났다 — node scripts/audit/emg-song.mjs [EMG_SONG_1214]'; fail=1; else echo 'ok emg-song [EMG_SONG_1214]'; fi; fi
 chk 'ENTRY_SWELL_1213' scripts/audit/entry-call-pause.mjs 1
 # ── 2026-12-14 [MR_DEF_AI_1214] CEO 12/13 22:39 D1 «멘트 밑 소리 = 가사 없는 반주만» — 안 고르면 추천 곡 = 반주만 · 연주곡(r3) = 그대로 · 올린 곡 = 모노(67MB 모델 저절로 받지 않음) · 칩은 안 눌린 모양
 #   식순 화면 mrEff · 당일 콘솔 esdMrWant 가 같은 판정 · entry-mr-console ①b · ①c 가 잰다(되돌리면 빨강) · 칩 아래 한 줄은 2-0 12/14 00:08 글(«고르지 않으시면» UNPICK_WORDS_1023)
