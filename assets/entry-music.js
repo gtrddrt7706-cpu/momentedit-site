@@ -246,9 +246,13 @@
   function mrNoVoc(mu){ return !!(mu&&mu.src==='rec'&&MU_NOVOC[mu.k]); }
   function mrKeys(mu){ return mrNoVoc(mu)?['orig','soft']:MR_K; }
   function mrV(mu){ var v=(mu&&mu.mr)||''; return (v==='ai'&&mrNoVoc(mu))?'orig':v; }   /* 연주곡에 «반주만»이 남아 있으면(옛 저장) «그대로» */
+  /* ★★[MR_DEF_AI_1214 CEO 12/13 22:39 D1 «멘트 밑 소리 = 가사 없는 반주만» · 대표님 20:07 «가사 빼고, 멘트 끝나면 볼륨 올라가며 가사 나오는 걸 시스템화했잖아»]
+       안 고르면(mu.mr 없음) 장면이 낼 소리 — 추천 곡 = 반주만(스튜디오 반주 파일) · 연주곡(MU_NOVOC) = 그대로 · 올린 곡 = 모노(그 자리 · 67MB 모델을 저절로 받지 않는다)
+       칩은 여전히 안 눌린 모양(BOSS_WAY 1) · 칩 아래 한 줄이 안 고르면 무엇이 나가는지 정직하게 알린다(mrNote) · 당일 콘솔 esdMrWant 가 같은 판정 · 종전: 안 고르면 그대로(원곡) */
+  function mrEff(mu){ var v=mrV(mu); if(v||!mu) return v; return mu.src==='rec'?(mrNoVoc(mu)?'orig':'ai'):'soft'; }
   var MR_N={title:'멘트 나올 때 음악', aria:'멘트 나올 때 음악', orig:'그대로', ai:'반주만', soft:'모노', def:'모노 · 목소리를 줄여 한 줄로'};   /* ★[MR_NAME_ONE_1130] 이름은 이 한 줄 — 제목 · 칩 · 안내 글 · 알림이 다 여기서 나온다(조사 은/는 · 으로/로는 받침으로 고른다) */
   function jB(w){ var c=String(w||'').charCodeAt(String(w||'').length-1)-0xAC00; return c>=0&&c<11172?c%28:0; }   /* 끝 글자 받침 번호(0 = 없음 · 8 = ㄹ) */
-  function jEun(w){ return w+(jB(w)?'은':'는'); } function jRo(w){ var b=jB(w); return w+((b&&b!==8)?'으로':'로'); }
+  function jEun(w){ return w+(jB(w)?'은':'는'); } function jEul(w){ return w+(jB(w)?'을':'를'); } function jRo(w){ var b=jB(w); return w+((b&&b!==8)?'으로':'로'); }
   var MR_K=['orig','ai','soft'], MR_T={orig:MR_N.orig,ai:MR_N.ai,soft:MR_N.soft}, MR_XF=0.3, MR_SR=44100, MR_CACHE='me-mr-v1';
   var MRW=null, MRQ={}, MRN=0, MJ={st:'',sig:'',p:0,a:0,b:0,buf:null,L:null,R:null,tk:0,up:'',uperr:'',utk:0,wl:null}, MSOFT={}, MREC={}, MGET={}, MCHK={};
   function mrOn(){ return MR_ON; }
@@ -302,7 +306,7 @@
     MSOFT={}; c=MSOFT[k]=seg44(u.Sg.buf,u.Sg.o||0,w.a,w.b).then(function(x){ return mrRun('center',x.L,x.R); }).then(function(r){ return {buf:mrBuf(r.L,r.R),o:w.a}; }); c.catch(function(){ delete MSOFT[k]; }); return c; }
   function mrRec(u,kind){ var id=u.k+'-'+kind, c=MREC[id]; if(c) return c; c=MREC[id]=recFetch(id).then(function(b){ return b.arrayBuffer?b.arrayBuffer():b; }).then(decode).then(function(buf){ return {buf:buf,o:0}; }); c.catch(function(){ setTimeout(function(){ if(MREC[id]===c) delete MREC[id]; },60000); }); return c; }
   /* 장면(이 순간 전체 듣기)이 쓸 반주 — 없으면 null(원곡 그대로) */
-  function mrFor(u){ var mu=St().mu, v=mrV(mu); if(!MR_ON||!u||!u.Sg||!v||v==='orig') return Promise.resolve(null);
+  function mrFor(u){ var mu=St().mu, v=mrEff(mu);   /* [MR_DEF_AI_1214] 안 고르면 기본(추천 곡 반주만 · 올린 곡 모노) */ if(!MR_ON||!u||!u.Sg||!v||v==='orig') return Promise.resolve(null);
     var soft=function(){ return mrSoft(u); };
     if(u.rec) return mrRec(u,v).catch(soft);
     if(v==='soft') return soft();
@@ -324,7 +328,7 @@
       +mrKeys(mu).map(function(k,i){ var on=v===k,   /* [MR_NOVOC_1130] 연주곡이면 «반주만» 없이 둘 */ f=run&&k==='ai'; return '<button type="button" class="op-chip'+(f?' wfill wfp':'')+'" role="radio" aria-checked="'+on+'" tabindex="'+((on||(!v&&i===0))?0:-1)+'" data-fk="mumr:'+k+'"'+(f?' style="--wp:'+Math.round(MJ.p*100)+'%"':'')+' onclick="emAct(\'mr\',\''+k+'\')"><span class="cg-t" data-t="'+MR_T[k]+'">'+MR_T[k]+'</span></button>'; }).join('')
       +mrDef(mrKeys(mu))+mrNote(v,rec,run)+'</span></div>'; }
   function mrNote(v,rec,run){ var t='', mu=St().mu, f=(mu&&mu.mrf)||{};
-    if(!v) t=rec?'고르지 않으시면 '+MR_N.orig+' 흘러요':jEun(MR_N.ai)+' 처음 한 번 67MB 정도 받아요 · 고르지 않으시면 '+MR_N.orig+'예요';   /* 대표님 결정 4 · 11/29 «67MB 기준» — 누르기 전 · 칩 아래 한 줄 */
+    if(!v) t=rec?'고르지 않으시면 '+(mrNoVoc(mu)?MR_N.orig:jRo(MR_N.ai))+' 흘러요':'<span class="nb">'+jEul(MR_N.ai)+' 고르시면 처음 한 번 67MB 정도 받아요</span> · <span class="nb">고르지 않으시면 '+jRo(MR_N.soft)+' 흘러요</span>';   /* ★[MR_NOTE_NB_1214 0-D 12/14 «390 에서 «고르지 않으시면 / 모노로» 로 끊김»] «·» 앞뒤 두 덩이를 한 덩이씩(.nb inline-block) — 줄은 «·» 에서만 바뀐다 */   /* 대표님 결정 4 · 11/29 «67MB 기준» — 누르기 전 · 칩 아래 한 줄 · ★[MR_DEF_AI_1214] 2-0 12/14 00:08 글 «반주만을 고르시면 처음 한 번 67MB 정도 받아요 · 안 고르시면 모노로 흘러요» / «안 고르시면 반주만으로 흘러요»(연주곡은 «그대로») · «안 고르시면» → 사이트 공통 «고르지 않으시면»([UNPICK_WORDS_1023]) */
     else if(v==='ai'&&rec) t='목소리가 조금 남을 수 있어요';
     else if(v==='ai'&&run) t='몇 분 걸려요 · 다른 순간 먼저 하셔도 돼요 · '+(MJ.dl?'받기 '+Math.round((MJ.dp||0)*100)+'% · ':'')+'만들기 '+Math.round((MJ.mp||0)*100)+'%<br>만드는 동안은 '+jRo(MR_N.soft)+' 들려 드려요 · <button type="button" class="pk-link" data-fk="mrstop" onclick="emAct(\'mrstop\')">그만두기</button>';
     else if(v==='ai'&&f.st==='studio') t='이 기기에서는 만들지 못했어요 · 스튜디오가 대신 만들어 드려요 (코드 '+e(f.c||'M4')+')';   /* 대표님 결정 2 */
@@ -707,7 +711,7 @@
       if(a.state!=='running'){ LASTRUN={V0:V0,PL:PL,key:key,txt:txt,Sg:Sg,hk:H}; PAUSE={x:from,whole:!!whole,fresh:true}; ENDED=false; scPaint(); toast('한 번 더 누르면 들려요'); return; }   /* ★[IOS_GESTURE_1107] 시계가 선 채로 «멈춤»을 띄우지 않는다 — 시작 전 자리에 세워 «이어 듣기» · 다음 탭이 그 자리에서 깨운다 */   /* [REC_SONG_1012] 추천 곡이 아직이면 받으면서 준비한다(준비하는 중) */
       var t0=a.currentTime+ES.PRE_ROLL, R={id:id,V0:V0,PL:PL,from:from,t0:t0,nodes:[],gains:[],key:key,txt:txt,Sg:Sg,hk:H,whole:!!whole}, out=outNode();   /* [PRE_ROLL_1013] 누르고 0.3초 뒤(종전 0.15초 · 씹힘 방지) */
       var mg=a.createGain(); mg.gain.value=Sg.gain; mg.connect(out); var eg=a.createGain(); eg.connect(mg); R.gains.push(mg,eg);
-      var sx=Math.max(from,PL.tm), pos=PL.off+(sx-PL.tm), so0=Sg.o||0, en=Sg.end!=null?Sg.end:Sg.dur; if(pos<en){ var ms=a.createBufferSource(); ms.buffer=Sg.buf; ms.connect(eg); R.nodes.push(ms); try{ ms.start(t0+(sx-from),Math.max(0,pos-so0)); }catch(x){} if(rr.mr) mrSplice(a,rr.mr,ms,eg,R,t0+(sx-from),pos,H); }   /* ★[MR_CHIPS_1129] 하이라이트 0.3초 앞까지 반주 → 같은 힘 교차로 원곡 스테레오 */   /* [REC_CLIP_1013] 원곡 시각 → 판 시각 */
+      var sx=Math.max(from,PL.tm), pos=PL.off+(sx-PL.tm), so0=Sg.o||0, en=Sg.end!=null?Sg.end:Sg.dur; if(pos<en){ var ms=a.createBufferSource(); ms.buffer=Sg.buf; ms.connect(eg); R.nodes.push(ms); try{ ms.start(t0+(sx-from),Math.max(0,pos-so0)); }catch(x){} if(rr.mr) mrSplice(a,rr.mr,ms,eg,R,t0+(sx-from),pos,PL.H); }   /* ★[MR_PICKED_H_1214] 실제 문 열림(PL.H · 멘트가 길면 뒤 자리 pickHook) — 종전 고른 자리(H)라 r5 A Lover's Concerto × 입장 F 처럼 뒤 자리로 밀리면 반주가 안 끼워졌다(2-0 12/13 21:14 ②) · 당일 콘솔은 처음부터 PL.H */   /* ★[MR_CHIPS_1129] 하이라이트 0.3초 앞까지 반주 → 같은 힘 교차로 원곡 스테레오 */   /* [REC_CLIP_1013] 원곡 시각 → 판 시각 */
       var c=envCurve(PL,from,PL.tend); eg.gain.value=c[0]; try{ eg.gain.setValueCurveAtTime(c,t0,Math.max(0.05,PL.tend-from)); }catch(x){}
       if(V0.pieces.length&&PL.tv+PL.V>from){ var vg=a.createGain(); vg.gain.value=V0.gain; vg.connect(out); R.gains.push(vg);
         var vv=ES.voiceStart(a,V0,vg,t0,PL.tv,from); R.vsn=vv.nodes.length; vv.nodes.forEach(function(n){ R.nodes.push(n); }); vv.gains.forEach(function(g){ R.gains.push(g); }); }   /* [ENTRY_CALL_PAUSE_1013] 목소리는 엔진이 끊어 건다 — «신랑 신부, 입장!» 앞 쉼(SP.call · 당일 콘솔과 같은 자리) */
