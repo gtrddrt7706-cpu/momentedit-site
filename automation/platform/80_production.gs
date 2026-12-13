@@ -3809,7 +3809,7 @@ function buildFitState(r) { _gsr_();   // [FIT_1205] getMyState d.fit — 스위
   try { return _fitView(r, _prodLoad(r), String(r.get('개인코드') || '').trim()); } catch (e) { return null; }
 }
 function handleSaveFit(body) { _gsr_();   // [FIT_1205] 동작 saveFit { token, fit:{mc?,order?,digital?,invite?}, skip? }
-  if (!FIT_ON) return { ok: false, ecode: 'S3', error: '아직 준비 중이에요' };
+  if (!FIT_ON) return { ok: false, ecode: 'S3', error: '아직 준비 중이에요', _why: '[SWITCH_OFF] FIT_ON' };   // [ERR_SWITCH_OFF_QUIET] 스위치 꺼짐은 오류기록 한 줄만 · 관리자 메일 없음
   var s = resolveSession(String((body && body.token) || '').trim());
   if (!s.ok) return { ok: false, reason: s.reason, error: _sessionMsg(s.reason) };
   var code = String(s.row.get('개인코드') || '').trim();

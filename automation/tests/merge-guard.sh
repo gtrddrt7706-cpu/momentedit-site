@@ -26278,3 +26278,9 @@ fi
 chk '<script src="/assets/mc-mode.js"></script><!-- .HOME_VOICE_MC_1213' index.html 1   # ★[HOME_VOICE_MC_1213 2-0 17:12] 홈 끝 문장이 ME_MC.ON 을 따르려면 mc-mode.js 가 «안내 목소리» 인라인보다 먼저 실려야 한다
 chk 'data-src="/assets/audio/narration/137_narr-open.mp3"><i class="tri" aria-hidden="true"></i><span class="lb">안내 목소리 들어 보기</span><span class="dur">0:22</span>' index.html 1   # ★[HOME_VOICE_1213 COO 17:17] 소리는 지금 것(137 · 지문 6361024a42c6) · 대표님 고르시면 한 줄 PR
 chk '<p class="what">예식을 여는 첫 안내 한 대목이에요.</p>' index.html 1
+
+# ── 2026-12-13 7-0 · 3-0 실측(saveFit 가짜 토큰 시험이 S3 관리자 메일 한 통 · 하루 한 통 규칙이라 그날 진짜 S3 메일을 막음) — 꺼진 기능 스위치 답은 기록만 · 메일 없음
+chk "if (!_probe && (n === 9 || (n === 3 && ec !== 'V3' && !_off) ||" automation/platform/95_notify.gs 1   # [ERR_SWITCH_OFF_QUIET] [ERR_PROBE_QUIET]
+chk "__ERR_PROBE = !!(body && body.probe === 'quiet');" automation/consultation/consultation-booking.gs 1   # [ERR_PROBE_QUIET 2026-12-13 CEO 17:48] 우리 확인 · 시험은 probe:'quiet' 로 — 메일 칸을 쓰지 않는다
+chk "__ERR_PROBE = false;" automation/consultation/consultation-booking.gs 1
+chk "_why: '\[SWITCH_OFF\] FIT_ON'" automation/platform/80_production.gs 1   # [ERR_SWITCH_OFF_QUIET] 켤 때도 이 줄은 그대로(꺼진 때만 지나는 길)

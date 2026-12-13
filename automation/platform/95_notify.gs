@@ -1424,10 +1424,12 @@ function _errRecord(act, ec, text, why, eid, extra) { _gsr_();   // [ERR_CODE_GA
     var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(ERR_LOG_SHEET);
     if (!sh) { sh = ss.insertSheet(ERR_LOG_SHEET); sh.appendRow(['시각', '사고번호', '코드', '동작', '개인코드', '고객이 본 글', '내부 까닭', '덧']); sh.setFrozenRows(1); }
     var D = (typeof _deFormula === 'function') ? _deFormula : function (v) { return (typeof v === 'string' && /^[=\t\r]/.test(v)) ? ("'" + v) : v; };   // [ERR_LOG_SAFE] 모든 칸
-    sh.appendRow([fmtKST(new Date()), D(String(eid || '')), D(String(ec || '')), D(String(act).slice(0, 40)), D(who), D(String(text || '').slice(0, 200)), D(String(why || '').slice(0, 200)), D(String(extra || '').slice(0, 60))]);
+    sh.appendRow([fmtKST(new Date()), D(String(eid || '')), D(String(ec || '')), D(String(act).slice(0, 40)), D(who), D(String(text || '').slice(0, 200)), D(String(why || '').slice(0, 200)), D(String(((typeof __ERR_PROBE !== 'undefined' && __ERR_PROBE === true) ? '시험 ' : '') + (extra || '')).slice(0, 60))]);   // [ERR_PROBE_QUIET] 시험 줄 표시
     if (sh.getLastRow() > 5000) sh.deleteRows(2, 1000);
     var n = +String(ec).charAt(1);
-    if (n === 9 || (n === 3 && ec !== 'V3') || (n === 4 && /^[PCBUGD]/.test(ec))) _errAlert(ec, act, text, why, eid);   // V3(목소리 스위치 · 시험 예식 목록)은 종전 결정대로 메일 없음 — VCERR_ 에만(VC_GATE_WHY)
+    var _probe = (typeof __ERR_PROBE !== 'undefined') && __ERR_PROBE === true;   // ★[ERR_PROBE_QUIET 2026-12-13 CEO 17:48 «진짜 손님 오류가 하루 동안 안 오는 건 큰 구멍»] 우리 확인 · 시험(probe:'quiet')은 하루 한 통 칸을 쓰지 않는다 · 기록 줄 «덧» 칸에 시험
+    var _off = /^\[SWITCH_OFF\]/.test(String(why || ''));   // ★[ERR_SWITCH_OFF_QUIET 2026-12-13 3-0 실측] 꺼진 기능 스위치(S3 saveFit 등)의 «준비 중» 답은 설정대로 동작한 것 — 기록은 남기고 메일은 안 보낸다(시험 한 번이 그날 진짜 S3 메일을 막았다)
+    if (!_probe && (n === 9 || (n === 3 && ec !== 'V3' && !_off) || (n === 4 && /^[PCBUGD]/.test(ec)))) _errAlert(ec, act, text, why, eid);   // V3(목소리 스위치 · 시험 예식 목록)은 종전 결정대로 메일 없음 — VCERR_ 에만(VC_GATE_WHY)
   } catch (e) { try { console.warn('[ERR_CODE_GAS] 기록 실패 ' + ec + ' ' + (e && e.message)); } catch (_) {} }
 }
 function _errAlert(ec, act, text, why, eid) { _gsr_();   // [ERR_CODE_GAS] 관리자 메일 — 코드마다 하루 한 통(9 · 3 · 결제 · 계약 · 예약 · 올리기 · 하객 · 지우기의 4)

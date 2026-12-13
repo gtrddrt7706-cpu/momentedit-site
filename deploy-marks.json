@@ -257,6 +257,30 @@
  ],
  "marks": [
   {
+   "file": "95_notify",
+   "fn": "_errRecord",
+   "mark": "ERR_PROBE_QUIET",
+   "why": "probe:quiet 시험 실패는 기록에 «시험» · 관리자 메일 하루 한 통 칸 안 씀"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "doPost",
+   "mark": "ERR_PROBE_QUIET",
+   "why": "body.probe === quiet 이면 __ERR_PROBE"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_errRecord",
+   "mark": "ERR_SWITCH_OFF_QUIET",
+   "why": "꺼진 기능 스위치 답([SWITCH_OFF] 까닭)은 기록만 · 관리자 메일 없음"
+  },
+  {
+   "file": "80_production",
+   "fn": "handleSaveFit",
+   "mark": "ERR_SWITCH_OFF_QUIET",
+   "why": "FIT_ON 꺼짐 S3 에 [SWITCH_OFF] 까닭을 붙여 메일을 빼게"
+  },
+  {
    "file": "admin",
    "fn": "adminDnMake",
    "mark": "DN_ADMIN_1204",
@@ -6474,7 +6498,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-13 17:16 · 935cd248e",
+ "_생성": "2026-12-13 17:49 · 8e7b5823a",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -7234,5 +7258,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "72de99edfb73"
+ "_표식서명": "37baa58513d0"
 }
