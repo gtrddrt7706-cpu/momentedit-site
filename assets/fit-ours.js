@@ -93,7 +93,7 @@
     '.fito-mk svg{display:none}.fito-opt[aria-checked="true"] .fito-mk svg{display:block}',
     '.fito-tx{flex:1;display:flex;flex-direction:column;gap:3px}',
     '.fito-lb{font-size:16px;font-weight:500;line-height:1.45;color:#1C1B19}',
-    '.fito-sub{font-size:13px;line-height:1.55;color:#5A554C}',
+    '.fito-sub{font-size:13px;line-height:1.55;color:#5A554C;word-break:keep-all;text-wrap:balance}',   // ★[FITO_SUB_BALANCE_1213 2-0 17:48] 두 줄이면 고르게 나눠 «추가 / 요금»처럼 낱말 묶음이 갈리지 않게
     '.fito-rec{flex:none;font-size:12px;line-height:1.4;color:#7A5F37;border:1px solid #B89A75;border-radius:999px;padding:3px 10px;white-space:nowrap}',
     '.fito-link{align-self:flex-start;margin-top:6px;padding:12px 4px;border:0;background:none;font-family:inherit;font-size:14px;color:#7A5F37;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
     '.fito-link.mid{align-self:center;margin-top:8px;padding:12px 8px;text-decoration:none}',
