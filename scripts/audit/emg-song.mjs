@@ -43,6 +43,6 @@ const fireB = grab('fire'), panicB = grab('panic');
 ok('③ fire 첫머리에 emgStop(EMG_FADE_MS)(다음 GO = 빠짐)', /^function fire\(i, opt\)\{\s*opt = opt \|\| \{\};\s*emgStop\(EMG_FADE_MS\);/.test(fireB), fireB.slice(0, 120));
 ok('③ panic 에 emgStop(0)(전체 정지)', /emgStop\(0\);/.test(panicB));
 ok('④ 단추 마크업은 처음부터 숨김(hidden) · 누르면 emgPlay()', /<button type="button" class="emg" id="emgBtn" hidden onclick="emgPlay\(\)">/.test(SRC));
-ok('④ 단추는 스위치 · 멈춘 줄(STALL === cur · done)일 때만 보인다', SRC.includes("var es = EMG_ON && !GUEST && MODE !== 'preview' && ((STALL === cur && phase === 'done') || !!EMG.st); eb.hidden = !es;"));
-ok('④ 점검 줄 «비상 곡»은 켰을 때만', SRC.includes("+ (EMG_ON ? '<div class=\"kv\"><span class=\"k\">비상 곡</span>"));
+ok('④ 단추는 스위치 · 멈춘 줄(STALL === cur · done)일 때만 보인다', SRC.includes("var es = (typeof EMG_ON !== 'undefined' && EMG_ON) && !GUEST && MODE !== 'preview' && ((STALL === cur && phase === 'done') || !!EMG.st); eb.hidden = !es;"));
+ok('④ 점검 줄 «비상 곡»은 켰을 때만', SRC.includes("+ ((typeof EMG_ON !== 'undefined' && EMG_ON) ? '<div class=\"kv\"><span class=\"k\">비상 곡</span>"));
 console.log(fail ? `emg-song: FAIL ${fail}` : 'emg-song: ok'); process.exit(fail ? 1 : 0);
