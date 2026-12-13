@@ -4739,7 +4739,7 @@ function renderMyPage(d){
       if (_evPast || _d4 || (_reqOk && _cfDone)) _pmPick = null;   // [PREP_MAP_1213] 내일 · 오늘(«내일 뵈어요» · «오늘이에요»)은 옛 머리 그대로
       else if (_pmNear && _pmNear.l <= 7) _pmPick = _pmNear;
       else if (_pmPayLate || _reqOk) _pmPick = null;
-      else if (_tk.invitation !== '완료') _pmPick = { inv: true };
+      else if (_tk.invitation !== '완료' && !(_ddEv != null && _ddEv <= 7)) _pmPick = { inv: true };   // ★[PREP_MAP_INV_LATE_1213 3-0 19:26 짚을 것 ②] 예식 7일 안쪽에 7일 안 마감도 없으면 «청첩장부터»가 아니라 옛 머리
       else _pmPick = _pmNear;
       if (_evPast && !(_mDue || _bDue)) {
         head = '결과물을 준비하고 있어요';
@@ -7264,10 +7264,13 @@ function _finalGateHtml(hard){
       +'<div class="cc-note" style="margin:8px 0 0;color:var(--light)">확정한 인원 그대로 좌석을 배치해드려요.</div></div>';
   }
   // 소프트(폴백) — 확정 흐름 없을 때: 지금처럼 결제 허용(갇힘 방지)
+  /* ★[PREP_MAP_SEAT_PAST_1213 3-0 19:26 짚을 것 ①] 좌석 · 음료 마감(예식 9일 전)이 지나면 «좌석·음료를 먼저 마치면 …» 줄 · «지금 결제하셔도 돼요 …» 줄 · 단추를 내린다(COO 19:28 확정 (가) · 이미 마친 분은 그대로) —
+       같은 화면 «예식 준비» 좌석 · 음료 줄이 «지났어요 · 스튜디오에 문의해 주세요»라 두 말이 갈렸다(PREP_MAP_1213). 결제 · 하드 게이트는 그대로 */
+  var _pmSeatPast=false; try{ var _pmPr=(window._mpStateD||{}).production||{}, _pmSl=_pmLeft(_pmYmd((_pmPr.base||{}).weddingDate, 9)); _pmSeatPast=(_pmSl!=null && _pmSl<0 && ((_pmPr.tracks||{}).seat||'')!=='완료'); }catch(e){}
   return '<div style="margin:12px 0 2px;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;text-align:left">'
-    +'<div class="cc-sub" style="text-align:left;margin:0">하객은 35명까지 추가 요금 없이 모십니다.<br><b>좌석·음료를 먼저 마치면</b> 당일 준비가 그대로 이어져요.</div>'
-    +(hasProd?'<button type="button" class="cc-btn-ghost" data-bal-final style="margin-top:9px">좌석·음료 먼저 하기</button>':'')
-    +'<div class="cc-note" style="text-align:left;margin:7px 0 0;color:var(--light)">지금 결제하셔도 돼요. 인원이 늘어도 추가 요금은 없어요.</div></div>';
+    +'<div class="cc-sub" style="text-align:left;margin:0">하객은 35명까지 추가 요금 없이 모십니다.'+(_pmSeatPast?'':'<br><b>좌석·음료를 먼저 마치면</b> 당일 준비가 그대로 이어져요.')+'</div>'
+    +(hasProd && !_pmSeatPast?'<button type="button" class="cc-btn-ghost" data-bal-final style="margin-top:9px">좌석·음료 먼저 하기</button>':'')
+    +(_pmSeatPast?'':'<div class="cc-note" style="text-align:left;margin:7px 0 0;color:var(--light)">지금 결제하셔도 돼요. 인원이 늘어도 추가 요금은 없어요.</div>')+'</div>';   // [PREP_MAP_SEAT_PAST_1213] COO 19:28 안내 줄도 함께 내림
 }
 document.addEventListener('click', function(e){
   var t=(e.target&&e.target.closest)?e.target.closest('[data-bal-final]'):null;

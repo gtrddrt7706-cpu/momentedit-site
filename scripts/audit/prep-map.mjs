@@ -44,6 +44,7 @@ function patch(out, c) { const p = out && out.production; if (!p) return out;
   return out; }
 const CASES = [];
 for (const D of [150, 90, 20, 8, 5, 1]) CASES.push({ D, inv: false, shot: true });
+CASES.push({ D: 2, inv: false });   // [PREP_MAP_INV_LATE_1213] 마감이 다 지난 예식 이틀 전
 for (const D of [15, 14, 13, 10, 9, 8, 7, 6, 4, 3, 2]) CASES.push({ D, inv: true });
 for (const c of CASES) c.wed = plus(today, c.D);
 const PORT = 8600 + Math.floor(Math.random() * 90);
@@ -67,7 +68,7 @@ try {
       const list = document.querySelector('#mp_production .trk-list') || document.querySelector('.trk-list');
       const rows = []; if (list) for (const e of list.children) { if (e.classList.contains('trk-sep')) break; if (e.classList.contains('trk')) { const nm = e.querySelector('.trk-nm'); rows.push({ nm: nm ? [...nm.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() : '', sub: '' }); } else if (e.classList.contains('trk-sub') && rows.length) rows[rows.length - 1].sub = [...e.querySelectorAll('.pm-ln')].map(t).join(' / '); }
       const lb = document.querySelector('.now .now-label');
-      return { rows, lb: t(lb), head: t(document.getElementById('mp_nowHead')), sub: t((document.getElementById('mp_nowSub') || document).querySelector('.ln-bal') || document.getElementById('mp_nowSub')).replace(/\u2060/g, ''), over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      return { rows, lb: t(lb), head: t(document.getElementById('mp_nowHead')), sub: t((document.getElementById('mp_nowSub') || document).querySelector('.ln-bal') || document.getElementById('mp_nowSub')).replace(/\u2060/g, ''), over: document.documentElement.scrollWidth - document.documentElement.clientWidth, seatHint: /좌석·음료 먼저 하기|좌석·음료를 먼저 마치면|지금 결제하셔도 돼요\. 인원이 늘어도/.test(document.body.innerText), balCard: /잔금 · [0-9,]+원/.test(document.body.innerText), seatDoneHint: (() => { try { const d = window._mpStateD, pr = d && d.production; if (!pr || typeof _finalGateHtml !== 'function') return 'none'; const keep = pr.tracks; pr.tracks = Object.assign({}, keep, { seat: '완료' }); const h = _finalGateHtml(false); pr.tracks = keep; return /좌석·음료 먼저 하기/.test(h) && /지금 결제하셔도 돼요/.test(h); } catch (e) { return 'err ' + e.message; } })() };
     });
     R.D = c.D; R.W = W; R.inv = c.inv; R.errs = errs; OUT.push(R);
     if (SHOTS && c.shot) { fs.mkdirSync(SHOTS, { recursive: true });
@@ -89,6 +90,8 @@ for (const R of OUT) {
   ok(`① ${tag} 마감 순(식순 › 좌석 · 음료 › 상영 영상 › 축가 반주 음원 › 예식 후 식사 › 가족 · 친구 스냅)`, ix('식순') > 0 && ix('식순') < ix('좌석 · 음료') && ix('좌석 · 음료') < ix('상영 영상') && ix('상영 영상') < ix('축가 반주 음원') && ix('축가 반주 음원') < ix('예식 후 식사') && ix('예식 후 식사') < ix('가족 · 친구 스냅'), JSON.stringify(nms));
   ok(`① ${tag} 예식 후 식사 · 스냅 한 줄`, row(R, '예식 후 식사') === '식당 예약 마감은 식당 안내를 따라요' && row(R, '가족 · 친구 스냅') === '언제든 괜찮아요', row(R, '예식 후 식사') + ' / ' + row(R, '가족 · 친구 스냅'));
   const wed = plus(today, R.D);
+  if (R.D < 9) ok(`① ${tag} 좌석 · 음료 마감 뒤 잔금 카드에 «좌석·음료 먼저» 줄 · «지금 결제하셔도» 줄 · 단추 없음 [PREP_MAP_SEAT_PAST_1213]`, !R.seatHint && (R.D !== 8 || R.balCard), 'seatHint=' + R.seatHint + ' balCard=' + R.balCard);   // D-8 은 잔금 카드가 떠 있는 때(3-0 19:28) — 빈 화면에서 통과하지 않게
+  if (R.D === 8) ok(`① ${tag} 좌석 · 음료를 이미 마친 분은 잔금 카드 안내 그대로(깨 보기 짝 · 같은 화면에서 좌석만 완료로)`, R.seatDoneHint === true, String(R.seatDoneHint));
   ok(`② ${tag} 좌석 · 음료 날짜 줄`, row(R, '좌석 · 음료') === dueOf(wed, 9, R.D), row(R, '좌석 · 음료'));
   ok(`② ${tag} 축가 반주 음원 날짜 줄`, row(R, '축가 반주 음원') === dueOf(wed, 3, R.D), row(R, '축가 반주 음원'));
   const pv = R.D - 7 < 0 ? '영상 없이 진행돼요 · 바꾸시려면 스튜디오에 문의해 주세요' : dueOf(wed, 7, R.D);
@@ -101,6 +104,7 @@ for (const R of OUT) {
   add('좌석 · 음료 정하기', 9); add('식전 영상 보내기', 7); add('축가 반주 음원 보내기', 3);
   C.sort((a, b) => a.l - b.l); const near = C[0];
   if (near && near.l <= 7) ok(`③ ${tag} NOW = 7일 안 마감 «${near.nm}»`, R.lb === '지금 할 일' && (R.head === near.nm || (R.head === '잔금' && /D-|오늘/.test(R.sub))) && (R.head !== near.nm || R.sub === dueOf(wed, near.n, R.D).replace('지났어요 · 스튜디오에 문의해 주세요', '지났어요')), `${R.lb} / ${R.head} / ${R.sub}`);
+  else if (!R.inv && R.D <= 7 && R.D > 1) ok(`③ ${tag} 예식 7일 안 · 7일 안 마감 없음 → «청첩장부터» 아님 · 옛 머리(이름표 NOW) [PREP_MAP_INV_LATE_1213]`, R.lb === 'NOW' && R.head !== '청첩장부터 만들어 두면 좋아요', `${R.lb} / ${R.head} / ${R.sub}`);
   else if (!R.inv && R.D > 1) ok(`③ ${tag} NOW = 청첩장`, R.lb === '지금 할 일' && R.head === '청첩장부터 만들어 두면 좋아요' && R.sub === '하객께 미리 보내야 해서요.', `${R.lb} / ${R.head} / ${R.sub}`);
 }
 console.log(JSON.stringify(OUT.map((r) => ({ D: r.D, W: r.W, lb: r.lb, head: r.head, sub: r.sub, rows: r.rows })), null, 0).slice(0, 200000));

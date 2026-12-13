@@ -5098,6 +5098,10 @@ chk "_pmLb.textContent = _pmNowOn ? '지금 할 일' : 'NOW';" mypage.html 1
 chk "row('축가 반주 음원', _pmMG?'완료':'', 'mp_mrStart'" mypage.html 1
 nochk "{tag:(!_seatDone?(_fUrgTag||_fdStepTag):null)}" mypage.html
 chk 'PREP_MAP_1213' scripts/audit/prep-map.mjs 1
+chk 'PREP_MAP_SEAT_PAST_1213' mypage.html 1           # 3-0 19:26 ① 좌석 · 음료 마감 뒤 잔금 카드 «좌석·음료 먼저» 줄 · 단추 내림
+chk 'PREP_MAP_INV_LATE_1213' mypage.html 1            # 3-0 19:26 ② 예식 7일 안 · 7일 안 마감 없음이면 «청첩장부터» 대신 옛 머리
+chk 'PREP_MAP_SEAT_PAST_1213' scripts/audit/prep-map.mjs 1
+chk 'PREP_MAP_INV_LATE_1213' scripts/audit/prep-map.mjs 2
 chk 'PREP_MAP_1213' scripts/audit/prep-order.mjs 2
 chk 'PREP_MAP_1213' scripts/audit/video-umbrella.mjs 4
 if command -v node >/dev/null 2>&1; then _pm=$(node scripts/audit/prep-map.mjs 2>&1); _pmr=$?
