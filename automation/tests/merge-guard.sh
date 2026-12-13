@@ -25028,7 +25028,7 @@ chk 'MR_SWITCH_1129' assets/entry-music.js 1
 chk 'MR_VENDOR_1129' assets/entry-mr-worker.js 1
 chk "var MR_N={title:'멘트 나올 때 음악', aria:'멘트 나올 때 음악', orig:'그대로', ai:'반주만', soft:'모노', def:'모노 · 목소리를 줄여 한 줄로'};" assets/entry-music.js 1   # ★[MR_NAME_ONE_1130 J-1129-206 대표님 18:52 «모노로 하자»] 이름은 이 한 줄(종전 «멘트 아래 · 원곡 그대로 · 가사 빼고 · 잔잔하게») — 바꾸면 여기만(이 핀도 같이)
 chk "MR_T={orig:MR_N.orig,ai:MR_N.ai,soft:MR_N.soft}" assets/entry-music.js 1
-chk "jEun(MR_N.ai)+' 처음 한 번 67MB 정도 받아요" assets/entry-music.js 1
+chk "jEul(MR_N.ai)+' 고르시면 처음 한 번 67MB 정도 받아요" assets/entry-music.js 1   # ★[MR_DEF_AI_1214] 12/14 글 «반주만을 고르시면 처음 한 번 67MB 정도 받아요 · 고르지 않으시면 모노로 흘러요»(3-0 요청 · 2-0 확인) · 67MB 알림은 그대로 남는다(종전 jEun «반주만은 처음 한 번 67MB»)
 # ★★[MR_ROW_NAME_1130 · MR_NOVOC_1130 · HEAD_OPAQUE_1130 J-1129-206 대표님 11/30 18:33 «버튼 한 줄로 · 이름 애매 · 가사 없는 노래면 안 나와도» · CEO «진행»]
 #   칩 셋 폰에서 한 줄(바깥 2칸 격자가 번지지 않게) · 이름은 MR_N 한 곳(«멘트 나올 때 음악 · 그대로 · 반주만 · 모노» + 풀이 한 줄 · 콘솔 점검 줄도 같은 말) · 연주곡(r3)은 가사 빼기 칩 숨김 · 만드는 동안 걸리는 시간 · 받기 % · 만들기 % · 머리 띠 바탕 · 실행 검사 scripts/audit/mr-row-name.mjs
 chk 'MR_ROW_NAME_1130' assets/entry-music.js 1
