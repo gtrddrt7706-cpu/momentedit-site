@@ -19884,6 +19884,13 @@ chk 'mrSplice(a,rr.mr,ms,eg,R,t0+(sx-from),pos,PL.H)' assets/entry-music.js 1
 # ── 2026-12-14 [SWELL_SHORT_1214] 0-D 12/13 23:10 — 문 열린 뒤 7초 안에 끝나는 곡은 잦아듦을 그 순간 크기에서(종전 0 dB 로 +4 dB 뜀) · bgm-first 9
 chk 'SWELL_SHORT_1214' assets/entry-scene.js 1
 chk 'SWELL_SHORT_1214' scripts/audit/bgm-first.mjs 2
+# ── 2026-12-14 [MR_NOTE_NB_1214] 0-D «390 올린 곡 줄이 «고르지 않으시면 / 모노로» 로 끊김» — «·» 앞뒤 두 덩이를 .nb(inline-block)로 · 줄은 «·» 에서만
+chk 'MR_NOTE_NB_1214' assets/entry-music.js 1
+chk 'MR_NOTE_NB_1214' order-preview.html 1
+chk '.ls-mr .mr-note .nb{display:inline-block;max-width:100%}' order-preview.html 1
+chk "'<span class=\"nb\">'+jEul(MR_N.ai)+' 고르시면 처음 한 번 67MB 정도 받아요</span> · <span class=\"nb\">고르지 않으시면 '" assets/entry-music.js 1
+# ── 2026-12-14 [MR_DEF_AI_1214 · 3-1 덧] 연주곡 r3 안 고름 = 그대로(반주 파일 안 찾음) 재는 칸 ①d
+chk "①d \[MR_DEF_AI_1214\] 안 고름 · 연주곡 r3" scripts/audit/entry-mr-console.mjs 1
 chk 'var vv=ES.voiceStart(a,V0,vg,t0,PL.tv,from);' assets/entry-music.js 1                         # 식순 화면 — 목소리는 엔진이 끊어 건다
 chk 'var vv = ES.voiceStart(a, V0, vg, t0, PL.tv, 0);' console.html 1                              # 당일 콘솔 — 같은 자리에서 끊는다
 nochk 'vs.start(t0 + PL.tv, V0.pieces.length ? V0.pieces\[0\].a : 0, PL.V);' console.html          # ★대사를 한 줄로 이어 틀면 쉼이 녹음 그대로(0.7초) — 되살리지 말 것
