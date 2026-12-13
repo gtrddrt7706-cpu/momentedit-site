@@ -178,6 +178,7 @@ function _invCouplesFields(base, draft) { _gsr_();
   var dFamily = (method === 'offline' || method === 'both') ? String(draft.designFamily || '') : '';
   var live = (method === 'online' || method === 'both' || (method === 'self' && draft.selfQR)) ? 'Y' : 'N';
   if (live === 'Y' && base.digitalWishOff === true && !_invDigitalOnOf_(draft)) live = 'N';   // [DIGITAL_OFF_1205] 신청서 «희망하지 않음» + 부부가 켜지 않음 → 꺼짐
+  if (typeof FIT_ON !== 'undefined' && FIT_ON) { if (_invDigitalOnOf_(draft)) live = 'Y'; else if (draft.digitalOn === 'N') live = 'N'; }   // [FIT_DIGITAL_1205] «우리 예식 맞추기» 3번(함께해요 Y · 현장만 N)은 청첩장 방식과 상관없이 · 스위치가 꺼져 있으면 위 두 줄 그대로
   return {
     groomName: base.groomKo || '', brideName: base.brideKo || '',
     groomNameEn: base.groomEn || '', brideNameEn: base.brideEn || '',
