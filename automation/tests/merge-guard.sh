@@ -26279,7 +26279,6 @@ chk '<script src="/assets/mc-mode.js"></script><!-- .HOME_VOICE_MC_1213' index.h
 chk 'data-src="/assets/audio/narration/137_narr-open.mp3"><i class="tri" aria-hidden="true"></i><span class="lb">안내 목소리 들어 보기</span><span class="dur">0:22</span>' index.html 1   # ★[HOME_VOICE_1213 COO 17:17] 소리는 지금 것(137 · 지문 6361024a42c6) · 대표님 고르시면 한 줄 PR
 chk '<p class="what">예식을 여는 첫 안내 한 대목이에요.</p>' index.html 1
 
-# ── 2026-12-13 3-10 · 2-0 17:48 «추가 / 요금»이 갈림 → 17:56 2-0 제안대로 붙은 칸 두 곳 [FITO_NBSP_1213] (줄 고르기 balance 는 «안내 목소리» 설명을 문장 가운데서 꺾어 뺐다)
-chk 'FITO_NBSP_1213' assets/fit-ours.js 1
-chk '사회\\u00a0대본을 드려요\. 추가\\u00a0요금은 없어요\.' assets/fit-ours.js 1
-nochk 'text-wrap:balance' assets/fit-ours.js
+# ── 2026-12-13 3-10 · 2-0 17:48 «추가 / 요금»이 갈림 → 선택지 설명 줄 고르게 나누기 [FITO_SUB_BALANCE_1213]
+chk 'FITO_SUB_BALANCE_1213' assets/fit-ours.js 1
+chk "\.fito-sub{font-size:13px;line-height:1\.55;color:#5A554C;word-break:keep-all;text-wrap:balance}" assets/fit-ours.js 1

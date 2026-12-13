@@ -12,7 +12,7 @@
   var Q = [
     { id:'mc', q1:'예식 진행은', q2:'어떻게 할까요?', help:'고르신 대로 식순과 준비할 일을 맞춰 둘게요.', multi:false, opts:[
       { id:'voice', label:'모먼트 에디트 안내 목소리', sub:'차분한 목소리가 순서마다 안내해요. 따로 준비하실 건 없어요.' },
-      { id:'friend', label:'지인 사회자와 함께', sub:'두 분 식순에 맞춘 사회\u00a0대본을 드려요. 추가\u00a0요금은 없어요.' }   /* ★[FITO_NBSP_1213 2-0 17:56] «사회 대본» · «추가 요금»만 붙은 칸 · 줄 고르기(balance)는 «안내 목소리» 설명을 문장 한가운데서 꺾어 뺐다 · 되살리지 말 것 */ ] },
+      { id:'friend', label:'지인 사회자와 함께', sub:'두 분 식순에 맞춘 사회 대본을 드려요. 추가 요금은 없어요.' } ] },
     { id:'order', q1:'꼭 넣고 싶은 순서를', q2:'골라 주세요', help:'여럿 고르실 수 있어요. 기본 식순에 있는 순서에 «추천»을 달아 두었어요.', multi:true, opts:[
       { id:'vow', label:'성혼 선언', sub:'기본 식순에 있어요', short:'성혼 선언' },
       { id:'candle', label:'화촉 점화', sub:'기본 식순에 있어요', short:'화촉' },
@@ -93,7 +93,7 @@
     '.fito-mk svg{display:none}.fito-opt[aria-checked="true"] .fito-mk svg{display:block}',
     '.fito-tx{flex:1;display:flex;flex-direction:column;gap:3px}',
     '.fito-lb{font-size:16px;font-weight:500;line-height:1.45;color:#1C1B19}',
-    '.fito-sub{font-size:13px;line-height:1.55;color:#5A554C}',
+    '.fito-sub{font-size:13px;line-height:1.55;color:#5A554C;word-break:keep-all;text-wrap:balance}',   // ★[FITO_SUB_BALANCE_1213 2-0 17:48] 두 줄이면 고르게 나눠 «추가 / 요금»처럼 낱말 묶음이 갈리지 않게
     '.fito-rec{flex:none;font-size:12px;line-height:1.4;color:#7A5F37;border:1px solid #B89A75;border-radius:999px;padding:3px 10px;white-space:nowrap}',
     '.fito-link{align-self:flex-start;margin-top:6px;padding:12px 4px;border:0;background:none;font-family:inherit;font-size:14px;color:#7A5F37;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
     '.fito-link.mid{align-self:center;margin-top:8px;padding:12px 8px;text-decoration:none}',
