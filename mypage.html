@@ -9528,7 +9528,7 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
   var _prhRow={ done:true, none:true };   // [PREP_HUB_1123] «준비 체크» 줄 — 목록은 assets/send-list.js 한 곳(SendList.build)
   try{ if(window.SendList){ var _prhL=_prhList(p, false); if(_prhL&&_prhL.any){ var _prhN=_pmPrhNext(_prhL);
     if(_pcOn()){ var _pcP=_pcPlan(p, _prhL); _prhRow={ id:'mp_prepHub', nm:'준비 체크', done:!_prhL.left, ymd:_prhN.ymd, tail:(_prhN.id==='mr'?'반주 음원':''), sk:_prhN.ymd||'zzzz' }; }   /* ★[PREPCHK_1129] 켜졌으면 이름 «준비 체크» · 점 = 새 항목 또는 새 묶음 · [PREP_MAP_B_1213] 꼬리 = 다음 마감 «12월 18일(금)  축가 반주 음원»(날짜 먼저) */
-    else _prhRow={ id:'mp_prepHub', nm:'준비할 것', done:!_prhL.left, ymd:_prhN.ymd, tail:(_prhN.id==='mr'?'반주 음원':''), sk:_prhN.ymd||'zzzz' }; }   // [PREP_MAP_LINE_1214] 코멘트는 반주 음원일 때만 · 점 없음 } }catch(e){}   // 끈 판 줄 이름 그대로
+    else _prhRow={ id:'mp_prepHub', nm:'준비할 것', done:!_prhL.left, ymd:_prhN.ymd, tail:(_prhN.id==='mr'?'반주 음원':''), sk:_prhN.ymd||'zzzz' }; } } }catch(e){}   // 끈 판 줄 이름 그대로 · [PREP_MAP_LINE_1214] 코멘트는 반주 음원일 때만 · 점 없음
   try{ var _spR=_spOf(p); if(_prhRow.id && _spR && _spR.due) _prhRow.after='<div class="trk-sub pm-alert" id="mp_prepSub">'+escapeHtml(SP_TXT.soon(_spR.due))+'</div>'; }catch(e){}   /* ★[SCRIPT_PURGE_1130] 원고를 지우기 7일 전 알림은 줄 밑 설명이 아니라 알림 — 준비 체크 줄 아래 한 줄로 남긴다(PREP_MAP_B_1213 의 예외 · 옛 회색 줄 자리) */
   var _ritDn=(t.ritual||'')==='완료', _ritL14=_pmLeft(_pmD14), _ritL7=_pmLeft(_pmD7);
   var _ritRow={ id:'mp_ritualStart', nm:PM_RIT_NM, done:_ritDn, ymd:_pmD14, tail:'순서 마감' };
