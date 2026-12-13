@@ -5088,6 +5088,25 @@ if command -v node >/dev/null 2>&1; then _fmc=$(node scripts/audit/fm-coupon.mjs
     *) echo 'ok fm-coupon: 재지 못했습니다 — 재지 못한 것이지 결함이 아닙니다' ;;
   esac
 fi
+# ★★[PREP_MAP_1213 2026-12-13 대표님 승인 · J-1213-03 «준비 지도»] 예식 준비 목록 = 마감 순(청첩장 맨 위) · 줄마다 «M월 D일(요)까지 · D-n» · 당일 «오늘까지» · 지나면 «지났어요 · 스튜디오에 문의해 주세요»
+#   NOW = 이름표 «지금 할 일» + 할 일 하나 + 날짜(7일 안 마감 › 청첩장 › 가장 가까운 마감 › 옛 문구) · 옛 «D-n» 꼬리표 · 영상 기한 꼬리표는 날짜 줄로 옮김 · 실제 화면은 prep-map.mjs
+chk "var PM_PAST='지났어요 · 스튜디오에 문의해 주세요';" mypage.html 1
+chk "_prepRows=_prepRows.map(function(r, i){" mypage.html 1
+chk "head = '청첩장부터 만들어 두면 좋아요'; sub = '하객께 미리 보내야 해서요.';" mypage.html 1
+chk "if (_evPast || _d4 || (_reqOk && _cfDone)) _pmPick = null;" mypage.html 1
+chk "_pmLb.textContent = _pmNowOn ? '지금 할 일' : 'NOW';" mypage.html 1
+chk "row('축가 반주 음원', _pmMG?'완료':'', 'mp_mrStart'" mypage.html 1
+nochk "{tag:(!_seatDone?(_fUrgTag||_fdStepTag):null)}" mypage.html
+chk 'PREP_MAP_1213' scripts/audit/prep-map.mjs 1
+chk 'PREP_MAP_1213' scripts/audit/prep-order.mjs 2
+chk 'PREP_MAP_1213' scripts/audit/video-umbrella.mjs 4
+if command -v node >/dev/null 2>&1; then _pm=$(node scripts/audit/prep-map.mjs 2>&1); _pmr=$?
+  case "$_pmr" in
+    0) echo 'ok prep-map: 예식 준비 마감 순 · 날짜 줄 · 경계 날 · NOW «지금 할 일»' ;;
+    1) echo 'FAIL prep-map: 준비 지도가 어긋났다 — node scripts/audit/prep-map.mjs'; printf '%s\n' "$_pm" | grep -E '^FAIL' | sed 's/^/    | /'; fail=1 ;;
+    *) echo 'ok prep-map: 재지 못했습니다(브라우저 없음) — 재지 못한 것이지 결함이 아닙니다' ;;
+  esac
+fi
 if command -v node >/dev/null 2>&1; then _vu=$(node scripts/audit/video-umbrella.mjs 2>&1); _vur=$?
   case "$_vur" in
     0) echo 'ok video-umbrella: 상영 영상 묶음 · 확인서 · 식중 없는 분 그대로' ;;
@@ -5239,7 +5258,7 @@ chk 'PV_SAME' automation/platform/89_prevideo.gs 1
 chk 'var PVC_ON=' mypage.html 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/prep-order.mjs >/dev/null 2>&1; _pro=$?
   case "$_pro" in
-    0) echo 'ok prep-order: 예식 준비 = 청첩장 › 좌석 · 음료 › 예식 후 식사 › 식순 › 가족 · 친구 스냅 · 예식 확인서도 같은 순서' ;;
+    0) echo 'ok prep-order: 예식 준비 = 마감 순(PREP_MAP_1213 · 청첩장 맨 위) · 예식 확인서 · 내 완성물 순서 그대로' ;;
     1) echo 'FAIL prep-order: 예식 준비 카드(또는 예식 확인서) 순서가 사장님 지시(2026-09-26)와 다릅니다 — node scripts/audit/prep-order.mjs'; fail=1 ;;
     *) echo 'ok prep-order: 재지 못했습니다(배열 없음) — 재지 못한 것이지 결함이 아닙니다' ;;
   esac

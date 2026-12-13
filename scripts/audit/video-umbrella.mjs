@@ -76,12 +76,12 @@ try {
       const old = [...box.querySelectorAll('.trk')].filter((e) => !e.classList.contains('vu-row') && /^식(전|중) 영상/.test(t(e.querySelector('.trk-nm'))));
       const other = [...box.querySelectorAll('.trk')].find((e) => /^청첩장/.test(t(e.querySelector('.trk-nm'))));
       const cf = document.getElementById('mp_cfPanel');
-      return { oldHead: box.querySelectorAll('.vu-head').length, vu: vuRows.length, vuNm: vuRows[0] ? t(vuRows[0].querySelector('.trk-nm')) : '', vuTag: vuRows[0] ? t(vuRows[0].querySelector('.trk-tag')) : '', vuBtn: vuRows[0] ? t(vuRows[0].querySelector('.trk-act')) : '', vuBtnId: vuRows[0] ? (vuRows[0].querySelector('.trk-act') || {}).id : '',
-        vuH: vuRows[0] ? Math.round(rr(vuRows[0]).height) : 0, otherH: other ? Math.round(rr(other).height) : 0, old: old.length,
+      return { oldHead: box.querySelectorAll('.vu-head').length, vu: vuRows.length, vuNm: vuRows[0] ? t(vuRows[0].querySelector('.trk-nm')) : '', vuTag: vuRows[0] ? t(vuRows[0].querySelector('.trk-tag')) : '', vuSub: (vuRows[0] && vuRows[0].nextElementSibling && vuRows[0].nextElementSibling.classList.contains('trk-sub')) ? t(vuRows[0].nextElementSibling.querySelector('.pm-ln')) : '', vuBtn: vuRows[0] ? t(vuRows[0].querySelector('.trk-act')) : '', vuBtnId: vuRows[0] ? (vuRows[0].querySelector('.trk-act') || {}).id : '',
+        vuH: vuRows[0] ? Math.round(rr(vuRows[0]).height) : 0, otherH: (() => { const v0 = vuRows[0], hs = v0 && v0.classList.contains('has-sub'), o = [...box.querySelectorAll('.trk')].find((e) => e !== v0 && !e.classList.contains('vu-row') && e.offsetParent !== null && e.classList.contains('has-sub') === !!hs); return o ? Math.round(rr(o).height) : (other ? Math.round(rr(other).height) : 0); })(),   /* [PREP_MAP_1213] 날짜 줄이 있는 줄끼리 · 없는 줄끼리 잰다 */ old: old.length,
         head: hr ? { exp: hb.getAttribute('aria-expanded'), ctl: hb.getAttribute('aria-controls'), top: Math.round(rr(hb).top + scrollY), right: Math.round(rr(hb).right), w: Math.round(rr(hb).width), h: Math.round(rr(hb).height), rowTop: Math.round(rr(hr).top + scrollY) } : null,
         fold: fold ? { hidden: fold.hidden, shown: vis(fold) } : null,
         rows: rows.map((e) => ({ nm: [...e.querySelector('.trk-nm').childNodes].filter((n) => n.nodeType === 3 || n.offsetParent !== null).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim(), tag: t(e.querySelector('.trk-tag')), btn: t(e.querySelector('.trk-act')) })), hRows: rows.map((e) => Math.round(e.getBoundingClientRect().height)),
-        hBlock: hr && rows.length ? Math.round(rows[rows.length - 1].getBoundingClientRect().bottom - hr.getBoundingClientRect().top) : 0,
+        hBlock: hr && rows.length && fold ? Math.round(rows[rows.length - 1].getBoundingClientRect().bottom - fold.getBoundingClientRect().top) : 0,   /* ★[PREP_MAP_1213] 머리 줄은 날짜 줄이 있을 때 · 없을 때(끝나면 내려간다) 높이가 다르다 — 펼친 두 줄(접힘 위 ~ 둘째 줄 아래)만 잰다 */
         pv: !!pvB, mv: !!mvB, pvVis: vis(pvB), mvVis: vis(mvB), pvR: pvB && vis(pvB) ? rr(pvB).right : 0, mvR: mvB && vis(mvB) ? rr(mvB).right : 0, pvW: pvB && vis(pvB) ? rr(pvB).width : 0, mvW: mvB && vis(mvB) ? rr(mvB).width : 0,
         cf: cf ? { vu: cf.querySelectorAll('.vu-cf').length, p: cf.querySelectorAll('[data-cfpvc]').length, m: cf.querySelectorAll('[data-cfmvc]').length, txt: t(cf) } : null,
         sw: document.documentElement.scrollWidth, iw: innerWidth };
@@ -109,10 +109,10 @@ try {
       }
     }
     const tag = `${W} ${name}`;
-    if (R.hBlock) HB[W + name] = R.hBlock;   // [UMBRELLA_ROW_1116] 펼친 묶음(머리 줄 위 ~ 둘째 줄 아래)
+    if (R.hBlock) HB[W + name] = R.hBlock;   // [UMBRELLA_ROW_1116] 펼친 묶음 · [PREP_MAP_1213] 접힘 위 ~ 둘째 줄 아래
     ok(`⑤ ${tag} 가로 넘침 0 · 쪽 오류 0`, R.sw <= R.iw && !errs.length, R.sw + '/' + R.iw + ' ' + errs.join(' | '));
     if (name === 'fresh') {
-      ok(`③ ${tag} 둘 다 시작 전 — «${nm(MP)}» 한 줄 · 단추 «시작하기» · ✓ 없음 · 기한 꼬리표`, R0.vu === 1 && R0.vuBtnId === 'mp_vuOpen' && R0.vuBtn === '시작하기' && !/✓/.test(R0.vuNm) && /^\d+월 \d+일까지$/.test(R0.vuTag), JSON.stringify([R0.vuNm, R0.vuTag, R0.vuBtn]));   // [UMBRELLA_ROW_1116]
+      ok(`③ ${tag} 둘 다 시작 전 — «${nm(MP)}» 한 줄 · 단추 «시작하기» · ✓ 없음 · 기한 꼬리표`, R0.vu === 1 && R0.vuBtnId === 'mp_vuOpen' && R0.vuBtn === '시작하기' && !/✓/.test(R0.vuNm) && !R0.vuTag && /^\d+월 \d+일\(.\)까지 · D-\d+$/.test(R0.vuSub), JSON.stringify([R0.vuNm, R0.vuTag, R0.vuSub, R0.vuBtn]));   // [UMBRELLA_ROW_1116] · ★[PREP_MAP_1213] 기한은 꼬리표가 아니라 머리 줄 아래 날짜 줄
       for (const k of ['pre', 'mid']) { const f = FL && FL[k];
         ok(`⑥ ${tag} ${k} 첫 화면 — 맨 위 «지금 하실 일 · 확정 기한» 띠 하나 · 날짜 한 번`, f && f.now === 1 && /지금 하실 일 영상 링크 보내기/.test(f.nowTxt) && /확정 기한 \d+월 \d+일\([일월화수목금토]\) · D-5/.test(f.nowTxt) && f.due === 1, JSON.stringify(f));
         ok(`⑥ ${tag} ${k} 첫 화면 — 단계 셋 · 진사 단추 없음 · 흰 상자 없음 · 가로 넘침 0`, f && f.steps === 3 && f.seal === 0 && f.boxes === 0 && f.sw <= f.iw, JSON.stringify(f)); }
@@ -134,7 +134,7 @@ try {
       ok(`③ ${tag} 두 줄 단추 id 그대로 · 오른쪽 끝 같은 자리 · 같은 폭 · 머리 단추와도 같은 오른쪽 끝`, R.pvVis && R.mvVis && Math.abs(R.pvR - R.mvR) < 1 && Math.abs(R.pvW - R.mvW) < 1 && Math.abs(R.pvR - R.head.right) < 1, R.pvR + '/' + R.mvR + '/' + R.head.right + ' ' + R.pvW + '/' + R.mvW);
       ok(`③ ${tag} 기한 꼬리표는 머리 줄에만(두 줄엔 없음)`, R.rows.every((x) => !/까지$|기한 지남/.test(x.tag)), JSON.stringify(R.rows));
       if (name === 'both') {
-        ok(`③ ${tag} 머리 줄 꼬리표 = 두 영상 중 기한 꼬리표(«N월 N일까지») · 단추 «보기»(시작한 영상이 있다) · ✓ 없음`, /^\d+월 \d+일까지$/.test(R0.vuTag) && R0.vuBtn === '보기' && !/✓/.test(R0.vuNm), JSON.stringify([R0.vuNm, R0.vuTag, R0.vuBtn]));
+        ok(`③ ${tag} 머리 줄 날짜 줄 = 확정 기한(«M월 D일(요)까지 · D-n» · PREP_MAP_1213) · 단추 «보기»(시작한 영상이 있다) · ✓ 없음`, !R0.vuTag && /^\d+월 \d+일\(.\)까지 · D-\d+$/.test(R0.vuSub) && R0.vuBtn === '보기' && !/✓/.test(R0.vuNm), JSON.stringify([R0.vuNm, R0.vuTag, R0.vuSub, R0.vuBtn]));
         ok(`③ ${tag} 상태 꼬리표는 줄마다(식전 «확인 필요»)`, R.rows[0].tag === '확인 필요', JSON.stringify(R.rows));
         ok(`④ ${tag} 확인서 — 이름 줄 + 영상마다 상태 · 열기`, R.cf && R.cf.vu === 2 && R.cf.p === 1 && R.cf.m === 1 && R.cf.txt.indexOf(nm(MP) + '은 각 영상 화면에서 따로 확정해요.') > -1 && /식전 영상 · 확인해 주세요영상 확인/.test(R.cf.txt) && /식중 영상 · 준비 중이에요이어하기/.test(R.cf.txt), JSON.stringify(R.cf));
       } else if (name === 'done') {
