@@ -2544,10 +2544,54 @@ function _pgScripts_(live, today) {
   }
   return o;
 }
+/* ★[MC_FRIEND_1205 J-1205-03 · 7-0] 지인 사회자 — 예식 + 30일(대본 링크가 닫히는 날 · _mcClosesAt_)이 지나면 정리
+   ① «확인했음» 기록 MCACK_<코드>(확인한 날짜 하나 · 이름 · 연락처 없음) — 스크립트 속성이 쌓이지 않게 지운다(고객 줄이 없어진 것도 · 예식일이 없으면 확인 뒤 60일)
+   ② 사회자 이름 S.mcName — 같은 날(링크가 닫히는 날) 비운다 · 대표님 확정(CEO 12/5 15:38 · 스위치 없이 켜진 채) · 정리 기록 시트는 지운 수만(이름 없음)
+   시험 모드(PG.LIVE 아님)는 세기만 한다 */
+function _pgMc_(live, today) {
+  var o = _pgNew_('사회 대본'), props = PropertiesService.getScriptProperties(), all = props.getProperties();
+  var acks = Object.keys(all).filter(function (k) { return k.indexOf('MCACK_') === 0; });
+  var sheet = getCustomersSheet(), colOf = buildHeaderIndex(sheet), last = sheet.getLastRow(), wedOf = {}, rows = [];
+  if (last >= P.DATA_START_ROW) {
+    var vals = sheet.getRange(P.DATA_START_ROW, 1, last - P.DATA_START_ROW + 1, sheet.getLastColumn()).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      var r = rowFromValues(colOf, vals[i], P.DATA_START_ROW + i), code = String(r.get('개인코드') || '').trim().toUpperCase(); if (!code) continue;
+      var w = ''; try { w = _mcWedOf_(r, null); } catch (e) { w = ''; }
+      wedOf[code] = w; rows.push({ r: r, code: code, w: w });
+    }
+  }
+  acks.forEach(function (k) {   // ① 확인 기록
+    var code = k.slice(6), due = wedOf[code] ? _mcClosesAt_(wedOf[code]) : '', ack = _ymdOf(all[k]);
+    var gone = !(code in wedOf) || (due ? today >= due : (!ack || _dayDiff(today, ack) > 60));
+    if (!gone) return;
+    _pgHit_(o, 'ok', code);
+    if (live) { try { props.deleteProperty(k); } catch (e) { o.done--; o.fail++; o.codes.push(code + '(fail:prop)'); } }
+  });
+  if (!colOf[PROD_TRACK_COL.ritual]) return o;
+  rows.forEach(function (x) {   // ② 사회자 이름 — 예식 + 30일 지남 · 켜진 채(대표님 확정 12/5) [MC_FRIEND_1205]
+    var due = _mcClosesAt_(x.w); if (!due || today < due) return;
+    var raw = String(x.r.get(PROD_TRACK_COL.ritual) || ''); if (raw.indexOf('mcName') === -1) return;
+    var rd0 = (_prodLoad(x.r) || {}).ritualDraft; if (!_mcNameOf_(rd0)) return;
+    _pgHit_(o, 'ok', x.code);
+    if (!live) return;
+    var lock = LockService.getScriptLock();
+    try { lock.waitLock(15000); } catch (e) { o.done--; o.fail++; o.codes.push(x.code + '(fail:busy)'); return; }
+    try {
+      var cust = findCustomerByCode(x.code); if (!cust) { o.done--; o.fail++; o.codes.push(x.code + '(fail:no-customer)'); return; }
+      var _dl = _prodDraftLoadSafe(cust, x.code, [], 'ritual'); if (!_dl.ok) { o.done--; o.fail++; o.codes.push(x.code + '(fail:load)'); return; }
+      var d2 = _dl.d, S2 = (d2.ritualDraft && d2.ritualDraft.S) || null;
+      if (S2 && 'mcName' in S2) S2.mcName = '';
+      var _pk = _prodPack(d2, { track: 'ritual', cust: cust }); if (_pk.err) { o.done--; o.fail++; o.codes.push(x.code + '(fail:pack)'); return; }
+      touchCustomer(sheet, colOf, cust.num, _prodStoreCols(d2, {}, { pack: _pk }));
+      try { if (typeof _recordHandler === 'function') _recordHandler(x.code, '사회자 이름 지움(예식 뒤 30일 · 자동)'); } catch (e) {}
+    } finally { try { lock.releaseLock(); } catch (e) {} }
+  });
+  return o;
+}
 // 하루 정리 — 종류마다 따로(하나가 멈춰도 나머지는 돈다) · 건수 시트 · 실패는 바로 관리자 메일
 function _purgeDaily_(forceDry) {
   var live = !forceDry && _pgLive_(), today = _kstYmd(new Date()), out = [];
-  [['하객 사진', _pgGuestPhotos_], ['목소리 파일', _pgVoiceFiles_], ['원고', _pgScripts_], ['식전 영상', _pgPrevideo_], ['결과물', _pgResults_], ['스냅 참고', _pgSnap_], ['백업 사본', function (lv) { return _pgBackups_(lv); }]].forEach(function (k) {   // [SCRIPT_PURGE_1130] «원고» 종류
+  [['하객 사진', _pgGuestPhotos_], ['목소리 파일', _pgVoiceFiles_], ['원고', _pgScripts_], ['사회 대본', _pgMc_], ['식전 영상', _pgPrevideo_], ['결과물', _pgResults_], ['스냅 참고', _pgSnap_], ['백업 사본', function (lv) { return _pgBackups_(lv); }]].forEach(function (k) {   // [SCRIPT_PURGE_1130] «원고» 종류
     var o; try { o = k[1](live, today); } catch (e) { o = _pgNew_(k[0]); o.fail = 1; o.codes.push('(fail:' + String(e && e.message || e).slice(0, 60) + ')'); }
     out.push(o);
   });

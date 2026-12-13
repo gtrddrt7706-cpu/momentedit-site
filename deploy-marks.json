@@ -5019,6 +5019,72 @@
    "fn": "_dgMd_",
    "mark": "DIGITAL_OFF_LIST_1205",
    "why": "새 함수 — 예식일 MM/DD"
+  },
+  {
+   "file": "80_production",
+   "fn": "_mcFriendOf_",
+   "mark": "MC_FRIEND_1205",
+   "why": "새 함수 — 지인 사회자 판정 한 곳(rd.mc · MC_FRIEND_VALUES) · 옛것이면 할 일 · 링크가 안 생긴다"
+  },
+  {
+   "file": "80_production",
+   "fn": "_mcPickS_",
+   "mark": "MC_FRIEND_1205",
+   "why": "새 함수 — 보기 입구 S 허용 목록(up · mk 뺌) · 옛것이면 보기 입구가 죽는다"
+  },
+  {
+   "file": "80_production",
+   "fn": "handleMcScriptLink",
+   "mark": "MC_FRIEND_1205",
+   "why": "새 함수 — 부부가 대본 링크 받기(서명 · 예식 + 30일) · 옛것이면 «알 수 없는 요청»"
+  },
+  {
+   "file": "80_production",
+   "fn": "handleMcScriptView",
+   "mark": "MC_FRIEND_1205",
+   "why": "새 함수 — 사회자 대본 보기(서명 · 닫히는 날 당일부터 닫힘 · 상한 · 허용 S) · 옛것이면 대본 화면이 열리지 않는다"
+  },
+  {
+   "file": "80_production",
+   "fn": "adminMcAck",
+   "mark": "MC_FRIEND_1205",
+   "why": "새 함수 — «사회 대본 전달 확인»(MCACK_ 날짜 하나) · 옛것이면 큐 단추가 죽는다"
+  },
+  {
+   "file": "admin",
+   "fn": "adminHome",
+   "mark": "MC_FRIEND_1205",
+   "why": "할 일 «사회 대본 전달 확인»(지인 사회자 · D-7 ~ 전날 · 확인 없음) · 옛것이면 줄이 안 뜬다"
+  },
+  {
+   "file": "admin",
+   "fn": "adminDetail",
+   "mark": "MC_FRIEND_1205",
+   "why": "상세 d.mc(진행: 지인 사회자 · 이름 · 확인 날짜) · 옛것이면 상세 줄이 비어 있다"
+  },
+  {
+   "file": "admin",
+   "fn": "adminCall",
+   "mark": "MC_FRIEND_1205",
+   "why": "adminMcAck 화이트리스트 · 옛것이면 «알 수 없는 요청»"
+  },
+  {
+   "file": "70_journey",
+   "fn": "_pgMc_",
+   "mark": "MC_FRIEND_1205",
+   "why": "새 함수 — 닫히는 날 MCACK_ 지움 · S.mcName 비움(스위치 없음) · 옛것이면 이름이 남는다"
+  },
+  {
+   "file": "consultation-booking",
+   "fn": "doPost",
+   "mark": "MC_FRIEND_1205",
+   "why": "입구 mcScriptLink · mcScriptView · 옛것이면 «알 수 없는 요청»"
+  },
+  {
+   "file": "95_notify",
+   "fn": "_errArea",
+   "mark": "MC_FRIEND_1205",
+   "why": "mcScriptLink = L · mcScriptView = G · 옛것이면 실패 코드가 X"
   }
  ],
  "fns": {
@@ -5224,6 +5290,7 @@
    "_pgSnap_",
    "_pgBackups_",
    "_pgScripts_",
+   "_pgMc_",
    "_purgeDaily_",
    "_pgEsc_",
    "purgeTestRun",
@@ -5460,7 +5527,19 @@
    "_fitLockFrom",
    "_fitView",
    "buildFitState",
-   "handleSaveFit"
+   "handleSaveFit",
+   "_mcFriendOf_",
+   "_mcNameOf_",
+   "_mcWedOf_",
+   "_mcClosesAt_",
+   "_mcSig_",
+   "_mcToken_",
+   "_mcAckOk_",
+   "_mcCapHit_",
+   "_mcPickS_",
+   "handleMcScriptLink",
+   "handleMcScriptView",
+   "adminMcAck"
   ],
   "85_invitation": [
    "_invConfigured",
@@ -6173,7 +6252,13 @@
    "FIT_ORDER",
    "FIT_INVITE",
    "FIT_CAP",
-   "FIT_LOCK_DAYS"
+   "FIT_LOCK_DAYS",
+   "MC_FRIEND_VALUES",
+   "MC_SCRIPT_DAYS",
+   "MC_LINK_CAP",
+   "MC_VIEW_CAP",
+   "MC_VIEW_BAD_CAP",
+   "MC_SCRIPT_S_KEYS"
   ],
   "85_invitation": [
    "INV",
@@ -6389,7 +6474,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-13 16:07 · 03b1d30ec",
+ "_생성": "2026-12-13 17:16 · 935cd248e",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -6669,6 +6754,12 @@
   },
   {
    "key": "LT_ERRMAIL",
+   "kind": "state",
+   "a": "",
+   "b": ""
+  },
+  {
+   "key": "MCACK_",
    "kind": "state",
    "a": "",
    "b": ""
@@ -7143,5 +7234,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "742c01700d9b"
+ "_표식서명": "72de99edfb73"
 }

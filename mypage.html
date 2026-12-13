@@ -1649,6 +1649,10 @@ input[type=checkbox]{accent-color:var(--seal,#6B2A24)}   /* 체크 표시 = 진�
    페이지 전체 커서를 투명하게 · 글을 적는 칸만 되돌린다(caret-color 는 물려받는다). 글 고르기(복사)는 그대로 된다 */
 html{caret-color:transparent}
 input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-color:auto}
+/* ★[CARET_FAB_GAP_1213 2026-12-13 J-1205-07 · CEO 16:13 대표님 «너가 직접 테스트해 봐»] 폰(680 이하)에서 오른쪽 떠 있는 단추 줄(46px · 오른쪽 6px)이
+   입력칸 오른쪽 끝 30~32px 를 덮어, 글이 길면 커서 · 끝 글자가 단추 밑으로 들어갔다(3-0 실측 · 마이페이지 새 비밀번호).
+   단추 줄은 [RAIL_LOCKED] 라 손대지 않고 칸 쪽에 오른쪽 여백만 준다(44px = 덮는 폭 32 + 숨 12) · 체크 · 라디오 · 날짜 칸은 제외 */
+@media(max-width:680px){.field input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=hidden]){padding-right:44px}}
 </style>
 <!-- MPD_E1 다음 postcode.v2.js head 동기 로드 제거 — 첫 화면 파싱 블로킹 주범. 주소검색 사용 시점에 ensurePostcode()가 동적 주입(QR lazy 패턴) · 동기 로드 복원 금지(2026-07-25) -->
 <!-- build: phase2n (완료카드 기본펼침·서명 즉시표시(prefetch)·중도금잔금 통합·시착비 환불단서·§4③ 명시) · redeploy 2026-06-09c -->
@@ -2936,7 +2940,7 @@ function openRitualBuilder(p, inv, opt){   // [PR_FROM_MYPAGE] opt.at='practice'
         if(!sent) mpAlert(msg);
       };
       if(d.data && d.data.S){
-        apiTrackSave({action:'saveProductionTrack', token:getToken(), track:'ritual', draft:{_v:3, S:d.data.S, summary:d.data.summary||{}}, done:false})
+        apiTrackSave({action:'saveProductionTrack', token:getToken(), track:'ritual', draft:_ritDraft(d.data), done:false})
           .then(function(r){ if(r&&r.ok){ saved=true; if(_closed){ _mpRefresh(); } else done(); } else { _exFail(r); } })   // RITUAL_BACK_SAVE — 타임아웃으로 먼저 닫힌 뒤 저장이 성공하면 대시보드 갱신
           .catch(function(e){ _exFail(_errRes(e,'S',ERR_SAVE_BASE)); });
       } else { done(); }
@@ -3013,7 +3017,7 @@ function openRitualBuilder(p, inv, opt){   // [PR_FROM_MYPAGE] opt.at='practice'
     if(d.type==='momentedit:orderDraft' && d.data && d.data.S){
       /* [TX_MERGE 2026-09-27] 서버가 다른 기기의 더 나중 칸(pull)을 돌려주면 빌더에 실어 보낸다 — 빌더가 그 칸을 화면에 채운다 */
       var _dfAck=function(ok,pull,r){ if(!ok&&_latestTo(r,'draft')) return; try{ fr.contentWindow.postMessage(Object.assign({type:ok?'momentedit:orderDraftSaved':'momentedit:orderDraftFail', pull:pull||null}, ok?{}:Object.assign({msg:_saveFailBody(r)}, _relayErr(r))), location.origin); }catch(e){} };   // ★[ERR_CODE_MYPAGE F7] 실패 까닭(msg · error · ecode · sess · kind)을 함께 — 종전엔 type 만 보내 빌더가 «왜»를 몰랐다(로그인 풀림 · 12,000자 한도 · 몰림 · 끊김)
-      apiTrackSave({action:'saveProductionTrack', token:getToken(), track:'ritual', draft:{_v:3, S:d.data.S, summary:d.data.summary||{}}, done:false})
+      apiTrackSave({action:'saveProductionTrack', token:getToken(), track:'ritual', draft:_ritDraft(d.data), done:false})
         .then(function(r){ if(r&&r.ok){ saved=true; _dfAck(true, r.txPull); } else _dfAck(false, null, r); })
         .catch(function(e){ _dfAck(false, null, _errRes(e,'S',ERR_SAVE_BASE)); });
       return;
@@ -3028,7 +3032,7 @@ function openRitualBuilder(p, inv, opt){   // [PR_FROM_MYPAGE] opt.at='practice'
         try{ fr.contentWindow.postMessage(Object.assign({type:ok?'momentedit:orderSaved':'momentedit:orderSaveFail', msg:msg||'', pull:pull||null}, ok?{}:_relayErr(r)), location.origin); }   // [ERR_CODE_MYPAGE F7] 코드 · 로그인 풀림 · 종류를 함께
         catch(e){ if(!ok) mpAlert(msg||_saveFailBody(r)); }
       };
-      apiTrackSave({action:'saveProductionTrack', token:getToken(), track:'ritual', draft:{_v:3, S:d.data.S, summary:d.data.summary||{}}, done:true})
+      apiTrackSave({action:'saveProductionTrack', token:getToken(), track:'ritual', draft:_ritDraft(d.data), done:true})
         .then(function(r){ if(r&&r.ok){ saved=true; _svAck(true,'',r.txPull); } else { _svAck(false,_saveFailBody(r),null,r); } })   // [ERR_CODE_MYPAGE] 종전 «네트워크를 확인하고» — 까닭을 모른 채 연결 탓으로 말했다
         .catch(function(e){ var r=_errRes(e,'S',ERR_SAVE_BASE); _svAck(false,r.error,null,r); });
     }
@@ -10923,6 +10927,9 @@ function _saveQueued(key, payload, sender){
     _saveQueued(key, q.payload, sender).then(q.resolve, function(e){ q.resolve(_errRes(e,'S',ERR_SAVE_BASE)); }); };   // [ERR_CODE_MYPAGE] 줄 서 있던 저장이 실패해도 까닭(늦음 · 끊김 · 깨진 답)을 잃지 않는다 — 종전 {ok:false,error:''} 는 모든 실패를 «네트워크»로 만들었다
   return sender(payload).then(function(r){ drain(); return r; }, function(e){ drain(); throw e; });
 }
+/* ★[MC_MODE_1205 부장 15:06 · J-1205-03] 식순 초안 = {_v:3, S, summary} + 진행 방식 rd.mc(«없음» / «지인 사회자» · MC_TWO_1201 두 말 · 관리 화면 admMcLabel 이 읽는다)
+   빌더가 mc 를 보낼 때만 싣는다(스위치가 꺼져 있거나 안 골랐으면 종전 초안 그대로) · 두 말 밖의 값은 싣지 않는다(고객 기기가 만든 값) · 서버는 초안을 통째로 저장한다(handleSaveProductionTrack · 거름 없음) */
+function _ritDraft(dd){ var o={_v:3, S:dd.S, summary:dd.summary||{}}; if(dd.mc==='없음'||dd.mc==='지인 사회자') o.mc=dd.mc; return o; }
 function apiTrackSave(payload){
   var _t=(payload&&payload.track)||'';
   var p=_t ? _saveQueued('trk:'+_t, payload, _trkSend) : _trkSend(payload);
