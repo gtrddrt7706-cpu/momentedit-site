@@ -85,7 +85,8 @@ try {
       const el = await page.$('#mp_production'); const now = await page.$('.now');
       if (now) await now.screenshot({ path: path.join(SHOTS, `now-D${c.D}-${W}.png`) });
       if (el) await el.screenshot({ path: path.join(SHOTS, `list-D${c.D}-${W}.png`) }); }   // 처음 보는 모양(접힌 채)
-    R.geo = await page.evaluate(() => { for (const id of ['mp_pmMore', 'mp_pmDone']) { const b = document.getElementById(id); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); } const L = [...document.querySelectorAll('#mp_production .trk-list .pm-row:not(.pm-sub)')].filter((e) => e.offsetParent); const dx = L.map((e) => { const d = e.querySelector('.pm-dt'); return d && d.textContent ? Math.round(d.getBoundingClientRect().left) : null; }).filter((x) => x != null); const opened = ['mp_pmMoreBox', 'mp_pmDoneBox'].every((id) => { const x = document.getElementById(id); return !x || !x.hidden; }); return { dx: [...new Set(dx)], opened, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+    await page.evaluate(() => { for (const id of ['mp_pmMore', 'mp_pmDone']) { const b = document.getElementById(id); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); } }); await page.waitForTimeout(450);   // 꺾쇠가 다 돈 뒤에 잰다 · 찍는다
+    R.geo = await page.evaluate(() => { const L = [...document.querySelectorAll('#mp_production .trk-list .pm-row:not(.pm-sub)')].filter((e) => e.offsetParent); const dx = L.map((e) => { const d = e.querySelector('.pm-dt'); return d && d.textContent ? Math.round(d.getBoundingClientRect().left) : null; }).filter((x) => x != null); const opened = ['mp_pmMoreBox', 'mp_pmDoneBox'].every((id) => { const x = document.getElementById(id); return !x || !x.hidden; }); const fl = ['mp_pmMore', 'mp_pmDone'].map((id) => { const b = document.getElementById(id); if (!b) return null; const a = b.querySelector('.pt-ar'); return { t: b.textContent.trim(), rot: a ? getComputedStyle(a).transform : '' }; }).filter(Boolean); return { dx: [...new Set(dx)], opened, fl, sep: document.querySelectorAll('#mp_production .trk-sep').length, dtW: [...new Set(L.map((e) => { const d = e.querySelector('.pm-dt'); return d && d.textContent ? getComputedStyle(d).fontWeight + '/' + getComputedStyle(d).color : null; }).filter(Boolean))], over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
     if (SHOTS && c.shot) { const el = await page.$('#mp_production'); if (el) await el.screenshot({ path: path.join(SHOTS, `list-D${c.D}-${W}-open.png`) }); }   // 접기 둘을 편 모양
     await ctx.close();
   }
@@ -109,11 +110,13 @@ function expect(R) {
   E.forEach((x, i) => { x.i = i; x.key = x.k || x.ymd; x.left = x.n == null ? null : D - x.n; });
   const byKey = (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.i - b.i);
   const vis = E.filter((x) => !x.done && (x.late || (x.left != null && x.left <= 7)));
-  const V = vis.filter((x) => !x.late).sort(byKey).concat(vis.filter((x) => x.late).sort(byKey));
+  const past = (x) => x.left != null && x.left < 0;   // 3-0 23:25 ① 차례는 그 줄 날짜로 — 날짜가 지난 줄만 맨 아래(«순서 지남» 식순 글은 글 마감이 남아 위쪽)
+  const V = vis.filter((x) => !past(x)).sort(byKey).concat(vis.filter(past).sort(byKey));
   const rest = E.filter((x) => !x.done && vis.indexOf(x) < 0).sort(byKey);
   const done = E.filter((x) => x.done);
+  const CF = [{ nm: '하객 안내', ymd: '', tail: '', late: false }, { nm: '예식 확인서', ymd: '', tail: '', late: false }];   // ④ (가) 확인 · 전달은 «나머지» 맨 끝
   if (!V.length) { const nx = rest.filter((x) => x.ymd).sort((a, b) => (a.ymd < b.ymd ? -1 : a.ymd > b.ymd ? 1 : a.i - b.i))[0]; if (nx) { V.push(nx); rest.splice(rest.indexOf(nx), 1); } }   // 3-0 22:53 ① 먼 날 = 가장 가까운 마감 줄 하나
-  return { V, rest, done };
+  return { V, rest: rest.concat(CF), done };
 }
 const same = (got, exp) => got.length === exp.length && exp.every((x, i) => got[i].nm === x.nm);
 for (const R of OUT) {
@@ -136,6 +139,9 @@ for (const R of OUT) {
   for (const g of R.rows) ok(`③ ${tag} ${g.nm} 줄 = 단추 하나(안에 단추 0) · 높이 ≥ 48 · 이름 칸 120 · baseline`, g.tag === 'BUTTON' && g.btns === 0 && g.h >= 47.5 && Math.abs(g.nw - 120) <= 1 && g.ai === 'baseline', JSON.stringify({ tag: g.tag, b: g.btns, h: g.h, nw: g.nw, ai: g.ai }));
   for (let i = 1; i < R.rows.length; i++) ok(`③ ${tag} 줄 사이 8px (${R.rows[i - 1].nm} › ${R.rows[i].nm})`, Math.abs(R.rows[i].top - R.rows[i - 1].bot - 8) <= 1, String(R.rows[i].top - R.rows[i - 1].bot));
   ok(`③ ${tag} 날짜 x 한 자리(나머지 · 끝난 일 펼친 뒤 전부)`, R.geo.opened && R.geo.dx.length <= 1, JSON.stringify(R.geo.dx));
+  ok(`③ ${tag} 날짜는 모든 줄 같은 굵기 · 같은 색(지남 구분은 꼬리만 · 3-0 23:25 ②)`, R.geo.dtW.length <= 1, JSON.stringify(R.geo.dtW));
+  ok(`③ ${tag} 펼친 접기 단추 = 글 «접기» + 위 꺾쇠(.pt-ar −135°) (3-0 23:25 ③)`, R.geo.fl.every((f) => f.t === '접기' && /^matrix\(-0\.7071/.test(f.rot)), JSON.stringify(R.geo.fl));
+  ok(`① ${tag} 확인 · 전달 옛 구분선 없음 · 두 줄은 «나머지» 맨 끝(3-0 23:25 ④ 가)`, R.geo.sep === 0 && R.rest.slice(-2).map((x) => x.nm).join('|') === '하객 안내|예식 확인서', R.geo.sep + ' ' + JSON.stringify(R.rest.map((x) => x.nm)));
   // 잔금 카드 · 좌석 화면 첫 줄
   const wed = plus(today, R.D);
   if (R.D < 9 && !R.tag) ok(`④ ${tag} 좌석 · 음료 마감 뒤 잔금 카드 «좌석·음료 먼저» 줄 · 단추 없음 [PREP_MAP_SEAT_PAST_1213]`, !R.seatHint && (R.D !== 8 || R.balCard), 'seatHint=' + R.seatHint + ' balCard=' + R.balCard);

@@ -996,13 +996,11 @@ body.snp-open #mpToast{bottom:calc(var(--snp-toast-b,34px) + env(safe-area-inset
 .pm-dt:empty{display:none}
 .pm-tl{flex:0 1 auto;min-width:0;margin-left:10px;font-family:var(--sans);font-size:12px;line-height:1.5;color:var(--light);word-break:keep-all}
 .pm-dt:empty+.pm-tl{margin-left:0}
-.pm-late .pm-dt{color:var(--accent);font-weight:500}
 .pm-tl-late{color:var(--seal);font-weight:500;white-space:nowrap}
 .pm-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--seal);margin-right:5px;vertical-align:1px}
 .pm-row.pm-sub{min-height:44px;padding-left:12px}.pm-sub .pm-nm{font-size:14px;flex:0 0 108px;width:108px}   /* 날짜 x 를 위 줄과 맞춘다(120px − 들여쓰기 12px) */
 .pm-fold{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0;padding:0;border:0;border-top:.5px solid var(--gold);border-radius:0;background:none;font-family:var(--sans);font-size:13px;color:var(--sub);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pm-chev{display:inline-block;width:6px;height:6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
-.pm-fold[aria-expanded="true"] .pm-chev{transform:translateY(1px) rotate(-135deg)}
+.pm-fold .pt-ar{margin-left:2px}   /* ★[PREP_MAP_B_1213 ③] 꺾쇠는 [FOLD_CHEVRON] .pt-ar 한 벌(열리면 [aria-expanded=true]>.pt-ar 가 위로 돌린다) */
 .pm-box[hidden]{display:none}.pm-box{padding-top:8px}
 .pm-fin .pm-nm{color:var(--sub)}
 .trk-sub.pm-alert{border-bottom:none;margin:-4px 0 8px;padding:0 2px}
@@ -7894,7 +7892,7 @@ function renderProduction(p, inv){
   var _pvcB=$('mp_pvcStart'); if(_pvcB) _pvcB.addEventListener('click', function(){ startPvcFlow(p.prevideo||{}); });   // [PV_CAT_1031] 식전 영상
   var _mvcB=$('mp_mvcStart'); if(_mvcB) _mvcB.addEventListener('click', function(){ startPvcFlow(Object.assign({}, p.midvideo||{}, {kind:'mid'})); });   // [MID_VIDEO_1106] 식중 영상
   var _prhB=$('mp_prepHub'); if(_prhB) _prhB.addEventListener('click', function(){ openPrepHub(p, inv); });
-  [['mp_pmMore','mp_pmMoreBox','_pmMoreOpen'],['mp_pmDone','mp_pmDoneBox','_pmDoneOpen']].forEach(function(f){ var b=$(f[0]); if(b) b.addEventListener('click', function(){ var x=$(f[1]); if(!x) return; var o=x.hidden; x.hidden=!o; window[f[2]]=o; b.setAttribute('aria-expanded', String(o)); }); });   // ★[PREP_MAP_B_1213] «나머지 n개 보기» · «끝난 일 n» 여닫기(다시 그려도 기억)   // ★[PREP_HUB_1123] «준비할 것» 전체 화면
+  [['mp_pmMore','mp_pmMoreBox','_pmMoreOpen'],['mp_pmDone','mp_pmDoneBox','_pmDoneOpen']].forEach(function(f){ var b=$(f[0]); if(b) b.addEventListener('click', function(){ var x=$(f[1]); if(!x) return; var o=x.hidden; x.hidden=!o; window[f[2]]=o; b.setAttribute('aria-expanded', String(o)); var tt=b.querySelector('.pm-fold-t'); if(tt) tt.textContent=o?'접기':(b.getAttribute('data-lb')||''); }); });   // ★[PREP_MAP_B_1213] «나머지 n개 보기» · «끝난 일 n» 여닫기(다시 그려도 기억)   // ★[PREP_HUB_1123] «준비할 것» 전체 화면
   var _vuB=$('mp_vuOpen'); if(_vuB) _vuB.addEventListener('click', function(){ var f=$('mp_vuFold'); if(!f) return; var o=f.hidden; f.hidden=!o; window._vuFoldOpen=o; _vuB.setAttribute('aria-expanded', String(o)); });   /* [PREP_MAP_B_1213] 줄 전체가 단추 — 글자는 바꾸지 않는다(옛 «닫기» 바꿔 쓰기 걷음) */   // ★[UMBRELLA_ROW_1116] «상영 영상» 한 줄 → 아래 식전 · 식중 두 줄 여닫기(두 줄 단추는 위 둘이 이미 잇는다)
   var st=$('mp_invStart'); if(st) st.addEventListener('click', function(){ startInvFlow(inv||{}, p.base||{}); });
   var dn=$('mp_diningStart'); if(dn) dn.addEventListener('click', function(e){ if(e&&e.preventDefault)e.preventDefault();
@@ -9556,25 +9554,23 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
   _prepRows.forEach(function(r, i){ r._i=i; var l=r.ymd?_pmLeft(r.ymd):null; if(r.done) _pmDone.push(r); else if(r.late || (l!=null && l<=7)) _pmVis.push(r); else _pmRest.push(r); });
   _prepRows=_prepRows.map(function(r, i){ return {r:r, i:i, k:(r.sk||r.ymd||'9997')}; }).sort(function(a, b){ return a.k<b.k?-1:a.k>b.k?1:a.i-b.i; }).map(function(x){ return x.r; });   /* [PREP_MAP_1213] 마감 순 */
   var _pmOrd=function(L){ return _prepRows.filter(function(r){ return L.indexOf(r)>-1; }); };
-  _pmVis=_pmOrd(_pmVis.filter(function(r){ return !r.late; })).concat(_pmOrd(_pmVis.filter(function(r){ return r.late; }))); _pmRest=_pmOrd(_pmRest); _pmDone.sort(function(a, b){ return a._i-b._i; });
+  var _pmPast=function(r){ var l=r.ymd?_pmLeft(r.ymd):null; return l!=null && l<0; };   /* ★[PREP_MAP_B_1213 3-0 23:25 ①] 차례는 그 줄 날짜로 — «● 순서 지남» 식순 글 줄은 글 마감(D-7)이 아직이라 위쪽 · 날짜가 지난 줄만 맨 아래 */
+  _pmVis=_pmOrd(_pmVis.filter(function(r){ return !_pmPast(r); })).concat(_pmOrd(_pmVis.filter(_pmPast))); _pmRest=_pmOrd(_pmRest); _pmDone.sort(function(a, b){ return a._i-b._i; });
   if(!_pmVis.length){ var _pmNx=_pmRest.filter(function(r){ return !!r.ymd; }).sort(function(a, b){ return a.ymd<b.ymd?-1:a.ymd>b.ymd?1:a._i-b._i; })[0]; if(_pmNx){ _pmVis=[_pmNx]; _pmRest=_pmRest.filter(function(r){ return r!==_pmNx; }); } }   /* ★[PREP_MAP_B_1213 3-0 22:53 ①] 먼 날(7일 안 · 지난 줄 0)은 가장 가까운 마감 줄 하나만 보이고 나머지는 접는다 · 마감 줄이 하나도 없을 때만 펼친다 */
   var _pmH=function(r){ return _pmRowH(r.done?{id:r.id, nm:r.nm, tail:r.doneTail||'완료', attr:r.attr, dot:r.dot, cls:'pm-fin'}:r)+(r.after||''); };
-  var _pmMoreOpen=!_pmVis.length || !!window._pmMoreOpen, _pmDoneOpen=!!window._pmDoneOpen;   /* 마감 줄이 하나도 없으면(보이는 줄 0) 나머지를 접지 않는다 · 펼침은 다시 그려도 기억 */
+  /* 확인 · 전달 두 줄 — 하객 안내(링크 · QR 판) · 예식 확인서(확정 판) · 판은 줄 바로 아래(_panelToggle 그대로) · [MYPAGE_ALL_1114 F4] ✓ 없음(할 일이 아니라 확인 · 전달) · [INV_LINK_LIVE] 안내 말 갈래 그대로 */
+  var _pmCfH=_pmRowH({id:'mp_guideOpen', nm:'하객 안내', tail:(_gTok&&_gClosed)?'기간 종료':''})
+      + '<div class="trk-panel" id="mp_guidePanel" style="display:none">'+_pmLeadH(_invLinkAlive(inv,'family')?'청첩장에 자동으로 들어가는 안내예요':'식사·자리를 담는 하객 안내 페이지예요')+guideHubHtml(p, inv)+'</div>'
+      + _pmRowH({id:'mp_cfOpen', nm:'예식 확인서', tail:p.confirmStale?'다시 확정':(_cfOk?'확정함':'')})   // [TRK_ACT_ALIGN] 상태는 꼬리 한 낱말 · 날짜 · 설명(cfSub)은 판 첫 줄
+      + '<div class="trk-panel" id="mp_cfPanel"'+(_cfPanelOpen?'':' style="display:none"')+'>'+_pmLeadH(cfSub)+prodConfirmHtml(p, inv)+'</div>';
+  var _pmRestN=_pmRest.length+2;
+  var _pmMoreOpen=!_pmVis.length || !!window._pmMoreOpen || !!_cfPanelOpen, _pmDoneOpen=!!window._pmDoneOpen;   /* 확정 직후 확인서 판이 열려 있으면(_cfOpenNext) 나머지도 편 채 */   /* 마감 줄이 하나도 없으면(보이는 줄 0) 나머지를 접지 않는다 · 펼침은 다시 그려도 기억 */
   var _prepHtml=_pmVis.map(_pmH).join('')
-    + (_pmRest.length?((_pmVis.length?_pmFoldBtn('mp_pmMore', 'mp_pmMoreBox', _pmMoreOpen, '나머지 '+_pmRest.length+'개 보기'):'')+'<div id="mp_pmMoreBox" class="pm-box"'+(_pmMoreOpen?'':' hidden')+'>'+_pmRest.map(_pmH).join('')+'</div>'):'')
+    + ((_pmVis.length?_pmFoldBtn('mp_pmMore', 'mp_pmMoreBox', _pmMoreOpen, '나머지 '+_pmRestN+'개 보기'):'')+'<div id="mp_pmMoreBox" class="pm-box"'+(_pmMoreOpen?'':' hidden')+'>'+_pmRest.map(_pmH).join('')+_pmCfH+'</div>')
     + (_pmDone.length?(_pmFoldBtn('mp_pmDone', 'mp_pmDoneBox', _pmDoneOpen, '끝난 일 '+_pmDone.length)+'<div id="mp_pmDoneBox" class="pm-box"'+(_pmDoneOpen?'':' hidden')+'>'+_pmDone.map(_pmH).join('')+'</div>'):'');
   var tracks = '<div class="trk-list">'
       + _prepHtml
-      // 확인·전달 그룹 — 준비 트랙이 아니라 '만들어진 것을 확인·내보내는' 행이라 구분선 아래로(2026-07-18 사용자 지시).
-      //   하객 안내=오프라인 청첩장 속 파생 페이지(제목만으론 소속이 헷갈려 부제로 명시) · 예식 확인서=최종 종합 확인이라 맨 마지막.
-      + '<div class="trk-sep"><span>확인 · 전달</span></div>'
-      + row('하객 안내', '', 'mp_guideOpen', gLabel,   /* ★[MYPAGE_ALL_1114 F4] 종전 (_gTok&&!_gClosed)?'완료' — 11/06 [B2_MA_02]부터 링크가 제작 단계 첫날 자동으로 생겨 ✓가 아무것도 안 한 고객에게도 켜졌다(디자인 헌장 9 «✓는 고객이 한 일에만»). 이 줄은 할 일이 아니라 «확인 · 전달»이라 ✓를 두지 않는다 · 단추(링크·QR)가 상태를 말한다 */
-          (_invLinkAlive(inv,'family')   /* [INV_LINK_LIVE] 은퇴한 오프라인 링크(청첩장 없이 · 개인 제작으로 마침)는 «청첩장에 들어가는» 안내가 아니다 */
-            ? '청첩장에 자동으로 들어가는 안내예요'
-            : '식사·자리를 담는 하객 안내 페이지예요'))   // TRK_NO_SUB 예외(2026-07-25 사용자 지시 "하객안내랑 예식확인서는 밑에 설명있어도 괜찮아"): '확인·전달' 그룹 2행은 설명 유지 — 그룹 안에서는 둘 다 있어 리듬이 맞음   // 한 줄로 축약(2026-07-21 사용자 지시) — '링크·QR로 보내요'는 우측 버튼(링크·QR)과 중복이라 제거. 오프라인 청첩장 없는 구성엔 '청첩장에 들어가요'가 거짓이라 구성별 문구 유지(2026-07-18 리뷰)
-      + '<div class="trk-panel" id="mp_guidePanel" style="display:none">'+guideHubHtml(p, inv)+'</div>'
-      + row('예식 확인서', _cfOk?'완료':'', 'mp_cfOpen', cfLabel, cfSub)   // [TRK_ACT_ALIGN] 상태·날짜는 설명줄(cfSub)이 말한다 — 버튼은 누를 것의 이름만   // TRK_NO_SUB 예외(2026-07-25 사용자 지시): '확인·전달' 그룹은 설명 유지   // '지금 할 차례' 강조 — 확인 버튼은 최종 확정 후에만 열리므로(_fDone 게이트) 그 전엔 강조하지 않음: 눌러도 확인 못 하는 죽은 CTA 방지(2026-07-18 리뷰)
-      + '<div class="trk-panel" id="mp_cfPanel"'+(_cfPanelOpen?'':' style="display:none"')+'>'+prodConfirmHtml(p, inv)+'</div>'
+      /* ★[PREP_MAP_B_1213 3-0 23:25 ④ (가)] 확인 · 전달(하객 안내 · 예식 확인서)은 «나머지 n개» 안 맨 끝 · 같은 줄 모양(이름 + 꼬리 · 줄 누름) — 옛 구분선 «확인 · 전달» · 단추(링크 · QR / 내용 확인) · 줄 밑 설명은 걷고 설명은 펼친 판 첫 줄로(_pmCfH) */
     + '</div>'
     + '';   // 좌석 안내는 행 서브라인이 담당(별도 하단 뭉치 없음)
   // ★예식 준비 카드 '완료 시 접힘' 폐지 — 2026-07-19 사용자 지시("예식 준비 부분이 어쩔 때는 접혀 있는데 항상 열려 있게 해줘"). 항상 펼친 상태로 렌더. 리뷰·복구에서 접힘(allDone 아코디언) 되살리지 말 것.
@@ -12872,7 +12868,7 @@ function _pmLeft(ymd){ try{ return ymd?_kstDdayOf(ymd):null; }catch(e){ return n
 /* ★[PREP_MAP_B_1213] 예식 준비 한 줄 — <button> 하나(줄 전체 누름 · 44px 이상) · 이름 칸 고정 · 날짜만 · 꼬리 한 칸 */
 function _pmRowH(o){ var late=!!o.late; return '<button type="button" class="pm-row'+(late?' pm-late':'')+(o.cls?' '+o.cls:'')+'" id="'+o.id+'"'+(o.attr||'')+'><span class="pm-nm">'+escapeHtml(o.nm)+(o.dot?'<span class="prh-dot" role="img" aria-label="새 항목"></span>':'')+'</span><span class="pm-dt">'+(o.ymd?escapeHtml(_pmMd(o.ymd)):'')+'</span>'+(o.tail?'<span class="pm-tl'+(late?' pm-tl-late':'')+'">'+(late?'<i class="pm-dot" aria-hidden="true"></i>':'')+escapeHtml(o.tail)+'</span>':'')+'</button>'; }
 function _pmLeadH(t){ return '<p class="pm-lead">'+escapeHtml(t)+'</p>'; }   // ★[PREP_MAP_B_1213] 목록 줄 밑 설명 → 눌러 들어간 화면 첫 줄(청첩장 · 예식 후 식사 · 가족 · 친구 스냅 · 좌석 · 음료 지남)
-function _pmFoldBtn(id, ctl, open, lb){ return '<button type="button" class="pm-fold" id="'+id+'" aria-expanded="'+!!open+'" aria-controls="'+ctl+'"><span>'+escapeHtml(lb)+'</span><i class="pm-chev" aria-hidden="true"></i></button>'; }
+function _pmFoldBtn(id, ctl, open, lb){ return '<button type="button" class="pm-fold" id="'+id+'" aria-expanded="'+!!open+'" aria-controls="'+ctl+'" data-lb="'+escapeHtml(lb)+'"><span class="pm-fold-t">'+escapeHtml(open?'접기':lb)+'</span><i class="pt-ar" aria-hidden="true"></i></button>'; }   // ★[PREP_MAP_B_1213 3-0 23:25 ③] 펼치면 글 «접기» + 위 꺾쇠([FOLD_CHEVRON] .pt-ar 그대로)
 /* 영상 줄 → 목록 한 줄 · 식전이 지나면 «영상 없이 진행»(계약서 3조 · 끝난 일) · ★[PREP_MAP_MID_PAST_1213] 식중이 지나면 지난 줄(«● 지남») */
 function _pmVid(o, R, v, mid){ o.done=!!R.done; o.ymd=(v&&v.due)||''; o.tail=_pmVTag(R.tag)||''; o.doneTail=o.tail||(R.st==='완료'?'완료':'');
   if(R.tag==='영상 없이 진행'){ if(mid){ o.done=false; o.late=true; o.tail='지남'; } else { o.done=true; o.doneTail='영상 없이 진행'; } }

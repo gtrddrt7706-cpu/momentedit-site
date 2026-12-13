@@ -4949,7 +4949,7 @@ chk 'MYPAGE_ALL_1114 F2' mypage.html 2
 chk 'pvc-card.pvc-ro .data-wiz-save.{display:none}' mypage.html 1
 chk "(s==='locked'?' pvc-ro':'')" mypage.html 1
 chk '.acct-amt-link{min-height:44px;padding:0 8px}' mypage.html 1
-chk "row('하객 안내', '', 'mp_guideOpen', gLabel," mypage.html 1
+chk "var _pmCfH=_pmRowH({id:'mp_guideOpen', nm:'하객 안내', tail:(_gTok&&_gClosed)?'기간 종료':''})" mypage.html 1   # ★[PREP_MAP_B_1213 3-0 23:25 ④ 가] 확인 · 전달 두 줄은 «나머지» 안 같은 줄 모양 · ✓ 없음(MYPAGE_ALL_1114 F4)
 nochk "row('하객 안내', (_gTok&&!_gClosed)?'완료'" mypage.html
 chk "+ (locked ? '' : '<div class=\"vg-row\"><span class=\"vg-k\">계약서</span>" mypage.html 1
 # ★[VIDEO_NAME_1114 2026-11-14 대본 · 사장님 «이름도 식전영상으로 그대로인데 식중영상도 있는데»] 식중 영상은 식순에 담은 분께만 마이페이지 줄(기한 · 시작하기 · 식전 영상과 같은 말) ·
@@ -5118,6 +5118,9 @@ chk 'PREP_MAP_B_1213' mypage.html 18
 chk "function _pmRowH(o){" mypage.html 1
 chk "function _pmFoldBtn(id, ctl, open, lb){" mypage.html 1
 chk 'PREP_MAP_B_1213 3-0 22:53 ①' mypage.html 1           # 먼 날 = 가장 가까운 마감 줄 하나 · 나머지 접기
+chk 'PREP_MAP_B_1213 3-0 23:25 ①' mypage.html 1           # 보이는 줄 차례는 그 줄 날짜로(날짜가 지난 줄만 맨 아래)
+nochk '\.pm-late \.pm-dt{' mypage.html                   # 3-0 23:25 ② 지난 줄 날짜 굵기 · 색 바꾸지 않는다(구분은 꼬리만)
+chk "<i class=\"pt-ar\" aria-hidden=\"true\"></i></button>'; }   // ★\[PREP_MAP_B_1213 3-0 23:25 ③\]" mypage.html 1   # 접기 꺾쇠 = [FOLD_CHEVRON] .pt-ar · 펼치면 «접기»
 chk "function _pmDueTxt(ymd){ return _pmMd(ymd); }" mypage.html 1   # NOW 둘째 줄 날짜만
 nochk "function _pmDue(ymd)" mypage.html                  # 옛 «…까지 · D-n» 날짜 줄
 nochk "_pmC('" mypage.html                                # 옛 목록 줄 밑 안심 말
