@@ -1649,6 +1649,10 @@ input[type=checkbox]{accent-color:var(--seal,#6B2A24)}   /* 체크 표시 = 진�
    페이지 전체 커서를 투명하게 · 글을 적는 칸만 되돌린다(caret-color 는 물려받는다). 글 고르기(복사)는 그대로 된다 */
 html{caret-color:transparent}
 input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-color:auto}
+/* ★[CARET_FAB_GAP_1213 2026-12-13 J-1205-07 · CEO 16:13 대표님 «너가 직접 테스트해 봐»] 폰(680 이하)에서 오른쪽 떠 있는 단추 줄(46px · 오른쪽 6px)이
+   입력칸 오른쪽 끝 30~32px 를 덮어, 글이 길면 커서 · 끝 글자가 단추 밑으로 들어갔다(3-0 실측 · 마이페이지 새 비밀번호).
+   단추 줄은 [RAIL_LOCKED] 라 손대지 않고 칸 쪽에 오른쪽 여백만 준다(44px = 덮는 폭 32 + 숨 12) · 체크 · 라디오 · 날짜 칸은 제외 */
+@media(max-width:680px){.field input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=hidden]){padding-right:44px}}
 </style>
 <!-- MPD_E1 다음 postcode.v2.js head 동기 로드 제거 — 첫 화면 파싱 블로킹 주범. 주소검색 사용 시점에 ensurePostcode()가 동적 주입(QR lazy 패턴) · 동기 로드 복원 금지(2026-07-25) -->
 <!-- build: phase2n (완료카드 기본펼침·서명 즉시표시(prefetch)·중도금잔금 통합·시착비 환불단서·§4③ 명시) · redeploy 2026-06-09c -->

@@ -26188,3 +26188,22 @@ chk '참석 여부는 청첩장에서 받지 않아요.' assets/advisor-kb.js 1
 nochk '재촬영 관련 안내는 상담에서 도와드립니다.' assets/advisor-kb.js
 nochk '공간 견학·사전 방문 관련 안내는 상담에서 도와드립니다.' assets/advisor-kb.js
 nochk '- 외부 음식 반입, 휠체어' api/_kb.js
+# ── 2026-12-13 3-10 · J-1205-07 «입력칸 커서» · CEO 16:13 대표님 «너가 직접 테스트해 봐» · 3-0 조사 1차 [CARET_FAB_GAP_1213]
+#   폰(680 이하)에서 떠 있는 단추 줄(.me-fab-stack · [RAIL_LOCKED] 손대지 않음)이 입력칸 오른쪽 끝을 덮던 것 → 칸 쪽 오른쪽 여백 44px(신청서 · 마이페이지)
+chk 'CARET_FAB_GAP_1213' inquiry.html 1
+chk 'CARET_FAB_GAP_1213' mypage.html 1
+chk 'CARET_FAB_GAP_TA_1213' inquiry.html 1
+chk '@media(max-width:680px){.story-textarea{padding-right:30px}.story-count{right:30px}}' inquiry.html 1
+chk 'CARET_FAB_GAP_TA_1213' scripts/audit/caret-fab-gap.mjs 1
+chk '@media(max-width:680px){.field input:not(\[type=checkbox\]):not(\[type=radio\]):not(\[type=date\]):not(\[type=hidden\]){padding-right:44px}}' inquiry.html 1
+chk '@media(max-width:680px){.field input:not(\[type=checkbox\]):not(\[type=radio\]):not(\[type=date\]):not(\[type=hidden\]){padding-right:44px}}' mypage.html 1
+chk 'CARET_FAB_GAP_1213' scripts/audit/caret-fab-gap.mjs 1
+if command -v node >/dev/null 2>&1; then _cf=$(node scripts/audit/caret-fab-gap.mjs 2>&1); _cfr=$?
+  case "$_cfr" in
+    0) echo 'ok caret-fab-gap: 폰 입력칸 글 자리가 단추 줄 앞에서 끝남' ;;
+    1) echo 'FAIL caret-fab-gap: 폰 입력칸 글 자리가 떠 있는 단추 줄 밑으로 들어간다 — node scripts/audit/caret-fab-gap.mjs'; printf '%s\n' "$_cf" | grep -E '^FAIL' | sed 's/^/    | /'; fail=1 ;;
+    *) echo 'ok caret-fab-gap: 화면은 재지 못했습니다(브라우저 없음)' ;;
+  esac
+  node scripts/audit/caret-fab-gap.mjs --selftest >/dev/null 2>&1; _cfs=$?
+  if [ "$_cfs" = 1 ]; then echo 'FAIL caret-fab-gap --selftest: 여백을 걷어도 빨강을 못 냈다(죽은 검사)'; fail=1; fi   # 2 = 브라우저 없음(재지 못함) · ★if 꼴 — «A && B» 로 쓰면 이 블록이 파일 끝이라 스크립트 끝 상태가 1이 된다
+fi
