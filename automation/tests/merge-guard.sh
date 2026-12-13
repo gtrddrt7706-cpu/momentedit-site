@@ -26125,3 +26125,18 @@ chk "a === 'ritualFileGet'" scripts/check-guest-skin.mjs 1
 chk 'CAST_MUTE 자리에서 신랑 이름 배지가 뜨지 않는다' scripts/check-guest-skin.mjs 1
 chk '녹음 자리 문구 보존(own:)' scripts/check-guest-skin.mjs 1
 nochk "\['신랑 이름이 불림'" scripts/check-guest-skin.mjs
+# ★[KB_SHEET16_1213 2026-12-13 대표님 «추천대로»(CEO 16:03) · 2-0 16:06 워크시트 16칸] 상담 지식 · 상담 칩 같은 말
+chk 'KB_SHEET16_1213' api/_kb.js 2
+chk '고해상도 JPG로 전부 드려요. 촬영 RAW 파일은 드리지 않아요.' api/_kb.js 1
+chk '스튜디오 안 외부 음식 반입은 받지 않아요.' api/_kb.js 1
+chk '멀리 계신 분은 화상 상담도 돼요' api/_kb.js 1
+chk '방문 상담이 곧 견학이에요' api/_kb.js 1
+chk '스튜디오 안은 금연이에요.' api/_kb.js 1
+chk '고해상도 JPG로 원본 전부를 드려요. 촬영 RAW 파일은 드리지 않아요.' assets/advisor-kb.js 1
+chk '멀리 계신 분은 화상 상담도 돼요.' assets/advisor-kb.js 1
+chk '방문 상담이 곧 견학이에요.' assets/advisor-kb.js 1
+chk '야외 촬영은 하지 않아요.' assets/advisor-kb.js 1
+chk '참석 여부는 청첩장에서 받지 않아요.' assets/advisor-kb.js 1
+nochk '재촬영 관련 안내는 상담에서 도와드립니다.' assets/advisor-kb.js
+nochk '공간 견학·사전 방문 관련 안내는 상담에서 도와드립니다.' assets/advisor-kb.js
+nochk '- 외부 음식 반입, 휠체어' api/_kb.js
