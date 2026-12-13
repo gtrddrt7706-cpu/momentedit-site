@@ -2113,7 +2113,7 @@ chk '\[CAST_COVER\]' scripts/build-course-story.mjs 1        # 배역 매핑 커
 chk 'GUEST_SKIN' console.html 3                              # 고객 스킨 분기 · 빠지면 디렉터 설정 패널·조작 문구가 고객에게 그대로 보인다
 chk 'TIMER_REARM' console.html 1                             # 미리듣기 타이머 재무장 · 빠지면 중간에 멈춘 채 끝까지 안 간다
 chk '\[GUEST_SKIN_RENDER\]' scripts/check-guest-skin.mjs 1   # 6조합 × 390/1280 실렌더 검증 자체
-#   ※ check-guest-skin.mjs 는 여기서 실행하지 않는다 — 브라우저와 로컬 서버(:8765)가 필요해서다.
+#   ※ check-guest-skin.mjs 는 여기서 실행하지 않는다 — 브라우저와 로컬 서버(:8895 · PORT)가 필요해서다. [GUEST_SKIN_PORT_1213]
 #     console.html · ritual-story.js · ritual-cue.js 를 고쳤으면 푸시 전에 손으로 한 번 돌릴 것.
 
 # ── 덕담 길어짐 대응 (2026-08-01 · 런북 §8 4단 · §11-A) ─────────
@@ -2478,7 +2478,10 @@ chk 'PREVIEW_BED' console.html 6                        # 상수·감쇠·폴백
 chk 'gBed' console.html 6                               # 고지 줄 — CSS · 마크업 · playing/pause/error 세 리스너
 chk 'BED_TRIM_DB' console.html 2                        # 미리듣기 전용 감쇠 — 현장 더킹 수치는 예식장 PA 전제다
 chk 'PREVIEW_BED' scripts/check-guest-skin.mjs 4        # 실렌더: 곡 유무를 기대값으로 삼아 양쪽을 다 본다
-chk 'BED_FILE' scripts/check-guest-skin.mjs 3           # 기대값의 원천이 파일 존재 하나뿐(곡을 놓는 날 검사가 저절로 반대편을 본다)
+# [BGM_PLAYED_1213 · RULES_SLIM_1107 ⑧] 옛 «BED_FILE(파일 존재) 3» 은퇴 — PREVIEW_BGM2_1122 뒤 미리듣기 곡은 두 분이 고른 곡 · 기대 원천은 재생기(aBgm·2·3)가 실제로 흘렀나
+chk 'BGM_PLAYED_1213' scripts/check-guest-skin.mjs 4
+chk 'if (bedOn !== bgmPlayed)' scripts/check-guest-skin.mjs 1
+nochk 'const BED_FILE' scripts/check-guest-skin.mjs
 # ── 커버 8종 세로 균형 통일 [COVER_BAL] (2026-08-03 · 사용자 "비슷한균형으로 셋팅" + 03 실기기 지적)
 # 16종 전부 록업 중심을 화면 중심 10px 위(광학 중심)에 맞춰 두었다. 실측 폭 390/430/1440 전부 -11~+5.
 # ★마커가 0이 되면 그 디자인만 다시 처지고, 갤러리에서 나란히 놓았을 때 한 장만 어긋나 보인다.
@@ -25785,6 +25788,10 @@ chk "\$('#pckGo').disabled = !all;" console.html 1   # 보이는 줄이 다 ✔ 
 chk 'CON_PRECHECK_1205' scripts/audit/con-prep.mjs 1
 chk "{ name: i, tests: '[^']*con-prep" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/con-prep.mjs >/dev/null 2>&1; _cp=$?; if [ "$_cp" = 1 ]; then echo 'FAIL con-prep: 당일 콘솔 현장 준비 셋(남은 시간 · 서서히 줄이기 · 예식 전 점검)이 깨졌습니다 — node scripts/audit/con-prep.mjs [CON_REMAIN_1205 · CON_FADE_BTN_1205 · CON_PRECHECK_1205]'; fail=1; fi; fi
+# ★[GBED_ON_OPEN_1213 2026-12-13 6-0 · 3-10 BGM_PLAYED_1213] 고객 미리 듣기 — 고른 곡이 aBgm2 · aBgm3 에서 흐르면 고지 줄(#gBed)을 곡을 연 자리(fin · BED.on = nx 뒤)에서 세운다
+#   'playing' 리스너는 BED.on = nx 보다 먼저 와 늘 거짓이었다(A · B · E · F 조합에서 한 번도 안 섬) · 동작은 scripts/check-guest-skin.mjs [BGM_PLAYED_1213](3-10 #2037)이 6조합 × 390/1280 으로 잰다
+chk 'GBED_ON_OPEN_1213' console.html 1
+chk "pvsNote(); if (GUEST) { var _gb = \$('#gBed'); if (_gb) _gb.classList.add('on'); }" console.html 1
 # ★[CON_SERIF_NUM_1212 2026-12-12 2-0 덧말 · 6-0] 당일 콘솔 제목 «시작 10분 전» 숫자만 다른 명조 — 콘솔은 글꼴 파일을 안 받는다(현장 오프라인) · 기기에 깔린 한글 명조를 기본 명조보다 먼저
 chk 'CON_SERIF_NUM_1212' console.html 1
 chk "  --serif-ko:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Noto Serif CJK KR','Batang','바탕',serif;" console.html 1
@@ -26145,3 +26152,14 @@ nochk '2부 드레스' inquiry.html
 chk '<tr><td>예식 당일 드레스 1벌</td><td></td></tr>' contract/v1-1.html 1
 # ★[BRIEF_SERIF_FB_1212 2026-12-12 2-0 22:00 · COO 22:25] brief.html 한글 명조 대체 글꼴 차례(글꼴 파일 없음 · 숫자 · 한글 갈라짐 막기)
 chk "--serif-ko:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Noto Serif CJK KR','Batang','바탕',serif;" brief.html 1
+chk 'GUEST_SKIN_PORT_1213' scripts/check-guest-skin.mjs 1
+nochk 'localhost:8765' scripts/check-guest-skin.mjs
+# ── 2026-12-13 3-10 · 6-0 07:23 판단 · COO 07:24 — check-guest-skin 기대가 낡은 것 둘 [GUEST_SKIN_BED_FAKE_1213] [CAST_MUTE]
+#   ① 검사 서버에 로그인 · GAS 가 없어 곡 받기 실패 빨간 줄(#bedErr)이 섰다 → 곡 받기(ritualFileGet)만 흉내 · bedErr 는 이름 하나로만 허용(상태 한 줄 · 조작기 아님)
+#   ② CAST_MUTE(대역 목소리 12클립 안 틂) 뒤로 이름 배지가 안 뜨는 게 맞다 → 옛 «두 이름이 다 불림» 네 줄 은퇴 · «뜨지 않는다» 기대로(RULES_SLIM_1107 ⑧)
+chk 'GUEST_SKIN_BED_FAKE_1213' scripts/check-guest-skin.mjs 3
+chk "const OK = \['mBtn', 'gPrev', 'gPause', 'bedErr'\];" scripts/check-guest-skin.mjs 1
+chk "a === 'ritualFileGet'" scripts/check-guest-skin.mjs 1
+chk 'CAST_MUTE 자리에서 신랑 이름 배지가 뜨지 않는다' scripts/check-guest-skin.mjs 1
+chk '녹음 자리 문구 보존(own:)' scripts/check-guest-skin.mjs 1
+nochk "\['신랑 이름이 불림'" scripts/check-guest-skin.mjs
