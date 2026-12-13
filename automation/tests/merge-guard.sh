@@ -25017,7 +25017,8 @@ chk "jEun(MR_N.ai)+' 처음 한 번 67MB 정도 받아요" assets/entry-music.js
 #   칩 셋 폰에서 한 줄(바깥 2칸 격자가 번지지 않게) · 이름은 MR_N 한 곳(«멘트 나올 때 음악 · 그대로 · 반주만 · 모노» + 풀이 한 줄 · 콘솔 점검 줄도 같은 말) · 연주곡(r3)은 가사 빼기 칩 숨김 · 만드는 동안 걸리는 시간 · 받기 % · 만들기 % · 머리 띠 바탕 · 실행 검사 scripts/audit/mr-row-name.mjs
 chk 'MR_ROW_NAME_1130' assets/entry-music.js 1
 chk 'MR_ROW_NAME_1130' order-preview.html 1
-chk 'MR_ROW_NAME_1130' console.html 1
+chk 'MR_ROW_NAME_1130' console.html 2
+nochk '그 자리에서 잔잔하게 만들어요' console.html                                     # ★옛 이름 «잔잔하게» — 진행자 준비 알림도 «모노»로(#2054 뒤 · CEO 12/13 23:32)
 nochk "'멘트 아래 · 잔잔하게'" console.html   # ★옛 이름 — 식순 화면과 같은 말로
 chk 'MR_NOVOC_1130' assets/entry-music.js 2
 chk "var MU_NOVOC={r3:1};" assets/entry-music.js 1
