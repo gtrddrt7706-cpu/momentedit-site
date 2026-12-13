@@ -1109,9 +1109,9 @@
    "cond": "기본 · 새 코스 전체 켬",
    "cond_src": "engine",
    "order": 10,
-   "text": "이제 그간의 노고와 앞으로의 존경을 담아, 서로 인사하시겠습니다. 양가 어머님, 맞절. 이어서, 하객 여러분께 인사. 고맙습니다. 자리로 돌아가셔도 좋습니다.",
+   "text": "이제 그간의 노고와 앞으로의 존경을 담아, 서로 인사하시겠습니다. 양가 어머님, 맞절. 이어서, 하객 여러분께 인사. 이제 두 분께서는 자리에 착석해 주시기 바랍니다.",
    "file": "assets/audio/narration/138_narr-candle-bow.mp3",
-   "sha256": "3ae166ffd28e275de7b734bba169aae743ec1ca7a082a1df4943ea68916f345d",
+   "sha256": "24633fcf2ee1fd203238978b1533de12d570d921d9bbea2870fbfec48f9ce4ce",
    "src": [
     "assets/audio/_src/138_narr-candle-bow/0.flac",
     "assets/audio/_src/138_narr-candle-bow/1.flac",
@@ -1121,13 +1121,19 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 미반영(우성 6.70 확정판 6.74 · XLmS WS_670_2 · 11/30 18:19 · 사이트 = 옛 판 · 0-D 12/05 대조) | 다시 · 2026-11-30 08:48 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__138_narr-candle-bow",
+   "picked": "P0126 · 24633fcf2ee1 · 대표님 12/13 문장마다 고름 → 이어 붙인 판 «ynno» «좋아»(새 판 ⓪①② + 예전 판 ③ · 원장 P0113 · P0126 · 원본 ae2db256111c · 앞뒤 쉼 0.30/0.40 맞춤 · 1-8) | 확정 · 미반영(우성 6.70 확정판 6.74 · XLmS WS_670_2 · 11/30 18:19 · 사이트 = 옛 판 · 0-D 12/05 대조) | 다시 · 2026-11-30 08:48 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__138_narr-candle-bow",
    "past": [
     {
      "sha256": "8f58c16ffda0c87d036c9ab94b744473daf88ea1baabefdc6633dc2011ff9186",
      "text": "양가 어머님, 맞절. 양가 어머님 하객분들께 인사! 이제 두 분께서는 자리에 착석해 주시기 바랍니다.",
      "picked": "확정 · 미반영(우성 6.70 확정판 6.74 · XLmS WS_670_2 · 11/30 18:19 · 사이트 = 옛 판 · 0-D 12/05 대조) | 다시 · 2026-11-30 08:48 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__138_narr-candle-bow",
      "until": "2026-12-06"
+    },
+    {
+     "sha256": "3ae166ffd28e275de7b734bba169aae743ec1ca7a082a1df4943ea68916f345d",
+     "text": "이제 그간의 노고와 앞으로의 존경을 담아, 서로 인사하시겠습니다. 양가 어머님, 맞절. 이어서, 하객 여러분께 인사. 고맙습니다. 자리로 돌아가셔도 좋습니다.",
+     "picked": "P0126 · 24633fcf2ee1 · 대표님 12/13 문장마다 고름 → 이어 붙인 판 «ynno» «좋아»(새 판 ⓪①② + 예전 판 ③ · 원장 P0113 · P0126 · 원본 ae2db256111c · 앞뒤 쉼 0.30/0.40 맞춤 · 1-8) | 확정 · 미반영(우성 6.70 확정판 6.74 · XLmS WS_670_2 · 11/30 18:19 · 사이트 = 옛 판 · 0-D 12/05 대조) | 다시 · 2026-11-30 08:48 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__138_narr-candle-bow",
+     "until": "2026-12-13"
     }
    ]
   },
