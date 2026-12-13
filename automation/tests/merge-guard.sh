@@ -19867,6 +19867,8 @@ chk 'under:-6,build:3,dip:4,breath:0.3,rise:0.3,swell:3,jump:-4,' assets/entry-s
 nochk 'under:-12,build' assets/entry-scene.js                                                   # ★옛 멘트 밑 −12(목소리와 차 20 dB) — 12/13 CEO «멘트 나올 때 너무 작다» → 대표님 연구안
 chk 'ENTRY_SWELL_1213' scripts/audit/bgm-first.mjs 4
 chk 'ENTRY_SWELL_1213' scripts/audit/entry-bgm.mjs 1
+chk 'CALL_PAUSE_HAVE_1214' scripts/audit/entry-bgm.mjs 2   # ★[CALL_PAUSE_HAVE_1214] «입장!» 앞 쉼 = 띄웠거나 녹음에 이미 1.8초(#2021 새 녹음 A·C·D) · 옛 «모든 판에 쉼 조각» 기대 은퇴
+nochk '쉼 조각이 선 판' scripts/audit/entry-bgm.mjs
 chk 'ENTRY_SWELL_1213' scripts/audit/entry-call-pause.mjs 1
 # ── 2026-12-14 [MR_DEF_AI_1214] CEO 12/13 22:39 D1 «멘트 밑 소리 = 가사 없는 반주만» — 안 고르면 추천 곡 = 반주만 · 연주곡(r3) = 그대로 · 올린 곡 = 모노(67MB 모델 저절로 받지 않음) · 칩은 안 눌린 모양
 #   식순 화면 mrEff · 당일 콘솔 esdMrWant 가 같은 판정 · entry-mr-console ①b · ①c 가 잰다(되돌리면 빨강) · 칩 아래 한 줄은 2-0 12/14 00:08 글(«고르지 않으시면» UNPICK_WORDS_1023)
