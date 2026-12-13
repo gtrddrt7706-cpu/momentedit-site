@@ -26178,3 +26178,15 @@ chk '참석 여부는 청첩장에서 받지 않아요.' assets/advisor-kb.js 1
 nochk '재촬영 관련 안내는 상담에서 도와드립니다.' assets/advisor-kb.js
 nochk '공간 견학·사전 방문 관련 안내는 상담에서 도와드립니다.' assets/advisor-kb.js
 nochk '- 외부 음식 반입, 휠체어' api/_kb.js
+# ★[HOME_VOICE_1213 2-0 12/13 16:38 · 대표님 16:24 시안 A] 홈 «안내 목소리» 섹션 · 글 한 글자도 바꾸지 말 것 · FAQ 낱말 «안내 음성» → «안내 목소리»(index 7078 · JSON-LD · advisor-kb extra-host · time-mc)
+chk 'HOME_VOICE_1213' index.html 3
+chk '안내 목소리로 진행하는 결혼식<span class="opt">지인 사회자도 고르실 수 있어요</span>' index.html 1
+chk '순서마다 미리 준비한 목소리가 하객께 다음 순서를 알려 드리고, 음악과 현장 동선은 스튜디오가 맞춰요.' index.html 1
+chk '<li>입장</li><li>혼인 서약</li><li>성혼 선언</li><li>부모님께 인사</li>' index.html 1
+chk 'data-faq-open="faq-mc"' index.html 1
+chk 'id="faq-mc"' index.html 1
+chk '<strong>미리 준비한 안내 목소리</strong>' index.html 1
+chk '기본은 미리 준비한 안내 목소리로' index.html 1
+chk '기본은 미리 준비한 안내 목소리로' assets/advisor-kb.js 2
+nochk '기본은 미리 준비한 안내 음성으로' assets/advisor-kb.js
+nochk '장내 방송' index.html
