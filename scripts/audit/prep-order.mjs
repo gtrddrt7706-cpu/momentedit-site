@@ -29,7 +29,7 @@ if (!PM_SORT) bad.push('마감 순 정렬([PREP_MAP_1213])이 사라졌다 — �
 const ca = my.indexOf('function prodConfirmHtml('), cb = ca < 0 ? -1 : my.indexOf('\nfunction ', ca + 10);
 if (ca < 0 || cb < 0) { console.log('━━ prep-order — prodConfirmHtml 을 못 찾았습니다 · 재지 못했습니다'); process.exit(2); }
 const cblk = my.slice(ca, cb);
-const cwant = [["L+=line('청첩장'", '확인서 청첩장'], ["L+=line('좌석 · 음료'", '확인서 좌석 · 음료'], ["L+=line('좌석 배치'", '확인서 좌석 배치'], ["L+=line('예식 후 식사'", '확인서 예식 후 식사'], ["L+=line('식순'", '확인서 식순'], ["L+=line('가족 · 친구 스냅'", '확인서 가족 · 친구 스냅']];
+const cwant = [["L+=line('청첩장'", '확인서 청첩장'], ["L+=line('좌석 · 음료'", '확인서 좌석 · 음료'], ["L+=line('좌석 배치'", '확인서 좌석 배치'], ["L+=line('예식 후 식사'", '확인서 예식 후 식사'], ["L+=line('식순'", '확인서 식순'], ["L+=line(PM_SNAP_NM", '확인서 사진 구도(PM_SNAP_NM)']];
 const cpos = cwant.map(([k, n]) => [cblk.indexOf(k), n, cblk.split(k).length - 1]);
 cpos.forEach(([p, n, c]) => { if (p < 0) bad.push(`«${n}» 줄을 못 찾았다`); else if (c !== 1) bad.push(`«${n}» 줄이 ${c}번 붙는다(한 번이어야 한다)`); });
 for (let i = 1; i < cpos.length; i++) if (cpos[i][0] >= 0 && cpos[i - 1][0] >= 0 && cpos[i][0] < cpos[i - 1][0]) bad.push(`«${cpos[i][1]}» 가 «${cpos[i - 1][1]}» 보다 앞에 붙는다`);

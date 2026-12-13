@@ -69,7 +69,7 @@ try {
       const box = document.getElementById('mp_production') || document; const t = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : '');
       const vis = (e) => !!(e && e.offsetParent !== null);
       const hb = document.getElementById('mp_vuOpen'), hr = hb, fold = document.getElementById('mp_vuFold');   /* ★[PREP_MAP_B_1213] 줄 전체가 단추(.pm-row) — 머리 줄 = 단추 */
-      const nmOf = (e) => { const n = e && e.querySelector('.pm-nm'); return n ? [...n.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim() : ''; };
+      const nmOf = (e) => { const n = e && e.querySelector('.pm-nm'); return n ? (n.getAttribute('data-nm') || '') : ''; };   // [PREP_MAP_ALIGN_1214] 이름은 글자마다 칸 · 원래 이름은 data-nm
       const rows = [...box.querySelectorAll('.pm-row.pm-sub')].filter(vis);
       const pvB = document.getElementById('mp_pvcStart'), mvB = document.getElementById('mp_mvcStart');
       const rr = (e) => e && e.getBoundingClientRect();

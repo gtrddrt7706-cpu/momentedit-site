@@ -5123,9 +5123,25 @@ nochk '\.pm-late \.pm-dt{' mypage.html                   # 3-0 23:25 ② 지난 
 chk "<i class=\"pt-ar\" aria-hidden=\"true\"></i></button>'; }   // ★\[PREP_MAP_B_1213 3-0 23:25 ③ · 23:47 ②\]" mypage.html 1   # 접기 꺾쇠 = [FOLD_CHEVRON] .pt-ar · 펼치면 «나머지 접기» / «끝난 일 접기»
 chk "_pmMoreOpen, '나머지 '+_pmRestN+'개 보기', '나머지 접기')" mypage.html 1   # ★[PREP_MAP_B_1213 3-0 23:47 ②] 두 묶음 이름 짝
 chk "_pmDoneOpen, '끝난 일 '+_pmDone.length+'개 보기', '끝난 일 접기')" mypage.html 1
-chk "_ritRow.tail='순서 마감 지남'; _ritRow.note=true;" mypage.html 1   # ★[PREP_MAP_B_1213 3-0 23:47 ①] 순서 마감만 지남 = 금빛 점 + 옅은 글([NOTE_DOT]) · 진사는 «● 지남»에만
-chk '.pm-dot.pm-dot-n{background:var(--gold)}' mypage.html 1
-nochk "'순서 지남'" mypage.html   # 옛 꼬리 · «순서 확정»도 쓰지 않는다(순서를 안 끝낸 분께 사실과 다름)
+# ★★[PREP_MAP_LINE_1214 CEO 00:21 · 00:37 · 00:42 · 3-0 00:43 · 00:45 · 2-0 00:41/00:42 · 0-E 00:46] 예식 준비 줄 = 한 줄(이름 5em 균등 ··· 코멘트 날짜) · 56 · 코멘트 한 벌 · «…지남»만 진사 · 점 0 · 이름 «식순» · «사진 구도»(PM_RIT_NM · PM_SNAP_NM 한 곳) · 검사 scripts/audit/prep-map.mjs ⑥
+chk 'PREP_MAP_LINE_1214' mypage.html 8
+chk 'PREP_MAP_LINE_1214' scripts/audit/prep-map.mjs 3
+chk "function _pmNmH(nm){ var ch=Array.from(String(nm" mypage.html 1
+chk "var PM_TL=\['순서 마감','글 마감','순서 지남','반주 음원','영상 없음','지남'\];" mypage.html 1
+chk "var PM_RIT_NM='식순', PM_SNAP_NM='사진 구도';" mypage.html 1
+chk '.pm-row{display:grid;grid-template-columns:auto 1fr auto auto;column-gap:8px;align-items:center;width:100%;min-height:56px;' mypage.html 1
+chk '.pm-nm{grid-column:1;position:relative;display:flex;justify-content:space-between;width:5em;white-space:nowrap;' mypage.html 1
+chk ".pm-tl{grid-column:3;font-family:var(--sans);font-size:12px;font-weight:400;letter-spacing:.01em;" mypage.html 1
+chk ".pm-dt{grid-column:4;font-family:var(--sans);font-size:13px;font-weight:400;" mypage.html 1
+chk "else if((t.ritual||'')==='진행중'){ _ritRow.tail='글 마감'; } else { _ritRow.late=true; _ritRow.tail='순서 지남'; } }" mypage.html 1   # 식순 줄 하나 · 가까운 단계 하나(계약 5조 ①)
+chk "o.doneTail='영상 없음'; } }" mypage.html 1   # 계약 3조 ② D-7 지난 뒤에만
+chk "tail:(_prhN.id==='mr'?'반주 음원':'')" mypage.html 2
+nochk "nm:'식순 글'" mypage.html
+nochk "nm:'가족 · 친구 스냅'" mypage.html   # 이름은 PM_SNAP_NM 한 곳
+nochk '.pm-row.pm-2l' mypage.html   # 두 줄 판(00:29)은 멈췄다 · 되살리지 말 것
+chk '#mp_production .pm-list{max-width:560px;margin-left:auto;margin-right:auto}' mypage.html 1
+nochk 'class="pm-dot' mypage.html   # 꼬리 점 없음(«지남»만 진사 글자색)
+nochk "(o.dot?'<span class=\"prh-dot\"" mypage.html   # 목록 줄 이름 옆 점 없음
 nochk "'순서 확정'" mypage.html
 chk "function _pmDueTxt(ymd){ return _pmMd(ymd); }" mypage.html 1   # NOW 둘째 줄 날짜만
 nochk "function _pmDue(ymd)" mypage.html                  # 옛 «…까지 · D-n» 날짜 줄
@@ -15211,7 +15227,7 @@ chk 'WIZ_FIRST_SAVE' mypage.html 3                                              
 chk "b.textContent=st.saved?'저장됨':'저장';" mypage.html 1
 chk 'PHOTO_FIX_TEXT' mypage.html 1
 chk 'PHOTO_MODAL_A11Y' mypage.html 5
-chk "ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','가족 · 친구 스냅');" mypage.html 1   # 9 겹화면 + 뒤 inert(_photoInert)
+chk "ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',PM_SNAP_NM);" mypage.html 1   # 9 겹화면 + 뒤 inert(_photoInert)
 chk 'function _photoInert(on)' mypage.html 1
 chk 'scroll-padding-bottom:96px' mypage.html 1
 chk 'PHOTO_DOT_GLUE' mypage.html 2

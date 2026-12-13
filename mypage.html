@@ -989,17 +989,15 @@ body.snp-open #mpToast{bottom:calc(var(--snp-toast-b,34px) + env(safe-area-inset
 .trk-sub{font-size:12px;color:var(--label-soft);text-align:left;padding:3px 2px 11px;margin-top:0;border-bottom:1px solid var(--border);line-height:1.6;word-break:keep-all;text-wrap:balance}   /* [TRK_SUB_BALANCE] 2026-09-26 · 320px 에서 «확인해요»만 둘째 줄로 떨어지던 꼬리 줄(191/44px) → 두 줄을 고르게 */
 /* [PREP_MAP_1213] 준비 지도 날짜 줄 — 날짜 · 요일이 먼저, D 는 뒤에 작게 · 안심 말은 그 아래 한 줄 */
 /* ★[PREP_MAP_B_1213 CEO 22:41 · 3-0 22:45] 예식 준비 한 줄 — 이름(세리프 16 · 500 · 고정 7.5em · 길면 칸 안 두 줄) + 날짜(산세리프 12.5 · tabular) + 꼬리 한 칸(12px · 날짜 뒤 10px) · 줄 높이 48 + 사이 8 · 선 없음 · 줄 전체가 단추 */
-.pm-row{display:flex;align-items:baseline;width:100%;min-height:48px;margin:0 0 8px;padding:12px 0;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pm-row{display:grid;grid-template-columns:auto 1fr auto auto;column-gap:8px;align-items:center;width:100%;min-height:56px;margin:0;padding:8px 0;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}   /* ★[PREP_MAP_LINE_1214 CEO 00:37 · 3-0 00:43 ①] 한 줄 = 이름(5em) | 빈 칸 | 코멘트 | 날짜 · 모든 줄 56 · 세로 가운데 · 두 번째 줄 없음 */
+#mp_production .pm-list{max-width:560px;margin-left:auto;margin-right:auto}   /* PC 목록 최대 560 가운데(폰은 그대로 꽉) */
 .pm-row:focus-visible,.pm-fold:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
-.pm-nm{flex:0 0 7.5em;width:7.5em;padding-right:.5em;box-sizing:border-box;font-family:var(--serif-ko);font-size:16px;font-weight:500;line-height:1.5;color:var(--accent);word-break:keep-all;overflow-wrap:anywhere}
-.pm-dt{flex:0 0 auto;font-family:var(--sans);font-size:12.5px;line-height:1.5;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pm-dt:empty{display:none}
-.pm-tl{flex:0 1 auto;min-width:0;margin-left:10px;font-family:var(--sans);font-size:12px;line-height:1.5;color:var(--light);word-break:keep-all}
-.pm-dt:empty+.pm-tl{margin-left:0}
-.pm-tl-late{color:var(--seal);font-weight:500;white-space:nowrap}
-.pm-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--seal);margin-right:5px;vertical-align:1px}
-.pm-tl-note{white-space:nowrap}.pm-dot.pm-dot-n{background:var(--gold)}   /* [PREP_MAP_B_1213 3-0 23:47 ①] «● 순서 마감 지남» = 알아 두면 되는 것([NOTE_DOT]) · 금빛 점 + 옅은 글(.pm-tl 기본 --light) · 진사는 그 줄 마감이 지난 «● 지남»에만 */
-.pm-row.pm-sub{min-height:44px;padding-left:12px}.pm-sub .pm-nm{font-size:14px;flex:0 0 108px;width:108px}   /* 날짜 x 를 위 줄과 맞춘다(120px − 들여쓰기 12px) */
+.pm-nm{grid-column:1;position:relative;display:flex;justify-content:space-between;width:5em;white-space:nowrap;font-family:var(--serif-ko);font-size:16px;font-weight:500;line-height:1.5;color:var(--accent)}   /* ② 이름 칸 5em · 글자 고르게 */
+.pm-nm.pm-nm-long{width:auto;justify-content:flex-start}
+.pm-tl{grid-column:3;font-family:var(--sans);font-size:12px;font-weight:400;letter-spacing:.01em;line-height:1.5;color:var(--light);white-space:nowrap}   /* ③ 코멘트 = 날짜 바로 왼쪽 · 옅은 글 */
+.pm-tl-late{color:var(--seal);font-weight:500}   /* «…지남»만 진사 */
+.pm-dt{grid-column:4;font-family:var(--sans);font-size:13px;font-weight:400;line-height:1.5;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}   /* ④ 날짜 오른쪽 끝 · 모든 줄 같은 색 */
+.pm-row.pm-sub{min-height:44px;padding-left:12px}.pm-sub .pm-nm{font-size:14px;width:68px}   /* 이름 오른쪽 끝을 위 줄(80px)과 맞춘다(들여쓰기 12px) */
 .pm-fold{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0;padding:0;border:0;border-top:.5px solid var(--gold);border-radius:0;background:none;font-family:var(--sans);font-size:13px;color:var(--sub);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pm-fold .pt-ar{margin-left:2px}   /* ★[PREP_MAP_B_1213 ③] 꺾쇠는 [FOLD_CHEVRON] .pt-ar 한 벌(열리면 [aria-expanded=true]>.pt-ar 가 위로 돌린다) */
 .pm-box[hidden]{display:none}.pm-box{padding-top:8px}
@@ -4742,7 +4740,7 @@ function renderMyPage(d){
            이름은 2-0 확인 여덟 개 그대로 · 날짜는 목록과 같은 셈(_pmYmd · _kstDdayOf) · 지난 결제(기한 넘김)는 옛 결제 갈래가 그대로 말한다 · 검사 scripts/audit/prep-map.mjs */
       var _pmC = [], _pmW = (_pdn.base && _pdn.base.weddingDate) || '';
       var _pmAdd = function (nm, ymd) { var l = _pmLeft(ymd); if (l != null && l >= 0) _pmC.push({ nm: nm, ymd: ymd, l: l }); };
-      if (_tk.ritual !== '완료') { var _pmR14 = _pmYmd(_pmW, 14); var _pmL14 = _pmLeft(_pmR14); if (_pmL14 != null && _pmL14 >= 0) _pmAdd('식순 순서 정하기', _pmR14); else _pmAdd('식순 글 보내기', _pmYmd(_pmW, 7)); }
+      if (_tk.ritual !== '완료') { var _pmR14 = _pmYmd(_pmW, 14); var _pmL14 = _pmLeft(_pmR14); if (_pmL14 != null && _pmL14 >= 0) _pmAdd(PM_RIT_NM, _pmR14); else _pmAdd(PM_RIT_NM, _pmYmd(_pmW, 7)); }   /* [PREP_MAP_LINE_1214] NOW 도 목록과 같은 이름 */
       if (_tk.seat !== '완료') _pmAdd('좌석 · 음료 정하기', _pmYmd(_pmW, 9));
       if (_pmPvC) _pmAdd('식전 영상 보내기', _pvN.due);
       if (_pmMvC) _pmAdd('식중 영상 보내기', _mvN.due);
@@ -9529,12 +9527,12 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
   var _pmW=(base&&base.weddingDate)||'', _pmD14=_pmYmd(_pmW,14), _pmD7=_pmYmd(_pmW,7), _pmD9=_pmYmd(_pmW,9);
   var _prhRow={ done:true, none:true };   // [PREP_HUB_1123] «준비 체크» 줄 — 목록은 assets/send-list.js 한 곳(SendList.build)
   try{ if(window.SendList){ var _prhL=_prhList(p, false); if(_prhL&&_prhL.any){ var _prhN=_pmPrhNext(_prhL);
-    if(_pcOn()){ var _pcP=_pcPlan(p, _prhL); _prhRow={ id:'mp_prepHub', nm:'준비 체크', done:!_prhL.left, ymd:_prhN.ymd, tail:_prhN.nm, sk:_prhN.ymd||'zzzz', dot:_prhNew(_prhL, p)||(_pcP.isNew&&_pcP.Q.length>0) }; }   /* ★[PREPCHK_1129] 켜졌으면 이름 «준비 체크» · 점 = 새 항목 또는 새 묶음 · [PREP_MAP_B_1213] 꼬리 = 다음 마감 «12월 18일(금)  축가 반주 음원»(날짜 먼저) */
-    else _prhRow={ id:'mp_prepHub', nm:'준비할 것', done:!_prhL.left, ymd:_prhN.ymd, tail:_prhN.nm, sk:_prhN.ymd||'zzzz', dot:_prhNew(_prhL, p) }; } } }catch(e){}   // 끈 판 줄 이름 그대로
+    if(_pcOn()){ var _pcP=_pcPlan(p, _prhL); _prhRow={ id:'mp_prepHub', nm:'준비 체크', done:!_prhL.left, ymd:_prhN.ymd, tail:(_prhN.id==='mr'?'반주 음원':''), sk:_prhN.ymd||'zzzz' }; }   /* ★[PREPCHK_1129] 켜졌으면 이름 «준비 체크» · 점 = 새 항목 또는 새 묶음 · [PREP_MAP_B_1213] 꼬리 = 다음 마감 «12월 18일(금)  축가 반주 음원»(날짜 먼저) */
+    else _prhRow={ id:'mp_prepHub', nm:'준비할 것', done:!_prhL.left, ymd:_prhN.ymd, tail:(_prhN.id==='mr'?'반주 음원':''), sk:_prhN.ymd||'zzzz' }; }   // [PREP_MAP_LINE_1214] 코멘트는 반주 음원일 때만 · 점 없음 } }catch(e){}   // 끈 판 줄 이름 그대로
   try{ var _spR=_spOf(p); if(_prhRow.id && _spR && _spR.due) _prhRow.after='<div class="trk-sub pm-alert" id="mp_prepSub">'+escapeHtml(SP_TXT.soon(_spR.due))+'</div>'; }catch(e){}   /* ★[SCRIPT_PURGE_1130] 원고를 지우기 7일 전 알림은 줄 밑 설명이 아니라 알림 — 준비 체크 줄 아래 한 줄로 남긴다(PREP_MAP_B_1213 의 예외 · 옛 회색 줄 자리) */
   var _ritDn=(t.ritual||'')==='완료', _ritL14=_pmLeft(_pmD14), _ritL7=_pmLeft(_pmD7);
-  var _ritRow={ id:'mp_ritualStart', nm:'식순', done:_ritDn, doneTail:'완료', ymd:_pmD14 };
-  if(!_ritDn && _ritL14!=null && _ritL14<0){ _ritRow.nm='식순 글'; _ritRow.ymd=_pmD7; _ritRow.late=true; if(_ritL7!=null && _ritL7<0){ _ritRow.tail='지남'; } else { _ritRow.tail='순서 마감 지남'; _ritRow.note=true; } }   /* ★[PREP_MAP_B_1213] 0-E · 계약 5조 ① — D-14(순서) 지나고 안 끝났으면 «● 순서 마감 지남»(금빛 점 · 옅은 글 · [NOTE_DOT] 알아 두면 되는 것 · 3-0 23:47 ① · «순서 확정»은 사실과 달라 안 씀) · 글 마감(D-7)까지 지나면 진사 «● 지남» */
+  var _ritRow={ id:'mp_ritualStart', nm:PM_RIT_NM, done:_ritDn, ymd:_pmD14, tail:'순서 마감' };
+  if(!_ritDn && _ritL14!=null && _ritL14<0){ _ritRow.ymd=_pmD7; if(_ritL7!=null && _ritL7<0){ _ritRow.late=true; _ritRow.tail='지남'; } else if((t.ritual||'')==='진행중'){ _ritRow.tail='글 마감'; } else { _ritRow.late=true; _ritRow.tail='순서 지남'; } }   /* ★[PREP_MAP_LINE_1214 3-0 00:43 ③ · 00:45 · 계약 5조 ①] 식순 줄은 늘 하나 · 가까운 단계 하나만 — D-14 전 «순서 마감» → 지나고 저장한 순서가 있으면(ritual «진행중») «글 마감» · 없으면 «순서 지남» → 글 마감(D-7)도 지나면 «지남» · 끝내면(«완료») 끝난 일 */
   var _migH=_migOfferSub(); if(_migH) _ritRow.after='<div class="trk-sub pm-alert">'+_migH+'</div>';
   _ritRow.after=(_ritRow.after||'')+_bouquetFold(base);   /* [BOUQUET_FLORIST] 협력 플로리스트 접힘(목록이 비면 빈 문자열) — 식순에 딸린 것이라 식순 줄 아래 */   /* [OLD_DRAFT_OFFER] 되찾을 예전 고침이 있을 때만 식순 줄 아래 한 줄(설명이 아니라 알림 · 닫으면 걷힌다) */
   var _seatL=_pmLeft(_pmD9);
@@ -9547,7 +9545,7 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
     _ritRow,
     _pvRow,   _mvRow,   /* ★[MID_VIDEO_1106] 식중 영상(선택)은 식전 영상 바로 뒤 · [VIDEO_NAME_1114] 식순에 없으면 줄 없음 · [PR_PREP_ONE] · [PREP_LIST] 준비 목록은 식순 줄 아래가 아니라 «준비 체크» 한 곳 */
     /* 단체 사진 — 전용 화면(PHOTOFLOW) · [GROUP_SNAP_NAME 2026-09-26 사장님 선택] «단체 사진» → «가족 · 친구 스냅» · [PHOTO_EMPTY_SAVE] 구도 · 다른 내용이 있으면 끝난 줄 */
-    { id:'mp_photoStart', nm:'가족 · 친구 스냅', done: !!(_phB2||_fxB2||_frB2||_ocB2), doneTail:'완료', ymd:'', sk:'9998' }   /* [PHOTO_FRIEND_ROW] 친구 부탁만 적어도 끝낸 줄 */
+    { id:'mp_photoStart', nm:PM_SNAP_NM, done: !!(_phB2||_fxB2||_frB2||_ocB2), doneTail:'완료', ymd:'', sk:'9998' }   /* [PHOTO_FRIEND_ROW] 친구 부탁만 적어도 끝낸 줄 */
     ,_prhRow   /* ★★[PREP_HUB_1123 2026-11-23 사장님 결정] «준비 체크» — 해당하는 것이 없으면 줄 없음 · 검사 scripts/audit/prep-hub.mjs */
   ].filter(function(r){ return r && r.id; });
   /* [PREP_MAP_B_1213] 셋으로 나눈다 — 보이는 줄(7일 안 · 지난 줄 · 다가오는 날짜 순 다음 지난 줄) / 나머지(청첩장 · 날짜 순 · 날짜 없는 줄 · 준비 체크) / 끝난 일(원래 순서) */
@@ -9558,7 +9556,7 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
   var _pmPast=function(r){ var l=r.ymd?_pmLeft(r.ymd):null; return l!=null && l<0; };   /* ★[PREP_MAP_B_1213 3-0 23:25 ①] 차례는 그 줄 날짜로 — «● 순서 마감 지남» 식순 글 줄은 글 마감(D-7)이 아직이라 위쪽 · 날짜가 지난 줄만 맨 아래 */
   _pmVis=_pmOrd(_pmVis.filter(function(r){ return !_pmPast(r); })).concat(_pmOrd(_pmVis.filter(_pmPast))); _pmRest=_pmOrd(_pmRest); _pmDone.sort(function(a, b){ return a._i-b._i; });
   if(!_pmVis.length){ var _pmNx=_pmRest.filter(function(r){ return !!r.ymd; }).sort(function(a, b){ return a.ymd<b.ymd?-1:a.ymd>b.ymd?1:a._i-b._i; })[0]; if(_pmNx){ _pmVis=[_pmNx]; _pmRest=_pmRest.filter(function(r){ return r!==_pmNx; }); } }   /* ★[PREP_MAP_B_1213 3-0 22:53 ①] 먼 날(7일 안 · 지난 줄 0)은 가장 가까운 마감 줄 하나만 보이고 나머지는 접는다 · 마감 줄이 하나도 없을 때만 펼친다 */
-  var _pmH=function(r){ return _pmRowH(r.done?{id:r.id, nm:r.nm, tail:r.doneTail||'완료', attr:r.attr, dot:r.dot, cls:'pm-fin'}:r)+(r.after||''); };
+  var _pmH=function(r){ return _pmRowH(r.done?{id:r.id, nm:r.nm, tail:r.doneTail||'', attr:r.attr, cls:'pm-fin'}:r)+(r.after||''); };
   /* 확인 · 전달 두 줄 — 하객 안내(링크 · QR 판) · 예식 확인서(확정 판) · 판은 줄 바로 아래(_panelToggle 그대로) · [MYPAGE_ALL_1114 F4] ✓ 없음(할 일이 아니라 확인 · 전달) · [INV_LINK_LIVE] 안내 말 갈래 그대로 */
   var _pmCfH=_pmRowH({id:'mp_guideOpen', nm:'하객 안내', tail:(_gTok&&_gClosed)?'기간 종료':''})
       + '<div class="trk-panel" id="mp_guidePanel" style="display:none">'+_pmLeadH(_invLinkAlive(inv,'family')?'청첩장에 자동으로 들어가는 안내예요':'식사·자리를 담는 하객 안내 페이지예요')+guideHubHtml(p, inv)+'</div>'
@@ -9569,7 +9567,7 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
   var _prepHtml=_pmVis.map(_pmH).join('')
     + ((_pmVis.length?_pmFoldBtn('mp_pmMore', 'mp_pmMoreBox', _pmMoreOpen, '나머지 '+_pmRestN+'개 보기', '나머지 접기'):'')+'<div id="mp_pmMoreBox" class="pm-box"'+(_pmMoreOpen?'':' hidden')+'>'+_pmRest.map(_pmH).join('')+_pmCfH+'</div>')
     + (_pmDone.length?(_pmFoldBtn('mp_pmDone', 'mp_pmDoneBox', _pmDoneOpen, '끝난 일 '+_pmDone.length+'개 보기', '끝난 일 접기')+'<div id="mp_pmDoneBox" class="pm-box"'+(_pmDoneOpen?'':' hidden')+'>'+_pmDone.map(_pmH).join('')+'</div>'):'');
-  var tracks = '<div class="trk-list">'
+  var tracks = '<div class="trk-list pm-list">'
       + _prepHtml
       /* ★[PREP_MAP_B_1213 3-0 23:25 ④ (가)] 확인 · 전달(하객 안내 · 예식 확인서)은 «나머지 n개» 안 맨 끝 · 같은 줄 모양(이름 + 꼬리 · 줄 누름) — 옛 구분선 «확인 · 전달» · 단추(링크 · QR / 내용 확인) · 줄 밑 설명은 걷고 설명은 펼친 판 첫 줄로(_pmCfH) */
     + '</div>'
@@ -11651,7 +11649,7 @@ function startPhotoFlow(gi, rd, dig, fok, meal){   // rd = 식순 초안(읽기 
   PHOTOFLOW={ active:true, sel:(((gi||{}).photo)||[]).map(function(n){ return PHOTO_RENAME[n]||n; }),   /* [NARROW_170_1030 N5] */ wish:_wish, caller:{groom:String(_pc0.groom||''), bride:String(_pc0.bride||'')}, friend:String(((gi||{}).photoFriend)||''), friendOk:!!fok, share:String(((gi||{}).photoShareUrl)||''), gi:(gi||{}), rd:(rd||null), dig:!!dig, meal:(meal==='yes'||meal==='no'||meal==='cafe')?meal:'' };   // [PHOTO_DAY_STEPS] meal — 감사 인사 뒤 «식사 자리로 · 귀가 인사 · 모름»   // [PHOTO_FRIEND] friendOk = 서버가 photoFriend 를 안다(옛 서버는 버린다 · SNAP_V2_GATE 와 같은 까닭)
   // 식순·스냅과 동일한 전체화면 오버레이(진행바·다른 카드를 덮어 집중도 향상 · marker: PROD_OVERLAY 2026-07-19 사용자 지시). 별도 fixed div라 renderProduction과 독립(pull-refresh 무관)
   var old=$('mp_photoOverlay'); if(old&&old.parentNode) old.parentNode.removeChild(old);
-  var ov=document.createElement('div'); ov.id='mp_photoOverlay'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','가족 · 친구 스냅');   // [PHOTO_MODAL_A11Y] aria-modal + 뒤 페이지 inert(_photoInert)
+  var ov=document.createElement('div'); ov.id='mp_photoOverlay'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',PM_SNAP_NM);   // [PHOTO_MODAL_A11Y] aria-modal + 뒤 페이지 inert(_photoInert)
   ov.style.cssText='position:fixed;inset:0;z-index:950;background:var(--bg,#FAFAF8);display:flex;flex-direction:column;opacity:0;transition:opacity .22s ease';
   var body=document.createElement('div'); body.id='mp_photoBody'; body.style.cssText='flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:16px 16px 44px;scroll-padding-bottom:96px';   // [PHOTO_MODAL_A11Y] 아래 막대(«저장하고 마치기» · 약 84px) 높이만큼 — Tab 으로 간 칸(390 «신부 쪽»)이 막대 뒤에 숨지 않게
   var inner=document.createElement('div'); inner.style.cssText='max-width:620px;margin:0 auto -44px;width:100%;flex:1 0 auto;display:flex;flex-direction:column';   // ★[WIZ_VCENTER] margin:auto(세로 가운데) 금지 — 2026-10-09 [WZ_PIN] 으로 걷음 · 머리는 위 · 막대는 화면 아래(아래 틀 여백 44 를 먹는다 · [WZ_BAR_EDGE] 와 같은 값)
@@ -11680,7 +11678,7 @@ function _photoInert(on){
 function renderPhoto(box){
   if(!box) return; var sel=PHOTOFLOW.sel, wish=PHOTOFLOW.wish=(PHOTOFLOW.wish||[]);
   var h='<div class="consult-card" style="text-align:left">';
-  h+='<div class="inv-head"><span class="inv-step-n">가족 · 친구 스냅</span>'+wizActs()+'</div>';   // [GROUP_SNAP_NAME] «· 촬영 구도»는 뺐다 — 320 에서 세 줄로 쪼개졌고, 바로 아래 안내 줄이 무엇을 하는 화면인지 말한다
+  h+='<div class="inv-head"><span class="inv-step-n">'+PM_SNAP_NM+'</span>'+wizActs()+'</div>';   // [GROUP_SNAP_NAME] «· 촬영 구도»는 뺐다 — 320 에서 세 줄로 쪼개졌고, 바로 아래 안내 줄이 무엇을 하는 화면인지 말한다
   /* [WIZ_EXIT_ONE] '고른 내용은 나갈 때 자동으로 저장돼요' 줄 삭제 — 나가기는 더 이상 몰래 저장하지 않는다.
      상태는 위 「저장」 버튼이 스스로 말한다(저장/저장 중…/저장됨/다시 저장). 되살리지 말 것. */
   /* [PHOTO_GATHER_OFF] 「불러 모아요/자리에서」 두 갈래 설명을 걷어내고 **한 문장**으로.
@@ -12197,7 +12195,7 @@ function exitPhotoFlow(){ _mpHoldScroll();   // 식순·스냅 오버레이와 �
   PHOTOFLOW._exiting=true; _flowBusy(true);   // 저장중 베일(멈춘 듯 보여 반복 클릭 방지)
   var _tearDown=_photoTearDown;
   /* ★[PHOTO_EMPTY_SAVE 2026-09-27 사장님 지시문 6편 3부 2] 고른 구도가 없으면 «사진작가에게 전달돼요»라고 하지 않는다 — 전달될 구도가 없다(행도 «구도 고르기»가 아니게 맞췄다) */
-  var _close=function(){ window._mpNextToast=(PHOTOFLOW.sel||[]).length?'가족 · 친구 스냅을 저장했어요':'고른 구도 없이 저장했어요';   /* [GROUP_SNAP_NAME] */ _tearDown(); _mpRefresh(); };   // MPD4_F1 완료 확인+다음 연결(§8-1-① · 성공=토스트 H2)
+  var _close=function(){ window._mpNextToast=(PHOTOFLOW.sel||[]).length?PM_SNAP_NM+(((PM_SNAP_NM.charCodeAt(PM_SNAP_NM.length-1)-0xAC00)%28)?'을':'를')+' 저장했어요':'고른 구도 없이 저장했어요';   /* [GROUP_SNAP_NAME] */ _tearDown(); _mpRefresh(); };   // MPD4_F1 완료 확인+다음 연결(§8-1-① · 성공=토스트 H2)
   var _fail=function(r){   // 오버레이 유지 → 다시 '저장 후 나가기' 가능(뒤로가기로 층이 소비됐으면 가드 재무장) · [ERR_CODE_MYPAGE F5] 저장 결과(r)를 그대로 받는다
     _flowBusy(false); PHOTOFLOW._exiting=false;
     if(!bkAlive(PHOTOFLOW._bk)) PHOTOFLOW._bk=bkOpen(function(){ exitPhotoFlow(); });
@@ -12818,6 +12816,7 @@ var PVC_ON=true;   // [PV_CAT_1031] 기능 스위치 · 사장님 «켜도 상�
    · 켜고 끄는 원천은 식순 초안 하나(S.on.free + S.freeWhat 'video') — 마이페이지 단추는 식순 화면의 그 칸을 연다(개수 · 시간 · 축사 택1 계산을 한 곳에서 · 마이페이지가 식순을 따로 쓰지 않는다)
    · 링크 · 상태 · 기한 · 확인 · 확정은 식전 영상 흐름(PVCFLOW)을 kind 'mid' 로 그대로 쓴다 · 서버 89_prevideo «개인코드#mid» 줄 · production.midvideo
    · 제작 비용은 두 분 부담(쿠폰 · 기본 템플릿은 식전 영상 1편에만) · 기한 예식 7일 전 23:59 · 기한까지 확정하지 않으면 영상 없이 진행 */
+var PM_RIT_NM='식순', PM_SNAP_NM='사진 구도';   // ★[PREP_MAP_LINE_1214 CEO 00:37 · 00:42] 목록 · 안쪽 제목 · NOW 같은 이름 한 곳(«식순 만들기» · «하객 스냅»은 대표님 00:42 철회 · 옛 «가족 · 친구 스냅»)
 var VU_NAME='상영 영상';   // ★[VIDEO_UMBRELLA_1115] 식전 · 식중 영상 묶음 이름(2026-11-15 18:08 대본 확정 · 릴스 · BGM 방 같은 추천) — 바꿀 땐 이 한 곳 + order-preview.html VU_NAME(같아야 · scripts/audit/video-umbrella.mjs) · «예식 영상»은 결과물 이름이라 쓰지 않는다(MPD_G10)
 function _vuDueTxt(due){ var l=null; try{ l=due?_kstDdayOf(due):null; }catch(e){} if(l==null) return ''; if(l<0) return '확정 기한 지남'; var t=_pvcDueTxt(due); return t?('확정 기한 · '+t.replace(' 23:59','')+' · '+(l===0?'오늘':'D-'+l)):''; }   // [VIDEO_UMBRELLA_1115] 묶음 머리 줄 기한 — 날짜는 서버 due 그대로(예식 7일 전 23:59) · 웹 레퍼런스(BGM 방 고친 판) «무엇 · 날짜(요일)» 먼저 · D-숫자는 뒤에 작게(같은 12px) · 영상 화면의 «확정 기한 · …»(_pvcDueLine)과 같은 말
 var MVC_ON=true;   // [MID_VIDEO_1106] 기능 스위치 — 서버가 midvideo 를 보내지 않으면(옛 GAS) 어차피 줄이 안 보인다
@@ -12867,15 +12866,17 @@ function _pmYmd(wed, n){ var m=String(wed||'').match(/^(\d{4})-(\d{2})-(\d{2})/)
 function _pmMd(ymd){ var m=String(ymd||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return ''; return (+m[2])+'월 '+(+m[3])+'일('+'일월화수목금토'.charAt(new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).getUTCDay())+')'; }
 function _pmLeft(ymd){ try{ return ymd?_kstDdayOf(ymd):null; }catch(e){ return null; } }
 /* ★[PREP_MAP_B_1213] 예식 준비 한 줄 — <button> 하나(줄 전체 누름 · 44px 이상) · 이름 칸 고정 · 날짜만 · 꼬리 한 칸 */
-function _pmRowH(o){ var late=!!o.late && !o.note, mk=late||!!o.note; return '<button type="button" class="pm-row'+(late?' pm-late':'')+(o.cls?' '+o.cls:'')+'" id="'+o.id+'"'+(o.attr||'')+'><span class="pm-nm">'+escapeHtml(o.nm)+(o.dot?'<span class="prh-dot" role="img" aria-label="새 항목"></span>':'')+'</span><span class="pm-dt">'+(o.ymd?escapeHtml(_pmMd(o.ymd)):'')+'</span>'+(o.tail?'<span class="pm-tl'+(late?' pm-tl-late':(o.note?' pm-tl-note':''))+'">'+(mk?'<i class="pm-dot'+(o.note?' pm-dot-n':'')+'" aria-hidden="true"></i>':'')+escapeHtml(o.tail)+'</span>':'')+'</button>'; }
+function _pmNmH(nm){ var ch=Array.from(String(nm||'').replace(/\s+/g,'')); return '<span class="pm-nm'+(ch.length>5?' pm-nm-long':'')+'" data-nm="'+escapeHtml(nm)+'"><span class="sr-only">'+escapeHtml(nm)+'</span>'+ch.map(function(c){ return '<span aria-hidden="true">'+escapeHtml(c)+'</span>'; }).join('')+'</span>'; }   // ★[PREP_MAP_ALIGN_1214 CEO 00:21 · 3-0 00:29 ①] 이름 균등 배분 — 글자마다 한 칸(빈칸 · «·» 양옆 빈칸은 붙임) · 읽기 프로그램엔 원래 이름(sr-only) · 5자 넘으면 칸 없이 왼쪽부터
+var PM_TL=['순서 마감','글 마감','순서 지남','반주 음원','영상 없음','지남'];   // ★[PREP_MAP_LINE_1214 CEO 00:37 · 3-0 00:43 ③] 코멘트는 이 한 벌만(2~4자) · 밖의 말은 비운다 · «…지남»만 진사
+function _pmRowH(o){ var late=!!o.late, dt=o.ymd?_pmMd(o.ymd):'', tl=(PM_TL.indexOf(o.tail)>-1)?o.tail:''; return '<button type="button" class="pm-row'+(late?' pm-late':'')+(o.cls?' '+o.cls:'')+'" id="'+o.id+'"'+(o.attr||'')+'>'+_pmNmH(o.nm)+'<span class="pm-tl'+(/지남$/.test(tl)?' pm-tl-late':'')+'">'+escapeHtml(tl)+'</span><span class="pm-dt">'+escapeHtml(dt)+'</span></button>'; }   // ★[PREP_MAP_LINE_1214] 한 줄 = 이름 ··· 코멘트 날짜 · 점(.pm-dot · .prh-dot) 없음
 function _pmLeadH(t){ return '<p class="pm-lead">'+escapeHtml(t)+'</p>'; }   // ★[PREP_MAP_B_1213] 목록 줄 밑 설명 → 눌러 들어간 화면 첫 줄(청첩장 · 예식 후 식사 · 가족 · 친구 스냅 · 좌석 · 음료 지남)
 function _pmFoldBtn(id, ctl, open, lb, olb){ return '<button type="button" class="pm-fold" id="'+id+'" aria-expanded="'+!!open+'" aria-controls="'+ctl+'" data-lb="'+escapeHtml(lb)+'" data-olb="'+escapeHtml(olb)+'"><span class="pm-fold-t">'+escapeHtml(open?olb:lb)+'</span><i class="pt-ar" aria-hidden="true"></i></button>'; }   // ★[PREP_MAP_B_1213 3-0 23:25 ③ · 23:47 ②] 펼치면 «나머지 접기» / «끝난 일 접기»(둘이어도 무엇인지 보이게) + 위 꺾쇠([FOLD_CHEVRON] .pt-ar 그대로)
 /* 영상 줄 → 목록 한 줄 · 식전이 지나면 «영상 없이 진행»(계약서 3조 · 끝난 일) · ★[PREP_MAP_MID_PAST_1213] 식중이 지나면 지난 줄(«● 지남») */
 function _pmVid(o, R, v, mid){ o.done=!!R.done; o.ymd=(v&&v.due)||''; o.tail=_pmVTag(R.tag)||''; o.doneTail=o.tail||(R.st==='완료'?'완료':'');
-  if(R.tag==='영상 없이 진행'){ if(mid){ o.done=false; o.late=true; o.tail='지남'; } else { o.done=true; o.doneTail='영상 없이 진행'; } }
+  if(R.tag==='영상 없이 진행'){ if(mid){ o.done=false; o.late=true; o.tail='지남'; } else { o.done=true; o.doneTail='영상 없음'; } }   /* [PREP_MAP_LINE_1214] 계약 3조 ② — D-7 지난 뒤에만 */
   if(o.done && !o.doneTail) o.doneTail='완료'; return o; }
 /* «준비 체크» 꼬리 = 아직 안 받은 것 중 가장 가까운 마감(오늘 포함 · 영상 빼고) · 없으면 빈칸 */
-function _pmPrhNext(L){ var b=null; ((L&&L.send)||[]).forEach(function(r){ if(r.got||r.closed||!r.dueYmd||r.kind==='video') return;   /* 영상은 «상영 영상» 줄이 말한다(두 번 말하지 않는다) */ var l=_pmLeft(r.dueYmd); if(l==null||l<0) return; if(!b||r.dueYmd<b.dueYmd) b=r; }); return b?{ymd:b.dueYmd, nm:String(b.name||'')}:{ymd:'', nm:''}; }
+function _pmPrhNext(L){ var b=null; ((L&&L.send)||[]).forEach(function(r){ if(r.got||r.closed||!r.dueYmd||r.kind==='video') return;   /* 영상은 «상영 영상» 줄이 말한다(두 번 말하지 않는다) */ var l=_pmLeft(r.dueYmd); if(l==null||l<0) return; if(!b||r.dueYmd<b.dueYmd) b=r; }); return b?{ymd:b.dueYmd, nm:String(b.name||''), id:b.id}:{ymd:'', nm:''}; }
 function _pmVTag(t){ return /까지$|^기한 지남$|^영상 없이 진행$/.test(String(t||''))?null:t; }   // [PREP_MAP_1213] 영상 줄 기한 꼬리표 → 날짜 줄로 옮김(상태 꼬리표는 그대로)
 function _pmDueTxt(ymd){ return _pmMd(ymd); }   // ★[PREP_MAP_B_1213] NOW 둘째 줄 = 날짜만 «12월 14일(월)»(D-n · «까지» 없음 · 목록과 같은 꼴)
 function _pvcDueTxt(due){ var m=String(due||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return ''; var w='일월화수목금토'.charAt(new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).getUTCDay()); return (+m[2])+'월 '+(+m[3])+'일('+w+') 23:59'; }
@@ -13740,7 +13741,7 @@ function prodConfirmHtml(p, inv){
     if(_phCg||_phCb) _pv+=(_pv?'<br>':'')+'<span class="cc-mini">불러 모아 주실 분 · '+[_phCg?('신랑 쪽 '+escapeHtml(_phCg)):'', _phCb?('신부 쪽 '+escapeHtml(_phCb)):''].filter(Boolean).join(' · ')+'</span>';   // [PHOTO_EMPTY_SAVE]
     if(_phF) _pv+=(_pv?'<br>':'')+'<span class="cc-mini">추가 촬영 · '+escapeHtml(_phF)+'</span>';   // [PHOTO_FRIEND] 편집 화면의 차례 이름과 같게(칸은 photoFriend)
     if(_phS) _pv+=(_pv?'<br>':'')+'<span class="cc-mini">하객 사진 모으기 · 링크 있음</span>';   // [PHOTO_SHARE_LINE]
-    L+=line('가족 · 친구 스냅', _pv); }   // [GROUP_SNAP_NAME]
+    L+=line(PM_SNAP_NM, _pv); }   // [GROUP_SNAP_NAME]
   /* ★★[PHOTO_FX_STALE 2026-08-16 사용자 질문 "연동하는거 확실하게 한거야?"] 연동은 **그 화면을 열 때** 계산된다 —
      그래서 순서를 뒤집으면 조용히 어긋난다: 축배가 있을 때 「잔 부딪히기」를 골라 두고 **나중에 식순에서 축배를 빼면**,
      저장된 photoFx 는 그대로 남고 단체 사진 화면을 다시 열어야만 그 사실이 보인다. 안 열면 당일까지 아무도 모른다.

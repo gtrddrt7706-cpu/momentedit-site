@@ -38,7 +38,7 @@ function setWorld(c) {
   world(Object.assign({}, BASE, { 예식일: c.wed }), { 상태: '확정', 입금확인: '확인', 선택날짜: c.wed, 선택시간: '14:00', 토큰: 'BT1' });
   const ref = G.findCustomerByCode('ME-TEST'); G.resolveSession = () => ({ ok: true, row: ref });
   const d = G.handleGetMyState({ token: 't' });
-  G.handleSaveProductionTrack({ token: 't', track: 'ritual', draft: c.mid ? RIT_MID : RIT, done: false, rev: (d.production.trackRevs || {}).ritual || d.production.rev });
+  if (!c.noRit) G.handleSaveProductionTrack({ token: 't', track: 'ritual', draft: c.mid ? RIT_MID : RIT, done: false, rev: (d.production.trackRevs || {}).ritual || d.production.rev });
 }
 function patch(out, c) { const p = out && out.production; if (!p) return out;
   p.prevideo = { up: true, kind: 'pre', st: '', d: null, consent: true, conf: null, due: plus(c.wed, -7), wed: c.wed };
@@ -52,6 +52,7 @@ CASES.push({ D: 2, inv: false });   // [PREP_MAP_INV_LATE_1213] 마감이 다 �
 CASES.push({ D: 5, inv: true, mid: true, pvDone: true, tag: 'midpast' });   // [PREP_MAP_MID_PAST_1213] 식전 확정 · 식중 지남 → 묶음 머리 «지났어요 …»
 CASES.push({ D: 10, inv: true, mid: true, pvDone: true, tag: 'midopen' });   // 짝: 식중 기한 전 → 날짜 줄
 for (const D of [15, 14, 13, 10, 9, 8, 7, 6, 4, 3, 2]) CASES.push({ D, inv: true });
+CASES.push({ D: 8, inv: true, noRit: true, tag: 'norit' });   // [PREP_MAP_LINE_1214 3-0 00:45] 순서를 하나도 저장 안 한 분 D-8 → «순서 지남»
 for (const c of CASES) c.wed = plus(today, c.D);
 const PORT = 8600 + Math.floor(Math.random() * 90);
 const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--directory', ROOT], { stdio: 'ignore' });
@@ -72,7 +73,7 @@ try {
     const R = await page.evaluate(() => {
       const t = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : '');
       const list = document.querySelector('#mp_production .trk-list') || document.querySelector('.trk-list');
-      const rw = (e) => { const g = (q) => { const x = e.querySelector(q); return x ? x.textContent.replace(/\s+/g, ' ').trim() : ''; }; const r = e.getBoundingClientRect(), d = e.querySelector('.pm-dt'), dr = d && d.textContent ? d.getBoundingClientRect() : null, n = e.querySelector('.pm-nm'); return { nm: n ? [...n.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim() : '', dt: g('.pm-dt'), tl: g('.pm-tl'), late: e.classList.contains('pm-late'), dot: !!e.querySelector('.pm-tl .pm-dot'), tlC: (e.querySelector('.pm-tl') ? getComputedStyle(e.querySelector('.pm-tl')).color : ''), dotC: (e.querySelector('.pm-tl .pm-dot') ? getComputedStyle(e.querySelector('.pm-tl .pm-dot')).backgroundColor : ''), id: e.id, tag: e.tagName, top: r.top, h: r.height, bot: r.bottom, dx: dr ? Math.round(dr.left - r.left) : null, nw: n ? Math.round(n.getBoundingClientRect().width) : 0, btns: e.querySelectorAll('button').length, ai: getComputedStyle(e).alignItems }; };
+      const rw = (e) => { const g = (q) => { const x = e.querySelector(q); return x ? x.textContent.replace(/\s+/g, ' ').trim() : ''; }; const r = e.getBoundingClientRect(), d = e.querySelector('.pm-dt'), dr = d && d.textContent ? d.getBoundingClientRect() : null, n = e.querySelector('.pm-nm'); return { nm: n ? (n.getAttribute('data-nm') || '') : '', dt: g('.pm-dt'), tl: g('.pm-tl'), late: e.classList.contains('pm-late'), dot: !!e.querySelector('.pm-dot, .prh-dot'), tlC: (e.querySelector('.pm-tl') ? getComputedStyle(e.querySelector('.pm-tl')).color : ''), tlW: (e.querySelector('.pm-tl') ? getComputedStyle(e.querySelector('.pm-tl')).fontWeight : ''), id: e.id, tag: e.tagName, top: r.top, h: r.height, bot: r.bottom, dx: dr ? Math.round(dr.right - r.left) : null, btns: e.querySelectorAll('button').length, ai: getComputedStyle(e).alignItems }; };
       const rows = [], rest = [], done = [], folds = []; let extra = 0;
       if (list) for (const e of list.children) { if (e.classList.contains('trk-sep')) break; if (e.classList.contains('pm-row')) rows.push(rw(e)); else if (e.classList.contains('pm-fold')) folds.push({ id: e.id, txt: e.textContent.trim(), h: Math.round(e.getBoundingClientRect().height), exp: e.getAttribute('aria-expanded') }); else if (e.id === 'mp_pmMoreBox') { for (const x of e.querySelectorAll(':scope > .pm-row')) rest.push(rw(x)); } else if (e.id === 'mp_pmDoneBox') { for (const x of e.querySelectorAll(':scope > .pm-row')) done.push(rw(x)); } else if (!e.classList.contains('vu-fold') && !e.classList.contains('pm-alert')) extra++; }
       const restHidden = !!(document.getElementById('mp_pmMoreBox') || {}).hidden;
@@ -86,7 +87,7 @@ try {
       if (now) await now.screenshot({ path: path.join(SHOTS, `now-D${c.D}-${W}.png`) });
       if (el) await el.screenshot({ path: path.join(SHOTS, `list-D${c.D}-${W}.png`) }); }   // 처음 보는 모양(접힌 채)
     await page.evaluate(() => { for (const id of ['mp_pmMore', 'mp_pmDone']) { const b = document.getElementById(id); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); } }); await page.waitForTimeout(450);   // 꺾쇠가 다 돈 뒤에 잰다 · 찍는다
-    R.geo = await page.evaluate(() => { const L = [...document.querySelectorAll('#mp_production .trk-list .pm-row:not(.pm-sub)')].filter((e) => e.offsetParent); const dx = L.map((e) => { const d = e.querySelector('.pm-dt'); return d && d.textContent ? Math.round(d.getBoundingClientRect().left) : null; }).filter((x) => x != null); const opened = ['mp_pmMoreBox', 'mp_pmDoneBox'].every((id) => { const x = document.getElementById(id); return !x || !x.hidden; }); const fl = ['mp_pmMore', 'mp_pmDone'].map((id) => { const b = document.getElementById(id); if (!b) return null; const a = b.querySelector('.pt-ar'); return { id, t: b.textContent.trim(), rot: a ? getComputedStyle(a).transform : '' }; }).filter(Boolean); return { dx: [...new Set(dx)], opened, fl, sep: document.querySelectorAll('#mp_production .trk-sep').length, dtW: [...new Set(L.map((e) => { const d = e.querySelector('.pm-dt'); return d && d.textContent ? getComputedStyle(d).fontWeight + '/' + getComputedStyle(d).color : null; }).filter(Boolean))], over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+    R.geo = await page.evaluate(() => { const L = [...document.querySelectorAll('#mp_production .trk-list .pm-row:not(.pm-sub)')].filter((e) => e.offsetParent); const dx = L.map((e) => { const d = e.querySelector('.pm-dt'); return d && d.textContent ? Math.round(d.getBoundingClientRect().right) : null; }).filter((x) => x != null); const nr = L.map((e) => { const n = e.querySelector('.pm-nm'); const k = n.querySelectorAll('[aria-hidden]').length; return k <= 5 ? Math.round(n.getBoundingClientRect().right) : null; }).filter((x) => x != null); const lt = L.map((e) => { const n = e.querySelector('.pm-nm'), k = n.querySelectorAll('[aria-hidden]').length, sp = [...n.querySelectorAll('[aria-hidden]')].map((x) => x.textContent).join(''), cs = getComputedStyle(n); return { nm: n.getAttribute('data-nm'), k, sp, sr: (n.querySelector('.sr-only') || {}).textContent, jc: cs.justifyContent, w: cs.width, long: n.classList.contains('pm-nm-long') }; }); const hh = L.map((e) => ({ nm: e.querySelector('.pm-nm').getAttribute('data-nm'), h: Math.round(e.getBoundingClientRect().height), ai: getComputedStyle(e).alignItems, tl: e.querySelector('.pm-tl').textContent, tlR: Math.round(e.querySelector('.pm-tl').getBoundingClientRect().right), dtL: Math.round(e.querySelector('.pm-dt').getBoundingClientRect().left), dt: e.querySelector('.pm-dt').textContent, tlTop: Math.round(e.querySelector('.pm-tl').getBoundingClientRect().top), dtTop: Math.round(e.querySelector('.pm-dt').getBoundingClientRect().top) })); const lw = (() => { const x = document.querySelector('#mp_production .pm-list'); if (!x) return null; const r = x.getBoundingClientRect(), c = x.parentElement.getBoundingClientRect(); return { w: Math.round(r.width), l: Math.round(r.left - c.left), rr: Math.round(c.right - r.right) }; })(); const dots = document.querySelectorAll('#mp_production .pm-dot, #mp_production .prh-dot').length; const opened = ['mp_pmMoreBox', 'mp_pmDoneBox'].every((id) => { const x = document.getElementById(id); return !x || !x.hidden; }); const fl = ['mp_pmMore', 'mp_pmDone'].map((id) => { const b = document.getElementById(id); if (!b) return null; const a = b.querySelector('.pt-ar'); return { id, t: b.textContent.trim(), rot: a ? getComputedStyle(a).transform : '' }; }).filter(Boolean); return { dx: [...new Set(dx)], nr: [...new Set(nr)], lt, hh, lw, dots, opened, fl, sep: document.querySelectorAll('#mp_production .trk-sep').length, dtW: [...new Set(L.map((e) => { const d = e.querySelector('.pm-dt'); return d && d.textContent ? getComputedStyle(d).fontWeight + '/' + getComputedStyle(d).color : null; }).filter(Boolean))], over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
     if (SHOTS && c.shot) { const el = await page.$('#mp_production'); if (el) await el.screenshot({ path: path.join(SHOTS, `list-D${c.D}-${W}-open.png`) }); }   // 접기 둘을 편 모양
     await ctx.close();
   }
@@ -100,13 +101,13 @@ function expect(R) {
   it('청첩장', null, { done: !!R.inv, k: '0000' });
   it('좌석 · 음료', 9, D < 9 ? { late: true, tail: '지남' } : {});
   it('예식 후 식사', null, { k: '9998' });
-  if (D >= 14) it('식순', 14); else it('식순 글', 7, D < 7 ? { late: true, tail: '지남' } : { late: true, note: true, tail: '순서 마감 지남' });   // 3-0 23:47 ① 순서 마감만 지났으면 금빛 점 + 옅은 글
+  if (D >= 14) it('식순', 14, { tail: '순서 마감' }); else if (D < 7) it('식순', 7, { late: true, tail: '지남' }); else if (R.tag === 'norit') it('식순', 7, { late: true, tail: '순서 지남' }); else it('식순', 7, { tail: '글 마감' });   // [PREP_MAP_LINE_1214 3-0 00:43 · 00:45] 식순 줄 하나 · 가까운 단계 하나(저장한 순서가 있으면 D-14 뒤 «글 마감»)
   if (R.tag === 'midpast') it('상영 영상', 7, { late: true, tail: '지남' });
   else if (R.tag === 'midopen') it('상영 영상', 7);
-  else if (D < 7) it('상영 영상', null, { done: true, doneTail: '영상 없이 진행' });
+  else if (D < 7) it('상영 영상', null, { done: true, doneTail: '영상 없음' });
   else it('상영 영상', 7);
-  it('가족 · 친구 스냅', null, { k: '9998' });
-  if (D >= 3) it('준비 체크', 3, { tail: '축가 반주 음원' }); else it('준비 체크', null, { k: 'zzzz' });
+  it('사진 구도', null, { k: '9998' });
+  if (D >= 3) it('준비 체크', 3, { tail: '반주 음원' }); else it('준비 체크', null, { k: 'zzzz' });
   E.forEach((x, i) => { x.i = i; x.key = x.k || x.ymd; x.left = x.n == null ? null : D - x.n; });
   const byKey = (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.i - b.i);
   const vis = E.filter((x) => !x.done && (x.late || (x.left != null && x.left <= 7)));
@@ -124,6 +125,7 @@ for (const R of OUT) {
   const tag = `D-${R.D} ${R.W}${R.tag ? ' ' + R.tag : ''}${R.inv ? ' 청첩장 끝' : ''}`;
   ok(`⑤ ${tag} 가로 넘침 0 · 쪽 오류 0`, R.over <= 0 && R.geo.over <= 0 && !R.errs.length, R.over + ' ' + R.geo.over + ' ' + R.errs.join(' | '));
   const X = expect(R);
+  if (R.tag === 'norit') { const g = find(R, '식순'); ok(`⑥ ${tag} 순서를 저장 안 한 분 D-8 식순 줄 하나 = «순서 지남» 진사 · 날짜 글 마감(D-7) (3-0 00:43 ③ · 계약 5조 ①)`, ALL(R).filter((x) => x.nm === '식순').length === 1 && g && g.tl === '순서 지남' && g.tlC === SEAL && g.dt === md(plus(plus(today, R.D), -7)), JSON.stringify(g)); continue; }
   ok(`① ${tag} 보이는 줄 = ${X.V.map((x) => x.nm).join(' · ') || '(없음)'}`, same(R.rows, X.V), JSON.stringify(R.rows.map((x) => x.nm)));
   ok(`① ${tag} 나머지 = ${X.rest.map((x) => x.nm).join(' · ')}`, same(R.rest, X.rest), JSON.stringify(R.rest.map((x) => x.nm)));
   ok(`① ${tag} 끝난 일 = ${X.done.map((x) => x.nm).join(' · ') || '(없음)'}`, same(R.done, X.done), JSON.stringify(R.done.map((x) => x.nm)));
@@ -134,13 +136,22 @@ for (const R of OUT) {
   else ok(`① ${tag} 끝난 일 없으면 접기 단추 없음`, !fD, JSON.stringify(fD));
   ok(`① ${tag} 줄 밑 설명 0 · 반주 줄 0 · 다른 덩이 0`, R.subs === 0 && !find(R, '축가 반주 음원') && R.extra === 0, `subs=${R.subs} extra=${R.extra}`);
   for (const x of X.V.concat(X.rest)) { const g = find(R, x.nm); if (!g) continue;
-    ok(`② ${tag} ${x.nm} 날짜 «${x.ymd ? md(x.ymd) : ''}» · 꼬리 «${x.tail}»${x.note ? ' · 금빛 점 + 옅은 글' : x.late ? ' · 지남(진사 점)' : ''}`, g.dt === (x.ymd ? md(x.ymd) : '') && g.tl === x.tail && g.late === (x.late && !x.note) && g.dot === !!x.late, JSON.stringify({ dt: g.dt, tl: g.tl, late: g.late, dot: g.dot }));
-    if (x.late) ok(`② ${tag} ${x.nm} 꼬리 색 = ${x.note ? '점 금빛 #B89A75 · 글 옅은 --light #6E6959(진사 아님) (3-0 23:47 ①)' : '점 · 글 진사 #6B2A24'}`, x.note ? (g.dotC === GOLD && g.tlC === LIGHT) : (g.dotC === SEAL && g.tlC === SEAL), JSON.stringify({ tlC: g.tlC, dotC: g.dotC })); }
-  for (const x of X.done) { const g = find(R, x.nm); if (g) ok(`② ${tag} 끝난 ${x.nm} 꼬리 «${x.doneTail || '완료'}» · 날짜 없음`, g.dt === '' && g.tl === (x.doneTail || '완료'), JSON.stringify(g)); }
+    ok(`② ${tag} ${x.nm} 날짜 «${x.ymd ? md(x.ymd) : ''}» · 꼬리 «${x.tail}»${/지남$/.test(x.tail) ? ' · 진사 글자' : ''} · 점 없음`, g.dt === (x.ymd ? md(x.ymd) : '') && g.tl === x.tail && g.late === !!x.late && !g.dot, JSON.stringify({ dt: g.dt, tl: g.tl, late: g.late, dot: g.dot }));
+    if (x.tail) ok(`② ${tag} ${x.nm} 코멘트 색 = ${/지남$/.test(x.tail) ? '진사 #6B2A24 · 500' : '옅은 --light #6E6959 · 400'} (3-0 00:43 ③)`, /지남$/.test(x.tail) ? (g.tlC === SEAL && g.tlW === '500') : (g.tlC === LIGHT && g.tlW === '400'), JSON.stringify({ tlC: g.tlC, tlW: g.tlW })); }
+  for (const x of X.done) { const g = find(R, x.nm); if (g) ok(`② ${tag} 끝난 ${x.nm} 꼬리 «${x.doneTail || ''}» · 날짜 없음`, g.dt === '' && g.tl === (x.doneTail || ''), JSON.stringify(g)); }
   for (const g of ALL(R)) if (!/D-\d|까지|남음/.test(g.dt + g.tl)) {} else ok(`② ${tag} ${g.nm} D-n · «까지» · «남음» 없음`, false, g.dt + ' ' + g.tl);
-  for (const g of R.rows) ok(`③ ${tag} ${g.nm} 줄 = 단추 하나(안에 단추 0) · 높이 ≥ 48 · 이름 칸 120 · baseline`, g.tag === 'BUTTON' && g.btns === 0 && g.h >= 47.5 && Math.abs(g.nw - 120) <= 1 && g.ai === 'baseline', JSON.stringify({ tag: g.tag, b: g.btns, h: g.h, nw: g.nw, ai: g.ai }));
-  for (let i = 1; i < R.rows.length; i++) ok(`③ ${tag} 줄 사이 8px (${R.rows[i - 1].nm} › ${R.rows[i].nm})`, Math.abs(R.rows[i].top - R.rows[i - 1].bot - 8) <= 1, String(R.rows[i].top - R.rows[i - 1].bot));
-  ok(`③ ${tag} 날짜 x 한 자리(나머지 · 끝난 일 펼친 뒤 전부)`, R.geo.opened && R.geo.dx.length <= 1, JSON.stringify(R.geo.dx));
+  for (const g of R.rows) ok(`③ ${tag} ${g.nm} 줄 = 단추 하나(안에 단추 0)`, g.tag === 'BUTTON' && g.btns === 0, JSON.stringify({ tag: g.tag, b: g.btns }));
+  // ★[PREP_MAP_ALIGN_1214 CEO 00:21 · 3-0 00:29 ⑥] 정렬 — 나머지 · 끝난 일 펼친 뒤 전부
+  ok(`⑥ ${tag} 이름 오른쪽 끝 한 자리(5자 이하 줄 전부)`, R.geo.opened && R.geo.nr.length === 1, JSON.stringify(R.geo.nr));
+  ok(`⑥ ${tag} 날짜 오른쪽 끝 한 자리`, R.geo.opened && R.geo.dx.length <= 1, JSON.stringify(R.geo.dx));
+  for (const t of R.geo.lt) ok(`⑥ ${tag} ${t.nm} 이름 = 글자마다 한 칸(빈칸 붙임 «${t.sp}») · 읽기용 원래 이름 · ${t.k > 5 ? '5자 넘음 → 칸 없이 왼쪽부터' : '5em 고르게'}`, t.sp === t.nm.replace(/\s+/g, '') && t.sr === t.nm && (t.k > 5 ? (t.long && t.jc === 'flex-start') : (!t.long && t.jc === 'space-between' && Math.abs(parseFloat(t.w) - 80) <= 0.5)), JSON.stringify(t));
+  const TL1 = ['', '순서 마감', '글 마감', '순서 지남', '반주 음원', '영상 없음', '지남'];
+  for (const r of R.geo.hh) ok(`⑥ ${tag} ${r.nm} 한 줄 · 줄 높이 56 · 세로 가운데 · 코멘트 «${r.tl}» 한 벌 안 · 날짜 바로 왼쪽 (3-0 00:43 ①③)`, r.h === 56 && r.ai === 'center' && TL1.indexOf(r.tl) > -1 && (!r.tl || !r.dt || (r.tlR <= r.dtL && r.dtL - r.tlR <= 9 && Math.abs(r.tlTop - r.dtTop) <= 2)), JSON.stringify(r));
+  const ritN = ALL(R).filter((g) => g.nm === '식순').length;
+  if ([20, 8, 5].indexOf(R.D) > -1) ok(`⑥ ${tag} 식순 줄 하나 · 코멘트 단계 «${(X.V.concat(X.rest).find((x) => x.nm === '식순') || {}).tail || '(끝남)'}» (3-0 00:45)`, ritN === 1 && (find(R, '식순') || {}).tl === ((X.V.concat(X.rest).find((x) => x.nm === '식순') || {}).tail || ''), ritN + ' ' + JSON.stringify(find(R, '식순')));
+  if (R.D === 8) ok(`⑥ ${tag} D-8 «영상 없음» 0 (계약 3조 ② · D-7 지난 뒤에만)`, !ALL(R).some((g) => g.tl === '영상 없음'), JSON.stringify(ALL(R).map((g) => g.tl)));
+  ok(`⑥ ${tag} 점(.pm-dot · .prh-dot) 0개`, R.geo.dots === 0, String(R.geo.dots));
+  if (R.W >= 1000) ok(`⑥ ${tag} PC 목록 최대 560 · 가운데`, R.geo.lw && R.geo.lw.w === 560 && Math.abs(R.geo.lw.l - R.geo.lw.rr) <= 1, JSON.stringify(R.geo.lw));
   ok(`③ ${tag} 날짜는 모든 줄 같은 굵기 · 같은 색(지남 구분은 꼬리만 · 3-0 23:25 ②)`, R.geo.dtW.length <= 1, JSON.stringify(R.geo.dtW));
   ok(`③ ${tag} 펼친 접기 단추 = «나머지 접기» / «끝난 일 접기» + 위 꺾쇠(.pt-ar −135°) (3-0 23:25 ③ · 23:47 ②)`, R.geo.fl.every((f) => f.t === ({ mp_pmMore: '나머지 접기', mp_pmDone: '끝난 일 접기' })[f.id] && /^matrix\(-0\.7071/.test(f.rot)), JSON.stringify(R.geo.fl));
   ok(`① ${tag} 확인 · 전달 옛 구분선 없음 · 두 줄은 «나머지» 맨 끝(3-0 23:25 ④ 가)`, R.geo.sep === 0 && R.rest.slice(-2).map((x) => x.nm).join('|') === '하객 안내|예식 확인서', R.geo.sep + ' ' + JSON.stringify(R.rest.map((x) => x.nm)));
@@ -156,7 +167,7 @@ for (const R of OUT) {
   if (R.tag) continue;
   if (R.D <= 1) { ok(`⑥ ${tag} 내일 · 오늘은 옛 머리 그대로(이름표 NOW)`, R.lb === 'NOW' && R.head === '내일 뵈어요', `${R.lb} / ${R.head} / ${R.sub}`); continue; }
   const C = []; const add = (nm, n) => { if (R.D - n >= 0) C.push({ nm, l: R.D - n, n }); };
-  if (R.D >= 14) add('식순 순서 정하기', 14); else add('식순 글 보내기', 7);
+  if (R.D >= 14) add('식순', 14); else add('식순', 7);   // [PREP_MAP_LINE_1214] NOW 도 목록과 같은 이름
   add('좌석 · 음료 정하기', 9); add('식전 영상 보내기', 7); add('축가 반주 음원 올리기', 3);
   C.sort((a, b) => a.l - b.l); const near = C[0];
   if (near && near.l <= 7) ok(`⑥ ${tag} NOW = 7일 안 마감 «${near.nm}» + 날짜만 «${md(plus(wed, -near.n))}»`, R.lb === '지금 할 일' && ((R.head === near.nm && R.sub === md(plus(wed, -near.n))) || (R.head === '잔금' && /\d+월 \d+일\(.\)$/.test(R.sub))), `${R.lb} / ${R.head} / ${R.sub}`);

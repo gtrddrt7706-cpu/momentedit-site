@@ -36,7 +36,7 @@ t(/var _phF=String\(gi\.photoFriend\|\|''\)\.trim\(\)/.test(cf) && /\|\|_phF\|\|
 // [PHOTO_FRIEND_ROW] 2026-09-26 통합 점검 L2 — 예식 준비 행도 같은 판정: 부탁만 적은 부부가 확인서엔 적히는데 행은 «구도 고르기»(✓ 없음)였다
 const pd = slice(my, 'function productionDashHtml(', '\nfunction ');
 // [PHOTO_EMPTY_SAVE 2026-09-27 지시문 6편 3부 2] 구도가 없으면 요청 · 친구 부탁 · 불러 모아 주실 분 · 하객 사진 링크 무엇이든 «완료 · 수정» + ✓ (종전 «요청 N개» 갈래는 뺐다)
-t(/_frB2=!!String\(_gpB2\.photoFriend\|\|''\)\.trim\(\)/.test(pd) && /id:'mp_photoStart', nm:'가족 · 친구 스냅', done: !!\(_phB2\|\|_fxB2\|\|_frB2\|\|_ocB2\), doneTail:'완료'/.test(pd) && pd.indexOf("('요청 '+_wc+'개')") === -1,
+t(/_frB2=!!String\(_gpB2\.photoFriend\|\|''\)\.trim\(\)/.test(pd) && /id:'mp_photoStart', nm:PM_SNAP_NM, done: !!\(_phB2\|\|_fxB2\|\|_frB2\|\|_ocB2\), doneTail:'완료'/.test(pd) && pd.indexOf("('요청 '+_wc+'개')") === -1,
   '예식 준비 행 — 친구 부탁 · 요청 · 불러 모아 주실 분 · 링크만 적어도 끝낸 줄(«끝난 일» 안 · 꼬리 «완료» · ★[PREP_MAP_B_1213] 단추 글은 없다 · 확인서와 같은 판정)');
 
 // [PHOTO_FLOW_LINE] 첫눈에 뼈대 · [PHOTO_FRIEND_EX] 누르면 담기는 예시(칸은 하나 그대로)
