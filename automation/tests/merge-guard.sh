@@ -260,7 +260,7 @@ chk 'GROW_LINK_HINT' order-preview.html 2
 chk 'draft:_ritDraft(d.data), done:false' mypage.html 2   # ★★둘이다(나가며 저장 · 손 저장) · done:true 면 중간 초안이 완성으로 굳는다(ORDERFILL_DONE) · [MC_MODE_1205] 초안 짓기는 _ritDraft 한 곳
 chk "function _ritDraft(dd){ var o={_v:3, S:dd.S, summary:dd.summary||{}};" mypage.html 1   # [MC_MODE_1205] {_v:3, S, summary} + rd.mc(두 말만)
 chk 'orderDraftSaved' mypage.html 1                  # 성공 회신 — 한쪽만 보내면 버튼이 한 상태에 갇힌다
-chk "row('좌석 · 음료'" mypage.html 1              # 통합 행(2026-07-19) · 라벨은 2026-08-09 '최종 확정 · 좌석'→'좌석 · 음료'[SEAT_DRINK_LABEL]
+chk "id:'mp_finalStart', nm:'좌석 · 음료'" mypage.html 1              # 통합 행(2026-07-19) · 라벨은 2026-08-09 '최종 확정 · 좌석'→'좌석 · 음료'[SEAT_DRINK_LABEL]
 chk 'SEAT_DRINK_LABEL' mypage.html 1                # 라벨 근거 주석 · '최종 확정'은 예식 확인서 쪽 성격이라 뺐다
 # ★[SUB_SEG_JOIN 2026-08-14 사용자 제보 "디자인 끊어진 거 의도된 거야?"] 모서리 잇기(:has)만으론
 #   부족했다 — .opts 의 flex gap(12px)이 카드와 세부 패널 사이를 도로 벌렸다(실측 12px → 0px).
@@ -4949,7 +4949,7 @@ chk 'MYPAGE_ALL_1114 F2' mypage.html 2
 chk 'pvc-card.pvc-ro .data-wiz-save.{display:none}' mypage.html 1
 chk "(s==='locked'?' pvc-ro':'')" mypage.html 1
 chk '.acct-amt-link{min-height:44px;padding:0 8px}' mypage.html 1
-chk "row('하객 안내', '', 'mp_guideOpen', gLabel," mypage.html 1
+chk "var _pmCfH=_pmRowH({id:'mp_guideOpen', nm:'하객 안내', tail:(_gTok&&_gClosed)?'기간 종료':''})" mypage.html 1   # ★[PREP_MAP_B_1213 3-0 23:25 ④ 가] 확인 · 전달 두 줄은 «나머지» 안 같은 줄 모양 · ✓ 없음(MYPAGE_ALL_1114 F4)
 nochk "row('하객 안내', (_gTok&&!_gClosed)?'완료'" mypage.html
 chk "+ (locked ? '' : '<div class=\"vg-row\"><span class=\"vg-k\">계약서</span>" mypage.html 1
 # ★[VIDEO_NAME_1114 2026-11-14 대본 · 사장님 «이름도 식전영상으로 그대로인데 식중영상도 있는데»] 식중 영상은 식순에 담은 분께만 마이페이지 줄(기한 · 시작하기 · 식전 영상과 같은 말) ·
@@ -5012,9 +5012,9 @@ nochk "var VU_NAME='예식 영상'" mypage.html 0
 chk 'PVC_DUE_NOWRAP_1120' mypage.html 1
 chk '<b><span class="pvc-now-dt">' mypage.html 1
 chk 'UMBRELLA_ROW_1116' mypage.html 5
-chk "html:row(VU_NAME, _pvR.st, 'mp_pvcStart'" mypage.html 1
-chk "html:row(VU_NAME, _mvR.st, 'mp_mvcStart'" mypage.html 1
-chk 'aria-controls="mp_vuFold">' mypage.html 1
+chk "_pvRow=_pmVid({id:'mp_pvcStart', nm:VU_NAME}, _pvR, p.prevideo, false);" mypage.html 1   # [PREP_MAP_B_1213] 영상 줄도 새 줄 모양(이름 «상영 영상» 그대로)
+chk "_mvRow=_pmVid({id:'mp_mvcStart', nm:VU_NAME}, _mvR, p.midvideo, true);" mypage.html 1
+chk 'aria-controls="mp_vuFold"' mypage.html 1
 chk 'id="mp_vuFold" class="vu-fold"' mypage.html 1
 chk "var _vuB=\$('mp_vuOpen'); if(_vuB) _vuB.addEventListener('click'" mypage.html 1
 nochk "html:row('식전 영상', _pvR.st, 'mp_pvcStart'" mypage.html   # 깨 보기: 옛 이름으로 되돌리면 이 줄 · 위 chk 둘 다 빨강
@@ -5086,6 +5086,87 @@ if command -v node >/dev/null 2>&1; then _fmc=$(node scripts/audit/fm-coupon.mjs
     0) echo 'ok fm-coupon: 요청 없이 쿠폰 없음 · 요청 → 관리자 줄 · 넣기 → 마이페이지 · 취소 → 회수 줄 · 한 시간 상한' ;;
     1) echo 'FAIL fm-coupon: 협력사 쿠폰 흐름이 어긋났다 — node scripts/audit/fm-coupon.mjs'; printf '%s\n' "$_fmc" | grep -E '^FAIL' | sed 's/^/    | /'; fail=1 ;;
     *) echo 'ok fm-coupon: 재지 못했습니다 — 재지 못한 것이지 결함이 아닙니다' ;;
+  esac
+fi
+# ★★[PREP_MAP_1213 2026-12-13 대표님 승인 · J-1213-03 «준비 지도»] 예식 준비 목록 = 마감 순(청첩장 맨 위) · 줄마다 «M월 D일(요)까지 · D-n» · 당일 «오늘까지» · 지나면 «지났어요 · 스튜디오에 문의해 주세요»
+#   NOW = 이름표 «지금 할 일» + 할 일 하나 + 날짜(7일 안 마감 › 청첩장 › 가장 가까운 마감 › 옛 문구) · 옛 «D-n» 꼬리표 · 영상 기한 꼬리표는 날짜 줄로 옮김 · 실제 화면은 prep-map.mjs
+chk "var PM_PAST='지났어요 · 스튜디오에 문의해 주세요';" mypage.html 1
+chk "_prepRows=_prepRows.map(function(r, i){" mypage.html 1
+chk "head = '청첩장부터 만들어 두면 좋아요'; sub = '하객께 미리 보내야 해서요.';" mypage.html 1
+chk "if (_evPast || _d4 || (_reqOk && _cfDone)) _pmPick = null;" mypage.html 1
+chk "_pmLb.textContent = _pmNowOn ? '지금 할 일' : 'NOW';" mypage.html 1
+nochk "'mp_mrStart'" mypage.html   # ★[PREP_MAP_B_1213 CEO 22:41] 축가 반주 음원 줄은 목록에서 빠졌다(준비 체크 안에만) · 되살리지 말 것
+nochk "{tag:(!_seatDone?(_fUrgTag||_fdStepTag):null)}" mypage.html
+chk 'PREP_MAP_1213' scripts/audit/prep-map.mjs 1
+chk 'PREP_MAP_SEAT_PAST_1213' mypage.html 1           # 3-0 19:26 ① 좌석 · 음료 마감 뒤 잔금 카드 «좌석·음료 먼저» 줄 · 단추 내림
+chk 'PREP_MAP_INV_LATE_1213' mypage.html 1            # 3-0 19:26 ② 예식 7일 안 · 7일 안 마감 없음이면 «청첩장부터» 대신 옛 머리
+chk 'PREP_MAP_SEAT_PAST_1213' scripts/audit/prep-map.mjs 1
+chk 'PREP_MAP_INV_LATE_1213' scripts/audit/prep-map.mjs 2
+chk 'PREP_MAP_MID_PAST_1213' mypage.html 1            # 3-0 19:31 ⓑ 식중 영상 지남 = «지났어요 · 스튜디오에 문의해 주세요»(«영상 없이 진행돼요»는 식전 몫)
+chk 'PREP_MAP_MID_PAST_1213' scripts/audit/prep-map.mjs 2
+chk 'PREP_MAP_MR_PAST_1213' assets/send-list.js 1        # 3-0 20:23 A 축가 반주 D-3 지나면 준비 체크 칸 «지났어요 · 스튜디오에 문의해 주세요» · 올리기 단추 0(남은 셈 그대로)
+chk "if (row.id === 'mr' && left < 0 && !row.got && open) { row.open = false; row.dueWord = '지났어요 · 스튜디오에 문의해 주세요'; }" assets/send-list.js 1
+chk 'PREP_MAP_MR_PAST_1213' scripts/audit/prep-map.mjs 1
+chk 'PREP_MAP_SNAP_WORD_1213' mypage.html 1           # 2-0 20:28 · CEO 20:26 ④ NOW 꼬리 줄 «스냅 기획(작가와 촬영 계획)» 세 갈래 · 목록 «가족 · 친구 스냅» 날짜 칸 «단체 사진 구도 · 언제든 고르셔도 돼요»(이름 그대로)
+chk 'PREP_MAP_B_1213' scripts/audit/prep-map.mjs 2   # [PREP_MAP_SNAP_WORD_1213] NOW 꼬리 검사는 B판(«지금 할 일» 카드에 스냅 기획 꼬리 없음)으로 바뀜
+nochk "'스냅 기획은 " mypage.html 0
+chk 'PREP_MAP_1213' scripts/audit/prep-order.mjs 2
+chk 'PREP_MAP_1213' scripts/audit/video-umbrella.mjs 3
+chk 'PREP_MAP_B_1213' scripts/audit/video-umbrella.mjs 5   # 새 줄 모양(줄 전체 단추 · 날짜만 · 끝난 일)
+# ★★[PREP_MAP_B_1213 2026-12-13 CEO 22:41 B 확정 · 2-0 22:45 통과] 예식 준비 목록 새 꼴 — 보이는 줄(7일 안 · 지난 줄 · 먼 날은 가장 가까운 마감 하나) · «나머지 n개 보기» · «끝난 일 n» · 이름 + 날짜만 + 꼬리 · 단추 없음(줄 전체) · 줄 밑 설명은 안쪽 첫 줄 · 반주 줄은 준비 체크 안 · NOW 날짜만 · 스냅 꼬리 없음 · 실화면 scripts/audit/prep-map.mjs
+chk 'PREP_MAP_B_1213' mypage.html 18
+chk "function _pmRowH(o){" mypage.html 1
+chk "function _pmFoldBtn(id, ctl, open, lb, olb){" mypage.html 1
+chk 'PREP_MAP_B_1213 3-0 22:53 ①' mypage.html 1           # 먼 날 = 가장 가까운 마감 줄 하나 · 나머지 접기
+chk 'PREP_MAP_B_1213 3-0 23:25 ①' mypage.html 1           # 보이는 줄 차례는 그 줄 날짜로(날짜가 지난 줄만 맨 아래)
+nochk '\.pm-late \.pm-dt{' mypage.html                   # 3-0 23:25 ② 지난 줄 날짜 굵기 · 색 바꾸지 않는다(구분은 꼬리만)
+chk "<i class=\"pt-ar\" aria-hidden=\"true\"></i></button>'; }   // ★\[PREP_MAP_B_1213 3-0 23:25 ③ · 23:47 ②\]" mypage.html 1   # 접기 꺾쇠 = [FOLD_CHEVRON] .pt-ar · 펼치면 «나머지 접기» / «끝난 일 접기»
+chk "_pmMoreOpen, '나머지 '+_pmRestN+'개 보기', '나머지 접기')" mypage.html 1   # ★[PREP_MAP_B_1213 3-0 23:47 ②] 두 묶음 이름 짝
+chk "_pmDoneOpen, '끝난 일 '+_pmDone.length+'개 보기', '끝난 일 접기')" mypage.html 1
+# ★★[PREP_MAP_LINE_1214 CEO 00:21 · 00:37 · 00:42 · 3-0 00:43 · 00:45 · 2-0 00:41/00:42 · 0-E 00:46] 예식 준비 줄 = 한 줄(이름(왼쪽 정렬 · 원래 띄어쓰기 · CEO 01:10) ··· 코멘트 날짜) · 56 · 코멘트 한 벌 · «…지남»만 진사 · 점 0 · 이름 «식순» · «사진 구도»(PM_RIT_NM · PM_SNAP_NM 한 곳) · 검사 scripts/audit/prep-map.mjs ⑥
+chk 'PREP_MAP_LINE_1214' mypage.html 8
+chk 'PREP_MAP_LINE_1214' scripts/audit/prep-map.mjs 3
+chk "function _pmNmH(nm){ return '<span class=\"pm-nm\" data-nm=\"'+escapeHtml(nm)+'\">'+escapeHtml(nm)+'</span>'; }" mypage.html 1
+chk "var PM_TL=\['순서 마감','글 마감','순서 지남','반주 음원','영상 없음','확인 필요','다시 확정','지남'\];" mypage.html 1   # 3-1 01:47 · 3-0 (가) 손님 할 일 신호 둘
+chk "var _prepHtml=_pmVis.map(_pmH).join('')+(_pmCfStale?_pmCfRowH:'')" mypage.html 1   # 다시 확정이면 확인서 줄은 보이는 줄
+chk "else if(r.late || r.vis || (l!=null && l<=7)) _pmVis.push(r);" mypage.html 1   # 영상 확인 필요면 보이는 줄
+chk '.pm-tl-do{color:var(--text)}' mypage.html 1
+chk "_pmAdd(PM_RIT_NM+' 순서 정하기', _pmR14); else _pmAdd(PM_RIT_NM+' 글 보내기', _pmYmd(_pmW, 7)); }" mypage.html 1   # 3-0 02:08 NOW 는 할 일 칸 · 동사 그대로
+nochk '_pmAdd(PM_RIT_NM, ' mypage.html   # 3-0 01:48 코멘트 색 세 단계(알아 두기 · 하실 일 · 지남)
+chk "var PM_RIT_NM='식순', PM_SNAP_NM='사진 구도';" mypage.html 1
+chk '.pm-row{display:grid;grid-template-columns:auto 1fr auto auto;column-gap:8px;align-items:center;width:100%;min-height:56px;' mypage.html 1
+chk '.pm-nm{grid-column:1;min-width:5em;text-align:left;white-space:nowrap;' mypage.html 1   # CEO 01:10 이름 왼쪽 정렬 · 원래 띄어쓰기
+nochk 'justify-content:space-between;width:5em' mypage.html   # 균등 배분(00:29~00:43 판)은 걷었다 · 되살리지 말 것
+nochk 'pm-nm-long' mypage.html
+chk ".pm-tl{grid-column:3;font-family:var(--sans);font-size:12px;font-weight:400;letter-spacing:.01em;" mypage.html 1
+chk ".pm-dt{grid-column:4;font-family:var(--sans);font-size:13px;font-weight:400;" mypage.html 1
+chk "else if((t.ritual||'')==='진행중'){ _ritRow.tail='글 마감'; } else { _ritRow.late=true; _ritRow.tail='순서 지남'; } }" mypage.html 1   # 식순 줄 하나 · 가까운 단계 하나(계약 5조 ①)
+chk "o.doneTail='영상 없음'; } }" mypage.html 1   # 계약 3조 ② D-7 지난 뒤에만
+chk "tail:(_prhN.id==='mr'?'반주 음원':'')" mypage.html 2
+nochk "nm:'식순 글'" mypage.html
+nochk "nm:'가족 · 친구 스냅'" mypage.html   # 이름은 PM_SNAP_NM 한 곳
+chk '.pm-row.pm-nodt .pm-tl{grid-column:3/5;justify-self:end}' mypage.html 1   # 3-0 01:31 날짜 없는 줄 코멘트도 날짜 끝선
+nochk '.pm-row.pm-2l' mypage.html   # 두 줄 판(00:29)은 멈췄다 · 되살리지 말 것
+chk '#mp_production .pm-list{max-width:560px;margin-left:auto;margin-right:auto}' mypage.html 1
+nochk 'class="pm-dot' mypage.html   # 꼬리 점 없음(«지남»만 진사 글자색)
+nochk "(o.dot?'<span class=\"prh-dot\"" mypage.html   # 목록 줄 이름 옆 점 없음
+nochk "'순서 확정'" mypage.html
+chk "function _pmDueTxt(ymd){ return _pmMd(ymd); }" mypage.html 1   # NOW 둘째 줄 날짜만
+nochk "function _pmDue(ymd)" mypage.html                  # 옛 «…까지 · D-n» 날짜 줄
+nochk "_pmC('" mypage.html                                # 옛 목록 줄 밑 안심 말
+chk "_sdu.days>3 && !_pmNowOn){" mypage.html 1           # «지금 할 일» 카드에 스냅 기획 꼬리 없음
+chk "_pmAdd('축가 반주 음원 올리기'" mypage.html 1
+chk "return r.got?'다시 올리기':'올리기';" mypage.html 1
+chk "fileRow('mr', 'mr', '축가 반주 음원'," assets/send-list.js 1
+nochk '축가 반주(MR)' assets/send-list.js
+chk "h+=_pmLeadH('단체 사진 구도 · 언제든 고르셔도 돼요');" mypage.html 1
+chk "_pmLeadH('식당 예약 마감은 식당 안내를 따라요')+body" mypage.html 1
+chk "if(_pmSp) return PM_PAST+" mypage.html 1
+if command -v node >/dev/null 2>&1; then _pm=$(node scripts/audit/prep-map.mjs 2>&1); _pmr=$?
+  case "$_pmr" in
+    0) echo 'ok prep-map: 예식 준비 마감 순 · 날짜 줄 · 경계 날 · NOW «지금 할 일»' ;;
+    1) echo 'FAIL prep-map: 준비 지도가 어긋났다 — node scripts/audit/prep-map.mjs'; printf '%s\n' "$_pm" | grep -E '^FAIL' | sed 's/^/    | /'; fail=1 ;;
+    *) echo 'ok prep-map: 재지 못했습니다(브라우저 없음) — 재지 못한 것이지 결함이 아닙니다' ;;
   esac
 fi
 if command -v node >/dev/null 2>&1; then _vu=$(node scripts/audit/video-umbrella.mjs 2>&1); _vur=$?
@@ -5239,7 +5320,7 @@ chk 'PV_SAME' automation/platform/89_prevideo.gs 1
 chk 'var PVC_ON=' mypage.html 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/prep-order.mjs >/dev/null 2>&1; _pro=$?
   case "$_pro" in
-    0) echo 'ok prep-order: 예식 준비 = 청첩장 › 좌석 · 음료 › 예식 후 식사 › 식순 › 가족 · 친구 스냅 · 예식 확인서도 같은 순서' ;;
+    0) echo 'ok prep-order: 예식 준비 = 마감 순(PREP_MAP_1213 · 청첩장 맨 위) · 예식 확인서 · 내 완성물 순서 그대로' ;;
     1) echo 'FAIL prep-order: 예식 준비 카드(또는 예식 확인서) 순서가 사장님 지시(2026-09-26)와 다릅니다 — node scripts/audit/prep-order.mjs'; fail=1 ;;
     *) echo 'ok prep-order: 재지 못했습니다(배열 없음) — 재지 못한 것이지 결함이 아닙니다' ;;
   esac
@@ -14702,7 +14783,7 @@ chk '       + _fxNote   // \[FIT_EXTRA_APART\]' mypage.html 1
 chk 'PHOTO_FRIEND_ROW' mypage.html 2
 chk "_frB2=!!String(_gpB2.photoFriend||'').trim()" mypage.html 1
 chk "done: !!(_phB2||_fxB2||_frB2||_ocB2)" mypage.html 1        # [PHOTO_EMPTY_SAVE 2026-09-27] 불러 모아 주실 분 · 링크도 끝낸 것
-chk "(_any?TRK_DONE_LBL:'구도 고르기')" mypage.html 1   # [DONE_LBL_ONE J-1129-198 R1 #3]
+nochk "(_any?TRK_DONE_LBL:'구도 고르기')" mypage.html   # [DONE_LBL_ONE J-1129-198 R1 #3] → ★[PREP_MAP_B_1213] 예식 준비 줄은 단추 글이 없다(줄 전체를 누름)
 chk 'PHOTO_FRIEND_ROW' scripts/audit/photo-friend.mjs 1
 # [DN_ROW_TRUTH] 예식 후 식사 «완료»는 정한 것이 있을 때만(안 함 N · 담은 곳 · 고른 곳 · 옛 자리표시) — 「역시 만들래요」 뒤 빈손으로 나가도 서버 딱지가 «완료»로 남는다 · 행 · 확인서 · 내 완성물이 한 판정
 chk 'function _dnHas(dd)' mypage.html 1
@@ -15154,7 +15235,7 @@ chk 'WIZ_FIRST_SAVE' mypage.html 3                                              
 chk "b.textContent=st.saved?'저장됨':'저장';" mypage.html 1
 chk 'PHOTO_FIX_TEXT' mypage.html 1
 chk 'PHOTO_MODAL_A11Y' mypage.html 5
-chk "ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','가족 · 친구 스냅');" mypage.html 1   # 9 겹화면 + 뒤 inert(_photoInert)
+chk "ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',PM_SNAP_NM);" mypage.html 1   # 9 겹화면 + 뒤 inert(_photoInert)
 chk 'function _photoInert(on)' mypage.html 1
 chk 'scroll-padding-bottom:96px' mypage.html 1
 chk 'PHOTO_DOT_GLUE' mypage.html 2
@@ -15310,7 +15391,7 @@ chk '\.snp-pv-ph ~ \.snp-pv-n{background:#fff;color:var(--sub)' mypage.html 1
 nochk 'box-sizing:border-box;padding:14px 12px;font-family:var(--serif-ko);font-size:12px;color:var(--sub);line-height:1.65' mypage.html 0
 chk 'SNAP_EDIT_UNTIL' mypage.html 3
 chk "eu=new Date(wu-4\*864e5)" mypage.html 1
-chk "_sdu.late?('스냅 기획은 '+_sdu.edit+'('+_sdu.editDow+')까지 고르실 수 있어요.')" mypage.html 1   # [SNAP_DUE_TODAY_1106] 앞에 «오늘까지» 갈래가 붙었다
+chk "_sdu.late?('스냅 기획(작가와 촬영 계획)은 '+_sdu.edit+'('+_sdu.editDow+')까지 고르실 수 있어요.')" mypage.html 1   # [SNAP_DUE_TODAY_1106] 앞에 «오늘까지» 갈래가 붙었다
 chk "까지는 언제든 고칠&nbsp;수 있어요." mypage.html 1
 nochk '예식&nbsp;3일&nbsp;전까지는 언제든 고칠 수 있어요' mypage.html 0
 nochk '스냅 기획은 예식 3일 전까지 고르실 수 있어요' mypage.html 0
@@ -21831,7 +21912,8 @@ chk 'OLD_DRAFT_OFFER' mypage.html 20
 chk 'OLD_DRAFT_OFFER' order-preview.html 3
 chk 'function _migOffer(c)' mypage.html 1
 chk 'function _migLoad(c)' mypage.html 1
-chk "row('식순',   t.ritual||'시작전', 'mp_ritualStart', null, _migOfferSub()," mypage.html 1
+chk "var _migH=_migOfferSub(); if(_migH) _ritRow.after='<div class=\"trk-sub pm-alert\">'+_migH+'</div>';" mypage.html 1   # [OLD_DRAFT_OFFER] · ★[PREP_MAP_B_1213] 알림은 식순 줄 바로 아래 한 줄
+nochk "var mg=_migOfferSub(); return (h+(mg||''))||null;" mypage.html   # 옛 날짜 줄 판(_pmRit)
 chk "if(!_acctOk(c) || why!=='out') return;" mypage.html 1   # [OLD_DRAFT_OFFER] 옛 예비본은 스스로 로그아웃으로만 지운다(30일 걷기 빼고)
 chk 'MS_SET' automation/platform/80_production.gs 2
 chk 'RF_READY_ALL' console.html 6
@@ -24761,7 +24843,7 @@ chk 'PREPCHK_1129' mypage.html 10
 chk 'var PREPCHK_ON=true;   // \[PREPCHK_1129\] 준비 체크 단계 1' mypage.html 1   # [PREPCHK_T24_1204 2026-12-04] 켬
 chk "window.__PREPCHK_FORCE===true" mypage.html 1
 chk "if(_pcOn()){ _pcRender(inner, L); return; }" mypage.html 1
-chk "html:row('준비할 것', '', 'mp_prepHub', '열기'" mypage.html 1   # 끈 판 줄 이름 그대로(옛 이름은 스위치를 끈 판에만)
+chk "else _prhRow={ id:'mp_prepHub', nm:'준비할 것'," mypage.html 1   # 끈 판 줄 이름 그대로(옛 이름은 스위치를 끈 판에만)
 chk 'PREPCHK_1129' assets/prep-check.js 1
 chk '/assets/prep-check.js' mypage.html 1
 nochk 'prepchk=' mypage.html   # URL 값으로 켜지 않는다(고객이 켤 수 없게)

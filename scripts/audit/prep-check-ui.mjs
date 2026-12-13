@@ -51,7 +51,7 @@ async function page(st, vw, on) {
   await pg.waitForFunction(() => { const v = document.getElementById('mypageView'); return v && v.classList.contains('show') && document.getElementById('mp_production'); }, null, { timeout: 20000 }); await wait(900);
   return { ctx, pg, errs };
 }
-const rowOf = (pg) => pg.evaluate(() => { const b = document.getElementById('mp_prepHub'); if (!b) return null; const t = b.closest('.trk'); return { nm: t.querySelector('.trk-nm').firstChild.textContent.trim(), sub: (document.getElementById('mp_prepSub') || {}).textContent || '', dot: !!t.querySelector('.prh-dot'), w: b.offsetWidth, h: b.offsetHeight, label: b.textContent }; });
+const rowOf = (pg) => pg.evaluate(() => { for (const id of ['mp_pmMore', 'mp_pmDone']) { const f = document.getElementById(id); if (f && f.getAttribute('aria-expanded') !== 'true') f.click(); } const b = document.getElementById('mp_prepHub'); if (!b) return null; const g = (q) => (b.querySelector(q) || {}).textContent || ''; return { nm: b.querySelector('.pm-nm').firstChild.textContent.trim(), dt: g('.pm-dt'), tl: g('.pm-tl'), sub: (document.getElementById('mp_prepSub') || {}).textContent || '', dot: !!b.querySelector('.prh-dot'), inBtn: b.querySelectorAll('button').length, h: b.offsetHeight, tag: b.tagName }; });   // ★[PREP_MAP_B_1213] 줄 전체가 단추 · 날짜 + 꼬리(다음 마감 이름) · 줄 밑 회색 줄 없음
 const sheet = (pg) => pg.evaluate(() => { const sh = document.getElementById('pc_sheet'); if (!sh) return null; const r = sh.getBoundingClientRect(), ch = sh.querySelector('.pc-chips'), c = ch ? ch.getBoundingClientRect() : null;
   return { q: (sh.querySelector('.pc-q') || {}).textContent || '', h: Math.round(r.height), w: Math.round(r.width), pct: Math.round(r.height / innerHeight * 100), chipTop: c ? Math.round(c.top) : null, chipBelow: c ? Math.round(r.bottom - c.bottom) : null, over: sh.scrollWidth > sh.clientWidth + 1, slot: (document.getElementById('pc_slot') || {}).textContent || '', sel: !!sh.querySelector('.pc-chip.on'), end: !!sh.querySelector('.pc-ok'), prevHidden: sh.querySelector('.pc-prev') ? getComputedStyle(sh.querySelector('.pc-prev')).visibility === 'hidden' : null, inert: (document.getElementById('mp_prepOverlay') || {}).inert === true, focus: (document.activeElement || {}).id || '' }; });
 const hub = (pg) => pg.evaluate(() => { const inn = document.getElementById('mp_prepInner'); if (!inn) return null; const bt = inn.querySelector('.pc-bt');
@@ -61,14 +61,14 @@ const click = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector
 try {
 /* 끈 판 */
 { const { ctx, pg, errs } = await page(stOf(), 390, false); const r = await rowOf(pg);
-  ok('끈 판 — 줄 이름 «준비할 것» · 회색 줄은 지금 셈', r && r.nm === '준비할 것' && /개 남음/.test(r.sub), r);
+  ok('끈 판 — 줄 이름 «준비할 것» · 날짜 + 다음 마감 이름 · 줄 밑 회색 줄 없음 [PREP_MAP_B_1213]', r && r.nm === '준비할 것' && /^\d+월 \d+일\(.\)$/.test(r.dt) && !!r.tl && !r.sub, r);
   await click(pg, '#mp_prepHub'); await wait(500); const h = await hub(pg);
   ok('끈 판 — 정리 화면 «준비할 것» · 질문 창 · 띠 없음', h && h.title === '준비할 것' && !h.layer && !h.bandN, h);
   ok('끈 판 — 페이지 오류 0', errs.length === 0, errs); await ctx.close(); }
 
 /* 켠 판 · 폰 390 */
 { const { ctx, pg, errs } = await page(stOf(), 390, true); const r = await rowOf(pg);
-  ok('켠 판 — 줄 «준비 체크 · 열기» 122×36 + 회색 줄 «남은 것 n개 · 다음 마감 …» + 점', r && r.nm === '준비 체크' && r.label === '열기' && r.w === 122 && r.h === 36 && /^남은 것 \d+개 · 다음 마감 /.test(r.sub) && r.dot, r);
+  ok('켠 판 — 줄 «준비 체크» = 줄 전체 단추(높이 48 이상 · 안에 단추 0) + 날짜 + 다음 마감 이름 · 점 없음 [PREP_MAP_B_1213 · PREP_MAP_LINE_1214 CEO 00:21 ③]', r && r.nm === '준비 체크' && r.tag === 'BUTTON' && r.inBtn === 0 && r.h >= 56 && /^\d+월 \d+일\(.\)$/.test(r.dt) && !!r.tl && !r.sub && !r.dot, r);
   await click(pg, '#mp_prepHub'); await wait(600);
   let s = await sheet(pg);
   const bt = await pg.evaluate(() => { const b = document.querySelector('#mp_prepInner .pc-bt'); if (!b) return null; const r = b.firstChild.getBoundingClientRect ? null : document.createRange(); if (r) r.selectNodeContents(b.firstChild);
@@ -97,7 +97,7 @@ try {
   ok('끝 화면 «이번에 여쭐 것은 여기까지예요» · «확인했어요» 하나', s && s.q === '이번에 여쭐 것은 여기까지예요' && s.end, s);
   await click(pg, '#pc_sheet .pc-ok'); await wait(500); let h = await hub(pg);
   const left = h.top.match(/남은 것 (\d+)개/); const rowsN = h.secs.filter((x) => /지금 남은 것|스튜디오에 보낼 것/.test(x[0])).reduce((a, x) => a + x[1], 0);
-  ok('끝 뒤 정리 화면 — 띠 없음 · 카드 회색 줄 = 맨 위 = 띠 + 줄 · «아직» 질문은 «지금 남은 것» 줄로', !h.layer && h.card === h.top && left && +left[1] === h.bandN + rowsN && /축가 · 신랑 친구분/.test(h.rowsLeftText), h);
+  ok('끝 뒤 정리 화면 — 띠 없음 · 맨 위 = 띠 + 줄 · «아직» 질문은 «지금 남은 것» 줄로(카드 줄 밑 회색 줄은 PREP_MAP_B_1213 에서 걷음)', !h.layer && !h.card && left && +left[1] === h.bandN + rowsN && /축가 · 신랑 친구분/.test(h.rowsLeftText), h);
   // 다음 열 때 — 같은 묶음이면 자동으로 열지 않고 «아직» 질문은 띠에서 빠진다
   await click(pg, '[data-prh="close"]'); await wait(500); await click(pg, '#mp_prepHub'); await wait(600); h = await hub(pg);
   ok('같은 묶음 다시 열기 — 질문 창 자동 없음 · 띠 0(«아직»은 줄로)', !h.layer && h.bandN === 0, h);

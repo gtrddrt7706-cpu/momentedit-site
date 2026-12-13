@@ -10514,7 +10514,7 @@ function renderStep(k){
       h+='<div class="mc-x">';
       h+='<div class="mc-media"><div class="mclip"><div style="padding:20px 14px;font-size:12.5px;line-height:1.8;color:var(--sub)">'+esc(CLOSE_NAR)+'</div></div>'
         +'<button type="button" class="rowbtn mc-play" data-mp="_close" onclick="event.stopPropagation();momPlay(this,\'_close\')">'+ICO_PLAY+'이 순간 들어 보기</button></div>';
-      h+='<div class="mc-info" style="margin-top:8px">남기고 싶은 <b>가족 구도</b>는 마이페이지 <b>예식 준비 · 가족 · 친구 스냅</b>에서 골라요 · 본식 뒤 단체 사진 시간에 진행돼요.</div>';
+      h+='<div class="mc-info" style="margin-top:8px">남기고 싶은 <b>가족 구도</b>는 마이페이지 <b>예식 준비 · 사진 구도</b>에서 골라요 · 본식 뒤 단체 사진 시간에 진행돼요.</div>';
       h+='</div>';
     }
     h+='</div>';
@@ -11142,7 +11142,7 @@ var BLOCK={
 function fullBlocks(){
   var b=[];
   curSeq().forEach(function(k){ if(BLOCK[k]){ var x=BLOCK[k](); if(x){ x.k=k; b.push(x); } } });
-  b.push({n:'폐식·단체촬영',k:'_close',nar:CLOSE_NAR,cue:'나레이션 마무리와 함께 마무리 음악 시작 · 하드 스톱 없이 길게 페이드아웃 → 모두 앞으로 모여 단체촬영(구도는 예식 준비 · 가족 · 친구 스냅에서)'});   // 단체촬영 '구도'는 예식 준비로 분리(2026-07-19) — 식순 큐는 일반 안내만
+  b.push({n:'폐식·단체촬영',k:'_close',nar:CLOSE_NAR,cue:'나레이션 마무리와 함께 마무리 음악 시작 · 하드 스톱 없이 길게 페이드아웃 → 모두 앞으로 모여 단체촬영(구도는 예식 준비 · 사진 구도에서)'});   // 단체촬영 '구도'는 예식 준비로 분리(2026-07-19) — 식순 큐는 일반 안내만
   return b;
 }
 // [ORD_STEPNO] 진행 표시의 '순서 N / N'이 완성 화면의 번호와 다른 숫자를 세고 있었다.
