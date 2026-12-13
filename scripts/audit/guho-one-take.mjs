@@ -59,6 +59,12 @@ if (direct) {
   try { man = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/plans/식순연구/타입캐스트/manifest.json'), 'utf8')); idx = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/audio/_src/_index.json'), 'utf8')); }
   catch (e) { console.log('FAIL 원천을 못 읽었다 — ' + e.message); process.exit(1); }
   const by = slotsOf(man, retired());
+  /* ★[KEEP_SLOT_1205 · CEO 23:37 원칙 ④] 반영 PR1 로 문장 수가 바뀐 보관 클립은 창고 자리를 옮기지 않는다(옮기면 그 자리 옛 소리를 덮는다) —
+     구호는 그 클립 창고에서 «같은 글»이 든 자리를 찾아 잰다(06#6 · 09#5 · 108#2 · 386#3). 대장 자리를 그대로 두고 소리 판만 대조한다 */
+  { let KEEP = new Set(); try { KEEP = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/plans/식순연구/창고보관_1205.json'), 'utf8')).clips); } catch { /* 없으면 종전대로 */ }
+    for (const [t, L] of Object.entries(by)) for (const x of L) { const key = x.id.split('#')[0]; if (!KEEP.has(key) || (idx.slots[x.id] || {}).text === t) continue;
+      const alt = Object.keys(idx.slots).find((id) => id.split('#')[0] === key && idx.slots[id].text === t);
+      if (alt) { x.id = alt; x.file = path.join(ROOT, 'assets/audio/_src', key, alt.split('#')[1] + '.flac'); } } }
   const fileOf = new Map(Object.values(by).flat().map((x) => [x.id, x.file]));
   const md5 = (id) => { const f = fileOf.get(id); return f && fs.existsSync(f) ? crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex') : null; };
   const textOf = (id) => (idx.slots[id] || {}).text;

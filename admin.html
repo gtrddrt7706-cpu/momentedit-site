@@ -2254,10 +2254,10 @@ var curHome=null;
 function pmChip(code){ var m=curHome&&curHome.prepMiss&&curHome.prepMiss[code]; if(!m||!(m.n>0)) return '';
   return '<span class="pmiss'+(m.late?' late':'')+'">자료 빠짐 '+(+m.n)+(m.late?' · 마감 지남':'')+'</span>'; }   /* 마감 지남은 색만이 아니라 글로도(폰은 title 이 안 보인다 · web-design-guidelines) */
 function queueRow(it){
-  var inlineKinds={ '협력사쿠폰':'fmCoupon','협력사쿠폰회수':'fmCoupon',   /* [FM_COUPON_1116] */ '신규신청':'approve','임시고정':'grantHold','시착보내기':'openFitting','상담완료':'consultDone','입금확인':'confirmPay','중도금확인':'confirmMid','중도금미납':'confirmMid','잔금미납':'confirmBalance','중도금잔금미납':'confirmMidBal','잔금확인':'confirmBalance','중도금잔금확인':'confirmMidBal','예식완료':'eventDone','촬영완료':'eventDone','결과물전달':'delivered','추가보정확인':'confirmExtra','변경확인':'confirmChange','환불송금':'markRefunded','단계정리':'fixStage','쿠폰발급':'issueCoupon' };   /* [CPN_QUEUE] 큐에서 바로 바코드 등록(상세로 안 가도 됨) */   // [REFUND_QUEUE_INLINE 2026-07-25] 환불송금도 인라인 — 버튼은 상세 이동 대신 바로 완료 확인 팝업(행 클릭은 종전대로 상세) · [ROLLBACK_ONECLICK 2026-08-17 사용자 지시 "원클릭으로 팝업 안내가 나오고 진행을 클릭하면 모든셋팅"] 단계정리도 인라인
+  var inlineKinds={ '사회대본확인':'mcAck',   /* [MC_FRIEND_1205] */ '협력사쿠폰':'fmCoupon','협력사쿠폰회수':'fmCoupon',   /* [FM_COUPON_1116] */ '신규신청':'approve','임시고정':'grantHold','시착보내기':'openFitting','상담완료':'consultDone','입금확인':'confirmPay','중도금확인':'confirmMid','중도금미납':'confirmMid','잔금미납':'confirmBalance','중도금잔금미납':'confirmMidBal','잔금확인':'confirmBalance','중도금잔금확인':'confirmMidBal','예식완료':'eventDone','촬영완료':'eventDone','결과물전달':'delivered','추가보정확인':'confirmExtra','변경확인':'confirmChange','환불송금':'markRefunded','단계정리':'fixStage','쿠폰발급':'issueCoupon' };   /* [CPN_QUEUE] 큐에서 바로 바코드 등록(상세로 안 가도 됨) */   // [REFUND_QUEUE_INLINE 2026-07-25] 환불송금도 인라인 — 버튼은 상세 이동 대신 바로 완료 확인 팝업(행 클릭은 종전대로 상세) · [ROLLBACK_ONECLICK 2026-08-17 사용자 지시 "원클릭으로 팝업 안내가 나오고 진행을 클릭하면 모든셋팅"] 단계정리도 인라인
   var act=inlineKinds[it.kind];
-  var btnLbl={ '협력사쿠폰':'쿠폰 넣기','협력사쿠폰회수':'쿠폰 회수',   /* [FM_COUPON_1116] */ '신규신청':'✓ 승인','임시고정':'임시고정 승인','시착보내기':'드레스 시착 동의 보내기','상담완료':'상담완료 처리','입금확인':'입금 확인','중도금확인':'중도금 확인','중도금미납':'입금 확인','잔금미납':'입금 확인','중도금잔금미납':'입금 확인','잔금확인':'잔금 확인','중도금잔금확인':'중도금·잔금 확인','예식완료':'예식완료','촬영완료':'촬영완료','결과물전달':'결과물 전달 처리','계약발송':'계약서 발송','결과물등록':'원본 등록','보정시작':'보정본 등록','추가보정확인':'추가 보정 확인','계약만료':'재발송','현금영수증발행':'현금영수증 발행','현금영수증취소':'영수증 정리(취소·재발행)','환불송금':'환불 처리','변경확인':'변경 확인','단계정리':'단계 맞추기','자리만료':'계약서 발송','쿠폰발급':'커피쿠폰 발급' }[it.kind]||'처리';   /* [SLOT_HOLD_EXPIRY_Q] 되돌리며 잡아 둔 자리 — 할 일은 «계약서 재발송»이다 */
-  var KLABEL={ '협력사쿠폰':'협력사 쿠폰','협력사쿠폰회수':'협력사 쿠폰 회수',   /* [FM_COUPON_1116] */ '현금영수증발행':'현금영수증 발행', '현금영수증취소':'현금영수증 취소', '단계정리':'단계 정리', '쿠폰발급':'커피쿠폰', '중도금미납':'중도금 미납', '잔금미납':'잔금 미납', '중도금잔금미납':'중도금·잔금 미납' };   /* [UNPAID_KIND 2026-09-25] 입금 신호 없는 기한 카드 — «…확인»(고객이 입금했다고 알린 카드)과 이름을 가른다 */   /* [ROLLBACK_ONECLICK 2026-08-17] 단계정리도 인라인을 «준다» — 사용자 지시("처리할일에 나오고 원클릭으로 팝업 안내"). 팝업이 두 갈래(단계 맞추기/확인 취소)를 안내하므로 사람 판단은 팝업 안에서 이뤄진다 */
+  var btnLbl={ '사회대본확인':'확인했어요',   /* [MC_FRIEND_1205] */ '협력사쿠폰':'쿠폰 넣기','협력사쿠폰회수':'쿠폰 회수',   /* [FM_COUPON_1116] */ '신규신청':'✓ 승인','임시고정':'임시고정 승인','시착보내기':'드레스 시착 동의 보내기','상담완료':'상담완료 처리','입금확인':'입금 확인','중도금확인':'중도금 확인','중도금미납':'입금 확인','잔금미납':'입금 확인','중도금잔금미납':'입금 확인','잔금확인':'잔금 확인','중도금잔금확인':'중도금·잔금 확인','예식완료':'예식완료','촬영완료':'촬영완료','결과물전달':'결과물 전달 처리','계약발송':'계약서 발송','결과물등록':'원본 등록','보정시작':'보정본 등록','추가보정확인':'추가 보정 확인','계약만료':'재발송','현금영수증발행':'현금영수증 발행','현금영수증취소':'영수증 정리(취소·재발행)','환불송금':'환불 처리','변경확인':'변경 확인','단계정리':'단계 맞추기','자리만료':'계약서 발송','쿠폰발급':'커피쿠폰 발급' }[it.kind]||'처리';   /* [SLOT_HOLD_EXPIRY_Q] 되돌리며 잡아 둔 자리 — 할 일은 «계약서 재발송»이다 */
+  var KLABEL={ '사회대본확인':'사회 대본 전달',   /* [MC_FRIEND_1205] */ '협력사쿠폰':'협력사 쿠폰','협력사쿠폰회수':'협력사 쿠폰 회수',   /* [FM_COUPON_1116] */ '현금영수증발행':'현금영수증 발행', '현금영수증취소':'현금영수증 취소', '단계정리':'단계 정리', '쿠폰발급':'커피쿠폰', '중도금미납':'중도금 미납', '잔금미납':'잔금 미납', '중도금잔금미납':'중도금·잔금 미납' };   /* [UNPAID_KIND 2026-09-25] 입금 신호 없는 기한 카드 — «…확인»(고객이 입금했다고 알린 카드)과 이름을 가른다 */   /* [ROLLBACK_ONECLICK 2026-08-17] 단계정리도 인라인을 «준다» — 사용자 지시("처리할일에 나오고 원클릭으로 팝업 안내"). 팝업이 두 갈래(단계 맞추기/확인 취소)를 안내하므로 사람 판단은 팝업 안에서 이뤄진다 */
   var chipLabel=KLABEL[it.kind]||it.kind;
   var badge=it.badge?('<span class="qbadge '+esc(it.badge.level)+'">'+esc(it.badge.text)+'</span>'):'';
   var holdAttr=it.hold?(' data-hd="'+esc(it.hold.date)+'" data-hs="'+esc(it.hold.slot)+'"'):'';
@@ -2373,6 +2373,7 @@ function onQueueAct(act,code,names,isSnap,el){
   else if(act==='confirmMidBal') doConfirmMidBal(code,names,_qSub(el));
   else if(act==='confirmExtra') doConfirmExtra(code,names);
   else if(act==='eventDone') doEventDone(code,names,isSnap);
+  else if(act==='mcAck') doMcAck(code,names);   // [MC_FRIEND_1205]
   else if(act==='delivered') doDelivered(code,names);
   else if(act==='openFitting') doOpenFitting(code,names);
   else if(act==='issueCoupon') doIssueCoupon(code,names);   /* [CPN_QUEUE] 큐에서 바로 바코드 등록 — 상세로 안 가도 된다 */
@@ -2724,7 +2725,7 @@ function _doSearchPeople(q, note){
 }
 
 /* ════════ 상세 ════════ */
-var KIND2CARD={ '계약발송':'contract','계약만료':'contract','변경확인':'contract','현금영수증발행':'payment','현금영수증취소':'payment','입금확인':'payment','중도금확인':'payment','중도금미납':'payment','잔금미납':'payment','중도금잔금미납':'payment','잔금확인':'payment','중도금잔금확인':'payment','결과물등록':'result','보정시작':'result','결과물전달':'result','추가보정확인':'result','환불송금':'consult','신규신청':'consult','임시고정':'consult','시착보내기':'fitting','상담완료':'consult','예식완료':'result','촬영완료':'result','자리만료':'contract','쿠폰발급':'result' };   // 처리할 일 종류 → 상세 카드(스크롤 목적지) · [SLOT_HOLD_EXPIRY_Q] 자리만료는 계약 카드로
+var KIND2CARD={ '사회대본확인':'production',   /* [MC_FRIEND_1205] */ '계약발송':'contract','계약만료':'contract','변경확인':'contract','현금영수증발행':'payment','현금영수증취소':'payment','입금확인':'payment','중도금확인':'payment','중도금미납':'payment','잔금미납':'payment','중도금잔금미납':'payment','잔금확인':'payment','중도금잔금확인':'payment','결과물등록':'result','보정시작':'result','결과물전달':'result','추가보정확인':'result','환불송금':'consult','신규신청':'consult','임시고정':'consult','시착보내기':'fitting','상담완료':'consult','예식완료':'result','촬영완료':'result','자리만료':'contract','쿠폰발급':'result' };   // 처리할 일 종류 → 상세 카드(스크롤 목적지) · [SLOT_HOLD_EXPIRY_Q] 자리만료는 계약 카드로
 /* [ADM_AA6] 최근 본 고객 — openDetail 진입 시 {code,names} 최근 5명만 localStorage에 기록(중복은 앞으로).
      ★이름·코드만 저장한다. 금액·연락처 등 민감정보는 절대 넣지 않는다(공용 폰 분실 대비).
      localStorage 접근 실패(사파리 프라이빗 등)면 칩 영역 자체를 숨기고 조용히 넘어간다. */
@@ -3190,6 +3191,10 @@ function _admVideoLines(prod, d){ var h='', due=function(v){ var m=String((v&&v.
 function prodTracksHtml(prod, d){
   if(!prod) return '<div class="cnote">다이닝 · 식순 · 최종확정 · 정보 없음</div>';
   var t=prod.tracks||{}, dd=prod.diningDraft||null, rd=prod.ritualDraft||null, fd=prod.finalDraft||null, h='';
+  /* ★[FIT_1205 2026-12-05 J-1205-06 · 7-0] 우리 예식 맞추기 — «첫 열림 끝 · 날짜» · 마지막 바꿈 · 고른 답(서버 d.mirror.fit · 스위치 FIT_ON 이 꺼져 있으면 없음 = 이 줄도 없음) */
+  (function(){ var ft=(d&&d.mirror&&d.mirror.fit)||null; if(!ft) return; var nw=ft.now||{}, q=[], ON={declare:'성혼선언',candle:'화촉 점화',song:'축가',free:'축사',letter:'부모님께 편지'}, IV={online:'모바일만',offline:'종이만',both:'종이 + 모바일',self:'직접 만들기',none:'청첩장 없이'};
+    if(nw.mc) q.push('진행 '+admMcLabel(nw.mc)); if(Array.isArray(nw.order)) q.push('순서 '+(nw.order.length?nw.order.map(function(k){ return ON[k]||k; }).join(' · '):'없음')); if(nw.digital) q.push('화면 참석 '+(nw.digital==='Y'?'함께해요':'현장만')); if(nw.invite) q.push('청첩장 '+(IV[nw.invite]||nw.invite));
+    h+='<div class="cnote">우리 예식 맞추기 <b>'+(ft.firstOpenAt?('첫 열림 끝 · '+esc(String(ft.firstOpenAt).slice(0,10))):'아직 안 열림')+'</b>'+(ft.changedAt?(' · 마지막 바꿈 '+esc(String(ft.changedAt).slice(0,10))):'')+(q.length?(' · '+esc(q.join(' · '))):'')+'</div>'; })();
   h+='<div class="cnote">다이닝 <b>'+esc(_tstat(t.dining))+'</b>';
   if(dd){ if(dd.dining_on==='N'){ h+=' · 진행 안 함'; } else { var p=[]; var _vn=dd.venue||dd.venuePick||''; if(_vn)p.push(esc(_vn)); if(dd.headcount)p.push('인원 '+esc(dd.headcount)); if(dd.mealType)p.push(esc(dd.mealType)); if(dd.partner&&dd.partner!==_vn&&dd.partner!=='모먼트에디트 연계')p.push(esc(dd.partner)); if(dd.entrustAgree==='Y')p.push('위탁동의✓'); if(p.length)h+=' · '+p.join(' · '); } }
   h+='</div>';
@@ -3242,7 +3247,7 @@ function prodTrackDetail(dd,rd,fd,sd,seatToken,gi,sn,d){
       +(_declOn(s3d)?'<button type="button" class="btn-line" style="margin-left:6px;padding:3px 10px;font-size:12px" onclick="printDeclareCard()">낭독 카드</button>':'');   // [DECLARE_ANYONE] 선언이 있으면
     /* ★[PHOTO_CALLER 2026-09-26 코워크 회신5 3-4] 당일 콘솔을 이 고객의 식순으로 연다 — 콘솔은 식순(S)을 주소로 받는다.
        «불러 모아 주실 분»도 함께 실어 콘솔 «촬영 안내 골라 틀기» 판 머리에 보이게 한다(디렉터가 이 분께 먼저 말씀드린다). */
-    try{ var _cS=JSON.parse(JSON.stringify(s3d)); if(gi&&gi.photoCaller) _cS.photoCaller={groom:String(gi.photoCaller.groom||''),bride:String(gi.photoCaller.bride||'')}; if(gi) _cS.photoN=Array.isArray(gi.photo)?gi.photo.length:0; if(gi&&gi.photoFriend) _cS.photoFriend=String(gi.photoFriend).slice(0,200);   /* [PHOTO_FRIEND] 당일 콘솔 판 머리에 */   /* [GROUP_PHOTO 2026-09-26] 가족 구도 수 — 콘솔 narr-photo-split 의 est(3분 × 구도 수) */
+    try{ var _cS=JSON.parse(JSON.stringify(s3d)); if(String(rd.mc==null?'':rd.mc).trim()==='지인 사회자') _cS.mc='지인 사회자'; else delete _cS.mc;   /* ★[MC_CONSOLE_1205 7-0 · 6-0 16:50] 당일 콘솔(6-3 #1997)이 S.mc 로 사회자 판을 켠다 · 값은 rd.mc 하나(서버 _mcFriendOf_ 와 같은 자) · 빌더 복원용 옛 S.mc 는 싣지 않는다 · 이름 S.mcName 은 S 복사로 실림 */ if(gi&&gi.photoCaller) _cS.photoCaller={groom:String(gi.photoCaller.groom||''),bride:String(gi.photoCaller.bride||'')}; if(gi) _cS.photoN=Array.isArray(gi.photo)?gi.photo.length:0; if(gi&&gi.photoFriend) _cS.photoFriend=String(gi.photoFriend).slice(0,200);   /* [PHOTO_FRIEND] 당일 콘솔 판 머리에 */   /* [GROUP_PHOTO 2026-09-26] 가족 구도 수 — 콘솔 narr-photo-split 의 est(3분 × 구도 수) */
       if(gi&&Array.isArray(gi.photoWish)) _cS.photoWishN=Math.min(2,gi.photoWish.filter(function(w){ return w&&String(w.what||'').trim(); }).length); else if(gi&&Array.isArray(gi.photoFx)) _cS.photoWishN=Math.min(2,gi.photoFx.length); else if(gi) _cS.photoWishN=0;
       /* ★[PHOTO_TO_CREW 2026-09-27] 안내 트랙(gi)이 있으면 «안 고름»을 0 으로 분명히 싣는다 — 키가 없으면 엔진이 «모름»으로 보고 시간을 더 잡았다(구도 360초 · 요청 480초). 엔진은 그대로다.
            그리고 당일 콘솔 판 머리에 구도 이름(촬영 순서) · 꼭 담고 싶은 사진(짧게)을 싣는다 — 주소 길이를 위해 이름 24자 · 요청 40자까지. */
@@ -3257,6 +3262,8 @@ function prodTrackDetail(dd,rd,fd,sd,seatToken,gi,sn,d){
       _pbt+='<a class="btn-line" style="margin-left:6px;padding:3px 10px;font-size:12px" target="_blank" rel="noopener" href="/console.html?S='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(_cS)))))+'&rf='+encodeURIComponent((curDetail&&curDetail.code)||'')+'">당일 콘솔</a>'; }catch(e){}   /* [REC_ADMIN] rf=코드 — 콘솔이 두 분 목소리 파일을 미리 받는다(관리자 토큰) */
     h+='<div class="grp-l">식순 '+_pbt+'</div>'
       +row('코스', (sm3.course||'')+(sm3.count?(' · '+sm3.count+'개 순간'):'')+(sm3.min?(' · '+sm3.min):''))
+      +row('진행', (d&&d.mc&&d.mc.friend)?('지인 사회자'+(d.mc.name?(' · '+d.mc.name):'')):'')   /* ★[MC_FRIEND_1205 J-1205-03] 판정은 서버 한 곳(_mcFriendOf_ → d.mc) · 이름은 S.mcName(선택) · row 가 esc 한다 */
+      +row('사회 대본 전달', (d&&d.mc&&d.mc.ack)?(String(d.mc.ack).slice(5).replace('-','/')+' 확인함'):'')
       +row('순서 흐름', (Array.isArray(sm3.flow)&&sm3.flow.length)?_admFlowFix(sm3.flow,s3d).join(' → '):'')   /* [CAKE_OLD_OFF_1017] */   /* [ADM_SUM_ESC] 배열 아니면(깨진 초안) 행만 비운다 — join 이 던져 상세가 통째로 죽던 것 */
       +row('성혼 선언', _declOn(s3d)?('읽는 분 · '+_declWhoOf(s3d)+((s3d.declBless==='yes'||s3d.declBless==='no')?(' · 첫 덕담도 이어서 '+(s3d.declBless==='yes'?'네':'아니요')):'')):'')   /* [DECL_TITLE_1031] 호칭 · 덕담 이어 하기 답(호칭 · 순서가 바뀐 뒤의 옛 답은 빌더가 다시 묻는다) */   // ★DECL_ADMIN_MIRROR · [DECLARE_ANYONE] 두 분이 적은 분(안 적었으면 «아직 안 정함») · 선언을 뺀 예식은 행 없음
       +row('반지 교환', s3d.ring==='off'?'뺌':'')
@@ -3565,6 +3572,7 @@ function onDetailAct(act,d){
   else if(act==='confirmMidBal') doConfirmMidBal(code,names,d);
   else if(act==='setResult') openSetResult(code,names,isSnap,d);
   else if(act==='eventDone') doEventDone(code,names,isSnap);
+  else if(act==='mcAck') doMcAck(code,names);   // [MC_FRIEND_1205]
   else if(act==='delivered') doDelivered(code,names,d);
   else if(act==='confirmExtra') doConfirmExtra(code,names,d);
   else if(act==='markRefunded') doMarkRefunded(code,names,d);
@@ -4019,6 +4027,8 @@ function doConfirmBalance(code,names,d){ openModal({ title:'잔금을 확인 처
 function doConfirmMidBal(code,names,d){ openModal({ title:'중도금·잔금을 한 번에 확인 처리할까요?', text:b(names)+li('한 번에 입금하신 건이에요 · 중도금·잔금 모두 확인으로 바뀌어요')+li('현금영수증도 합산 1건으로 발행 큐에 떠요')+li(_AC5_NOTE), extra:_payFacts(_payRows(d,'midbal'))+_copyNotifyBtn(code,'중도금·잔금'), yes:'중도금·잔금 확인', init:_bindCopyNotify, onYes:function(){ runAct(['adminConfirmMidBalance',code],code,'확인'); } }); }
 function doConfirmMid(code,names,d){ openModal({ title:'중도금을 확인 처리할까요?', text:b(names)+li('중도금상태가 확인으로 바뀌어요')+li('단계는 그대로 · 제작 계속 가능')+li(_AC5_NOTE), extra:_payFacts(_payRows(d,'mid'))+_copyNotifyBtn(code,'중도금'), yes:'중도금 확인', init:_bindCopyNotify, onYes:function(){ runAct(['adminConfirmMid',code],code,'중도금 확인'); } }); }
 function doEventDone(code,names,isSnap){ var w=isSnap?'촬영':'예식'; openModal({ title:w+'완료로 넘길까요?', text:b(names)+li('단계가 '+w+'완료로 바뀌어요')+li('결과물 단계가 열려요'), yes:'넘기기', onYes:function(){ runAct(['adminMarkEventDone',code],code,'넘기기'); } }); }
+/* ★[MC_FRIEND_1205 J-1205-03] «사회 대본 전달 확인» — 두 분이 사회자께 대본 링크를 전했는지 확인한 뒤 누른다 · 서버는 확인한 날짜 하나만 적는다(MCACK_) */
+function doMcAck(code,names){ openModal({ title:'사회 대본 전달을 확인했나요?', text:b(names)+li('두 분이 지인 사회자께 대본 링크를 전했는지 확인한 뒤 눌러 주세요')+li('확인한 날짜만 남고 이 할 일은 사라져요'), yes:'확인했어요', onYes:function(){ runAct(['adminMcAck',code],code,'확인했어요'); } }); }
 function doDelivered(code,names,d){
   var r=(d&&d.raw)||{}, noReto=!!(d&&d.raw&&!r['보정본폴더']), noConfirm=(!!d&&d.raw&&r['결과물상태']!=='컨펌완료'&&!noReto);
   // [B-2] 미수금 경고 — 잔금(시그는 중도금 포함)·추가보정 미확인이면 명시 확인 후에만 전달(force). 큐에서 바로 누른 경우(d 없음)는 서버 가드가 막고 상세로 유도.
@@ -4243,7 +4253,8 @@ function contractPath(product, docVersion){
   if(/스냅|snap/i.test(String(product||''))){
     if(v==='snap-v1.0') return '/contract/archive/snap-v1-0.html';
     if(v==='snap-v1.1') return '/contract/archive/snap-v1-1.html';
-    return '/contract/snap-v1-0.html';   // 현행(snap-v1.2) · mypage contractSrc와 동기화
+    if(v==='snap-v1.2') return '/contract/archive/snap-v1-2.html';   // [CONTRACT_SNAP_V13 · DRESS_WORD_1204] Snap v1.2 서명자는 «의상 시착 2벌»이 적힌 보존본을 연다(v1.3 은 «드레스 시착»)
+    return '/contract/snap-v1-0.html';   // 현행(snap-v1.3) · mypage contractSrc와 동기화
   }
   if(v==='v1.1') return '/contract/archive/v1-1.html';
   if(v==='v1.2') return '/contract/archive/v1-2.html';
@@ -4263,7 +4274,9 @@ function contractPath(product, docVersion){
   if(v==='v1.9') return '/contract/archive/v1-9.html';   // [CONTRACT_V110] v1.9 서명자는 «성우 나레이션» · 케이크 · 꽃 줄 없는 보존본으로
   if(v==='v1.18') return '/contract/archive/v1-18.html';   // [CONTRACT_V119] v1.18 서명자는 예우 한 줄(13조④ 보정 +10) · 4조 금품 항 없는 보존본을 연다
   if(v==='v1.17') return '/contract/archive/v1-17.html';   // [CONTRACT_V118] v1.17 서명자는 결제 «계좌이체만»이 적힌 보존본을 연다(v1.18 은 카드 또는 계좌이체)
-  return '/contract/v1-1.html';   // 현행(v1.19) · 서명 시점 docVersion 문서를 열람(관리자=고객 동일 뷰)
+  if(v==='v1.20') return '/contract/archive/v1-20.html';   // [CONTRACT_V121 · HONOR_TEN_1205] v1.20 서명자는 사전 예약 보정 셀렉트 8장(종전 판 10장 단서)이 적힌 보존본을 연다
+  if(v==='v1.19') return '/contract/archive/v1-19.html';   // [CONTRACT_V120 · DRESS_WORD_1204] v1.19 서명자는 «의상 시착» · 신랑 예복 확인 줄 없는 보존본을 연다
+  return '/contract/v1-1.html';   // 현행(v1.21) · 서명 시점 docVersion 문서를 열람(관리자=고객 동일 뷰)
 }
 function contractFullUrl(product){ return 'https://momentedit.kr'+contractPath(product); }
 // [계약] 관리자 계약서 미리보기 — 고객이 보는 '채워진' 계약서(상품별)를 같은 방식(iframe+postMessage)으로. 서명 이미지는 관리자 클라 미보유 → '서명 완료'로 표시.

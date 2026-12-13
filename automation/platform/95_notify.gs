@@ -1336,13 +1336,13 @@ var ERR_AREA = {   // [ERR_CODE_GAS] 자리 글자 — assets/err-codes.js 의 a
   V: ['voiceClone'],
   U: ['ritualFile', 'snapRefUpload', 'pvPhoto'],
   D: ['ritualFileDel', 'ritualFilePurgeMine', 'snapWithdraw'],
-  S: ['saveProductionBase', 'saveProductionTrack', 'saveInvitationDraft', 'saveInvitationPreview', 'publishInvitation', 'pvSave', 'pvCpnReq', 'pvCpnCancel', 'savePubConsent', 'saveDressPick'],   // [FM_COUPON_1116] 협력사 쿠폰 요청 · 취소도 S(저장)   // 시착 준비 저장(아래 _errArea 의 DRESS_ERR_AREA)
-  L: ['login', 'autologin', 'verify', 'getMyState', 'findCode', 'resetPw', 'doResetPw', 'ritualFileGet', 'snapThumbs', 'getSignature', 'getResultGallery', 'pvThumbs'],
+  S: ['saveProductionBase', 'saveProductionTrack', 'saveInvitationDraft', 'saveInvitationPreview', 'publishInvitation', 'setDigitalOn', 'saveFit', 'pvSave', 'pvCpnReq', 'pvCpnCancel', 'savePubConsent', 'saveDressPick'],   // [FM_COUPON_1116] 협력사 쿠폰 요청 · 취소도 S(저장)   // 시착 준비 저장(아래 _errArea 의 DRESS_ERR_AREA)
+  L: ['login', 'autologin', 'verify', 'getMyState', 'findCode', 'resetPw', 'doResetPw', 'ritualFileGet', 'snapThumbs', 'getSignature', 'getResultGallery', 'pvThumbs', 'mcScriptLink'],   // [MC_FRIEND_1205] 대본 링크 받기 = L
   P: ['paymentSignal', 'midSignal', 'balanceSignal', 'extraRetouchSignal', 'cardConfirm', 'cardPayConfig', 'saveCashReceipt', 'saveRefundAccount'],
   C: ['weddingAvailability', 'changeWeddingHold', 'cancelWeddingHold', 'quoteWeddingChange', 'requestWeddingChange', 'cancelWeddingChange', 'requestContract', 'requestContractResend', 'signFittingConsent', 'signContract'],
   B: ['signup', 'getAvailability', 'submitSchedule', 'cancelReservation', 'emailCancelInfo', 'emailCancel', 'acceptProposal', 'rebookPick', 'leadCapture', 'openNotice', ''],   // [OPEN_NOTICE_1129] 오픈 소식 받기도 B   // [ERR_AREA_SIGNUP_B 2026-10-08] 신청서 보내기(signup)는 B — 종전 L 이라 같은 신청 화면에 L1 · L9 와 B5 · B6 이 섞였다
   A: ['aiHandoff', 'aiAvailability'],
-  G: ['seatView', 'guideView', 'guestPhoto', 'guestLetter', 'getCouple'],
+  G: ['seatView', 'guideView', 'guestPhoto', 'guestLetter', 'getCouple', 'mcScriptView'],   // [MC_FRIEND_1205] 사회자 대본 보기 = G(하객 화면과 같은 자리)
   R: ['submitResultSelection', 'requestExtraRetouch', 'confirmRetouch', 'requestRevision', 'submitSurvey']
 };
 function _errArea(a) { _gsr_();   // [ERR_CODE_GAS]
@@ -1351,6 +1351,7 @@ function _errArea(a) { _gsr_();   // [ERR_CODE_GAS]
   /* [OPEN_NOTICE_1129] 오픈 소식 받기(openNotice)도 B — 위 표가 옛 판이면 그 실패가 X 로 떨어진다 */
   // [PV_CAT_1031] 식전 영상 — pvPhoto(U) · pvSave(S) · pvThumbs(L) 를 ERR_AREA 에 적었다
   /* [DRESS_ERR_AREA 2026-10-23] 시착 준비 저장(saveDressPick)도 S — 위 표가 옛 판이면 그 실패가 X 로 떨어진다 */
+  /* [MC_FRIEND_1205] 대본 링크 받기(mcScriptLink)는 L · 사회자 대본 보기(mcScriptView)는 G — 위 표가 옛 판이면 그 실패가 X 로 떨어진다 */
   a = String(a == null ? '' : a);
   for (var k in ERR_AREA) if (ERR_AREA[k].indexOf(a) > -1) return k;   // [FM_COUPON_1116] pvCpnReq · pvCpnCancel 도 S(위 표) — 협력사 쿠폰 요청 · 취소 실패 문구 «(코드 S#)»
   return 'X';
@@ -1423,10 +1424,12 @@ function _errRecord(act, ec, text, why, eid, extra) { _gsr_();   // [ERR_CODE_GA
     var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(ERR_LOG_SHEET);
     if (!sh) { sh = ss.insertSheet(ERR_LOG_SHEET); sh.appendRow(['시각', '사고번호', '코드', '동작', '개인코드', '고객이 본 글', '내부 까닭', '덧']); sh.setFrozenRows(1); }
     var D = (typeof _deFormula === 'function') ? _deFormula : function (v) { return (typeof v === 'string' && /^[=\t\r]/.test(v)) ? ("'" + v) : v; };   // [ERR_LOG_SAFE] 모든 칸
-    sh.appendRow([fmtKST(new Date()), D(String(eid || '')), D(String(ec || '')), D(String(act).slice(0, 40)), D(who), D(String(text || '').slice(0, 200)), D(String(why || '').slice(0, 200)), D(String(extra || '').slice(0, 60))]);
+    sh.appendRow([fmtKST(new Date()), D(String(eid || '')), D(String(ec || '')), D(String(act).slice(0, 40)), D(who), D(String(text || '').slice(0, 200)), D(String(why || '').slice(0, 200)), D(String(((typeof __ERR_PROBE !== 'undefined' && __ERR_PROBE === true) ? '시험 ' : '') + (extra || '')).slice(0, 60))]);   // [ERR_PROBE_QUIET] 시험 줄 표시
     if (sh.getLastRow() > 5000) sh.deleteRows(2, 1000);
     var n = +String(ec).charAt(1);
-    if (n === 9 || (n === 3 && ec !== 'V3') || (n === 4 && /^[PCBUGD]/.test(ec))) _errAlert(ec, act, text, why, eid);   // V3(목소리 스위치 · 시험 예식 목록)은 종전 결정대로 메일 없음 — VCERR_ 에만(VC_GATE_WHY)
+    var _probe = (typeof __ERR_PROBE !== 'undefined') && __ERR_PROBE === true;   // ★[ERR_PROBE_QUIET 2026-12-13 CEO 17:48 «진짜 손님 오류가 하루 동안 안 오는 건 큰 구멍»] 우리 확인 · 시험(probe:'quiet')은 하루 한 통 칸을 쓰지 않는다 · 기록 줄 «덧» 칸에 시험
+    var _off = /^\[SWITCH_OFF\]/.test(String(why || ''));   // ★[ERR_SWITCH_OFF_QUIET 2026-12-13 3-0 실측] 꺼진 기능 스위치(S3 saveFit 등)의 «준비 중» 답은 설정대로 동작한 것 — 기록은 남기고 메일은 안 보낸다(시험 한 번이 그날 진짜 S3 메일을 막았다)
+    if (!_probe && (n === 9 || (n === 3 && ec !== 'V3' && !_off) || (n === 4 && /^[PCBUGD]/.test(ec)))) _errAlert(ec, act, text, why, eid);   // V3(목소리 스위치 · 시험 예식 목록)은 종전 결정대로 메일 없음 — VCERR_ 에만(VC_GATE_WHY)
   } catch (e) { try { console.warn('[ERR_CODE_GAS] 기록 실패 ' + ec + ' ' + (e && e.message)); } catch (_) {} }
 }
 function _errAlert(ec, act, text, why, eid) { _gsr_();   // [ERR_CODE_GAS] 관리자 메일 — 코드마다 하루 한 통(9 · 3 · 결제 · 계약 · 예약 · 올리기 · 하객 · 지우기의 4)
@@ -1437,6 +1440,19 @@ function _errAlert(ec, act, text, why, eid) { _gsr_();   // [ERR_CODE_GAS] 관�
     if (p.getProperty(k) === d) return; p.setProperty(k, d);
     _nfAdminLineEmail('고객 화면 오류 ' + ec + (eid ? ' · 사고번호 ' + eid : '') + ' · 동작 ' + (act || '없음') + ' · 고객이 본 글 «' + String(text || '').slice(0, 80) + '»' + (why ? ' · 까닭 ' + String(why).slice(0, 140) : '') + ' · 같은 코드는 오늘 더 보내지 않아요(오류기록 시트에 다 남아요) / 오류 확인');
   } catch (e) {}
+}
+/* ★[ERR_ALERT_UNLOCK_1213 2026-12-13 CEO 17:48 · COO 18:32 · 4-2 제안] 오늘 우리 확인이 묶은 «하루 한 통» 칸 풀기 — 편집기에서 한 번 실행(95_notify 파일 → errAlertUnlockToday)
+   스크립트 속성 화면은 읽기 전용이라 손으로 못 지운다. ERRALERT_X3 · ERRALERT_S3 두 줄만, 값이 오늘(KST) 날짜일 때만 지운다 · 다른 ERRALERT_(L3 등)는 건드리지 않는다 · 메일 · 문자 안 냄 · 로그 한 줄 */
+function errAlertUnlockToday() { _requireAdmin();   // [ERR_ALERT_UNLOCK_1213]
+  var p = PropertiesService.getScriptProperties(), d = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), out = [];
+  ['ERRALERT_X3', 'ERRALERT_S3'].forEach(function (k) {
+    var v = p.getProperty(k);
+    if (v === d) { p.deleteProperty(k); out.push(k + ' 지움(' + v + ')'); } else out.push(k + ' 그대로(' + (v == null ? '없음' : v) + ')');
+  });
+  var left = Object.keys(p.getProperties()).filter(function (k) { return /^ERRALERT_/.test(k); }).sort();
+  var msg = '[ERR_ALERT_UNLOCK_1213] ' + out.join(' · ') + ' · 남은 ERRALERT_ ' + (left.length ? left.join(', ') : '없음');
+  console.log(msg);
+  return msg;
 }
 function adminErrLog(code, n, eid) { _requireAdmin();   // [ERR_CODE_GAS] 관리자 화면 — 오류기록 최근 n줄(개인코드 · 사고번호로 거른다) · 읽기 전용 · adminCall
   n = Math.max(1, Math.min(50, +n || 10)); code = String(code || '').trim().toUpperCase(); eid = String(eid || '').trim().toUpperCase();

@@ -66,6 +66,7 @@ function handleGetMyState(body) { _gsr_(); /* [GSR_GATE 2026-10-09] 공개 함�
     midpayment: buildMidState(r),   // [02-4b] 중도금 카드용(결제 마일스톤·D-30). 계약 후 첫 실결제
     balance: buildBalanceState(r),  // [02-5] 잔금 카드용(결제 마일스톤·단계 아님). 제작 단계에서 노출
     production: buildProductionState(r),  // [03] 제작 화면(기초정보·3트랙). 입금완료/제작중에 노출
+    fit: (typeof buildFitState === 'function') ? buildFitState(r) : null,  // [FIT_1205] 우리 예식 맞추기(스위치 FIT_ON 꺼짐 = null · 80_production)
     invitation: buildInvitationState(r),  // [04] 청첩장 트랙(draft·발행 결과). 제작 단계에 노출
     result: buildResultState(r),  // [05] 결과물 단계(예식완료/결과물전달). 링크 표시(읽기). 없으면 null
     coupon: buildCouponState(r),  // [보상] 커피쿠폰 — 관리자가 발급하면 마이페이지에 바코드 표시(없으면 null)
@@ -319,7 +320,9 @@ function buildConsultState(code) { _gsr_(); /* [B19_LOCK 2026-10-09] 취소 링�
     proposedTime: String(cr.get('변경제안시간') || '').trim(),
     proposedNote: String(cr.get('변경제안메모') || '').trim(),
     /* [DRESS_STATE_MP 2026-10-23] 시착 준비 카드 판정용 — 의상 · 상담일 · 마감(open) · 저장값. 읽기만(consultation-booking _dressState_) · 그 파일이 옛 판이면 null(카드가 숨는다) */
-    dress: (typeof _dressState_ === 'function') ? _dressState_(cr) : null
+    dress: (typeof _dressState_ === 'function') ? _dressState_(cr) : null,
+    /* [CONSULT_PREP_1205] 상담 준비 카드 미리 채우기 — {mood, prio[], links[]} · 읽기만(consultation-booking _consultPrepState_) · 그 파일이 옛 판이면 null */
+    prep: (typeof _consultPrepState_ === 'function') ? _consultPrepState_(cr) : null
   };
 }
 

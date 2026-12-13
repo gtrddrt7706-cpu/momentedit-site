@@ -313,7 +313,7 @@
       "name": "사회자 없이도 예식이 매끄럽게 진행되나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "네. 기본은 미리 준비한 안내 음성으로 진행하고, 원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다. AI 성우 나레이션과 식순 대본 가이드가 기본 구성에 들어 있어, 순서마다 안내가 흘러나옵니다. 현장에서 동선을 잡는 일은 디렉터가 맡습니다. 어떤 순간을 담을지, 어떤 말투로 안내할지는 계약 후 마이페이지에서 두 분이 고르시고, 순서와 이음은 저희가 맞춥니다. 성혼 선언·혼인 서약 같은 순간을 넣을지 말지도 두 분이 정하십니다."
+        "text": "네. 기본은 미리 준비한 안내 목소리로 진행하고, 원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다. AI 성우 나레이션과 식순 대본 가이드가 기본 구성에 들어 있어, 순서마다 안내가 흘러나옵니다. 현장에서 동선을 잡는 일은 디렉터가 맡습니다. 어떤 순간을 담을지, 어떤 말투로 안내할지는 계약 후 마이페이지에서 두 분이 고르시고, 순서와 이음은 저희가 맞춥니다. 성혼 선언·혼인 서약 같은 순간을 넣을지 말지도 두 분이 정하십니다."
       }
     },
     {
@@ -1992,6 +1992,29 @@ section:not(#rsvp) > *:last-child {
   gap: 48px;
   margin: 36px 0;
 }
+/* ★[HOME_VOICE_1213] 홈 «안내 목소리» — 시안 C 틀(docs 4148d03 home-narration-drafts-1205 C.html + base.css) · 0-D 줄바꿈 네 줄(nowrap · balance ×3) · 이름은 .hv 아래로만 */
+.hv{margin:80px 0 0;max-width:680px}
+.hv .tag{font-size:12px;letter-spacing:.04em;color:var(--light);display:flex;align-items:center;margin:0}
+.hv .tag::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--seal);opacity:.85;margin-right:10px}
+.hv .title{font-family:var(--serif-ko);font-weight:300;font-size:24px;line-height:1.4;letter-spacing:-.02em;color:var(--accent);margin:16px 0 0;word-break:keep-all;text-wrap:balance}
+.hv .title .opt{display:block;color:var(--sub);font-size:18px;margin-top:4px}
+.hv .promise{font-size:14px;line-height:1.85;color:var(--sub);margin:20px 0 0;word-break:keep-all;text-wrap:balance}
+.hv .c-flow{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
+.hv .c-flow::before{content:"";position:absolute;left:12.5%;right:12.5%;top:4px;height:1px;background:var(--gold)}
+.hv .c-flow li{display:grid;justify-items:center;gap:12px;text-align:center;font-size:13px;line-height:1.5;color:var(--accent);word-break:keep-all;padding:0 4px;white-space:nowrap}
+.hv .c-flow li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--bg);border:1px solid var(--gold-text);position:relative}
+.hv .c-play{margin-top:28px}
+.hv .listen{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:12px;padding:0;border:0;background:none;font:inherit;font-size:13px;color:var(--accent);cursor:pointer}
+.hv .listen .tri{width:0;height:0;border-left:7px solid var(--seal);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+.hv .listen[aria-pressed=true] .tri{width:7px;height:9px;border:0;border-left:2px solid var(--seal);border-right:2px solid var(--seal)}
+.hv .listen .lb{border-bottom:1px solid var(--gold);padding-bottom:1px}
+.hv .listen .dur{color:var(--light);font-variant-numeric:tabular-nums}
+.hv .listen:focus-visible,.hv .more:focus-visible{outline:2px solid var(--seal);outline-offset:3px}
+.hv .what{font-size:12px;line-height:1.7;color:var(--light);margin:0}
+.hv .how{font-size:13px;line-height:1.85;color:var(--sub);margin:20px 0 0;word-break:keep-all;text-wrap:balance}
+.hv .more{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--accent);text-decoration:none}
+.hv .more span{border-bottom:1px solid var(--gold);padding-bottom:1px}
+@media (min-width:900px){.hv .title{font-size:36px;line-height:1.35}.hv .title .opt{font-size:22px;margin-top:6px}.hv .promise{font-size:16px;line-height:1.9}.hv .how{font-size:14px}.hv .c-flow{margin-top:56px}.hv .c-flow li{font-size:16px;justify-items:start;text-align:left;padding:0}.hv .c-flow::before{left:4px;right:calc(25% - 4px)}}
 .feature {
   padding: 0;
   position: relative;
@@ -2234,6 +2257,50 @@ section:not(#rsvp) > *:last-child {
 .price-block.highlight:hover {
   border-color: var(--gold);
   box-shadow: 0 16px 40px rgba(184, 154, 117, 0.14);
+}
+/* ★[HONOR_EARLY_1205 CEO 16:01/16:03 · 0-D 통과 · 부장 16:11 · 시안 9HciRKgQ8Y8D1CuBYT9Jhs «A안(고침 2)»] 히어로 바로 뒤 사전 예약 혜택 카드(새 칸 하나)
+   흰 카드(테두리 --border · 모서리 4) · 머리표 = 홈 .sec-label + .ll-ko · 제목만 명조 · 나머지 고딕 · 단추 = .cta-btn 하나 · 폰 한 단(세 가지는 3칸 격자) · PC(681~) 세 칸 · 위 맞춤 */
+#honor-early { max-width: 1072px; padding: 48px 16px 0; }   /* 카드 폭 = 1072 - 16×2 = PC 1040 · 폰 좌우 16 */
+#honor-early .he-card { background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 32px 20px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; word-break: keep-all; }
+#honor-early .he-c1 { display: flex; flex-direction: column; align-items: center; order: 1; }
+#honor-early .he-c2, #honor-early .he-c3 { display: contents; }
+#honor-early .sec-label { margin: 0; }
+#honor-early .he-title { margin: 12px 0 0; font-family: var(--serif-ko); font-weight: 500; font-size: 20px; line-height: 1.5; color: var(--text); }
+#honor-early .he-lead { margin: 8px 0 0; font-size: 13px; color: var(--sub); }
+#honor-early .he-three { order: 2; list-style: none; margin: 22px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+#honor-early .he-three li { padding: 16px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#honor-early .he-three li + li { border-left: 1px solid var(--border); }
+#honor-early .he-big { font-size: 17px; font-weight: 500; color: var(--accent); }
+#honor-early .he-name { font-size: 13px; color: var(--text); }
+#honor-early .he-sub { font-size: 12px; color: var(--sub); }
+#honor-early .he-worth { order: 3; margin: 20px 0 0; font-size: 15px; font-weight: 500; color: var(--accent); }
+#honor-early .he-basis { order: 4; margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--sub); }
+#honor-early .he-cond { order: 5; margin: 14px 0 0; font-size: 13px; line-height: 1.75; color: var(--sub); }
+#honor-early .he-btn { order: 6; display: block; width: 100%; box-sizing: border-box; margin-top: 22px; padding-left: 16px; padding-right: 16px; }   /* 높이는 홈 상담 단추(.cta-btn 58px) 그대로 · 시안 52 는 같은 단추 높이 맞춤(btn-tier)으로 58 */
+#honor-early .he-pc { display: none; }
+#honor-early .he-card { max-width: 560px; margin: 0 auto; }   /* 681~1071 은 세 칸이 비좁아(681 에서 첫 칸 155px · 머리표 268px) 한 단 그대로 · 폭만 묶음 */
+@media (min-width: 681px) { #honor-early { padding-top: 64px; } }
+@media (min-width: 1072px) {   /* 카드 1040 이 다 나오는 폭부터 세 칸 */
+  #honor-early .he-card { max-width: none; }
+  #honor-early .he-card { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 40px; align-items: start; padding: 40px 44px; }
+  #honor-early .he-c1 { order: 0; align-items: flex-start; text-align: left; gap: 10px; }   /* 폰용 order 를 풀어 PC 는 제목 | 세 가지 · 조건 | 금액 · 단추 */
+  #honor-early .he-c2, #honor-early .he-c3 { display: flex; flex-direction: column; }
+  #honor-early .he-c2 { gap: 14px; }
+  #honor-early .he-c3 { gap: 4px; }
+  #honor-early .sec-label { white-space: nowrap; letter-spacing: 0.18em; }   /* 시안 PC 값 · 첫 칸 폭(약 280px) 안에 한 줄 */
+  #honor-early .he-title { margin: 0; font-size: 21px; text-wrap: balance; }
+  #honor-early .he-lead { margin: 0; }
+  #honor-early .he-three { margin: 0; }
+  #honor-early .he-three li { padding: 16px 8px; }
+  #honor-early .he-big { font-size: 18px; }
+  #honor-early .he-name { font-size: 14px; }
+  #honor-early .he-worth { margin: 0; }
+  #honor-early .he-worth .he-same { display: block; font-size: 13px; font-weight: 400; }
+  #honor-early .he-mo { display: none; }
+  #honor-early .he-pc { display: inline; }
+  #honor-early .he-basis { margin: 0 0 14px; }
+  #honor-early .he-cond { margin: 0; }
+  #honor-early .he-btn { margin-top: 0; min-width: 0; }
 }
 .honor-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 16px; text-align: center; word-break: keep-all; }  /* [HONOR_A_1130] 사전 예약 · 오픈 후 두 줄 */
 .honor-when { font-size: 11px; letter-spacing: 0.04em; color: var(--gold-text); }
@@ -6040,6 +6107,30 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
   <picture><source type="image/webp" srcset="/assets/home/hero.webp"><img class="ph-img" src="/assets/home/hero.jpg" alt="모먼트에디트 프라이빗 스몰웨딩 스튜디오 메인 이미지" loading="eager" fetchpriority="high" decoding="async" onerror="this.style.display='none'"></picture>
 </div>
 <script>(function(){var ph=document.querySelector('.hero-photo');if(!ph)return;var img=ph.querySelector('.ph-img');var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;if(rm||!img){ph.classList.add('revealed');return;}var t=false;function u(){t=false;var r=ph.getBoundingClientRect(),vh=window.innerHeight||1;var p=(vh-r.top)/(vh*0.85);p=Math.max(0,Math.min(1,p));var sc=(1.08-0.08*p).toFixed(4);img.style.transform='scale('+sc+')';img.style.opacity=(0.35+0.65*p).toFixed(3);}window.addEventListener('scroll',function(){if(!t){requestAnimationFrame(u);t=true;}},{passive:true});window.addEventListener('resize',u,{passive:true});u();})();</script>
+<!-- ★[HONOR_EARLY_1205 CEO 16:01/16:03 · 0-D 통과 · 부장 16:11] 사전 예약 혜택 카드 — 히어로(사진) 바로 뒤 · #reality 앞 · 글은 0-S 확정판 글자 그대로.
+     자리: 첫 화면 · 이음 문구 · 히어로 사진(진사 커튼 · 베일이 스크롤로 움직이는 구간) 뒤에 둔다 — 그 사이에 끼우면 커튼 · 베일 흐름이 끊긴다.
+     아래 가격 칸 Investment 혜택 카드(HONOR_A_1130) 낱말은 3-0 고칠 곳 목록 PR 몫 · 이 칸과 다른 줄. -->
+<section id="honor-early" aria-labelledby="he-title">
+<div class="he-card">
+  <div class="he-c1">
+    <div class="sec-label">ARCHIVE OPENING HONOR ·<span class="ll-ko"> 사전 예약 혜택</span></div>
+    <h2 class="he-title" id="he-title">브랜드의 시작을 함께해 주시는<br class="he-mo"> 부부께 드리는 예우</h2>
+    <p class="he-lead">나중에 붙을 비용을 미리 덜어 드려요.</p>
+  </div>
+  <div class="he-c2">
+    <ul class="he-three">
+      <li><span class="he-big">1벌 더</span><span class="he-name">드레스 시착</span><span class="he-sub">2 → 3벌</span></li>
+      <li><span class="he-big">10장 더</span><span class="he-name">보정 사진</span><span class="he-sub">10 → 20장</span></li>
+    </ul>
+    <p class="he-cond">정식 오픈 전에 계약하시면 드려요<br>오픈 뒤 6개월 안 계약은 보정 사진 10장 더<br>계약하신 때에 따라 둘 중 하나만 적용돼요</p>
+  </div>
+  <div class="he-c3">
+    <p class="he-worth"><span class="he-same">가격은 그대로예요</span></p>
+    <p class="he-basis">추가 시착 5만<span class="he-mo"> ·</span><br class="he-pc"> 추가 보정 20만 원 기준</p><!-- ★[NO_2BU_1212 CEO 12/12 19:22 «우리는 2부가 없잖아»] 둘째 칸(의상) · 값 줄 지움 · 근거 줄은 2-0 19:27 글 · 되살리지 않음 -->
+    <a href="#rsvp" class="cta-btn he-btn">상담 신청하기</a>
+  </div>
+</div>
+</section>
 <!-- REALITY · 문제 공감(손실 회피) — '두려움 → 우리의 답(ABOUT)'으로 연결 -->
 <section id="reality" style="padding-top:var(--gap)">
 <div class="reveal">
@@ -6389,6 +6480,27 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
     </div>
   </div>
 </div>
+<!-- ★[HOME_VOICE_1213 2-0 12/13 16:38 · 대표님 16:24 시안 A 글 · CEO 16:30 점검 · 틀 = docs plan/home-features-1129 4148d03 home-narration-drafts-1205/C.html]
+     홈 «안내 목소리» 섹션 · 글은 한 글자도 바꾸지 말 것 · 소리는 지금 사이트 것(137 여는 말 · CEO 16:48 «문구만 지금 병합 · 소리는 그대로») — 대표님이 고르시면 한 줄 PR.
+     끝 문장은 빌더 스위치(ME_MC.ON · MC_MODE_1205)를 따른다 — 꺼짐(지금) data-off / 켜짐 data-on · 홈에 mc-mode.js 가 실리면 저절로 바뀐다. -->
+<div class="hv reveal" id="home-voice">
+  <p class="tag">안내 목소리</p>
+  <h3 class="title">안내 목소리로 진행하는 결혼식<span class="opt">지인 사회자도 고르실 수 있어요</span></h3>
+  <p class="promise">순서마다 미리 준비한 목소리가 하객께 다음 순서를 알려 드리고, 음악과 현장 동선은 스튜디오가 맞춰요.</p>
+  <ol class="c-flow" aria-label="예식 장면"><li>입장</li><li>혼인 서약</li><li>성혼 선언</li><li>부모님께 인사</li></ol>
+  <div class="c-play"><button type="button" class="listen" aria-pressed="false" data-src="/assets/audio/narration/137_narr-open.mp3"><i class="tri" aria-hidden="true"></i><span class="lb">안내 목소리 들어 보기</span><span class="dur">0:22</span></button><p class="what">예식을 여는 첫 안내 한 대목이에요.</p></div>
+  <p class="how" data-off="지인 사회자를 고르셔도 추가 요금은 없어요." data-on="지인 사회자를 고르시면 두 분 식순에 맞춘 사회 대본을 드려요. 추가 요금은 없어요.">지인 사회자를 고르셔도 추가 요금은 없어요.</p>
+  <a class="more" href="#faq-mc" data-faq-open="faq-mc"><span>자주 묻는 질문에서 더 보기</span></a>
+</div>
+<script src="/assets/mc-mode.js"></script><!-- [HOME_VOICE_MC_1213 2-0 17:12] 끝 문장 스위치 ME_MC 를 아래 인라인보다 먼저 싣는다 · ON=false 동안 화면 변화 0 · 켜기는 12/20 이후(J-1213-01) -->
+<script>/* [HOME_VOICE_1213] 누를 때만 재생 · 자동 재생 없음 · 소리 하나 · 끝 문장은 ME_MC.ON 을 따른다 */
+(function(){var r=document.getElementById('home-voice');if(!r)return;
+var h=r.querySelector('.how');try{if(window.ME_MC&&window.ME_MC.ON&&h)h.textContent=h.getAttribute('data-on');}catch(e){}
+var b=r.querySelector('.listen');if(!b)return;var a=null;
+function off(){b.setAttribute('aria-pressed','false');}
+b.addEventListener('click',function(){if(!a){a=new Audio();a.preload='none';a.src=b.getAttribute('data-src');a.addEventListener('ended',function(){a.currentTime=0;off();});a.addEventListener('error',off);}
+if(a.paused){var p=a.play();b.setAttribute('aria-pressed','true');if(p&&p.catch)p.catch(off);}else{a.pause();a.currentTime=0;off();}});})();
+</script>
 <!-- CREATIVE SUPPORT PHOTO -->
 <div class="photo-placeholder full" style="height:50vh;margin:48px 0 0">
   <picture><source type="image/webp" srcset="/assets/home/ceremony.webp"><img class="ph-img" src="/assets/home/ceremony.jpg" alt="프라이빗 본식 세레모니 장면" loading="lazy" onerror="this.style.display='none'"></picture>
@@ -6895,7 +7007,8 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
     <div style="display:inline-block;font-size:11px;letter-spacing:0.04em;color:var(--gold-text);border:1px solid var(--gold);border-radius: 4px;padding:4px 14px;margin-bottom:16px;font-weight:500">오픈 전 사전 예약 · 오픈 뒤 6개월 안 계약 한정</div>
     <p style="font-size:13px;color:var(--sub);margin-bottom:8px">브랜드의 시작을 함께해 주시는 부부를 위한 예우입니다</p>
     <p style="font-size:12px;color:var(--light);margin-bottom:20px">두 분의 기록이 모먼트에디트의 첫 아카이브에 정중히 담깁니다.</p>
-    <div class="honor-row"><span class="honor-when">오픈 전 사전 예약</span><span class="honor-what"><span class="honor-nb">의상 시착 +1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>신부 2부 드레스 1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>보정 셀렉트 +8장</span><span class="honor-worth">약 30만 원 상당</span></span></div>
+    <!-- [HONOR_TEN_1205 2026-12-05 대표님 16:00 «보정 사진 10장 더 이건 똑같이 가자»] 사전 예약 보정 +8 → +10장(오픈 뒤 6개월과 같은 10장) · [NO_2BU_1212 2026-12-12 대표님 «추천대로»] 사전 예약 줄은 값 표시 없음 · 오픈 뒤 6개월 «20만 원 상당» 그대로 -->
+    <div class="honor-row"><span class="honor-when">오픈 전 사전 예약</span><span class="honor-what"><span class="honor-nb">드레스 시착 +1벌</span> <span class="honor-nb"><span class="honor-dot">· </span>보정 셀렉트 +10장</span></span></div>
     <div class="honor-row"><span class="honor-when">오픈 뒤 6개월 안 계약</span><span class="honor-what">보정 셀렉트 +10장<span class="honor-worth">20만 원 상당</span></span></div>
     <p class="honor-one">계약하신 때에 따라 둘 중 하나가 적용됩니다.</p><!-- [HONOR_A_1130] 3-0 덧 «계약서 13조 ④ · 처음 체결한 때에 따라 한 가지만(서로 더하지 않음)» -->
     <div class="price-note">가격은 Standard Investment와 동일하게 적용됩니다</div>
@@ -7006,7 +7119,7 @@ var els=[document.querySelector('.hero-tease-main'),document.querySelector('.her
      ★[BOUQUET_FLORIST 2026-09-25 사장님 둘째 결정] 부케는 «주문해 드림(옵션)»이 아니라 협력 플로리스트 «소개»다(다이닝과 같은 소개 · 조율).
        주문 · 결제는 고객과 플로리스트 사이 · 저희는 받는 시각과 장소만 안내한다. «주문해 드려요»를 되살리지 말 것. 부케 던지기 순서는 없다. -->
 <div class="faq-item" id="faq-day"><div class="faq-q"><span>행진 · 축가 · 축사는 어떻게 하나요?</span></div><div class="faq-a"><div class="faq-a-inner"><strong>행진은 없나요?</strong><br>별도의 행진은 없습니다. 테이블 인사와 축배를 담으셨다면, 본식이 끝나기 전에 이 순서로 진행합니다. 본식을 마친 뒤에는 전체 단체 사진을 남깁니다.<br><br><strong>아버지와 함께 입장할 수는 없나요?</strong><br>두 분이 함께 들어옵니다. 아버님은 성혼 선언을 읽으시거나, 덕담을 하시거나, 어머님과 함께 화촉을 밝히실 수 있습니다.<br><br><strong>친구가 축가를 불러도 되나요?</strong><br>네. 식순에 «축가»를 담으시면, 정해진 축가 순서에 가까운 분이나 두 분이 한 곡을 부를 수 있습니다. 반주(MR) 파일은 예식 3일 전까지 보내 주세요. 저희가 틀어 드립니다. 악기 연주는 받지 않습니다.<!-- [SONG_BACK_1011] [B2_HOME_11] 축가 · 축사는 다른 순간을 빼도 고를 수 있다 — 성혼 선언 · 덕담 자리와 묶어 말하지 않는다 --><br><br><strong>친구가 축사를 해도 되나요?</strong><br>네. 식순에 «축사»를 담으시면, 친구·형제자매·은사님 등 가까운 분이 정해진 축사 순서에 말씀하실 수 있습니다. 축사와 축가는 둘 중 하나를 고르실 수 있습니다. 3분 안팎이 알맞고, 길이는 10분 안에서 정해 주세요. 원고는 예식 3일 전까지 보내 주세요. 큰 글씨로 돌려드립니다.<br><br><strong>예식 중에 영상을 틀 수 있나요?</strong><br>네, 식중 영상은 선택입니다. 축사 · 축가 뒤(편지 낭독 앞)에 두 분이 준비한 영상을 틀 수 있고, 축사나 축가와 함께 담을 수 있습니다. 쿠폰으로 기본 템플릿은 무료이고, 추가 제작 비용은 두 분이 부담합니다. 영상은 예식 7일 전까지 확정해 주세요. 식순에 식중 영상을 담으시면 마이페이지 «식중 영상»에서 링크로 보내실 수 있습니다. 기한까지 확정하지 않으면 영상 없이 진행합니다.<!-- ★[MID17_14 2026-11-07 대본 줄 14 · 계약서 v1.16 3조②] 선택 · (11/15 [SPEECH_SONG_1115] 로 «축사와 택1»은 걷힘 — 식중 영상은 따로 넣고 뺀다 · 위 글 «축사나 축가와 함께 담을 수 있습니다»가 지금 판) · 제작 비용 두 분 · 7일 전 확정 · 없으면 영상 없이 · 협력사 이름 · 할인권 말 없음 · 마이페이지 «식중 영상» 줄이 켜지면 «보내는 방법은 상담 때»를 «마이페이지 «식중 영상»에서 링크로»로 --><br><br><strong>이름을 불러 주나요?</strong><br>나레이션은 이름을 부르지 않습니다. 두 분 이름은 식순지에 들어가며, 식전 영상을 담으시면 첫 장면에도 나옵니다. 성혼 선언을 담으신 경우에는 선언문을 읽는 분이 두 분 이름을 부릅니다.<br><br><strong>신부 대기실이 있나요?</strong><br>따로 두지 않습니다. 식 전에는 두 분이 단독 스냅을 찍고, 예식을 마치는 인사 때 두 분이 하객 모두께 함께 감사 인사를 드리고, 이어서 전체 사진을 남깁니다.<br><br><strong>드레스는 누가 입혀 주나요?</strong><br>세미 웨딩드레스라 어렵지 않습니다. 저희가 도와드립니다.<br><br><strong>부케는 어떻게 준비하나요?</strong><br>기본 조화 부케는 저희가 준비해 드립니다. 생화 부케를 원하시면 협력 플로리스트를 소개해 드립니다(별도 비용). 주문 · 결제는 플로리스트와 직접 하시고, 예식 당일 정해진 시각까지 스튜디오로 보내 주시면 됩니다.</div></div></div>
-<div class="faq-item"><div class="faq-q"><span>사회자 없이도 예식이 매끄럽게 진행되나요?</span></div><div class="faq-a"><div class="faq-a-inner">네. 기본은 <strong>미리 준비한 안내 음성</strong>으로 진행하고, 원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다.<!-- [MC_OPTION_1205 J-1205-03 · CEO 14:57 대표님 «기본 = 안내 목소리 · 선택 = 지인 사회자 · 추가 요금 없음»] 질문은 그대로(고객이 검색하는 말) · 답 첫 줄에 선택지 --><br><br>AI 성우 나레이션과 식순 대본 가이드가 기본 구성에 들어 있어, 순서마다 안내가 흘러나옵니다. 현장에서 동선을 잡는 일은 디렉터가 맡습니다.<br><br>어떤 순간을 담을지, 어떤 말투로 안내할지는 계약 후 <strong>마이페이지에서 두 분이</strong> 고르시고, 순서와 이음은 저희가 맞춥니다. 성혼 선언·혼인 서약 같은 순간을 넣을지 말지도 두 분이 정하십니다.<br><br>작은 예식이라 이렇게 준비했습니다. 진행 안내는 저희가 맡으니, 두 분은 서로에게만 집중하시면 됩니다.</div></div></div>
+<div class="faq-item" id="faq-mc"><div class="faq-q"><span>사회자 없이도 예식이 매끄럽게 진행되나요?</span></div><div class="faq-a"><div class="faq-a-inner">네. 기본은 <strong>미리 준비한 안내 목소리</strong>로 진행하고, 원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다.<!-- [MC_OPTION_1205 J-1205-03 · CEO 14:57 대표님 «기본 = 안내 목소리 · 선택 = 지인 사회자 · 추가 요금 없음»] 질문은 그대로(고객이 검색하는 말) · 답 첫 줄에 선택지 --><br><br>AI 성우 나레이션과 식순 대본 가이드가 기본 구성에 들어 있어, 순서마다 안내가 흘러나옵니다. 현장에서 동선을 잡는 일은 디렉터가 맡습니다.<br><br>어떤 순간을 담을지, 어떤 말투로 안내할지는 계약 후 <strong>마이페이지에서 두 분이</strong> 고르시고, 순서와 이음은 저희가 맞춥니다. 성혼 선언·혼인 서약 같은 순간을 넣을지 말지도 두 분이 정하십니다.<br><br>작은 예식이라 이렇게 준비했습니다. 진행 안내는 저희가 맡으니, 두 분은 서로에게만 집중하시면 됩니다.</div></div></div>
 <div class="faq-item"><div class="faq-q"><span>예식 없이 촬영만 따로 진행할 수 있나요?</span></div><div class="faq-a"><div class="faq-a-inner">네, 평일 한정으로 Weekday Editorial Snap을 운영하고 있습니다. 약 60~90분간 캔들존과 화이트존 두 공간에서 자유롭게 진행되는 프라이빗 포토 세션입니다. 원본 전체(300컷~)와 보정 셀렉트 컷 10장이 포함됩니다. 운영 초기 한정으로 정가 80만 원 → 60만 원의 오프닝 예우를 적용해 드립니다.</div></div></div>
 </div>
 </div>
