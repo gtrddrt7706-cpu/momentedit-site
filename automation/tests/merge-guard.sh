@@ -26298,3 +26298,4 @@ chk "esc(o\.sub)\.replace(/\\\\n/g, '<br>')" assets/fit-ours.js 1
 # ── 2026-12-13 7-0 · COO 18:32 · 4-2 제안 — 스크립트 속성 화면이 읽기 전용이라 오늘 묶인 메일 칸(X3 · S3)을 편집기 함수로 푼다 · 두 줄만 · 오늘 값일 때만
 chk "function errAlertUnlockToday() { _requireAdmin();" automation/platform/95_notify.gs 1   # [ERR_ALERT_UNLOCK_1213]
 chk "\['ERRALERT_X3', 'ERRALERT_S3'\].forEach" automation/platform/95_notify.gs 1   # [ERR_ALERT_UNLOCK_1213] L3 등 다른 줄은 넣지 않는다
+chk 'lim = 10 ** ((THR + GAIN.get(n, 0)) / 20)' scripts/build-narration-pad.py 1   # [NARR_GAIN_1213] 크기만 낮춘 클립은 무음 문턱도 같은 dB 만큼 내려 잰다(클립 사이 쉼 그대로 · 0-D 12/13)
