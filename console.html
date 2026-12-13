@@ -3359,7 +3359,7 @@ function rpkMissing(h){ var out = [], N = rpkNeedN(), nm = N.filter(function(it)
   else if (nm.length) out.push('나레이션 ' + nm.length + '개 · 팩에 없음');
   rfKeys().forEach(function(k){ if (RF_ST[k] && RF_ST[k] !== 'ok' && RF_ST[k] !== 'busy' && RF_ST[k] !== 'look') out.push(typeof rfDnIs === 'function' && rfDnIs(k) ? RF_LAB[k] + ' · ' + RF_DN_OFF + ' 나가요' : '두 분 목소리 · ' + (RF_LAB[k] || k) + ' · 나레이션으로 나가요'); });   // [RF_DN_1204] 이름판 받기 실패
   if (esdWant() && ESD.st && ESD.st !== 'ok' && ESD.st !== 'busy') out.push('입장 곡 · 본식 피아노로 나가요');
-  if (esdWant() && ESD.mr && ESD.mr.st === 'fail') out.push('입장 곡 반주 · 그 자리에서 잔잔하게 만들어요');
+  if (esdWant() && ESD.mr && ESD.mr.st === 'fail') out.push('입장 곡 반주 · 그 자리에서 모노로 만들어요');   /* [MR_ROW_NAME_1130] 이름 = «멘트 나올 때 · 모노»(#2054 · 옛 «잔잔하게») */
   if (typeof SMR_ON !== 'undefined' && SMR_ON && SMR.st && SMR.st !== 'ok' && SMR.st !== 'busy') out.push('축가 반주 · 디렉터가 따로 틀어요');
   try { if (BP) { var bg = BP.SEGS.filter(function(d){ return !d.entry && segOnC(d.id) && !segPlan(d.id); }).map(function(d){ return d.nm; }); if (bg.length) out.push('배경 음악 곡 파일 없는 칸 ' + bg.length + '곳 · ' + bg.join(' · ')); } } catch (e) {}   // 칸마다 한 줄이면 길다 — 한 줄로
   return out; }
