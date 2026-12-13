@@ -21811,7 +21811,8 @@ chk 'OLD_DRAFT_OFFER' mypage.html 20
 chk 'OLD_DRAFT_OFFER' order-preview.html 3
 chk 'function _migOffer(c)' mypage.html 1
 chk 'function _migLoad(c)' mypage.html 1
-chk "row('식순',   t.ritual||'시작전', 'mp_ritualStart', null, _migOfferSub()," mypage.html 1
+chk "row('식순',   t.ritual||'시작전', 'mp_ritualStart', null, _pmRit," mypage.html 1   # [OLD_DRAFT_OFFER] · ★[PREP_MAP_1213] 알림은 식순 날짜 줄 뒤에 붙는다(_pmRit)
+chk "var mg=_migOfferSub(); return (h+(mg||''))||null;" mypage.html 1
 chk "if(!_acctOk(c) || why!=='out') return;" mypage.html 1   # [OLD_DRAFT_OFFER] 옛 예비본은 스스로 로그아웃으로만 지운다(30일 걷기 빼고)
 chk 'MS_SET' automation/platform/80_production.gs 2
 chk 'RF_READY_ALL' console.html 6
