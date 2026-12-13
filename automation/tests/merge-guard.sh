@@ -25954,6 +25954,36 @@ chk 'aria-label="혼주라는 이름, 주인공이라는 이름 낭독 듣기"' 
 chk 'aria-label="신혼여행 첫날, 가장 깨어있기 위하여 낭독 듣기"' index.html 1
 chk 'HOME_TWO_REVERT_1205' scripts/audit/section-rhythm.mjs 2
 chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
+# ★[MC_FRIEND_1205 2026-12-05 J-1205-03 · 7-0] 지인 사회자 — 값 한 곳 · 관리 할 일 · «확인했어요»(MCACK_ 날짜 하나) · 대본 링크(서명 · 예식 + 30일) · 보기 입구 · 30일 정리
+chk "var MC_FRIEND_VALUES = \['지인 사회자'\];" automation/platform/80_production.gs 1
+chk "  return !!rd && typeof rd === 'object' && MC_FRIEND_VALUES.indexOf(String(rd.mc == null ? '' : rd.mc).trim()) > -1;" automation/platform/80_production.gs 1
+nochk "rd.S.mc)" automation/platform/80_production.gs   # [MC_FRIEND_1205] S.mc 는 빌더 복원용 — 읽지 않는다
+chk "function handleMcScriptLink(body) { _gsr_();   // \[MC_FRIEND_1205\]" automation/platform/80_production.gs 1
+chk "function handleMcScriptView(body) { _gsr_();   // \[MC_FRIEND_1205\]" automation/platform/80_production.gs 1
+chk "function adminMcAck(code) { _requireAdmin();   // \[MC_FRIEND_1205\]" automation/platform/80_production.gs 1
+chk "    if (_mcSig_(code, closesAt) !== sig) continue;" automation/platform/80_production.gs 1
+chk "  if (_kstYmd(new Date()) >= closesAt) return { ok: false, closed: true, ecode: 'G0', error: '링크가 닫혔어요' };   // 시트를 읽기 전에 닫는다 · 닫히는 날 당일부터" automation/platform/80_production.gs 1
+chk "  MC_SCRIPT_S_KEYS.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(S, k) && S\[k\] !== undefined) out\[k\] = S\[k\]; });" automation/platform/80_production.gs 1   # [MC_FRIEND_1205] 공개 보기 입구는 허용 목록 열쇠만(S 통째 금지 · up · mk 뺌)
+nochk "S: rd.S" automation/platform/80_production.gs   # [MC_FRIEND_1205] 식순 초안 S 를 통째로 돌려주지 않는다
+chk "  PropertiesService.getScriptProperties().setProperty('MCACK_' + code, today);" automation/platform/80_production.gs 1
+chk "&& !_mcAckOk_(_pmProps()\['MCACK_' + code\], _mcW))" automation/admin/admin.gs 1
+chk "      adminMcAck: adminMcAck,   // \[MC_FRIEND_1205\]" automation/admin/admin.gs 1
+chk "\['원고', _pgScripts_\], \['사회 대본', _pgMc_\]" automation/platform/70_journey.gs 1
+chk "    var due = _mcClosesAt_(x.w); if (!due || today < due) return;" automation/platform/70_journey.gs 1   # [MC_FRIEND_1205] 사회자 이름은 닫히는 날 당일 비운다(대표님 확정 12/5)
+nochk "MC_NAME_PURGE_ON" automation/platform/70_journey.gs   # [MC_FRIEND_1205] 이름 정리 스위치 은퇴 — 켜진 채(CEO 12/5 15:38)
+chk '<div class="spec-row" id="mcname"><!-- ★\[PRIV_MC_NAME_1205' privacy.html 1   # [PRIV_MC_NAME_1205] 처리방침 «지인 사회자» 수집 · 보유 줄(2-0 문구) · 시험은 mc-friend-1205 ⑧-6
+chk "      case 'mcScriptLink':       return jsonOut(handleMcScriptLink(body));" automation/consultation/consultation-booking.gs 1
+chk "      case 'mcScriptView':       return jsonOut(handleMcScriptView(body));" automation/consultation/consultation-booking.gs 1
+chk "'pvThumbs', 'mcScriptLink'\]," automation/platform/95_notify.gs 1
+chk "'getCouple', 'mcScriptView'\]," automation/platform/95_notify.gs 1
+chk "var inlineKinds={ '사회대본확인':'mcAck'," admin.html 1
+chk "runAct(\['adminMcAck',code\],code,'확인했어요');" admin.html 1
+chk "      +row('진행', (d&&d.mc&&d.mc.friend)?('지인 사회자'+(d.mc.name?(' · '+d.mc.name):'')):'')" admin.html 1
+chk '<meta name="robots" content="noindex, nofollow"><!-- \[MC_FRIEND_1205\]' mc-script.html 1
+chk '<meta name="referrer" content="no-referrer">' mc-script.html 1
+chk "var _cS=JSON.parse(JSON.stringify(s3d)); if(String(rd.mc==null?'':rd.mc).trim()==='지인 사회자') _cS.mc='지인 사회자'; else delete _cS.mc;" admin.html 1   # [MC_CONSOLE_1205] 당일 콘솔 S.mc(6-3 #1997) · 없음이면 안 실림 · 시험 mc-friend-1205 ⑧-7
+nochk "innerHTML" mc-script.html   # [MC_FRIEND_1205] 대본 글은 textContent 로만
+if command -v node >/dev/null 2>&1; then node scripts/audit/mc-friend-1205.mjs >/dev/null 2>&1; _mcf=$?; if [ "$_mcf" != 0 ]; then echo "FAIL mc-friend-1205: 지인 사회자 할 일 · 확인 · 대본 링크 · 보기 입구 · 30일 정리가 어긋났습니다 — node scripts/audit/mc-friend-1205.mjs [MC_FRIEND_1205]"; fail=1; else echo "ok mc-friend-1205 [MC_FRIEND_1205]"; fi; fi
 # ── 2026-12-05 7-8 · CEO 14:57 · 7-0 — 신청서 «디지털 참석 = 희망하지 않음» → 디지털 기본 꺼짐 · 부부가 켜면(초안 digitalOn:'Y') 지금처럼 [DIGITAL_OFF_1205]
 chk "var DIGITAL_WISH_OFF = '희망하지 않음';" automation/platform/85_invitation.gs 1
 chk "  return String(v == null ? '' : v).trim() === DIGITAL_WISH_OFF;" automation/platform/85_invitation.gs 1   # 앞뒤 빈칸만 뺀 정확히 일치
@@ -26201,3 +26231,23 @@ chk '기본은 미리 준비한 안내 목소리로' index.html 1
 chk '기본은 미리 준비한 안내 목소리로' assets/advisor-kb.js 2
 nochk '기본은 미리 준비한 안내 음성으로' assets/advisor-kb.js
 nochk '장내 방송' index.html
+# ── 2026-12-13 3-10 · J-1205-07 «입력칸 커서» · CEO 16:13 대표님 «너가 직접 테스트해 봐» · 3-0 조사 1차 [CARET_FAB_GAP_1213]
+#   폰(680 이하)에서 떠 있는 단추 줄(.me-fab-stack · [RAIL_LOCKED] 손대지 않음)이 입력칸 오른쪽 끝을 덮던 것 → 칸 쪽 오른쪽 여백 44px(신청서 · 마이페이지)
+chk 'CARET_FAB_GAP_1213' inquiry.html 1
+chk 'CARET_FAB_GAP_1213' mypage.html 1
+chk 'CARET_FAB_GAP_TA_1213' inquiry.html 1
+chk '@media(max-width:680px){.story-textarea{padding-right:30px}.story-count{right:30px}}' inquiry.html 1
+chk 'CARET_FAB_GAP_TA_1213' scripts/audit/caret-fab-gap.mjs 1
+chk '@media(max-width:680px){.field input:not(\[type=checkbox\]):not(\[type=radio\]):not(\[type=date\]):not(\[type=hidden\]){padding-right:44px}}' inquiry.html 1
+chk '@media(max-width:680px){.field input:not(\[type=checkbox\]):not(\[type=radio\]):not(\[type=date\]):not(\[type=hidden\]){padding-right:44px}}' mypage.html 1
+chk 'CARET_FAB_GAP_1213' scripts/audit/caret-fab-gap.mjs 1
+if command -v node >/dev/null 2>&1; then _cf=$(node scripts/audit/caret-fab-gap.mjs 2>&1); _cfr=$?
+  case "$_cfr" in
+    0) echo 'ok caret-fab-gap: 폰 입력칸 글 자리가 단추 줄 앞에서 끝남' ;;
+    1) echo 'FAIL caret-fab-gap: 폰 입력칸 글 자리가 떠 있는 단추 줄 밑으로 들어간다 — node scripts/audit/caret-fab-gap.mjs'; printf '%s\n' "$_cf" | grep -E '^FAIL' | sed 's/^/    | /'; fail=1 ;;
+    *) echo 'ok caret-fab-gap: 화면은 재지 못했습니다(브라우저 없음)' ;;
+  esac
+  node scripts/audit/caret-fab-gap.mjs --selftest >/dev/null 2>&1; _cfs=$?
+  if [ "$_cfs" = 1 ]; then echo 'FAIL caret-fab-gap --selftest: 여백을 걷어도 빨강을 못 냈다(죽은 검사)'; fail=1; fi   # 2 = 브라우저 없음(재지 못함) · ★if 꼴 — «A && B» 로 쓰면 이 블록이 파일 끝이라 스크립트 끝 상태가 1이 된다
+fi
+chk '<script src="/assets/mc-mode.js"></script><!-- .HOME_VOICE_MC_1213' index.html 1   # ★[HOME_VOICE_MC_1213 2-0 17:12] 홈 끝 문장이 ME_MC.ON 을 따르려면 mc-mode.js 가 «안내 목소리» 인라인보다 먼저 실려야 한다
