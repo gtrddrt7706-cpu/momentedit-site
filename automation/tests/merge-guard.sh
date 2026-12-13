@@ -5116,11 +5116,17 @@ chk 'PREP_MAP_B_1213' scripts/audit/video-umbrella.mjs 5   # 새 줄 모양(줄 
 # ★★[PREP_MAP_B_1213 2026-12-13 CEO 22:41 B 확정 · 2-0 22:45 통과] 예식 준비 목록 새 꼴 — 보이는 줄(7일 안 · 지난 줄 · 먼 날은 가장 가까운 마감 하나) · «나머지 n개 보기» · «끝난 일 n» · 이름 + 날짜만 + 꼬리 · 단추 없음(줄 전체) · 줄 밑 설명은 안쪽 첫 줄 · 반주 줄은 준비 체크 안 · NOW 날짜만 · 스냅 꼬리 없음 · 실화면 scripts/audit/prep-map.mjs
 chk 'PREP_MAP_B_1213' mypage.html 18
 chk "function _pmRowH(o){" mypage.html 1
-chk "function _pmFoldBtn(id, ctl, open, lb){" mypage.html 1
+chk "function _pmFoldBtn(id, ctl, open, lb, olb){" mypage.html 1
 chk 'PREP_MAP_B_1213 3-0 22:53 ①' mypage.html 1           # 먼 날 = 가장 가까운 마감 줄 하나 · 나머지 접기
 chk 'PREP_MAP_B_1213 3-0 23:25 ①' mypage.html 1           # 보이는 줄 차례는 그 줄 날짜로(날짜가 지난 줄만 맨 아래)
 nochk '\.pm-late \.pm-dt{' mypage.html                   # 3-0 23:25 ② 지난 줄 날짜 굵기 · 색 바꾸지 않는다(구분은 꼬리만)
-chk "<i class=\"pt-ar\" aria-hidden=\"true\"></i></button>'; }   // ★\[PREP_MAP_B_1213 3-0 23:25 ③\]" mypage.html 1   # 접기 꺾쇠 = [FOLD_CHEVRON] .pt-ar · 펼치면 «접기»
+chk "<i class=\"pt-ar\" aria-hidden=\"true\"></i></button>'; }   // ★\[PREP_MAP_B_1213 3-0 23:25 ③ · 23:47 ②\]" mypage.html 1   # 접기 꺾쇠 = [FOLD_CHEVRON] .pt-ar · 펼치면 «나머지 접기» / «끝난 일 접기»
+chk "_pmMoreOpen, '나머지 '+_pmRestN+'개 보기', '나머지 접기')" mypage.html 1   # ★[PREP_MAP_B_1213 3-0 23:47 ②] 두 묶음 이름 짝
+chk "_pmDoneOpen, '끝난 일 '+_pmDone.length+'개 보기', '끝난 일 접기')" mypage.html 1
+chk "_ritRow.tail='순서 마감 지남'; _ritRow.note=true;" mypage.html 1   # ★[PREP_MAP_B_1213 3-0 23:47 ①] 순서 마감만 지남 = 금빛 점 + 옅은 글([NOTE_DOT]) · 진사는 «● 지남»에만
+chk '.pm-dot.pm-dot-n{background:var(--gold)}' mypage.html 1
+nochk "'순서 지남'" mypage.html   # 옛 꼬리 · «순서 확정»도 쓰지 않는다(순서를 안 끝낸 분께 사실과 다름)
+nochk "'순서 확정'" mypage.html
 chk "function _pmDueTxt(ymd){ return _pmMd(ymd); }" mypage.html 1   # NOW 둘째 줄 날짜만
 nochk "function _pmDue(ymd)" mypage.html                  # 옛 «…까지 · D-n» 날짜 줄
 nochk "_pmC('" mypage.html                                # 옛 목록 줄 밑 안심 말
