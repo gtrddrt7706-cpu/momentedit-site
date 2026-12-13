@@ -992,12 +992,11 @@ body.snp-open #mpToast{bottom:calc(var(--snp-toast-b,34px) + env(safe-area-inset
 .pm-row{display:grid;grid-template-columns:auto 1fr auto auto;column-gap:8px;align-items:center;width:100%;min-height:56px;margin:0;padding:8px 0;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}   /* ★[PREP_MAP_LINE_1214 CEO 00:37 · 3-0 00:43 ①] 한 줄 = 이름(5em) | 빈 칸 | 코멘트 | 날짜 · 모든 줄 56 · 세로 가운데 · 두 번째 줄 없음 */
 #mp_production .pm-list{max-width:560px;margin-left:auto;margin-right:auto}   /* PC 목록 최대 560 가운데(폰은 그대로 꽉) */
 .pm-row:focus-visible,.pm-fold:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
-.pm-nm{grid-column:1;position:relative;display:flex;justify-content:space-between;width:5em;white-space:nowrap;font-family:var(--serif-ko);font-size:16px;font-weight:500;line-height:1.5;color:var(--accent)}   /* ② 이름 칸 5em · 글자 고르게 */
-.pm-nm.pm-nm-long{width:auto;justify-content:flex-start}
+.pm-nm{grid-column:1;min-width:5em;text-align:left;white-space:nowrap;font-family:var(--serif-ko);font-size:16px;font-weight:500;line-height:1.5;color:var(--accent)}   /* ② 이름 = 왼쪽 정렬 · 칸 5em 기준(길면 늘어남) · 원래 띄어쓰기 */
 .pm-tl{grid-column:3;font-family:var(--sans);font-size:12px;font-weight:400;letter-spacing:.01em;line-height:1.5;color:var(--light);white-space:nowrap}   /* ③ 코멘트 = 날짜 바로 왼쪽 · 옅은 글 */
 .pm-tl-late{color:var(--seal);font-weight:500}   /* «…지남»만 진사 */
 .pm-dt{grid-column:4;font-family:var(--sans);font-size:13px;font-weight:400;line-height:1.5;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}   /* ④ 날짜 오른쪽 끝 · 모든 줄 같은 색 */
-.pm-row.pm-sub{min-height:44px;padding-left:12px}.pm-sub .pm-nm{font-size:14px;width:68px}   /* 이름 오른쪽 끝을 위 줄(80px)과 맞춘다(들여쓰기 12px) */
+.pm-row.pm-sub{min-height:44px;padding-left:12px}.pm-sub .pm-nm{font-size:14px}   /* 들여쓰기 12px */
 .pm-fold{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0;padding:0;border:0;border-top:.5px solid var(--gold);border-radius:0;background:none;font-family:var(--sans);font-size:13px;color:var(--sub);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pm-fold .pt-ar{margin-left:2px}   /* ★[PREP_MAP_B_1213 ③] 꺾쇠는 [FOLD_CHEVRON] .pt-ar 한 벌(열리면 [aria-expanded=true]>.pt-ar 가 위로 돌린다) */
 .pm-box[hidden]{display:none}.pm-box{padding-top:8px}
@@ -12866,7 +12865,7 @@ function _pmYmd(wed, n){ var m=String(wed||'').match(/^(\d{4})-(\d{2})-(\d{2})/)
 function _pmMd(ymd){ var m=String(ymd||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return ''; return (+m[2])+'월 '+(+m[3])+'일('+'일월화수목금토'.charAt(new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).getUTCDay())+')'; }
 function _pmLeft(ymd){ try{ return ymd?_kstDdayOf(ymd):null; }catch(e){ return null; } }
 /* ★[PREP_MAP_B_1213] 예식 준비 한 줄 — <button> 하나(줄 전체 누름 · 44px 이상) · 이름 칸 고정 · 날짜만 · 꼬리 한 칸 */
-function _pmNmH(nm){ var ch=Array.from(String(nm||'').replace(/\s+/g,'')); return '<span class="pm-nm'+(ch.length>5?' pm-nm-long':'')+'" data-nm="'+escapeHtml(nm)+'"><span class="sr-only">'+escapeHtml(nm)+'</span>'+ch.map(function(c){ return '<span aria-hidden="true">'+escapeHtml(c)+'</span>'; }).join('')+'</span>'; }   // ★[PREP_MAP_ALIGN_1214 CEO 00:21 · 3-0 00:29 ①] 이름 균등 배분 — 글자마다 한 칸(빈칸 · «·» 양옆 빈칸은 붙임) · 읽기 프로그램엔 원래 이름(sr-only) · 5자 넘으면 칸 없이 왼쪽부터
+function _pmNmH(nm){ return '<span class="pm-nm" data-nm="'+escapeHtml(nm)+'">'+escapeHtml(nm)+'</span>'; }   // ★[PREP_MAP_LINE_1214 CEO 01:10 · 3-0 01:13] 이름은 원래 띄어쓰기 그대로 · 왼쪽 정렬(균등 배분 · 글자 칸 · 빈칸 붙이기는 걷었다 · 되살리지 말 것) · 세로선 = 이름 왼쪽 끝 + 날짜 오른쪽 끝
 var PM_TL=['순서 마감','글 마감','순서 지남','반주 음원','영상 없음','지남'];   // ★[PREP_MAP_LINE_1214 CEO 00:37 · 3-0 00:43 ③] 코멘트는 이 한 벌만(2~4자) · 밖의 말은 비운다 · «…지남»만 진사
 function _pmRowH(o){ var late=!!o.late, dt=o.ymd?_pmMd(o.ymd):'', tl=(PM_TL.indexOf(o.tail)>-1)?o.tail:''; return '<button type="button" class="pm-row'+(late?' pm-late':'')+(o.cls?' '+o.cls:'')+'" id="'+o.id+'"'+(o.attr||'')+'>'+_pmNmH(o.nm)+'<span class="pm-tl'+(/지남$/.test(tl)?' pm-tl-late':'')+'">'+escapeHtml(tl)+'</span><span class="pm-dt">'+escapeHtml(dt)+'</span></button>'; }   // ★[PREP_MAP_LINE_1214] 한 줄 = 이름 ··· 코멘트 날짜 · 점(.pm-dot · .prh-dot) 없음
 function _pmLeadH(t){ return '<p class="pm-lead">'+escapeHtml(t)+'</p>'; }   // ★[PREP_MAP_B_1213] 목록 줄 밑 설명 → 눌러 들어간 화면 첫 줄(청첩장 · 예식 후 식사 · 가족 · 친구 스냅 · 좌석 · 음료 지남)
