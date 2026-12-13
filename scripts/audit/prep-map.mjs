@@ -150,6 +150,7 @@ for (const R of OUT) {
   const ritN = ALL(R).filter((g) => g.nm === '식순').length;
   if ([20, 8, 5].indexOf(R.D) > -1) ok(`⑥ ${tag} 식순 줄 하나 · 코멘트 단계 «${(X.V.concat(X.rest).find((x) => x.nm === '식순') || {}).tail || '(끝남)'}» (3-0 00:45)`, ritN === 1 && (find(R, '식순') || {}).tl === ((X.V.concat(X.rest).find((x) => x.nm === '식순') || {}).tail || ''), ritN + ' ' + JSON.stringify(find(R, '식순')));
   if (R.D === 8) ok(`⑥ ${tag} D-8 «영상 없음» 0 (계약 3조 ② · D-7 지난 뒤에만)`, !ALL(R).some((g) => g.tl === '영상 없음'), JSON.stringify(ALL(R).map((g) => g.tl)));
+  for (const r of R.geo.hh) if (r.tl && !r.dt) ok(`⑥ ${tag} ${r.nm} 날짜 없는 줄 코멘트 «${r.tl}» 오른쪽 끝 = 날짜 끝선 (3-0 01:31)`, R.geo.dx.length === 1 && Math.abs(r.tlR - R.geo.dx[0]) <= 1, r.tlR + ' vs ' + JSON.stringify(R.geo.dx));
   ok(`⑥ ${tag} 점(.pm-dot · .prh-dot) 0개`, R.geo.dots === 0, String(R.geo.dots));
   if (R.W >= 1000) ok(`⑥ ${tag} PC 목록 최대 560 · 가운데`, R.geo.lw && R.geo.lw.w === 560 && Math.abs(R.geo.lw.l - R.geo.lw.rr) <= 1, JSON.stringify(R.geo.lw));
   ok(`③ ${tag} 날짜는 모든 줄 같은 굵기 · 같은 색(지남 구분은 꼬리만 · 3-0 23:25 ②)`, R.geo.dtW.length <= 1, JSON.stringify(R.geo.dtW));

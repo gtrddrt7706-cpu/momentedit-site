@@ -5140,6 +5140,7 @@ chk "o.doneTail='영상 없음'; } }" mypage.html 1   # 계약 3조 ② D-7 지�
 chk "tail:(_prhN.id==='mr'?'반주 음원':'')" mypage.html 2
 nochk "nm:'식순 글'" mypage.html
 nochk "nm:'가족 · 친구 스냅'" mypage.html   # 이름은 PM_SNAP_NM 한 곳
+chk '.pm-row.pm-nodt .pm-tl{grid-column:3/5;justify-self:end}' mypage.html 1   # 3-0 01:31 날짜 없는 줄 코멘트도 날짜 끝선
 nochk '.pm-row.pm-2l' mypage.html   # 두 줄 판(00:29)은 멈췄다 · 되살리지 말 것
 chk '#mp_production .pm-list{max-width:560px;margin-left:auto;margin-right:auto}' mypage.html 1
 nochk 'class="pm-dot' mypage.html   # 꼬리 점 없음(«지남»만 진사 글자색)
