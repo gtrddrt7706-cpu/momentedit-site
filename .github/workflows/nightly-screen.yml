@@ -215,7 +215,9 @@ jobs:
           [ -n "$say" ] || { echo "✗ 만든 쪽이 몇 개를 심었는지 안 적었다 — 그 줄이 없으면 이 검사는 기대값이 없다"; cat /tmp/실청_빌드.log; exit 1; }
           old=$(echo "$say" | grep -o '기존 [0-9]*' | grep -o '[0-9]*')
           new=$(echo "$say" | grep -o '새 [0-9]*'  | grep -o '[0-9]*')
-          n=$(grep -o 'data:audio/mpeg' "$f" | wc -l)
+          # ★[NIGHT_LISTEN_COUNT_1213] 판은 소리를 <script type="text/plain" id="snd_…">base64</script> 로 싣고 data: 머리는 틀 때 한 번만 붙인다(build-listen-all sndOf) —
+          #   옛 셈(data:audio/mpeg 글자 수)은 늘 1이라 12/09 부터 매일 밤 «420개와 1개가 다르다»로 붉었다. 속이 찬 snd_ 칸을 센다.
+          n=$(grep -oE 'id="snd_[^"]+">[A-Za-z0-9+/]' "$f" | wc -l)
           echo "$say"
           echo "판에 실제로 박힌 소리 $n개 ($(du -h "$f" | cut -f1))"
           [ "$n" -eq $((old + new)) ] || { echo "✗ 심었다고 말한 $((old + new))개와 판에 박힌 $n개가 다르다 — 심는 중에 조용히 샜다"; exit 1; }
