@@ -26195,7 +26195,8 @@ chk '순서마다 미리 준비한 목소리가 하객께 다음 순서를 알�
 chk '<li>입장</li><li>혼인 서약</li><li>성혼 선언</li><li>부모님께 인사</li>' index.html 1
 chk 'data-faq-open="faq-mc"' index.html 1
 chk 'id="faq-mc"' index.html 1
-chk '<strong>미리 준비한 안내 목소리</strong>' index.html 1
+chk '<strong>미리 준비한 안내 목소리</strong>로 진행하고' index.html 1
+nochk '안내 목소리</strong>으로' index.html
 chk '기본은 미리 준비한 안내 목소리로' index.html 1
 chk '기본은 미리 준비한 안내 목소리로' assets/advisor-kb.js 2
 nochk '기본은 미리 준비한 안내 음성으로' assets/advisor-kb.js
