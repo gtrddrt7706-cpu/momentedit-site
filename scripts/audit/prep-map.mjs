@@ -25,6 +25,7 @@ const { G, world } = openWorld();
 G.jsonOut = (o) => ({ __out: o });
 const BASE = { 신랑이름: '김하늘', 신부이름: '이바다', 상품타입: '시그니처', 개인코드: 'ME-TEST', 동의기록: '{}', 계약상태: '서명완료', 계약서명일시: '2026-10-14 10:00', 계약총액: 3300000, 현재단계: '제작중', 입금상태: '확인', 중도금상태: '확인' };
 const RIT = { _v: 3, summary: { course: '담백', count: 7, min: '약 21분', flow: [] }, S: { course: 'open', on: { prevideo: 1, vow: 1, song: 1 } } };
+const RIT_MID = { _v: 3, summary: RIT.summary, S: { course: 'open', on: { prevideo: 1, vow: 1, song: 1, midvid: 1 }, midLen: '4' } };   // [PREP_MAP_MID_PAST_1213] 식중 영상을 담은 분
 const plus = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const W7 = '일월화수목금토';
@@ -35,16 +36,19 @@ function setWorld(c) {
   world(Object.assign({}, BASE, { 예식일: c.wed }), { 상태: '확정', 입금확인: '확인', 선택날짜: c.wed, 선택시간: '14:00', 토큰: 'BT1' });
   const ref = G.findCustomerByCode('ME-TEST'); G.resolveSession = () => ({ ok: true, row: ref });
   const d = G.handleGetMyState({ token: 't' });
-  G.handleSaveProductionTrack({ token: 't', track: 'ritual', draft: RIT, done: false, rev: (d.production.trackRevs || {}).ritual || d.production.rev });
+  G.handleSaveProductionTrack({ token: 't', track: 'ritual', draft: c.mid ? RIT_MID : RIT, done: false, rev: (d.production.trackRevs || {}).ritual || d.production.rev });
 }
 function patch(out, c) { const p = out && out.production; if (!p) return out;
   p.prevideo = { up: true, kind: 'pre', st: '', d: null, consent: true, conf: null, due: plus(c.wed, -7), wed: c.wed };
-  p.midvideo = { up: true, kind: 'mid', st: '', on: false, len: 0, due: plus(c.wed, -7), wed: c.wed };
+  p.midvideo = c.mid ? { up: true, kind: 'mid', st: '', d: null, consent: true, conf: null, on: true, len: 4, due: plus(c.wed, -7), wed: c.wed } : { up: true, kind: 'mid', st: '', on: false, len: 0, due: plus(c.wed, -7), wed: c.wed };
+  if (c.pvDone) p.prevideo.st = 'done';
   if (c.inv) { p.tracks = Object.assign({}, p.tracks, { invitation: '완료' }); p.invitation = Object.assign({}, p.invitation, { status: '완료' }); }
   return out; }
 const CASES = [];
 for (const D of [150, 90, 20, 8, 5, 1]) CASES.push({ D, inv: false, shot: true });
 CASES.push({ D: 2, inv: false });   // [PREP_MAP_INV_LATE_1213] 마감이 다 지난 예식 이틀 전
+CASES.push({ D: 5, inv: true, mid: true, pvDone: true, tag: 'midpast' });   // [PREP_MAP_MID_PAST_1213] 식전 확정 · 식중 지남 → 묶음 머리 «지났어요 …»
+CASES.push({ D: 10, inv: true, mid: true, pvDone: true, tag: 'midopen' });   // 짝: 식중 기한 전 → 날짜 줄
 for (const D of [15, 14, 13, 10, 9, 8, 7, 6, 4, 3, 2]) CASES.push({ D, inv: true });
 for (const c of CASES) c.wed = plus(today, c.D);
 const PORT = 8600 + Math.floor(Math.random() * 90);
@@ -70,7 +74,7 @@ try {
       const lb = document.querySelector('.now .now-label');
       return { rows, lb: t(lb), head: t(document.getElementById('mp_nowHead')), sub: t((document.getElementById('mp_nowSub') || document).querySelector('.ln-bal') || document.getElementById('mp_nowSub')).replace(/\u2060/g, ''), over: document.documentElement.scrollWidth - document.documentElement.clientWidth, seatHint: /좌석·음료 먼저 하기|좌석·음료를 먼저 마치면|지금 결제하셔도 돼요\. 인원이 늘어도/.test(document.body.innerText), balCard: /잔금 · [0-9,]+원/.test(document.body.innerText), seatDoneHint: (() => { try { const d = window._mpStateD, pr = d && d.production; if (!pr || typeof _finalGateHtml !== 'function') return 'none'; const keep = pr.tracks; pr.tracks = Object.assign({}, keep, { seat: '완료' }); const h = _finalGateHtml(false); pr.tracks = keep; return /좌석·음료 먼저 하기/.test(h) && /지금 결제하셔도 돼요/.test(h); } catch (e) { return 'err ' + e.message; } })() };
     });
-    R.D = c.D; R.W = W; R.inv = c.inv; R.errs = errs; OUT.push(R);
+    R.D = c.D; R.W = W; R.inv = c.inv; R.tag = c.tag || ''; R.errs = errs; OUT.push(R);
     if (SHOTS && c.shot) { fs.mkdirSync(SHOTS, { recursive: true });
       await page.evaluate(() => { const s = document.createElement('style'); s.textContent = 'body,section,.reveal{opacity:1!important;content-visibility:visible!important}'; document.head.appendChild(s); const n = document.querySelector('.now'); if (n) n.scrollIntoView({ block: 'start' }); });
       const el = await page.$('#mp_production'); const now = await page.$('.now');
@@ -82,6 +86,8 @@ try {
 const at = (D, W = 390) => OUT.find((r) => r.D === D && r.W === W && (D >= 20 || D === 8 || D === 5 || D === 1 ? true : true));
 const row = (R, nm) => (R.rows.find((x) => x.nm.indexOf(nm) === 0) || {}).sub;
 for (const R of OUT) {
+  if (R.tag === 'midpast') { ok(`② D-5 식중 영상 지남(식전 확정) → 상영 영상 «지났어요 · 스튜디오에 문의해 주세요» [PREP_MAP_MID_PAST_1213]`, row(R, '상영 영상') === '지났어요 · 스튜디오에 문의해 주세요', row(R, '상영 영상')); continue; }
+  if (R.tag === 'midopen') { ok(`② D-10 식중 영상 기한 전 → 상영 영상 날짜 줄(짝)`, row(R, '상영 영상') === dueOf(plus(today, 10), 7, 10), row(R, '상영 영상')); continue; }
   if (R.D <= 1) ok(`③ D-${R.D} ${R.W} 내일 · 오늘은 옛 머리 그대로(이름표 NOW)`, R.lb === 'NOW' && R.head === '내일 뵈어요', `${R.lb} / ${R.head} / ${R.sub}`);
   const tag = `D-${R.D} ${R.W}`;
   ok(`④ ${tag} 가로 넘침 0 · 쪽 오류 0`, R.over <= 0 && !R.errs.length, R.over + ' ' + R.errs.join(' | '));

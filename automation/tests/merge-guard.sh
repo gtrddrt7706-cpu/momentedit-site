@@ -5102,6 +5102,8 @@ chk 'PREP_MAP_SEAT_PAST_1213' mypage.html 1           # 3-0 19:26 ① 좌석 · 
 chk 'PREP_MAP_INV_LATE_1213' mypage.html 1            # 3-0 19:26 ② 예식 7일 안 · 7일 안 마감 없음이면 «청첩장부터» 대신 옛 머리
 chk 'PREP_MAP_SEAT_PAST_1213' scripts/audit/prep-map.mjs 1
 chk 'PREP_MAP_INV_LATE_1213' scripts/audit/prep-map.mjs 2
+chk 'PREP_MAP_MID_PAST_1213' mypage.html 1            # 3-0 19:31 ⓑ 식중 영상 지남 = «지났어요 · 스튜디오에 문의해 주세요»(«영상 없이 진행돼요»는 식전 몫)
+chk 'PREP_MAP_MID_PAST_1213' scripts/audit/prep-map.mjs 2
 chk 'PREP_MAP_1213' scripts/audit/prep-order.mjs 2
 chk 'PREP_MAP_1213' scripts/audit/video-umbrella.mjs 4
 if command -v node >/dev/null 2>&1; then _pm=$(node scripts/audit/prep-map.mjs 2>&1); _pmr=$?
