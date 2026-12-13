@@ -5130,7 +5130,9 @@ chk "function _pmNmH(nm){ return '<span class=\"pm-nm\" data-nm=\"'+escapeHtml(n
 chk "var PM_TL=\['순서 마감','글 마감','순서 지남','반주 음원','영상 없음','확인 필요','다시 확정','지남'\];" mypage.html 1   # 3-1 01:47 · 3-0 (가) 손님 할 일 신호 둘
 chk "var _prepHtml=_pmVis.map(_pmH).join('')+(_pmCfStale?_pmCfRowH:'')" mypage.html 1   # 다시 확정이면 확인서 줄은 보이는 줄
 chk "else if(r.late || r.vis || (l!=null && l<=7)) _pmVis.push(r);" mypage.html 1   # 영상 확인 필요면 보이는 줄
-chk '.pm-tl-do{color:var(--text)}' mypage.html 1   # 3-0 01:48 코멘트 색 세 단계(알아 두기 · 하실 일 · 지남)
+chk '.pm-tl-do{color:var(--text)}' mypage.html 1
+chk "_pmAdd(PM_RIT_NM+' 순서 정하기', _pmR14); else _pmAdd(PM_RIT_NM+' 글 보내기', _pmYmd(_pmW, 7)); }" mypage.html 1   # 3-0 02:08 NOW 는 할 일 칸 · 동사 그대로
+nochk '_pmAdd(PM_RIT_NM, ' mypage.html   # 3-0 01:48 코멘트 색 세 단계(알아 두기 · 하실 일 · 지남)
 chk "var PM_RIT_NM='식순', PM_SNAP_NM='사진 구도';" mypage.html 1
 chk '.pm-row{display:grid;grid-template-columns:auto 1fr auto auto;column-gap:8px;align-items:center;width:100%;min-height:56px;' mypage.html 1
 chk '.pm-nm{grid-column:1;min-width:5em;text-align:left;white-space:nowrap;' mypage.html 1   # CEO 01:10 이름 왼쪽 정렬 · 원래 띄어쓰기

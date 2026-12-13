@@ -4741,7 +4741,7 @@ function renderMyPage(d){
            이름은 2-0 확인 여덟 개 그대로 · 날짜는 목록과 같은 셈(_pmYmd · _kstDdayOf) · 지난 결제(기한 넘김)는 옛 결제 갈래가 그대로 말한다 · 검사 scripts/audit/prep-map.mjs */
       var _pmC = [], _pmW = (_pdn.base && _pdn.base.weddingDate) || '';
       var _pmAdd = function (nm, ymd) { var l = _pmLeft(ymd); if (l != null && l >= 0) _pmC.push({ nm: nm, ymd: ymd, l: l }); };
-      if (_tk.ritual !== '완료') { var _pmR14 = _pmYmd(_pmW, 14); var _pmL14 = _pmLeft(_pmR14); if (_pmL14 != null && _pmL14 >= 0) _pmAdd(PM_RIT_NM, _pmR14); else _pmAdd(PM_RIT_NM, _pmYmd(_pmW, 7)); }   /* [PREP_MAP_LINE_1214] NOW 도 목록과 같은 이름 */
+      if (_tk.ritual !== '완료') { var _pmR14 = _pmYmd(_pmW, 14); var _pmL14 = _pmLeft(_pmR14); if (_pmL14 != null && _pmL14 >= 0) _pmAdd(PM_RIT_NM+' 순서 정하기', _pmR14); else _pmAdd(PM_RIT_NM+' 글 보내기', _pmYmd(_pmW, 7)); }   /* ★[PREP_MAP_LINE_1214 3-0 02:08] NOW 는 할 일 칸이라 동사 그대로(«식순 순서 정하기» · «식순 글 보내기») · 이름은 PM_RIT_NM 한 곳 */
       if (_tk.seat !== '완료') _pmAdd('좌석 · 음료 정하기', _pmYmd(_pmW, 9));
       if (_pmPvC) _pmAdd('식전 영상 보내기', _pvN.due);
       if (_pmMvC) _pmAdd('식중 영상 보내기', _mvN.due);

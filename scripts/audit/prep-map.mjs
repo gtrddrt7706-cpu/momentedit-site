@@ -176,7 +176,7 @@ for (const R of OUT) {
   if (R.tag) continue;
   if (R.D <= 1) { ok(`⑥ ${tag} 내일 · 오늘은 옛 머리 그대로(이름표 NOW)`, R.lb === 'NOW' && R.head === '내일 뵈어요', `${R.lb} / ${R.head} / ${R.sub}`); continue; }
   const C = []; const add = (nm, n) => { if (R.D - n >= 0) C.push({ nm, l: R.D - n, n }); };
-  if (R.D >= 14) add('식순', 14); else add('식순', 7);   // [PREP_MAP_LINE_1214] NOW 도 목록과 같은 이름
+  if (R.D >= 14) add('식순 순서 정하기', 14); else add('식순 글 보내기', 7);   // [PREP_MAP_LINE_1214 3-0 02:08] NOW 는 동사 그대로 · 이름 «식순»
   add('좌석 · 음료 정하기', 9); add('식전 영상 보내기', 7); add('축가 반주 음원 올리기', 3);
   C.sort((a, b) => a.l - b.l); const near = C[0];
   if (near && near.l <= 7) ok(`⑥ ${tag} NOW = 7일 안 마감 «${near.nm}» + 날짜만 «${md(plus(wed, -near.n))}»`, R.lb === '지금 할 일' && ((R.head === near.nm && R.sub === md(plus(wed, -near.n))) || (R.head === '잔금' && /\d+월 \d+일\(.\)$/.test(R.sub))), `${R.lb} / ${R.head} / ${R.sub}`);
