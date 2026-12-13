@@ -62,6 +62,9 @@ const j = sw.reduce((b, x, k) => (/^05_entry-A_/.test(x.id) && sylOf(x.text) > s
 }
 const bad = path.join(T, 'bad'); lay(bad, sw);
 const r2 = run(bad, path.join(T, 'out2')), o2 = r2.stdout + r2.stderr;
-ok('② 이름 차례가 대장과 다르면 종전대로 r < 0.85 에서 멈춘다(안전망 그대로)', r2.status === 1 && /순서가 어긋난 것으로 보입니다/.test(o2), (o2.match(/순서 검증 · [^\n]*/) || [''])[0] + ' · exit ' + r2.status);
+/* ★[STAGE_ORDER_STOP_1213] [PAIR_NAME_FIRST_1023] 뒤로 이름이 있는데 대장과 안 맞는 폴더는 «순서 검증»까지 가기 전에 짝짓기에서
+   «어느 파트인지 못 정한 묶음»으로 먼저 멈춘다(이름이 반대를 말하면 r 이 이기지 못한다). 멈추는 것(종료 1)이 안전망이고 그 자리는 둘 중 하나다 —
+   옛 기대(«순서가 어긋난» 글 하나)만 보던 탓에 12/09 부터 야간 화면 검사 표에 빨강으로 찍혔다. 멈추지 않거나(종료 0) 다른 까닭으로 멈추면 여전히 빨강. */
+ok('② 이름 차례가 대장과 다르면 멈춘다(짝짓기 «못 정한 묶음» 또는 순서 검증 r < 0.85 · 안전망 그대로)', r2.status === 1 && (/순서가 어긋난 것으로 보입니다/.test(o2) || /어느 파트인지 못 정한 묶음이/.test(o2)), (o2.match(/순서 검증 · [^\n]*/) || [''])[0] + ' · exit ' + r2.status);
 fs.rmSync(T, { recursive: true, force: true });
 console.log(fail ? `\n결과 — 실패 ${fail}건` : '\n결과 — 전부 통과'); process.exit(fail ? 1 : 0);
