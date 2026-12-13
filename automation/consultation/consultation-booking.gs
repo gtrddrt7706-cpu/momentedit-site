@@ -2996,7 +2996,8 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
 /* ★★[ERR_CODE_GAS 2026-10-07 사장님 «스크린샷이나 고객이 알려 주는 오류 코드로 관리자가 어떤 문제인지 알 수 있게 · 전부 개선»]
    doPost 가 동작 이름을 쥐고(__ERR_ON) 실패 응답(ok:false)을 내보내기 직전 _errStamp(95_notify)가 코드를 붙이고 «오류기록» 시트에 남긴다.
    ★변수는 이 파일에 둔다 — 95_notify 를 아직 안 붙여넣은 판에서도 doGet 의 jsonOut 이 ReferenceError 로 죽지 않게(typeof 로 함수만 확인한다) */
-var __ERR_ON = false, __ERR_ACT = '', __ERR_TOK = '', __ERR_PROBE = false;   // [ERR_PROBE_QUIET] __ERR_PROBE
+var __ERR_ON = false, __ERR_ACT = '', __ERR_TOK = '';
+var __ERR_PROBE = false;   // [ERR_PROBE_QUIET 2026-12-13] 우리 확인 · 시험 표시(doPost 가 body.probe === 'quiet' 일 때 켬)
 function jsonOut(obj) { _gsr_();
   if (__ERR_ON && obj && obj.ok === false && typeof _errStamp === 'function') { try { obj = _errStamp(obj) || obj; } catch (_es) {} }   // [ERR_CODE_GAS]
   if (obj && obj._why !== undefined) delete obj._why;   // 내부 까닭은 고객에게 안 나간다(95_notify 를 안 붙인 판에서도)
