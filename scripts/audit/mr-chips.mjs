@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* ★★[MR_CHIPS_1129 2026-11-29 대표님 «추천대로»(DECISIONS_1128 · 11/29 10:52)] 입장 곡 «멘트 아래» 칩 셋 — 진짜 식순 화면(390 · 1280 · 스위치 ?mr=1)에서 손가락처럼 누른다.
-   A 곡을 올리면 입장 음악 칸 안 «멘트 아래» 칩 «원곡 그대로 · 가사 빼고 · 잔잔하게» · 처음엔 안 눌린 모양 · 칩 아래 «가사 빼고는 처음 한 번 67MB 정도 받아요 · 고르지 않으시면 원곡 그대로예요»
+   A 곡을 올리면 입장 음악 칸 안 «멘트 아래» 칩 «원곡 그대로 · 가사 빼고 · 잔잔하게» · 처음엔 안 눌린 모양 · 칩 아래 «반주만은 처음 한 번 67MB 정도 받아요 · 고르지 않으시면 그대로예요»
      «잔잔하게» → 눌린 모양 · 알림 «잔잔하게 흘러요» · 칩 아래 덧말 없음 · 이 순간 전체 듣기 → 반주를 끼웠고 교차 시작 = 하이라이트 − 0.3초 · 반주(①)는 모노(두 채널이 같다)
-   B «가사 빼고»(시험 일꾼 · 빠른 가짜 ③) → 칩 안 차오름(wfill wfp · --wp 가 오른다) · 칩 아래 «만드는 동안은 잔잔하게로 들려 드려요 · 그만두기» → 다 되면 알림 «가사를 뺐어요 · 들어 보세요» · «목소리가 조금 남을 수 있어요»
+   B «가사 빼고»(시험 일꾼 · 빠른 가짜 ③) → 칩 안 차오름(wfill wfp · --wp 가 오른다) · 칩 아래 «만드는 동안은 모노로 들려 드려요 · 그만두기» → 다 되면 알림 «반주를 만들었어요 · 들어 보세요» · «목소리가 조금 남을 수 있어요»
      구간 = 음악 시작 5초 앞 ~ 하이라이트 0.5초 뒤 · 이 순간 전체 듣기가 그 반주를 쓴다
    C 모델을 못 받으면(404 · 진짜 일꾼) → «이 기기에서는 만들지 못했어요 · 스튜디오가 대신 만들어 드려요 (코드 M6)» · 초안 mrf.st = 'studio'
-   D 그만두기 → 칩이 안 눌린 모양으로 · 알림 «가사 빼기를 그만뒀어요»
+   D 그만두기 → 칩이 안 눌린 모양으로 · 알림 «반주 만들기를 그만뒀어요»
    E 스위치를 끄면(?mr 없음) 칩 줄이 없다 [MR_SWITCH_1129]
    시험 곡은 여기서 만든다(합성 스테레오 · 가운데 440Hz + 옆 소리). 종료 코드 0 통과 · 1 실패 · 2 못 잼 */
 import os from 'node:os';
@@ -36,31 +36,31 @@ try{
 for(const W of [390,1280]){
   MODE='real'; let pg=await open(W,'?mr=1');
   const a0=await row(pg);
-  ok(`${W} A 칩 줄 «멘트 아래» · 셋 · 안 눌린 모양 · 누르기 전 한 줄(67MB)`, a0&&a0.gl==='멘트 아래'&&a0.chips.join('|')==='원곡 그대로:false|가사 빼고:false|잔잔하게:false'&&a0.note==='가사 빼고는 처음 한 번 67MB 정도 받아요 · 고르지 않으시면 원곡 그대로예요', a0);
+  ok(`${W} A 칩 줄 «멘트 아래» · 셋 · 안 눌린 모양 · 누르기 전 한 줄(67MB)`, a0&&a0.gl==='멘트 나올 때 음악'&&a0.chips.join('|')==='그대로:false|반주만:false|모노:false'&&a0.note==='반주만은 처음 한 번 67MB 정도 받아요 · 고르지 않으시면 그대로예요', a0);
   await pg.evaluate(()=>{ const r=document.querySelector('.ls-mu .ls-mr'); if(r) r.scrollIntoView({block:'center'}); }); await pg.waitForTimeout(300); SHOTS[W]=[await pg.screenshot()];
   await pg.click('.ls-mr [data-fk="mumr:soft"]'); await pg.waitForTimeout(300); const a1=await row(pg);
-  ok(`${W} A «잔잔하게» → 눌린 모양 · 알림 «잔잔하게 흘러요» · 칩 아래 덧말 없음`, a1.chips[2]==='잔잔하게:true'&&a1.toast==='잔잔하게 흘러요'&&a1.note===''&&a1.mr==='soft', a1);
+  ok(`${W} A «잔잔하게» → 눌린 모양 · 알림 «잔잔하게 흘러요» · 칩 아래 덧말 없음`, a1.chips[2]==='모노:true'&&a1.toast==='모노로 흘러요'&&a1.note===''&&a1.mr==='soft', a1);
   const sc=await scene(pg); const mono=await pg.evaluate(async()=>{ const m=await EntryMusic._mr.soft(); const L=m.buf.getChannelData(0), R=m.buf.getChannelData(1); let d=0; for(let i=0;i<L.length;i+=97) d=Math.max(d,Math.abs(L[i]-R[i])); return {d,sr:m.buf.sampleRate,o:m.o}; });
   ok(`${W} A 이 순간 전체 듣기 → 반주를 끼움 · 교차 시작 = 하이라이트 − 0.3초 · ① 은 모노(44.1kHz)`, sc.run&&sc.need&&Math.abs(sc.run.xs-(sc.need.H-0.3))<0.01&&mono.d<1e-6&&mono.sr===44100, {sc,mono});
   ok(`${W} A 화면 오류 없음`, pg.errs.length===0, pg.errs); await pg.ctx.close();
 
   MODE='fake'; DELAY=700; pg=await open(W,'?mr=1');
   await pg.click('.ls-mr [data-fk="mumr:ai"]'); await pg.waitForTimeout(150); const b0=await row(pg); await pg.waitForTimeout(800); const b1=await row(pg);
-  ok(`${W} B «가사 빼고» → 칩 안 차오름 · 진행이 오른다 · 칩 아래 «만드는 동안은 잔잔하게로 들려 드려요 · 그만두기» · 알림 «다른 순서를 보셔도 돼요»`, /wfill wfp/.test(b0.fill)&&b0.note.startsWith('만드는 동안은 잔잔하게로 들려 드려요 · 그만두기')&&b0.toast==='다른 순서를 보셔도 돼요'&&parseInt(b1.wp)>parseInt(b0.wp||'0'), {b0,b1});
+  ok(`${W} B «가사 빼고» → 칩 안 차오름 · 진행이 오른다 · 칩 아래 «만드는 동안은 모노로 들려 드려요 · 그만두기» · 알림 «다른 순서를 보셔도 돼요»`, /wfill wfp/.test(b0.fill)&&/^몇 분 걸려요 · 다른 순간 먼저 하셔도 돼요 · (받기 \d+% · )?만들기 \d+%만드는 동안은 모노로 들려 드려요 · 그만두기/.test(b0.note)   /* [MR_ROW_NAME_1130] 걸리는 시간 · 받기 % · 만들기 % */&&b0.toast==='다른 순서를 보셔도 돼요'&&parseInt(b1.wp)>parseInt(b0.wp||'0'), {b0,b1});
   await pg.evaluate(()=>{ const r=document.querySelector('.ls-mu .ls-mr'); if(r) r.scrollIntoView({block:'center'}); }); SHOTS[W].push(await pg.screenshot());
   await pg.waitForFunction(()=>EntryMusic._mr.mj().st==='done',null,{timeout:30000}).catch(()=>{}); await pg.waitForTimeout(200); const b2=await row(pg); const mj=await pg.evaluate(()=>{ const j=EntryMusic._mr.mj(), n=EntryMusic._mr.need(); return {st:j.st,a:j.a,b:j.b,dur:j.buf&&j.buf.duration,off:n.off,H:n.H}; });
-  ok(`${W} B 다 됨 → 알림 «가사를 뺐어요 · 들어 보세요» · «목소리가 조금 남을 수 있어요» + 시험 주소에서만 «받기 n초 · 만들기 n초»(MR_TEST_TIMER_1129) · 구간 = 음악 시작 5초 앞 ~ 하이라이트 0.5초 뒤`, b2.toast==='가사를 뺐어요 · 들어 보세요'&&/^목소리가 조금 남을 수 있어요 · 받기 \d+초 · 만들기 \d+초$/.test(b2.note)&&!/wfill/.test(b2.fill)&&Math.abs(mj.a-Math.max(0,mj.off-5))<0.01&&Math.abs(mj.b-(mj.H+0.5))<0.01, {b2,mj});
+  ok(`${W} B 다 됨 → 알림 «반주를 만들었어요 · 들어 보세요» · «목소리가 조금 남을 수 있어요» + 시험 주소에서만 «받기 n초 · 만들기 n초»(MR_TEST_TIMER_1129) · 구간 = 음악 시작 5초 앞 ~ 하이라이트 0.5초 뒤`, b2.toast==='반주를 만들었어요 · 들어 보세요'&&/^목소리가 조금 남을 수 있어요 · 받기 \d+초 · 만들기 \d+초$/.test(b2.note)&&!/wfill/.test(b2.fill)&&Math.abs(mj.a-Math.max(0,mj.off-5))<0.01&&Math.abs(mj.b-(mj.H+0.5))<0.01, {b2,mj});
   await pg.evaluate(()=>{ const r=document.querySelector('.ls-mu .ls-mr'); if(r) r.scrollIntoView({block:'center'}); }); SHOTS[W].push(await pg.screenshot());
   const sc2=await scene(pg); ok(`${W} B 이 순간 전체 듣기가 만든 반주를 쓴다(반주 원점 = 구간 처음)`, sc2.run&&Math.abs(sc2.run.o-mj.a)<0.01, sc2);
   // D 그만두기
   await pg.click('.ls-mr [data-fk="mumr:orig"]'); await pg.waitForTimeout(200); await pg.evaluate(()=>{ EntryMusic._mr.mj().buf=null; delete S.mu.mrf; }); DELAY=4000;
   await pg.click('.ls-mr [data-fk="mumr:ai"]'); await pg.waitForTimeout(400); await pg.click('.ls-mr [data-fk="mrstop"]'); await pg.waitForTimeout(300); const d1=await row(pg);
-  ok(`${W} D 그만두기 → 안 눌린 모양 · 알림 «가사 빼기를 그만뒀어요»`, d1.chips.join('|')==='원곡 그대로:false|가사 빼고:false|잔잔하게:false'&&d1.toast==='가사 빼기를 그만뒀어요'&&!d1.mr, d1);
+  ok(`${W} D 그만두기 → 안 눌린 모양 · 알림 «반주 만들기를 그만뒀어요»`, d1.chips.join('|')==='그대로:false|반주만:false|모노:false'&&d1.toast==='반주 만들기를 그만뒀어요'&&!d1.mr, d1);
   ok(`${W} B · D 화면 오류 없음`, pg.errs.length===0, pg.errs); await pg.ctx.close();
 
   MODE='m404'; pg=await open(W,'?mr=1');
   await pg.click('.ls-mr [data-fk="mumr:ai"]'); await pg.waitForFunction(()=>EntryMusic._mr.mj().st==='fail',null,{timeout:60000}).catch(()=>{}); await pg.waitForTimeout(200); const c1=await row(pg);
-  ok(`${W} C 모델을 못 받으면 «이 기기에서는 만들지 못했어요 · 스튜디오가 대신 만들어 드려요 (코드 M6)» · mrf.st studio`, c1.note.startsWith('이 기기에서는 만들지 못했어요 · 스튜디오가 대신 만들어 드려요 (코드 M6)')&&c1.mrf&&c1.mrf.st==='studio'&&c1.chips[1]==='가사 빼고:true', c1);
+  ok(`${W} C 모델을 못 받으면 «이 기기에서는 만들지 못했어요 · 스튜디오가 대신 만들어 드려요 (코드 M6)» · mrf.st studio`, c1.note.startsWith('이 기기에서는 만들지 못했어요 · 스튜디오가 대신 만들어 드려요 (코드 M6)')&&c1.mrf&&c1.mrf.st==='studio'&&c1.chips[1]==='반주만:true', c1);
   await pg.evaluate(()=>{ const r=document.querySelector('.ls-mu .ls-mr'); if(r) r.scrollIntoView({block:'center'}); }); SHOTS[W].push(await pg.screenshot()); await pg.ctx.close();
 
   MODE='real'; pg=await open(W,'?mr=0'); const e0=await row(pg); ok(`${W} E 스위치 끔(?mr=0 · [MR_ALL_ON_1130] 기본은 켬) → 칩 줄 없음`, e0===null, e0); await pg.ctx.close();
