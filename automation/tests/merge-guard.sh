@@ -25814,6 +25814,7 @@ chk "var PCK_ON = !GUEST && MODE === 'console' && QS.get('pck') === '1';" consol
 chk "  if (pckGate()) return;   // \[CON_PRECHECK_1205\]" console.html 1
 chk "\$('#pckGo').disabled = !all;" console.html 1   # 보이는 줄이 다 ✔ 일 때만
 chk 'CON_PRECHECK_1205' scripts/audit/con-prep.mjs 1
+chk 'CON_PREP_CI_WAIT_1213' scripts/audit/con-prep.mjs 2   # [12/13 야간 빨강] 느린 실행기 — 40초 소리가 흐르는 큐까지 기다린 뒤 잰다 · CP_SLOW 로 깨 보기
 chk "{ name: i, tests: '[^']*con-prep" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/con-prep.mjs >/dev/null 2>&1; _cp=$?; if [ "$_cp" = 1 ]; then echo 'FAIL con-prep: 당일 콘솔 현장 준비 셋(남은 시간 · 서서히 줄이기 · 예식 전 점검)이 깨졌습니다 — node scripts/audit/con-prep.mjs [CON_REMAIN_1205 · CON_FADE_BTN_1205 · CON_PRECHECK_1205]'; fail=1; fi; fi
 # ★[GBED_ON_OPEN_1213 2026-12-13 6-0 · 3-10 BGM_PLAYED_1213] 고객 미리 듣기 — 고른 곡이 aBgm2 · aBgm3 에서 흐르면 고지 줄(#gBed)을 곡을 연 자리(fin · BED.on = nx 뒤)에서 세운다
