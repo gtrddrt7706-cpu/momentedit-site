@@ -13,6 +13,7 @@ import fs from 'node:fs'; import path from 'node:path'; import http from 'node:h
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const CON = process.env.CP_CON ? path.resolve(process.env.CP_CON) : '';
+const SLOW = +process.env.CP_SLOW || 0;
 const SHOT = process.env.CP_SHOT ? path.resolve(process.env.CP_SHOT) : '';
 let pw = null; for (const p of ['playwright', '/opt/node22/lib/node_modules/playwright']) { try { pw = require(p); break; } catch {} }
 if (!pw) { console.log('못 쟀다 — playwright 없음'); process.exit(2); }
@@ -23,7 +24,7 @@ function wav(sec, sr = 8000) { const n = Math.round(sr * sec), b = Buffer.alloc(
 const LONG = wav(40), SHORT = wav(0.6); let AUD = LONG;   // 사람 순서 검사는 짧은 소리로(사람 구간까지 빨리 간다)
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
-  if (/\.(mp3|m4a|wav)$/.test(u)) { r.writeHead(200, { 'Content-Type': 'audio/wav' }); r.end(AUD); return; }
+  if (/\.(mp3|m4a|wav)$/.test(u)) { const A = AUD; setTimeout(() => { r.writeHead(200, { 'Content-Type': 'audio/wav' }); r.end(A); }, SLOW); return; }   /* CP_SLOW=<ms> 느린 실행기 흉내(소리 늦게 옴 · [CON_PREP_CI_WAIT_1213] 깨 보기) */
   const p = (CON && u === '/console.html') ? CON : path.join(ROOT, u);
   if (!p.startsWith(ROOT) && p !== CON) { r.writeHead(403); r.end(); return; }
   fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
@@ -43,8 +44,12 @@ async function open(w, qs, S = S0) {
 }
 const shot = async (p, n) => { if (!SHOT) return; fs.mkdirSync(SHOT, { recursive: true }); await p.screenshot({ path: path.join(SHOT, n + '.png') }).catch(() => {}); };
 /* 지금 큐까지 GO — 소리 나는 큐(나레이션)를 만날 때까지 */
-async function toNarr(p, max = 12) { for (let i = 0; i < max; i++) { const s = await p.evaluate(() => ({ t: document.querySelector('#nTo').textContent, el: document.querySelector('#nEl').textContent, pl: !document.querySelector('#aNarr').paused }));
-    if (s.pl && /^남은 0:[3-4]\d$/.test(s.t)) return true; await p.click('#mBtn').catch(() => {}); await p.waitForTimeout(1200); } return false; }
+/* ★[CON_PREP_CI_WAIT_1213 야간 bgm-sound (i) 12/13 06:58 빨강 · 같은 a5ed98e 가 12/12 23:07 초록] 느린 실행기에서 소리 길이(40초)를 늦게 알면 그사이 시간 줄은 큐 어림(«남은 0:04»)을 보이고,
+   1.2초 만에 «다음»을 눌러 엉뚱한 큐로 넘어갔다 → 한 번 누를 때마다 최대 8초 «40초 소리가 흐르는 중»을 기다린 뒤에만 다음으로 */
+async function toNarr(p, max = 12) { for (let i = 0; i < max; i++) {
+    for (let k = 0; k < 32; k++) { const s = await p.evaluate(() => { const a = document.querySelector('#aNarr'); return { t: document.querySelector('#nTo').textContent, pl: !a.paused, d: a.duration || 0, ct: a.currentTime || 0 }; });
+      if (s.pl && s.d > 30 && s.ct < 12 && /^남은 0:[3-4]\d$/.test(s.t)) return true; if (/^사람 순서/.test(s.t) || (s.pl && s.d > 0 && s.d < 30) || (s.pl && s.d > 30 && s.ct >= 12)) break; await p.waitForTimeout(250); }
+    await p.click('#mBtn').catch(() => {}); await p.waitForTimeout(600); } return false; }
 const tmSt = (p) => p.evaluate(() => { const a = document.querySelector('#nEl'), b = document.querySelector('#nTo'), L = document.querySelector('.tmL'), ca = getComputedStyle(a), cb = getComputedStyle(b);
   return { el: a.textContent, to: b.textContent, low: b.classList.contains('low'), fsA: ca.fontSize, fsB: cb.fontSize, fw: cb.fontWeight, num: cb.fontVariantNumeric, col: cb.color, dot: getComputedStyle(b, '::before').backgroundColor, dotW: getComputedStyle(b, '::before').width, bar: getComputedStyle(document.querySelector('#nProg i')).backgroundColor, lab: L ? L.textContent.trim() : '', labOn: L ? getComputedStyle(L).display !== 'none' : false,
     seal: getComputedStyle(document.documentElement).getPropertyValue('--seal').trim(), ph: (window.__esd && window.__esd.s) ? '' : '' }; });
@@ -72,7 +77,7 @@ try {
     await c.ctx.close();
     /* 사람 순서 — GO 를 기다리는 사람 구간(짧은 소리 · 시험 식순 첫 사람 구간 = 개식 뒤 8초 · 식전 영상 180초) */
     AUD = SHORT; const h = await open(1280, 'mode=console&nx=0'); await h.p.click('#go'); await h.p.waitForTimeout(400);
-    const seen = []; for (let i = 0; i < 40 && !(seen.some((x) => /초$/.test(x.to)) && seen.some((x) => /분$/.test(x.to))); i++) { await h.p.click('#mBtn').catch(() => {}); await h.p.waitForTimeout(1500);
+    const seen = []; for (let i = 0; i < 40 && !(seen.some((x) => /초$/.test(x.to)) && seen.some((x) => /분$/.test(x.to))); i++) { await h.p.click('#mBtn').catch(() => {}); await h.p.waitForTimeout(1500 + SLOW);
       const x = await h.p.evaluate(() => ({ to: document.querySelector('#nTo').textContent, low: document.querySelector('#nTo').classList.contains('low'), nm: document.querySelector('#nName').textContent }));
       if (/^사람 순서/.test(x.to) && !seen.some((y) => y.to === x.to)) seen.push(x); }
     ok('③ 사람 순서 — «사람 순서 · 약 N초 / 약 N분»(1분 아래는 10초 단위) · 인장색 아님 · 막대가 저절로 넘기지 않는 구간만', seen.length >= 2 && seen.every((x) => /^사람 순서 · 약 (\d+초|\d+분)$/.test(x.to) && !x.low) && seen.some((x) => /초$/.test(x.to)) && seen.some((x) => /분$/.test(x.to)), seen);
@@ -87,7 +92,7 @@ try {
   for (const W of [390, 1280]) {
     const c = await open(W, 'mode=console&nx=0');
     await c.p.click('#go'); await c.p.waitForTimeout(500);
-    await toNarr(c.p);
+    const gotN = await toNarr(c.p); ok(`④ ${W} 준비 — 40초 소리가 흐르는 큐까지 왔다(느린 실행기 기다림 [CON_PREP_CI_WAIT_1213])`, gotN);
     const lay = await c.p.evaluate(() => [...document.querySelectorAll('.sub3 button')].map((b) => { const r = b.getBoundingClientRect(); return { id: b.id, t: b.firstChild.textContent.trim(), s: (b.querySelector('small') || {}).textContent || '', x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; }));
     const ord = lay.map((b) => b.t).join(' · ');
     ok(`④ ${W} 순서 «서서히 줄이기 · 음악만 멈춤 · 뒤로 · 재생 안 됨» · 첫 단추 아랫줄 «3초 · 음악만»`, ord === '서서히 줄이기 · 음악만 멈춤 · 뒤로 · 재생 안 됨' && lay[0].s === '3초 · 음악만', lay);
