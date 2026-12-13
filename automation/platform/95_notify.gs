@@ -1441,6 +1441,19 @@ function _errAlert(ec, act, text, why, eid) { _gsr_();   // [ERR_CODE_GAS] 관�
     _nfAdminLineEmail('고객 화면 오류 ' + ec + (eid ? ' · 사고번호 ' + eid : '') + ' · 동작 ' + (act || '없음') + ' · 고객이 본 글 «' + String(text || '').slice(0, 80) + '»' + (why ? ' · 까닭 ' + String(why).slice(0, 140) : '') + ' · 같은 코드는 오늘 더 보내지 않아요(오류기록 시트에 다 남아요) / 오류 확인');
   } catch (e) {}
 }
+/* ★[ERR_ALERT_UNLOCK_1213 2026-12-13 CEO 17:48 · COO 18:32 · 4-2 제안] 오늘 우리 확인이 묶은 «하루 한 통» 칸 풀기 — 편집기에서 한 번 실행(95_notify 파일 → errAlertUnlockToday)
+   스크립트 속성 화면은 읽기 전용이라 손으로 못 지운다. ERRALERT_X3 · ERRALERT_S3 두 줄만, 값이 오늘(KST) 날짜일 때만 지운다 · 다른 ERRALERT_(L3 등)는 건드리지 않는다 · 메일 · 문자 안 냄 · 로그 한 줄 */
+function errAlertUnlockToday() { _requireAdmin();   // [ERR_ALERT_UNLOCK_1213]
+  var p = PropertiesService.getScriptProperties(), d = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), out = [];
+  ['ERRALERT_X3', 'ERRALERT_S3'].forEach(function (k) {
+    var v = p.getProperty(k);
+    if (v === d) { p.deleteProperty(k); out.push(k + ' 지움(' + v + ')'); } else out.push(k + ' 그대로(' + (v == null ? '없음' : v) + ')');
+  });
+  var left = Object.keys(p.getProperties()).filter(function (k) { return /^ERRALERT_/.test(k); }).sort();
+  var msg = '[ERR_ALERT_UNLOCK_1213] ' + out.join(' · ') + ' · 남은 ERRALERT_ ' + (left.length ? left.join(', ') : '없음');
+  console.log(msg);
+  return msg;
+}
 function adminErrLog(code, n, eid) { _requireAdmin();   // [ERR_CODE_GAS] 관리자 화면 — 오류기록 최근 n줄(개인코드 · 사고번호로 거른다) · 읽기 전용 · adminCall
   n = Math.max(1, Math.min(50, +n || 10)); code = String(code || '').trim().toUpperCase(); eid = String(eid || '').trim().toUpperCase();
   var sh = SpreadsheetApp.getActive().getSheetByName(ERR_LOG_SHEET); if (!sh || sh.getLastRow() < 2) return { ok: true, rows: [] };
