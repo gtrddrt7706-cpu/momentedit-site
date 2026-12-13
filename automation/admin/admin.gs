@@ -502,6 +502,10 @@ function morningBriefData_() {
       var ps = x.picks.map(function (id, i) { return (x.pickNames[i] ? x.pickNames[i] + ' ' : '') + '(' + id + ')'; }).join(' · ');
       return (x.time + ' ' + x.names).trim() + ' · ' + ps + (x.dup && x.dup.length ? ' · 같은 날 겹침 ' + x.dup.join(', ') : '') + (x.memo ? '\n  남긴 말: ' + String(x.memo).replace(/\s+/g, ' ') : '');
     });
+  /* [CONSULT_PREP_1205] 내일 상담 · 상담 준비 비어 있음 — 고객 알림은 보내지 않고(3-0 ⑤ 가) 디렉터가 상담 전에 알게 · 코드 · 시각만 */
+  var tomorrowPrepEmpty = (d.prepEmptyUpcoming || []).filter(function (x) { return x.ymd === _tmr; })
+    .sort(function (a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); })
+    .map(function (x) { return (x.time + ' ' + x.code).trim(); });
   var q = d.queue.urgent.concat(d.queue.normal);
   var byKind = {};
   q.forEach(function (it) { byKind[it.kind] = (byKind[it.kind] || 0) + 1; });
@@ -511,7 +515,7 @@ function morningBriefData_() {
   var prepDue = (d.prepDue || []).map(function (x) {
     return x.code + ' · 예식 D-' + x.dday + ' · ' + x.rows.map(function (r) { return r.name + '(' + (r.left === 0 ? '오늘 마감' : _md(r.due) + ' 마감') + ')'; }).join(' · ');
   });
-  return { todays: todays, tomorrowDress: tomorrowDress, total: d.counts.total, urgent: d.counts.urgent, kindLine: kindLine, prepDue: prepDue,
+  return { todays: todays, tomorrowDress: tomorrowDress, tomorrowPrepEmpty: tomorrowPrepEmpty, total: d.counts.total, urgent: d.counts.urgent, kindLine: kindLine, prepDue: prepDue,
     urgentNames: d.queue.urgent.slice(0, 6).map(function (it) { return it.names + '·' + it.kind; }) };
 }
 
@@ -711,6 +715,49 @@ function adminCountsOnly(cut) {
   Logger.log('[COUNT_ONLY_1130] ' + JSON.stringify(out));
   return out;
 }
+/* ★[DIGITAL_OFF_1205 2026-12-05 7-0] 편집기 전용 · 읽기만 — 신청서 «디지털 참석 = 희망하지 않음» 판정을 넣으면 라이브가 꺼지는 쌍이 몇인지 숫자로만 센다.
+   이름 · 코드 · 연락처는 로그 · 반환에 없다 · 시험 고객(adminHome 과 같은 자)은 따로 센다 · 시트에 아무것도 쓰지 않는다. 병합 전에 4-1 이 돌린다. */
+function digitalOffImpactCount() { _requireAdmin();   // [DIGITAL_OFF_1205]
+  var cs = getCustomersSheet(), cc = buildHeaderIndex(cs), bs = getSheet(), bc = buildHeaderIndex(bs);
+  var cLast = cs.getLastRow(), bLast = bs.getLastRow();
+  var custRows = (cLast >= P.DATA_START_ROW) ? cs.getRange(P.DATA_START_ROW, 1, cLast - P.DATA_START_ROW + 1, cs.getLastColumn()).getValues() : [];
+  var bookRows = (bLast >= SYS.DATA_START_ROW) ? bs.getRange(SYS.DATA_START_ROW, 1, bLast - SYS.DATA_START_ROW + 1, bs.getLastColumn()).getValues() : [];
+  var cget = function (rv, h) { var c = cc[h]; return c ? rv[c - 1] : ''; };
+  var bget = function (rv, h) { var c = bc[h]; return c ? rv[c - 1] : ''; };
+  var wish = {};   // 개인코드 → 최신 행(아래 행이 이긴다 · findRowByPersonalCode 와 같은 자)의 «디지털참석»
+  bookRows.forEach(function (rv) { var k = String(bget(rv, '개인코드') || '').trim().toUpperCase(); if (k) wish[k] = bget(rv, '디지털참석'); });
+  var isTest = function (g, b) { return /시험|테스트|\btest\b/i.test(String(g || '') + ' ' + String(b || '')); };
+  var out = { customers: 0, wishOff: 0, turnsOff: 0, publishedLiveOff: 0, keptByCouple: 0, test: 0, unreadable: 0 };
+  var masked = [];   // [DIGITAL_OFF_LIST_1205] 꺼지는 쌍 가린 목록 — 로그에만(반환 · 시트에 없음) · 성 첫 글자 + ○○ · 예식일 MM/DD
+  custRows.forEach(function (rv) {
+    var k = String(cget(rv, '개인코드') || '').trim().toUpperCase(); if (!k) return;
+    if (isTest(cget(rv, '신랑이름'), cget(rv, '신부이름'))) { out.test++; return; }
+    out.customers++;
+    if (!_invWishOffOf_(wish[k])) return;
+    out.wishOff++;
+    var d; try { d = _prodLoadRaw(cget, rv); } catch (e) { out.unreadable++; return; }
+    var inv = (d && d.invitationDraft) || {};
+    var was = _invDigital(inv, false), now = _invDigital(inv, true);
+    if (was && !now) {
+      out.turnsOff++; var pubLive = !!(d.invitationUrls && d.invitationUrls.live); if (pubLive) out.publishedLiveOff++;
+      masked.push('예식일 ' + _dgMd_(cget(rv, '예식일')) + ' · 신랑 ' + _dgMask_(cget(rv, '신랑이름')) + ' · 신부 ' + _dgMask_(cget(rv, '신부이름')) + ' · 발행 라이브 ' + (pubLive ? '있음' : '없음'));
+    }
+    else if (was && now) out.keptByCouple++;
+  });
+  Logger.log('[DIGITAL_OFF_1205] 고객 ' + out.customers + ' · 신청서 «희망하지 않음» ' + out.wishOff + ' · 이번에 라이브가 꺼지는 쌍 ' + out.turnsOff +
+    '(그중 발행된 라이브 주소가 있던 쌍 ' + out.publishedLiveOff + ') · 부부가 켜 둬 그대로 ' + out.keptByCouple + ' · 시험 고객 뺌 ' + out.test + ' · 못 읽음 ' + out.unreadable);
+  Logger.log('[DIGITAL_OFF_LIST_1205] 꺼지는 쌍(가림) ' + (masked.length ? masked.length + '쌍' : '0'));   // CEO 15:12 — 1쌍이라도 있으면 병합 전에 대표님 확인
+  masked.forEach(function (m) { Logger.log('[DIGITAL_OFF_LIST_1205] ' + m); });
+  return out;
+}
+function _dgMask_(name) { _gsr_();   // [DIGITAL_OFF_LIST_1205] 이름은 성 첫 글자만 + ○○
+  var t = String(name == null ? '' : name).trim(); return (t ? t.charAt(0) : '') + '○○';
+}
+function _dgMd_(v) { _gsr_();   // [DIGITAL_OFF_LIST_1205] 예식일 → MM/DD(연도 · 시간 없음) · 못 읽으면 «미정»
+  if (v instanceof Date && !isNaN(v.getTime())) return Utilities.formatDate(v, 'Asia/Seoul', 'MM/dd');
+  var m = String(v == null ? '' : v).match(/(\d{4})\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})/);
+  return m ? ('0' + m[2]).slice(-2) + '/' + ('0' + m[3]).slice(-2) : '미정';
+}
 function adminHome() {
   _requireAdmin();
   var name = _CURRENT_ADMIN || '관리자';
@@ -748,6 +795,7 @@ function adminHome() {
      이미 메모리에 올린 bookRows 를 한 번 더 도는 대신 같은 순회에서 모은다 — 시트 읽기는 늘지 않는다.
      ★morningBriefData 가 따로 훑던 같은 계산을 여기로 합쳤다. 화면과 아침 메일이 한 원천을 본다. */
   var todayConsults = [];
+  var prepEmptyRows = [];   // [CONSULT_PREP_1205] 확정된 상담 중 오늘 이후 · 상담 준비 세 칸이 모두 빈 행 — 아침 보고 «내일 상담 · 상담 준비 비어 있음»(코드 · 시각만)
   var dressRows = [];   // [DRESS_ADMIN_ROWS] 확정된 상담 중 오늘 이후 · 시착 준비를 고른 행 — 관리자 줄(작은 사진 · 이름 · 같은 날 겹침)과 아침 보고(내일)가 같이 쓴다
   bookRows.forEach(function (rv) {
     var code = String(bget(rv, '개인코드') || '').trim().toUpperCase(); if (code) bookMap[code] = rv;
@@ -755,6 +803,10 @@ function adminHome() {
     if ((_tcSt === ST.APPROVED || _tcSt === ST.CONFIRMED) && _ymdOf(bget(rv, '선택날짜')) === today) {
       todayConsults.push({ time: String(bget(rv, '선택시간') || '').trim(),
         names: _names(bget(rv, '성함(신랑)'), bget(rv, '성함(신부)')), code: code });
+    }
+    if ((_tcSt === ST.APPROVED || _tcSt === ST.CONFIRMED) && code && typeof _consultPrepEmpty_ === 'function') {   // [CONSULT_PREP_1205]
+      var _py = _ymdOf(bget(rv, '선택날짜'));
+      if (_py && _py >= today && _consultPrepEmpty_({ get: function (h) { return bget(rv, h); } })) prepEmptyRows.push({ code: code, ymd: _py, time: String(bget(rv, '선택시간') || '').trim() });
     }
     if ((_tcSt === ST.APPROVED || _tcSt === ST.CONFIRMED) && code && typeof _dressParse_ === 'function') {
       var _dv = _dressParse_(bget(rv, '시착준비')), _dy = _ymdOf(bget(rv, '선택날짜'));
@@ -1348,6 +1400,7 @@ function adminHome() {
     ok: true, name: name, today: today,
     testHidden: Object.keys(_tsCodes).length,   // [HOME_NO_TEST_1205] 홈에서 뺀 시험 고객 수
     todayConsults: todayConsults,   // [TODAY_CONSULT] 오늘 상담 — 화면(관리자 홈)과 아침 메일이 함께 쓴다
+    prepEmptyUpcoming: prepEmptyRows,   // [CONSULT_PREP_1205] 확정 상담 중 상담 준비가 빈 것(오늘 이후) — 아침 보고 «내일 상담 · 상담 준비 비어 있음»
     dressUpcoming: dressRows,       // [DRESS_ADMIN_ROWS] 확정 상담 중 시착 준비를 고른 것(오늘 이후) — 아침 보고 «내일 상담 · 준비할 드레스»
     queue: { urgent: urgent, normal: normal },
     counts: { total: urgent.length + normal.length, urgent: urgent.length },

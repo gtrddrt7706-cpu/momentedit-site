@@ -24,5 +24,5 @@ for (const [ex, want] of Object.entries(WANT)) for (const dig of [false, true]) 
 /* 깨 보기 — 표를 비우면 글로 잰 값으로 돌아가 정석 본식 셈이 20초 넘게 짧아져야 한다(이 셈이 표를 실제로 읽는다는 증거 · 릴스 방 실측 «23줄 합 약 25초») */
 const S0 = C.norm(Object.assign(O.applyExample({ course: 'open' }, 'standard'), { course: 'open' })), full = C.bodyRecSec(S0);
 const keep = Object.assign({}, T); Object.keys(T).forEach((k) => delete T[k]); S0.x_break = 1; const empty = C.bodyRecSec(S0); Object.assign(T, keep);
-ok(full - empty > 20, `깨 보기 — 표를 비우면 정석 본식 셈이 ${Math.round(full - empty)}초 짧아짐(기대 20초 넘게)`);
+ok(full - empty > 10, `깨 보기 — 표를 비우면 정석 본식 셈이 ${Math.round(full - empty)}초 짧아짐(기대 10초 넘게 · [NARR_PR1_TEXT_1205] 글을 소리에 맞춰 글 셈이 녹음 길이에 가까워짐 · 전 20)`);
 console.log(bad ? `✗ REC_SEC 실패 ${bad}건` : '✓ REC_SEC 맞음'); process.exit(bad ? 1 : 0);
