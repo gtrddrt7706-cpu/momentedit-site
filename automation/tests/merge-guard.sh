@@ -2113,7 +2113,7 @@ chk '\[CAST_COVER\]' scripts/build-course-story.mjs 1        # 배역 매핑 커
 chk 'GUEST_SKIN' console.html 3                              # 고객 스킨 분기 · 빠지면 디렉터 설정 패널·조작 문구가 고객에게 그대로 보인다
 chk 'TIMER_REARM' console.html 1                             # 미리듣기 타이머 재무장 · 빠지면 중간에 멈춘 채 끝까지 안 간다
 chk '\[GUEST_SKIN_RENDER\]' scripts/check-guest-skin.mjs 1   # 6조합 × 390/1280 실렌더 검증 자체
-#   ※ check-guest-skin.mjs 는 여기서 실행하지 않는다 — 브라우저와 로컬 서버(:8765)가 필요해서다.
+#   ※ check-guest-skin.mjs 는 여기서 실행하지 않는다 — 브라우저와 로컬 서버(:8895 · PORT)가 필요해서다. [GUEST_SKIN_PORT_1213]
 #     console.html · ritual-story.js · ritual-cue.js 를 고쳤으면 푸시 전에 손으로 한 번 돌릴 것.
 
 # ── 덕담 길어짐 대응 (2026-08-01 · 런북 §8 4단 · §11-A) ─────────
@@ -2478,7 +2478,10 @@ chk 'PREVIEW_BED' console.html 6                        # 상수·감쇠·폴백
 chk 'gBed' console.html 6                               # 고지 줄 — CSS · 마크업 · playing/pause/error 세 리스너
 chk 'BED_TRIM_DB' console.html 2                        # 미리듣기 전용 감쇠 — 현장 더킹 수치는 예식장 PA 전제다
 chk 'PREVIEW_BED' scripts/check-guest-skin.mjs 4        # 실렌더: 곡 유무를 기대값으로 삼아 양쪽을 다 본다
-chk 'BED_FILE' scripts/check-guest-skin.mjs 3           # 기대값의 원천이 파일 존재 하나뿐(곡을 놓는 날 검사가 저절로 반대편을 본다)
+# [BGM_PLAYED_1213 · RULES_SLIM_1107 ⑧] 옛 «BED_FILE(파일 존재) 3» 은퇴 — PREVIEW_BGM2_1122 뒤 미리듣기 곡은 두 분이 고른 곡 · 기대 원천은 재생기(aBgm·2·3)가 실제로 흘렀나
+chk 'BGM_PLAYED_1213' scripts/check-guest-skin.mjs 4
+chk 'if (bedOn !== bgmPlayed)' scripts/check-guest-skin.mjs 1
+nochk 'const BED_FILE' scripts/check-guest-skin.mjs
 # ── 커버 8종 세로 균형 통일 [COVER_BAL] (2026-08-03 · 사용자 "비슷한균형으로 셋팅" + 03 실기기 지적)
 # 16종 전부 록업 중심을 화면 중심 10px 위(광학 중심)에 맞춰 두었다. 실측 폭 390/430/1440 전부 -11~+5.
 # ★마커가 0이 되면 그 디자인만 다시 처지고, 갤러리에서 나란히 놓았을 때 한 장만 어긋나 보인다.
@@ -24108,7 +24111,9 @@ nochk '"pending": {"285' assets/audio/_src/_layers/끊김_허용_1114.json
 if [ ! -f assets/audio/_src/_layers/redo/REC_285_1115_k12.wav ]; then echo 'REVERT? [CHOP_FIX_1114] 285 새 녹음 원본 REC_285_1115_k12.wav 가 없다'; fail=1; fi
 chk "★\[LAYER7_FACE_LEAD_1110\] 7층과 하나로" assets/ritual-cue.js 1
 # ★[CI_RUNNER_2404 11/10] CI 러너 24.04 고정 — ubuntu-latest(26.04)는 Playwright 1.56.1 브라우저 설치 실패 · ffmpeg 없음으로 bgm-sound 5칸 · guard 소리 검사가 테스트 전에 떨어졌다(PR #1647)
-chk 'runs-on: ubuntu-24.04   # ★\[CI_RUNNER_2404' .github/workflows/merge-guard.yml 2
+# ★[CI_RUNNER_SWITCH 12/05 6-0] 옛 기대(줄 머리 runs-on: ubuntu-24.04)를 새 꼴로 바꿈 · 기본값은 여전히 24.04 고정(검사 은퇴 길 RULES_SLIM_1107 ⑧)
+chk "|| 'ubuntu-24.04' }}   # ★\\[CI_RUNNER_SWITCH" .github/workflows/merge-guard.yml 2
+chk '★\[CI_RUNNER_2404 11/10\]' .github/workflows/merge-guard.yml 2
 nochk 'runs-on: ubuntu-latest' .github/workflows/merge-guard.yml
 chk 'CAKE_FILES_OFF_1110' scripts/build-rev1013.mjs 1   # 원고 표 케이크 줄(41 · 42 · 76 · 77 · 107)은 «소리 없음»으로 세지 않는다 — 이 줄을 빼면 NARR AUDIO FAIL 4(11/10 CI)
 # ★★[NO_RELIFT_XF_1114 2026-11-14 BGM 섹션 · 직접 넘겨 보기] 당일 콘솔 — 정적 뒤 새 곡 큐에서 꺼져 있던 앞 곡을 겹쳐 넘기지 않는다(NO_RELIFT_1102 의 콘솔 재생기 판) · 소리는 CI bgm-sound e 칸 console-relift 가 잰다
@@ -25783,6 +25788,16 @@ chk "\$('#pckGo').disabled = !all;" console.html 1   # 보이는 줄이 다 ✔ 
 chk 'CON_PRECHECK_1205' scripts/audit/con-prep.mjs 1
 chk "{ name: i, tests: '[^']*con-prep" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/con-prep.mjs >/dev/null 2>&1; _cp=$?; if [ "$_cp" = 1 ]; then echo 'FAIL con-prep: 당일 콘솔 현장 준비 셋(남은 시간 · 서서히 줄이기 · 예식 전 점검)이 깨졌습니다 — node scripts/audit/con-prep.mjs [CON_REMAIN_1205 · CON_FADE_BTN_1205 · CON_PRECHECK_1205]'; fail=1; fi; fi
+# ★[GBED_ON_OPEN_1213 2026-12-13 6-0 · 3-10 BGM_PLAYED_1213] 고객 미리 듣기 — 고른 곡이 aBgm2 · aBgm3 에서 흐르면 고지 줄(#gBed)을 곡을 연 자리(fin · BED.on = nx 뒤)에서 세운다
+#   'playing' 리스너는 BED.on = nx 보다 먼저 와 늘 거짓이었다(A · B · E · F 조합에서 한 번도 안 섬) · 동작은 scripts/check-guest-skin.mjs [BGM_PLAYED_1213](3-10 #2037)이 6조합 × 390/1280 으로 잰다
+chk 'GBED_ON_OPEN_1213' console.html 1
+chk "pvsNote(); if (GUEST) { var _gb = \$('#gBed'); if (_gb) _gb.classList.add('on'); }" console.html 1
+# ★[CON_SERIF_NUM_1212 2026-12-12 2-0 덧말 · 6-0] 당일 콘솔 제목 «시작 10분 전» 숫자만 다른 명조 — 콘솔은 글꼴 파일을 안 받는다(현장 오프라인) · 기기에 깔린 한글 명조를 기본 명조보다 먼저
+chk 'CON_SERIF_NUM_1212' console.html 1
+chk "  --serif-ko:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Noto Serif CJK KR','Batang','바탕',serif;" console.html 1
+chk 'CON_SERIF_NUM_1212' scripts/audit/con-serif-num.mjs 1
+chk "{ name: i, tests: '[^']*con-serif-num" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/con-serif-num.mjs >/dev/null 2>&1; _sn=$?; if [ "$_sn" = 1 ]; then echo 'FAIL con-serif-num: 당일 콘솔 제목 글꼴에서 한글과 숫자가 다른 글꼴로 갈라집니다 — node scripts/audit/con-serif-num.mjs [CON_SERIF_NUM_1212]'; fail=1; fi; fi
 # ★[HOME_NO_TEST_1205 2026-12-05 COO 승인 · 3-0 확인] 관리 화면 홈에서 시험 고객(이름 시험 · 테스트 · 낱말 test + TEST_SEND_CODE) 빼기 · 검색 · 상세 · 알림 · 고객 화면은 그대로
 chk 'custRows = custRows.filter(function (rv) {   // \[HOME_NO_TEST_1205\]' automation/admin/admin.gs 1
 chk 'testHidden: Object.keys(_tsCodes).length,' automation/admin/admin.gs 1
@@ -25938,6 +25953,25 @@ chk 'aria-label="혼주라는 이름, 주인공이라는 이름 낭독 듣기"' 
 chk 'aria-label="신혼여행 첫날, 가장 깨어있기 위하여 낭독 듣기"' index.html 1
 chk 'HOME_TWO_REVERT_1205' scripts/audit/section-rhythm.mjs 2
 chk 'HOME_TWO_REVERT_1205' scripts/audit/btn-tier.mjs 1
+# ★★[MACMINI_SETUP_1205 2026-12-05 6-0 · 0-S «바로 6» · CEO 15:27 확정] 맥미니 설치 · 되돌리기 · 예약 검사 넷 · 검사 되돌림 스위치
+#   install.sh · uninstall.sh 는 맥 명령 흉내 시험(scripts/macmini/test/mock-run.sh · 몇 초)으로 잰다 —
+#   순서 · 두 번 실행해도 바꾸는 호출 0 · 등록 토큰이 출력 · 명령줄 · 파일 어디에도 안 남음 · 되돌리기 · SHA 다르면 멈춤 · 알림 이슈 한 건.
+#   예약 검사 넷은 저장소 변수 MACMINI_ON 없이는 돌지 않는다(공개 저장소인 동안 맥미니로 검사를 보내지 않음 · 0-S 결정 2 · 3).
+#   PR · push 로는 맥미니 러너가 뜨지 않는다(남의 포크 PR 이 집 맥에서 돌지 않게) — 스위치는 CI_RUNNER 변수 하나.
+chk 'MACMINI_SETUP_1205' scripts/macmini/install.sh 1
+chk 'MACMINI_SETUP_1205' scripts/macmini/uninstall.sh 1
+chk '<key>UserName</key><string>$RUNNER_USER</string>' scripts/macmini/install.sh 1   # ① LaunchDaemon · 실행 사용자 = runner
+chk 'sudo pmset -a sleep 0 disksleep 0 autorestart 1' scripts/macmini/install.sh 1   # ③
+chk 'AutomaticallyInstallMacOSUpdates=0' scripts/macmini/install.sh 1                 # ③ 설치 끔
+chk "IFS= read -rs TOKEN < \"\$TTY\"" scripts/macmini/install.sh 1                   # ② 토큰은 실행 때만 · 화면에 안 보임
+nochk 'config.sh.*--token' scripts/macmini/install.sh                                # ② 토큰을 명령줄(ps)에 싣지 않는다
+chk "if: vars.MACMINI_ON == '1'" .github/workflows/macmini-nightly.yml 1
+chk "if: vars.MACMINI_ON == '1'" .github/workflows/macmini-site-watch.yml 1
+chk "if: vars.MACMINI_ON == '1'" .github/workflows/macmini-watch.yml 1
+chk "if: github.event_name == 'workflow_dispatch' || vars.MACMINI_ON == '1'" .github/workflows/macmini-heartbeat.yml 1
+for _mw in .github/workflows/macmini-*.yml; do nochk '^  pull_request' "$_mw"; nochk '^  push' "$_mw"; done
+chk 'CI_RUNNER_SWITCH' .github/workflows/merge-guard.yml 2
+if bash scripts/macmini/test/mock-run.sh > /dev/null 2>&1; then echo 'ok macmini mock-run: 설치 · 되돌리기 맥 흉내 시험 [MACMINI_SETUP_1205]'; else echo 'FAIL macmini mock-run: 맥미니 설치 · 되돌리기 흉내 시험이 깨졌습니다 — bash scripts/macmini/test/mock-run.sh [MACMINI_SETUP_1205]'; fail=1; fi
 
 # ── 2026-12-05 3-10 · 부장 15:55 · 대표님 16:00 «보정 사진 10장 더 이건 똑같이 가자» · 16:02 «예» · 혜택 묶음
 # [HONOR_TEN_1205 · CONTRACT_V121] 사전 예약 보정 셀렉트 +8 → +10장 · 계약서 v1.21(13조 ④ 1호 10장 · 3호 단서 뺌) · v1.20 서명자는 보존본 · 가치 «약 35만 원 상당»(0-S · 시착 5 + 2부 드레스 10 + 보정 20) · 오픈 뒤 «20만 원 상당» 그대로
@@ -26080,3 +26114,14 @@ nochk '2부 드레스' inquiry.html
 chk '<tr><td>예식 당일 드레스 1벌</td><td></td></tr>' contract/v1-1.html 1
 # ★[BRIEF_SERIF_FB_1212 2026-12-12 2-0 22:00 · COO 22:25] brief.html 한글 명조 대체 글꼴 차례(글꼴 파일 없음 · 숫자 · 한글 갈라짐 막기)
 chk "--serif-ko:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Noto Serif CJK KR','Batang','바탕',serif;" brief.html 1
+chk 'GUEST_SKIN_PORT_1213' scripts/check-guest-skin.mjs 1
+nochk 'localhost:8765' scripts/check-guest-skin.mjs
+# ── 2026-12-13 3-10 · 6-0 07:23 판단 · COO 07:24 — check-guest-skin 기대가 낡은 것 둘 [GUEST_SKIN_BED_FAKE_1213] [CAST_MUTE]
+#   ① 검사 서버에 로그인 · GAS 가 없어 곡 받기 실패 빨간 줄(#bedErr)이 섰다 → 곡 받기(ritualFileGet)만 흉내 · bedErr 는 이름 하나로만 허용(상태 한 줄 · 조작기 아님)
+#   ② CAST_MUTE(대역 목소리 12클립 안 틂) 뒤로 이름 배지가 안 뜨는 게 맞다 → 옛 «두 이름이 다 불림» 네 줄 은퇴 · «뜨지 않는다» 기대로(RULES_SLIM_1107 ⑧)
+chk 'GUEST_SKIN_BED_FAKE_1213' scripts/check-guest-skin.mjs 3
+chk "const OK = \['mBtn', 'gPrev', 'gPause', 'bedErr'\];" scripts/check-guest-skin.mjs 1
+chk "a === 'ritualFileGet'" scripts/check-guest-skin.mjs 1
+chk 'CAST_MUTE 자리에서 신랑 이름 배지가 뜨지 않는다' scripts/check-guest-skin.mjs 1
+chk '녹음 자리 문구 보존(own:)' scripts/check-guest-skin.mjs 1
+nochk "\['신랑 이름이 불림'" scripts/check-guest-skin.mjs
