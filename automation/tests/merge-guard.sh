@@ -25091,7 +25091,8 @@ chk "jEun(MR_N.ai)+' 처음 한 번 67MB 정도 받아요" assets/entry-music.js
 #   칩 셋 폰에서 한 줄(바깥 2칸 격자가 번지지 않게) · 이름은 MR_N 한 곳(«멘트 나올 때 음악 · 그대로 · 반주만 · 모노» + 풀이 한 줄 · 콘솔 점검 줄도 같은 말) · 연주곡(r3)은 가사 빼기 칩 숨김 · 만드는 동안 걸리는 시간 · 받기 % · 만들기 % · 머리 띠 바탕 · 실행 검사 scripts/audit/mr-row-name.mjs
 chk 'MR_ROW_NAME_1130' assets/entry-music.js 1
 chk 'MR_ROW_NAME_1130' order-preview.html 1
-chk 'MR_ROW_NAME_1130' console.html 1
+chk 'MR_ROW_NAME_1130' console.html 2
+nochk '그 자리에서 잔잔하게 만들어요' console.html                                     # ★옛 이름 «잔잔하게» — 진행자 준비 알림도 «모노»로(#2054 뒤 · CEO 12/13 23:32)
 nochk "'멘트 아래 · 잔잔하게'" console.html   # ★옛 이름 — 식순 화면과 같은 말로
 chk 'MR_NOVOC_1130' assets/entry-music.js 2
 chk "var MU_NOVOC={r3:1};" assets/entry-music.js 1
@@ -26374,8 +26375,9 @@ if command -v node >/dev/null 2>&1; then _cf=$(node scripts/audit/caret-fab-gap.
   if [ "$_cfs" = 1 ]; then echo 'FAIL caret-fab-gap --selftest: 여백을 걷어도 빨강을 못 냈다(죽은 검사)'; fail=1; fi   # 2 = 브라우저 없음(재지 못함) · ★if 꼴 — «A && B» 로 쓰면 이 블록이 파일 끝이라 스크립트 끝 상태가 1이 된다
 fi
 chk '<script src="/assets/mc-mode.js"></script><!-- .HOME_VOICE_MC_1213' index.html 1   # ★[HOME_VOICE_MC_1213 2-0 17:12] 홈 끝 문장이 ME_MC.ON 을 따르려면 mc-mode.js 가 «안내 목소리» 인라인보다 먼저 실려야 한다
-chk 'data-src="/assets/audio/narration/137_narr-open.mp3"><i class="tri" aria-hidden="true"></i><span class="lb">안내 목소리 들어 보기</span><span class="dur">0:22</span>' index.html 1   # ★[HOME_VOICE_1213 COO 17:17] 소리는 지금 것(137 · 지문 6361024a42c6) · 대표님 고르시면 한 줄 PR
-chk '<p class="what">예식을 여는 첫 안내 한 대목이에요.</p>' index.html 1
+chk 'data-src="/assets/audio/narration/165_narr-vow-in-ex4.mp3"><i class="tri" aria-hidden="true"></i><span class="lb">안내 목소리 들어 보기</span><span class="dur">0:15</span>' index.html 1   # ★HOME_VOICE_165_1213 CEO 22:36 대표님 고르심 · 165(sha 228f55fe1765 · 원장 P0168) · 옛 핀 137 · 0:22 는 이 결정으로 은퇴
+nochk 'narration/137_narr-open.mp3"><i class="tri"' index.html
+chk '<p class="what">혼인 서약을 여는 안내 한 대목이에요.</p>' index.html 1   # HOME_VOICE_165_1213
 
 # ── 2026-12-13 7-0 · 3-0 실측(saveFit 가짜 토큰 시험이 S3 관리자 메일 한 통 · 하루 한 통 규칙이라 그날 진짜 S3 메일을 막음) — 꺼진 기능 스위치 답은 기록만 · 메일 없음
 chk "if (!_probe && (n === 9 || (n === 3 && ec !== 'V3' && !_off) ||" automation/platform/95_notify.gs 1   # [ERR_SWITCH_OFF_QUIET] [ERR_PROBE_QUIET]
