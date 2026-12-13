@@ -46,6 +46,9 @@
     if (left > 0) row.dueWord = left + '일 남음 · ' + md(dueYmd) + '까지';
     else if (left === 0) row.dueWord = '오늘까지';
     else { row.status = 'late'; row.dueWord = open ? '계속 올릴 수 있어요' : ''; if (!open) row.closed = true; }
+    /* ★[PREP_MAP_MR_PAST_1213 3-0 20:23 A] 축가 반주는 계약서 마감(D-3)이 지나면 올리기 단추를 숨기고 목록과 같은 말 «지났어요 · 스튜디오에 문의해 주세요» —
+         «예식 전날까지 계속 올릴 수 있어요»(PREP_UP_UNTIL)는 다른 칸 그대로 · 남은 개수 셈(closed)은 바꾸지 않는다 · 서버는 그대로(스튜디오가 문의로 따로 받는다) */
+    if (row.id === 'mr' && left < 0 && !row.got && open) { row.open = false; row.dueWord = '지났어요 · 스튜디오에 문의해 주세요'; }
     return row;
   }
 

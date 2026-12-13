@@ -5104,6 +5104,9 @@ chk 'PREP_MAP_SEAT_PAST_1213' scripts/audit/prep-map.mjs 1
 chk 'PREP_MAP_INV_LATE_1213' scripts/audit/prep-map.mjs 2
 chk 'PREP_MAP_MID_PAST_1213' mypage.html 1            # 3-0 19:31 ⓑ 식중 영상 지남 = «지났어요 · 스튜디오에 문의해 주세요»(«영상 없이 진행돼요»는 식전 몫)
 chk 'PREP_MAP_MID_PAST_1213' scripts/audit/prep-map.mjs 2
+chk 'PREP_MAP_MR_PAST_1213' assets/send-list.js 1        # 3-0 20:23 A 축가 반주 D-3 지나면 준비 체크 칸 «지났어요 · 스튜디오에 문의해 주세요» · 올리기 단추 0(남은 셈 그대로)
+chk "if (row.id === 'mr' && left < 0 && !row.got && open) { row.open = false; row.dueWord = '지났어요 · 스튜디오에 문의해 주세요'; }" assets/send-list.js 1
+chk 'PREP_MAP_MR_PAST_1213' scripts/audit/prep-map.mjs 1
 chk 'PREP_MAP_1213' scripts/audit/prep-order.mjs 2
 chk 'PREP_MAP_1213' scripts/audit/video-umbrella.mjs 4
 if command -v node >/dev/null 2>&1; then _pm=$(node scripts/audit/prep-map.mjs 2>&1); _pmr=$?
