@@ -26182,6 +26182,9 @@ nochk '- 외부 음식 반입, 휠체어' api/_kb.js
 #   폰(680 이하)에서 떠 있는 단추 줄(.me-fab-stack · [RAIL_LOCKED] 손대지 않음)이 입력칸 오른쪽 끝을 덮던 것 → 칸 쪽 오른쪽 여백 44px(신청서 · 마이페이지)
 chk 'CARET_FAB_GAP_1213' inquiry.html 1
 chk 'CARET_FAB_GAP_1213' mypage.html 1
+chk 'CARET_FAB_GAP_TA_1213' inquiry.html 1
+chk '@media(max-width:680px){.story-textarea{padding-right:30px}.story-count{right:30px}}' inquiry.html 1
+chk 'CARET_FAB_GAP_TA_1213' scripts/audit/caret-fab-gap.mjs 1
 chk '@media(max-width:680px){.field input:not(\[type=checkbox\]):not(\[type=radio\]):not(\[type=date\]):not(\[type=hidden\]){padding-right:44px}}' inquiry.html 1
 chk '@media(max-width:680px){.field input:not(\[type=checkbox\]):not(\[type=radio\]):not(\[type=date\]):not(\[type=hidden\]){padding-right:44px}}' mypage.html 1
 chk 'CARET_FAB_GAP_1213' scripts/audit/caret-fab-gap.mjs 1

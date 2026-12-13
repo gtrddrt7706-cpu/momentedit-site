@@ -37,7 +37,7 @@ for (const w of WIDTHS) {
     const { page } = await eng.newPage({ port: PORT, gasBody: '{"ok":false}', viewport: { width: w, height: 844 } });
     await page.goto(`http://localhost:${PORT}/${pg}`, { waitUntil: 'networkidle' }).catch(() => {});
     await page.waitForTimeout(900);
-    if (SELFTEST) await page.addStyleTag({ content: '.field input{padding-right:0!important}' });
+    if (SELFTEST) await page.addStyleTag({ content: '.field input,.story-textarea{padding-right:0!important}' });
     if (view) {   // 마이페이지는 화면 하나만 보이게 한다(3-0 조사 caret.cjs 와 같은 길) · 단추 줄 숨김(advisor hideOn)이 따라올 틈을 준다
       await page.evaluate((view) => {
         document.querySelectorAll('.view').forEach((x) => x.classList.remove('show'));
@@ -52,7 +52,7 @@ for (const w of WIDTHS) {
       if (rail && getComputedStyle(rail).display === 'none') return { railHidden: true };   // 마이페이지 로그인 화면은 단추 줄을 숨긴다(hideOn) = 겹칠 일 없음
       if (!rr || rr.width <= 0) return { noRail: true };
       const out = [];
-      const sel = '.field input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=hidden])';
+      const sel = '.field input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=hidden]), textarea.story-textarea';   // [CARET_FAB_GAP_TA_1213] 문의 칸도 잰다
       for (const e of document.querySelectorAll(sel)) {
         const q = e.getBoundingClientRect(); const cs = getComputedStyle(e);
         if (q.width < 40 || q.height < 16 || cs.visibility === 'hidden' || e.offsetParent === null || e.getAttribute('aria-hidden') === 'true') continue;
