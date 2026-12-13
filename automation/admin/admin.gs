@@ -274,6 +274,7 @@ function adminCall(token, fn, args) { _gsr_();
         // [REC_ADMIN] 두 분 목소리 — 관리 화면 목록 · 들어 보기 · 확인 ✓ / 당일 콘솔 미리 받기(80_production)
       adminNotifyText: adminNotifyText,   // [ADM_AC5]
       adminRebookOk: adminRebookOk,
+      adminMcAck: adminMcAck,   // [MC_FRIEND_1205] «사회 대본 전달 확인» — 화이트리스트에 없으면 큐 단추가 «알 수 없는 요청»으로 죽는다
       adminDnMake: adminDnMake,   // [DN_ADMIN_1204] 성혼 선언 이름판 만들기(스튜디오에서만 · 스위치 DN_NAME)   // [REBOOK_OK_BTN_1130] 취소된 고객 «다시 예약 허용» 켜기 · 끄기
       adminErrLog: adminErrLog,   // [ERR_CODE_GAS] 오류기록 — 고객 상세 «최근 실패» · 검색창의 사고번호(95_notify)
       /* ★★[CONTACT_FIX] 여기 등록을 빠뜨리면 화면·서버를 다 만들어도 기능이 통째로 죽는다 —
@@ -715,6 +716,49 @@ function adminCountsOnly(cut) {
   Logger.log('[COUNT_ONLY_1130] ' + JSON.stringify(out));
   return out;
 }
+/* ★[DIGITAL_OFF_1205 2026-12-05 7-0] 편집기 전용 · 읽기만 — 신청서 «디지털 참석 = 희망하지 않음» 판정을 넣으면 라이브가 꺼지는 쌍이 몇인지 숫자로만 센다.
+   이름 · 코드 · 연락처는 로그 · 반환에 없다 · 시험 고객(adminHome 과 같은 자)은 따로 센다 · 시트에 아무것도 쓰지 않는다. 병합 전에 4-1 이 돌린다. */
+function digitalOffImpactCount() { _requireAdmin();   // [DIGITAL_OFF_1205]
+  var cs = getCustomersSheet(), cc = buildHeaderIndex(cs), bs = getSheet(), bc = buildHeaderIndex(bs);
+  var cLast = cs.getLastRow(), bLast = bs.getLastRow();
+  var custRows = (cLast >= P.DATA_START_ROW) ? cs.getRange(P.DATA_START_ROW, 1, cLast - P.DATA_START_ROW + 1, cs.getLastColumn()).getValues() : [];
+  var bookRows = (bLast >= SYS.DATA_START_ROW) ? bs.getRange(SYS.DATA_START_ROW, 1, bLast - SYS.DATA_START_ROW + 1, bs.getLastColumn()).getValues() : [];
+  var cget = function (rv, h) { var c = cc[h]; return c ? rv[c - 1] : ''; };
+  var bget = function (rv, h) { var c = bc[h]; return c ? rv[c - 1] : ''; };
+  var wish = {};   // 개인코드 → 최신 행(아래 행이 이긴다 · findRowByPersonalCode 와 같은 자)의 «디지털참석»
+  bookRows.forEach(function (rv) { var k = String(bget(rv, '개인코드') || '').trim().toUpperCase(); if (k) wish[k] = bget(rv, '디지털참석'); });
+  var isTest = function (g, b) { return /시험|테스트|\btest\b/i.test(String(g || '') + ' ' + String(b || '')); };
+  var out = { customers: 0, wishOff: 0, turnsOff: 0, publishedLiveOff: 0, keptByCouple: 0, test: 0, unreadable: 0 };
+  var masked = [];   // [DIGITAL_OFF_LIST_1205] 꺼지는 쌍 가린 목록 — 로그에만(반환 · 시트에 없음) · 성 첫 글자 + ○○ · 예식일 MM/DD
+  custRows.forEach(function (rv) {
+    var k = String(cget(rv, '개인코드') || '').trim().toUpperCase(); if (!k) return;
+    if (isTest(cget(rv, '신랑이름'), cget(rv, '신부이름'))) { out.test++; return; }
+    out.customers++;
+    if (!_invWishOffOf_(wish[k])) return;
+    out.wishOff++;
+    var d; try { d = _prodLoadRaw(cget, rv); } catch (e) { out.unreadable++; return; }
+    var inv = (d && d.invitationDraft) || {};
+    var was = _invDigital(inv, false), now = _invDigital(inv, true);
+    if (was && !now) {
+      out.turnsOff++; var pubLive = !!(d.invitationUrls && d.invitationUrls.live); if (pubLive) out.publishedLiveOff++;
+      masked.push('예식일 ' + _dgMd_(cget(rv, '예식일')) + ' · 신랑 ' + _dgMask_(cget(rv, '신랑이름')) + ' · 신부 ' + _dgMask_(cget(rv, '신부이름')) + ' · 발행 라이브 ' + (pubLive ? '있음' : '없음'));
+    }
+    else if (was && now) out.keptByCouple++;
+  });
+  Logger.log('[DIGITAL_OFF_1205] 고객 ' + out.customers + ' · 신청서 «희망하지 않음» ' + out.wishOff + ' · 이번에 라이브가 꺼지는 쌍 ' + out.turnsOff +
+    '(그중 발행된 라이브 주소가 있던 쌍 ' + out.publishedLiveOff + ') · 부부가 켜 둬 그대로 ' + out.keptByCouple + ' · 시험 고객 뺌 ' + out.test + ' · 못 읽음 ' + out.unreadable);
+  Logger.log('[DIGITAL_OFF_LIST_1205] 꺼지는 쌍(가림) ' + (masked.length ? masked.length + '쌍' : '0'));   // CEO 15:12 — 1쌍이라도 있으면 병합 전에 대표님 확인
+  masked.forEach(function (m) { Logger.log('[DIGITAL_OFF_LIST_1205] ' + m); });
+  return out;
+}
+function _dgMask_(name) { _gsr_();   // [DIGITAL_OFF_LIST_1205] 이름은 성 첫 글자만 + ○○
+  var t = String(name == null ? '' : name).trim(); return (t ? t.charAt(0) : '') + '○○';
+}
+function _dgMd_(v) { _gsr_();   // [DIGITAL_OFF_LIST_1205] 예식일 → MM/DD(연도 · 시간 없음) · 못 읽으면 «미정»
+  if (v instanceof Date && !isNaN(v.getTime())) return Utilities.formatDate(v, 'Asia/Seoul', 'MM/dd');
+  var m = String(v == null ? '' : v).match(/(\d{4})\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})/);
+  return m ? ('0' + m[2]).slice(-2) + '/' + ('0' + m[3]).slice(-2) : '미정';
+}
 function adminHome() {
   _requireAdmin();
   var name = _CURRENT_ADMIN || '관리자';
@@ -977,6 +1021,19 @@ function adminHome() {
           if (_pm.n) prepMiss[code] = { n: _pm.n, late: _pm.late };
           var _pmSoon = _pm.rows.filter(function (r) { return r.left != null && r.left >= 0 && r.left <= 3; });
           if (_pmSoon.length) prepDue.push({ code: code, wed: _pmW, dday: _dayDiff(_pmW, today), rows: _pmSoon });
+        }
+      } catch (e) {}   // 한 고객의 깨진 초안이 홈 전체를 막지 않게
+    }
+    /* ★[MC_FRIEND_1205 J-1205-03] 지인 사회자 · D-7 ~ 예식 전날 · 아직 «확인했음» 없음 → «사회 대본 전달 확인» 한 줄(예식이 지나면 사라진다)
+       값 판정은 _mcFriendOf_ 한 곳(80_production · MC_FRIEND_VALUES) · 확인 기록 = 스크립트 속성 MCACK_<코드>(확인한 날짜 하나) */
+    if (!isSnap && STAGE_EXCEPTIONS.indexOf(stage) === -1) {
+      try {
+        if (_mcFriendOf_(draft.ritualDraft)) {
+          var _mcW = _ymdOf(cget(rv, '예식일')) || _ymdOf(draft.base && draft.base.weddingDate),   // _mcWedOf_ 와 같은 차례(확인 단추 · 대본 링크와 같은 날)
+               _mcD = _mcW ? _dayDiff(_mcW, today) : null;
+          if (_mcD != null && _mcD >= 1 && _mcD <= 7 && !_mcAckOk_(_pmProps()['MCACK_' + code], _mcW))
+            pushQ({ code: code, names: names, product: product, kind: '사회대본확인', sub: '지인 사회자 · 예식 D-' + _mcD + ' · 두 분이 사회자께 대본 링크를 전했는지 확인해 주세요',
+              badge: { level: 'yellow', text: 'D-' + _mcD }, _urgent: false, _stage: 6, _wait: _mcW });
         }
       } catch (e) {}   // 한 고객의 깨진 초안이 홈 전체를 막지 않게
     }
@@ -1528,12 +1585,21 @@ function adminDetail(code) {
     balance: buildBalanceState(cust),
     production: buildProductionState(cust),
     invitation: buildInvitationState(cust),
-    result: buildResultState(cust)
+    result: buildResultState(cust),
+    fit: (typeof buildFitState === 'function') ? buildFitState(cust) : null   // [FIT_1205] 우리 예식 맞추기 «첫 열림 끝 · 날짜»(스위치 꺼짐 = null)
   };
 
   // product-aware 카드 세트 — 스냅은 시착·제작(청첩장) 없음
   d.cards = isSnap ? ['consult', 'contract', 'payment', 'result']
                    : ['consult', 'fitting', 'contract', 'payment', 'production', 'result'];
+  /* ★[MC_FRIEND_1205 J-1205-03] 관리 상세 «진행: 지인 사회자 · 이름» · 대본 전달 확인 — 값 판정은 서버 한 곳(_mcFriendOf_) · 화면은 d.mc 만 읽는다 */
+  try {
+    var _mcDr = _prodLoad(cust) || {}, _mcRd = _mcDr.ritualDraft;
+    if (_mcFriendOf_(_mcRd)) {
+      var _mcWd = _mcWedOf_(cust, _mcDr), _mcAk = String(PropertiesService.getScriptProperties().getProperty('MCACK_' + code) || '');
+      d.mc = { friend: true, name: _mcNameOf_(_mcRd), ack: _mcAckOk_(_mcAk, _mcWd) ? _ymdOf(_mcAk) : '', closesAt: _mcClosesAt_(_mcWd) };
+    }
+  } catch (e) {}   // 깨진 초안이 상세를 막지 않게
 
   // 동의기록(proof) — 시착·계약(version·금액·termsHash·시각). 마이페이지 비노출분.
   var consent = _parseJsonSafe(cust.get('동의기록'));

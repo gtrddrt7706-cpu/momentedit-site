@@ -2920,6 +2920,8 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       case 'saveProductionTrack':return jsonOut(handleSaveProductionTrack(body));
       case 'seatView':           return jsonOut(handleSeatView(body));   // 좌석 배치도 공개 조회(무인증·토큰) — seat.html
       case 'guideView':          return jsonOut(handleGuideView(body));  // 하객 안내 허브 공개 조회(무인증·토큰) — guide.html
+      case 'mcScriptLink':       return jsonOut(handleMcScriptLink(body));   // [MC_FRIEND_1205] 지인 사회자 대본 링크 받기(로그인 토큰 · 그 부부 것만) — 80_production
+      case 'mcScriptView':       return jsonOut(handleMcScriptView(body));   // [MC_FRIEND_1205] 지인 사회자 대본 보기(무인증 · 서명 열쇠 · 예식 + 30일 닫힘) — mc-script.html
       case 'ritualFile':         return jsonOut(handleRitualFile(body));  // [RITUAL_FILE 2026-09-27] 식순 빌더 두 분 목소리 녹음 올리기(로그인 토큰) — 80_production
       case 'ritualFileGet':      return jsonOut(handleRitualFileGet(body));  // [REC_UPLOAD 2026-09-27] 올린 두 분 녹음을 두 분 계정으로만 다시 받기(공개 주소 없음) — 80_production
       case 'ritualFilePurgeMine': return jsonOut(handleRitualFilePurgeMine(body));  // [VOICE_KEEP 2026-09-28] 두 분이 먼저 «목소리 파일 모두 지우기» — 80_production
@@ -2953,6 +2955,8 @@ function doPost(e) { _SRV = true; _IN_POST = true; /* [GSR_GATE 2026-10-09] 입�
       case 'saveInvitationDraft':return jsonOut(handleSaveInvitationDraft(body));
       case 'saveInvitationPreview':return jsonOut(saveInvitationPreview(body));
       case 'publishInvitation':  return jsonOut(handlePublishInvitation(body));
+      case 'setDigitalOn':       return jsonOut(handleSetDigitalOn(body));   // [DIGITAL_ON_SET_1205] 디지털 참석 켜기 · 끄기(85_invitation)
+      case 'saveFit':            return jsonOut(handleSaveFit(body));   // [FIT_1205] 우리 예식 맞추기 저장(80_production · 스위치 FIT_ON 꺼짐 = S3)
       // [LETTER_MERGED] 라이브 하객 편지(87_letter). ★live.html 이 action 을 꼭 붙인다 — 없으면 아래 case '' 가 상담 신청으로 받는다.
       case 'guestLetter':        return jsonOut(ltGuestLetter(body));
       // ── ⑧ 관리자 (momentedit.kr/admin → fetch). 인증=토큰. adminCall이 게이트웨이 ──

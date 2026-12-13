@@ -66,6 +66,7 @@ function handleGetMyState(body) { _gsr_(); /* [GSR_GATE 2026-10-09] 공개 함�
     midpayment: buildMidState(r),   // [02-4b] 중도금 카드용(결제 마일스톤·D-30). 계약 후 첫 실결제
     balance: buildBalanceState(r),  // [02-5] 잔금 카드용(결제 마일스톤·단계 아님). 제작 단계에서 노출
     production: buildProductionState(r),  // [03] 제작 화면(기초정보·3트랙). 입금완료/제작중에 노출
+    fit: (typeof buildFitState === 'function') ? buildFitState(r) : null,  // [FIT_1205] 우리 예식 맞추기(스위치 FIT_ON 꺼짐 = null · 80_production)
     invitation: buildInvitationState(r),  // [04] 청첩장 트랙(draft·발행 결과). 제작 단계에 노출
     result: buildResultState(r),  // [05] 결과물 단계(예식완료/결과물전달). 링크 표시(읽기). 없으면 null
     coupon: buildCouponState(r),  // [보상] 커피쿠폰 — 관리자가 발급하면 마이페이지에 바코드 표시(없으면 null)
