@@ -1,0 +1,55 @@
+# 맥미니 지킴이 — [MACMINI_SETUP_1205] «바로 6» ② «맥미니 로그인 필요» 알림 (6-0 · 2026-12-05)
+#   GitHub 러너에서 4시간마다 macmini-heartbeat 의 마지막 성공 시각을 본다(한 번 약 1분 · 한 달 약 180분 · 무료 몫 안).
+#   2시간 넘게 성공이 없으면 이슈 «맥미니 로그인 필요»를 하나 열고 저장소 주인을 부른다 → GitHub 앱 알림 · 메일.
+#   이미 열려 있으면 새로 열지 않는다(알림 소음 막기). 심장박동이 돌아오면 «다시 돔» 한 줄 뒤 스스로 닫는다.
+#   추가 비밀값 없음 — 기본 GITHUB_TOKEN(issues: write · actions: read)만.
+# ★[MACMINI_GATE] 저장소 변수 MACMINI_ON == '1' 일 때만(꺼져 있으면 아무 일 없음).
+name: macmini 지킴이
+on:
+  schedule:
+    - cron: '43 */4 * * *'
+  workflow_dispatch: {}
+permissions:
+  actions: read
+  issues: write
+concurrency:
+  group: macmini-watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    if: vars.MACMINI_ON == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const TITLE = '맥미니 로그인 필요';
+            const LIMIT_MIN = 120;
+            const { owner, repo } = context.repo;
+            const runs = await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: 'macmini-heartbeat.yml', status: 'success', per_page: 1 });
+            const last = runs.data.workflow_runs[0];
+            const lastAt = last ? new Date(last.updated_at) : null;
+            const ageMin = lastAt ? Math.round((Date.now() - lastAt.getTime()) / 60000) : Infinity;
+            const kst = d => d ? new Date(d.getTime() + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' ') : '없음';
+            const open = (await github.rest.issues.listForRepo({ owner, repo, state: 'open', per_page: 100 }))
+              .data.filter(i => i.title === TITLE && !i.pull_request && i.user && i.user.type === 'Bot');
+            core.info(`마지막 심장박동 ${kst(lastAt)} KST · ${ageMin}분 전 · 열린 알림 ${open.length}`);
+            if (ageMin > LIMIT_MIN) {
+              if (open.length) { core.info('이미 열려 있음 · 새로 열지 않음'); return; }
+              await github.rest.issues.create({ owner, repo, title: TITLE, body: [
+                `@${owner} 맥미니 검사 러너가 ${ageMin === Infinity ? '한 번도' : ageMin + '분째'} 응답하지 않아요(마지막 ${kst(lastAt)} KST).`,
+                '',
+                '정전 · 업데이트 뒤라면 맥미니에서 대표님 계정으로 한 번 로그인해 주세요(디스크 잠금이 풀리면 러너는 저절로 다시 돕니다).',
+                '그동안 검사는 저장소 변수 CI_RUNNER 를 github 로 두면 GitHub 러너에서 돕니다(조직이 합니다).',
+                '',
+                '심장박동이 돌아오면 이 알림은 저절로 닫힙니다. [MACMINI_SETUP_1205]',
+              ].join('\n') });
+              core.info('알림을 열었음');
+            } else if (open.length) {
+              for (const i of open) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: i.number, body: `다시 돔 · 마지막 심장박동 ${kst(lastAt)} KST` });
+                await github.rest.issues.update({ owner, repo, issue_number: i.number, state: 'closed', state_reason: 'completed' });
+              }
+              core.info('다시 돔 · 알림 닫음');
+            }
