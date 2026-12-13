@@ -25375,6 +25375,8 @@ chk 'body.nx .u1x .hn:empty + .nxw .nx{height:calc(7.8em + 6px);-webkit-line-cla
 chk 'NX_HN_FOLD_1130' scripts/audit/console-next-1130.mjs 1
 chk "{ name: i, tests: 'console-next-1130 console-smr-1130[ ']" .github/workflows/merge-guard.yml 1   # [ADMIN_FULL_CI_1130] 칸 i 에 검사가 더 붙어도 둘은 남는다
 chk "{ name: i, tests: '[^']*admin-full'" .github/workflows/merge-guard.yml 1   # [ADMIN_FULL_CI_1130 · J-1129-223] 관리자 전 기능 점검은 브라우저 칸에서 돈다
+chk "new RegExp('D-' + mcD" scripts/audit/admin-full.mjs 1   # [MC_DDAY_REAL_1214] 지인 사회자 줄 기대 = 실제 남은 날(kst() 주말 미룸 때문에 월·화엔 D-7·D-6)
+nochk "!/D-5/.test(chip)" scripts/audit/admin-full.mjs 0   # [MC_DDAY_REAL_1214] «D-5» 고정 기대로 되돌리지 않는다
 chk "{ name: i, tests: '[^']*console-screen-1130" .github/workflows/merge-guard.yml 1   # [SCREEN_VIDEO_1130] 칸 i 에 영상 창 검사(다른 검사가 더 붙어도)
 if command -v node >/dev/null 2>&1; then node scripts/audit/console-next-1130.mjs >/dev/null 2>&1; _cn=$?; if [ "$_cn" = 1 ]; then echo 'FAIL console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상이 깨졌습니다 — node scripts/audit/console-next-1130.mjs'; fail=1; elif [ "$_cn" = 0 ]; then echo 'ok console-next-1130: 당일 콘솔 다음 멘트 · 누를 때 · 전체 순서 · 끝 예상'; else echo 'skip console-next-1130: 브라우저가 없어 재지 못함(CI 칸 i 가 잰다)'; fi; fi
 # ★[J-1129-198 디자인 라운드 R1 2026-11-30 · 3-1 목록 docs #194 · 작음 A 묶음] 마이페이지 작은 것 — 되돌리면 R1 이 다시 잡는다
