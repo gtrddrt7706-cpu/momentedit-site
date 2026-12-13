@@ -51,8 +51,8 @@
       ],
       "dir": "assets/audio/narration",
       "clips": 82,
-      "sents": 164,
-      "chars": 5675
+      "sents": 163,
+      "chars": 5676
     },
     {
       "file": "3_진행_후반.txt",
@@ -4384,13 +4384,7 @@
         },
         {
           "i": 3,
-          "text": "고맙습니다.",
-          "before": 0,
-          "after": 1.25
-        },
-        {
-          "i": 4,
-          "text": "자리로 돌아가셔도 좋습니다.",
+          "text": "이제 두 분께서는 자리에 착석해 주시기 바랍니다.",
           "before": 0,
           "after": 0
         }
