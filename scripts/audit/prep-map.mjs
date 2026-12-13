@@ -141,7 +141,7 @@ for (const R of OUT) {
   for (const x of X.done) { const g = find(R, x.nm); if (g) ok(`② ${tag} 끝난 ${x.nm} 꼬리 «${x.doneTail || ''}» · 날짜 없음`, g.dt === '' && g.tl === (x.doneTail || ''), JSON.stringify(g)); }
   for (const g of ALL(R)) if (!/D-\d|까지|남음/.test(g.dt + g.tl)) {} else ok(`② ${tag} ${g.nm} D-n · «까지» · «남음» 없음`, false, g.dt + ' ' + g.tl);
   for (const g of R.rows) ok(`③ ${tag} ${g.nm} 줄 = 단추 하나(안에 단추 0)`, g.tag === 'BUTTON' && g.btns === 0, JSON.stringify({ tag: g.tag, b: g.btns }));
-  // ★[PREP_MAP_ALIGN_1214 CEO 00:21 · 3-0 00:29 ⑥] 정렬 — 나머지 · 끝난 일 펼친 뒤 전부
+  // ★[PREP_MAP_LINE_1214 CEO 00:21 · 3-0 00:29 ⑥] 정렬 — 나머지 · 끝난 일 펼친 뒤 전부
   ok(`⑥ ${tag} 이름 왼쪽 끝 한 자리(CEO 01:10 · 3-0 01:13 세로선)`, R.geo.opened && R.geo.nr.length === 1, JSON.stringify(R.geo.nr));
   ok(`⑥ ${tag} 날짜 오른쪽 끝 한 자리`, R.geo.opened && R.geo.dx.length <= 1, JSON.stringify(R.geo.dx));
   for (const t of R.geo.lt) ok(`⑥ ${tag} ${t.nm} 이름 = 원래 띄어쓰기 그대로 · 왼쪽 정렬 · 글자 칸 없음 · 넘침 없음 (CEO 01:10)`, t.txt === t.nm && t.kids === 0 && /^(left|start)$/.test(t.ta) && t.disp !== 'flex' && !t.over, JSON.stringify(t));

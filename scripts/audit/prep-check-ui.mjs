@@ -68,7 +68,7 @@ try {
 
 /* 켠 판 · 폰 390 */
 { const { ctx, pg, errs } = await page(stOf(), 390, true); const r = await rowOf(pg);
-  ok('켠 판 — 줄 «준비 체크» = 줄 전체 단추(높이 48 이상 · 안에 단추 0) + 날짜 + 다음 마감 이름 · 점 없음 [PREP_MAP_B_1213 · PREP_MAP_ALIGN_1214 CEO 00:21 ③]', r && r.nm === '준비 체크' && r.tag === 'BUTTON' && r.inBtn === 0 && r.h >= 56 && /^\d+월 \d+일\(.\)$/.test(r.dt) && !!r.tl && !r.sub && !r.dot, r);
+  ok('켠 판 — 줄 «준비 체크» = 줄 전체 단추(높이 48 이상 · 안에 단추 0) + 날짜 + 다음 마감 이름 · 점 없음 [PREP_MAP_B_1213 · PREP_MAP_LINE_1214 CEO 00:21 ③]', r && r.nm === '준비 체크' && r.tag === 'BUTTON' && r.inBtn === 0 && r.h >= 56 && /^\d+월 \d+일\(.\)$/.test(r.dt) && !!r.tl && !r.sub && !r.dot, r);
   await click(pg, '#mp_prepHub'); await wait(600);
   let s = await sheet(pg);
   const bt = await pg.evaluate(() => { const b = document.querySelector('#mp_prepInner .pc-bt'); if (!b) return null; const r = b.firstChild.getBoundingClientRect ? null : document.createRange(); if (r) r.selectNodeContents(b.firstChild);
