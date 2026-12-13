@@ -19860,6 +19860,14 @@ chk 'ENTRY_CALL_PAUSE_1013' scripts/audit/entry-music.mjs 2
 chk 'ENTRY_CALL_PAUSE_1013' scripts/audit/entry-scene-day.mjs 2
 chk 'after:(_W&&_W.scene>0?_W.scene:30),call:1.8}' assets/entry-scene.js 1  # ★[WALK_HALF_1106] 11/06 사장님 «절반 정도» — 문 열린 뒤 30초(RitualOpen.WALK.scene) + 4 = 34초 · 옛 핀 'after:60,call:1.8}' ·                                                 # 장면 «입장!» 앞 쉼 1.8초(SP.call · 10/13 사장님) · 문 열린 뒤 60초 + 잦아듦 4초 = «도착» 64초([ENTRY_BGM_1019] · 종전 20초)
 nochk 'after:20,call' assets/entry-scene.js                                                        # ★문 열린 뒤 24초에 끝나던 판 — 10/19 사장님 «도착까지 행진 이후 1분 이상» · 되살리지 말 것
+# ── 2026-12-13 [ENTRY_SWELL_1213] 대표님 22:37 고름(연구안 · WZEQK6 ④ r6s3) — 입장 멘트 밑 음악 SP.under −12 → −6(목소리와 차 20.3 → 14.5 dB) · 문 열림 «입장!» 끝 −4 dB 까지 한 번에 → 3초에 걸쳐 끝 크기
+#   BED_TRIM −6 은 그대로(올리면 문 열린 뒤까지 올라 넘침) · bgm-first 8 이 엔진(+ 사회자 날 곡만)을 잰다 · 옛 엔진으로 돌리면 bgm-first 빨강 넷
+chk 'ENTRY_SWELL_1213' assets/entry-scene.js 3
+chk 'under:-6,build:3,dip:4,breath:0.3,rise:0.3,swell:3,jump:-4,' assets/entry-scene.js 1
+nochk 'under:-12,build' assets/entry-scene.js                                                   # ★옛 멘트 밑 −12(목소리와 차 20 dB) — 12/13 CEO «멘트 나올 때 너무 작다» → 대표님 연구안
+chk 'ENTRY_SWELL_1213' scripts/audit/bgm-first.mjs 4
+chk 'ENTRY_SWELL_1213' scripts/audit/entry-bgm.mjs 1
+chk 'ENTRY_SWELL_1213' scripts/audit/entry-call-pause.mjs 1
 chk 'var vv=ES.voiceStart(a,V0,vg,t0,PL.tv,from);' assets/entry-music.js 1                         # 식순 화면 — 목소리는 엔진이 끊어 건다
 chk 'var vv = ES.voiceStart(a, V0, vg, t0, PL.tv, 0);' console.html 1                              # 당일 콘솔 — 같은 자리에서 끊는다
 nochk 'vs.start(t0 + PL.tv, V0.pieces.length ? V0.pieces\[0\].a : 0, PL.V);' console.html          # ★대사를 한 줄로 이어 틀면 쉼이 녹음 그대로(0.7초) — 되살리지 말 것
@@ -26312,3 +26320,6 @@ chk "esc(o\.sub)\.replace(/\\\\n/g, '<br>')" assets/fit-ours.js 1
 # ── 2026-12-13 7-0 · COO 18:32 · 4-2 제안 — 스크립트 속성 화면이 읽기 전용이라 오늘 묶인 메일 칸(X3 · S3)을 편집기 함수로 푼다 · 두 줄만 · 오늘 값일 때만
 chk "function errAlertUnlockToday() { _requireAdmin();" automation/platform/95_notify.gs 1   # [ERR_ALERT_UNLOCK_1213]
 chk "\['ERRALERT_X3', 'ERRALERT_S3'\].forEach" automation/platform/95_notify.gs 1   # [ERR_ALERT_UNLOCK_1213] L3 등 다른 줄은 넣지 않는다
+chk "\[NIGHT_LISTEN_COUNT_1213\]" .github/workflows/nightly-screen.yml 1   # [NIGHT_LISTEN_COUNT_1213] 실청 판 소리는 snd_ 칸으로 센다
+nochk "n=\$(grep -o 'data:audio/mpeg' \"\$f\" | wc -l)" .github/workflows/nightly-screen.yml   # [NIGHT_LISTEN_COUNT_1213] 옛 셈(늘 1) 되살리지 않기
+chk "\[PART_FORCE_1213" scripts/assemble-narration.mjs 1   # [PART_FORCE_1213] --part 하나 + 묶음 하나면 그 파트를 따른다(1-0 판단 12/12) · stage-order-name ② 가 잰다
