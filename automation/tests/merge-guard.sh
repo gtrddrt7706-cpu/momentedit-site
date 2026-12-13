@@ -19868,6 +19868,22 @@ nochk 'under:-12,build' assets/entry-scene.js                                   
 chk 'ENTRY_SWELL_1213' scripts/audit/bgm-first.mjs 4
 chk 'ENTRY_SWELL_1213' scripts/audit/entry-bgm.mjs 1
 chk 'ENTRY_SWELL_1213' scripts/audit/entry-call-pause.mjs 1
+# ── 2026-12-14 [MR_DEF_AI_1214] CEO 12/13 22:39 D1 «멘트 밑 소리 = 가사 없는 반주만» — 안 고르면 추천 곡 = 반주만 · 연주곡(r3) = 그대로 · 올린 곡 = 모노(67MB 모델 저절로 받지 않음) · 칩은 안 눌린 모양
+#   식순 화면 mrEff · 당일 콘솔 esdMrWant 가 같은 판정 · entry-mr-console ①b · ①c 가 잰다(되돌리면 빨강) · 칩 아래 한 줄은 2-0 12/14 00:08 글(«고르지 않으시면» UNPICK_WORDS_1023)
+chk 'MR_DEF_AI_1214' assets/entry-music.js 3
+chk 'function mrEff(mu)' assets/entry-music.js 1
+chk 'MR_DEF_AI_1214' console.html 1
+chk 'var ESD_NOVOC = { r3: 1 };' console.html 1
+chk 'var MU_NOVOC={r3:1};' assets/entry-music.js 1                                                 # 연주곡 표 — 콘솔 ESD_NOVOC 와 같이 고친다
+chk 'MR_DEF_AI_1214' scripts/audit/entry-mr-console.mjs 3
+chk 'MR_DEF_AI_1214' scripts/audit/mr-chips.mjs 1
+nochk "고르지 않으시면 '+MR_N.orig+'예요" assets/entry-music.js                                  # ★옛 «… 고르지 않으시면 그대로예요»(안 고르면 원곡이던 판)
+# ── 2026-12-14 [MR_PICKED_H_1214] 식순 화면 반주 교차는 실제 문 열림(PL.H · pickHook) — 고른 자리(H)로 하면 r5 × 입장 F 처럼 뒤 자리로 밀린 판에 반주가 안 끼워졌다(2-0 12/13 21:14 ②)
+chk 'MR_PICKED_H_1214' assets/entry-music.js 1
+chk 'mrSplice(a,rr.mr,ms,eg,R,t0+(sx-from),pos,PL.H)' assets/entry-music.js 1
+# ── 2026-12-14 [SWELL_SHORT_1214] 0-D 12/13 23:10 — 문 열린 뒤 7초 안에 끝나는 곡은 잦아듦을 그 순간 크기에서(종전 0 dB 로 +4 dB 뜀) · bgm-first 9
+chk 'SWELL_SHORT_1214' assets/entry-scene.js 1
+chk 'SWELL_SHORT_1214' scripts/audit/bgm-first.mjs 2
 chk 'var vv=ES.voiceStart(a,V0,vg,t0,PL.tv,from);' assets/entry-music.js 1                         # 식순 화면 — 목소리는 엔진이 끊어 건다
 chk 'var vv = ES.voiceStart(a, V0, vg, t0, PL.tv, 0);' console.html 1                              # 당일 콘솔 — 같은 자리에서 끊는다
 nochk 'vs.start(t0 + PL.tv, V0.pieces.length ? V0.pieces\[0\].a : 0, PL.V);' console.html          # ★대사를 한 줄로 이어 틀면 쉼이 녹음 그대로(0.7초) — 되살리지 말 것

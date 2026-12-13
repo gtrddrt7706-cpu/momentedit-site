@@ -68,5 +68,11 @@ if (typeof ES.pickHook !== 'function') { ok('3 pickHook 이 엔진에 있다', f
   const NOV = { buf: null, gain: 0, pieces: [], gaps: [], none: true }, PM = ES.plan(NOV, song(200), 40), am = (x) => dB(ES.envGain(PM, x));
   ok(`8 사회자 날(곡만 · SONG_ONLY_1205) — 문 열림 ${am(PM.th).toFixed(1)} → ${ES.SP.swell}초 ${am(PM.th + ES.SP.swell + 0.01).toFixed(1)}dB(3초 상승 같이)`,
     Math.abs(am(PM.th) - (ES.SP.jump + T)) < 0.05 && Math.abs(am(PM.th + ES.SP.swell + 0.01) - T) < 0.05 && am(PM.th + 1.5) < T - 1, { th: PM.th }); }
+// 9 — ★[SWELL_SHORT_1214 0-D 12/13 23:10] 곡이 문 열린 뒤 3초 상승 안에 잦아들기 시작하면(문 열린 뒤 7초 안에 끝나는 곡) 잦아듦은 그 순간 크기에서 — 종전 0 dB 로 한 번 뛰었다
+{ const PL = ES.plan(voice(17), song(200, { end: 45 }), 40), at = (x) => ES.envGain(PL, x), fs = PL.tend - ES.OUTF;
+  let mx = 0, dn = true; for (let x = fs; x <= PL.tend; x += 0.01) { mx = Math.max(mx, at(x)); if (x > fs + 0.01 && at(x) > at(x - 0.01) + 1e-9) dn = false; }
+  const g0 = at(fs - 0.001);
+  ok(`9 [SWELL_SHORT_1214] 짧은 곡(문 열린 뒤 ${(PL.tend - PL.th).toFixed(1)}초) — 잦아듦 시작 ${dB(g0).toFixed(1)}dB · 그 뒤 최대 ${dB(mx).toFixed(1)}dB(뛰지 않음) · 줄곧 작아짐`,
+    PL.tend - PL.th < ES.SP.swell + ES.OUTF && fs < PL.th + ES.SP.swell && mx <= g0 * 1.001 && dn, { th: PL.th, tend: PL.tend, fs, g0: dB(g0), mx: dB(mx) }); }
 console.log(fail ? `bgm-first: FAIL ${fail}` : 'bgm-first: ok');
 process.exit(fail ? 1 : 0);

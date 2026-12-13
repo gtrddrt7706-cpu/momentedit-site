@@ -36,7 +36,7 @@ try{
 for(const W of [390,1280]){
   MODE='real'; let pg=await open(W,'?mr=1');
   const a0=await row(pg);
-  ok(`${W} A 칩 줄 «멘트 아래» · 셋 · 안 눌린 모양 · 누르기 전 한 줄(67MB)`, a0&&a0.gl==='멘트 나올 때 음악'&&a0.chips.join('|')==='그대로:false|반주만:false|모노:false'&&a0.note==='반주만은 처음 한 번 67MB 정도 받아요 · 고르지 않으시면 그대로예요', a0);
+  ok(`${W} A 칩 줄 «멘트 아래» · 셋 · 안 눌린 모양 · 누르기 전 한 줄(67MB)`, a0&&a0.gl==='멘트 나올 때 음악'&&a0.chips.join('|')==='그대로:false|반주만:false|모노:false'&&a0.note==='반주만을 고르시면 처음 한 번 67MB 정도 받아요 · 고르지 않으시면 모노로 흘러요' /* ★[MR_DEF_AI_1214] 안 고르면 올린 곡은 모노(옛 «… 고르지 않으시면 그대로예요») */, a0);
   await pg.evaluate(()=>{ const r=document.querySelector('.ls-mu .ls-mr'); if(r) r.scrollIntoView({block:'center'}); }); await pg.waitForTimeout(300); SHOTS[W]=[await pg.screenshot()];
   await pg.click('.ls-mr [data-fk="mumr:soft"]'); await pg.waitForTimeout(300); const a1=await row(pg);
   ok(`${W} A «잔잔하게» → 눌린 모양 · 알림 «잔잔하게 흘러요» · 칩 아래 덧말 없음`, a1.chips[2]==='모노:true'&&a1.toast==='모노로 흘러요'&&a1.note===''&&a1.mr==='soft', a1);
