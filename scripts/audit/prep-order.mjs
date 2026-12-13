@@ -12,11 +12,11 @@ let my = '';
 try { my = fs.readFileSync(path.join(ROOT, 'mypage.html'), 'utf8'); } catch (e) { console.log('━━ prep-order — mypage.html 이 없습니다 · 재지 못했습니다'); process.exit(2); }
 const a = my.indexOf('  var _prepRows=[');
 if (a < 0) { console.log('━━ prep-order — _prepRows 배열을 못 찾았습니다 · 재지 못했습니다'); process.exit(2); }
-const b = my.indexOf('\n  ];', a);
+const b = my.indexOf('\n  ]', a);   // [PREP_MAP_B_1213] 배열 끝은 «].filter(…)»
 const blk = my.slice(a, b);
-const want = [["row('청첩장'", '청첩장'], ["row('좌석 · 음료'", '좌석 · 음료'], ["row('예식 후 식사'", '예식 후 식사'], ["row('식순'", '식순'],
-  /* [PR_PREP_ONE 2026-10-07] 식순 준비 목록 행은 연습 화면으로 옮겼다(사장님 «연습 · 준비 하나로») */ ['_bouquetFold(', '부케(식순에 딸림)'],
-  /* [PV_CAT_1031 2026-10-31] 식전 영상 — 개식 선언 뒤 · 입장 전 상영이라 식순 · 부케 바로 뒤(줄은 배열 밖에서 만든 _pvRow) */ ['_pvRow,', '식전 영상'], /* [MID_VIDEO_1106 2026-11-06] 식중 영상(선택)은 식전 영상 바로 뒤 */ ['_mvRow,', '식중 영상'], ["row('가족 · 친구 스냅'", '가족 · 친구 스냅']];
+const want = [["nm:'청첩장'", '청첩장'], ["nm:'좌석 · 음료'", '좌석 · 음료'], ["nm:'예식 후 식사'", '예식 후 식사'], ['_ritRow,', '식순'],   /* ★[PREP_MAP_B_1213] 줄은 이제 이름 · 날짜 묶음({id, nm, ymd …}) · 식순 줄(_ritRow)은 배열 밖에서 만든다 · 부케 접힘은 식순 줄 아래(_ritRow.after) */
+  /* [PR_PREP_ONE 2026-10-07] 식순 준비 목록 행은 연습 화면으로 옮겼다(사장님 «연습 · 준비 하나로») */
+  /* [PV_CAT_1031 2026-10-31] 식전 영상 — 개식 선언 뒤 · 입장 전 상영이라 식순 · 부케 바로 뒤(줄은 배열 밖에서 만든 _pvRow) */ ['_pvRow,', '식전 영상'], /* [MID_VIDEO_1106 2026-11-06] 식중 영상(선택)은 식전 영상 바로 뒤 */ ['_mvRow,', '식중 영상'], ["nm:'가족 · 친구 스냅'", '가족 · 친구 스냅']];
 const pos = want.map(([k, n]) => [blk.indexOf(k), n]);
 const bad = [];
 pos.forEach(([p, n]) => { if (p < 0) bad.push(`«${n}» 행을 배열에서 못 찾았다`); });
@@ -34,7 +34,7 @@ const cpos = cwant.map(([k, n]) => [cblk.indexOf(k), n, cblk.split(k).length - 1
 cpos.forEach(([p, n, c]) => { if (p < 0) bad.push(`«${n}» 줄을 못 찾았다`); else if (c !== 1) bad.push(`«${n}» 줄이 ${c}번 붙는다(한 번이어야 한다)`); });
 for (let i = 1; i < cpos.length; i++) if (cpos[i][0] >= 0 && cpos[i - 1][0] >= 0 && cpos[i][0] < cpos[i - 1][0]) bad.push(`«${cpos[i][1]}» 가 «${cpos[i - 1][1]}» 보다 앞에 붙는다`);
 // [GROUP_SNAP_NAME 2026-09-26 사장님 선택] «단체 사진» → «가족 · 친구 스냅» — 옛 이름이 목록 줄·확인서 줄로 돌아오면 빨강
-if (blk.indexOf("row('단체 사진'") > -1) bad.push('예식 준비 목록에 옛 이름 «단체 사진»이 돌아왔다 — «가족 · 친구 스냅»(사장님 선택 2026-09-26)');
+if (blk.indexOf("nm:'단체 사진'") > -1 || blk.indexOf("row('단체 사진'") > -1) bad.push('예식 준비 목록에 옛 이름 «단체 사진»이 돌아왔다 — «가족 · 친구 스냅»(사장님 선택 2026-09-26)');
 if (cblk.indexOf("line('단체 사진'") > -1) bad.push('예식 확인서에 옛 이름 «단체 사진»이 돌아왔다 — «가족 · 친구 스냅»');
 // ★[MYWORKS_ORDER 2026-09-27 사장님 «일관성»] 예식 뒤 «내 완성물»(_myWorksHtml)도 같은 이름 · 같은 순서 · 확인 · 전달(하객 안내)은 맨 뒤 · 여는 단추는 «보기» 하나
 const wa = my.indexOf('function _myWorksHtml('), wb = wa < 0 ? -1 : my.indexOf('\nfunction ', wa + 10);

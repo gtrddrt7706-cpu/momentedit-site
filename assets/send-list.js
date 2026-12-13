@@ -64,7 +64,7 @@
       return fin(r);
     };
     /* ① 스튜디오에 보낼 것 */
-    if (onOf(S, 'song')) send.push(fileRow('mr', 'mr', '축가 반주(MR)', '3분 안팎 한 곡 · 곡 이름과 부르는 분', '식순 · 축가를 담으셔서', 'ritual:song', DUE.song, 'upload'));
+    if (onOf(S, 'song')) send.push(fileRow('mr', 'mr', '축가 반주 음원',   /* ★[PREP_MAP_B_1213 2-0] 옛 이름 «축가 반주» 뒤 (MR) 을 «음원»으로 · 열쇠 이름(PREP_KEYS · 서버 RF_PREP)은 그대로 */ '3분 안팎 한 곡 · 곡 이름과 부르는 분', '식순 · 축가를 담으셔서', 'ritual:song', DUE.song, 'upload'));
     if (onOf(S, 'free') && freeKind(S) === 'etc') send.push(fileRow('fx', 'fx', '준비한 순서 파일', '음악이나 화면 · 무엇을 몇 분', '식순 · 준비한 순서를 담으셔서', 'ritual:free', DUE.freeEtc, 'upload'));
     var mu = S.mu;
     if (mu && mu.src === 'up') send.push(fin({ id: 'mu', sec: 'send', kind: 'music', name: '입장 곡', hint: '직접 올리신 곡', src: '식순 · 입장 곡을 직접 올리셔서', go: 'ritual:entry', req: true, dueDays: null, act: 'open', got: !!mu.fid }));
