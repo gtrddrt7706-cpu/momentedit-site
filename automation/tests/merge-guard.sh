@@ -2113,7 +2113,7 @@ chk '\[CAST_COVER\]' scripts/build-course-story.mjs 1        # 배역 매핑 커
 chk 'GUEST_SKIN' console.html 3                              # 고객 스킨 분기 · 빠지면 디렉터 설정 패널·조작 문구가 고객에게 그대로 보인다
 chk 'TIMER_REARM' console.html 1                             # 미리듣기 타이머 재무장 · 빠지면 중간에 멈춘 채 끝까지 안 간다
 chk '\[GUEST_SKIN_RENDER\]' scripts/check-guest-skin.mjs 1   # 6조합 × 390/1280 실렌더 검증 자체
-#   ※ check-guest-skin.mjs 는 여기서 실행하지 않는다 — 브라우저와 로컬 서버(:8765)가 필요해서다.
+#   ※ check-guest-skin.mjs 는 여기서 실행하지 않는다 — 브라우저와 로컬 서버(:8895 · PORT)가 필요해서다. [GUEST_SKIN_PORT_1213]
 #     console.html · ritual-story.js · ritual-cue.js 를 고쳤으면 푸시 전에 손으로 한 번 돌릴 것.
 
 # ── 덕담 길어짐 대응 (2026-08-01 · 런북 §8 4단 · §11-A) ─────────
@@ -2478,7 +2478,10 @@ chk 'PREVIEW_BED' console.html 6                        # 상수·감쇠·폴백
 chk 'gBed' console.html 6                               # 고지 줄 — CSS · 마크업 · playing/pause/error 세 리스너
 chk 'BED_TRIM_DB' console.html 2                        # 미리듣기 전용 감쇠 — 현장 더킹 수치는 예식장 PA 전제다
 chk 'PREVIEW_BED' scripts/check-guest-skin.mjs 4        # 실렌더: 곡 유무를 기대값으로 삼아 양쪽을 다 본다
-chk 'BED_FILE' scripts/check-guest-skin.mjs 3           # 기대값의 원천이 파일 존재 하나뿐(곡을 놓는 날 검사가 저절로 반대편을 본다)
+# [BGM_PLAYED_1213 · RULES_SLIM_1107 ⑧] 옛 «BED_FILE(파일 존재) 3» 은퇴 — PREVIEW_BGM2_1122 뒤 미리듣기 곡은 두 분이 고른 곡 · 기대 원천은 재생기(aBgm·2·3)가 실제로 흘렀나
+chk 'BGM_PLAYED_1213' scripts/check-guest-skin.mjs 4
+chk 'if (bedOn !== bgmPlayed)' scripts/check-guest-skin.mjs 1
+nochk 'const BED_FILE' scripts/check-guest-skin.mjs
 # ── 커버 8종 세로 균형 통일 [COVER_BAL] (2026-08-03 · 사용자 "비슷한균형으로 셋팅" + 03 실기기 지적)
 # 16종 전부 록업 중심을 화면 중심 10px 위(광학 중심)에 맞춰 두었다. 실측 폭 390/430/1440 전부 -11~+5.
 # ★마커가 0이 되면 그 디자인만 다시 처지고, 갤러리에서 나란히 놓았을 때 한 장만 어긋나 보인다.
@@ -16064,7 +16067,7 @@ chk "slug: S.songBy === 'self' ? 'narr-song-end' : 'narr-song-end-friend', name:
 chk "'하객 박수 · 노래해 주신 분과 두 사람께'" assets/ritual-story.js 1
 nochk '노래를 잘 하는 건 아니에요' assets/ritual-data.js 1   # 한도 1 = 뺀 까닭을 적은 주석 한 줄 · 녹음은 노래를 듣고 평하지 않는다(④ 현장 단정)
 chk "names: \['담백하게', '다정하게', '', '격식 있게', '따뜻하게'\]" assets/ritual-open.js 1   # ★[SONG_OPEN_PLAIN_1023 코워크 10/23] 첫 문장 뺌 · 칩 «담백하게» · [SONG_DEF_NN_1023] 예시 1 = 옛 예시 3(NN «유쾌하게») · 3 자리는 비움 · 옛 핀 «names: ['담백하게', '다정하게', '유쾌하게', …]»
-chk '그럼 마음을 담아 준비한 노래, 큰 박수로 맞아 주세요.' assets/ritual-open.js 1   # [RETAKE_168_1030]
+chk '그럼 두 사람을 위한 축가, 함께 들어 보시겠습니다.' assets/ritual-open.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105) · 옛 핀 [RETAKE_168_1030]
 nochk '두 사람의 축가 출발합니다' assets/ritual-open.js 1   # 한도 1 = 뺀 까닭을 적은 주석 한 줄 · 친구 · 가족이 부르는 날 틀린 말(SONG_OPEN_ANYONE_1013)
 chk 'SONG_TILE_SELF_1018' assets/ritual-open.js 1
 chk "song: '가까운 분이나 두 분이 직접 불러요'" assets/ritual-open.js 1   # [NARROW_170_1030 N1]
@@ -17863,7 +17866,7 @@ nochk "'이 영상을 만들다가 저희가 처음으로 크게 다툴 뻔했�
 #   (옛 하객 맞이 예시 글은 옮기기용 EX_OLD_1006 에 남아 있어 nochk 로 막지 않는다 · ex-prebake 가 새 글을 잰다)
 # ★[NAR_1006 2026-10-07 코워크 지시 · 사장님 확인 · 진희 다시 녹음 12클립] 90 · 115~117 · 119 · 120 · 123 · 125 · 126 · 128~130 — 녹음과 같은 글(원천 ritual-open NAR)
 chk 'NAR_1006' assets/ritual-open.js 3
-chk "prevideoIn: '두 사람의 이야기를 함께 만나보시겠습니다.'," assets/ritual-open.js 1   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «prevideoIn: '두 사람이 들어오기 전에, 영상을 먼저…» · 옛 주석 ★[NAR_ENGINE_1014] 10/14 원고 3단계(지적 5 · 플레이 01)   # [REVIEW13_1018 검토 119]
+chk "prevideoIn: '두 사람의 이야기, 화면으로 함께 만나 보시겠습니다.'," assets/ritual-open.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105)   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «prevideoIn: '두 사람이 들어오기 전에, 영상을 먼저…» · 옛 주석 ★[NAR_ENGINE_1014] 10/14 원고 3단계(지적 5 · 플레이 01)   # [REVIEW13_1018 검토 119]
 nochk '팝콘은 없지만' assets/ritual-open.js
 # ★[VOICE_INTRO_ONE 2026-10-07 사장님 «이거 합쳐서 안내하자 · 디자이너 시선 · 고객 입장»] 두 분 목소리 쪽 머리 안내 두 줄 → 한 단락 두 문장(무엇이 되나 / 아쉬우면 다시 녹음 · 자세히 보기)
 chk 'VOICE_INTRO_ONE' order-preview.html 2
@@ -20435,7 +20438,7 @@ chk 'B5_OFF_1023' assets/ritual-cue.js 2   # B5 «영상은 여기까지입니�
 nochk "slugB = 'bridge-b5-video-out'" assets/ritual-cue.js   # [B5_OFF_1023] 되살리지 말 것
 nochk 'playLoose(rc.rescue' console.html   # [FREE_FAIL_VOICE_OFF_1023] 녹음 한 줄은 쉰다 · [AUTO_ONLY_1031] 큐 밖 재생 길 없음
 nochk "slug: 'narr-free-fail'" assets/ritual-cue.js   # [FREE_FAIL_VOICE_OFF_1023] 재생 안 됨 한 줄(105)은 쉰다 · 디렉터가 말로
-chk '하객분들의 따뜻한 박수와 함께 두 분을 모시겠습니다. 단상 위로 올라와 주십시오.' assets/ritual-open.js 1   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) «두 분을» 더함 — 옛 «… 박수와 함께 모시겠습니다. …»   # [검토 151-1 5)] 153 = FF 1-1 원문
+chk '하객 여러분의 따뜻한 박수로 두 분을 모시겠습니다. 앞으로 나오셔서,' assets/ritual-open.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105)   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) «두 분을» 더함 — 옛 «… 박수와 함께 모시겠습니다. …»   # [검토 151-1 5)] 153 = FF 1-1 원문
 chk '이 잔에는 두 사람의 영원한 사랑이 이어지길 바라는, 모두의 마음이 담겨 있습니다.' assets/ritual-open.js 1   # [검토 151-1 6)] 188 = SS 묶음 d   # ★[NARR_B2_1206 CEO 12/06 · 1-0 08:45] 묶음 2 대표님 고른 글(5SsbjD) · 옛 핀 (188) «이 잔에는 두 사람의 영원한 사랑이 이어지길 바라는 모두의 마음이 담겨있…»
 chk ' entryArrive:"사랑하는 가족과 소중한 하객 여러분의 축복 속에, 두 사람이 한자리에 섰습니다.",' assets/ritual-data.js 1   # [검토 151-2] 144 = WW29 한 문장 그대로   # ★[NARR_B2_1206 CEO 12/06 · 1-0 08:45] 묶음 2 대표님 고른 글(5SsbjD) · 옛 핀 (144) « entryArrive:"사랑하는 가족과 소중한 하객 여러분의 축복 속에…»
 chk '그럼 지금부터 신랑 신부의 결혼식을 시작하겠습니다.' assets/ritual-open.js 1   # [검토 152] 149 = T2 36 끝말(151-2 의 «거행하도록»은 출처 착오)   # [MODERN_WORDS_1024 검토 164] 새 글
@@ -21052,7 +21055,7 @@ chk "(S.course === 'record' && S.entry === 'E') ? 'F' : S.entry" assets/ritual-c
 chk "filter(function(v){ return !(S.course==='record'&&v==='E'); })" order-preview.html 3   # [ENTRY_E_NODOOR_1023] 칩 숨김
 chk '오늘의 두 주인공을 만나 뵙기 전에 먼저 영상으로 함께하겠습니다.' assets/ritual-open.js 1   # 128 = NN
 chk '양가 어머님께서 화촉에 불을 밝히실 때, 내빈 여러분들도 같은 마음으로 행복을 빌어 주시면 대단히 감사하겠습니다.' assets/ritual-open.js 1   # 91 = WW5
-chk '묵묵히 가지를 뻗어주신 우리들의 아버지입니다.' assets/ritual-open.js 1   # 191 = SS 41
+chk '묵묵히 가지를 뻗어 주신, 우리들의 아버지입니다.' assets/ritual-open.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105)   # 191 = SS 41
 chk '자리로 돌아가셔도 좋습니다.' assets/ritual-open.js 3   # [NARR_138_1206] 138 · 146 · 147 끝 줄 = 대표님 고른 판 녹음 대본(146 · 147 은 #2017 NARR_PR1_TEXT_1205 · 138 은 12/06) · 옛 U1 79 «이제 두 분께서는 자리에 착석해 주시기 바랍니다.» 핀을 바꿈
 nochk '불을 밝혀 주신 두 분은, 이제 자리로 돌아가 예식을 지켜봐 주십시오.' assets/ritual-open.js   # G2 AI 글 걷음
 chk '곧바로 순서를 시작하겠습니다. 자리에 착석해 주시길 바랍니다. 원활한 진행을 위해 주머니 속' order-preview.html 1   # 두 분 유쾌 g3 = 122 글
@@ -21238,7 +21241,7 @@ nochk '이전에도 그랬듯이 앞으로 두 사람의 삶은' assets/ritual-o
 # ── 2026-10-24 [MUST_FIX_165_1024 검토 165] GPT 694줄 전수 검토 → 사장님 확정 «꼭 고칠 것» 27줄(나레이션 9 · 두 분 예시 1 · 참고 예시 15 · 안내 글 2) — 검사 open-course «MUST_FIX_165_1024»
 chk 'MUST_FIX_165_1024' assets/ritual-open.js 1
 chk '각자의 와인을 한 잔에 부어 주시면' assets/ritual-data.js 1
-chk '오늘은 그 멈춰 있던 시간이 어머님들을 위해 다시 흐르길' assets/ritual-open.js 1   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) 153 — 옛 «오늘 그 멈춰 있던 시간이 다시 흐르길»
+chk '오늘, 그 멈춰 있던 시계가 다시 움직여, 두 분을 위해 흐르길' assets/ritual-open.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105)   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) 153 — 옛 «오늘 그 멈춰 있던 시간이 다시 흐르길»
 chk '중간에 숨 돌릴 틈이 생겨요' assets/ritual-open.js 5   # 줄 수(805 한 줄에 둘)
 nochk '사이가 풀려요' assets/ritual-open.js
 nochk '축의금 많이 내거라' assets/ritual-ref.js
@@ -21593,7 +21596,7 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/vc-fix6-1030.mjs >/d
 chk '신랑 신부, 서로 마주 보고 서 주십시오. 평생 아끼고 지켜 주겠다는 약속을 담아, 첫인사를 나누겠습니다. 신랑 신부… 맞절.' assets/ritual-open.js 1   # ★[FINAL_APPLY_1115 · 대본 11/15 «대표님 확정 글이 옛 핀을 넘는 자리는 핀을 새 글로»] 대표님 FINAL1 11/14 확정(RERECORD_1113 다시 녹음 글 · FINAL2 듣기판 DP5LNsqP8yR92bRM3CwCFZ) 맞절 구호 «신랑 신부… 맞절.» — 옛 «신랑 신부, 맞절.» # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «252 신랑 신부, 서로 마주 보고 서 주십시오. 평생을 함께할 동반자로서, 서…»
 chk '오늘 모든 안내는 신랑 신부가 미리 준비한 목소리로 진행돼요.' assets/ritual-open.js 2   # ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15 «핀을 새 글로»] 대표님 FINAL2 11/14 확정 문정 글 — 옛 «오늘 모든 안내는 신랑 신부가 미리 준비한 안내 음성으로 진행됩니다.…»
 chk '먼저 신랑님께서, 다시 한번 프러포즈하는 마음으로 신부님의 왼손 약지에 반지를 끼워 주시겠습니다. 이번에는 신부님께서도 그 마음에 답하듯, 신랑님께 반지를 끼워 주시기 바랍니다.' assets/ritual-open.js 1   # [RING_HONOR_1031 검토 179 덧] 존칭 «신랑님 · 신부님»(자료 S 원본과 같은 존칭)   # ★[NARR_B2_1206 CEO 12/06 · 1-0 08:45] 묶음 2 대표님 고른 글(5SsbjD) · 옛 핀 (170) «먼저 신랑님께서는 다시 한번 프러포즈하는 마음으로, 신부님의 왼손 약지에…»
-chk '그럼 마음을 담아 준비한 노래, 큰 박수로 맞아 주세요.' assets/ritual-open.js 1
+chk '그럼 두 사람을 위한 축가, 함께 들어 보시겠습니다.' assets/ritual-open.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105)
 chk '나란히 내딛는 이 짧은 걸음은, 두 사람의 인생에서 가장 빛나고, 가장 오래 기억될 한 장면입니다.' assets/ritual-data.js 1 # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «09 나란히 내딛는 이 짧은 걸음은 두 사람의 인생에서 가장 빛나는, 또 가장…»
 chk 'RETAKE_168_1030' scripts/audit/guho-one-take.mjs 1
 nochk '신랑 신부, 맞절!' assets/ritual-open.js
@@ -24339,7 +24342,7 @@ chk '예식이 시작될 때까지 편안히 기다려 주세요.' assets/ritual
 chk "'guest-w-1m': \[GW.soon, GW.sit\]" assets/ritual-cue.js 1   # ★[MJ_FINAL_1118 대본 11/18 315 = 후보 2] 셋째 문장(snapOk) 걷음 · 되살리지 않는다
 nochk 'snapOk: gw(' assets/ritual-cue.js
 chk "'after-photo': \[GW.done, GW.fam, GW.stay2, GW.goHome2, GW.things2, GW.day2\]" assets/ritual-cue.js 1
-chk "'after-photo-meal': \[GW.done, GW.fam, GW.stay2, GW.eatArr, GW.placeAt, GW.visitAfter\]" assets/ritual-cue.js 1   # ★[NARR_DEPLOY_1116 대본 11/16 03:09 «정말 낡은 기대만»] NARR_FIX_1115_1 · MEAL_SHORT_OWNER_1115 324 = 물건 줄 빼고 R1 · R2 · R3 · 옛 핀(things2 · goMeal · mealWhere) 은퇴
+chk "'after-photo-meal': \[GW.done, GW.fam, GW.stay2, GW.eatArr, GW.placeAt, GW.visitAfter, GW.dayMemory\]" assets/ritual-cue.js 1   # [NARR_TEXT_SOUND_1212] 새 글 = 고른 녹음(원장 P0099~P0105)   # ★[NARR_DEPLOY_1116 대본 11/16 03:09 «정말 낡은 기대만»] NARR_FIX_1115_1 · MEAL_SHORT_OWNER_1115 324 = 물건 줄 빼고 R1 · R2 · R3 · 옛 핀(things2 · goMeal · mealWhere) 은퇴
 chk "'narr-closing-mealnr': \[CL_THX2, CL_CHEER, CL_NJ, CL_GA\]" assets/ritual-cue.js 1
 nochk '식사는 두 분과 함께합니다.' docs/plans/식순연구/타입캐스트/manifest.json
 chk 'FINAL_APPLY_1115' assets/audio/_src/_layers/끊김_허용_1114.json 1
@@ -25785,6 +25788,10 @@ chk "\$('#pckGo').disabled = !all;" console.html 1   # 보이는 줄이 다 ✔ 
 chk 'CON_PRECHECK_1205' scripts/audit/con-prep.mjs 1
 chk "{ name: i, tests: '[^']*con-prep" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/con-prep.mjs >/dev/null 2>&1; _cp=$?; if [ "$_cp" = 1 ]; then echo 'FAIL con-prep: 당일 콘솔 현장 준비 셋(남은 시간 · 서서히 줄이기 · 예식 전 점검)이 깨졌습니다 — node scripts/audit/con-prep.mjs [CON_REMAIN_1205 · CON_FADE_BTN_1205 · CON_PRECHECK_1205]'; fail=1; fi; fi
+# ★[GBED_ON_OPEN_1213 2026-12-13 6-0 · 3-10 BGM_PLAYED_1213] 고객 미리 듣기 — 고른 곡이 aBgm2 · aBgm3 에서 흐르면 고지 줄(#gBed)을 곡을 연 자리(fin · BED.on = nx 뒤)에서 세운다
+#   'playing' 리스너는 BED.on = nx 보다 먼저 와 늘 거짓이었다(A · B · E · F 조합에서 한 번도 안 섬) · 동작은 scripts/check-guest-skin.mjs [BGM_PLAYED_1213](3-10 #2037)이 6조합 × 390/1280 으로 잰다
+chk 'GBED_ON_OPEN_1213' console.html 1
+chk "pvsNote(); if (GUEST) { var _gb = \$('#gBed'); if (_gb) _gb.classList.add('on'); }" console.html 1
 # ★[CON_SERIF_NUM_1212 2026-12-12 2-0 덧말 · 6-0] 당일 콘솔 제목 «시작 10분 전» 숫자만 다른 명조 — 콘솔은 글꼴 파일을 안 받는다(현장 오프라인) · 기기에 깔린 한글 명조를 기본 명조보다 먼저
 chk 'CON_SERIF_NUM_1212' console.html 1
 chk "  --serif-ko:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Noto Serif CJK KR','Batang','바탕',serif;" console.html 1
@@ -25976,6 +25983,44 @@ chk '<meta name="referrer" content="no-referrer">' mc-script.html 1
 chk "var _cS=JSON.parse(JSON.stringify(s3d)); if(String(rd.mc==null?'':rd.mc).trim()==='지인 사회자') _cS.mc='지인 사회자'; else delete _cS.mc;" admin.html 1   # [MC_CONSOLE_1205] 당일 콘솔 S.mc(6-3 #1997) · 없음이면 안 실림 · 시험 mc-friend-1205 ⑧-7
 nochk "innerHTML" mc-script.html   # [MC_FRIEND_1205] 대본 글은 textContent 로만
 if command -v node >/dev/null 2>&1; then node scripts/audit/mc-friend-1205.mjs >/dev/null 2>&1; _mcf=$?; if [ "$_mcf" != 0 ]; then echo "FAIL mc-friend-1205: 지인 사회자 할 일 · 확인 · 대본 링크 · 보기 입구 · 30일 정리가 어긋났습니다 — node scripts/audit/mc-friend-1205.mjs [MC_FRIEND_1205]"; fail=1; else echo "ok mc-friend-1205 [MC_FRIEND_1205]"; fi; fi
+# ── 2026-12-05 7-8 · CEO 14:57 · 7-0 — 신청서 «디지털 참석 = 희망하지 않음» → 디지털 기본 꺼짐 · 부부가 켜면(초안 digitalOn:'Y') 지금처럼 [DIGITAL_OFF_1205]
+chk "var DIGITAL_WISH_OFF = '희망하지 않음';" automation/platform/85_invitation.gs 1
+chk "  return String(v == null ? '' : v).trim() === DIGITAL_WISH_OFF;" automation/platform/85_invitation.gs 1   # 앞뒤 빈칸만 뺀 정확히 일치
+chk "if (live === 'Y' && base.digitalWishOff === true && !_invDigitalOnOf_(draft)) live = 'N';" automation/platform/85_invitation.gs 1   # 판정 한 곳
+chk "var fields = _invCouplesFields(base, draft);   // \[DIGITAL_ON_SET_1205\]" automation/platform/85_invitation.gs 2   # 발행 · 미리보기는 구성대로 · 판정은 읽을 때(7-0 «다시 발행 길은 쓰지 않음»)
+nochk "function _invBaseWish_" automation/platform/85_invitation.gs
+chk "digitalWishOff: _wOff," automation/platform/85_invitation.gs 1
+chk "  if (_wOff && !_dOn) {" automation/platform/85_invitation.gs 1   # 옛 발행 라이브 주소를 화면에 안 냄(published · 초안 사본)
+chk "_d2.invitationUrls = _noLive(_dr.invitationUrls); _dr = _d2; }" automation/platform/85_invitation.gs 1
+chk "function digitalOffImpactCount() { _requireAdmin();" automation/admin/admin.gs 1
+nochk "digitalOffImpactCount:" automation/admin/admin.gs   # 편집기 전용
+chk 'digitalOffImpactCount' docs/rules/gas.md 1
+chk 'DIGITAL_OFF_1205' scripts/audit/digital-off-1205.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/digital-off-1205.mjs >/dev/null 2>&1; _dof=$?; if [ "$_dof" != 0 ]; then echo "FAIL digital-off-1205: 신청서 «희망하지 않음» 디지털 꺼짐 판정 — node scripts/audit/digital-off-1205.mjs"; fail=1; else echo "ok digital-off-1205"; fi; fi
+# [DIGITAL_OFF_READ_1205] 읽을 때 판정 — 판정 전에 Y 로 발행된 쌍도 하객 getCouple · 영상 경고에서 꺼짐(시트 쓰기 0 · eventId 6시간 캐시)
+chk "function _invDigitalOffByEvent_(eventId) { _gsr_();   // \[DIGITAL_OFF_READ_1205\]" automation/platform/85_invitation.gs 1
+chk "off = _invDigitalWishOff_(code) && !_invDigitalOnOf_(inv);" automation/platform/85_invitation.gs 1
+chk "if (String(couple.digitalAttendance || '').trim().toUpperCase() === 'Y' && _invDigitalOffByEvent_(eventId)) couple.digitalAttendance = 'N';" automation/platform/87_letter.gs 1
+chk "    if (_invDigitalOffByEvent_(id)) return;" automation/platform/87_letter.gs 1
+chk "keys.push('dgoff_' + id);" automation/platform/87_letter.gs 1
+# [DIGITAL_ON_SET_1205] 디지털 참석 켜기 · 끄기 — 쓰기 한 길(setDigitalOn) · 읽기 한 함수 · 자동 저장이 값을 지우지 않음(digital-off-1205 ⑦)
+chk "function handleSetDigitalOn(body) { _gsr_();   // \[DIGITAL_ON_SET_1205\]" automation/platform/85_invitation.gs 1
+chk "    d.invitationDraft.digitalOn = on ? 'Y' : 'N';" automation/platform/85_invitation.gs 1   # 이 열쇠 하나만 씀
+chk "_invKeepDigitalOn_((body && body.draft)" automation/platform/85_invitation.gs 3
+nochk "var r = published ? handlePublishInvitation" automation/platform/85_invitation.gs   # 다시 발행 길 금지(반영 안 한 고침 · 확인서)
+chk "} else if (_dOn && _pu && _pu.live && _dr && _dr.invitationUrls" automation/platform/85_invitation.gs 1   # 켜면 사본에 발행본 라이브 주소를 다시 채움
+chk "case 'setDigitalOn':       return jsonOut(handleSetDigitalOn(body));" automation/consultation/consultation-booking.gs 1
+chk "'publishInvitation', 'setDigitalOn'" automation/platform/95_notify.gs 1
+chk "if (cn >= DIGITAL_ON_CAP) return { ok: false, ecode: 'S0'" automation/platform/85_invitation.gs 1
+chk "_post({action:'setDigitalOn', token:getToken(), on:on}" mypage.html 1
+chk "'<div class=\"done-dg\">디지털 참석: '+(_dgOn?'해요':'안 해요')+' · <button type=\"button\" class=\"cc-btn-textlink\" id=\"iv_dg\">바꾸기</button></div>" mypage.html 1
+nochk "(_dgOn?'함':'안 함')" mypage.html   # [DIGITAL_ON_SET_1205] 3-1 12/5 «해요 · 안 해요»
+chk "wishOff:!!(inv&&inv.digitalWishOff) };" mypage.html 1
+chk "+qr+_dgLine   /\*" mypage.html 1
+# [DIGITAL_OFF_LIST_1205] 꺼지는 쌍 가린 목록(로그에만) — 병합 전 대표님 확인 자료(CEO 15:12)
+chk "var masked = \[\];   // \[DIGITAL_OFF_LIST_1205\]" automation/admin/admin.gs 1
+chk "Logger.log('\[DIGITAL_OFF_LIST_1205\] 꺼지는 쌍(가림) ' + (masked.length ? masked.length + '쌍' : '0'));" automation/admin/admin.gs 1
+chk "return (t ? t.charAt(0) : '') + '○○';" automation/admin/admin.gs 1
 # ★★[MACMINI_SETUP_1205 2026-12-05 6-0 · 0-S «바로 6» · CEO 15:27 확정] 맥미니 설치 · 되돌리기 · 예약 검사 넷 · 검사 되돌림 스위치
 #   install.sh · uninstall.sh 는 맥 명령 흉내 시험(scripts/macmini/test/mock-run.sh · 몇 초)으로 잰다 —
 #   순서 · 두 번 실행해도 바꾸는 호출 0 · 등록 토큰이 출력 · 명령줄 · 파일 어디에도 안 남음 · 되돌리기 · SHA 다르면 멈춤 · 알림 이슈 한 건.
@@ -26137,3 +26182,29 @@ nochk '2부 드레스' inquiry.html
 chk '<tr><td>예식 당일 드레스 1벌</td><td></td></tr>' contract/v1-1.html 1
 # ★[BRIEF_SERIF_FB_1212 2026-12-12 2-0 22:00 · COO 22:25] brief.html 한글 명조 대체 글꼴 차례(글꼴 파일 없음 · 숫자 · 한글 갈라짐 막기)
 chk "--serif-ko:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Noto Serif CJK KR','Batang','바탕',serif;" brief.html 1
+chk 'GUEST_SKIN_PORT_1213' scripts/check-guest-skin.mjs 1
+nochk 'localhost:8765' scripts/check-guest-skin.mjs
+# ── 2026-12-13 3-10 · 6-0 07:23 판단 · COO 07:24 — check-guest-skin 기대가 낡은 것 둘 [GUEST_SKIN_BED_FAKE_1213] [CAST_MUTE]
+#   ① 검사 서버에 로그인 · GAS 가 없어 곡 받기 실패 빨간 줄(#bedErr)이 섰다 → 곡 받기(ritualFileGet)만 흉내 · bedErr 는 이름 하나로만 허용(상태 한 줄 · 조작기 아님)
+#   ② CAST_MUTE(대역 목소리 12클립 안 틂) 뒤로 이름 배지가 안 뜨는 게 맞다 → 옛 «두 이름이 다 불림» 네 줄 은퇴 · «뜨지 않는다» 기대로(RULES_SLIM_1107 ⑧)
+chk 'GUEST_SKIN_BED_FAKE_1213' scripts/check-guest-skin.mjs 3
+chk "const OK = \['mBtn', 'gPrev', 'gPause', 'bedErr'\];" scripts/check-guest-skin.mjs 1
+chk "a === 'ritualFileGet'" scripts/check-guest-skin.mjs 1
+chk 'CAST_MUTE 자리에서 신랑 이름 배지가 뜨지 않는다' scripts/check-guest-skin.mjs 1
+chk '녹음 자리 문구 보존(own:)' scripts/check-guest-skin.mjs 1
+nochk "\['신랑 이름이 불림'" scripts/check-guest-skin.mjs
+# ★[KB_SHEET16_1213 2026-12-13 대표님 «추천대로»(CEO 16:03) · 2-0 16:06 워크시트 16칸] 상담 지식 · 상담 칩 같은 말
+chk 'KB_SHEET16_1213' api/_kb.js 2
+chk '고해상도 JPG로 전부 드려요. 촬영 RAW 파일은 드리지 않아요.' api/_kb.js 1
+chk '스튜디오 안 외부 음식 반입은 받지 않아요.' api/_kb.js 1
+chk '멀리 계신 분은 화상 상담도 돼요' api/_kb.js 1
+chk '방문 상담이 곧 견학이에요' api/_kb.js 1
+chk '스튜디오 안은 금연이에요.' api/_kb.js 1
+chk '고해상도 JPG로 원본 전부를 드려요. 촬영 RAW 파일은 드리지 않아요.' assets/advisor-kb.js 1
+chk '멀리 계신 분은 화상 상담도 돼요.' assets/advisor-kb.js 1
+chk '방문 상담이 곧 견학이에요.' assets/advisor-kb.js 1
+chk '야외 촬영은 하지 않아요.' assets/advisor-kb.js 1
+chk '참석 여부는 청첩장에서 받지 않아요.' assets/advisor-kb.js 1
+nochk '재촬영 관련 안내는 상담에서 도와드립니다.' assets/advisor-kb.js
+nochk '공간 견학·사전 방문 관련 안내는 상담에서 도와드립니다.' assets/advisor-kb.js
+nochk '- 외부 음식 반입, 휠체어' api/_kb.js

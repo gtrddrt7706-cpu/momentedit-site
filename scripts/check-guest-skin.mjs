@@ -6,7 +6,7 @@
 //   ★「종료 코드 2 도 0 이 아니라 게이트가 막는다」는 말은 여기서 성립하지 않는다 —
 //     막을 게이트가 애초에 없다. 없는 방벽을 근거로 안심하지 말 것.
 //
-//   1) 저장소 루트에서 정적 서버를 띄운다:  python3 -m http.server 8765
+//   1) 저장소 루트에서 정적 서버를 띄운다:  python3 -m http.server 8895  (다른 포트면 PORT=… · 야간 서버와 같은 8895 [GUEST_SKIN_PORT_1213])
 //   2) node scripts/check-guest-skin.mjs         → 6조합 × 390/1280 (푸시 전엔 이걸 돌린다)
 //      node scripts/check-guest-skin.mjs quick   → 2조합 × 390 · 배지 전수 단정은 건너뜀
 //
@@ -105,6 +105,11 @@ const FORBID = [
    끝나면 음악이 pause 되면서 줄도 내려가므로, 마지막 한 장면만 보면 늘 false 로 읽힌다. */
 const BED = `(() => {
   window.__bedOn = false;
+  /* ★[BGM_PLAYED_1213 · PREVIEW_BGM2_1122 · RULES_SLIM_1107 ⑧] 소리 쪽 원천 — 배경 음악 재생기(aBgm · aBgm2 · aBgm3)가 실제로 흘렀나.
+     ★'playing' 이벤트로 세지 않는다 — 시작 직후 재생기를 깨우는 짧은 play→pause(0.7초 실측 · aBgm2)가 있어 늘 «흐름»으로 읽혔다.
+       그래서 0.5초마다 들여다보고, 멈추지 않은 채 0.5초 넘게 나아간 재생기가 있을 때만 «흘렀다»로 센다. */
+  window.__bgmPlayed = false;
+  setInterval(() => { for (const id of ['aBgm', 'aBgm2', 'aBgm3']) { const t = document.getElementById(id); if (t && !t.paused && t.currentTime > 0.5) window.__bgmPlayed = true; } }, 500);
   const wire = () => {
     const el = document.querySelector('#gBed');
     if (!el) return false;
@@ -116,14 +121,18 @@ const BED = `(() => {
   if (!wire()) document.addEventListener('DOMContentLoaded', wire);
 })();`;
 
-/* ★기대값을 파일 존재로 정한다 — 곡을 놓는 날 검사가 저절로 반대편을 보게 된다.
-   (곡이 없는 지금은 "소리가 없으면 그 줄도 서지 않는다"를 지킨다 — 안 나는 소리를 설명하면 거짓말이다) */
-const BED_FILE = fs.existsSync(path.join(ROOT, 'assets', 'narration', 'preview-bed.mp3'));
+/* ★[BGM_PLAYED_1213 · PREVIEW_BGM2_1122 · RULES_SLIM_1107 ⑧ 은퇴 길 · 6-0 12/13] 옛 기대(BED_FILE = preview-bed.mp3 파일이 있나)는 은퇴.
+   11/22 PREVIEW_BGM2_1122 부터 미리듣기 음악은 예시 파일이 아니라 두 분이 고른 곡이다 — 파일 유무로는 «소리가 났나»를 알 수 없다.
+   새 기대: 배경 음악 재생기가 실제로 흘렀으면 고지 줄(#gBed)이 섰고, 안 흘렀으면 서지 않았다(소리와 고지가 같이 간다). */
 
+// [GUEST_SKIN_BED_FAKE_1213] 곡 받기 흉내에 돌려줄 짧은 소리(저장소에 이미 있는 파일 · 내용은 재지 않는다)
+const FAKE_BED_B64 = fs.readFileSync(path.join(ROOT, 'assets', 'audio', 'narration-draft', 'rev1010', 'narr-free-in.mp3')).toString('base64');
 const SNAPDIR = process.env.GUEST_SNAP_DIR || '/tmp/guest-skin';
 fs.mkdirSync(SNAPDIR, { recursive: true });
 const b64 = (o) => Buffer.from(JSON.stringify(o), 'utf8').toString('base64');
-const BASE = 'http://localhost:8765/console.html?mode=preview&embed=1';
+// ★[GUEST_SKIN_PORT_1213] 옛 8765 고정이라 야간 서버(8895)에 못 붙어 9월부터 «못 쟀다(2)»로만 끝났다 · 다른 검사와 같은 PORT || 8895
+const PORT = process.env.PORT || 8895;
+const BASE = `http://localhost:${PORT}/console.html?mode=preview&embed=1`;
 
 // ★기본 S 로는 own: 경로가 한 큐도 안 걸린다 — 두 분 목소리 조합을 반드시 따로 돈다
 const COMBOS = [
@@ -140,6 +149,7 @@ const RUNS = QUICK ? COMBOS.slice(0, 2) : COMBOS;
 const SIZES = QUICK ? [[390,844,'m']] : [[390,844,'m'],[1280,860,'d']];
 
 let bad = 0;
+const bedSeen = [];   // [BGM_PLAYED_1213] 조합마다 흘렀나(보고용)
 const pillsAll = new Set();
 
 // ★서버가 없으면 조용히 통과시키지 않는다 — 안 본 것을 통과로 세면 검사가 거짓말을 시작한다
@@ -154,7 +164,7 @@ try {
        둘을 같은 코드로 내면, 검사가 말할 수 있는 두 가지 다른 사실이 하나로 뭉개진다.
      ★그래도 0 은 아니다. 못 본 것을 통과로 세면 검사가 거짓말을 시작한다. */
   console.log(`✗ 로컬 서버에 못 붙었습니다(${String(e.message || e)}).`);
-  console.log('  저장소 루트에서 `python3 -m http.server 8765` 를 띄운 뒤 다시 실행하세요.');
+  console.log(`  저장소 루트에서 \`python3 -m http.server ${PORT}\` 를 띄운 뒤 다시 실행하세요.`);
   console.log('  ※ 종료 코드 2 = 재지 못했다(화면 결함 아님) · 1 = 재서 틀렸다');
   process.exit(2);
 }
@@ -168,6 +178,16 @@ for (const [w, h, tag] of SIZES) {
     p.on('pageerror', e => errs.push(String(e)));
     p.on('console', m => { if (m.type()==='error' && !/404|Failed to load resource/.test(m.text())) errs.push('console:'+m.text()); });
     await p.addInitScript(CLOCK); await p.addInitScript(SNAP); await p.addInitScript(BED);
+    /* ★[GUEST_SKIN_BED_FAKE_1213 · 6-0 12/13 판단] 검사 서버에는 로그인 · GAS 가 없어 고른 곡을 못 받고
+       «곡을 불러오지 못했어요 (코드 L8)» 빨간 줄(#bedErr)이 매번 섰다 — 화면 결함이 아니라 검사 환경 탓.
+       그래서 곡 받기(ritualFileGet)만 흉내 낸다: 가짜 로그인 표 + 저장소의 짧은 mp3 를 돌려준다.
+       다른 동작은 흉내 내지 않는다(받기 실패 = {ok:false} · 화면이 실패를 정직하게 보이는지는 그대로 남는다). */
+    await p.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; try { localStorage.setItem('me_token', 'guest-skin-check'); } catch (e) {} });   // [PREVIEW_GUARD_TEST_OFF] 다른 점검과 같은 길 · 요청은 아래 route 가 받아 밖으로 안 나간다
+    await p.route(/script\.google\.com\/macros\/s\/[^/]+\/exec/, (rt) => {
+      let a = ''; try { a = JSON.parse(rt.request().postData() || '{}').action || ''; } catch (e) {}
+      const body = a === 'ritualFileGet' ? { ok: true, data: FAKE_BED_B64, mime: 'audio/mpeg' } : { ok: false };
+      return rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    });
     await p.goto(url, {waitUntil:'networkidle'});
     await p.waitForTimeout(400);
     const intro = await p.evaluate(() => document.querySelector('#gIntro').innerText.trim());
@@ -184,7 +204,8 @@ for (const [w, h, tag] of SIZES) {
     if (tag === 'm') await p.screenshot({path:path.join(SNAPDIR, `${slug}-4-end.png`)});
     const snaps = await p.evaluate(() => window.__snaps);
     const pills = await p.evaluate(() => window.__pills);
-    const bedOn = await p.evaluate(() => window.__bedOn);   // ★PREVIEW_BED
+    const bedOn = await p.evaluate(() => window.__bedOn);   // ★PREVIEW_BED 고지 줄
+    const bgmPlayed = await p.evaluate(() => window.__bgmPlayed);   // ★BGM_PLAYED_1213 실제 소리
     /* ★★[GUEST_CTL_EMPTY 2026-08-09] 조작부에 고객이 볼 것은 「다음 순서로」 하나뿐이다.
        왜 글자 블랙리스트로는 못 잡았나 — 위 FORBID 는 **미리 적어 둔 낱말**을 찾는다.
        2026-08-08 에 촬영 안내 판(#pcBoard)이 조작부에 새로 생겼는데, 그 판의 글자
@@ -205,8 +226,11 @@ for (const [w, h, tag] of SIZES) {
         ★gPause 를 빠뜨린 채 버튼만 화면에 올라가, 2026-08-15 이후 이 검사는 **줄곧 빨강**이었다
           (실측: 변경 전후 모두 `rect.[object SVGAnimatedString]` 2건으로 exit 1).
           빨강이 고정되면 검사는 아무것도 못 잡는다 — 새 누출이 생겨도 색이 안 바뀐다.
-          ★고객 버튼을 새로 만들면 **같은 커밋에서** 이 줄에 이름과 이유를 함께 적을 것. */
-      const OK = ['mBtn', 'gPrev', 'gPause'];
+          ★고객 버튼을 새로 만들면 **같은 커밋에서** 이 줄에 이름과 이유를 함께 적을 것.
+           bedErr: 곡을 못 열었을 때의 상태 한 줄 [DETAIL_R3_1101 ②] — 조작기가 아니다(누를 수 없다) ·
+                   실패하면 고객에게도 정직하게 보여야 하는 줄이라 숨길 대상이 아니다 [GUEST_SKIN_BED_FAKE_1213 · 6-0 12/13]
+                   ★이름 하나만 더한다 — «p 면 통과» 같은 꼴로 넓히지 않는다. */
+      const OK = ['mBtn', 'gPrev', 'gPause', 'bedErr'];
       /* ★★[OK_SUBTREE 2026-08-10 · 코드 세션 실측] 허용된 이름은 **자기 자신만** 면제된다.
          옛 판은 `continue` 로 그 **자식까지 통째로** 건너뛰었다. 실측으로 확인한 구멍:
            gPrev 안에 중립적인 글자 상자를 넣으면 exit 0(못 봄)
@@ -254,11 +278,12 @@ for (const [w, h, tag] of SIZES) {
     // ★GUEST_CTL_EMPTY — 조작부에 「다음 순서로」 말고 보이는 것이 있으면 디렉터 도구가 샌 것이다
     if (ctlLeak.length) hits.push('조작부에 디렉터 도구가 보입니다 → ' + ctlLeak.join(' , '));
     // ★PREVIEW_BED — 소리와 고지가 같이 가야 한다. 어긋나면 화면이 거짓말을 한 것이다.
-    if (bedOn !== BED_FILE) {
-      hits.push(BED_FILE
-        ? '배경 음악 파일은 있는데 고지 줄이 한 번도 안 섰습니다(고객이 곡을 당일 곡으로 오해한다)'
-        : '배경 음악 파일이 없는데 고지 줄이 섰습니다(안 나는 소리를 설명하고 있다)');
+    if (bedOn !== bgmPlayed) {
+      hits.push(bgmPlayed
+        ? '배경 음악이 흘렀는데 고지 줄이 한 번도 안 섰습니다(고객이 곡을 당일 곡으로 오해한다) [BGM_PLAYED_1213]'
+        : '배경 음악이 안 흘렀는데 고지 줄이 섰습니다(안 나는 소리를 설명하고 있다) [BGM_PLAYED_1213]');
     }
+    bedSeen.push(`${tag}${w} ${label.slice(0,1)} ${bgmPlayed ? '흐름' : '무음'}`);
     if (hits.length || errs.length || !ended) bad = 1;
     console.log(`${tag}${w} ${label.padEnd(16)} 완주=${String(ended).padEnd(5)} 스냅 ${String(snaps.length).padStart(3)} 배지 ${String(pills.length).padStart(2)} JS오류 ${errs.length} ${hits.length ? '✗ LEAK '+hits.length : '✓'}`);
     if (errs.length) console.log('    ERR ' + errs.slice(0,3).join('\n    ERR '));
@@ -267,7 +292,7 @@ for (const [w, h, tag] of SIZES) {
   await b.close();
 }
 
-console.log('\n── 배경 음악 [PREVIEW_BED] — preview-bed.mp3 ' + (BED_FILE ? '있음 → 고지 줄이 서야 한다' : '없음 → 무음 · 고지 줄도 서지 않아야 한다'));
+console.log('\n── 배경 음악 [PREVIEW_BED · BGM_PLAYED_1213] — 흐르면 고지 줄이 서고 무음이면 안 선다 · ' + bedSeen.join(' / '));
 console.log('\n── 화면에 실제로 뜬 배지 ' + pillsAll.size + '종');
 [...pillsAll].sort().forEach(x => console.log('   · ' + x));
 
@@ -291,20 +316,27 @@ if (QUICK) {
      전 코스·전 자리(16/16)를 돌며 배지 6종을 뽑아 두 문구를 **전수로** 확인한다. 규칙은 거기 산다.
      여기 DOM 검사에는 화면만 답할 수 있는 것을 남긴다 — 원래 걱정이 「화면이 나머지 한 사람을
      지운다」였으니, 두 사람이 말하는 자리에서 **두 이름이 다 불렸는지**를 본다. */
+  /* ★[CAST_MUTE · RULES_SLIM_1107 ⑧ 은퇴 길 · 6-0 12/13] 옛 기대 «두 사람 자리에서 두 이름이 다 불린다» 네 줄은 은퇴.
+     11/22 CAST_MUTE(assets/ritual-story.js castLivePlayOf)로 두 분 · 가족이 식장에서 직접 말하는 자리의 대역 목소리
+     12클립을 틀지 않는다 → 그 목소리가 흐를 때만 뜨던 한 사람 배지(«당일엔 신랑님이 직접 말해요» 등)도 뜨지 않는 게 맞다.
+     새 기대: CAST_MUTE 자리에서는 이름 배지가 뜨지 않는다(뜨면 막아 둔 대역 목소리가 다시 흐른 것). */
+  const mute = [
+    ['CAST_MUTE 자리에서 신랑 이름 배지가 뜨지 않는다', /당일엔 신랑님이 직접 말해요/],
+    ['CAST_MUTE 자리에서 신부 이름 배지가 뜨지 않는다', /당일엔 신부님이 직접 말해요/],
+    ['CAST_MUTE 자리에서 아버님 이름 배지가 뜨지 않는다', /당일엔 아버님이 직접 말씀하세요/],
+    ['CAST_MUTE 자리에서 어머님 이름 배지가 뜨지 않는다', /당일엔 어머님이 직접 말씀하세요/],
+  ];
   const need = [
-    ['신랑 이름이 불림', /당일엔 신랑님이 직접 말해요/],
-    ['신부 이름이 불림 — 두 사람 자리에서 한쪽이 지워지지 않았다', /당일엔 신부님이 직접 말해요/],
-    ['아버님 이름이 불림', /당일엔 아버님이 직접 말씀하세요/],
-    ['어머님 이름이 불림 — 덕담 자리에서 한쪽이 지워지지 않았다', /당일엔 어머님이 직접 말씀하세요/],
     ['녹음 자리 문구 보존(own:)', /녹음한 목소리가 나와요/],
   ];
   let miss = 0;
+  mute.forEach(([n, re]) => { if (re.test(pj)) { miss = 1; console.log('  ✗ 떴음(막아 둔 대역 목소리가 흐름): ' + n); } });
   need.forEach(([n, re]) => { if (!re.test(pj)) { miss = 1; console.log('  ✗ 안 뜸: ' + n); } });
   /* ★한 사람 배지(신랑님·아버님…)가 화면에 뜨는 것 자체는 정상이다 —
      그 예시 음성이 '지금 흐르는 동안'은 castNow 가 그 사람의 배지를 띄운다(누구 목소리인지 알려야 한다).
      문제는 '재생 전' 자리 배지가 첫 사람만 쓰는 경우인데, 그건 DOM 만 봐서는 둘을 못 가른다.
      그래서 그 판정은 scripts/build-course-story.mjs 의 CAST_COVER 가 전 조합에서 직접 한다. */
-  if (miss) bad = 1; else console.log('  ✓ 배지 ① 문구 정확 — 두 사람 자리에서 두 이름이 다 불렸고 녹음 자리는 그대로'
+  if (miss) bad = 1; else console.log('  ✓ 배지 ① 문구 정확 — CAST_MUTE 자리에서 이름 배지가 안 뜨고 녹음 자리는 그대로'
     + '\n    (합쳐진 문구 「두 분이 직접 말해요」·「부모님이 직접 말씀하세요」는 build-course-story.mjs CAST_COVER 가 전수로 봅니다)');
 }
 
