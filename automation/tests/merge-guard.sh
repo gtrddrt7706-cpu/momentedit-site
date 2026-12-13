@@ -5107,6 +5107,9 @@ chk 'PREP_MAP_MID_PAST_1213' scripts/audit/prep-map.mjs 2
 chk 'PREP_MAP_MR_PAST_1213' assets/send-list.js 1        # 3-0 20:23 A 축가 반주 D-3 지나면 준비 체크 칸 «지났어요 · 스튜디오에 문의해 주세요» · 올리기 단추 0(남은 셈 그대로)
 chk "if (row.id === 'mr' && left < 0 && !row.got && open) { row.open = false; row.dueWord = '지났어요 · 스튜디오에 문의해 주세요'; }" assets/send-list.js 1
 chk 'PREP_MAP_MR_PAST_1213' scripts/audit/prep-map.mjs 1
+chk 'PREP_MAP_SNAP_WORD_1213' mypage.html 1           # 2-0 20:28 · CEO 20:26 ④ NOW 꼬리 줄 «스냅 기획(작가와 촬영 계획)» 세 갈래 · 목록 «가족 · 친구 스냅» 날짜 칸 «단체 사진 구도 · 언제든 고르셔도 돼요»(이름 그대로)
+chk 'PREP_MAP_SNAP_WORD_1213' scripts/audit/prep-map.mjs 1
+nochk "'스냅 기획은 " mypage.html 0
 chk 'PREP_MAP_1213' scripts/audit/prep-order.mjs 2
 chk 'PREP_MAP_1213' scripts/audit/video-umbrella.mjs 4
 if command -v node >/dev/null 2>&1; then _pm=$(node scripts/audit/prep-map.mjs 2>&1); _pmr=$?
@@ -15338,7 +15341,7 @@ chk '\.snp-pv-ph ~ \.snp-pv-n{background:#fff;color:var(--sub)' mypage.html 1
 nochk 'box-sizing:border-box;padding:14px 12px;font-family:var(--serif-ko);font-size:12px;color:var(--sub);line-height:1.65' mypage.html 0
 chk 'SNAP_EDIT_UNTIL' mypage.html 3
 chk "eu=new Date(wu-4\*864e5)" mypage.html 1
-chk "_sdu.late?('스냅 기획은 '+_sdu.edit+'('+_sdu.editDow+')까지 고르실 수 있어요.')" mypage.html 1   # [SNAP_DUE_TODAY_1106] 앞에 «오늘까지» 갈래가 붙었다
+chk "_sdu.late?('스냅 기획(작가와 촬영 계획)은 '+_sdu.edit+'('+_sdu.editDow+')까지 고르실 수 있어요.')" mypage.html 1   # [SNAP_DUE_TODAY_1106] 앞에 «오늘까지» 갈래가 붙었다
 chk "까지는 언제든 고칠&nbsp;수 있어요." mypage.html 1
 nochk '예식&nbsp;3일&nbsp;전까지는 언제든 고칠 수 있어요' mypage.html 0
 nochk '스냅 기획은 예식 3일 전까지 고르실 수 있어요' mypage.html 0
