@@ -23,7 +23,7 @@ name: Nightly Screen
 
 on:
   schedule:
-    - cron: '0 18 * * *'      # UTC 18:00 = 한국 03:00 (아무도 안 쓰는 시간)
+    - cron: '13 18 * * *'     # UTC 18:13 = 한국 03:13 (아무도 안 쓰는 시간 · 정각 몰림 피함 · CRON_OFFHOUR_1214)
   workflow_dispatch:
 
 permissions:
