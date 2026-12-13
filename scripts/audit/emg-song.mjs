@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+/* ★★[EMG_SONG_1214 CEO 12/13 22:39 D2 «하객용 비상 곡» · 01:14 «곡 오기 전엔 빈 곡 자리 · 스위치 끔»] 당일 콘솔 비상 곡 — 함수 원문을 떼어 vm 으로 잰다
+   ① 스위치 끔(EMG_ON = false · 곡 주소 빈 자리)이 원문 그대로 — 꺼져 있으면 틀지 않는다(emgReady false · emgPlay 아무것도 안 함)
+   ② 켜고 곡을 넣으면 — 대기 멘트가 먼저 · 끝나면 비상 곡(되풀이 · 큐 사이 크기 duckMusic) · 대기 멘트가 없으면 곧바로 곡
+   ③ 다음 GO(fire 첫 줄 emgStop(EMG_FADE_MS)) = 4초에 걸쳐 빠짐 · 전체 정지(panic) = 바로 멈춤 · 흐르지 않으면 아무것도 안 함
+   ④ 단추는 멈춘 줄(STALL)에서만 · 스위치 끔이면 숨김 · 고객 미리 듣기 · 식순 화면 미리 보기에서는 안 틂 · 점검 줄 «비상 곡»도 켰을 때만
+   깨 보기: BP_CON=<console.html> · 종료 코드 0 통과 · 1 실패 */
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
+const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+const SRC = fs.readFileSync(process.env.BP_CON ? path.resolve(process.env.BP_CON) : path.join(ROOT, 'console.html'), 'utf8');
+let fail = 0; const ok = (m, c, d) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${c || d === undefined ? '' : ' → ' + JSON.stringify(d)}`); if (!c) fail++; };
+const grab = (name) => { const i = SRC.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0; for (let k = SRC.indexOf('{', i); k < SRC.length; k++) { if (SRC[k] === '{') d++; else if (SRC[k] === '}') { d--; if (!d) return SRC.slice(i, k + 1); } } return ''; };
+const varLine = (SRC.match(/^var EMG_ON = [^\n]*$/m) || [''])[0], stLine = (SRC.match(/^var EMG = \{[^\n]*$/m) || [''])[0];
+ok('① 스위치 끔 · 빈 곡 자리가 원문 그대로 «var EMG_ON = false, EMG_SONG = \'\', EMG_WAIT = \'\', EMG_FADE_MS = 4000;»', varLine === "var EMG_ON = false, EMG_SONG = '', EMG_WAIT = '', EMG_FADE_MS = 4000;", varLine);
+function run(o) {
+  const made = [], timers = [], toasts = []; let renders = 0;
+  class FakeAudio { constructor(u) { this.src = u; this.loop = false; this.volume = 1; this.paused = true; this.onended = null; this.onerror = null; made.push(this); } play() { this.paused = false; return o.playFail ? Promise.reject(new Error('x')) : Promise.resolve(); } pause() { this.paused = true; } }
+  const sb = { Audio: FakeAudio, GUEST: !!o.guest, MODE: o.mode || 'live', PARAM: { duckMusic: -8, songGain: 7 }, wired: false, AC: null, gSong: null, RitualCue: {}, audioOn() {}, render() { renders++; }, toast(t) { toasts.push(t); },
+    dbGain: (db) => (db <= -89 ? 0.0001 : Math.pow(10, db / 20)), setTimeout: (f, ms) => { timers.push({ f, ms }); }, Math, Promise };
+  vm.createContext(sb);
+  vm.runInContext([varLine.replace(/^var /, 'var ').replace('EMG_ON = false', 'EMG_ON = ' + (o.on ? 'true' : 'false')).replace("EMG_SONG = ''", 'EMG_SONG = ' + JSON.stringify(o.song || '')).replace("EMG_WAIT = ''", 'EMG_WAIT = ' + JSON.stringify(o.wait || '')), stLine, grab('emgReady'), grab('emgPlay'), grab('emgStop')].join('\n'), sb);
+  return { sb, made, timers, toasts, get renders() { return renders; } };
+}
+const tick = () => new Promise((r) => setTimeout(r, 0));
+{ const r = run({ on: false, song: '/s.mp3' }); r.sb.emgPlay(); ok('① 꺼져 있으면 곡 주소가 있어도 틀지 않는다', r.sb.emgReady() === false && r.made.length === 0 && r.sb.EMG.st === '', { st: r.sb.EMG.st, made: r.made.length }); }
+{ const r = run({ on: true, song: '' }); r.sb.emgPlay(); ok('① 켜도 곡이 빈 자리면 틀지 않는다(단추 «비상 곡 없음»)', r.sb.emgReady() === false && r.made.length === 0, { made: r.made.length }); }
+{ const r = run({ on: true, song: '/s.mp3', guest: true }); r.sb.emgPlay(); ok('④ 고객 미리 듣기(GUEST)에서는 안 틂', r.made.length === 0); }
+{ const r = run({ on: true, song: '/s.mp3', mode: 'preview' }); r.sb.emgPlay(); ok('④ 식순 화면 미리 보기(preview)에서는 안 틂', r.made.length === 0); }
+{ const r = run({ on: true, song: '/s.mp3', wait: '/w.mp3' }); r.sb.emgPlay(); const w = r.made[0], s0 = { st: r.sb.EMG.st, n: r.made.length, w: w && w.src };
+  w.onended(); const s = r.made[1], want = Math.pow(10, -8 / 20);
+  ok('② 대기 멘트가 먼저(st wait · 곡은 아직) → 끝나면 비상 곡 · 되풀이 · 큐 사이 크기(duckMusic −8)', s0.st === 'wait' && s0.n === 1 && s0.w === '/w.mp3' && r.sb.EMG.st === 'song' && s && s.src === '/s.mp3' && s.loop === true && Math.abs(s.volume - want) < 1e-9, { s0, st: r.sb.EMG.st, loop: s && s.loop, vol: s && s.volume });
+  r.sb.emgPlay(); ok('② 흐르는 동안 다시 눌러도 겹치지 않는다', r.made.length === 2);
+  r.sb.emgStop(r.sb.EMG_FADE_MS); const t = r.timers[r.timers.length - 1];
+  ok('③ 다음 GO = 4초에 걸쳐 빠짐(4.1초 뒤 멈춤) · 상태 비움', r.sb.EMG.st === '' && t && t.ms === 4100 && s.paused === false, { st: r.sb.EMG.st, ms: t && t.ms });
+  t.f(); ok('③ 4초 뒤 실제로 멈춤', s.paused === true); }
+{ const r = run({ on: true, song: '/s.mp3' }); r.sb.emgPlay(); ok('② 대기 멘트가 없으면 곧바로 곡', r.sb.EMG.st === 'song' && r.made.length === 1 && r.made[0].src === '/s.mp3');
+  r.sb.emgStop(0); const t = r.timers[r.timers.length - 1]; ok('③ 전체 정지 = 바로(0.1초 뒤 멈춤)', t && t.ms === 100, { ms: t && t.ms }); }
+{ const r = run({ on: true, song: '/s.mp3' }); r.sb.emgStop(4000); ok('③ 흐르지 않으면 GO 가 아무것도 안 함', r.timers.length === 0 && r.made.length === 0); }
+{ const r = run({ on: true, song: '/s.mp3', playFail: true }); r.sb.emgPlay(); await tick(); await tick();
+  ok('② 재생이 막히면 상태를 비우고 알림 «비상 곡을 틀지 못했어요 (코드 M7)»', r.sb.EMG.st === '' && r.toasts.includes('비상 곡을 틀지 못했어요 (코드 M7)'), { st: r.sb.EMG.st, toasts: r.toasts }); }
+/* ③ · ④ 자리 */
+const fireB = grab('fire'), panicB = grab('panic');
+ok('③ fire 첫머리에 emgStop(EMG_FADE_MS)(다음 GO = 빠짐)', /^function fire\(i, opt\)\{\s*opt = opt \|\| \{\};\s*emgStop\(EMG_FADE_MS\);/.test(fireB), fireB.slice(0, 120));
+ok('③ panic 에 emgStop(0)(전체 정지)', /emgStop\(0\);/.test(panicB));
+ok('④ 단추 마크업은 처음부터 숨김(hidden) · 누르면 emgPlay()', /<button type="button" class="emg" id="emgBtn" hidden onclick="emgPlay\(\)">/.test(SRC));
+ok('④ 단추는 스위치 · 멈춘 줄(STALL === cur · done)일 때만 보인다', SRC.includes("var es = (typeof EMG_ON !== 'undefined' && EMG_ON) && !GUEST && MODE !== 'preview' && ((STALL === cur && phase === 'done') || !!EMG.st); eb.hidden = !es;"));
+ok('④ 점검 줄 «비상 곡»은 켰을 때만', SRC.includes("+ ((typeof EMG_ON !== 'undefined' && EMG_ON) ? '<div class=\"kv\"><span class=\"k\">비상 곡</span>"));
+console.log(fail ? `emg-song: FAIL ${fail}` : 'emg-song: ok'); process.exit(fail ? 1 : 0);

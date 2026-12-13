@@ -90,7 +90,7 @@ const CS = fs.readFileSync(path.join(ROOT, 'console.html'), 'utf8');
   b = brk(CS, [[' delete RF_PUTFAIL[k]; RF_GEN[k] = (RF_GEN[k] || 0) + 1; });', ' delete RF_PUTFAIL[k]; });']]); r = b ? await sc7(b) : null;
   ok('깨 보기 ⑦ — 옛 꼴이면 빨강', !!r && r.clip === 'blob:A', r); }
 { /* ⑧ ESD_NAR_KIND */
-  const run8 = async (src, own) => { const code = ['srcOf', 'esdPrepVoice'].map((f) => grabIn(src, f)).join('\n'); const c = { slug: 'entry-A', no: '30', file: '30_entry-A', text: '두 분 글 한 문장.', own: 1, k: 'entry' }; let got = null;
+  const run8 = async (src, own) => { const code = ['esdSong', 'srcOf', 'esdPrepVoice'].map((f) => grabIn(src, f))   /* [SONG_ONLY_1205] 곡만 장면 판정(srcOf · esdPrepVoice 가 부른다) */.join('\n'); const c = { slug: 'entry-A', no: '30', file: '30_entry-A', text: '두 분 글 한 문장.', own: 1, k: 'entry' }; let got = null;
     const sb = { esdWant: () => true, esdEntryCue: () => c, PARAM: { clipDir: '/n/' }, ENTRY: { A: { nar: '성우 글. 둘째 문장.' } }, CLIPS: { 'entry-A': own ? 'blob:own' : 'blob:local-nar' }, RF_OWN: own ? { 'entry-A': 1 } : {}, RF_ORIG: {}, RF_ST: {}, RF_WHY: {},
       ESD: { V0: null, vurl: '', vBusy: null }, ES: { prepVoice: (b, n, nar) => { got = { n, nar }; return { v: 1 }; }, sentN: (t) => String(t).split('.').filter((x) => x.trim()).length }, rfPaint: () => {}, render: () => {},
       fetch: () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve({}) }), esdDecode: () => Promise.resolve('buf') }; sb.window = sb;
@@ -105,7 +105,7 @@ const CS = fs.readFileSync(path.join(ROOT, 'console.html'), 'utf8');
     const c1 = { k: 'entry', slug: 'entry-A', name: '입장', duck: -20 };
     const sb = { R: { cues: [{ k: 'g', name: '화촉', duck: -20 }, c1] }, aNarr: aN, finish: () => {}, clearT: () => {}, conMark: () => {}, STALL: -1, cur: 0, fired: {}, shown: {}, GWHY: null, liveT0: 0, castNow: null, blkFresh: false, blkNow: '', phase: 'live', cheerAt: -1,
       resolve: (c) => c, ESD: { run: null }, esdIn: () => true, esdMain: () => true, esdStop: () => {}, esdWant: () => false, esdReady: () => true, esdNone: () => false, esdResume: () => {}, BED: { seg: '', list: [], li: 0, cut: null, res: null, id: '', tk: 0, later: null, fin: 0 },   /* [BACK_DROP_OPEN_1115 · FINISH_NO_NEXT_1115 · ENTRY_NOFILE_DUCK15_1115] fire 가 새로 읽는 이름 */ doorMark: () => {}, segGo: () => {}, segOfCue: () => '', render: () => {}, audioOn: () => {}, duckTo: () => {}, playClip: () => {}, toast: () => {}, later: () => {},
-      PARAM: { duck: { leadMs: 800 }, fadeDownMs: 400 }, MODE: 'console', duckWant: -20, GUEST: false, fmt: (x) => String(x) };
+      PARAM: { duck: { leadMs: 800 }, fadeDownMs: 400 }, MODE: 'console', duckWant: -20, GUEST: false, fmt: (x) => String(x), emgStop: () => {}, EMG_FADE_MS: 4000 };   /* [EMG_SONG_1214] fire 첫머리 비상 곡 빠짐 */
     vm.createContext(sb); vm.runInContext(code, sb); sb.fire(1); return { paused: aN.paused, ended: aN.onended === null }; };
   let r = run9(CS); ok('⑨ [FIRE_STOP_PREV] 큐 목록에서 입장으로 건너뛰면 앞 말소리를 멈추고 끝 처리를 떼어 낸다', r.paused && r.ended, r);
   const b = brk(CS, [['  try { aNarr.onended = aNarr.onerror = aNarr.onloadedmetadata = null; if (!aNarr.paused) aNarr.pause(); } catch (e) {}\n', '']]); r = b ? run9(b) : null;

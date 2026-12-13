@@ -97,7 +97,7 @@ ok(!/saveProductionTrack[^\n]*track:'ritual'[^\n]*free/.test(blk), '식중 영�
   ok(/F\.kind==='mid' && F\.on!==true\) h\+=/.test(fnSrc(my, '_pvcLocked')), '기한 지남 화면 — 식순에서 뺀 식중 영상은 «없이 진행해요»(확정본 «진행해요» 아님 · 재검토 1604)');
   ok(/_pvcNeed\(_pvcClash\(F\.st, F\.conf\)\)/.test(fnSrc(my, '_pvcSent')), '링크를 받았어요 화면에도 식순 어긋남 한 줄(재검토 1604)');
   ok(/var _mOff=\(F\.kind==='mid'&&F\.on!==true\)/.test(cf) && /_mOff\?'식순에 이 영상이 없어요\.'/.test(cf) && /_mOff\?'':/.test(cf), '식순에서 뺀 식중 영상 — 확인 화면이 «진행해요 · 상영해요»를 말하지 않는다(검토 1604-3)'); }
-ok(/\n    _pvRow,   _mvRow,/.test(my) && my.indexOf("row('식중 영상'") > -1 && my.indexOf("$('mp_mvcStart')") > -1, '예식 준비 줄 — 식전 영상 바로 뒤 · 단추 연결');
+ok(/\n    _pvRow,   _mvRow,/.test(my) && my.indexOf("_pmVid({id:'mp_mvcStart', nm:'식중 영상', cls:'pm-sub'}") > -1 && my.indexOf("$('mp_mvcStart')") > -1, '예식 준비 줄 — 식전 영상 바로 뒤 · 단추 연결');   // ★[PREP_MAP_B_1213] 줄은 새 모양(_pmVid · 펼침 안 «식중 영상»)
 ok(/body\.kind='mid'/.test(fnSrc(my, '_pvcSave')) && /d\.production\[_pvcKey\(\)\]/.test(fnSrc(my, '_pvcRecheck')), '저장 · 다시 확인이 식중 줄(kind mid · midvideo)을 쓴다');
 ok(/_mvAct/.test(my) && /head = '식중 영상을 확인해 주세요';/.test(my) && /식중 영상 준비가 남아 있어요\./.test(my), '첫 화면(NOW) — 식중 영상 확인 · 준비 남음(M01 과 같은 방식)');
 ok((my.match(/\+_cfVuLine\(p\)/g) || []).length === 2 && /_cfPvLine\(p\), b=_cfMvLine\(p\)/.test(fnSrc(my, '_cfVuLine')) && /data-cfmvc/.test(fnSrc(my, 'wireProdConfirm')), '예식 확인서 두 갈래에 식중 영상 한 줄 · 열기 단추(★[VIDEO_UMBRELLA_1115] 둘 다 서면 «상영 영상» 한 묶음 · 화면은 video-umbrella.mjs 가 잰다)');

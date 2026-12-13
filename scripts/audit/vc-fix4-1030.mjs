@@ -116,7 +116,7 @@ function res0(t) { return { getResponseCode: () => 201, getContentText: () => t 
   ok('[CON_SEL_FRESH · CON_FRESH_SAY] 칸 글 — 선택이 바뀌면 «콘솔을 다시 열어 주세요» · 새 소리는 «다시 불러오면 새 소리로 · … 이 창에 받아 둔 소리로»',
     CS.includes('목소리 선택이 바뀌었어요 · 관리 화면에서 당일 콘솔을 다시 열어 주세요') && CS.includes('다시 불러오면 새 소리로 · 시작을 한 번 더 누르면 이 창에 받아 둔 소리로') && !CS.includes('시작을 한 번 더 누르면 지금 소리로 <button'));
   /* ⑧ ESD_OWN_FALL */
-  const run8 = async (src) => { const code = ['srcOf', 'esdPrepVoice'].map((f) => grabIn(src, f)).join('\n'); const c = { slug: 'entry-A', no: '30', file: '30_entry-A', text: '입장', own: 1, k: 'entry' };
+  const run8 = async (src) => { const code = ['esdSong', 'srcOf', 'esdPrepVoice'].map((f) => grabIn(src, f))   /* [SONG_ONLY_1205] 곡만 장면 판정(srcOf · esdPrepVoice 가 부른다) */.join('\n'); const c = { slug: 'entry-A', no: '30', file: '30_entry-A', text: '입장', own: 1, k: 'entry' };
     const sb = { esdWant: () => true, esdEntryCue: () => c, PARAM: { clipDir: '/n/' }, ENTRY: { A: { nar: '입장' } }, CLIPS: { 'entry-A': 'blob:own' }, RF_OWN: { 'entry-A': 1 }, RF_ORIG: { 'entry-A': 'blob:nar' }, RF_ST: { entry: 'ok' }, RF_WHY: {},
       ESD: { V0: null, vurl: '', vBusy: null }, ES: { prepVoice: () => ({ v: 1 }), sentN: () => 1 }, rfPaint: () => {}, render: () => {},
       fetch: (u) => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve({ u }) }), esdDecode: (ab) => (ab.u === 'blob:own' ? Promise.reject(new Error('decode')) : Promise.resolve('buf')) }; sb.window = sb;   // [ESD_NAR_KIND] 되돌린 나레이션은 성우 글(window.ENTRY)을 읽는다

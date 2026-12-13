@@ -103,17 +103,18 @@ async function page(st, vw, opt) {
   const pg = await ctx.newPage(); pg.on('pageerror', (e) => { if (!/ResizeObserver/.test(String(e))) console.log('  (페이지 오류) ' + String(e).slice(0, 200)); });
   await pg.goto(BASE + '/mypage.html', { waitUntil: 'domcontentloaded' });
   await pg.waitForFunction(() => { const v = document.getElementById('mypageView'); return v && v.classList.contains('show') && document.getElementById('mp_production'); }, null, { timeout: 20000 }); await wait(1200);
+  await pg.evaluate(() => { for (const id of ['mp_pmMore', 'mp_pmDone']) { const f = document.getElementById(id); if (f && f.getAttribute('aria-expanded') !== 'true') f.click(); } });   // ★[PREP_MAP_B_1213] 줄이 «나머지» · «끝난 일» 안에 있어도 누를 수 있게 편다
   return { ctx, pg, posts };
 }
-const rowNames = (pg) => pg.evaluate(() => [...document.querySelectorAll('#mp_production .trk .trk-nm')].map((e) => e.firstChild ? e.firstChild.textContent.trim() : ''));
+const rowNames = (pg) => pg.evaluate(() => [...document.querySelectorAll('#mp_production .pm-row:not(.pm-sub) .pm-nm')].map((e) => e.firstChild ? e.firstChild.textContent.trim() : ''));   // [PREP_MAP_B_1213] 새 줄 모양
 { // C1 줄 · 점 · 열기 · 뒤로가기
   const { ctx, pg } = await page(stOf(S1), 1280);
   const names = await rowNames(pg); const i = names.indexOf('준비할 것');
-  ok('C 줄 «준비할 것»이 «가족 · 친구 스냅» 바로 뒤', i > 0 && names[i - 1] === '가족 · 친구 스냅', names);
-  const g = await pg.evaluate(() => { const b = document.getElementById('mp_prepHub'), s = document.getElementById('mp_photoStart'), sub = document.getElementById('mp_prepSub'); const a = b && b.getBoundingClientRect(), c = s && s.getBoundingClientRect(); return { lb: b && b.textContent, w: a && Math.round(a.width), w2: c && Math.round(c.width), r: a && Math.round(a.right), r2: c && Math.round(c.right), sub: sub && sub.textContent, dot: !!document.querySelector('#mp_production .prh-dot') }; });
-  ok('C 단추 «열기» · 이웃 줄 단추와 같은 폭 · 같은 오른끝', g.lb === '열기' && g.w === g.w2 && g.r === g.r2, g);
-  ok('C 줄 아래 회색 한 줄 «n개 남음 · 다음 마감 …»', /^\d+개 남음( · 다음 마감 \d+월 \d+일)?$/.test(g.sub || ''), g.sub);
-  ok('C 처음엔 새 항목 점(진사 6px)', g.dot === true);
+  ok('C 줄 «준비할 것»이 예식 준비 목록에 있다(자리는 마감 순 · PREP_MAP_B_1213 · prep-map.mjs 가 잰다)', i > -1, names);
+  const g = await pg.evaluate(() => { const b = document.getElementById('mp_prepHub'), s = document.getElementById('mp_photoStart'), sub = document.getElementById('mp_prepSub'); const a = b && b.getBoundingClientRect(), c = s && s.getBoundingClientRect(); return { lb: b && b.textContent, w: a && Math.round(a.width), w2: c && Math.round(c.width), r: a && Math.round(a.right), r2: c && Math.round(c.right), sub: sub && sub.textContent, dt: b && (b.querySelector('.pm-dt') || {}).textContent, tl: b && (b.querySelector('.pm-tl') || {}).textContent, inBtn: b ? b.querySelectorAll('button').length : -1, tagN: b && b.tagName, dot: !!document.querySelector('#mp_production .prh-dot') }; });
+  ok('C 줄 전체가 단추(안에 단추 0) · 이웃 줄과 같은 폭 · 같은 오른끝 [PREP_MAP_B_1213]', g.tagN === 'BUTTON' && g.inBtn === 0 && g.w === g.w2 && g.r === g.r2, g);
+  ok('C 날짜 = 다음 마감(날짜만) · 코멘트는 반주 음원일 때만(여기선 비움) · 줄 아래 회색 줄 없음 [PREP_MAP_B_1213 · PREP_MAP_LINE_1214]', /^\d+월 \d+일\(.\)$/.test(g.dt || '') && (g.tl === '' || g.tl === '반주 음원') && !g.sub, g);
+  ok('C 새 항목 점 없음 · 목록 줄에 점을 두지 않는다 [PREP_MAP_LINE_1214 CEO 00:21 ③]', g.dot === false);
   if (SELF && fail) { await ctx.close(); await br.close(); srv.close(); console.log(`ok   selftest — 줄을 뺀 mypage 는 빨강(${fail}건)`); process.exit(0); }
   const inert0 = await pg.evaluate(() => [...document.querySelectorAll('[inert]')].length);
   await pg.click('#mp_prepHub'); await wait(500);
@@ -164,7 +165,7 @@ const rowNames = (pg) => pg.evaluate(() => [...document.querySelectorAll('#mp_pr
   const S2 = { on: { song: 1 }, guestVoice: 'narr' };
   const seen = SL.build({ S: S2, summary: { prep: O.prepList(S2) }, prevideo: { use: true } }).ids;
   const b = await page(stOf(Object.assign({}, S2, { on: { song: 1, bless: 1 } })), 1280, { seen });
-  ok('C 본 뒤에 새 필수 항목(덕담 원고)이 생기면 점이 다시', await b.pg.evaluate(() => !!document.querySelector('#mp_production .prh-dot')));
+  ok('C 본 뒤에 새 필수 항목(덕담 원고)이 생겨도 목록 줄 점 없음 [PREP_MAP_LINE_1214]', await b.pg.evaluate(() => !document.querySelector('#mp_production .prh-dot')));
   await b.ctx.close();
 }
 { // C4 390 가로 넘침 · 스크린샷

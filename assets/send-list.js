@@ -46,6 +46,9 @@
     if (left > 0) row.dueWord = left + '일 남음 · ' + md(dueYmd) + '까지';
     else if (left === 0) row.dueWord = '오늘까지';
     else { row.status = 'late'; row.dueWord = open ? '계속 올릴 수 있어요' : ''; if (!open) row.closed = true; }
+    /* ★[PREP_MAP_MR_PAST_1213 3-0 20:23 A] 축가 반주는 계약서 마감(D-3)이 지나면 올리기 단추를 숨기고 목록과 같은 말 «지났어요 · 스튜디오에 문의해 주세요» —
+         «예식 전날까지 계속 올릴 수 있어요»(PREP_UP_UNTIL)는 다른 칸 그대로 · 남은 개수 셈(closed)은 바꾸지 않는다 · 서버는 그대로(스튜디오가 문의로 따로 받는다) */
+    if (row.id === 'mr' && left < 0 && !row.got && open) { row.open = false; row.dueWord = '지났어요 · 스튜디오에 문의해 주세요'; }
     return row;
   }
 
@@ -61,7 +64,7 @@
       return fin(r);
     };
     /* ① 스튜디오에 보낼 것 */
-    if (onOf(S, 'song')) send.push(fileRow('mr', 'mr', '축가 반주(MR)', '3분 안팎 한 곡 · 곡 이름과 부르는 분', '식순 · 축가를 담으셔서', 'ritual:song', DUE.song, 'upload'));
+    if (onOf(S, 'song')) send.push(fileRow('mr', 'mr', '축가 반주 음원',   /* ★[PREP_MAP_B_1213 2-0] 옛 이름 «축가 반주» 뒤 (MR) 을 «음원»으로 · 열쇠 이름(PREP_KEYS · 서버 RF_PREP)은 그대로 */ '3분 안팎 한 곡 · 곡 이름과 부르는 분', '식순 · 축가를 담으셔서', 'ritual:song', DUE.song, 'upload'));
     if (onOf(S, 'free') && freeKind(S) === 'etc') send.push(fileRow('fx', 'fx', '준비한 순서 파일', '음악이나 화면 · 무엇을 몇 분', '식순 · 준비한 순서를 담으셔서', 'ritual:free', DUE.freeEtc, 'upload'));
     var mu = S.mu;
     if (mu && mu.src === 'up') send.push(fin({ id: 'mu', sec: 'send', kind: 'music', name: '입장 곡', hint: '직접 올리신 곡', src: '식순 · 입장 곡을 직접 올리셔서', go: 'ritual:entry', req: true, dueDays: null, act: 'open', got: !!mu.fid }));
