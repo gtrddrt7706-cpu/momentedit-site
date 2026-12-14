@@ -26145,7 +26145,8 @@ chk '<meta name="robots" content="noindex, nofollow"><!-- \[MC_FRIEND_1205\]' mc
 chk '<meta name="referrer" content="no-referrer">' mc-script.html 1
 chk "var _cS=JSON.parse(JSON.stringify(s3d)); if(String(rd.mc==null?'':rd.mc).trim()==='지인 사회자') _cS.mc='지인 사회자'; else delete _cS.mc;" admin.html 1   # [MC_CONSOLE_1205] 당일 콘솔 S.mc(6-3 #1997) · 없음이면 안 실림 · 시험 mc-friend-1205 ⑧-7
 nochk "innerHTML" mc-script.html   # [MC_FRIEND_1205] 대본 글은 textContent 로만
-if command -v node >/dev/null 2>&1; then node scripts/audit/mc-friend-1205.mjs >/dev/null 2>&1; _mcf=$?; if [ "$_mcf" != 0 ]; then echo "FAIL mc-friend-1205: 지인 사회자 할 일 · 확인 · 대본 링크 · 보기 입구 · 30일 정리가 어긋났습니다 — node scripts/audit/mc-friend-1205.mjs [MC_FRIEND_1205]"; fail=1; else echo "ok mc-friend-1205 [MC_FRIEND_1205]"; fi; fi
+# ★[MC_FRIEND_LOG_1214] mc-friend-1205 흔들림(12/13 16:41Z · 12/14 05:01Z · 다시 돌리면 초록) — 실패 때 ok 가 아닌 줄 끝 20 + UTC 시각을 찍는다(전엔 출력을 버려 어느 줄인지 몰랐다 · 0-2 12/14 14:11)
+if command -v node >/dev/null 2>&1; then _mcfo=$(node scripts/audit/mc-friend-1205.mjs 2>&1); _mcf=$?; if [ "$_mcf" != 0 ]; then echo "FAIL mc-friend-1205: 지인 사회자 할 일 · 확인 · 대본 링크 · 보기 입구 · 30일 정리가 어긋났습니다 — node scripts/audit/mc-friend-1205.mjs [MC_FRIEND_1205]"; date -u '+  mc-friend 실패 시각(UTC) %F %T'; printf '%s\n' "$_mcfo" | grep -v '^ok ' | tail -20 | sed 's/^/  mc-friend| /'; fail=1; else echo "ok mc-friend-1205 [MC_FRIEND_1205]"; fi; fi
 # ── 2026-12-05 7-8 · CEO 14:57 · 7-0 — 신청서 «디지털 참석 = 희망하지 않음» → 디지털 기본 꺼짐 · 부부가 켜면(초안 digitalOn:'Y') 지금처럼 [DIGITAL_OFF_1205]
 chk "var DIGITAL_WISH_OFF = '희망하지 않음';" automation/platform/85_invitation.gs 1
 chk "  return String(v == null ? '' : v).trim() === DIGITAL_WISH_OFF;" automation/platform/85_invitation.gs 1   # 앞뒤 빈칸만 뺀 정확히 일치
