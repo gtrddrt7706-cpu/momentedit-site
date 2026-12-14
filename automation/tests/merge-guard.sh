@@ -19959,6 +19959,11 @@ chk 'EMG_SONG_1214' console.html 6
 # ★[EMG_SATIE_1214 대표님 12/14 09:02 «물어보지 말고 받아»] 곡 자리 = 사티 짐노페디 1번(퍼블릭 도메인 · −23 LUFS) · 스위치는 아직 끔
 chk "var EMG_ON = false, EMG_SONG = 'assets/audio/console/emg-satie-gymnopedie1.mp3', EMG_WAIT = '', EMG_FADE_MS = 4000;" console.html 1
 chk 'EMG_SATIE_1214' scripts/audit/emg-song.mjs 1
+# ★[EMG_CHOPIN_1214 COO 10:01 비상 곡 ② 쇼팽 녹턴] 두 곡 차례 되풀이 · 멈춘 뒤 안 넘김
+chk "var EMG_SONGS = \[EMG_SONG, 'assets/audio/console/emg-chopin-nocturne-op9no2.mp3'\];" console.html 1
+chk 'EMG_CHOPIN_1214' console.html 2
+chk 'EMG_CHOPIN_1214' scripts/audit/emg-song.mjs 2
+chk '28df3c476adbdc81b52f8f230e629d2de773792ae31ff2c4730437b278001ed9' assets/audio/console/EMG_SONG.md 1
 chk '30f9659e5a4778c91b84f9309ac89ef8b860e4c0c5b5c62ee77dfb44df83924f' assets/audio/console/EMG_SONG.md 1
 chk '  emgStop(EMG_FADE_MS);   /\* ★\[EMG_SONG_1214\]' console.html 1
 chk 'EMG_SONG_1214' scripts/audit/emg-song.mjs 1
