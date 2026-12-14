@@ -19959,6 +19959,10 @@ chk 'EMG_SONG_1214' console.html 6
 # ★[EMG_SATIE_1214 대표님 12/14 09:02 «물어보지 말고 받아»] 곡 자리 = 사티 짐노페디 1번(퍼블릭 도메인 · −23 LUFS) · 스위치는 아직 끔
 chk "var EMG_ON = false, EMG_SONG = 'assets/audio/console/emg-satie-gymnopedie1.mp3', EMG_WAIT = '', EMG_FADE_MS = 4000;" console.html 1
 chk 'EMG_SATIE_1214' scripts/audit/emg-song.mjs 1
+# ★[EMG_BTN_BIND_1214 0-D 12/14 10:14] 비상 곡 단추는 스크립트 안에서 묶는다(인라인 onclick 은 ReferenceError) · 실제 콘솔 쪽 검사 emg-btn
+nochk 'onclick="emgPlay' console.html
+chk 'EMG_BTN_BIND_1214' console.html 2
+if command -v node >/dev/null 2>&1; then node scripts/audit/emg-btn.mjs >/dev/null 2>&1; _emb=$?; if [ "$_emb" = 1 ]; then echo 'FAIL emg-btn: 비상 곡 단추가 emgPlay 를 못 부른다(켜고 누르면 오류) — node scripts/audit/emg-btn.mjs'; fail=1; fi; fi
 # ★[EMG_CHOPIN_1214 COO 10:01 비상 곡 ② 쇼팽 녹턴] 두 곡 차례 되풀이 · 멈춘 뒤 안 넘김
 chk "var EMG_SONGS = \[EMG_SONG, 'assets/audio/console/emg-chopin-nocturne-op9no2.mp3'\];" console.html 1
 chk 'EMG_CHOPIN_1214' console.html 2

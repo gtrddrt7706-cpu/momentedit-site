@@ -54,7 +54,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 const fireB = grab('fire'), panicB = grab('panic');
 ok('③ fire 첫머리에 emgStop(EMG_FADE_MS)(다음 GO = 빠짐)', /^function fire\(i, opt\)\{\s*opt = opt \|\| \{\};\s*emgStop\(EMG_FADE_MS\);/.test(fireB), fireB.slice(0, 120));
 ok('③ panic 에 emgStop(0)(전체 정지)', /emgStop\(0\);/.test(panicB));
-ok('④ 단추 마크업은 처음부터 숨김(hidden) · 누르면 emgPlay()', /<button type="button" class="emg" id="emgBtn" hidden onclick="emgPlay\(\)">/.test(SRC));
+ok('④ 단추 마크업은 처음부터 숨김(hidden) · 인라인 onclick 없음 · 누름은 스크립트 안에서 emgPlay 로 묶음 [EMG_BTN_BIND_1214 · 종전 이 칸은 깨진 인라인 onclick 을 지켰다]', /<button type="button" class="emg" id="emgBtn" hidden>/.test(SRC) && /\$\('#emgBtn'\); if \(eb\) eb\.addEventListener\('click', function\(\)\{ emgPlay\(\); \}\)/.test(SRC));
 ok('④ 단추는 스위치 · 멈춘 줄(STALL === cur · done)일 때만 보인다', SRC.includes("var es = (typeof EMG_ON !== 'undefined' && EMG_ON) && !GUEST && MODE !== 'preview' && ((STALL === cur && phase === 'done') || !!EMG.st); eb.hidden = !es;"));
 ok('④ 점검 줄 «비상 곡»은 켰을 때만', SRC.includes("+ ((typeof EMG_ON !== 'undefined' && EMG_ON) ? '<div class=\"kv\"><span class=\"k\">비상 곡</span>"));
 console.log(fail ? `emg-song: FAIL ${fail}` : 'emg-song: ok'); process.exit(fail ? 1 : 0);

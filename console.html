@@ -799,7 +799,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
         <div class="txt" id="nTxt"></div>
         <p class="gwhy" id="gWhy" role="status" hidden></p><!-- [GUEST_WHY] 고객 미리 듣기 — 소리가 실패해 글로 흐른 까닭 한 줄(코드) -->
         <div class="hint" id="nHint" hidden></div>
-        <button type="button" class="emg" id="emgBtn" hidden onclick="emgPlay()">비상 곡 틀기</button><!-- ★[EMG_SONG_1214] 스위치 끔(EMG_ON) · 소리가 멈춘 줄에서만 -->
+        <button type="button" class="emg" id="emgBtn" hidden>비상 곡 틀기</button><!-- ★[EMG_SONG_1214] 스위치 끔(EMG_ON) · 소리가 멈춘 줄에서만 · ★[EMG_BTN_BIND_1214] 누름은 스크립트 안에서 묶는다(인라인 onclick 금지 · emgPlay 는 큰 (function(){ 안이라 밖에서 안 보인다 · 0-D 12/14 10:14) -->
         <div class="safe" id="nSafe" hidden></div>
         <div class="prog" id="nProg"><i></i></div>
         <div class="door-l" id="nDoor" hidden></div><!-- [DOOR_LEAD] 입장 장면에서만 -->
@@ -2090,6 +2090,7 @@ function emgStop(ms){ if (!EMG.st) return; var tk = ++EMG.tk, a = EMG.el, g = EM
   if (!a) return; ms = Math.max(0, +ms || 0);
   try { if (g && AC) { var t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t); if (RitualCue.dbRamp && RitualCue.dbRamp(g.gain, AC, 0.0001, Math.max(0.02, ms / 1000))) {} else g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.02, ms / 1000)); } else a.volume = 0; } catch (e) {}
   setTimeout(function(){ try { a.pause(); } catch (e) {} try { if (g) g.disconnect(); } catch (e) {} }, ms + 100); }
+(function(){ var eb = $('#emgBtn'); if (eb) eb.addEventListener('click', function(){ emgPlay(); }); })();   /* ★[EMG_BTN_BIND_1214 0-D 12/14 10:14] 단추 ↔ emgPlay 를 같은 스코프에서 묶는다 · 종전 인라인 onclick 은 ReferenceError 로 소리가 안 났다(#2066 부터 · 스위치 끔이라 고객 영향 0) */
 function conStall(){ STALL = cur; phase = 'done'; var why = arguments[0] || ''; STALL_WHY = why; stopProg(); try { render(); } catch (e) {} toast(why || '소리가 중간에 멈췄어요'); }
 /* ★[CON_RELOAD_GUARD 2026-10-30 GPT 5차 점검(당일 6) · VC_FIX5_1030] 예식 도중 새로고침 · 탭 닫기는 브라우저가 한 번 묻는다 · 진행하던 순서는 이 탭에 적어 두고 다시 열면 시작 단추 위에 한 줄 —
    종전엔 확인 없이 처음 화면으로 돌아가 어느 순서까지 나갔는지 디렉터가 기억해서 찾아야 했다 · 고객 미리 듣기는 빼고 · 끝내기(나가기 · 마지막 순서)는 지운다 */
