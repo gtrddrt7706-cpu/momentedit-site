@@ -15,7 +15,15 @@ const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const CON = process.env.CN_CON ? path.resolve(process.env.CN_CON) : '';
 let fail = 0; const ok = (m, c, d) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${c || d === undefined ? '' : ' → ' + JSON.stringify(d).slice(0, 600)}`); if (!c) fail++; };
-let pw = null; for (const p of ['playwright', path.join(process.env.NODE_PATH || '', 'playwright'), '/opt/node22/lib/node_modules/playwright']) { try { pw = require(p); break; } catch {} }
+
+/* [ORD_TIDY_1215] 전체 순서 기대 — 엔진 blockN 이 이어지면 한 블록 · 바로 앞앞 블록과 같은 이름이 다시 오면 그 자리부터 «A · B» 한 줄 · «부모님 헌정»은 카드 이름이 «부모님께 인사…»면 그 말로 */
+function ordB(E) { const nm = (c) => (c.blockN === '부모님 헌정' && E.some((q) => q.blockN === '부모님 헌정' && /^부모님께 인사/.test(q.name || ''))) ? '부모님께 인사' : c.blockN, out = [];
+  E.forEach((c, i) => { const n = nm(c), L = out[out.length - 1];
+    if (L && L.ns.includes(n)) { L.j = i; return; }
+    const P = out.length >= 2 && out[out.length - 2].ns.includes(n) ? out[out.length - 2] : null;
+    if (P) { const q = out.pop(); q.ns.forEach((x) => { if (!P.ns.includes(x)) P.ns.push(x); }); P.n = P.ns.join(' · '); P.j = i; return; }
+    out.push({ n, ns: [n], i, j: i }); });
+  return out; }let pw = null; for (const p of ['playwright', path.join(process.env.NODE_PATH || '', 'playwright'), '/opt/node22/lib/node_modules/playwright']) { try { pw = require(p); break; } catch {} }
 if (!pw) { console.log('못 쟀다 — playwright 없음'); process.exit(2); }
 
 /* 짧은 소리(0.6초) — 나레이션 mp3 를 대신해 검사가 빨리 돈다 */
@@ -63,7 +71,7 @@ try {
     const okEta = [hhmm(want - 60000), hhmm(want), hhmm(want + 60000)].some((x) => s0.eta === '끝 예상 ' + x);
     ok('③ 시작 전 «끝 예상 HH:MM» = 지금 + 모든 큐 est(+ 사람 구간 est) (±1분)', okEta, { eta: s0.eta, want: hhmm(want) });
     /* 블록 = 이어진 같은 blockN 묶음 */
-    const BL = []; E.forEach((c, i) => { if (!BL.length || BL[BL.length - 1].n !== c.blockN) BL.push({ n: c.blockN, i, j: i }); BL[BL.length - 1].j = i; });
+    const BL = ordB(E);   // ★[ORD_TIDY_1215 0-D 12/14] 옛 기대(이어진 blockN 그대로)를 새 기대로 — 엇갈린 같은 이름은 한 줄 · 새 코스 «부모님께 인사»
     ok('② 전체 순서가 PC(1280)에 늘 보인다', s0.ord === 'flex', s0.ord);
     ok('② 블록 이름 단위 · 이어진 묶음 개수와 이름이 엔진과 같다', JSON.stringify(s0.rows.map((r) => r.t)) === JSON.stringify(BL.map((x) => x.n)), { got: s0.rows.map((r) => r.t), want: BL.map((x) => x.n) });
     /* ① 처음부터 끝까지 «다음»만으로 — 시작 전(첫 큐가 다음) 포함 */
@@ -103,7 +111,7 @@ try {
     const a = await st(p);
     ok('② 한 번 누름 — 움직이지 않고 «한 번 더 누르면 이동»', a.pos.startsWith('0 /') && /한 번 더/.test(a.rows[k] ? (await p.$eval(`#ordL .ob:nth-child(${k + 1}) .d`, (e) => e.textContent)) : ''), a.pos);
     await rows[k].click(); await p.waitForTimeout(700);
-    const E = await ENG(p), BL = []; E.forEach((c, i) => { if (!BL.length || BL[BL.length - 1].n !== c.blockN) BL.push({ n: c.blockN, i }); });
+    const E = await ENG(p), BL = ordB(E);   // [ORD_TIDY_1215]
     const c2 = await st(p);
     ok('② 두 번째 누름 — 그 블록 첫 큐로(시트 점프와 같은 fire)', c2.pos.startsWith((BL[k].i + 1) + ' /'), { pos: c2.pos, want: BL[k].i + 1 });
     await p.close(); }

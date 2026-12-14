@@ -19966,6 +19966,13 @@ chk 'EMG_BTN_BIND_1214' console.html 2
 chk "var EMG_TEST = !GUEST && QS.get('emgTest') === '1'; if (EMG_TEST) EMG_ON = true;" console.html 1
 chk 'EMG_TEST_1215' scripts/audit/emg-btn.mjs 2
 chk 'CON_REHEARSAL_1215' scripts/audit/console-rehearsal.mjs 1   # 콘솔 처음 ~ 끝 리허설 시뮬레이션 [CON_REHEARSAL_1215]
+chk 'function dirTxt(s)' console.html 1   # 디렉터 화면 안쪽 표식 걷기 [DIR_TXT_PLAIN_1215]
+chk 'return dirTxt(c.hint);' console.html 1   # [DIR_TXT_PLAIN_1215]
+chk 'MC_READ_BODY_1215' console.html 1   # MC 날 읽음 카드 본문 [MC_READ_BODY_1215]
+chk 'ORD_TIDY_1215' console.html 1   # 전체 순서 한 줄 묶기 · 부모님께 인사 [ORD_TIDY_1215]
+chk 'ORD_SNAP_1215' console.html 1   # 전체 순서 줄 머리 맞춤 [ORD_SNAP_1215]
+chk 'TITLE_LONG_1215' console.html 2   # 긴 제목 크기 [TITLE_LONG_1215]
+chk 'DIR_TXT_PLAIN_1215' scripts/audit/dir-txt-plain.mjs 1   # 검사 [DIR_TXT_PLAIN_1215]
 if command -v node >/dev/null 2>&1; then node scripts/audit/emg-btn.mjs >/dev/null 2>&1; _emb=$?; if [ "$_emb" = 1 ]; then echo 'FAIL emg-btn: 비상 곡 단추가 emgPlay 를 못 부른다(켜고 누르면 오류) — node scripts/audit/emg-btn.mjs'; fail=1; fi; fi
 # ★[EMG_CHOPIN_1214 COO 10:01 비상 곡 ② 쇼팽 녹턴] 두 곡 차례 되풀이 · 멈춘 뒤 안 넘김
 chk "var EMG_SONGS = \[EMG_SONG, 'assets/audio/console/emg-chopin-nocturne-op9no2.mp3'\];" console.html 1

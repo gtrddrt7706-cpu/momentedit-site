@@ -121,8 +121,9 @@ body:not(.guest) .now .tag .pill{white-space:nowrap}   /* [PILL_WRAP] 디렉터 
 .now .no{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 .now h2{
   font-family:var(--serif-ko);font-size:clamp(24px,6.4vw,38px);font-weight:600;
-  margin:2px 0 10px;letter-spacing:-.02em;line-height:1.3;
+  margin:2px 0 10px;letter-spacing:-.02em;line-height:1.3;word-break:keep-all;
 }
+.now h2.long{font-size:clamp(19px,5vw,26px)}
 .now .txt{
   font-size:15px;color:var(--sub);line-height:1.85;white-space:pre-wrap;
   max-height:34vh;overflow-y:auto;padding-right:4px;
@@ -579,6 +580,7 @@ body.guest .now .hint{font-size:12.5px}
   .now .prog{margin-top:auto}
   .up{margin-top:0;align-content:start}
   .now h2{font-size:40px}
+  .now h2.long{font-size:28px;line-height:1.35}   /* ★[TITLE_LONG_1215 0-D ⑥] 사람 구간 제목(동작 설명 · 26자 넘음)은 1280 에서 세 줄 넘게 꺾였다 — 글은 그대로 · 크기만 */
   .ctl{padding:12px 16px 20px}
   .ctl .inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr;gap:12px;align-items:start}
   .sub3{margin-top:0}
@@ -1806,7 +1808,16 @@ function duckTo(db, ms, xf){   /* [EAR_D_1106 ①] xf = 입장 곡 인계 — �
 var ES = window.EntryScene || null, ESD = { Sg: null, st: '', why: '', V0: null, vurl: '', vBusy: null, run: null };
 /* ★[B2_NA_16 2026-11-06 BATCH2 나16] 입장 앞(B7) 지문은 실제 재생 방식에 맞춘다 — 음악 연동 입장(곡을 받았다)은 한 번의 GO 뒤 «문 열기 시작» 표시에 맞춰 문을 연다 ·
      곡을 못 받아 일반 재생이면 종전 지문(입장 멘트에서 한 번 더 GO) */
-function hintOf(c){ if (!c) return ''; if (c.slug === 'bridge-b7-entry-ready' && esdWant() && ESD.st === 'ok') return '두 분과 현장 준비가 끝나면 입장 GO. 문은 화면의 ‘문 열기 시작’ 신호에 맞춰 엽니다.'; return c.hint || ''; }
+/* ★[DIR_TXT_PLAIN_1215 0-D 12/14 23:09 ①] 디렉터 화면에 안쪽 표식([TAG] · (TAG) · 자료 번호 · § · 구호(145))이 비치던 것 — 엔진 글(ritual-cue.js)은 그대로 둔다(표식은 검사가 붙잡는 끈) ·
+   그리는 자리(hintOf · 지금 카드 사람 구간 글 · 메모)에서만 걷는다 · 나레이션 글(c.text · 두 분 글)은 건드리지 않는다 · 검사 scripts/audit/dir-txt-plain.mjs */
+function dirTxt(s){ if (!s) return '';
+  return String(s).replace(/★+/g, '')
+    .replace(/\s*\[[A-Z][A-Z0-9_]{2,}(?:\s[^\]]*)?\]/g, '').replace(/\s*\([A-Z][A-Z0-9_]{2,}\)/g, '')
+    .replace(/«?자료 [A-Z]{1,3}(?:\s*·\s*[A-Z]{1,3})*»?/g, '').replace(/§\s?\d+/g, '').replace(/(구호)\(\d+\)/g, '$1')
+    .replace(/\(\s*(?:·\s*)*\)/g, '').replace(/\(\s*·?\s*/g, '(').replace(/\s*·\s*\)/g, ')')
+    .replace(/(?:[ \t]*·[ \t]*){2,}/g, ' · ').replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+([,.)])/g, '$1').replace(/^[ \t]*·[ \t]*|[ \t]*·[ \t]*$/gm, '').trim(); }
+window.__dirTxt = dirTxt;
+function hintOf(c){ if (!c) return ''; if (c.slug === 'bridge-b7-entry-ready' && esdWant() && ESD.st === 'ok') return '두 분과 현장 준비가 끝나면 입장 GO. 문은 화면의 ‘문 열기 시작’ 신호에 맞춰 엽니다.'; return dirTxt(c.hint); }
 function esdWant(){ return !!(ES && MODE !== 'preview' && !GUEST && S && S.mu && (S.mu.src === 'up' || (S.mu.src === 'rec' && /^[A-Za-z0-9_-]{1,16}$/.test(String(S.mu.k || '')))) && S.mu.hook != null); }   // [REC_SONG_1012] 두 분이 올린 곡 · 추천 곡(곡 키) 둘 다
 function esdMain(c){ return !!(c && c.k === 'entry' && c.slug === 'entry-' + (S.entry || 'A')); }
 /* ★★[SONG_ONLY_1205 2026-12-05 6-0 J-1205-04 · 1-0 16:49 «추천대로»] 곡만 장면 — 지인 사회자 날 엔진(1-8)이 입장 큐에 songOnly:true(소리 주소 · 파일 없음)를 달면
@@ -2584,7 +2595,7 @@ function render(){
   function muPill(q){ if (GUEST || !q || !esdMain(q) || !esdWant()) return; pill('vk mu', esdReady(q) ? '입장 음악 · ' + ((S.mu || {}).t || (S.mu || {}).name || '두 분이 고른 곡') : '입장 음악 없음 · 배경음으로'); }
 
   if (phase === 'end') {
-    $('#nName').textContent = GUEST ? '다 들으셨어요' : '진행이 끝났습니다';
+    $('#nName').textContent = GUEST ? '다 들으셨어요' : '진행이 끝났습니다'; $('#nName').classList.remove('long');
     $('#nTxt').className = 'txt';
     $('#nTxt').textContent = GUEST
       ? '보신 순서대로 당일에 진행됩니다. 장면 카드로 보신 말하기 차례는 두 분과 가까운 분들이 직접 맡습니다.'   /* ★[B2_FIX_NA_20 2026-11-06 재검증 재수정] 끝 화면도 첫 화면(A24)과 같은 약속 — 사람 구간은 소리 없이 장면 카드였다(«목소리로 바뀝니다»는 대역 음성을 들은 것처럼 읽혔다) */
@@ -2605,7 +2616,7 @@ function render(){
     up(null, null); return;
   }
   if (!c) {
-    $('#nName').textContent = GUEST ? '곧 시작해요' : '준비됨';
+    $('#nName').textContent = GUEST ? '곧 시작해요' : '준비됨'; $('#nName').classList.remove('long');
     $('#nTxt').className = 'txt';
     $('#nTxt').textContent = GUEST
       ? '잠시 후 처음부터 저절로 흘러요.'
@@ -2683,17 +2694,19 @@ function render(){
   if (c.own) pill('l', '두 분 목소리');
 
   $('#nName').textContent = (phase === 'live' && c.live) ? (c.live.tv || c.live.t) : c.name;   // [VOW_FIRST] tv = 보여 줄 글(신부부터 등) · t 는 장면 열쇠
+  $('#nName').classList.toggle('long', $('#nName').textContent.length > 26);   // [TITLE_LONG_1215] 디렉터 판만(고객 화면 · 끝 · 준비 화면은 아래 두 곳에서 풀린다)
   if (phase === 'live' && c.live) {
     tx.className = 'txt big';
-    tx.textContent = liveLead(c.live)
+    tx.textContent = ((c.actId === 'mc-read' && c.text) ? c.text + '\n' : '')   // ★[MC_READ_BODY_1215 0-D ⑤] «사회자 ○○ 님이 읽음» 카드에 읽을 글 그대로(앞 큐 «다음» 칸에만 있던 것)
+      + liveLead(c.live)
       + (cueEnd(c) ? '끝 신호: ' + cueEnd(c) + '\n' : '')   // [CUE_SIG 2026-10-04] 두 분 · 부모님이 직접 말하는 자리 — 이게 들리면(보이면) 다음 GO
-      + (c.live.fallback ? '막히면: ' + c.live.fallback + '\n' : '')
-      + (c.live.note ? c.live.note : '');
+      + (c.live.fallback ? '막히면: ' + dirTxt(c.live.fallback) + '\n' : '')
+      + (c.live.note ? dirTxt(c.live.note) : '');   // [DIR_TXT_PLAIN_1215]
   } else {
     tx.className = 'txt';
     tx.textContent = ownTxtFor(c) || c.text || '';   // [VC_DEC_1030_9] 디렉터 판 · 두 분 소리가 물린 줄은 두 분이 고친 글
   }
-  var htxt = (phase === 'live') ? (c.note || '') : (hintOf(c) || c.note || '');   // [B2_NA_16]
+  var htxt = (phase === 'live') ? dirTxt(c.note) : (hintOf(c) || dirTxt(c.note));   // [DIR_TXT_PLAIN_1215]   // [B2_NA_16]
   /* ★[RESCUE_REPLAY_1016 라운드 6] «재생 안 됨»으로 미룬 순서가 있으면 사진 시간 첫 큐에서 한 줄 — 고객 화면 안심 «사진 시간에 다시 틀어 드려요»(식전 영상 · 준비한 순서)의 짝 */
   if (RESCUED.length && (c.slug === 'narr-close' || /^narr-photo-pre|^narr-closing/.test(c.slug || '') || c.slug === 'end-0-photo'))   /* [CLOSING_LINE_1031] 새 코스는 마무리 멘트 */   /* [END_FLOW_1030] */ htxt = '미룬 순서 · ' + RESCUED.join(' · ') + ' · 사진 시간에 다시 틀어 주세요' + (htxt ? ' / ' + htxt : '');
   if (STALL === cur && phase === 'done') htxt = '소리가 중간에 멈췄어요 · 연결을 확인하고 [뒤로] 뒤 다시 누르면 이 줄을 처음부터 내보내요' + (htxt ? ' / ' + htxt : '');   // [CON_STALL]
@@ -2786,8 +2799,15 @@ function nxPaint(c){
 $('#u1More').addEventListener('click', function(){ var nx = $('#u1Nx'), on = !nx.classList.contains('open'); nx.classList.toggle('open', on); this.textContent = on ? '접기' : '전체 보기'; });
 
 var ORD_B = [], ORD_SIG = '', ORD_ARM = null;
+/* ★[ORD_TIDY_1215 0-D 12/14 23:09 ③④] ③ 사진 시간은 «단체 사진 → 마무리 → 단체 사진 → 마무리»로 블록이 엇갈려 같은 이름이 두 번 나왔다 — 앞 둘 안에 같은 이름이 다시 오면 그 자리부터 한 줄로 묶는다(«단체 사진 · 마무리»)
+   ④ 엔진 블록 이름 «부모님 헌정»(옛 코스 말) — 새 코스 카드 제목은 «부모님께 인사 …»라 목록도 그 말로(카드 이름이 «부모님께 인사»로 시작할 때만 · 엔진 글은 그대로) */
+function ordName(c){ var n = c.blockN || c.name; return (n === '부모님 헌정' && R.cues.some(function(q){ return q.blockN === n && /^부모님께 인사/.test(q.name || ''); })) ? '부모님께 인사' : n; }
 function ordBlocks(){ var out = [], last = null;
-  R.cues.forEach(function(c, i){ var n = c.blockN || c.name; if (!last || last.n !== n) { last = { n: n, i: i, j: i, sec: 0 }; out.push(last); } last.j = i; last.sec += (c.est || 0) + (c.live ? (c.live.est || 0) : 0); });
+  R.cues.forEach(function(c, i){ var n = ordName(c), sec = (c.est || 0) + (c.live ? (c.live.est || 0) : 0);
+    if (last && last.ns.indexOf(n) > -1) { last.j = i; last.sec += sec; return; }
+    var p = out.length >= 2 && out[out.length - 2].ns.indexOf(n) > -1 ? out[out.length - 2] : null;
+    if (p) { var q = out.pop(); q.ns.forEach(function(x){ if (p.ns.indexOf(x) < 0) p.ns.push(x); }); p.n = p.ns.join(' · '); p.j = i; p.sec += q.sec + sec; last = p; return; }
+    last = { n: n, ns: [n], i: i, j: i, sec: sec }; out.push(last); });
   return out; }
 function ordPaint(){
   var box = $('#ord'), L = $('#ordL'); if (!box) return;
@@ -2806,7 +2826,11 @@ function ordPaint(){
     e.lastElementChild.textContent = k === arm ? '한 번 더 누르면 이동' : fmt(b.sec);
     if (isCur) curEl = e; });
   if (curEl && curEl.dataset.k !== String(ordPaint.k)) { ordPaint.k = curEl.dataset.k;   // 지금 블록이 바뀔 때만 목록 안에서 보이게(바깥 쪽은 굴리지 않는다)
-    var top = curEl.offsetTop - L.offsetTop, h = L.clientHeight; if (top < L.scrollTop || top + curEl.offsetHeight > L.scrollTop + h) L.scrollTop = Math.max(0, top - h / 3); }
+    var top = curEl.offsetTop - L.offsetTop, h = L.clientHeight; if (top < L.scrollTop || top + curEl.offsetHeight > L.scrollTop + h) {
+      /* ★[ORD_SNAP_1215 0-D ②] 굴린 자리가 줄 사이에 서면 맨 위 줄이 머리 줄 밑에 반쯤 잘렸다(마지막 큐 실측) — 줄 머리에 맞추고 · 끝까지 맞출 수 있게 아래 여백을 깐다 */
+      var rows = L.children, rh = curEl.offsetHeight || 32, k0 = Math.max(0, +curEl.dataset.k - Math.max(1, Math.floor(h / rh / 3)));
+      L.style.paddingBottom = Math.max(8, h - rh * 2) + 'px';
+      L.scrollTop = k0 ? rows[k0].offsetTop - L.offsetTop : 0; } }
 }
 /* 두 번 눌러야 움직인다 — 시트(≡ 큐 목록)는 여는 것이 첫 번째 누름이지만 이 줄은 늘 떠 있어 한 번 스친 손이 예식 중 큐를 내보내지 않게 · 움직임은 시트와 같은 fire(그 블록의 첫 큐) */
 function ordTap(k){ var b = ORD_B[k]; if (!b) return;
