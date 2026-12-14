@@ -150,7 +150,7 @@ ok('⑥-2 S 는 허용 목록만 — vow · letter · ord 는 그대로 · up(�
 const KEYS = G.MC_SCRIPT_S_KEYS;
 ok('⑥-2b MC_SCRIPT_S_KEYS — 59개(3-9 실측 61 − up · mk) · 겹침 없음 · up · mk · mcName 없음 · 첫 줄 _gsr_',
   Array.isArray(KEYS) && KEYS.length === 59 && new Set(KEYS).size === 59 && !KEYS.includes('up') && !KEYS.includes('mk') && !KEYS.includes('mcName') && /function _mcPickS_\(rd\) \{ _gsr_\(\);/.test(PROD), KEYS && KEYS.length);
-/* [MC_FRIEND_FLAKE_1214] ⑤-1 «코드가 주소에 없음»은 코드 꼴(ME-F5)만 잰다 — 옛 /ME-F5|F5/i 는 무작위 서명 24자에 «f5»가 섞이면(약 1 ~ 3%) 빨강이 됐다(12/14 #2065 · #2075 흔들림 · 4-1 40번 중 1번 재현) */
+/* [MC_FRIEND_FLAKE_1214] ⑤-1 «코드가 주소에 없음»은 코드 꼴(ME-F5)만 잰다 — 옛 «ME-F5 또는 F5 · 대소문자 무시» 셈은 무작위 서명 24자에 «f5»가 섞이면(약 1 ~ 3%) 빨강이 됐다(12/14 #2065 · #2075 흔들림 · 4-1 40번 중 1번 재현) */
 const flip = (s) => s.slice(0, -1) + (s.slice(-1) === 'A' ? 'B' : 'A');
 const vbad = V(flip(tok5)), vdate = V(add30(D(6)).replace(/-/g, '') + tok5.slice(8)), vjunk = V('../x'), vnone = V('');
 ok('⑥-3 서명 한 글자 · 날짜 바꿔치기 · 꼴 아님 · 빈 값 → G0 «링크를 열 수 없어요» · 이름 없음', [vbad, vdate, vjunk, vnone].every((r) => r.ok === false && r.ecode === 'G0' && /열 수 없어요/.test(r.error) && !r.cust && !r.S), [vbad, vdate]);
