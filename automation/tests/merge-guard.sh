@@ -26466,3 +26466,4 @@ chk "\[PART_FORCE_1213" scripts/assemble-narration.mjs 1   # [PART_FORCE_1213] -
 chk "\[PR_FIVE_CHECK_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_CHECK_1214] 병합 창구 다섯 점검을 예약 실행으로(총회 3번)
 nochk "pulls.merge(" .github/workflows/pr-five-check.yml   # [PR_FIVE_CHECK_1214] 자동 점검은 병합하지 않는다(판단은 사람 · 병합 창구)
 nochk "addLabels\|removeLabel\|pulls.update(" .github/workflows/pr-five-check.yml   # [PR_FIVE_CHECK_1214] 라벨 · 닫기도 하지 않는다(hold/ready 쓰는 법은 3-0 정리 뒤)
+chk "\[PR_LABEL_RULE_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_LABEL_RULE_1214] hold/ready 라벨 읽기(3-0 12/14) · 머리 바뀐 뒤 ready 짚기
