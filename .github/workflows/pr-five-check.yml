@@ -76,7 +76,7 @@ jobs:
                 const cmp = (await call(() => github.rest.repos.compareCommitsWithBasehead({ owner, repo, basehead: `${full.base.ref}...${head}`, per_page: 1 }))).data;
                 c3 = cmp.behind_by === 0 ? '✔ 0' : `△ ${cmp.behind_by}`;
               } catch (e) {}
-              const same = meta && meta.h === head && meta.l === labelKey && /^[✔✘]/.test(meta.c2 || '');
+              const same = !onlyPr && meta && meta.h === head && meta.l === labelKey && /^[✔✘]/.test(meta.c2 || '');   // [PR_FIVE_FRESH_1214] PR 하나만 볼 때(PR 이벤트 · guard 끝남)는 늘 다시 잼 — 같은 머리 다시 돌려 ✘→초록이 남지 않게(3-1 12/14)
               let c2, c4, c5, readyStale;
               if (same) {
                 ({ c2, c4, c5 } = meta); readyStale = !!meta.rs;
