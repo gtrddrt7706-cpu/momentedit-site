@@ -1,0 +1,106 @@
+# [PR_FIVE_CHECK_1214] 병합 창구가 PR 마다 손으로 보던 «다섯 점검»을 예약 실행으로 (총회 3번 · CEO 12/14 13:40 ⑤ · 4-1)
+#   ① 충돌  ② guard(머리 커밋)  ③ main 보다 뒤처진 커밋 수  ④ 지운 파일 · 바뀐 파일 수  ⑤ 나레이션 PR 이면 «0-D 확인:» 줄 · 옛 판(past/) 수
+#   + 멈춤 표시(제목 «멈춤» · hold 라벨)는 맨 앞에 따로 알린다.
+#   결과는 PR 댓글 한 개(같은 댓글을 고쳐 씀)와 실행 요약 표에 남긴다 — 병합 · 라벨 바꾸기 · 닫기는 하지 않는다(판단은 사람 · 병합 창구).
+#   3-1 · 0-D «통과»는 사람 검토라 여기서 대신 판정하지 않는다(⑤는 «줄이 있나»만 본다).
+#   되살리는 법 / 끄는 법: 이 파일을 지우는 PR 하나.
+name: PR Five Check
+
+on:
+  schedule:
+    - cron: '9,29,49 * * * *'   # 20분마다(정각 · 반각 몰림 피함 · CRON_OFFHOUR_1214)
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  checks: read
+
+concurrency:
+  group: pr-five-check
+  cancel-in-progress: false
+
+jobs:
+  five:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const MARK = '<!-- PR_FIVE_CHECK_1214 -->';
+            const onlyPr = context.eventName === 'pull_request' ? context.payload.pull_request.number : null;
+            const prs = onlyPr
+              ? [(await github.rest.pulls.get({ owner, repo, pull_number: onlyPr })).data]
+              : (await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 }));
+            const isNarr = (f) => /^assets\/audio\/narration\/.+\.mp3$/.test(f) || f === 'data/narration-ledger.json';
+            const isPast = (f) => /^assets\/audio\/_src\/picks\/[^/]+\/past\/.+\.mp3$/.test(f);
+            const rows = [];
+            for (const pr of prs) {
+              let full = pr;
+              for (let i = 0; i < 3 && (full.mergeable === null || full.mergeable === undefined); i++) {
+                full = (await github.rest.pulls.get({ owner, repo, pull_number: pr.number })).data;
+                if (full.mergeable === null) await new Promise(r => setTimeout(r, 1500));
+              }
+              const head = full.head.sha;
+              const labels = (full.labels || []).map(l => l.name);
+              const hold = /멈춤/.test(full.title) || labels.includes('hold');
+              // ① 충돌
+              const c1 = full.mergeable === false ? '✘ 충돌' : (full.mergeable === true ? '✔ 없음' : '… 계산 중');
+              // ② guard
+              let c2 = '… 없음';
+              try {
+                const runs = (await github.rest.checks.listForRef({ owner, repo, ref: head, check_name: 'guard', per_page: 5 })).data.check_runs;
+                if (runs.length) { const r = runs[0]; c2 = r.status !== 'completed' ? '… 도는 중' : (r.conclusion === 'success' ? '✔ 초록' : '✘ ' + r.conclusion); }
+              } catch (e) { c2 = '? 못 읽음'; }
+              // ③ 뒤처짐
+              let c3 = '?';
+              try {
+                const cmp = (await github.rest.repos.compareCommitsWithBasehead({ owner, repo, basehead: `${full.base.ref}...${head}`, per_page: 1 })).data;
+                c3 = cmp.behind_by === 0 ? '✔ 0' : `△ ${cmp.behind_by}`;
+              } catch (e) {}
+              // ④ ⑤ 파일
+              const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: pr.number, per_page: 100 });
+              const del = files.filter(f => f.status === 'removed').length;
+              const c4 = `${del ? '✘ 지움 ' + del : '✔ 지움 0'} · 바뀐 ${files.length}`;
+              const narrMp3 = files.filter(f => /^assets\/audio\/narration\/.+\.mp3$/.test(f.filename) && f.status !== 'removed').length;
+              const past = files.filter(f => isPast(f.filename) && f.status === 'added').length;
+              let c5 = '— 나레이션 아님';
+              if (files.some(f => isNarr(f.filename))) {
+                const m = /0-D 확인\s*[:：]\s*([^\n]*)/.exec(full.body || '');
+                const odOk = !!(m && m[1].trim() && !/대기/.test(m[1]));
+                const pastOk = past >= narrMp3;
+                c5 = `${odOk ? '✔' : '✘'} 0-D 줄 · ${pastOk ? '✔' : '✘'} 옛 판 ${past}/${narrMp3}`;
+              }
+              const techOk = !hold && !full.draft && full.mergeable === true && c2.startsWith('✔') && !del && !c5.startsWith('✘') && !c5.includes('✘');
+              const verdict = hold ? '멈춤(병합 금지)' : (full.draft ? '초안' : (techOk ? '기술 점검 다섯 통과 · 3-1 · 0-D 기록 확인 뒤 병합' : '아직'));
+              rows.push({ n: pr.number, t: full.title.slice(0, 40), head: head.slice(0, 7), c1, c2, c3, c4, c5, verdict });
+              const body = [
+                MARK,
+                `**PR 다섯 점검** · 머리 \`${head.slice(0, 7)}\` · ${new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}`,
+                '',
+                '| ① 충돌 | ② guard | ③ main 보다 뒤처짐 | ④ 지운 · 바뀐 파일 | ⑤ 나레이션(0-D 줄 · 옛 판) |',
+                '|---|---|---|---|---|',
+                `| ${c1} | ${c2} | ${c3} | ${c4} | ${c5} |`,
+                '',
+                `판단 보조: **${verdict}**`,
+                '',
+                '_자동 점검(병합 · 라벨 · 닫기는 하지 않음). 3-1 · 0-D 통과는 사람 검토 기록으로 따로 확인한다. 머리가 바뀌면 다음 실행에서 다시 씀._',
+              ].join('\n');
+              const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: pr.number, per_page: 100 });
+              const mine = comments.find(c => (c.body || '').startsWith(MARK));
+              if (mine) {
+                if (mine.body.split('\n').slice(2).join('\n') !== body.split('\n').slice(2).join('\n') || !mine.body.includes(head.slice(0, 7))) {
+                  await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+                }
+              } else {
+                await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
+              }
+            }
+            const lines = ['| PR | 제목 | 머리 | ① 충돌 | ② guard | ③ 뒤처짐 | ④ 파일 | ⑤ 나레이션 | 판단 보조 |', '|---|---|---|---|---|---|---|---|---|']
+              .concat(rows.map(r => `| #${r.n} | ${r.t.replace(/\|/g, '/')} | ${r.head} | ${r.c1} | ${r.c2} | ${r.c3} | ${r.c4} | ${r.c5} | ${r.verdict} |`));
+            await core.summary.addHeading('PR 다섯 점검', 3).addRaw(lines.join('\n')).write();
