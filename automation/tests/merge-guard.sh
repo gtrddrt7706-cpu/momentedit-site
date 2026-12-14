@@ -26463,3 +26463,10 @@ chk 'lim = 10 \*\* ((THR + GAIN.get(n, 0)) / 20)' scripts/build-narration-pad.py
 chk "\[NIGHT_LISTEN_COUNT_1213\]" .github/workflows/nightly-screen.yml 1   # [NIGHT_LISTEN_COUNT_1213] 실청 판 소리는 snd_ 칸으로 센다
 nochk "n=\$(grep -o 'data:audio/mpeg' \"\$f\" | wc -l)" .github/workflows/nightly-screen.yml   # [NIGHT_LISTEN_COUNT_1213] 옛 셈(늘 1) 되살리지 않기
 chk "\[PART_FORCE_1213" scripts/assemble-narration.mjs 1   # [PART_FORCE_1213] --part 하나 + 묶음 하나면 그 파트를 따른다(1-0 판단 12/12) · stage-order-name ② 가 잰다
+# ★★[PARENT_WORD_1214 CEO 13:40 «나머지 진행시켜 전부» · 3-0 13:50 글 · 13:52 꼴] 부모님께 드릴 말 — 장면 질문 · 칸 안 회색 예시 · 칸 아래 한 줄 · 대본 틀 세 칸(같은 도움 글 꼴 · 저장만) · 검사 scripts/audit/parent-word.mjs
+chk 'PARENT_WORD_1214' scripts/audit/parent-word.mjs 1
+chk "var TRIB_ASK=\['부모님과 함께한 장면 하나를 떠올려 적어 주세요.','예: 처음 자전거를 잡아 주시던 날 · 늦은 밤 데리러 오시던 차 안','‹감사합니다›보다 그 장면 한 구절이 더 오래 남아요.'\]," order-preview.html 1
+chk "TRIB_FRAME=\['그날 부모님이 해 주신 한마디','두 분이 드리는 답','인사'\];" order-preview.html 1
+chk "if(last&&kind==='tribute') h+='<p class=\"mk-note mk-tribund\">'" order-preview.html 1
+chk "+'<p class=\"mk-note mk-tribask\">'+esc(TRIB_ASK\[0\])+'</p>';" order-preview.html 1
+nochk '부모님이 해 주신 일 한 장면 → 그때 내 마음 → 앞으로 한 줄' order-preview.html
