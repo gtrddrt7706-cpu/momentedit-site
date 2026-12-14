@@ -26284,6 +26284,9 @@ nochk '진행됩니다 (기본 2벌)' schedule.html
 #   브라우저 소리 칸(bgm-sound a ~ i)은 야간 묶음(한국 02:37)과 손 실행에서만 · docs · .md · 소리 파일만 바꾼 PR 은 비밀값 검사만 · 전수 표 docs/rules/배포.md
 chk 'CI_LIGHT_1205' .github/workflows/merge-guard.yml 5
 chk "cron: '37 17" .github/workflows/merge-guard.yml 1
+chk "RED30_1214" .github/workflows/red-30.yml 1   # [RED30_1214] 30분 넘은 빨강 세기 워크플로(총회 3번 · Claude 사용량 0)
+nochk "write" .github/workflows/red-30.yml 0   # [RED30_1214] 읽기만 — 쓰기 권한(issues · contents · pull-requests write)을 붙이지 않는다
+chk "RED30_1214" scripts/ops/red-30.mjs 1   # [RED30_1214] 세는 스크립트
 chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'" .github/workflows/merge-guard.yml 4   # 칸마다 checkout · node · 브라우저 · 검사 넷 다(칸 이름은 필수 칸이라 job 에 if 를 걸지 않는다)
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1

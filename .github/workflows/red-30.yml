@@ -1,0 +1,37 @@
+# 30분 넘은 빨강 세기 — ★[RED30_1214] 총회 3번 · Claude 사용량 0 · 읽기만(7-0 · 2026-12-14)
+#   매시 19분(정각 · 반 시각 몰림 피함 · CRON_OFFHOUR_1214)에 GitHub 쪽 빨강을 세어 요약 + red-30.json 으로 남긴다.
+#   쓰기 0 — 이슈 · 댓글 · 다시 돌리기 없음. 08:30 아침 확인(7-0)이 마지막 결과를 읽어 현황판에 옮긴다.
+name: 30분 넘은 빨강
+on:
+  schedule:
+    - cron: '19 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  pull-requests: read
+concurrency:
+  group: red-30
+  cancel-in-progress: true
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/ops
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 세기
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/ops/red-30.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: red-30
+          path: red-30.json
+          retention-days: 7
