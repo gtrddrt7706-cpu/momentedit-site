@@ -1412,6 +1412,7 @@ body.lsfull{overflow:hidden}
 .lf-rh{display:flex;justify-content:space-between;gap:8px}.lf-rhw{letter-spacing:0;text-transform:none;padding-right:10px}   /* [PR_PLAY_1124] 오른쪽 목록 «당일 기준» 한 번 */
 .lf-lab.who{margin-top:10px;font-size:16px;font-weight:600;color:var(--accent)}   /* [PR_ORDER] 말하는 차례 = «신랑 차례»가 머리 */
 .lf-lab.who+.lf-cue{margin-top:2px}
+.lf-wtip{margin:4px 0 14px;text-align:left}.lf-wtip-g+.lf-wtip-g{margin-top:24px}.lf-wtip-h{margin:0 0 8px;font-family:var(--sans);font-size:13px;font-weight:400;line-height:1.5;color:var(--sub)}.lf-wtip-l{margin:0;font-family:var(--sans);font-size:14px;line-height:1.7;color:var(--accent);word-break:keep-all;overflow-wrap:anywhere;white-space:normal}.lf-wtip-y{margin:24px 0 0;font-family:var(--sans);font-size:12px;line-height:1.6;color:var(--light)}   /* ★[WALK_TIP_1214 2-0 13:48 꼴] 본문색은 이 쪽의 --accent(쪽 글자색 · 새 색 없음) · 말줄임 없음 */
 .lf-txt{font-family:var(--ko-serif);font-size:16px;line-height:1.85;color:var(--accent);margin:12px 0 14px;min-height:3.6em;word-break:keep-all;box-sizing:border-box}   /* [LF_STEADY] 잰 높이(테두리 포함)를 그대로 min-height 로 */
 .lf-txt.hint{font-family:var(--sans);font-size:14px;font-weight:600;color:var(--seal)}   /* [CL_HINT_199] 연습 «이어지는 줄»도 진사 · 짧게 */   /* [CLOSING_FULLER 1] */
 .lf-txt.talk{font-family:var(--sans);font-size:14px;color:var(--sub);background:var(--bg2);border:1px dashed var(--border);border-radius:8px;padding:10px 12px}
@@ -5027,6 +5028,12 @@ function _gIdxOf(sl){ var m=/^guest-(?:ex\d+-)?([1-4])-/.exec(String(sl||'')); r
 /* ★★[PRACTICE_WALK_1101 검토 186 · 사장님 «연습 부분 하나씩 · 고객 입장에서 연습에 적절한지»] ③ 연습하기에서만 쓰는 화면 안내 — 녹음 · 나레이션 문장은 그대로 · ② 미리 듣기 글도 그대로 */
 var _scriptMode=false;   /* [B2_NA_47] 대본 글(scriptTextOpen)을 만드는 동안 = 화면 단계와 무관하게 대본 판 · ③ 에서 열어도 연습용 사진 카드 · 힌트를 끼우지 않는다 */
 var _prRoleCtx=false;   /* [PR_SIMPLE_1124] 역할 전달(④ 완성)이 연습 줄(요약 줄 포함)을 그대로 쓰게 */
+/* ★★[WALK_TIP_1214 CEO 13:40 «나머지 진행시켜 전부» · 2-0 13:48 글 · 3-0 13:50 봄] 연습하기 · 입장 걸음 — 줄마다 한 문장 · 해요체 · 글자 그대로(바꿀 땐 2-0 글과 함께)
+   자리: ③ 연습하기에서 입장 순간 첫 카드 아래 한 번(입장 걸음은 연습 화면이 말하는 순간이라) · 꼴: 묶음 머리 13 산세리프 --sub · 줄 14 산세리프 본문색 행간 1.7 · 기호 없음 · 묶음 사이 24 · 이유 한 줄 12 --light · 새 색 · 새 상자 없음 · 검사 scripts/audit/walk-tip.mjs */
+var WALK_TIP=[['함께',['문이 다 열리면 한 걸음 내딛고, 천천히 고개 숙여 인사해요.','문이 없으면 출발점에서 잠깐 멈췄다가 걸어요.']],
+  ['신랑',['걸으며 하는 인사는 한두 번이면 충분해요.','앞에 서면 한 번 인사하고, 앞을 보며 기다려요.','서 있는 동안 발뒤꿈치를 붙여 두세요. 손은 편한 곳에 두셔도 돼요.','여유 있어 보이려 애쓰지 않아도 돼요.']],
+  ['신부',['문이 멈춘 뒤에 인사해요.','손은 상대가 내밀면 얹고, 손을 얹은 다음 고개를 숙여요.']]], WALK_TIP_WHY='사진에 두 분 얼굴이 또렷하게 남아요.';
+function _walkTipH(){ return '<div class="lf-wtip" role="note" aria-label="입장 걸음">'+WALK_TIP.map(function(g){ return '<div class="lf-wtip-g"><p class="lf-wtip-h">'+esc(g[0])+'</p>'+g[1].map(function(t){ return '<p class="lf-wtip-l">'+esc(t)+'</p>'; }).join('')+'</div>'; }).join('')+'<p class="lf-wtip-y">'+esc(WALK_TIP_WHY)+'</p></div>'; }
 function _inPr(){ return _prRoleCtx||(!_scriptMode&&!!(STEPS[idx]&&STEPS[idx].k==='practice')); }
 /* ★★[CLOSING_FULLER 검토 189-1 · 사장님 13:54 «좀 더 길었으면 · 식당이랑 사진 안내는?»] 마무리 멘트(287 ~ 296)는 마이페이지 값으로 판이 갈린다(closingOf) —
    식사 장소 · 예약 시각(CUSTMEAL · CUSTMEALF · CUSTRESV)이나 하객 안내(CUSTGUIDE)가 아직 없으면 그 줄이 빠진 짧은 판이 나온다. 무엇을 하면 어떤 줄이 이어지는지 회색 한 줄씩(녹음 아님 · 화면만 · ② 흐름 · ③ 연습 · 전체 대본) · «» 는 흐름 줄에서 굵은 글로 바뀌어 쓰지 않는다.
@@ -9580,6 +9587,7 @@ function _lFull(){
     if(!(_prIn&&st.sum)) h+='<p class="lf-txt'+(st.hint?' hint':'')+(((st.talk||st.skip||st.ref)&&!(_prIn&&!st.ref))?' talk':'')+(st.ref?' ref':'')+((_prIn&&st.talk2&&!st.sum)?' say':'')+'">'+esc(st.txt||'')+'</p>';
     if(st.talk2){ if(PT.errK===LP.i&&PT.err) h+='<p class="lf-state" role="status">'+esc(PT.err)+'</p>'; }
     h+=_rh;   // [PR_ORDER]
+    if(_prIn&&st.k==='entry'&&(!LP.q[LP.i-1]||LP.q[LP.i-1].k!=='entry')) h+=_walkTipH();   /* ★[WALK_TIP_1214 CEO 13:40 · 2-0 13:48 · 3-0 13:50] ③ 연습하기 입장 순간 첫 카드에 한 번 — 입장 걸음 팁(함께 · 신랑 · 신부) */
     if(practice&&st&&st.k!=='_close'){ var _nx2=LP.q[LP.i+1]; if(_nx2&&_nx2.k!==st.k) h+='<p class="lf-next">'+esc(_fgNext(st.k,_nx2.k))+'</p>'; }   /* [FLOW_GRASP_1101 2] 순간 끝 · 본문 아래 · 닫는 인사 뒤는 «이후 사진 촬영…» 줄이 말한다 */
     if(_prIn){}   /* [PR_CLEAR_1124 5] 연습은 위 한 줄로 끝 */
     else if(st.ref&&st.bothRef) h+='<p class="lf-refn">이 문장은 미리 넣어 두었어요</p>';   /* [B2_NA_67 · d-05] 고칠 수 없는 함께 읽는 문장 — 바꾸라는 안내 대신 */
