@@ -1,0 +1,143 @@
+# [PR_FIVE_CHECK_1214] 병합 창구가 PR 마다 손으로 보던 «다섯 점검»을 예약 실행으로 (총회 3번 · CEO 12/14 13:40 ⑤ · 4-1)
+#   ① 충돌  ② guard(머리 커밋)  ③ main 보다 뒤처진 커밋 수  ④ 지운 파일 · 바뀐 파일 수  ⑤ 나레이션 PR 이면 «0-D 확인:» 줄 · 옛 판(past/) 수
+#   + 멈춤 표시(제목 «멈춤» · hold 라벨) · ready 라벨(3-0 12/14 정리 [PR_LABEL_RULE_1214] · 머리 바뀐 뒤 남은 ready 도 짚음)을 판단 보조에 쓴다.
+#   결과는 PR 댓글 한 개(같은 댓글을 고쳐 씀)와 실행 요약 표에 남긴다 — 병합 · 라벨 바꾸기 · 닫기는 하지 않는다(판단은 사람 · 병합 창구).
+#   3-1 · 0-D «통과»는 사람 검토라 여기서 대신 판정하지 않는다(⑤는 «줄이 있나»만 본다).
+#   되살리는 법 / 끄는 법: 이 파일을 지우는 PR 하나.
+name: PR Five Check
+
+on:
+  schedule:
+    - cron: '9 * * * *'   # 매시 9분 한 번(정각 몰림 피함 · CRON_OFFHOUR_1214 · 3-1 12/14 호출 양 [PR_FIVE_QUOTA_1214])
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Merge Guard']   # guard 가 끝나면 바로 다시 그린다(PR 이벤트 때는 guard 가 «도는 중»이라)
+    types: [completed]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  checks: read
+
+concurrency:
+  group: pr-five-check
+  cancel-in-progress: false
+
+jobs:
+  five:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const MARK = '<!-- PR_FIVE_CHECK_1214 -->';
+            // [PR_FIVE_QUOTA_1214] 3-1 12/14 호출 양: workflow_run 은 PR 하나일 때만(main push 등으로 비면 건너뜀) · 예약 매시 1번 ·
+            //   머리 · 라벨 · guard 결과가 지난 댓글과 같은 PR 은 파일 · 라벨 기록 · 커밋 호출을 건너뛴다(충돌 · 뒤처짐만 다시 잼).
+            let onlyPr = null;
+            if (context.eventName === 'workflow_run') {
+              const wr = ((context.payload.workflow_run || {}).pull_requests || []).map(p => p.number);
+              if (wr.length !== 1) { core.info('workflow_run: PR 하나가 아니라 건너뜀(' + wr.length + ')'); return; }
+              onlyPr = wr[0];
+            } else if (context.eventName === 'pull_request') {
+              onlyPr = context.payload.pull_request.number;
+            }
+            const prs = onlyPr
+              ? [(await github.rest.pulls.get({ owner, repo, pull_number: onlyPr })).data]
+              : (await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 }));
+            const isNarr = (f) => /^assets\/audio\/narration\/.+\.mp3$/.test(f) || f === 'data/narration-ledger.json';
+            const isPast = (f) => /^assets\/audio\/_src\/picks\/[^/]+\/past\/.+\.mp3$/.test(f);
+            const rows = [];
+            let calls = 0;
+            const call = async (fn) => { calls++; return fn(); };
+            for (const pr of prs) {
+              let full = pr;
+              for (let i = 0; i < 3 && (full.mergeable === null || full.mergeable === undefined); i++) {
+                full = (await call(() => github.rest.pulls.get({ owner, repo, pull_number: pr.number }))).data;
+                if (full.mergeable === null) await new Promise(r => setTimeout(r, 1500));
+              }
+              const head = full.head.sha;
+              const labels = (full.labels || []).map(l => l.name);
+              const labelKey = labels.filter(l => l === 'hold' || l === 'ready').sort().join(',');
+              const hold = /멈춤/.test(full.title) || labels.includes('hold');
+              const comments = await call(() => github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: pr.number, per_page: 100 }));
+              const mine = comments.find(c => (c.body || '').startsWith(MARK));
+              let meta = null;
+              try { const m = /<!-- meta (\{.*?\}) -->/.exec((mine && mine.body) || ''); if (m) meta = JSON.parse(m[1]); } catch (e) {}
+              // ① 충돌 (늘 다시)
+              const c1 = full.mergeable === false ? '✘ 충돌' : (full.mergeable === true ? '✔ 없음' : '… 계산 중');
+              // ③ 뒤처짐 (늘 다시 · main 이 움직이므로)
+              let c3 = '?';
+              try {
+                const cmp = (await call(() => github.rest.repos.compareCommitsWithBasehead({ owner, repo, basehead: `${full.base.ref}...${head}`, per_page: 1 }))).data;
+                c3 = cmp.behind_by === 0 ? '✔ 0' : `△ ${cmp.behind_by}`;
+              } catch (e) {}
+              const same = meta && meta.h === head && meta.l === labelKey && /^[✔✘]/.test(meta.c2 || '');
+              let c2, c4, c5, readyStale;
+              if (same) {
+                ({ c2, c4, c5 } = meta); readyStale = !!meta.rs;
+              } else {
+                // ② guard
+                c2 = '… 없음';
+                try {
+                  const runs = (await call(() => github.rest.checks.listForRef({ owner, repo, ref: head, check_name: 'guard', per_page: 5 }))).data.check_runs;
+                  if (runs.length) { const r = runs[0]; c2 = r.status !== 'completed' ? '… 도는 중' : (r.conclusion === 'success' ? '✔ 초록' : '✘ ' + r.conclusion); }
+                } catch (e) { c2 = '? 못 읽음'; }
+                // ④ ⑤ 파일 (머리가 같으면 지난 값)
+                if (meta && meta.h === head && meta.c4) { c4 = meta.c4; c5 = meta.c5; }
+                else {
+                  const files = await call(() => github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: pr.number, per_page: 100 }));
+                  const del = files.filter(f => f.status === 'removed').length;
+                  c4 = `${del ? '✘ 지움 ' + del : '✔ 지움 0'} · 바뀐 ${files.length}`;
+                  const narrMp3 = files.filter(f => /^assets\/audio\/narration\/.+\.mp3$/.test(f.filename) && f.status !== 'removed').length;
+                  const past = files.filter(f => isPast(f.filename) && f.status === 'added').length;
+                  c5 = '— 나레이션 아님';
+                  if (files.some(f => isNarr(f.filename))) {
+                    const m = /0-D 확인\s*[:：]\s*([^\n]*)/.exec(full.body || '');
+                    const odOk = !!(m && m[1].trim() && !/대기/.test(m[1]));
+                    c5 = `${odOk ? '✔' : '✘'} 0-D 줄 · ${past >= narrMp3 ? '✔' : '✘'} 옛 판 ${past}/${narrMp3}`;
+                  }
+                }
+                // [PR_LABEL_RULE_1214] hold/ready 라벨 읽기(3-0 12/14 정리) — 붙이고 떼는 건 사람 · 여기선 읽기만
+                readyStale = false;
+                if (labels.includes('ready')) {
+                  try {
+                    const ev = await call(() => github.paginate(github.rest.issues.listEvents, { owner, repo, issue_number: pr.number, per_page: 100 }));
+                    const lastReady = ev.filter(e => e.event === 'labeled' && e.label && e.label.name === 'ready').pop();
+                    const hc = (await call(() => github.rest.repos.getCommit({ owner, repo, ref: head }))).data.commit.committer.date;
+                    if (lastReady && new Date(hc) > new Date(lastReady.created_at)) readyStale = true;
+                  } catch (e) {}
+                }
+              }
+              const ready = labels.includes('ready');
+              const techOk = !hold && !full.draft && full.mergeable === true && c2.startsWith('✔') && !c4.startsWith('✘') && !c5.includes('✘');
+              let verdict;
+              if (labels.includes('hold') && ready) verdict = '✘ hold · ready 같이 붙음 · 하나만';
+              else if (hold) verdict = '멈춤(병합 금지)';
+              else if (full.draft) verdict = '초안';
+              else if (readyStale) verdict = '✘ ready 뒤 머리 바뀜 · ready 떼고 다시(3-1)';
+              else if (ready && techOk) verdict = 'ready · 병합 차례';
+              else if (ready) verdict = 'ready 붙었지만 기술 점검 걸림 · 위 칸 확인';
+              else verdict = techOk ? '기술 점검 통과 · ready 기다림' : '아직';
+              rows.push({ n: pr.number, t: full.title.slice(0, 40), head: head.slice(0, 7), c1, c2, c3, c4, c5, verdict });
+              const table = [
+                '| ① 충돌 | ② guard | ③ main 보다 뒤처짐 | ④ 지운 · 바뀐 파일 | ⑤ 나레이션(0-D 줄 · 옛 판) |',
+                '|---|---|---|---|---|',
+                `| ${c1} | ${c2} | ${c3} | ${c4} | ${c5} |`,
+                '',
+                `판단 보조: **${verdict}**`,
+              ].join('\n');
+              const metaLine = `<!-- meta ${JSON.stringify({ h: head, l: labelKey, c2, c4, c5, rs: readyStale ? 1 : 0 })} -->`;
+              const body = [MARK, metaLine, `**PR 다섯 점검** · 머리 \`${head.slice(0, 7)}\` · ${new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}`, '', table, '',
+                '_자동 점검(병합 · 라벨 · 닫기는 하지 않음). 3-1 · 0-D 통과는 사람 검토 기록으로 따로 확인한다. 머리가 바뀌면 다음 실행에서 다시 씀._'].join('\n');
+              if (!mine) await call(() => github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body }));
+              else if (!mine.body.includes(table) || !mine.body.includes(metaLine)) await call(() => github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body }));
+            }
+            core.info(`PR ${prs.length} 개 · API 호출 약 ${calls + 1} 번`);
+            const lines = ['| PR | 제목 | 머리 | ① 충돌 | ② guard | ③ 뒤처짐 | ④ 파일 | ⑤ 나레이션 | 판단 보조 |', '|---|---|---|---|---|---|---|---|---|']
+              .concat(rows.map(r => `| #${r.n} | ${r.t.replace(/\|/g, '/')} | ${r.head} | ${r.c1} | ${r.c2} | ${r.c3} | ${r.c4} | ${r.c5} | ${r.verdict} |`));
+            await core.summary.addHeading('PR 다섯 점검', 3).addRaw(lines.join('\n') + `\n\nAPI 호출 약 ${calls + 1} 번`).write();

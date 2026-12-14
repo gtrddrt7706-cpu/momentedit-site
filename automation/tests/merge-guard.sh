@@ -26463,3 +26463,10 @@ chk 'lim = 10 \*\* ((THR + GAIN.get(n, 0)) / 20)' scripts/build-narration-pad.py
 chk "\[NIGHT_LISTEN_COUNT_1213\]" .github/workflows/nightly-screen.yml 1   # [NIGHT_LISTEN_COUNT_1213] 실청 판 소리는 snd_ 칸으로 센다
 nochk "n=\$(grep -o 'data:audio/mpeg' \"\$f\" | wc -l)" .github/workflows/nightly-screen.yml   # [NIGHT_LISTEN_COUNT_1213] 옛 셈(늘 1) 되살리지 않기
 chk "\[PART_FORCE_1213" scripts/assemble-narration.mjs 1   # [PART_FORCE_1213] --part 하나 + 묶음 하나면 그 파트를 따른다(1-0 판단 12/12) · stage-order-name ② 가 잰다
+chk "\[PR_FIVE_CHECK_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_CHECK_1214] 병합 창구 다섯 점검을 예약 실행으로(총회 3번)
+nochk "pulls.merge(" .github/workflows/pr-five-check.yml   # [PR_FIVE_CHECK_1214] 자동 점검은 병합하지 않는다(판단은 사람 · 병합 창구)
+nochk "addLabels\|removeLabel\|pulls.update(" .github/workflows/pr-five-check.yml   # [PR_FIVE_CHECK_1214] 라벨 · 닫기도 하지 않는다(hold/ready 쓰는 법은 3-0 정리 뒤)
+chk "\[PR_LABEL_RULE_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_LABEL_RULE_1214] hold/ready 라벨 읽기(3-0 12/14) · 머리 바뀐 뒤 ready 짚기
+chk "\[PR_FIVE_QUOTA_1214\]" .github/workflows/pr-five-check.yml 2   # [PR_FIVE_QUOTA_1214] 3-1 12/14 호출 양: 예약 매시 1번 · workflow_run 은 PR 하나일 때만 · 같은 PR 은 비싼 호출 건너뜀
+nochk "9,29,49" .github/workflows/pr-five-check.yml   # [PR_FIVE_QUOTA_1214] 20분마다(시간당 3번)로 되돌리지 않기
+chk "if (wr.length !== 1)" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_QUOTA_1214] main push 로 비어 오면 전부 돌지 않고 건너뜀
