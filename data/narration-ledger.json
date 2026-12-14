@@ -2223,7 +2223,7 @@
    "order": 33,
    "text": "다음은 양가 부모님께 감사의 인사를 드리는 순서입니다.",
    "file": "assets/audio/narration/179_narr-tribute-name-ex2.mp3",
-   "sha256": "bc1fe4fa07f98c129b27daf665d8c3d831fcf69f35c9a3a89926846e54f89264",
+   "sha256": "fdd9c5172130a623662ef7ebb5fcd0fea4f70a39b61dbcf760334ffdd9b702d4",
    "src": [
     "assets/audio/_src/179_narr-tribute-name-ex2/0.flac"
    ],
@@ -2238,6 +2238,12 @@
      "text": "다음은 양가 부모님께 감사의 인사를 드리는 순서입니다.",
      "picked": "다시 · 2026-11-13 18:40 · 다시 — 문장 «다음은 양가 부모님께 감사의 인사를 드리는 순서입니다.» · https://claude.ai/artifact/4gCax5vScaoTDa6DDE82uG line/s223",
      "until": "2026-12-13"
+    },
+    {
+     "sha256": "bc1fe4fa07f98c129b27daf665d8c3d831fcf69f35c9a3a89926846e54f89264",
+     "text": "다음은 양가 부모님께 감사의 인사를 드리는 순서입니다.",
+     "picked": "P0169 · bc1fe4fa07f9 · 크기 · 앞 쉼 고침(CEO 12/13 20:52 · 대표님 20:50 승인 «말투가 달라지는 게 아니니» · 듣기 없이 0-D 확인으로 반영 · #2052 · 1-8) | 다시 · 2026-11-13 18:40 · 다시 — 문장 «다음은 양가 부모님께 감사의 인사를 드리는 순서입니다.» · https://claude.ai/artifact/4gCax5vScaoTDa6DDE82uG line/s223",
+     "until": "2026-12-14"
     }
    ]
   },
