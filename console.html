@@ -1041,7 +1041,7 @@ function rfPaint(){ var sec = $('#rfSec'), box = $('#rfChk'), ks = rfKeys(), mu 
       : RF_SKIP === 'notok' ? '받지 않음 · 나레이션으로 나감 · 이 기기에 관리자 로그인이 없어요 (코드 L8)'
       : '파일 없음 · 나레이션으로 나감';
     return '<div class="kv"><span class="k">' + RF_LAB[k] + '</span><span class="v' + (st === 'ok' ? '' : ' dim') + '">' + ecWrap(t) + '</span></div>'; }).join('')
-    + ((typeof EMG_ON !== 'undefined' && EMG_ON) ? '<div class="kv"><span class="k">비상 곡</span><span class="v' + (emgReady() ? '' : ' dim') + '" id="rfEmg">' + (emgReady() ? '✓ 준비됨 · 소리가 멈추면 그 줄에서 틀 수 있어요' : '없음 · 곡 파일을 넣어야 해요') + '</span></div>' : '')   // ★[EMG_SONG_1214]
+    + ((typeof EMG_ON !== 'undefined' && EMG_ON) ? '<div class="kv"><span class="k">비상 곡</span><span class="v' + (emgReady() ? '' : ' dim') + '" id="rfEmg">' + (emgReady() ? '✓ 준비됨 · 소리가 멈추면 그 줄에서 틀 수 있어요' : '없음 · 곡 파일을 넣어야 해요') + ((typeof EMG_TEST !== 'undefined' && EMG_TEST) ? ' · 시험 모드' : '') + '</span></div>' : '')   // ★[EMG_SONG_1214]
     + (mu ? '<div class="kv"><span class="k">입장 음악</span><span class="v' + (ESD.st === 'ok' ? '' : ' dim') + '" id="rfMu">' + ecWrap(esc(esdLab())) + '</span></div>' : '')   // [ENTRY_SCENE_DAY] 두 분이 고른 곡 · 하이라이트 자리
     + (!_late && (ks.some(function(k){ return RF_ST[k] === 'fail'; }) || (mu && ESD.st === 'fail')) ? '<div class="kv"><span class="k"></span><span class="v"><button type="button" id="rfAgain">다시 받기</button></span></div>' : '');   // [CODE_NOWRAP] 코드는 한 덩어리
   var fb = document.getElementById('rfFresh'); if (fb) fb.onclick = rfFreshApply;   // [CON_FRESH]
@@ -2076,6 +2076,7 @@ var STALL_WHY = '';
    곡 길: 구간 곡과 같은 마디(gSong · 곡 보정 · 끝 리미터) — 곡 파일은 −23 LUFS 로 맞춰 넣는다 · 권리 증빙 있는 곡만(대표님 허락 뒤) · 켤 때 EMG_ON 과 두 주소를 함께 채운다 */
 var EMG_ON = false, EMG_SONG = 'assets/audio/console/emg-satie-gymnopedie1.mp3', EMG_WAIT = '', EMG_FADE_MS = 4000;   // ★[EMG_SATIE_1214] 곡 = 사티 짐노페디 1번(퍼블릭 도메인 · 대표님 12/14 09:02 · 출처 assets/audio/console/EMG_SONG.md) · 스위치는 아직 끔(대기 멘트 녹음 · 대표님 듣기 뒤 켜기 PR)
 var EMG_SONGS = [EMG_SONG, 'assets/audio/console/emg-chopin-nocturne-op9no2.mp3'];   // ★[EMG_CHOPIN_1214] 두 곡을 차례로 되풀이(사티 3분 2초 → 쇼팽 녹턴 Op.9 No.2 4분 29초 → 다시 사티) · 같은 곡만 7분 넘게 돌지 않게 · 둘 다 −23 LUFS · 출처 EMG_SONG.md
+var EMG_TEST = !GUEST && QS.get('emgTest') === '1'; if (EMG_TEST) EMG_ON = true;   // ★[EMG_TEST_1215 CEO 12/14 22:30 책상 리허설 · «비상 곡 단추(스위치 시험 모드)»] 주소에 ?emgTest=1 일 때만 이 탭에서 켜짐 · 평소(주소 없이)는 끔 그대로 · 고객 미리 듣기(GUEST)는 언제나 끔
 var EMG = { st: '', el: null, w: null, g: null, tk: 0 };
 function emgReady(){ return !!(EMG_ON && EMG_SONG && !GUEST && MODE !== 'preview'); }
 function emgPlay(){ if (!emgReady() || EMG.st) return; audioOn(); var tk = ++EMG.tk; EMG.st = 'wait';
