@@ -9,6 +9,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, 'assets', 'audio', 'narration')
 OUT = os.path.join(ROOT, 'assets', 'narration-pad.js')
 THR = -45.0
+GAIN = {}
+_gp = os.path.join(ROOT, 'assets', 'audio', '_src', '_layers', 'gain_1213.json')
+if os.path.exists(_gp): GAIN = json.load(open(_gp, encoding='utf-8')).get('db', {})   # [NARR_GAIN_1213] 크기만 낮춘 클립은 문턱도 같은 dB 만큼 내려 잰다
 names = sorted(f[:-4] for f in os.listdir(DIR) if f.endswith('.mp3'))
 
 def read_table():
@@ -27,7 +30,7 @@ pad = {}
 for n in names:
     d = miniaudio.decode_file(os.path.join(DIR, n + '.mp3'), output_format=miniaudio.SampleFormat.FLOAT32, nchannels=1, sample_rate=24000)
     s = d.samples; sr = d.sample_rate; W = sr // 100; fr = len(s) // W
-    lim = 10 ** (THR / 20); on = []
+    lim = 10 ** ((THR + GAIN.get(n, 0)) / 20); on = []
     for i in range(fr):
         seg = s[i * W:(i + 1) * W]; rms = math.sqrt(sum(x * x for x in seg) / W)
         on.append(rms > lim)
