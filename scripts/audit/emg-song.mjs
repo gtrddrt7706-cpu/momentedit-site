@@ -11,14 +11,17 @@ const SRC = fs.readFileSync(process.env.BP_CON ? path.resolve(process.env.BP_CON
 let fail = 0; const ok = (m, c, d) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${c || d === undefined ? '' : ' → ' + JSON.stringify(d)}`); if (!c) fail++; };
 const grab = (name) => { const i = SRC.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0; for (let k = SRC.indexOf('{', i); k < SRC.length; k++) { if (SRC[k] === '{') d++; else if (SRC[k] === '}') { d--; if (!d) return SRC.slice(i, k + 1); } } return ''; };
 const varLine = (SRC.match(/^var EMG_ON = [^\n]*$/m) || [''])[0], stLine = (SRC.match(/^var EMG = \{[^\n]*$/m) || [''])[0];
-ok('① 스위치 끔 · 빈 곡 자리가 원문 그대로 «var EMG_ON = false, EMG_SONG = \'\', EMG_WAIT = \'\', EMG_FADE_MS = 4000;»', varLine === "var EMG_ON = false, EMG_SONG = '', EMG_WAIT = '', EMG_FADE_MS = 4000;", varLine);
+const EMG_FILE = 'assets/audio/console/emg-satie-gymnopedie1.mp3';   // ★[EMG_SATIE_1214] 곡이 들어옴(사티 짐노페디 1번 · 퍼블릭 도메인 · 대표님 12/14 09:02) · 스위치는 아직 끔
+ok('① 스위치 끔 · 곡 자리 = 사티 짐노페디 1번 · 대기 멘트 빈 자리(원문 «var EMG_ON = false, EMG_SONG = \'' + EMG_FILE + '\', EMG_WAIT = \'\', EMG_FADE_MS = 4000;»)', varLine.startsWith("var EMG_ON = false, EMG_SONG = '" + EMG_FILE + "', EMG_WAIT = '', EMG_FADE_MS = 4000;"), varLine);
+{ const fp = path.join(ROOT, EMG_FILE), md = path.join(ROOT, 'assets/audio/console/EMG_SONG.md'); const sz = fs.existsSync(fp) ? fs.statSync(fp).size : 0;
+  ok('① 곡 파일이 있다(3 ~ 6MB mp3) · 출처 기록(EMG_SONG.md · 퍼블릭 도메인 · sha256)이 곁에 있다', sz > 3e6 && sz < 6e6 && fs.readFileSync(fp).slice(0, 3).toString('hex').match(/^(fffb|fff3|fffa|494433)/) && fs.existsSync(md) && /퍼블릭 도메인/.test(fs.readFileSync(md, 'utf8')) && /30f9659e5a4778c9/.test(fs.readFileSync(md, 'utf8')), sz); }
 function run(o) {
   const made = [], timers = [], toasts = []; let renders = 0;
   class FakeAudio { constructor(u) { this.src = u; this.loop = false; this.volume = 1; this.paused = true; this.onended = null; this.onerror = null; made.push(this); } play() { this.paused = false; return o.playFail ? Promise.reject(new Error('x')) : Promise.resolve(); } pause() { this.paused = true; } }
   const sb = { Audio: FakeAudio, GUEST: !!o.guest, MODE: o.mode || 'live', PARAM: { duckMusic: -8, songGain: 7 }, wired: false, AC: null, gSong: null, RitualCue: {}, audioOn() {}, render() { renders++; }, toast(t) { toasts.push(t); },
     dbGain: (db) => (db <= -89 ? 0.0001 : Math.pow(10, db / 20)), setTimeout: (f, ms) => { timers.push({ f, ms }); }, Math, Promise };
   vm.createContext(sb);
-  vm.runInContext([varLine.replace(/^var /, 'var ').replace('EMG_ON = false', 'EMG_ON = ' + (o.on ? 'true' : 'false')).replace("EMG_SONG = ''", 'EMG_SONG = ' + JSON.stringify(o.song || '')).replace("EMG_WAIT = ''", 'EMG_WAIT = ' + JSON.stringify(o.wait || '')), stLine, grab('emgReady'), grab('emgPlay'), grab('emgStop')].join('\n'), sb);
+  vm.runInContext([varLine.replace(/^var /, 'var ').replace('EMG_ON = false', 'EMG_ON = ' + (o.on ? 'true' : 'false')).replace(/EMG_SONG = '[^']*'/, 'EMG_SONG = ' + JSON.stringify(o.song || '')).replace("EMG_WAIT = ''", 'EMG_WAIT = ' + JSON.stringify(o.wait || '')), stLine, grab('emgReady'), grab('emgPlay'), grab('emgStop')].join('\n'), sb);
   return { sb, made, timers, toasts, get renders() { return renders; } };
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));

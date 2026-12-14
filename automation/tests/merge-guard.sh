@@ -19956,7 +19956,10 @@ chk 'CALL_PAUSE_HAVE_1214' scripts/audit/entry-bgm.mjs 2   # ★[CALL_PAUSE_HAVE
 nochk '쉼 조각이 선 판' scripts/audit/entry-bgm.mjs
 # ── 2026-12-14 [EMG_SONG_1214] CEO 12/13 22:39 D2 하객용 비상 곡 — 멈춘 줄 «비상 곡 틀기» → 대기 멘트 → 곡 되풀이(duckMusic) → 다음 GO 4초 빠짐 · ★스위치 끔 · 곡 빈 자리(권리 증빙 · 대표님 허락 전)
 chk 'EMG_SONG_1214' console.html 6
-chk "var EMG_ON = false, EMG_SONG = '', EMG_WAIT = '', EMG_FADE_MS = 4000;" console.html 1
+# ★[EMG_SATIE_1214 대표님 12/14 09:02 «물어보지 말고 받아»] 곡 자리 = 사티 짐노페디 1번(퍼블릭 도메인 · −23 LUFS) · 스위치는 아직 끔
+chk "var EMG_ON = false, EMG_SONG = 'assets/audio/console/emg-satie-gymnopedie1.mp3', EMG_WAIT = '', EMG_FADE_MS = 4000;" console.html 1
+chk 'EMG_SATIE_1214' scripts/audit/emg-song.mjs 1
+chk '30f9659e5a4778c91b84f9309ac89ef8b860e4c0c5b5c62ee77dfb44df83924f' assets/audio/console/EMG_SONG.md 1
 chk '  emgStop(EMG_FADE_MS);   /\* ★\[EMG_SONG_1214\]' console.html 1
 chk 'EMG_SONG_1214' scripts/audit/emg-song.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/emg-song.mjs >/dev/null 2>&1; _emg=$?; if [ "$_emg" != 0 ]; then echo 'FAIL emg-song: 비상 곡(스위치 끔 · 멈춘 줄 단추 · 대기 멘트 → 곡 · GO 4초 빠짐 · 전체 정지) 판정이 어긋났다 — node scripts/audit/emg-song.mjs [EMG_SONG_1214]'; fail=1; else echo 'ok emg-song [EMG_SONG_1214]'; fi; fi
