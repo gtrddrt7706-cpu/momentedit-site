@@ -314,7 +314,8 @@ SP.deleteProperty('MCACK_ME-T006');
 await step('처리할 일 · 사회 대본 전달 → 확인했어요(확인 창) → 줄 사라짐 [MC_FRIEND_1205]', async () => {
   await home(); await vis(q('mcAck', 'ME-T006'));
   const chip = await page.evaluate(() => { const b = document.querySelector('#queueWrap .qbtn[data-act="mcAck"][data-code="ME-T006"]'); const r = b && b.closest('.qrow'); return r ? r.innerText : ''; });
-  if (!/사회 대본 전달/.test(chip) || !/D-5/.test(chip) || !/확인했어요/.test(chip)) throw new Error('줄 글 ' + chip);
+  const mcD = Math.round((Date.parse(kst(5)) - Date.parse(new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10))) / 864e5);   // ★[MC_DDAY_REAL_1214] kst() 가 토 · 일을 다음 평일로 미뤄 월 · 화엔 D-7 · D-6 — «D-5» 고정 말고 실제 남은 날로 잰다
+  if (!/사회 대본 전달/.test(chip) || !new RegExp('D-' + mcD + '(?!\\d)').test(chip) || !/확인했어요/.test(chip)) throw new Error('줄 글(기대 D-' + mcD + ') ' + chip);
   await mcShot(page, 'queue', async () => { await page.evaluate(() => { const b = document.querySelector('#queueWrap .qbtn[data-act="mcAck"][data-code="ME-T006"]'); const r = b && b.closest('.qrow'); if (r) window.scrollTo(0, Math.max(0, r.getBoundingClientRect().top + window.scrollY - 260)); }); await page.waitForTimeout(300); });
   await page.click(q('mcAck', 'ME-T006')); await vis('#confirmModal.show #cm_yes');
   const mt = await page.evaluate(() => document.getElementById('confirmModal').innerText);
