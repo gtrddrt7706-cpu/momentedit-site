@@ -2075,10 +2075,13 @@ var STALL_WHY = '';
    소리가 멈춘 줄(STALL)에서 디렉터가 «비상 곡»을 누르면 — 대기 멘트 한 줄(EMG_WAIT · 1-0 글 → 1-1 녹음 → 대표님 듣고 승인) → 비상 곡을 큐 사이 크기(duckMusic)로 되풀이 → 다음 GO 에 4초에 걸쳐 빠진다.
    곡 길: 구간 곡과 같은 마디(gSong · 곡 보정 · 끝 리미터) — 곡 파일은 −23 LUFS 로 맞춰 넣는다 · 권리 증빙 있는 곡만(대표님 허락 뒤) · 켤 때 EMG_ON 과 두 주소를 함께 채운다 */
 var EMG_ON = false, EMG_SONG = 'assets/audio/console/emg-satie-gymnopedie1.mp3', EMG_WAIT = '', EMG_FADE_MS = 4000;   // ★[EMG_SATIE_1214] 곡 = 사티 짐노페디 1번(퍼블릭 도메인 · 대표님 12/14 09:02 · 출처 assets/audio/console/EMG_SONG.md) · 스위치는 아직 끔(대기 멘트 녹음 · 대표님 듣기 뒤 켜기 PR)
+var EMG_SONGS = [EMG_SONG, 'assets/audio/console/emg-chopin-nocturne-op9no2.mp3'];   // ★[EMG_CHOPIN_1214] 두 곡을 차례로 되풀이(사티 3분 2초 → 쇼팽 녹턴 Op.9 No.2 4분 29초 → 다시 사티) · 같은 곡만 7분 넘게 돌지 않게 · 둘 다 −23 LUFS · 출처 EMG_SONG.md
 var EMG = { st: '', el: null, w: null, g: null, tk: 0 };
 function emgReady(){ return !!(EMG_ON && EMG_SONG && !GUEST && MODE !== 'preview'); }
 function emgPlay(){ if (!emgReady() || EMG.st) return; audioOn(); var tk = ++EMG.tk; EMG.st = 'wait';
-  var song = function(){ if (EMG.tk !== tk) return; EMG.st = 'song'; var a = new Audio(EMG_SONG); a.loop = true; a.preload = 'auto'; EMG.el = a;
+  var song = function(){ if (EMG.tk !== tk) return; EMG.st = 'song'; var L = ((typeof EMG_SONGS !== 'undefined' && EMG_SONGS) || [EMG_SONG]).filter(Boolean), li = 0; if (!L.length) L = [EMG_SONG];
+    var a = new Audio(L[0]); a.loop = L.length < 2; a.preload = 'auto'; EMG.el = a;
+    a.onended = function(){ if (EMG.tk !== tk || EMG.el !== a) return; li = (li + 1) % L.length; a.src = L[li]; a.play().catch(function(){}); };   /* ★[EMG_CHOPIN_1214] 한 재생기에서 주소만 바꿔 다음 곡(크기 마디 gSong 그대로) · 멈춘 뒤엔 넘기지 않는다 */
     try { if (wired && AC) { var sn = AC.createMediaElementSource(a); EMG.g = AC.createGain(); EMG.g.gain.value = 0.0001; sn.connect(EMG.g); EMG.g.connect(gSong); EMG.g.gain.setTargetAtTime(dbGain(PARAM.duckMusic) * Math.pow(10, (+PARAM.songGain || 0) / 20), AC.currentTime, 0.4); } else a.volume = Math.min(1, dbGain(PARAM.duckMusic)); } catch (e) { a.volume = Math.min(1, dbGain(PARAM.duckMusic)); }
     a.play().catch(function(){ if (EMG.tk === tk) { EMG.st = ''; toast('비상 곡을 틀지 못했어요 (코드 M7)'); try { render(); } catch (e) {} } }); try { render(); } catch (e) {} };
   if (EMG_WAIT) { var w = new Audio(EMG_WAIT); EMG.w = w; w.onended = song; w.onerror = song; w.play().catch(song); } else song();
