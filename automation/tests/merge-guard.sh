@@ -14755,10 +14755,10 @@ chk 'if(!isSnap||!_dueBal) return false;' mypage.html 1
 chk '_payDays().bal)<=_snapKstToday()' mypage.html 1
 # [MID_PAST_WORD] 2026-09-26 통합 점검 G1b(L3) — 계약 뒤 기한을 넘긴 중도금(단순 연체)은 날짜를 남기고 «(날짜) 기한이 지났어요.» / «지금 바로 입금 부탁드려요»(지난 날짜에 «…까지 입금 부탁드려요» 금지) · 두 덩어리
 chk 'MID_PAST_WORD' mypage.html 1
-chk ': _mPast?(.<span class="ln-bal"><b>.+escapeHtml(midDateTxt)+.</b> 기한이 지났어요.</span><span class="ln-bal">지금 바로 결제 부탁드려요</span>.)' mypage.html 1
+chk ': _mPast?(.<span class="ln-bal"><b>.+escapeHtml(midDateTxt)+.</b> 기한이 지났어요.</span><span class="ln-bal">.+PAST_PAY+.</span>.)' mypage.html 1   # [PAST_PAY_WORD_1214] 둘째 덩어리 «지금 바로 결제 부탁드려요» → PAST_PAY
 # [COMBO_NOTE_SPLIT] 2026-09-26 통합 점검 G1b(L5 B9 ①) — 중도금·잔금 묶음 카드 «예식이 가까워 함께 받아요.» / «(기한) 입금 부탁드려요» 두 덩어리(«받아요 · / 지금 바로» 가운뎃점 줄 끝 매달림) · 날짜 꼬리 «·&nbsp;예식&nbsp;N일&nbsp;전»
 chk 'COMBO_NOTE_SPLIT' mypage.html 1
-chk 'forceCombo?(.<span class="ln-bal">예식이 가까워 함께 받아요.</span><span class="ln-bal">.+comboDue+. 결제 부탁드려요.+comboTag+.</span>.)' mypage.html 1
+chk 'forceCombo?(.<span class="ln-bal">예식이 가까워 함께 받아요.</span><span class="ln-bal">.+((_balPast&&!balDateTxt)?PAST_PAY:(comboDue+. 결제 부탁드려요.+comboTag))+.</span>.)' mypage.html 1   # [PAST_PAY_WORD_1214] 지남이면 둘째 덩어리 = PAST_PAY
 chk 'cc-mini">·&nbsp;예식&nbsp;' mypage.html 1
 nochk 'forceCombo?(.예식이 가까워 함께 받아요 · .' mypage.html 0
 # [KST_TODAY] 2026-09-26 통합 점검 G1b(L8-tz) — 잔금 카드 _bPast · 묶음 카드 _balPast · 중도금 연체 _mPast · 스냅 계약금 카드 _balLate · 서명 창 «오늘(날짜)»는 한국 날짜(_snapKstToday) — 기기 자정 셈으로 되돌리면 LA 기기는 하루 전, 오클랜드 기기는 하루 뒤를 «오늘»로 센다(머리·NOW·NEXT·보관 쪽 [KST_TODAY] 는 G1)
@@ -26496,3 +26496,10 @@ chk '\.lf-txt\.wt{min-height:0}\.lf-wtip{margin:10px 0 14px;text-align:left}' or
 chk '^\.mk-tribund{margin-top:12px}' order-preview.html 1
 chk 'TIP_GAP_1214' scripts/audit/walk-tip.mjs 1
 chk 'TIP_GAP_1214' scripts/audit/parent-word.mjs 1
+# ★★[PAST_PAY_WORD_1214 J-1213-05 · 2-0 22:24 · 3-0 22:24] 마이페이지 결제 기한이 지난 카드 셋(_mPast · _bPast · _balPast) = «지금 바로» 대신 PAST_PAY 한 문장 · 기한 전 · _mWith 그대로 · 검사 scripts/audit/past-pay-word.mjs
+chk "var PAST_PAY='결제해 주시면 바로 이어서 준비해요.';" mypage.html 1
+chk "(_bPast&&!balDateTxt)?PAST_PAY" mypage.html 1
+chk "(_balPast&&!balDateTxt)?PAST_PAY:" mypage.html 1
+nochk "balDue='<b>지금 바로</b>'" mypage.html
+nochk "comboDue='<b>지금 바로</b>'" mypage.html
+chk 'PAST_PAY_WORD_1214' scripts/audit/past-pay-word.mjs 1
