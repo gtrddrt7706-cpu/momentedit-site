@@ -26284,6 +26284,9 @@ nochk '진행됩니다 (기본 2벌)' schedule.html
 #   브라우저 소리 칸(bgm-sound a ~ i)은 야간 묶음(한국 02:37)과 손 실행에서만 · docs · .md · 소리 파일만 바꾼 PR 은 비밀값 검사만 · 전수 표 docs/rules/배포.md
 chk 'CI_LIGHT_1205' .github/workflows/merge-guard.yml 5
 chk "cron: '37 17" .github/workflows/merge-guard.yml 1
+chk "RED30_1214" .github/workflows/red-30.yml 1   # [RED30_1214] 30분 넘은 빨강 세기 워크플로(총회 3번 · Claude 사용량 0)
+nochk "write" .github/workflows/red-30.yml 0   # [RED30_1214] 읽기만 — 쓰기 권한(issues · contents · pull-requests write)을 붙이지 않는다
+chk "RED30_1214" scripts/ops/red-30.mjs 1   # [RED30_1214] 세는 스크립트
 chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'" .github/workflows/merge-guard.yml 4   # 칸마다 checkout · node · 브라우저 · 검사 넷 다(칸 이름은 필수 칸이라 job 에 if 를 걸지 않는다)
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
@@ -26469,3 +26472,11 @@ chk 'WALK_TIP_1214' scripts/audit/walk-tip.mjs 1
 chk "if(_prIn&&st.k==='entry'&&(!LP.q\[LP.i-1\]||LP.q\[LP.i-1\].k!=='entry')) h+=_walkTipH();" order-preview.html 1
 chk "'서 있는 동안 발뒤꿈치를 붙여 두세요. 손은 편한 곳에 두셔도 돼요.'" order-preview.html 1
 chk "WALK_TIP_WHY='사진에 두 분 얼굴이 또렷하게 남아요.';" order-preview.html 1
+chk "\[PR_FIVE_CHECK_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_CHECK_1214] 병합 창구 다섯 점검을 예약 실행으로(총회 3번)
+nochk "pulls.merge(" .github/workflows/pr-five-check.yml   # [PR_FIVE_CHECK_1214] 자동 점검은 병합하지 않는다(판단은 사람 · 병합 창구)
+nochk "addLabels\|removeLabel\|pulls.update(" .github/workflows/pr-five-check.yml   # [PR_FIVE_CHECK_1214] 라벨 · 닫기도 하지 않는다(hold/ready 쓰는 법은 3-0 정리 뒤)
+chk "\[PR_LABEL_RULE_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_LABEL_RULE_1214] hold/ready 라벨 읽기(3-0 12/14) · 머리 바뀐 뒤 ready 짚기
+chk "\[PR_FIVE_QUOTA_1214\]" .github/workflows/pr-five-check.yml 2   # [PR_FIVE_QUOTA_1214] 3-1 12/14 호출 양: 예약 매시 1번 · workflow_run 은 PR 하나일 때만 · 같은 PR 은 비싼 호출 건너뜀
+nochk "9,29,49" .github/workflows/pr-five-check.yml   # [PR_FIVE_QUOTA_1214] 20분마다(시간당 3번)로 되돌리지 않기
+chk "if (wr.length !== 1)" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_QUOTA_1214] main push 로 비어 오면 전부 돌지 않고 건너뜀
+chk "\[PR_FIVE_FRESH_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_FRESH_1214] PR 하나만 볼 때는 지난 값(meta)을 쓰지 않는다(3-1 12/14 참고)
