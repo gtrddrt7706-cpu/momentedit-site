@@ -26466,6 +26466,12 @@ chk 'lim = 10 \*\* ((THR + GAIN.get(n, 0)) / 20)' scripts/build-narration-pad.py
 chk "\[NIGHT_LISTEN_COUNT_1213\]" .github/workflows/nightly-screen.yml 1   # [NIGHT_LISTEN_COUNT_1213] 실청 판 소리는 snd_ 칸으로 센다
 nochk "n=\$(grep -o 'data:audio/mpeg' \"\$f\" | wc -l)" .github/workflows/nightly-screen.yml   # [NIGHT_LISTEN_COUNT_1213] 옛 셈(늘 1) 되살리지 않기
 chk "\[PART_FORCE_1213" scripts/assemble-narration.mjs 1   # [PART_FORCE_1213] --part 하나 + 묶음 하나면 그 파트를 따른다(1-0 판단 12/12) · stage-order-name ② 가 잰다
+# ★★[WALK_TIP_1214 CEO 13:40 · 2-0 13:48 글 · 3-0 13:50] ③ 연습하기 · 입장 걸음 팁 — 입장 순간 첫 카드에 한 번 · 글자 그대로 · 꼴(머리 13 --sub · 줄 14 본문색 1.7 · 사이 24 · 이유 12 --light) · 실화면 scripts/audit/walk-tip.mjs
+chk 'WALK_TIP_1214' order-preview.html 3
+chk 'WALK_TIP_1214' scripts/audit/walk-tip.mjs 1
+chk "if(_prIn&&st.k==='entry'&&(!LP.q\[LP.i-1\]||LP.q\[LP.i-1\].k!=='entry')) h+=_walkTipH();" order-preview.html 1
+chk "'서 있는 동안 발뒤꿈치를 붙여 두세요. 손은 편한 곳에 두셔도 돼요.'" order-preview.html 1
+chk "WALK_TIP_WHY='사진에 두 분 얼굴이 또렷하게 남아요.';" order-preview.html 1
 chk "\[PR_FIVE_CHECK_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_CHECK_1214] 병합 창구 다섯 점검을 예약 실행으로(총회 3번)
 nochk "pulls.merge(" .github/workflows/pr-five-check.yml   # [PR_FIVE_CHECK_1214] 자동 점검은 병합하지 않는다(판단은 사람 · 병합 창구)
 nochk "addLabels\|removeLabel\|pulls.update(" .github/workflows/pr-five-check.yml   # [PR_FIVE_CHECK_1214] 라벨 · 닫기도 하지 않는다(hold/ready 쓰는 법은 3-0 정리 뒤)
