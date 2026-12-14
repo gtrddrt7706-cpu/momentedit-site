@@ -25387,6 +25387,7 @@ chk 'body.nx .u1x .hn:empty + .nxw .nx{height:calc(7.8em + 6px);-webkit-line-cla
 chk 'NX_HN_FOLD_1130' scripts/audit/console-next-1130.mjs 1
 chk "{ name: i, tests: 'console-next-1130 console-smr-1130[ ']" .github/workflows/merge-guard.yml 1   # [ADMIN_FULL_CI_1130] 칸 i 에 검사가 더 붙어도 둘은 남는다
 chk "{ name: i, tests: '[^']*admin-full'" .github/workflows/merge-guard.yml 1   # [ADMIN_FULL_CI_1130 · J-1129-223] 관리자 전 기능 점검은 브라우저 칸에서 돈다
+chk "r.candleAll.some((x) => /^안내 음성:.\*맞절/" scripts/audit/pr-201.mjs 1   # [PR201_FULL_TEXT_1214] 화촉 «맞절» 은 자르지 않은 글 전체로 잰다
 chk "new RegExp('D-' + mcD" scripts/audit/admin-full.mjs 1   # [MC_DDAY_REAL_1214] 지인 사회자 줄 기대 = 실제 남은 날(kst() 주말 미룸 때문에 월·화엔 D-7·D-6)
 nochk "!/D-5/.test(chip)" scripts/audit/admin-full.mjs 0   # [MC_DDAY_REAL_1214] «D-5» 고정 기대로 되돌리지 않는다
 chk "{ name: i, tests: '[^']*console-screen-1130" .github/workflows/merge-guard.yml 1   # [SCREEN_VIDEO_1130] 칸 i 에 영상 창 검사(다른 검사가 더 붙어도)

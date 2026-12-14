@@ -72,7 +72,7 @@ try {
     const o = {};
     const tq = LP.q.filter((x) => x.k === 'toast' && /잔을 들고 하객을 바라봐요|화답을 기다리며/.test(x.txt || '')); o.toast = tq.map((x) => [!!x.act, x.who2, _prWait(x), x.ms > 0]);
     const par = _prRoleOf('par') || { m: [] }; const cd = par.m.find((m) => /화촉/.test(m.n)) || { s: [] }, bl = par.m.find((m) => /덕담/.test(m.n)) || { s: [] };
-    o.candle = cd.s.map((x) => x[0] + ':' + String(x[1]).slice(0, 40)); o.bless = bl.s.map((x) => x[0] + ':' + String(x[1]).slice(0, 30));
+    o.candle = cd.s.map((x) => x[0] + ':' + String(x[1]).slice(0, 40)); o.candleAll = cd.s.map((x) => x[0] + ':' + String(x[1]));   /* ★[PR201_FULL_TEXT_1214] 맞는지는 글 전체로 잰다 · 40자 자르기는 보여 주기만(«…서로 인사하시겠습니다. 양가 어머님, 맞절» 의 맞절이 41자 뒤라 잘려 빨강이던 것) */ o.bless = bl.s.map((x) => x[0] + ':' + String(x[1]).slice(0, 30));
     /* 중4 */
     const ai = LP.q.findIndex((x) => x.seg === '_after'); LP.i = ai; LP.paused = false; prOnly(); await w(300); o.only = LP.only; o.at = LP.q[LP.i] && [LP.q[LP.i].seg, LP.q[LP.i].k]; o.before = LP.q[LP.i - 1] && LP.q[LP.i - 1].seg;
     /* 중3 — 이 순간 끝 */
@@ -83,7 +83,7 @@ try {
     const k = LP.q.findIndex((x) => x.act && x.who2 === 'couple'); LP.i = k; LP.paused = false; _lShow(); await w(200); prWay('flow'); prWay('try'); o.lv = n; if (B) B.lpLevel = keep;
     return o; });
   ok('상1 축배 펼친 두 동작 줄 = 동작 · 두 분 · B 대기 · 시간 있음', r.toast.length === 2 && r.toast.every((x) => x[0] && x[1] === 'couple' && x[2] && x[3]), r.toast);
-  ok('상2 화촉 역할 = 점화 뒤 맞절 · 하객께 인사 · 자리로 · 착석 안내까지', r.candle.some((x) => /^하실 일:.*자리로/.test(x)) && r.candle.some((x) => /^안내 음성:.*맞절/.test(x)), r.candle);
+  ok('상2 화촉 역할 = 점화 뒤 맞절 · 하객께 인사 · 자리로 · 착석 안내까지', r.candleAll.some((x) => /^하실 일:.*자리로/.test(x)) && r.candleAll.some((x) => /^안내 음성:.*맞절/.test(x)), r.candle);
   ok('상2 덕담 역할 = 마친 뒤 «마이크 · 자리로» 한 줄', r.bless.some((x) => /^마치면:마이크는 디렉터에게/.test(x)), r.bless);
   ok('중4 촬영 후 안내에서 «이 순간만 연습» = 식후 블록 첫 줄(단체 사진)부터 · 닫는 인사 아님', r.only === '_after' && r.at && r.at[0] === '_after' && r.before !== '_after', r);
   ok('중3 완료 화면 재생 단추 = 한 번 더(처음부터 · 완료 표시 걷힘)', r.end === '_after' && /prOnlyAgain/.test(r.tog || '') && r.after[0] == null && r.after[1] === '_after' && r.after[2] === '_after', r);
