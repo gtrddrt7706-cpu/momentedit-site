@@ -1,5 +1,10 @@
 # 콘솔 순서표 원문 — 누를 단추 · 들릴 것 (12/15 책상 리허설 · 6-3 → 6-0)
 
+- 정석 예시 콘솔 주소(순서표 «정석» 표와 같은 식순):
+  https://www.momentedit.kr/console.html?S=eyJjb3Vyc2UiOiJvcGVuIiwiZXh2IjoyLCJvbiI6eyJwcmV2aWRlbyI6MSwiY2FuZGxlIjoxLCJ3ZWxjb21lIjoxLCJ2b3ciOjEsInNvbmciOjEsInRyaWJ1dGUiOjF9LCJlbnRyeSI6IkEiLCJ0cmlidXRlU2F5IjoibG9uZyIsImxldHRlciI6ImVhY2giLCJuYXJFeCI6eyJtYXRqZW9sIjo0LCJzcGVlY2giOjF9LCJjdFNwbGl0IjoxLCJ0b2FzdCI6InRvYXN0Iiwid2luZSI6Im5vbmUiLCJmcmVlV2hhdCI6InNwZWVjaCIsImZyZWVMZW4iOiIzIiwicGlja0Zyb20iOiJzdGFuZGFyZCJ9
+- 비상 곡 시험용(와이파이 켠 채로만):
+  https://www.momentedit.kr/console.html?S=eyJjb3Vyc2UiOiJvcGVuIiwiZXh2IjoyLCJvbiI6eyJwcmV2aWRlbyI6MSwiY2FuZGxlIjoxLCJ3ZWxjb21lIjoxLCJ2b3ciOjEsInNvbmciOjEsInRyaWJ1dGUiOjF9LCJlbnRyeSI6IkEiLCJ0cmlidXRlU2F5IjoibG9uZyIsImxldHRlciI6ImVhY2giLCJuYXJFeCI6eyJtYXRqZW9sIjo0LCJzcGVlY2giOjF9LCJjdFNwbGl0IjoxLCJ0b2FzdCI6InRvYXN0Iiwid2luZSI6Im5vbmUiLCJmcmVlV2hhdCI6InNwZWVjaCIsImZyZWVMZW4iOiIzIiwicGlja0Zyb20iOiJzdGFuZGFyZCJ9&emgTest=1
+
 - 무엇으로 만들었나: 실제 콘솔(`console.html`)을 브라우저로 띄워 예시 넷을 «시작»부터 끝까지 눌러 가며 단추 글을 그대로 받아 적었다(`node scripts/audit/console-rehearsal.mjs --out`). 음악 크기는 그 큐에 엔진이 정해 둔 값(duck)이다. 귀로 들은 값이 아니다.
 - 단추 글은 누르기 **전에** 큰 단추에 보이는 글이다. «다음 X» = 누르면 X 가 나온다 · «지금 바로 → X» = 앞 멘트를 기다리지 않고 바로 X 를 내보낸다.
 - 「하객 맞이 · 시작 10분 / 5분 / 1분 전」은 시계로 저절로 나오는 큐다(시각이 되면 눌러도 되고 기다려도 된다).
