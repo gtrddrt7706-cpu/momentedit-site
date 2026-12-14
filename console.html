@@ -2074,7 +2074,7 @@ var STALL_WHY = '';
 /* ★★[EMG_SONG_1214 CEO 12/13 22:39 D2 «하객용 비상 곡 넣음» · 22:51 공개 도메인 피아노 · 01:14 «곡 오기 전엔 빈 곡 자리 · 스위치 끔»]
    소리가 멈춘 줄(STALL)에서 디렉터가 «비상 곡»을 누르면 — 대기 멘트 한 줄(EMG_WAIT · 1-0 글 → 1-1 녹음 → 대표님 듣고 승인) → 비상 곡을 큐 사이 크기(duckMusic)로 되풀이 → 다음 GO 에 4초에 걸쳐 빠진다.
    곡 길: 구간 곡과 같은 마디(gSong · 곡 보정 · 끝 리미터) — 곡 파일은 −23 LUFS 로 맞춰 넣는다 · 권리 증빙 있는 곡만(대표님 허락 뒤) · 켤 때 EMG_ON 과 두 주소를 함께 채운다 */
-var EMG_ON = false, EMG_SONG = '', EMG_WAIT = '', EMG_FADE_MS = 4000;
+var EMG_ON = false, EMG_SONG = 'assets/audio/console/emg-satie-gymnopedie1.mp3', EMG_WAIT = '', EMG_FADE_MS = 4000;   // ★[EMG_SATIE_1214] 곡 = 사티 짐노페디 1번(퍼블릭 도메인 · 대표님 12/14 09:02 · 출처 assets/audio/console/EMG_SONG.md) · 스위치는 아직 끔(대기 멘트 녹음 · 대표님 듣기 뒤 켜기 PR)
 var EMG = { st: '', el: null, w: null, g: null, tk: 0 };
 function emgReady(){ return !!(EMG_ON && EMG_SONG && !GUEST && MODE !== 'preview'); }
 function emgPlay(){ if (!emgReady() || EMG.st) return; audioOn(); var tk = ++EMG.tk; EMG.st = 'wait';
