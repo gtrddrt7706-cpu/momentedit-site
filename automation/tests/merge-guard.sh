@@ -26268,9 +26268,9 @@ chk 'FIT_ONE_LINE_1205' automation/consultation/ScreenB_schedule.html 1
 chk '드레스 시착은 상담 날 동의서로 비용을 먼저 안내드려요.</span> 시착 전에 취소하시면 예약금은 전액 돌려드려요.' schedule.html 1
 nochk '진행됩니다 (기본 2벌)' schedule.html
 # ★★[CI_LIGHT_1205 2026-12-05 대표님 17:25 «불필요한 거 전부 없애» · 17:26 «나중에 한 번에»] PR 마다 = guard 한 칸(가벼운 필수 · 3 ~ 4분) ·
-#   브라우저 소리 칸(bgm-sound a ~ i)은 야간 묶음(한국 02:30)과 손 실행에서만 · docs · .md · 소리 파일만 바꾼 PR 은 비밀값 검사만 · 전수 표 docs/rules/배포.md
+#   브라우저 소리 칸(bgm-sound a ~ i)은 야간 묶음(한국 02:37)과 손 실행에서만 · docs · .md · 소리 파일만 바꾼 PR 은 비밀값 검사만 · 전수 표 docs/rules/배포.md
 chk 'CI_LIGHT_1205' .github/workflows/merge-guard.yml 5
-chk "cron: '30 17" .github/workflows/merge-guard.yml 1
+chk "cron: '37 17" .github/workflows/merge-guard.yml 1
 chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'" .github/workflows/merge-guard.yml 4   # 칸마다 checkout · node · 브라우저 · 검사 넷 다(칸 이름은 필수 칸이라 job 에 if 를 걸지 않는다)
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
