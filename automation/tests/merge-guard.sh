@@ -26473,4 +26473,6 @@ chk "\[PR_LABEL_RULE_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_LABEL
 chk "\[PR_FIVE_QUOTA_1214\]" .github/workflows/pr-five-check.yml 2   # [PR_FIVE_QUOTA_1214] 3-1 12/14 호출 양: 예약 매시 1번 · workflow_run 은 PR 하나일 때만 · 같은 PR 은 비싼 호출 건너뜀
 nochk "9,29,49" .github/workflows/pr-five-check.yml   # [PR_FIVE_QUOTA_1214] 20분마다(시간당 3번)로 되돌리지 않기
 chk "if (wr.length !== 1)" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_QUOTA_1214] main push 로 비어 오면 전부 돌지 않고 건너뜀
+chk "\[MC_FRIEND_FLAKE_1214\]" scripts/audit/mc-friend-1205.mjs 1   # [MC_FRIEND_FLAKE_1214] ⑤-1 코드 꼴만 잰다(무작위 서명 속 «f5» 흔들림)
+nochk "ME-F5|F5/i" scripts/audit/mc-friend-1205.mjs   # [MC_FRIEND_FLAKE_1214] 옛 흔들리는 셈 되살리지 않기
 chk "\[PR_FIVE_FRESH_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_FRESH_1214] PR 하나만 볼 때는 지난 값(meta)을 쓰지 않는다(3-1 12/14 참고)
