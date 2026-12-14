@@ -31,7 +31,8 @@ try {
       const out = { notes: notes.map((x) => x.textContent.trim()), askSame: notes.length > 1 && cs(notes[1]) === cs(notes[0]), ph: [tg && tg.placeholder, tb && tb.placeholder],
         und: und.map((x) => x.textContent.trim()), fr: fr.map((x) => x.textContent.trim()), underSame: und[0] && fr[0] && notes[0] && cs(und[0]) === cs(notes[0]) && cs(fr[0]) === cs(notes[0]),
         order: pos(notes[1], tg) && pos(tb, und[0]) && pos(und[0], fr[0]) && !!(liB && liB.contains(und[0])),
-        over: document.scrollingElement.scrollWidth > document.documentElement.clientWidth };
+        over: document.scrollingElement.scrollWidth > document.documentElement.clientWidth,
+        slots: fr[0] ? [...fr[0].querySelectorAll('span')].map((x) => x.getClientRects().length) : [] };   /* 2-0 14:05 틀 칸 안에서 안 끊김 */
       if (tg) { tg.value = '아빠가 자전거 뒤를 잡아 주시던 날'; tg.dispatchEvent(new Event('input', { bubbles: true })); }
       out.saved = String((S.tx || {})['tribute.g'] || '');
       if (tg) tg.closest('.mk-sayli').scrollIntoView({ block: 'start' });
@@ -43,6 +44,7 @@ try {
     ok(`${W} 차례: 질문 → 신랑 칸 → 신부 칸 → 한 줄 → 틀`, r.order);
     ok(`${W} 적은 글은 S.tx 에 저장만`, r.saved === '아빠가 자전거 뒤를 잡아 주시던 날', r.saved);
     ok(`${W} 넘침 없음`, !r.over);
+    ok(`${W} 틀 세 칸이 칸 안에서 줄이 안 갈림`, r.slots.length === 3 && r.slots.every((n) => n === 1), JSON.stringify(r.slots));
     if (process.env.SHOT) { await pg.evaluate(() => { const t = document.getElementById('mkt_tribute_g'); t.value = ''; t.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('.mk-saytop').scrollIntoView({ block: 'start' }); window.scrollBy(0, -20); }); await wait(300);
       await pg.screenshot({ path: path.join(process.env.SHOT, `parent-word-${W}.png`) }); }
     // ② 옛 코스 글 카드(writeCard) — 같은 말로 맞춤(COURSE_WIDE)
