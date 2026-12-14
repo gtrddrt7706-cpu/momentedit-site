@@ -192,6 +192,8 @@ if (process.argv.includes('--console')) {
       if (k === 'standard') await pg.screenshot({ path: path.join(SHOT, `pack-offline-end-${W}.png`) });
       ok(`⑦ ${k} ${W} 전날 받기 — ${d1.line}`, !!d1.m && /^예식 팩 (\d+)\/\1 · /.test(d1.line) && !d1.why, JSON.stringify(d1));
       ok(`⑦ ${k} ${W} 다음 날 다시 열어도 팩 한 줄 그대로(받은 때 · 식순 판 · 바뀜 없음) — ${d2.line}`, d2.line === d1.line.replace(/ · 받는 중.*$/, '') && !/바뀌었어요/.test(d2.line), JSON.stringify({ d1: d1.line, d2: d2.line }));
+      if (k === 'standard') { const e2 = await pg.evaluate(async () => { const e = window.__rpk().emg; const d = await new Promise((ok) => { const a = new Audio(e.url0); const t = setTimeout(() => ok(0), 8000); a.onloadedmetadata = () => { clearTimeout(t); ok(a.duration || 0); }; a.onerror = () => { clearTimeout(t); ok(0); }; }); return Object.assign({}, e, { dur: d }); });
+        ok(`⑦ standard ${W} 비상 곡(사티 · 쇼팽) — 팩에 담겨 끊긴 채 blob 으로 물림 · 첫 곡 열림(${Math.round(e2.dur)}초) [RPK_EMG_1215]`, e2.xs >= 2 && e2.xok >= 2 && e2.songs.length >= 2 && e2.songs.every((x) => x === 'blob:') && e2.dur > 60, JSON.stringify(e2)); }
       if (k === 'family') ok('⑦ family 축가 반주 — 전날 받아 이 기기에 둠 · 다음 날 GAS 가 끊겨도 받아 둠(ok)', d1.saved.indexOf('MR1') > -1 && d2.smr === 'ok', JSON.stringify({ d1: d1.saved, smr2: d2.smr }));
       ok(`⑦ ${k} ${W} 빠진 목록은 시작 전 팩 칸에 보이고 · «시작» 한 번에 바로 시작(붙잡지 않음) · 알림 «빠진 소리 N곳»`, g1.before > 0 && g1.started && /빠진 소리 \d+곳/.test(g1.toast) && (end || d3.st.cur >= 0), JSON.stringify(g1));
       ok(`⑦ ${k} ${W} 인터넷 끊긴 채 끝까지 — 소리 멈춤 0 · 나레이션은 모두 blob · 서버 나레이션 받기(GET) 0(판 맞추기 HEAD 는 ⑧⑤ 가 시작 지연 0 으로 잰다)`, !!end && d3.stalls.length === 0 && d3.srcs.every((x) => x === 'blob:') && narrHits === n0, JSON.stringify({ end: !!end, d3, hits: narrHits - n0 }));
