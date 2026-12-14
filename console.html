@@ -893,7 +893,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 <script src="/assets/ritual-story.js"></script>
 <script src="/assets/bgm-picks.js"></script><!-- [BGM_PICKS_1023] 구간 음악 추천 곡(콘솔만 싣는다 · 고객 화면은 싣지 않는다) -->
 <script src="/assets/rec-process.js?v=1007u"></script><script src="/assets/entry-scene.js?v=1214ss"></script><script src="/assets/mr-center.js?v=1129a"></script><!-- [MR_CONSOLE_1129] 입장 곡 «잔잔하게»(① 가운데 소리 지우기) 식 한 곳 --><!-- [ENTRY_SCENE_DAY] 입장 음악 — 식순 화면과 같은 계산(entry-scene.js) · 소리 크기(rec-process.js) -->
-<script src="/assets/rite-pack.js?v=1205ds"></script><!-- ★[RITE_PACK_1130] 예식 팩(③-3 오프라인) · 스위치 ?rpk=1 · 설계 docs/handoff/rite-pack-design.md -->
+<script src="/assets/rite-pack.js?v=1215sw"></script><!-- ★[RITE_PACK_1130] 예식 팩(③-3 오프라인) · 스위치 ?rpk=1 · 설계 docs/handoff/rite-pack-design.md -->
 <script>
 (function(){
 'use strict';
@@ -3411,6 +3411,7 @@ function rpkMissing(h){ var out = [], N = rpkNeedN(), nm = N.filter(function(it)
   if (!RPK.m) out.push(RitePack.line(null));
   else if (nm.length) out.push('나레이션 ' + nm.length + '개 · 팩에 없음');
   rfKeys().forEach(function(k){ if (RF_ST[k] && RF_ST[k] !== 'ok' && RF_ST[k] !== 'busy' && RF_ST[k] !== 'look') out.push(typeof rfDnIs === 'function' && rfDnIs(k) ? RF_LAB[k] + ' · ' + RF_DN_OFF + ' 나가요' : '두 분 목소리 · ' + (RF_LAB[k] || k) + ' · 나레이션으로 나가요'); });   // [RF_DN_1204] 이름판 받기 실패
+  if (RPK.m) { var xm = RPK_XS.filter(function(u){ return !h[rpkXKey(u)]; }).length; if (xm) out.push('비상 곡 ' + xm + '개 · 팩에 없음'); }   // [RPK_EMG_1215]
   if (esdWant() && ESD.st && ESD.st !== 'ok' && ESD.st !== 'busy') out.push('입장 곡 · 본식 피아노로 나가요');
   if (esdWant() && ESD.mr && ESD.mr.st === 'fail') out.push('입장 곡 반주 · 그 자리에서 모노로 만들어요');   /* [MR_ROW_NAME_1130] 이름 = «멘트 나올 때 · 모노»(#2054 · 옛 «잔잔하게») */
   if (typeof SMR_ON !== 'undefined' && SMR_ON && SMR.st && SMR.st !== 'ok' && SMR.st !== 'busy') out.push('축가 반주 · 디렉터가 따로 틀어요');
@@ -3422,26 +3423,35 @@ function rpkPaint(){ var sec = $('#rpkSec'); if (!sec) return; sec.hidden = !RPK
     var miss = RPK.busy ? [] : rpkMissing(h); RPK.miss = miss;
     if (mb) mb.innerHTML = miss.filter(function(t){ return !(!RPK.m && t === RitePack.line(null)); }).map(function(t){ return '<p class="note">빠짐 · ' + esc(t) + '</p>'; }).join('');   // 위 한 줄과 같은 말은 두 번 쓰지 않는다
     if (bt) { bt.disabled = RPK.busy; bt.textContent = RPK.m ? '예식 팩 다시 받기' : '예식 팩 받기'; } }); }
+/* ★[RPK_EMG_1215 COO 12/14 22:48] 비상 곡(사티 · 쇼팽 EMG_SONGS)과 그 앞 안내(EMG_WAIT)도 팩에 — 종전엔 서버 주소로 그때 받아 와이파이를 끄면 비상 곡이 안 나왔다 ·
+     받을 때 열쇠 x|<경로> · 열 때 팩에 있으면 그 자리를 blob 주소로 바꿔 물린다(비상 곡 코드는 그대로 · 주소만) */
+var RPK_XS = (function(){ var L = []; try { ((typeof EMG_SONGS !== 'undefined' && EMG_SONGS) || []).concat([typeof EMG_WAIT !== 'undefined' ? EMG_WAIT : '']).forEach(function(u){ if (u && !/^(blob|data):/.test(u) && L.indexOf(u) < 0) L.push(u); }); } catch (e) {} return L; })();
+function rpkXKey(u){ try { return 'x|' + new URL(u, location.href).pathname; } catch (e) { return 'x|' + u; } }
+function rpkXItems(){ return RPK_XS.map(function(u){ return { kind: 'n', key: rpkXKey(u), file: u, url: u, slugs: [] }; }); }
+function rpkXAttach(){ return Promise.all(RPK_XS.map(function(u){ return RitePack.get(rpkXKey(u)).then(function(r){ if (!r || !r.blob || RitePack.dead(r)) return 0; var nu = URL.createObjectURL(r.blob), n = 0;
+    try { if (typeof EMG_SONGS !== 'undefined' && EMG_SONGS) EMG_SONGS.forEach(function(x, i){ if (x === u) { EMG_SONGS[i] = nu; n = 1; } }); if (typeof EMG_SONG !== 'undefined' && EMG_SONG === u) { EMG_SONG = nu; n = 1; } if (typeof EMG_WAIT !== 'undefined' && EMG_WAIT === u) { EMG_WAIT = nu; n = 1; } } catch (e) {} return n; }); })).then(function(a){ RPK.xok = a.reduce(function(s, v){ return s + v; }, 0); return RPK.xok; }, function(){ return 0; }); }
 /* 전날 받기 — 나레이션은 늘 새로 · 두 분 목록 파일은 지금 받는 길(rfPrefetch)을 한 번 더 돌려 ②가 둔다 · 저장을 오래 두도록 부탁 */
 function rpkGet(){ if (!RPK_ON || RPK.busy) return; RPK.busy = true; RPK.why = ''; RPK.step = '나레이션'; rpkPaint();
   var N = rpkNeedN(), ck = rpkCk();
-  RitePack.persist().then(function(p){ RPK.persist = p; return RitePack.fetchNarr(N, { onStep: function(i, n){ RPK.step = '나레이션 ' + i + '/' + n; var ln = $('#rpkLine'); if (ln) ln.textContent = '받는 중 · ' + RPK.step; } }); })
+  RitePack.persist().then(function(p){ RPK.persist = p; return RitePack.fetchNarr(N, { onStep: function(i, n){ RPK.step = '나레이션 ' + i + '/' + n; var ln = $('#rpkLine'); if (ln) ln.textContent = '받는 중 · ' + RPK.step; } }).then(function(r0){ RPK.step = '비상 곡'; return RitePack.fetchNarr(rpkXItems()).then(function(rx){ RPK.xfail = rx.fail; return r0; }, function(){ return r0; }); }); })   /* [RPK_EMG_1215] 비상 곡도 같은 받기에 */
     .then(function(r){ return Promise.all(r.ok.map(function(o){ return RitePack.get(o.key).then(function(x){ return { key: o.key, tag: x && x.tag, bytes: x && x.bytes }; }); })).then(function(recs){
       var m = { at: Date.now(), sHash: RitePack.sHash(S), nVer: RitePack.narrVer(recs), n: N.length };
       if (r.fail.length) RPK.why = '나레이션 ' + r.fail.length + '개를 받지 못했어요 (코드 ' + r.fail[0].code + ')';
+      else if (RPK.xfail && RPK.xfail.length) RPK.why = '비상 곡 ' + RPK.xfail.length + '개를 받지 못했어요 (코드 ' + RPK.xfail[0].code + ')';   // [RPK_EMG_1215]
       return RitePack.putManifest(ck, m).then(function(){ RPK.m = m; }); }); })
-    .then(function(){ try { if (QS.get('rf') && rfKeys().length + (esdWant() ? 1 : 0) > 0 || (typeof SMR_ON !== 'undefined' && SMR_ON)) rfAgainRun(); } catch (e) {} return rpkAttach(); })
-    .then(function(){ RPK.busy = false; RPK.dirty = true; rpkPaint(); toast('예식 팩을 받았어요'); }, function(){ RPK.busy = false; RPK.dirty = true; RPK.why = '받지 못했어요 (코드 ' + (navigator.onLine === false ? 'L6' : 'M4') + ')'; rpkPaint(); }); }   // ★[RPK_CODE_1130] 연결 끊김 L6 · 그 밖은 이 기기 저장(M4) — 9 는 사고번호 몫
+    .then(function(){ try { if (QS.get('rf') && rfKeys().length + (esdWant() ? 1 : 0) > 0 || (typeof SMR_ON !== 'undefined' && SMR_ON)) rfAgainRun(); } catch (e) {} return rpkAttach().then(rpkXAttach); })   /* [RPK_EMG_1215] */
+    .then(function(){ RPK.busy = false; RPK.dirty = true; rpkPaint(); toast('예식 팩을 받았어요'); try { if (QS.get('sw') !== '0') RitePack.swSetup(false).then(function(v){ RPK.sw = v; }); } catch (e) {} /* [RPK_SW_1215] 받기 때 화면 파일도 새로 담는다 */ }, function(){ RPK.busy = false; RPK.dirty = true; RPK.why = '받지 못했어요 (코드 ' + (navigator.onLine === false ? 'L6' : 'M4') + ')'; rpkPaint(); }); }   // ★[RPK_CODE_1130] 연결 끊김 L6 · 그 밖은 이 기기 저장(M4) — 9 는 사고번호 몫
 /* ③ «시작»을 누를 때 빠진 것이 있으면 알림 한 줄(붙잡지 않음 · 목록은 시작 전 팩 칸에 늘 보인다) — ★[RPK_ON_1212] 켜기 전엔 첫 클릭을 한 번 붙잡았는데,
      기본 켜짐에서는 «시작» 한 번으로 바로 나가야 한다(6-0 결정 2 «막지 않음» · 콘솔 검사들이 시작 한 번을 전제로 한다) */
 function rpkGoGuard(e){ if (!RPK_ON || RPK.shown || !e.target || !e.target.closest || !e.target.closest('#go')) return; var miss = RPK.miss || []; if (!miss.length) return;
   RPK.shown = true; setTimeout(function(){ try { toast('빠진 소리 ' + miss.length + '곳 · 대신 길로'); } catch (x) {} }, 600); }
 if (RPK_ON) { try { rpkWrap(); } catch (e) {}
+  try { RitePack.swSetup(QS.get('sw') === '0').then(function(v){ RPK.sw = v; }); } catch (e) {}   // ★[RPK_SW_1215] 콘솔 화면 지키기(끊긴 채 새로 고침 · 새 탭 · 크롬 재시작에도 열림) · ?sw=0 이면 풀고 지움
   document.addEventListener('click', rpkGoGuard, true);
   $('#rpkGet').onclick = rpkGet;
-  RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach(); }).then(function(){ rpkPaint(); return rpkFresh(); }).then(function(){ rpkPaint(); }, function(){});
+  RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach().then(rpkXAttach); })   /* [RPK_EMG_1215] */.then(function(){ rpkPaint(); return rpkFresh(); }).then(function(){ rpkPaint(); }, function(){});
   setInterval(function(){ if (cur >= 0 || RPK.busy) return; var sg = ''; try { sg = MODE + '|' + RitePack.sHash(S) + '|' + JSON.stringify(RF_ST) + '|' + ESD.st + '|' + (ESD.mr ? ESD.mr.st : '') + '|' + (typeof SMR !== 'undefined' && SMR ? SMR.st : '') + '|' + Object.keys(SEGF).length; } catch (e) {} if (sg === RPK.sig) return; RPK.sig = sg; rpkPaint(); }, 1500); }   // [RPK_LIGHT_1130] 바뀐 것이 있을 때만 다시 그린다   // 시작 전에만 다시 센다(받는 줄의 상태가 바뀌면 따라가게)
-window.__rpk = function(){ return { on: RPK_ON, m: RPK.m, miss: RPK.miss || [], busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
+window.__rpk = function(){ return { emg: { songs: ((typeof EMG_SONGS !== 'undefined' && EMG_SONGS) || []).map(function(x){ return String(x).slice(0, 5); }), xs: RPK_XS.length, xok: RPK.xok || 0, url0: (typeof EMG_SONGS !== 'undefined' && EMG_SONGS && EMG_SONGS[0]) || '' }, sw: RPK.sw || null, on: RPK_ON, m: RPK.m, miss: RPK.miss || [], busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
 /* ★★[CON_PRECHECK_1205 2026-12-05 6-0 · 2-0 18:27] 예식 전 점검 한 장 — 현장 판(MODE console · 고객 미리 듣기 아님) · 스위치 ?pck=1(꺼진 채 들어간다)
      «시작»(두 분 소리 받기 기다림이 끝난 뒤) → 이 화면 → «점검 끝 · 진행 화면으로»(보이는 줄이 모두 ✔) 또는 «점검 건너뛰기(기록 남음)» → 진행 화면
      ① 소리 받기 = 이 판이 받아 둘 소리(두 분 소리 · 입장 곡 · 예식 팩 나레이션)의 받은 수 · 못 받으면 «! n개 못 받음 [다시 받기]»

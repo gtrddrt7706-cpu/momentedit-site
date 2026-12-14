@@ -25581,6 +25581,15 @@ chk 'RITE_PACK_1130' scripts/audit/rite-pack.mjs 1
 chk 'RITE_PACK_FRESH' assets/rite-pack.js 1   # 같은 슬러그로 바뀐 나레이션은 인터넷 될 때 열면 그 파일만 새 판(1-0 부탁 J-177)
 chk 'return rpkFresh();' console.html 1
 chk 'RPK_CODE_1130' assets/rite-pack.js 1   # 팩 까닭 코드 한 뜻(L5 · L6 · M4 · 9 안 씀 · [ERR_ONE_MEANING] · 6-0 켜기 전 후속 ①)
+# ★[RPK_SW_1215 2026-12-15 CEO 12/14 22:33 «서비스 워커 먼저» · 오픈 막힘] 콘솔 화면 지키기 — 와이파이 끈 채 새로 고침 · 새 탭 · 크롬 재시작에도 콘솔이 열린다 · scope /console 만 · 화면 파일만 · 인터넷 먼저 3초 · ?sw=0 으로 풀림 · 소리는 예식 팩 길 그대로
+chk 'RPK_SW_1215' console-sw.js 1
+chk "self.addEventListener('fetch'" console-sw.js 1
+chk "if (req.destination !== 'script') return;" console-sw.js 1   # 화면 스크립트만 · 소리 · GAS 는 지나간다
+chk "SW.register('/console-sw.js', { scope: '/console' })" assets/rite-pack.js 1   # 범위는 콘솔만
+chk "RitePack.swSetup(QS.get('sw') === '0')" console.html 1   # 끄는 길 ?sw=0
+chk 'RPK_SW_1215' scripts/audit/rite-pack.mjs 2   # --sw: 서버 꺼진 채 새로 고침 · 새 탭 · 크롬 재시작 → 끝까지 · 깨 보기
+chk 'RPK_EMG_1215' console.html 4   # 비상 곡(사티 · 쇼팽 · EMG_WAIT)도 팩에 · 끊긴 채 blob 으로(COO 12/14 22:48)
+chk 'RPK_EMG_1215' scripts/audit/rite-pack.mjs 1
 chk 'RPK_LIGHT_1130' console.html 3   # 식순이 바뀔 때만 엔진 · 팩이 바뀔 때만 저장소를 다시 센다(6-0 켜기 전 후속 ②)
 if command -v node >/dev/null 2>&1; then node scripts/audit/rite-pack.mjs >/dev/null 2>&1; _rpk=$?; if [ "$_rpk" != 0 ]; then echo 'FAIL rite-pack: 예식 팩(목록 · 슬러그 · 판 · 지울 날 · 축가 반주 key)이 깨졌습니다 — node scripts/audit/rite-pack.mjs (브라우저 검사는 --live · --console)'; fail=1; else echo 'ok rite-pack: 예식 팩'; fi; fi
 # ★[CT_NUM_LINING 2026-11-30 J-1129-198 R2-4 · 부장 판정] 계약서 조 번호 · 목차 · 바닥글 숫자 lining-nums · 목차 «중요» 10px — CSS 만(계약 글 그대로)
