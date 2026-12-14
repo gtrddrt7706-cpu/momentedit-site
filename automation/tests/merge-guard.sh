@@ -19965,6 +19965,7 @@ chk 'EMG_BTN_BIND_1214' console.html 2
 # ★[EMG_TEST_1215 CEO 12/14 22:30 책상 리허설] ?emgTest=1 일 때만 이 탭에서 비상 곡 켜짐 · 원문 스위치는 끔 그대로 · 고객 미리 듣기는 언제나 끔
 chk "var EMG_TEST = !GUEST && QS.get('emgTest') === '1'; if (EMG_TEST) EMG_ON = true;" console.html 1
 chk 'EMG_TEST_1215' scripts/audit/emg-btn.mjs 2
+chk 'CON_REHEARSAL_1215' scripts/audit/console-rehearsal.mjs 1   # 콘솔 처음 ~ 끝 리허설 시뮬레이션 [CON_REHEARSAL_1215]
 if command -v node >/dev/null 2>&1; then node scripts/audit/emg-btn.mjs >/dev/null 2>&1; _emb=$?; if [ "$_emb" = 1 ]; then echo 'FAIL emg-btn: 비상 곡 단추가 emgPlay 를 못 부른다(켜고 누르면 오류) — node scripts/audit/emg-btn.mjs'; fail=1; fi; fi
 # ★[EMG_CHOPIN_1214 COO 10:01 비상 곡 ② 쇼팽 녹턴] 두 곡 차례 되풀이 · 멈춘 뒤 안 넘김
 chk "var EMG_SONGS = \[EMG_SONG, 'assets/audio/console/emg-chopin-nocturne-op9no2.mp3'\];" console.html 1
