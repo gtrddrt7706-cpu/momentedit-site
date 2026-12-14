@@ -39,7 +39,7 @@ try {
     }
     const end = await pg.evaluate(() => window.__bgmSt()), cues = await pg.evaluate(() => window.__bgmR ? window.__bgmR() : []);
     const trib = steps.filter((s) => /^tribute-(call|hug)/.test(s.slug || ''));
-    report[ex] = { cues: cues.length, reached: seen.size, end: end.phase, errs: errs.slice(0, 5), steps };
+    report[ex] = { cues: cues.length, cueList: cues, reached: seen.size, end: end.phase, errs: errs.slice(0, 5), steps };
     ok(`${ex} — 처음 ~ 끝까지 GO 로 감(큐 ${cues.length} · 지나간 큐 ${seen.size} · 마지막 상태 ${end.phase})`, end.phase === 'end' && seen.size >= cues.length, { end: end.phase, seen: seen.size, cues: cues.length, lastSlug: end.slug });
     ok(`${ex} — 쪽 오류 0`, errs.length === 0, errs.slice(0, 3));
     ok(`${ex} — 부모님 인사 구호 · 포옹 청하기 큐 값 −14.5(TRIB_SAY_145_1214)`, cues.some((c) => /^tribute-call/.test(c.slug || '')) && cues.filter((c) => /^tribute-(call|hug)/.test(c.slug || '')).every((c) => c.duck === -14.5), cues.filter((c) => /^tribute-/.test(c.slug || '')).map((c) => [c.slug, c.duck]));
