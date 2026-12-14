@@ -90,7 +90,10 @@ ok('④-1 머리만 오고 본문에서 멈추면 한도에서 L5(한도는 본�
 
 /* ⑤ 지킬 것 — 1단계는 서비스 워커 없음(6-0 결정 3) · 관리 GAS 는 부르지 않는다(7부 함수 · 읽기는 콘솔 길 그대로) */
 const src = fs.readFileSync(path.join(ROOT, 'assets/rite-pack.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-ok('⑤ 서비스 워커 · Cache Storage 를 쓰지 않는다(1단계)', !/serviceWorker|caches\./.test(src));
+/* ★[RPK_SW_1215] 옛 «1단계 = 서비스 워커 없음» 칸은 은퇴(CEO 12/14 22:33 «서비스 워커 먼저») — 서비스 워커는 swSetup 한 곳 · scope /console · 화면 캐시 이름 하나 */
+ok('⑤ 서비스 워커는 swSetup 한 곳에서만 · scope /console · 캐시 me-console-shell-v1 · 끄는 길(off)이 있다', (src.match(/serviceWorker/g) || []).length >= 1 && /register\('\/console-sw\.js', \{ scope: '\/console' \}\)/.test(src) && /caches\.delete\('me-console-shell-v1'\)/.test(src));
+{ const sw = fs.readFileSync(path.join(ROOT, 'console-sw.js'), 'utf8');
+  ok('⑤ console-sw.js — 콘솔 화면(navigate /console)과 담아 둔 스크립트만 받는다 · 소리 · GAS 는 지나간다 · 인터넷 먼저 3초', /req\.destination !== 'script'\) return;/.test(sw) && /\^\\\/console\(\\\.html\)\?\$\/\.test\(u\.pathname\)/.test(sw) && /NET_MS = 3000/.test(sw) && /sameOrigin\(req\.url\)/.test(sw) && !/audio|narration|script\.google/.test(sw.replace(/\/\*[\s\S]*?\*\//g, ''))); }
 ok('⑤ 관리 GAS 를 직접 부르지 않는다(adminCall · script.google)', !/adminCall|script\.google/.test(src));
 
 /* ⑥ --live: 받기 → 인터넷 끊기 → 팩에서 꺼내 소리가 열리나(정석) · 깨 보기: 빈 팩이면 하나도 안 열린다 */
@@ -282,6 +285,64 @@ if (process.argv.includes('--guard')) {
       await c.ctx.close(); }
   } finally { await br.close(); srv.close(); }
 }
+/* ⑨ --sw [RPK_SW_1215]: 서버를 아예 끈 채(진짜 오프라인) 새로 고침 · 새 탭 · 크롬 재시작 → 콘솔 화면이 열리고 «다음»으로 끝까지 · ?sw=0 이면 풀림
+     깨 보기: 서비스 워커 없이(?sw=0) 같은 걸 하면 화면이 안 열린다 */
+if (process.argv.includes('--sw')) {
+  const pw = require('playwright'), os = require('node:os');
+  const wav = (sec, f, sr = 16000) => { const n = Math.round(sr * sec), b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(f ? 6000 * Math.sin(2 * Math.PI * f * i / sr) : 0), 44 + i * 2); return b; };
+  const CLIP = wav(0.6, 330), T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
+  let srv = null, socks = new Set(), port = 0;
+  const up = () => new Promise((r) => { srv = http.createServer((q, res) => { const u = decodeURIComponent(q.url.split('?')[0]);
+      if (/^\/assets\/audio\/narration\/.+\.mp3$/.test(u)) { res.writeHead(200, { 'Content-Type': 'audio/wav', ETag: '"t1"', 'Content-Length': CLIP.length }); res.end(q.method === 'HEAD' ? undefined : CLIP); return; }
+      const p = path.join(ROOT, u); fs.readFile(p, (e, b) => { if (e) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); res.end(b); }); });
+    srv.on('connection', (c) => { socks.add(c); c.on('close', () => socks.delete(c)); }); srv.listen(port, '127.0.0.1', () => { port = srv.address().port; r(); }); });
+  const down = () => new Promise((r) => { for (const c of socks) c.destroy(); srv.close(() => r()); });
+  await up(); const base = () => `http://127.0.0.1:${port}`;
+  const S = sOf('standard'), url = (q) => `${base()}/console.html?${q || ''}S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`;
+  const launch = (dir) => pw.chromium.launchPersistentContext(dir, { viewport: { width: 1280, height: 900 }, args: ['--autoplay-policy=no-user-gesture-required'] });
+  const init = (ctx) => ctx.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; });
+  const opened = async (pg) => { try { return await pg.evaluate(() => !!(window.__rpk && document.getElementById('go'))); } catch (e) { return false; } };
+  const swReady = async (pg) => { for (let z = 0; z < 80; z++) { await pg.waitForTimeout(250); const v = await pg.evaluate(() => window.__rpk().sw); if (v && v.on && v.n === v.of && v.n > 3) return v; } return await pg.evaluate(() => window.__rpk().sw); };
+  const runEnd = async (pg) => { await pg.click('#go'); let last = '', same = 0, end = false; const t0 = Date.now(), st = new Set();
+    while (Date.now() - t0 < 240000) { await pg.waitForTimeout(200); const v = await pg.evaluate(() => { const r = window.__rpk(), b = window.__bgmSt(); return { cur: b.cur, phase: b.phase, stall: r.stall, why: r.stallWhy, src: r.src }; });
+      if (v.stall >= 0) st.add(v.stall + ':' + v.why); if (v.phase === 'end') { end = true; break; } const sig = v.cur + v.phase; same = sig === last ? same + 1 : 0; last = sig; if (v.phase !== 'clip' && same >= 3) { await pg.evaluate(() => window.__bgmGo.tap()); same = 0; } }
+    return { end, stalls: [...st] }; };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rp-sw-')), dirOff = fs.mkdtempSync(path.join(os.tmpdir(), 'rp-sw0-'));
+  try {
+    /* 인터넷 될 때: 열기 → 화면 담김 → 예식 팩 받기 → 다시 담김 */
+    let ctx = await launch(dir); await init(ctx); let pg = ctx.pages()[0] || await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
+    await pg.goto(url()); const s1 = await swReady(pg);
+    await pg.click('#rpkGet'); for (let z = 0; z < 80; z++) { await pg.waitForTimeout(250); const v = await pg.evaluate(() => window.__rpk()); if (v.m && !v.busy) break; }
+    const s2 = await swReady(pg);
+    ok(`⑨ 인터넷 될 때 화면 파일 담김(${s2 && s2.n}/${s2 && s2.of}) · 예식 팩 받음`, !!(s1 && s1.on && s2 && s2.on && s2.n === s2.of && s2.n > 3) && !!(await pg.evaluate(() => window.__rpk().m)), JSON.stringify({ s1, s2 }));
+    await down();   // ★진짜 오프라인 — 서버가 없다
+    /* ① 새로 고침 */
+    await pg.reload().catch(() => {}); await pg.waitForTimeout(1500); const o1 = await opened(pg);
+    const r1 = o1 ? await runEnd(pg) : { end: false };
+    ok('⑨ 서버 꺼진 채 새로 고침 → 콘솔 화면 열림 · «다음»으로 끝까지 · 소리 멈춤 0', o1 && r1.end && !r1.stalls.length, JSON.stringify({ o1, r1 }));
+    /* ② 새 탭 */
+    const p2 = await ctx.newPage(); await p2.goto(url()).catch(() => {}); await p2.waitForTimeout(1500); const o2 = await opened(p2);
+    ok('⑨ 서버 꺼진 채 새 탭으로 같은 주소 → 콘솔 화면 열림 · 팩 한 줄 그대로', o2 && /^예식 팩 \d+\/\d+ · /.test(await p2.evaluate(() => document.getElementById('rpkLine').textContent)), String(o2));
+    await ctx.close();
+    /* ③ 크롬 재시작 */
+    ctx = await launch(dir); await init(ctx); pg = ctx.pages()[0] || await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
+    await pg.goto(url()).catch(() => {}); await pg.waitForTimeout(1500); const o3 = await opened(pg); const r3 = o3 ? await runEnd(pg) : { end: false };
+    ok('⑨ 서버 꺼진 채 크롬을 껐다 켜기 → 콘솔 화면 열림 · «다음»으로 끝까지 · 소리 멈춤 0', o3 && r3.end && !r3.stalls.length, JSON.stringify({ o3, r3 }));
+    ok('⑨ 페이지 오류 0', errs.length === 0, errs.slice(0, 3).join(' | '));
+    /* 끄는 길 ?sw=0 — 서버 다시 켜고 열면 등록 · 캐시가 풀린다 */
+    await up(); await pg.goto(url('sw=0&')); await pg.waitForTimeout(2500);
+    const off = await pg.evaluate(async () => ({ regs: (await navigator.serviceWorker.getRegistrations()).filter((r) => /\/console\/?$/.test(r.scope)).length, cache: await caches.has('me-console-shell-v1'), sw: window.__rpk().sw }));
+    ok('⑨ ?sw=0 → /console 등록 0 · 화면 캐시 지움', off.regs === 0 && off.cache === false, JSON.stringify(off));
+    await ctx.close();
+    /* 깨 보기 — 서비스 워커 없이(?sw=0) 받은 뒤 서버를 끄고 새로 고침하면 화면이 안 열린다 */
+    ctx = await launch(dirOff); await init(ctx); pg = ctx.pages()[0] || await ctx.newPage();
+    await pg.goto(url('sw=0&')); await pg.waitForTimeout(1500); await pg.click('#rpkGet'); await pg.waitForTimeout(4000);
+    await down(); await pg.reload().catch(() => {}); await pg.waitForTimeout(1500); const ob = await opened(pg);
+    ok('⑨ 깨 보기 — 서비스 워커 없이는 서버 꺼진 채 새로 고침하면 화면이 안 열린다(이 검사가 워커에 기대고 있다)', ob === false, String(ob));
+    await ctx.close();
+  } finally { try { await down(); } catch (e) {} }
+}
+
 FIN = true;
 console.log(bad ? `\n${bad}건 실패` : '\n모두 통과');
 process.exit(bad ? 1 : 0);
