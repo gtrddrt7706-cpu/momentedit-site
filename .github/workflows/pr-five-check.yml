@@ -10,6 +10,9 @@ on:
   schedule:
     - cron: '9,29,49 * * * *'   # 20분마다(정각 · 반각 몰림 피함 · CRON_OFFHOUR_1214)
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Merge Guard']   # guard 가 끝나면 바로 다시 그린다(PR 이벤트 때는 guard 가 «도는 중»이라)
+    types: [completed]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled]
 
@@ -33,7 +36,8 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const MARK = '<!-- PR_FIVE_CHECK_1214 -->';
-            const onlyPr = context.eventName === 'pull_request' ? context.payload.pull_request.number : null;
+            const wrPrs = context.eventName === 'workflow_run' ? ((context.payload.workflow_run || {}).pull_requests || []).map(p => p.number) : [];
+            const onlyPr = context.eventName === 'pull_request' ? context.payload.pull_request.number : (wrPrs.length === 1 ? wrPrs[0] : null);
             const prs = onlyPr
               ? [(await github.rest.pulls.get({ owner, repo, pull_number: onlyPr })).data]
               : (await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 }));
