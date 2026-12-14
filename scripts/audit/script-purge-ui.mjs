@@ -74,7 +74,7 @@ const look = (pg) => pg.evaluate(() => {
     works: !!document.querySelector('#mp_production .cc-title') && /내 완성물/.test(document.querySelector('#mp_production .cc-title').textContent),
     rows: ov ? [...ov.querySelectorAll('.prh-row')].map((r) => r.id) : [] };
 });
-const open = async (pg) => { await pg.click('#mp_prepHub'); await wait(500); };
+const open = async (pg) => { await pg.evaluate(() => { for (const id of ['mp_pmMore', 'mp_pmDone']) { const f = document.getElementById(id); if (f && f.getAttribute('aria-expanded') !== 'true') f.click(); } }); await pg.click('#mp_prepHub'); await wait(500); };   // ★[PREP_MAP_B_1213] 줄이 «나머지» 안에 있어도 편 뒤 누른다
 const wide = (pg) => pg.evaluate(() => ({ doc: document.documentElement.scrollWidth, vw: innerWidth, b: (() => { const b = document.getElementById('mp_prepBody'); return b ? b.scrollWidth - b.clientWidth : 0; })() }));
 const D = (o) => Object.assign({ due: '', gone: '', files: null }, o);   // 7-0 확정 꼴(11/30) — scriptPurge = null | { due, gone:'', files } | { due:'', gone, files } · files = { gone, keys } | null(live 는 관리 쪽에만)
 const MD = (y) => `${+y.slice(5, 7)}월 ${+y.slice(8, 10)}일`;
@@ -109,7 +109,7 @@ for (const pc of [false, true]) { // 1 7일 전 — 준비할 것 / 준비 체�
   ok('2 지운 뒤 · 지운 줄은 받은 줄 아래(끝난 것은 아래로)', L1.rows.slice(-2).join() === 'prh_r_bl,prh_r_sp' || L1.rows.filter((x) => /^prh_r_/.test(x)).slice(-2).join() === 'prh_r_bl,prh_r_sp' || (() => { const r = L1.rows.filter((x) => /^prh_r_(pv|mr|bl|sp|fx|mu|vg|ve)$/.test(x)); return r.slice(-2).join() === 'prh_r_bl,prh_r_sp'; })(), L1.rows);
   ok('2 지운 뒤 · «원고 보기» 없음(지운 글은 없다) [SCRIPT_VIEW_1130]', L1.view.length === 0, L1.view);
   ok(`2 지운 뒤 · 아래 한 번 «${TXT.keep}»`, L1.keep.length === 1 && L1.keep[0] === TXT.keep, L1.keep);
-  ok('2 지운 뒤 · 지운 원고 줄은 «남은 것»으로 안 센다(축가 반주만 받음 → «모두 받았어요» 또는 숫자에 원고 없음)', !/원고/.test(L0.sub || '') && (L0.sub === '모두 받았어요' || /^\d+개 남음/.test(L0.sub || '')) && L1.note.length === 0, L0.sub);
+  ok('2 지운 뒤 · 준비 체크 줄 아래 «지워져요» 알림 없음(줄 밑 셈 줄은 PREP_MAP_B_1213 에서 걷음)', !/원고/.test(L0.sub || '') && L0.sub === null && L1.note.length === 0, L0.sub);   // ★[PREP_MAP_B_1213] 줄 밑 회색 셈 줄은 걷었다 — 알림(«원고는 … 지워져요»)이 없으면 줄 아래는 빈칸
   const n0 = await page(stOf(S_GONE), 1280); await open(n0.pg); const N = await look(n0.pg); await n0.ctx.close();
   ok('2 대조 · 같은 원고 없는 판에 gone 이 없으면 «지웠어요» 줄이 없다(= gone 이 그린 것)', N.gone.length === 0 && N.keep.length === 0 && N.rows.includes('prh_r_bl'), N);
   await ctx.close();
@@ -151,7 +151,7 @@ for (const pc of [false, true]) { // 1 7일 전 — 준비할 것 / 준비 체�
   const bad = [['키 없음', undefined], ['null', null], ['빈 날짜', { due: '', gone: '' }], ['꼴이 틀린 날짜 2027-13-40', { due: '2027-13-40' }], ['«내일»', { due: '내일' }], ['숫자', { due: 20261229 }], ['배열', ['2026-12-29']]];
   const res = [];
   for (const [nm, sp] of bad) { const { ctx, pg } = await page(stOf(S_TX, sp), 1280); const L0 = await look(pg); await open(pg); const L1 = await look(pg); res.push([nm, L0.sub, L1.spAny.length]); await ctx.close(); }
-  ok('4 최악 · 키 없음 · null · 빈 날짜 · 꼴이 틀린 날짜 · «내일» · 숫자 · 배열 → 안내 줄 0 · 회색 줄은 평소 셈', res.every((x) => x[2] === 0 && /^(\d+개 남음|모두 받았어요)/.test(x[1] || '')), res);
+  ok('4 최악 · 키 없음 · null · 빈 날짜 · 꼴이 틀린 날짜 · «내일» · 숫자 · 배열 → 안내 줄 0 · 줄 아래 알림 0', res.every((x) => x[2] === 0 && x[1] === null), res);   // [PREP_MAP_B_1213] 알림 줄 없음 = 줄 아래 빈칸
   { const { ctx, pg } = await page(stOf(S_GONE, D({ due: DUE, gone: kstAhead(0) })), 1280); await open(pg); const L = await look(pg); await ctx.close();
     ok('4 최악 · due 와 gone 이 함께 오면 gone(지운 뒤)', L.gone.length === 2 && L.note.length === 0, L); }
   { const { ctx, pg } = await page(stOf(S_TX, D({ due: DUE })), 1280); const L0 = await look(pg);

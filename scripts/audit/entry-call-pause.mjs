@@ -43,7 +43,7 @@ try { const b = NAR(0.6), V0 = ES.prepVoice(b, 4, true), P = V0.pieces, n = P.le
   ok(`1 다른 문장 사이 쉼은 그대로(${g0.slice(0, n - 2).join(' · ')}초) · 마지막 쉼만 +${r2(c.add || 0)}초`, V0.gaps.slice(0, n - 2).every((g, i) => Math.abs(g - g0[i]) < 1e-9) && Math.abs(V0.gaps[n - 2] - (g0[n - 2] + c.add)) < 1e-3, { gaps: V0.gaps, g0 });
   const PL = ES.plan(V0, song(150), 40), V = PL.V, penEnd = PL.rel[n - 2] + P[n - 2].d;
   ok(`1 하이라이트(th)가 늘린 만큼 뒤로 · 음악 낮춤(tdip)은 «감사하겠습니다» 끝 그대로`, Math.abs(PL.th - (PL.tv + V + ES.SP.breath)) < 1e-9 && Math.abs(V - (segs[1].t + segs[1].d)) < 1e-9 && Math.abs(PL.tdip - (PL.tv + penEnd)) < 1e-9 && Math.abs(penEnd - (P[n - 2].a + P[n - 2].d - P[0].a)) < 1e-9, { th: PL.th, tv: PL.tv, V, tdip: PL.tdip, penEnd });
-  const T = ES.BED_TRIM, Ld = ES.SP.under - ES.SP.dip + T, mid = PL.tv + (sceneAt(segs, sp.pe) + sceneAt(segs, sp.ls)) / 2, gm = ES.envDb(PL, mid), gl = ES.envDb(PL, PL.tv + sceneAt(segs, sp.ls) - 0.05), gh = ES.envDb(PL, PL.th + 0.2);
+  const T = ES.BED_TRIM, Ld = ES.SP.under - ES.SP.dip + T, mid = PL.tv + (sceneAt(segs, sp.pe) + sceneAt(segs, sp.ls)) / 2, gm = ES.envDb(PL, mid), gl = ES.envDb(PL, PL.tv + sceneAt(segs, sp.ls) - 0.05), gh = ES.envDb(PL, PL.th + ES.SP.swell + 0.2);   /* [ENTRY_SWELL_1213] 문 열린 뒤 swell 3초가 지나야 끝 크기(옛 th + 0.2) */
   ok(`2 쉼 한가운데 음악은 한 번 더 낮춘 크기(${gm.toFixed(1)} = ${Ld}dB) · «신랑» 직전도(${gl.toFixed(1)}) · «입장!» 뒤 크게(${gh.toFixed(1)}dB)`, Math.abs(gm - Ld) < 0.05 && Math.abs(gl - Ld) < 0.05 && Math.abs(gh - T) < 0.05, { gm, gl, gh, Ld });
   const relCall = PL.rel[n - 1], segCall = segs[1].t + (P[n - 1].a - segs[1].a);
   ok(`3 마디 둘 — 빈자리 한가운데(${r2(c.at)}초)에서 끊는다 · 마지막 조각이 rel 자리(${r2(relCall)}초)에 · 앞 마디 끝에 페이드아웃 · 뒤 마디 처음에 페이드인`,

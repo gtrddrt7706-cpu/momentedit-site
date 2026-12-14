@@ -1692,14 +1692,14 @@
              ③ 쉼 — 이름 줄(141 · 짝 줄 142 · 칩 판도 같은 자리) 뒤 1.0 → 1.7초(말끝 → 말머리 · 시범 판 pilot_1122 n141e) · 248 뒤 1.2초는 아래 B12 자리 */
         out[1].ex = 'tribute-in-ex2'; out[1].no = noOf('tribute-in-ex2'); out[1].file = fileOf('tribute-in-ex2'); if (out[1].est === sylSec(out[1].text)) out[1].est = sylSec(EXTRA['tribute-in-ex2']); out[1].text = EXTRA['tribute-in-ex2'];
         out[1].gapMs = 1700;
-        out.splice(2, 0, cue({ k: 'tribute', blockN: '부모님 헌정', slug: sayT ? 'tribute-call-say' : 'tribute-call', name: '인사 구호', text: EXTRA[sayT ? 'tribute-call-say' : 'tribute-call'], duck: -12,   // ★[TRIB_CALL_SAY_1014] 말로 인사 날은 «그 마음을 담아,»로 두 분 말을 받아 구호(145)
-          hint: sayT ? '인사말이 끝나면' : '두 분이 부모님 앞에 서면', live: act }));
+        out.splice(2, 0, cue({ k: 'tribute', blockN: '부모님 헌정', slug: sayT ? 'tribute-call-say' : 'tribute-call', name: '인사 구호', text: EXTRA[sayT ? 'tribute-call-say' : 'tribute-call'], duck: -14.5,   /* ★[TRIB_SAY_145_1214] 멘트 밑 −14.5 · 인사하는 동작(live)은 −12 그대로 */ // ★[TRIB_CALL_SAY_1014] 말로 인사 날은 «그 마음을 담아,»로 두 분 말을 받아 구호(145)
+          hint: sayT ? '인사말이 끝나면' : '두 분이 부모님 앞에 서면', live: Object.assign({ duck: -12 }, act) }));
         /* ★[TRIB_HUG_CALL_1018 검토 124] 구호 뒤 포옹을 소리로 청한다 — 그 전엔 콘솔만 «포옹이 끝나면»을 기다리고 아무도 포옹을 청하지 않아, 두 분은 서 있고 부모님은 앉아 계신 몇 초가 생겼다.
            디렉터 GO(인사를 마치고 두 분이 고개를 들면) · 다음 tribute-out 은 그대로 «포옹이 끝나면» */
         /* ★★[TRIB_NO_HUG_1030 검토 172] «인사만»(S.tribHug 'off')이면 포옹 줄(256) · 그 동작 대기 · 동작 안내를 건너뛰고 구호 뒤 바로 맺는 말(39) — 맺는 말은 «인사가 끝나면» 디렉터 GO */
         if (O.hugOff && O.hugOff(S)) out[out.length - 1].hint = '인사가 끝나면';
-        else out.splice(3, 0, cue({ k: 'tribute', blockN: '부모님 헌정', slug: 'tribute-hug', name: '포옹 청하기', text: EXTRA['tribute-hug'], duck: -12, fire: 'manual',
-          hint: '인사를 마치고 두 분이 고개를 들면', live: { t: '양가 부모님이 두 분을 안아 주심(앉은 채로도 · 일어나셔도)', est: base - 35, self: true, doing: 'move' } }));
+        else out.splice(3, 0, cue({ k: 'tribute', blockN: '부모님 헌정', slug: 'tribute-hug', name: '포옹 청하기', text: EXTRA['tribute-hug'], duck: -14.5, fire: 'manual',   /* ★[TRIB_SAY_145_1214] */
+          hint: '인사를 마치고 두 분이 고개를 들면', live: { t: '양가 부모님이 두 분을 안아 주심(앉은 채로도 · 일어나셔도)', est: base - 35, self: true, doing: 'move', duck: -12 } }));
       }
       return out;
     },
@@ -2322,6 +2322,8 @@
       if (_rs === 'narr-declare-family-out' && _rc.live) { _rc.live.newSong = true; _rc.live.upMs = 600; }
       /* [TRIBUTE_WALK] 부모님께 걸어가는 동작 −12(이동은 음악이 받침) → 두 분이 말하는 차례 −20 그대로 */
       /* ★[TRIBUTE_DUCK_OWNER_1115 2026-11-15 대표님 «추천대로» · BGM 결정 카드 ③ A] 부모님께 인사 구호(143 · 145) · 포옹을 청하는 줄(256) 아래 음악 −12 는 설계값 그대로 — 일반 말 아래 −15 로 맞추지 않는다(15초 견본에서 말소리가 음악보다 20 dB 넘게 위 · 걷기 · 인사로 이어지는 흐름) */
+      /* ★★[TRIB_SAY_145_1214 2026-12-14 대표님 결정 ⓐ «멘트 밑 음악은 깔되 −14.5로 조금 더 낮추기» · CEO 08:02 · 위 1115 의 −12 를 덮는다] 인사 구호(143 · 145) · 포옹 청하기(256) 멘트 아래만 −12 → −14.5 ·
+           곡은 그대로 «부모님께 인사»(M5) · 무음 아님 · 멘트가 끝난 뒤 인사 · 포옹 동작(live)은 −12 그대로(부모님 헌정 cue 에서 live.duck 을 적어 둔다 · :1014 자동 채움이 −14.5 를 넣지 않게) */
       if (/^tribute-in/.test(_rs) && _rc.live) _rc.live.walkDuck = PARAM.duckMove != null ? PARAM.duckMove : -12;
       /* ★[WALK_LIVE_DUCK_1116 BGM 섹션 · GPT 라운드 2 새 1] «말없이» 인사(사람 구간 = 걷기 · 인사 · 포옹뿐 · doing move)는 사람 구간 크기도 걷기 값(−12) — 콘솔은 live.duck 을 읽어 종전엔 큐 값(−15)이 났고 미리 듣기(walkDuck)와 갈렸다 · «말로 인사»(−20 말하는 차례)는 그대로 */
       if (/^tribute-in/.test(_rs) && _rc.live && _rc.live.doing === 'move') _rc.live.duck = _rc.live.walkDuck;   // 큐를 만들 때(:947) 비어 있던 live.duck 은 큐 값으로 채워져 있다 — 그 값을 걷기 값으로 바꾼다

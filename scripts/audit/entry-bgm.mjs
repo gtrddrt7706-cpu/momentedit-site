@@ -57,7 +57,7 @@ const R = await pg.evaluate(async ({ VER, SONGS }) => {
       const hold = Math.abs(dB(g(SP.fade + 0.05)) - dB(g(PL.tv - SP.duck - 0.05))) < 0.1, dn = []; for (let x = PL.tv - SP.duck + 0.02; x <= PL.tv - 0.02 + 1e-9; x += 0.02) dn.push(g(x));
       let down = dn.length > 3; for (let i = 1; i < dn.length; i++) if (!(dn[i] < dn[i - 1])) down = false;
       out.push({ v: v.k, k: s.k, t: s.t, V: +(PL.V.toFixed(2)), H: PL.H, H0: PL.H0, tv: PL.tv, tm: PL.tm, arr: +((PL.tend - PL.th).toFixed(3)), g0: g(0), up, hold, down,
-        dduck: +(dB(g(PL.tv - SP.duck + 0.05)) - dB(g(PL.tv - 0.02))).toFixed(1), need: [+(a.toFixed(2)), +(bb.toFixed(2))], clip: s.pf ? [s.p0, s.p1] : null, inClip, cut: !!V0.cut });
+        dduck: +(dB(g(PL.tv - SP.duck + 0.05)) - dB(g(PL.tv - 0.02))).toFixed(1), need: [+(a.toFixed(2)), +(bb.toFixed(2))], clip: s.pf ? [s.p0, s.p1] : null, inClip, cut: !!V0.cut, callGap: +(V0.gaps.length ? V0.gaps[V0.gaps.length - 1] : 0).toFixed(3), pcs: V0.pieces.length, sn: ES.sentN(v.txt) });   /* ★[CALL_PAUSE_HAVE_1214] callGap = 다듬기 전 조각 사이 마지막 틈(띄운 판은 add 를 더해도 다듬은 틈보다 짧게 나온다 · 예 B 1.5 — 그래서 띄운 판은 cut 으로 · 안 띄운 판만 이 틈으로 판정 · 0-D 12/14) */
     } }
   return out; }, { VER, SONGS });
 await br.close(); srv.close();
@@ -68,9 +68,12 @@ const n = R.length, bad = (f) => R.filter((r) => !f(r)).map(T);
 ok(`1 ${n} 조합 — 음악 먼저 tv = ${SP.lead}`, n === VER.length * SONGS.length && bad((r) => r.tv === SP.lead).length === 0, bad((r) => r.tv === SP.lead));
 ok(`1 늦게 들어오는 조합 0(tm = 0)`, bad((r) => r.tm === 0).length === 0, bad((r) => r.tm === 0));
 ok(`1 문 열린 뒤 «도착»까지 ${SP.after + ES.OUTF}초(곡이 모자라 잘리는 조합 0)`, bad((r) => Math.abs(r.arr - (SP.after + ES.OUTF)) < 1e-6).length === 0, bad((r) => Math.abs(r.arr - (SP.after + ES.OUTF)) < 1e-6));
-ok(`2 장면 0초 음량 0 · ${SP.fade}초까지 줄곧 커짐 · ${SP.fade} ~ ${SP.lead - SP.duck}초 머묾 · 멘트 ${SP.duck}초 전부터 낮아짐`, bad((r) => r.g0 === 0 && r.up && r.hold && r.down && r.dduck > 3).length === 0, R.filter((r) => !(r.g0 === 0 && r.up && r.hold && r.down && r.dduck > 3)).map((r) => [T(r), r.g0, r.up, r.hold, r.down, r.dduck]));
+const DD = (SP.intro - (SP.under - SP.build)) - 0.2;   /* ★[ENTRY_SWELL_1213] 낮춤 폭 = intro − (under − build) = 3 dB(옛 under −12 · 9 dB · 옛 문턱 3) */
+ok(`2 장면 0초 음량 0 · ${SP.fade}초까지 줄곧 커짐 · ${SP.fade} ~ ${SP.lead - SP.duck}초 머묾 · 멘트 ${SP.duck}초 전부터 낮아짐`, bad((r) => r.g0 === 0 && r.up && r.hold && r.down && r.dduck > DD).length === 0, R.filter((r) => !(r.g0 === 0 && r.up && r.hold && r.down && r.dduck > DD)).map((r) => [T(r), r.g0, r.up, r.hold, r.down, r.dduck]));
 ok(`3 ${n} 조합 모두 짧은 판 안(곡 전체 받기 ${bad((r) => r.inClip).length})`, bad((r) => r.inClip).length === 0, bad((r) => r.inClip));
-ok(`3 «입장!» 앞 쉼 조각이 선 판 ${VER.filter((v) => R.find((r) => r.v === v.k && r.cut)).length}/${VER.length}(나레이션 모두 «신랑 신부, 입장!»으로 끝난다 · SP.call)`, VER.every((v) => R.find((r) => r.v === v.k && r.cut)), R.filter((r) => !r.cut).map(T));
+/* ★[CALL_PAUSE_HAVE_1214 2026-12-14 6-3] 옛 기대 «모든 판에 쉼 조각(cut)» → «입장!» 앞 쉼이 SP.call 에 닿는가 — #2021(12/12) 새 녹음 A · C · D 는 쉼이 이미 ≈1.82초라 엔진이 띄울 것이 없다(add < 0.01 · cut 없음 = 정상) · 마지막 조각이 «신랑 신부, 입장!» 한 줄로 묶였는지(조각 수 = 문장 수)도 함께 */
+const callOk = (r) => r.pcs === r.sn && (r.cut || r.callGap >= SP.call - 0.05);   /* 띄운 판(cut)은 엔진이 SP.call 로 맞춘 것 · 안 띄운 판은 다듬기 전 틈으로 잰다(다듬은 틈은 이보다 길다) */
+ok(`3 «입장!» 앞 쉼 ${SP.call}초에 닿은 판 ${VER.filter((v) => R.filter((r) => r.v === v.k).every(callOk)).length}/${VER.length}(띄움 ${VER.filter((v) => R.find((r) => r.v === v.k && r.cut)).length} · 녹음에 이미 있음 ${VER.filter((v) => R.find((r) => r.v === v.k && !r.cut && callOk(r))).length} · SP.call)`, R.every(callOk), R.filter((r) => !callOk(r)).map((r) => `${T(r)} 틈 ${r.callGap} · 조각 ${r.pcs}/${r.sn}`));
 const moved = R.filter((r) => r.H !== r.H0).map((r) => `${T(r)} ${r.H0}→${r.H}`);
 console.log(`뒤 자리로 간 조합(${moved.length}): ${moved.join(' · ') || '없음'}`);
 console.log(fail ? `entry-bgm: FAIL ${fail}` : 'entry-bgm: ok');
