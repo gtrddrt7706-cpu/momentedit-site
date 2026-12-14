@@ -26284,6 +26284,9 @@ nochk '진행됩니다 (기본 2벌)' schedule.html
 #   브라우저 소리 칸(bgm-sound a ~ i)은 야간 묶음(한국 02:37)과 손 실행에서만 · docs · .md · 소리 파일만 바꾼 PR 은 비밀값 검사만 · 전수 표 docs/rules/배포.md
 chk 'CI_LIGHT_1205' .github/workflows/merge-guard.yml 5
 chk "cron: '37 17" .github/workflows/merge-guard.yml 1
+chk "RED30_1214" .github/workflows/red-30.yml 1   # [RED30_1214] 30분 넘은 빨강 세기 워크플로(총회 3번 · Claude 사용량 0)
+nochk "write" .github/workflows/red-30.yml 0   # [RED30_1214] 읽기만 — 쓰기 권한(issues · contents · pull-requests write)을 붙이지 않는다
+chk "RED30_1214" scripts/ops/red-30.mjs 1   # [RED30_1214] 세는 스크립트
 chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'" .github/workflows/merge-guard.yml 4   # 칸마다 checkout · node · 브라우저 · 검사 넷 다(칸 이름은 필수 칸이라 job 에 if 를 걸지 않는다)
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
@@ -26472,3 +26475,4 @@ nochk "9,29,49" .github/workflows/pr-five-check.yml   # [PR_FIVE_QUOTA_1214] 20�
 chk "if (wr.length !== 1)" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_QUOTA_1214] main push 로 비어 오면 전부 돌지 않고 건너뜀
 chk "\[MC_FRIEND_FLAKE_1214\]" scripts/audit/mc-friend-1205.mjs 1   # [MC_FRIEND_FLAKE_1214] ⑤-1 코드 꼴만 잰다(무작위 서명 속 «f5» 흔들림)
 nochk "ME-F5|F5/i" scripts/audit/mc-friend-1205.mjs   # [MC_FRIEND_FLAKE_1214] 옛 흔들리는 셈 되살리지 않기
+chk "\[PR_FIVE_FRESH_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_FRESH_1214] PR 하나만 볼 때는 지난 값(meta)을 쓰지 않는다(3-1 12/14 참고)
