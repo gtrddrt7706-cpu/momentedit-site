@@ -45,7 +45,7 @@ function netFirst(req, key) {
 self.addEventListener('fetch', function (e) {
   var req = e.request; if (req.method !== 'GET' || !sameOrigin(req.url)) return;
   var u = new URL(req.url);
-  if (req.mode === 'navigate') { if (/^\/console(\.html)?$/.test(u.pathname)) e.respondWith(netFirst(req, pageKey(req.url))); return; }
+  if (req.mode === 'navigate') { if (/^\/console(\.html)?$/.test(u.pathname) && u.searchParams.get('embed') !== '1') e.respondWith(netFirst(req, pageKey(req.url))); return; }   // 고객 미리 듣기(embed=1 · 마이페이지 창)는 타지 않는다(6-3 검토 ③)
   /* 화면 스크립트 — 담아 둔 목록에 있는 것만(소리 · 그 밖은 손대지 않고 지나간다) */
   if (req.destination !== 'script') return;
   e.respondWith(caches.open(CACHE).then(function (c) { return c.match(req.url); }).then(function (hit) { return hit ? netFirst(req, req.url) : fetch(req); }));

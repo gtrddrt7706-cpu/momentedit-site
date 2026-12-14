@@ -93,7 +93,7 @@ const src = fs.readFileSync(path.join(ROOT, 'assets/rite-pack.js'), 'utf8').repl
 /* ★[RPK_SW_1215] 옛 «1단계 = 서비스 워커 없음» 칸은 은퇴(CEO 12/14 22:33 «서비스 워커 먼저») — 서비스 워커는 swSetup 한 곳 · scope /console · 화면 캐시 이름 하나 */
 ok('⑤ 서비스 워커는 swSetup 한 곳에서만 · scope /console · 캐시 me-console-shell-v1 · 끄는 길(off)이 있다', (src.match(/serviceWorker/g) || []).length >= 1 && /register\('\/console-sw\.js', \{ scope: '\/console' \}\)/.test(src) && /caches\.delete\('me-console-shell-v1'\)/.test(src));
 { const sw = fs.readFileSync(path.join(ROOT, 'console-sw.js'), 'utf8');
-  ok('⑤ console-sw.js — 콘솔 화면(navigate /console)과 담아 둔 스크립트만 받는다 · 소리 · GAS 는 지나간다 · 인터넷 먼저 3초', /req\.destination !== 'script'\) return;/.test(sw) && /\^\\\/console\(\\\.html\)\?\$\/\.test\(u\.pathname\)/.test(sw) && /NET_MS = 3000/.test(sw) && /sameOrigin\(req\.url\)/.test(sw) && !/audio|narration|script\.google/.test(sw.replace(/\/\*[\s\S]*?\*\//g, ''))); }
+  ok('⑤ console-sw.js — 콘솔 화면(navigate /console · embed=1 빼고)과 담아 둔 스크립트만 받는다 · 소리 · GAS 는 지나간다 · 인터넷 먼저 3초', /searchParams\.get\('embed'\) !== '1'/.test(sw) && /req\.destination !== 'script'\) return;/.test(sw) && /\^\\\/console\(\\\.html\)\?\$\/\.test\(u\.pathname\)/.test(sw) && /NET_MS = 3000/.test(sw) && /sameOrigin\(req\.url\)/.test(sw) && !/audio|narration|script\.google/.test(sw.replace(/\/\*[\s\S]*?\*\//g, ''))); }
 ok('⑤ 관리 GAS 를 직접 부르지 않는다(adminCall · script.google)', !/adminCall|script\.google/.test(src));
 
 /* ⑥ --live: 받기 → 인터넷 끊기 → 팩에서 꺼내 소리가 열리나(정석) · 깨 보기: 빈 팩이면 하나도 안 열린다 */
@@ -330,10 +330,15 @@ if (process.argv.includes('--sw')) {
     ctx = await launch(dir); await init(ctx); pg = ctx.pages()[0] || await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
     await pg.goto(url()).catch(() => {}); await pg.waitForTimeout(1500); const o3 = await opened(pg); const r3 = o3 ? await runEnd(pg) : { end: false };
     ok('⑨ 서버 꺼진 채 크롬을 껐다 켜기 → 콘솔 화면 열림 · «다음»으로 끝까지 · 소리 멈춤 0', o3 && r3.end && !r3.stalls.length, JSON.stringify({ o3, r3 }));
+    /* 6-3 검토 ③ — 고객 미리 듣기(embed=1)는 담아 둔 화면으로 열리지 않는다(서버 꺼진 채 열면 안 열림) */
+    { const pe = await ctx.newPage(); await pe.goto(url('embed=1&')).catch(() => {}); await pe.waitForTimeout(1200); const oe = await opened(pe); await pe.close();
+      ok('⑨ 고객 미리 듣기(embed=1)는 워커를 안 탄다 — 서버 꺼진 채 열면 담아 둔 화면이 나가지 않는다', oe === false, String(oe)); }
     ok('⑨ 페이지 오류 0', errs.length === 0, errs.slice(0, 3).join(' | '));
     /* 끄는 길 ?sw=0 — 서버 다시 켜고 열면 등록 · 캐시가 풀린다 */
     await up(); await pg.goto(url('sw=0&')); await pg.waitForTimeout(2500);
     const off = await pg.evaluate(async () => ({ regs: (await navigator.serviceWorker.getRegistrations()).filter((r) => /\/console\/?$/.test(r.scope)).length, cache: await caches.has('me-console-shell-v1'), sw: window.__rpk().sw }));
+    { const pm = await ctx.newPage(); await pm.goto(base() + '/mypage.html').catch(() => {}); await pm.waitForTimeout(800); const cm = await pm.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller)).catch(() => 'err'); await pm.close();
+      ok('⑨ 마이페이지 등 콘솔 밖 쪽은 워커가 걸리지 않는다(scope /console)', cm === false, String(cm)); }
     ok('⑨ ?sw=0 → /console 등록 0 · 화면 캐시 지움', off.regs === 0 && off.cache === false, JSON.stringify(off));
     await ctx.close();
     /* 깨 보기 — 서비스 워커 없이(?sw=0) 받은 뒤 서버를 끄고 새로 고침하면 화면이 안 열린다 */
