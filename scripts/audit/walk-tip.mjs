@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ★[WALK_TIP_1214 CEO 13:40 · 2-0 13:48 · 3-0 13:50] ③ 연습하기 · 입장 걸음 팁 — 실화면(390 · 1280)
-   ① 입장 순간 첫 카드에만 한 번 · 다른 순간 · 같은 순간 둘째 카드엔 없음 ② 글자 그대로(함께 2 · 신랑 4 · 신부 2 · 이유 1) ③ 꼴(머리 13 --sub 아래 8 · 줄 14 본문색 1.7 · 묶음 사이 24 · 이유 12 --light · 넘침 0 · 말줄임 0 · 기호 0)
+   ① 입장 순간 첫 카드에만 한 번 · 다른 순간 · 같은 순간 둘째 카드엔 없음 ② 글자 그대로(함께 2 · 신랑 4 · 신부 2 · 이유 1) ③ 꼴(머리 12.5(RIT_TYPE5 · 13 → 12.5) --sub 아래 8 · 줄 14 본문색 1.7 · 묶음 사이 24 · 이유 12 --light · 넘침 0 · 말줄임 0 · 기호 0)
    SHOT=<폴더> 캡처 · 종료 코드 0 통과 · 1 실패 · 2 재지 못함 */
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -99,9 +99,9 @@ try {
     if (r.second !== null) ok(`${Wd} ① 같은 입장 순간 둘째 카드엔 없음`, r.second === false, r.second);
     ok(`${Wd} ① 다른 순간 카드엔 없음`, r.other === false, r.other);
     ok(`${Wd} ② 글자 그대로 — 함께 2 · 신랑 4 · 신부 2 · 이유 한 줄`, JSON.stringify(r.groups) === JSON.stringify(WANT) && r.why === WHY, { groups: r.groups, why: r.why });
-    ok(`${Wd} ③ 묶음 머리 13 · --sub · 아래 8 · 산세리프`, r.h && r.h[0] === '13px' && r.h[1] === RGB.sub && r.h[2] === '8px' && r.h[3], r.h);
+    ok(`${Wd} ③ 묶음 머리 12.5 · --sub · 아래 8 · 산세리프`, r.h && r.h[0] === '12.5px' && r.h[1] === RGB.sub && r.h[2] === '8px' && r.h[3], r.h);
     ok(`${Wd} ③ 줄 14 · 본문색(--accent) · 행간 1.7 · 산세리프 · 말줄임 없음 · 줄바꿈`, r.l && r.l[0] === '14px' && r.l[1] === RGB.accent && Math.abs(parseFloat(r.l[2]) - 23.8) < 0.2 && r.l[3] && r.l[4] !== 'ellipsis' && r.l[5] === 'normal', r.l);
-    ok(`${Wd} ③ 이유 한 줄 12 · --light`, r.y && r.y[0] === '12px' && r.y[1] === RGB.light, r.y);
+    ok(`${Wd} ③ 이유 한 줄 12.5 · --light`, r.y && r.y[0] === '12.5px' && r.y[1] === RGB.light, r.y);
     ok(`${Wd} ③ 묶음 사이 24 · 왼쪽 정렬 · 넘침 0 · 줄 앞 기호 0 · 새 상자 0`, r.gap && r.gap.length === 2 && r.gap.every((g) => g === 24) && r.left.every((a) => /^(left|start)$/.test(a)) && !r.over && !r.mark && /rgba\(0, 0, 0, 0\)|transparent/.test(r.bg) && r.bd === '0px 0px', { gap: r.gap, left: r.left, over: r.over, mark: r.mark, bg: r.bg, bd: r.bd });
     ok(`${Wd} 쪽 오류 0`, !errs.length, errs);
     await ctx.close(); }
