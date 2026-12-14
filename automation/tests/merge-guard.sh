@@ -26482,3 +26482,10 @@ chk "if (wr.length !== 1)" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_QU
 chk "\[MC_FRIEND_FLAKE_1214\]" scripts/audit/mc-friend-1205.mjs 1   # [MC_FRIEND_FLAKE_1214] ⑤-1 코드 꼴만 잰다(무작위 서명 속 «f5» 흔들림)
 nochk "ME-F5|F5/i" scripts/audit/mc-friend-1205.mjs   # [MC_FRIEND_FLAKE_1214] 옛 흔들리는 셈 되살리지 않기
 chk "\[PR_FIVE_FRESH_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_FRESH_1214] PR 하나만 볼 때는 지난 값(meta)을 쓰지 않는다(3-1 12/14 참고)
+# ★★[PARENT_WORD_1214 CEO 13:40 «나머지 진행시켜 전부» · 3-0 13:50 글 · 13:52 꼴] 부모님께 드릴 말 — 장면 질문 · 칸 안 회색 예시 · 칸 아래 한 줄 · 대본 틀 세 칸(같은 도움 글 꼴 · 저장만) · 검사 scripts/audit/parent-word.mjs
+chk 'PARENT_WORD_1214' scripts/audit/parent-word.mjs 1
+chk "var TRIB_ASK=\['부모님과 함께한 장면 하나를 떠올려 적어 주세요.','예: 처음 자전거를 잡아 주시던 날 · 늦은 밤 데리러 오시던 차 안','‹감사합니다›보다 그 장면 한 구절이 더 오래 남아요.'\]," order-preview.html 1
+chk "TRIB_FRAME=\['그날 부모님이 해 주신 한마디','두 분이 드리는 답','인사'\];" order-preview.html 1
+chk "if(last&&kind==='tribute') h+='<p class=\"mk-note mk-tribund\">'" order-preview.html 1
+chk "+'<p class=\"mk-note mk-tribask\">'+esc(TRIB_ASK\[0\])+'</p>';" order-preview.html 1
+nochk '부모님이 해 주신 일 한 장면 → 그때 내 마음 → 앞으로 한 줄' order-preview.html
