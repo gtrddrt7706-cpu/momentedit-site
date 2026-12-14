@@ -87,9 +87,11 @@ try {
         o.left = [...b.querySelectorAll('p')].map((p) => cs(p).textAlign);
         o.over = [...b.querySelectorAll('p')].some((p) => p.scrollWidth > p.clientWidth + 1) || b.getBoundingClientRect().right > document.documentElement.clientWidth;
         o.mark = [...b.querySelectorAll('p')].some((p) => /^[\s·•\-–—*]/.test(p.textContent));
+        { const t = document.querySelector('.lf-txt.wt'), rg = document.createRange(); if (t && t.firstChild) { rg.selectNodeContents(t); o.txtGap = Math.round(h.getBoundingClientRect().top - t.getBoundingClientRect().bottom); o.inkGap = Math.round(h.getBoundingClientRect().top - rg.getBoundingClientRect().bottom); } o.wtMin = t ? cs(t).minHeight : '';   /* [TIP_GAP_1214] 글 끝 ~ «함께» 머리 */ }
         o.bg = cs(b).backgroundColor; o.bd = cs(b).borderTopWidth + ' ' + cs(b).borderLeftWidth;
         b.scrollIntoView({ block: 'start' }); }
       o.second = e2 > -1 ? !!at(e2) : null;
+      o.steady = e2 > -1 ? (at(e2), (document.querySelector('.lf-txt') || {}).style.minHeight || '') : 'x';   /* [TIP_GAP_1214] 팁 없는 카드는 LF_STEADY 그대로 */
       o.other = oi > -1 ? !!at(oi) : null;
       at(ei); const bb = document.querySelector('.lf-wtip'); if (bb) bb.scrollIntoView({ block: 'center' });
       return o; });
@@ -103,6 +105,8 @@ try {
     ok(`${Wd} ③ 줄 14 · 본문색(--accent) · 행간 1.7 · 산세리프 · 말줄임 없음 · 줄바꿈`, r.l && r.l[0] === '14px' && r.l[1] === RGB.accent && Math.abs(parseFloat(r.l[2]) - 23.8) < 0.2 && r.l[3] && r.l[4] !== 'ellipsis' && r.l[5] === 'normal', r.l);
     ok(`${Wd} ③ 이유 한 줄 12.5 · --light`, r.y && r.y[0] === '12.5px' && r.y[1] === RGB.light, r.y);
     ok(`${Wd} ③ 묶음 사이 24 · 왼쪽 정렬 · 넘침 0 · 줄 앞 기호 0 · 새 상자 0`, r.gap && r.gap.length === 2 && r.gap.every((g) => g === 24) && r.left.every((a) => /^(left|start)$/.test(a)) && !r.over && !r.mark && /rgba\(0, 0, 0, 0\)|transparent/.test(r.bg) && r.bd === '0px 0px', { gap: r.gap, left: r.left, over: r.over, mark: r.mark, bg: r.bg, bd: r.bd });
+    ok(`${Wd} [TIP_GAP_1214] 글 칸 끝 ~ 팁 머리 칸 20~28px(2-0 14 + 10 · 글자 모양끼리는 줄 여백 더해 약 31) · 그 카드만 min-height 0 · 잰 값 ${r.txtGap}px`, r.txtGap >= 20 && r.txtGap <= 28 && r.wtMin === '0px', { txtGap: r.txtGap, inkGap: r.inkGap, wtMin: r.wtMin });
+    ok(`${Wd} [TIP_GAP_1214] 팁 없는 카드는 LF_STEADY 높이 그대로`, r.steady === 'x' || (parseFloat(r.steady) > 0), r.steady);
     ok(`${Wd} 쪽 오류 0`, !errs.length, errs);
     await ctx.close(); }
 } catch (e) { console.log('못 쟀다 — ' + (e && e.message)); await br.close(); srv.close(); process.exit(2); }

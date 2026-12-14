@@ -26469,7 +26469,8 @@ chk "\[PART_FORCE_1213" scripts/assemble-narration.mjs 1   # [PART_FORCE_1213] -
 # ★★[WALK_TIP_1214 CEO 13:40 · 2-0 13:48 글 · 3-0 13:50] ③ 연습하기 · 입장 걸음 팁 — 입장 순간 첫 카드에 한 번 · 글자 그대로 · 꼴(머리 13 --sub · 줄 14 본문색 1.7 · 사이 24 · 이유 12 --light) · 실화면 scripts/audit/walk-tip.mjs
 chk 'WALK_TIP_1214' order-preview.html 3
 chk 'WALK_TIP_1214' scripts/audit/walk-tip.mjs 1
-chk "if(_prIn&&st.k==='entry'&&(!LP.q\[LP.i-1\]||LP.q\[LP.i-1\].k!=='entry')) h+=_walkTipH();" order-preview.html 1
+chk "var _wtOn=_prIn&&st.k==='entry'&&(!LP.q\[LP.i-1\]||LP.q\[LP.i-1\].k!=='entry');" order-preview.html 1   # [TIP_GAP_1214] 조건은 _wtOn 한 곳
+chk "if(_wtOn) h+=_walkTipH();" order-preview.html 1
 chk "'서 있는 동안 발뒤꿈치를 붙여 두세요. 손은 편한 곳에 두셔도 돼요.'" order-preview.html 1
 chk "WALK_TIP_WHY='사진에 두 분 얼굴이 또렷하게 남아요.';" order-preview.html 1
 chk "\[PR_FIVE_CHECK_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_CHECK_1214] 병합 창구 다섯 점검을 예약 실행으로(총회 3번)
@@ -26489,3 +26490,9 @@ chk "TRIB_FRAME=\['그날 부모님이 해 주신 한마디','두 분이 드리�
 chk "if(last&&kind==='tribute') h+='<p class=\"mk-note mk-tribund\">'" order-preview.html 1
 chk "+'<p class=\"mk-note mk-tribask\">'+esc(TRIB_ASK\[0\])+'</p>';" order-preview.html 1
 nochk '부모님이 해 주신 일 한 장면 → 그때 내 마음 → 앞으로 한 줄' order-preview.html
+# ★[TIP_GAP_1214 2-0 14:37 · 3-0 14:38] 두 팁 간격 — 입장 걸음 카드만 .lf-txt min-height 0(글 끝 ~ «함께» 24) · 부모님께 드릴 말 칸 아래 12 · 검사 walk-tip.mjs · parent-word.mjs
+chk "if(p.classList.contains('wt')){ p.style.minHeight='0px'; return; }" order-preview.html 1
+chk '\.lf-txt\.wt{min-height:0}\.lf-wtip{margin:10px 0 14px;text-align:left}' order-preview.html 1
+chk '^\.mk-tribund{margin-top:12px}' order-preview.html 1
+chk 'TIP_GAP_1214' scripts/audit/walk-tip.mjs 1
+chk 'TIP_GAP_1214' scripts/audit/parent-word.mjs 1

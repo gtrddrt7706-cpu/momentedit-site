@@ -1412,7 +1412,7 @@ body.lsfull{overflow:hidden}
 .lf-rh{display:flex;justify-content:space-between;gap:8px}.lf-rhw{letter-spacing:0;text-transform:none;padding-right:10px}   /* [PR_PLAY_1124] 오른쪽 목록 «당일 기준» 한 번 */
 .lf-lab.who{margin-top:10px;font-size:16px;font-weight:600;color:var(--accent)}   /* [PR_ORDER] 말하는 차례 = «신랑 차례»가 머리 */
 .lf-lab.who+.lf-cue{margin-top:2px}
-.lf-wtip{margin:4px 0 14px;text-align:left}.lf-wtip-g+.lf-wtip-g{margin-top:24px}.lf-wtip-h{margin:0 0 8px;font-family:var(--sans);font-size:12.5px;font-weight:400;line-height:1.5;color:var(--sub)}   /* [RIT_TYPE5] 13 → 12.5 · 이유 줄 12 → 12.5(이 쪽 다섯 단계 · 시험실 12 · 13px → 12.5px 선례) */ .lf-wtip-l{margin:0;font-family:var(--sans);font-size:14px;line-height:1.7;color:var(--accent);word-break:keep-all;overflow-wrap:anywhere;white-space:normal}.lf-wtip-y{margin:24px 0 0;font-family:var(--sans);font-size:12.5px;line-height:1.6;color:var(--light)}   /* ★[WALK_TIP_1214 2-0 13:48 꼴] 본문색은 이 쪽의 --accent(쪽 글자색 · 새 색 없음) · 말줄임 없음 */
+.lf-txt.wt{min-height:0}.lf-wtip{margin:10px 0 14px;text-align:left}   /* ★[TIP_GAP_1214 2-0 14:37] 글 끝 ~ «함께» 24px(글 아래 14 + 10) */ .lf-wtip-g+.lf-wtip-g{margin-top:24px}.lf-wtip-h{margin:0 0 8px;font-family:var(--sans);font-size:12.5px;font-weight:400;line-height:1.5;color:var(--sub)}   /* [RIT_TYPE5] 13 → 12.5 · 이유 줄 12 → 12.5(이 쪽 다섯 단계 · 시험실 12 · 13px → 12.5px 선례) */ .lf-wtip-l{margin:0;font-family:var(--sans);font-size:14px;line-height:1.7;color:var(--accent);word-break:keep-all;overflow-wrap:anywhere;white-space:normal}.lf-wtip-y{margin:24px 0 0;font-family:var(--sans);font-size:12.5px;line-height:1.6;color:var(--light)}   /* ★[WALK_TIP_1214 2-0 13:48 꼴] 본문색은 이 쪽의 --accent(쪽 글자색 · 새 색 없음) · 말줄임 없음 */
 .lf-txt{font-family:var(--ko-serif);font-size:16px;line-height:1.85;color:var(--accent);margin:12px 0 14px;min-height:3.6em;word-break:keep-all;box-sizing:border-box}   /* [LF_STEADY] 잰 높이(테두리 포함)를 그대로 min-height 로 */
 .lf-txt.hint{font-family:var(--sans);font-size:14px;font-weight:600;color:var(--seal)}   /* [CL_HINT_199] 연습 «이어지는 줄»도 진사 · 짧게 */   /* [CLOSING_FULLER 1] */
 .lf-txt.talk{font-family:var(--sans);font-size:14px;color:var(--sub);background:var(--bg2);border:1px dashed var(--border);border-radius:8px;padding:10px 12px}
@@ -1654,6 +1654,7 @@ body.mkd .mk-strip{top:44px;margin:0 -16px 12px;padding:0;border-bottom:0}   /* 
 .mk-one{margin:6px 0 14px;font-size:14px;line-height:1.7;color:var(--sub);word-break:keep-all}
 .mk-sec-t{white-space:nowrap;color:var(--gold-deeper)}
 .mk-note{margin:0 0 10px;font-size:12.5px;line-height:1.6;color:var(--sub);word-break:keep-all}
+.mk-tribund{margin-top:12px}   /* ★[TIP_GAP_1214 2-0 14:37] 부모님께 드릴 말 · 칸 아래 12(틀 줄과 사이는 .mk-note 그대로) */
 .mk-vnar{margin-top:12px}   /* [VC_DEC_1030_3] 카드 아래 한 줄 · 카드에 붙지 않게 */
 .mk-vid{margin:0 0 10px}
 .mk-listen{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px}
@@ -9520,6 +9521,7 @@ function _lfSteady(f){
       m.parentNode.removeChild(m); LP._lfH={key:key,n:Math.ceil(hN),t:Math.ceil(hT),r:hR};
     }
     /* [REF_EXAMPLE] 참고 예시 글은 길다(최대 400자대) — 전체 최대에 넣으면 모든 순간의 칸이 커진다. 그 순간의 예시끼리만 맞춘다 */
+    if(p.classList.contains('wt')){ p.style.minHeight='0px'; return; }   /* ★[TIP_GAP_1214 2-0 14:37] 입장 걸음 팁이 붙는 카드만 글 높이 그대로(빈자리 → 팁이 바로 아래) · 다른 카드 LF_STEADY 그대로 */
     var st=LP.q[LP.i]; if(st&&_inPr()&&LP.all&&(st.sum||st.talk2)){ p.style.minHeight='0px'; return; }   /* ★[PR_WAY_198 ⑤] 연습 말하는 차례 · 선언 · 덕담 요약 = 글 높이 그대로(목록 최대 296px 빈칸 걷음) · 하단 셋은 아래 붙박이라 흔들리지 않는다 */
     if(st&&st.ref){ p.style.minHeight=(LP._lfH.r[st.k]||0)+'px'; return; }
     var isT=p.classList.contains('talk'), H=isT?LP._lfH.t:LP._lfH.n, other=isT?LP._lfH.n:LP._lfH.t;
@@ -9586,10 +9588,11 @@ function _lFull(){
       var _tl=(!st.src&&!LP.paused&&LP.tAt&&LP.tMs&&LP.loadSt!==st)?Math.max(0,Date.now()-LP.tAt):-1;
       if(_tl>=0) h+='<div class="lf-tbar" aria-hidden="true"><i style="animation-duration:'+LP.tMs+'ms;animation-delay:-'+Math.min(_tl,LP.tMs)+'ms"></i></div>';
       else h+='<div class="lf-tbar'+(st.src?' au':' still')+'" aria-hidden="true"><i id="lfTbarI" style="animation:none;transform:scaleX('+(st.src&&LP.el&&LP.el.duration?Math.min(1,LP.el.currentTime/LP.el.duration):0)+')"></i></div>'; }   /* [TBAR_UP 2026-10-05 사장님 «타이머 배치가 아래로 처져 있다»] 할 일 줄 바로 아래 · 글 상자 위 */
-    if(!(_prIn&&st.sum)) h+='<p class="lf-txt'+(st.hint?' hint':'')+(((st.talk||st.skip||st.ref)&&!(_prIn&&!st.ref))?' talk':'')+(st.ref?' ref':'')+((_prIn&&st.talk2&&!st.sum)?' say':'')+'">'+esc(st.txt||'')+'</p>';
+    var _wtOn=_prIn&&st.k==='entry'&&(!LP.q[LP.i-1]||LP.q[LP.i-1].k!=='entry');   /* [WALK_TIP_1214] 팁이 붙는 카드 · ★[TIP_GAP_1214 2-0 14:37] 그 카드의 .lf-txt 만 min-height 0(wt) */
+    if(!(_prIn&&st.sum)) h+='<p class="lf-txt'+(_wtOn?' wt':'')+(st.hint?' hint':'')+(((st.talk||st.skip||st.ref)&&!(_prIn&&!st.ref))?' talk':'')+(st.ref?' ref':'')+((_prIn&&st.talk2&&!st.sum)?' say':'')+'">'+esc(st.txt||'')+'</p>';
     if(st.talk2){ if(PT.errK===LP.i&&PT.err) h+='<p class="lf-state" role="status">'+esc(PT.err)+'</p>'; }
     h+=_rh;   // [PR_ORDER]
-    if(_prIn&&st.k==='entry'&&(!LP.q[LP.i-1]||LP.q[LP.i-1].k!=='entry')) h+=_walkTipH();   /* ★[WALK_TIP_1214 CEO 13:40 · 2-0 13:48 · 3-0 13:50] ③ 연습하기 입장 순간 첫 카드에 한 번 — 입장 걸음 팁(함께 · 신랑 · 신부) */
+    if(_wtOn) h+=_walkTipH();   /* ★[WALK_TIP_1214 CEO 13:40 · 2-0 13:48 · 3-0 13:50] ③ 연습하기 입장 순간 첫 카드에 한 번 — 입장 걸음 팁(함께 · 신랑 · 신부) */
     if(practice&&st&&st.k!=='_close'){ var _nx2=LP.q[LP.i+1]; if(_nx2&&_nx2.k!==st.k) h+='<p class="lf-next">'+esc(_fgNext(st.k,_nx2.k))+'</p>'; }   /* [FLOW_GRASP_1101 2] 순간 끝 · 본문 아래 · 닫는 인사 뒤는 «이후 사진 촬영…» 줄이 말한다 */
     if(_prIn){}   /* [PR_CLEAR_1124 5] 연습은 위 한 줄로 끝 */
     else if(st.ref&&st.bothRef) h+='<p class="lf-refn">이 문장은 미리 넣어 두었어요</p>';   /* [B2_NA_67 · d-05] 고칠 수 없는 함께 읽는 문장 — 바꾸라는 안내 대신 */
