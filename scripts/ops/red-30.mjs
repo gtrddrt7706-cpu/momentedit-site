@@ -17,13 +17,11 @@ const ageMin = (t) => Math.round((now - Date.parse(t)) / 60000);
 const items = [];
 const BAD = new Set(['failure', 'timed_out', 'startup_failure']);
 
-// ① main 워크플로마다 마지막 끝난 실행
-const since = new Date(now - 7 * 864e5).toISOString().slice(0, 10);
-const runs = (await api('actions/runs?branch=main&status=completed&per_page=100&created=%3E%3D' + since)).workflow_runs;
-const lastByWf = new Map();
-for (const r of runs) if (!lastByWf.has(r.workflow_id)) lastByWf.set(r.workflow_id, r);
-for (const r of lastByWf.values()) {
-  if (BAD.has(r.conclusion) && ageMin(r.updated_at) > LIMIT_MIN) {
+// ① main 워크플로마다 마지막 끝난 실행 — 워크플로 목록 → 워크플로마다 1건(3-1 13:58: 최근 100건만 읽으면 하루 한 번 도는 일이 밀려 빠진다)
+const wfs = (await api('actions/workflows?per_page=100')).workflows.filter((w) => w.state === 'active');
+for (const w of wfs) {
+  const r = (await api('actions/workflows/' + w.id + '/runs?branch=main&status=completed&per_page=1')).workflow_runs[0];
+  if (r && BAD.has(r.conclusion) && ageMin(r.updated_at) > LIMIT_MIN) {
     items.push({ kind: 'workflow', name: r.name, event: r.event, run: r.id, url: r.html_url, since: r.updated_at, age_min: ageMin(r.updated_at) });
   }
 }
@@ -39,7 +37,12 @@ const checkFails = async (sha, where) => {
 };
 const main = await api('commits/main');
 await checkFails(main.sha, { kind: 'main' });
-const prs = await api('pulls?state=open&per_page=100');
+const prs = [];
+for (let page = 1; page <= 10; page++) {   // 열린 PR 100개 넘어도 다 본다(쪽 넘김)
+  const got = await api('pulls?state=open&per_page=100&page=' + page);
+  prs.push(...got);
+  if (got.length < 100) break;
+}
 for (const p of prs) await checkFails(p.head.sha, { kind: 'pr', pr: p.number });
 
 items.sort((a, b) => b.age_min - a.age_min);
