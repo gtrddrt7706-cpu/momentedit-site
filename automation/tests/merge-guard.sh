@@ -26284,6 +26284,9 @@ nochk '진행됩니다 (기본 2벌)' schedule.html
 #   브라우저 소리 칸(bgm-sound a ~ i)은 야간 묶음(한국 02:37)과 손 실행에서만 · docs · .md · 소리 파일만 바꾼 PR 은 비밀값 검사만 · 전수 표 docs/rules/배포.md
 chk 'CI_LIGHT_1205' .github/workflows/merge-guard.yml 5
 chk "cron: '37 17" .github/workflows/merge-guard.yml 1
+chk "RED30_1214" .github/workflows/red-30.yml 1   # [RED30_1214] 30분 넘은 빨강 세기 워크플로(총회 3번 · Claude 사용량 0)
+nochk "write" .github/workflows/red-30.yml 0   # [RED30_1214] 읽기만 — 쓰기 권한(issues · contents · pull-requests write)을 붙이지 않는다
+chk "RED30_1214" scripts/ops/red-30.mjs 1   # [RED30_1214] 세는 스크립트
 chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'" .github/workflows/merge-guard.yml 4   # 칸마다 checkout · node · 브라우저 · 검사 넷 다(칸 이름은 필수 칸이라 job 에 if 를 걸지 않는다)
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
@@ -26463,6 +26466,14 @@ chk 'lim = 10 \*\* ((THR + GAIN.get(n, 0)) / 20)' scripts/build-narration-pad.py
 chk "\[NIGHT_LISTEN_COUNT_1213\]" .github/workflows/nightly-screen.yml 1   # [NIGHT_LISTEN_COUNT_1213] 실청 판 소리는 snd_ 칸으로 센다
 nochk "n=\$(grep -o 'data:audio/mpeg' \"\$f\" | wc -l)" .github/workflows/nightly-screen.yml   # [NIGHT_LISTEN_COUNT_1213] 옛 셈(늘 1) 되살리지 않기
 chk "\[PART_FORCE_1213" scripts/assemble-narration.mjs 1   # [PART_FORCE_1213] --part 하나 + 묶음 하나면 그 파트를 따른다(1-0 판단 12/12) · stage-order-name ② 가 잰다
+chk "\[PR_FIVE_CHECK_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_CHECK_1214] 병합 창구 다섯 점검을 예약 실행으로(총회 3번)
+nochk "pulls.merge(" .github/workflows/pr-five-check.yml   # [PR_FIVE_CHECK_1214] 자동 점검은 병합하지 않는다(판단은 사람 · 병합 창구)
+nochk "addLabels\|removeLabel\|pulls.update(" .github/workflows/pr-five-check.yml   # [PR_FIVE_CHECK_1214] 라벨 · 닫기도 하지 않는다(hold/ready 쓰는 법은 3-0 정리 뒤)
+chk "\[PR_LABEL_RULE_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_LABEL_RULE_1214] hold/ready 라벨 읽기(3-0 12/14) · 머리 바뀐 뒤 ready 짚기
+chk "\[PR_FIVE_QUOTA_1214\]" .github/workflows/pr-five-check.yml 2   # [PR_FIVE_QUOTA_1214] 3-1 12/14 호출 양: 예약 매시 1번 · workflow_run 은 PR 하나일 때만 · 같은 PR 은 비싼 호출 건너뜀
+nochk "9,29,49" .github/workflows/pr-five-check.yml   # [PR_FIVE_QUOTA_1214] 20분마다(시간당 3번)로 되돌리지 않기
+chk "if (wr.length !== 1)" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_QUOTA_1214] main push 로 비어 오면 전부 돌지 않고 건너뜀
+chk "\[PR_FIVE_FRESH_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_FRESH_1214] PR 하나만 볼 때는 지난 값(meta)을 쓰지 않는다(3-1 12/14 참고)
 # ★★[PARENT_WORD_1214 CEO 13:40 «나머지 진행시켜 전부» · 3-0 13:50 글 · 13:52 꼴] 부모님께 드릴 말 — 장면 질문 · 칸 안 회색 예시 · 칸 아래 한 줄 · 대본 틀 세 칸(같은 도움 글 꼴 · 저장만) · 검사 scripts/audit/parent-word.mjs
 chk 'PARENT_WORD_1214' scripts/audit/parent-word.mjs 1
 chk "var TRIB_ASK=\['부모님과 함께한 장면 하나를 떠올려 적어 주세요.','예: 처음 자전거를 잡아 주시던 날 · 늦은 밤 데리러 오시던 차 안','‹감사합니다›보다 그 장면 한 구절이 더 오래 남아요.'\]," order-preview.html 1
