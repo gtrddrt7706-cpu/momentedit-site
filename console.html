@@ -3452,6 +3452,24 @@ if (RPK_ON) { try { rpkWrap(); } catch (e) {}
   RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach().then(rpkXAttach); })   /* [RPK_EMG_1215] */.then(function(){ rpkPaint(); return rpkFresh(); }).then(function(){ rpkPaint(); }, function(){});
   setInterval(function(){ if (cur >= 0 || RPK.busy) return; var sg = ''; try { sg = MODE + '|' + RitePack.sHash(S) + '|' + JSON.stringify(RF_ST) + '|' + ESD.st + '|' + (ESD.mr ? ESD.mr.st : '') + '|' + (typeof SMR !== 'undefined' && SMR ? SMR.st : '') + '|' + Object.keys(SEGF).length; } catch (e) {} if (sg === RPK.sig) return; RPK.sig = sg; rpkPaint(); }, 1500); }   // [RPK_LIGHT_1130] 바뀐 것이 있을 때만 다시 그린다   // 시작 전에만 다시 센다(받는 줄의 상태가 바뀌면 따라가게)
 window.__rpk = function(){ return { emg: { songs: ((typeof EMG_SONGS !== 'undefined' && EMG_SONGS) || []).map(function(x){ return String(x).slice(0, 5); }), xs: RPK_XS.length, xok: RPK.xok || 0, url0: (typeof EMG_SONGS !== 'undefined' && EMG_SONGS && EMG_SONGS[0]) || '' }, sw: RPK.sw || null, on: RPK_ON, m: RPK.m, miss: RPK.miss || [], busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
+/* ★[CON_TSTART_AUTO_1215 CEO 12/15 18:57 «콘솔 자동 연동 ①»] 개식 시각을 관리 정보의 예식 시간으로 자동 채운다 — 종전엔 디렉터가 손으로 넣었다(비우면 손으로 내보냄).
+     원천: adminDetail 의 계약정보 예식 시간(contractReq.weddingTime) → 없으면 임시고정 자리(hold.slot) · 관리 화면 «당일 콘솔»(rf + 관리자 로그인)일 때만 ·
+     칸이 비어 있을 때만 채운다(디렉터가 넣은 값 · «비우기»를 누른 뒤는 덮지 않음) · 이 기기에 rf 별로 적어 두어 끊긴 채 다시 열어도 같은 시각 · 고객 미리 듣기(GUEST)는 안 함 */
+var TSA = { done: false, cleared: false };
+function tsaKey(){ return 'me_con_tstart_' + (QS.get('rf') || ''); }
+function tsaOk(v){ v = String(v || '').slice(0, 5); return /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : ''; }
+function tsaFill(v, why){ var el = $('#tStart'); v = tsaOk(v); if (!el || !v || TSA.cleared || cur >= 0) return false; if (el.value) return false; el.value = v; TSA.done = true; try { el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} if (why !== 'quiet') { try { toast('개식 시각 ' + v + ' 채움'); } catch (e) {} } return true; }
+function tsaLoad(){ var code = QS.get('rf') || '', tok = ''; try { tok = localStorage.getItem('me_admin_token') || ''; } catch (e) {} if (GUEST || MODE === 'preview' || !code) return;
+  try { var keep = localStorage.getItem(tsaKey()); if (keep) tsaFill(keep, 'quiet'); } catch (e) {}   // 끊긴 채 다시 열어도
+  if (!tok) return;
+  fetch(RF_EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'adminCall', token: tok, fn: 'adminDetail', args: [code] }) })
+    .then(function(r){ return r.json(); }).then(function(d){ d = (d && d.result) || d; if (!d || !d.ok) return;
+      var v = tsaOk((d.contractReq && d.contractReq.weddingTime) || (d.hold && d.hold.slot) || ''); if (!v) return;
+      try { localStorage.setItem(tsaKey(), v); } catch (e) {}
+      tsaFill(v); }, function(){}); }
+(function(){ var b = $('#tClear'); if (b) b.addEventListener('click', function(){ TSA.cleared = true; }); })();   // «비우기»를 누르면 다시 채우지 않는다
+try { tsaLoad(); } catch (e) {}
+window.__tsa = function(){ return { v: ($('#tStart') || {}).value || '', done: TSA.done, cleared: TSA.cleared }; };   // 읽기 전용 · 검사(con-tstart-auto)가 본다
 /* ★★[CON_PRECHECK_1205 2026-12-05 6-0 · 2-0 18:27] 예식 전 점검 한 장 — 현장 판(MODE console · 고객 미리 듣기 아님) · 스위치 ?pck=1(꺼진 채 들어간다)
      «시작»(두 분 소리 받기 기다림이 끝난 뒤) → 이 화면 → «점검 끝 · 진행 화면으로»(보이는 줄이 모두 ✔) 또는 «점검 건너뛰기(기록 남음)» → 진행 화면
      ① 소리 받기 = 이 판이 받아 둘 소리(두 분 소리 · 입장 곡 · 예식 팩 나레이션)의 받은 수 · 못 받으면 «! n개 못 받음 [다시 받기]»
