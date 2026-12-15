@@ -32,11 +32,12 @@ if (!S1.guestVoice) S1.guestVoice = 'nar';   // 마이페이지 저장본은 콘
 const URL_S = Object.assign(JSON.parse(JSON.stringify(S1)), { meal: true, photoShare: true, photoNames: ['양가 전체'] });   // 관리 화면이 덧붙인 값(옮겨져야 한다)
 const S2 = JSON.parse(JSON.stringify(S1)); S2.on = Object.assign({}, S2.on, { song: 0 });   // 고객이 축가를 빼고 다시 저장
 const S1meta = Object.assign(JSON.parse(JSON.stringify(S1)), { savedAt: '2026-12-15T10:00:00Z', _ui: { tab: 3 } });
-async function open({ saved, extraQ = '', W = 1280, H = 800, guest = false }) {
+async function open({ saved, extraQ = '', W = 1280, H = 800, guest = false, gas = null }) {
   const ctx = await br.newContext({ viewport: { width: W, height: H } }), errs = [], calls = [];
   await ctx.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; try { localStorage.setItem('me_admin_token', 'test'); } catch (e) {} });
   await ctx.route('**/*', (rt) => { const u = rt.request().url(); if (u.startsWith(base)) return rt.continue();
     if (/script\.google\.com/.test(u)) { let q = {}; try { q = JSON.parse(rt.request().postData() || '{}'); } catch (e) {} calls.push(q.fn || q.action);
+      if (gas && q.fn === 'adminDetail') return gas(rt);
       const res = q.fn === 'adminDetail' ? { ok: true, mirror: { production: { ritualDraft: { _v: 3, S: saved } } } } : q.fn === 'adminRitualFiles' ? { ok: true, files: [], okMap: {}, sup: {} } : { ok: false, error: '시험' };
       return rt.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ result: res }) }); }
     return rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: '{}' }); });
@@ -73,6 +74,10 @@ try {
     await goClick(pg); const s = await st(pg); ok(`⑤ 디렉터가 칩으로 바꾼 것(${chips || '칩 없음'})은 «새 식순» 아님`, !!chips && !s.line && s.n > 0, { line: s.line, chips }); await ctx.close(); }
   { const { ctx, pg, errs, calls } = await open({ saved: S2, guest: true }); const s0 = await st(pg); await pg.click('#go').catch(() => {}); await pg.waitForTimeout(2500); const s = await st(pg);
     ok('⑥ 고객 화면(embed=1) — 최신 확인을 묻지 않고 · «새 식순» 줄 없음 · 화면 글에 «새 식순» 없음', !calls.includes('adminDetail') && !s.line && !/새 식순/.test(s.body) && !/새 식순/.test(s0.body), { calls, line: s.line }); ok('⑥ 고객 화면 쪽 오류 0', errs.length === 0, errs.slice(0, 3)); await ctx.close(); }
+  /* ⑧ [CON_FRESH_NOSTICK_1215 3-1 참고] 관리 서버가 실패(500)하거나 6초 넘게 늦으면 묻지 않고 그대로 시작 · 단추 글은 «시작»으로 돌아온다 */
+  for (const [nm, gas, ms] of [['실패(500)', (rt) => rt.fulfill({ status: 500, body: 'x' }), 2500], ['깨진 답', (rt) => rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"result":' }), 2500], ['처리 중 터짐(정상 JSON · 목소리 칸이 글로 못 바뀌는 값)', (rt) => rt.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ result: { ok: true, mirror: { production: { ritualDraft: { S: Object.assign({}, S1, { guestVoice: { toString: 1, valueOf: 1 } }) } } } } }) }), 2500], ['7초 늦음', (rt) => new Promise((r) => setTimeout(r, 7000)).then(() => rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, body: '{}' }).catch(() => {})), 8000]]) {
+    const { ctx, pg, errs } = await open({ saved: S2, gas }); await goClick(pg, ms); const s = await st(pg), go = await pg.evaluate(() => document.getElementById('go').textContent);
+    ok(`⑧ 관리 서버 ${nm} → 묻지 않고 그대로 시작(큐 ${s.n}) · 단추 «확인 중» 아님`, !s.line && s.n === N1 && !/확인 중/.test(go) && errs.length === 0, { line: s.line, n: s.n, go, errs: errs.slice(0, 2) }); await ctx.close(); }
 } finally { await br.close(); srv.close(); }
 console.log(fail ? `CON RIT FRESH FAIL ${fail}` : 'con-rit-fresh: ok');
 process.exit(fail ? 1 : 0);

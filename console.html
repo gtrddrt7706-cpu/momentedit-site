@@ -1268,7 +1268,7 @@ function rfFresh(){ var code = QS.get('rf') || '', tok = ''; try { tok = localSt
       var up = rd.S.up || {}, ch = rfKeys().filter(function(k){ return rfUpId(up, k) !== rfUpId(S.up, k); });
       var sel = ['guestVoice', 'entryVoice', 'pvVoice'].filter(function(f){ return String(rd.S[f] || '') !== String(S[f] || ''); });   // [CON_SEL_FRESH] 파일이 같아도 선택이 바뀌면 다른 줄이다
       return { keys: ch, up: up, sel: sel.length ? sel : null, rit: conRitNew(rd.S) }; },
-    function(){ clearTimeout(tm); return null; }); }
+    function(){ clearTimeout(tm); return null; }).catch(function(){ return null; }); }   // ★[CON_FRESH_NOSTICK_1215 3-1 참고] 답 처리 중 오류도 «답 없음»으로 — 시작 단추가 «확인 중…»에 멈추지 않고 그대로 시작
 /* ★★[CON_RIT_FRESH_1215 CEO 12/15 18:57 «콘솔 자동 연동» ②] «시작» 때 식순도 최신인지 본다 — 위 rfFresh 가 이미 묻는 최신 저장본(adminDetail · 관리 화면 «당일 콘솔»과 같은 원천)으로.
      비교는 글자가 아니라 엔진 결과(큐 순서 · 이름 · 글 · 소리 크기 · 사람 구간)끼리 — 저장 시각 같은 잔 값은 «새 식순»이 되지 않는다 · 디렉터가 칩으로 바꾼 것(S)은 비교에 넣지 않는다(주소 식순 S_URL 끼리)
      새 식순 = 관리 화면이 주소를 만드는 식 그대로: 저장본 S 를 그대로 · mc 는 지우고 · 관리 화면이 덧붙인 값(사회자 · 사진 · 식사 · 안내)은 지금 주소의 것을 옮긴다
