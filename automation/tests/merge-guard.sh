@@ -26527,3 +26527,5 @@ chk '\.lf-txt\.wt{min-height:0}\.lf-wtip{margin:10px 0 14px;text-align:left}' or
 chk '^\.mk-tribund{margin-top:12px}' order-preview.html 1
 chk 'TIP_GAP_1214' scripts/audit/walk-tip.mjs 1
 chk 'TIP_GAP_1214' scripts/audit/parent-word.mjs 1
+chk "\[PR_FIVE_QUIET_1215\]" .github/workflows/pr-five-check.yml 3   # [PR_FIVE_QUIET_1215] 댓글 대신 커밋 상태(CEO 12/15 21:28 «댓글 끄기» · 대표님 메일)
+nochk "createComment\|updateComment" .github/workflows/pr-five-check.yml   # [PR_FIVE_QUIET_1215] PR 댓글 다시 쓰지 않기(메일 감)
