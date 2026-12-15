@@ -260,7 +260,7 @@ ok('[CANDLE_NAME_1019 · PV_OUT_OFF_1122] 식전 영상 끝(GO) → 곡 6초 뜸
   const old = Object.keys(D.COURSES).filter((k) => !D.COURSES[k].open).every((k) => C.build({ course: k }, { mode: 'console' }).cues.every((c) => c.slug !== 'bridge-b14-candle-name'));
   /* ★[PV_OUT_OFF_1122 대표님 11/22 17:33] 옛 기대(NARR_GO ⑤ «영상 뒤 263 없음 · 여는 말 3초») 은퇴 — 영상 뒤는 늘 263(GO · 곡 6초 뜸 · 말 아래) → 여는 말 사슬 1.2초 · 261 은 RETIRED */
   const r3 = C.build({ course: 'open', on: { candle: 1 }, narEx: { candle: 1 } }, { mode: 'console' }), b3 = r3.cues.find((c) => c.slug === 'bridge-b14-candle-name') || {};
-  return i > 0 && s.indexOf('narr-prevideo-out') < 0 && r.cues[i - 1].k === 'prevideo' && b.fire === 'manual' && b.goLeadMs === 6000 && b.leadDb != null && /^narr-candle-in-/.test(n.slug || '') && n.gapMs === 1200 && n.fire === 'chain' && b3.k === 'candle' && b3.text === '먼저 오늘의 성스러운 예식을 위하여 축복의 촛불을 밝히는 순서가 있겠습니다.' /* [SRC_ALL_1023 검토 144-2] 자료 RR 그대로 */ && skip && old; })());
+  return i > 0 && s.indexOf('narr-prevideo-out') < 0 && r.cues[i - 1].k === 'prevideo' && b.fire === 'manual' && b.goLeadMs === 6000 && b.leadDb != null && /^narr-candle-in-/.test(n.slug || '') && n.gapMs === 1200 && n.fire === 'chain' && b3.k === 'candle' && b3.text === '먼저, 화촉점화 순서가 있겠습니다.' /* [NARR_PICK_1215] 263 대표님 고른 판 */ /* [SRC_ALL_1023 검토 144-2] 자료 RR 그대로 */ && skip && old; })());
 /* ★★[GUEST_WELCOME_191 검토 191] 새 코스 나레이션 판 하객 맞이 — ① 입장 때(손으로 · 2분마다 · 하객 안내 날 사진 줄 298) ② 10분 전(본식 길이 · 식사 경로) ③ 5분 전 03 ± 온라인 ④ 1분 전 315 ± 온라인 · 5분 전 사진 올리기(264 · 84)는 걷었다 · 옛 코스는 종전대로 */
 ok('[GUEST_WELCOME_191 · PHOTO_ALWAYS_NI02] 하객 맞이 판 — 입장 때는 늘 298(사진 올리기 줄 · 하객 안내를 끈 예외 예식도) · 264 · 84 는 하객 맞이에서 안 튼다 · 입장 때는 2분마다(repeatMs) · 옛 코스는 종전대로(1분 전 뒤 84)', (() => {
   const s = (o) => slugs(Object.assign({ course: 'open', on: {} }, o));
@@ -615,7 +615,7 @@ ok('[YUKWAE_MODERN_1024 · QUALITY_REVIEW_1024] 유쾌 120 · 122 · 85 = 요즘
   const t = (id) => (w.RITUAL_REF.rows.filter((r) => r.id === id)[0] || {}).text || '';
   const old = /주시길 바랍니다|간혹 .*하는데|너무나도 좋을 것 같습니다|사랑의 이름으로|확인해 봐 주십시오/;
   return N[1] === '십 분 뒤 예식이 시작됩니다. 오늘은 자연스러운 모습을 사진으로 남기니, 여러분도 곁에서 마음껏 담아 주세요.' && N[3] === '잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.'   /* ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15] 안내 = 문정 · 대표님 FINAL2 11/14 확정 글 120 «사진으로» 뺌 · 85 · 48 새 글 */
-    && /'narr-photo-send': '찍어 주신 사진은 모바일 청첩장의 하객 안내에서 사진 올리기로 보내 주시면, 신랑 신부에게 바로 전해져요\.'/.test(X) && /'online-3-welcome': '화면으로 함께해 주신 여러분, 반갑고 고맙습니다\.'/.test(X)
+    && /'narr-photo-send': '찍어 주신 사진은 모바일 청첩장의 하객 안내에서 사진 올리기로 보내 주시면, 신랑 신부에게 바로 전해져요\.'/.test(X) && /'online-3-welcome': '화면으로, 마음으로 함께해 주신 여러분, 고맙습니다\.'/.test(X)
     && /\['유쾌하게',\["귀한 걸음 해 주신 여러분, 고맙습니다\. 오늘 모든 안내는 저희가 미리 준비한 목소리로 진행됩니다\.",\s*"십 분 뒤 저희의 결혼식이 시작됩니다\./.test(B)
     && ![N[0], N[1], N[3]].some((x) => old.test(x)) && /^각자의 길을 걸어온 저희가/.test(D.ENTRY.A.self) && t('717_toast-groom') === '멋지게 잘 살겠습니다!' /* [NO_FORCED_JOKE_1024] 163 의 717 바꾸기는 걷었다 */; })());
 /* ★★[REF_GUIDED_1024 검토 163] 실제 자료가 없는 자리 = 베스트 실제 대사의 낱말을 빌려 다듬은 글 · 출처 줄은 «빌린 대사» */

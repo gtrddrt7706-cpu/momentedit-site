@@ -117,7 +117,7 @@
   "03_guest-3-5min": -3.0,
   "315_guest-w-1m": -3.6,
   "316_guest-w-1m-online": -3.1,
-  "48_online-3-welcome": -3.4,
+  "48_online-3-welcome": -4.56,
   "263_bridge-b14-candle-name": -2.4,
   "153_narr-candle-in-mothers-ex4": 0.78,
   "05_entry-A": -2.4,
@@ -133,6 +133,7 @@
   "270_narr-declare-in-friend-bmom": -2.3,
   "285_bridge-b9-declare-seat-end-gmom": -2.4,
   "286_bridge-b9-declare-seat-end-bmom": -2.6,
-  "358_bless-one-gf": -2.4
+  "358_bless-one-gf": -2.4,
+  "138_narr-candle-bow": 1.2
  }
 }
