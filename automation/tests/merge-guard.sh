@@ -16579,7 +16579,7 @@ chk 'CANDLE_FOUR_OFF_1019' order-preview.html 1
 chk 'CANDLE_FOUR_OFF_1019' api/_ritual-kb.js 1
 nochk "\['parents', '양가 부모님 네 분'\]" assets/ritual-open.js
 chk 'CANDLE_NAME_1019' assets/ritual-cue.js 4
-chk "candleName: '먼저 오늘의 성스러운 예식을 위하여 축복의 촛불을 밝히는 순서가 있겠습니다.'" assets/ritual-open.js 1   # ★[SRC_ALL_1023 검토 144] 자료집 글로만(옛 핀 «candleName: '이어서, 화촉 점화가 있겠습니다.'…») · 자료 RR
+chk "candleName: '먼저, 화촉점화 순서가 있겠습니다.'" assets/ritual-open.js 1   # ★[NARR_PICK_1215] 263 = 대표님 12/13 고른 판 P0164(글 = 소리) · ★[SRC_ALL_1023 검토 144] 자료집 글로만(옛 핀 «candleName: '이어서, 화촉 점화가 있겠습니다.'…») · 자료 RR
 chk 'OPEN_GAP_CHIP_1019' assets/ritual-cue.js 1
 chk 'OPEN_GAP_CHIP_1019' scripts/check-ritual-cue.js 1
 chk 'PHOTO_UP_1019' assets/ritual-cue.js 6
@@ -20452,7 +20452,7 @@ chk 'LINE_R1_1014' assets/ritual-story.js 5   # [CANDLE_FOUR_OFF_1019] 네 분 �
 chk 'LINE_R1_1014' scripts/audit/open-course.mjs 2
 chk 'LINE_R1_1014' scripts/audit/ghi-polish.mjs 1
 chk '"잠시 후 신랑 신부의 결혼식이 시작됩니다. 오늘의 모습은 사진과 영상으로 마음껏 남겨, 두 사람에게 선물해 주세요."' assets/ritual-data.js 1   # ★[REVIEW31_1023 검토 157-1] 01 · 02 = G4 표 2 «다정» 판 · [GUEST_TRIM_1019] 셋째 문장을 걷어 받은 녹음 글로   # ★[AI_FIRST_PERSON_1018] 두 분 판은 1인칭   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «저희 예식이 십 분 뒤에 시작됩니다. 오늘의 순간은 자연스러운…»   # [GUEST_FLESH_1019] 셋째 문장을 붙였다   # ★[SRC_ALL_1023 검토 144] 자료집 글로만(옛 핀 «오늘 하루는 자연스러운…»)  # ★[REVIEW33_1023 검토 159] 실제 자료 글로 바뀜(옛 핀 글 이 줄에 있었음)   # [MODERN_WORDS_1024 검토 164] 새 글   # ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15 «핀을 새 글로»] 대표님 FINAL2 11/14 확정 문정 글 — 옛 «"잠시 후 신랑 신부의 결혼식이 진행될 예정입니다. 오늘 하루의 자연스러…» # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «02 "잠시 후 신랑 신부의 결혼식이 시작됩니다. 오늘 하루의 자연스러운 모습…»
-chk '"시작 오 분 전입니다."' assets/ritual-data.js 2   # [GUEST_FLESH_1019] 둘째 문장(입장 준비)을 붙였다 · 첫 문장은 그대로   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «저희 예식까지 오 분 남았습니다.…»   # ★[REVIEW26_1023 검토 150] 옛 핀 «chk '"시작 오 분 전입니다. ' assets/ritual-data.»
+chk '"시작 오 분 전입니다.' assets/ritual-data.js 2   # [NARR_PICK_1215] 03 나레이션 글이 둘째 문장까지(대표님 고른 판) · [GUEST_FLESH_1019] 둘째 문장(입장 준비)을 붙였다 · 첫 문장은 그대로   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «저희 예식까지 오 분 남았습니다.…»   # ★[REVIEW26_1023 검토 150] 옛 핀 «chk '"시작 오 분 전입니다. ' assets/ritual-data.»
 nochk '저희가 들어갈 때, 따로 일어서실 것 없습니다' assets/ritual-data.js
 nochk '저희가 들어갈 때, 따로 일어서실 것 없습니다' order-preview.html 1   # 남는 한 줄 = EX_OLD_1006(옛 글)
 nochk '이제 자리를 잡아 주시면 감사하겠습니다' assets/ritual-data.js

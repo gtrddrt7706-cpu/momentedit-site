@@ -68,9 +68,9 @@
    "cond": "기본 · 새 코스 전체 켬",
    "cond_src": "engine",
    "order": 3,
-   "text": "시작 오 분 전입니다.",
+   "text": "시작 오 분 전입니다. 편안한 마음으로, 잠시만 기다려 주세요.",
    "file": "assets/audio/narration/03_guest-3-5min.mp3",
-   "sha256": "3d45b24b6c1eb22943a5828664e43b84c67e374affcbfa80100269634a5fdc16",
+   "sha256": "04e6063f548c0e5d6c17e0e0f8f33fcf11cfb55826c266c4cc145a4e4ee1face",
    "src": [
     "assets/audio/_src/03_guest-3-5min/0.flac"
    ],
@@ -78,13 +78,19 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "P0170 · 3d45b24b6c1e · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:43 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__03_guest-3-5min",
+   "picked": "P0154 · 04e6063f548c · 대표님 12/13 비교표 고름 · 글 둘째 문장까지 · 1-8 · docs 13008df | P0170 · 3d45b24b6c1e · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:43 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__03_guest-3-5min",
    "past": [
     {
      "sha256": "212fdaff1aa838c843f765b7393196a7f3cfb36bf72df168c303ccdf09616f0a",
      "text": "시작 오 분 전입니다.",
      "picked": "확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:43 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__03_guest-3-5min",
      "until": "2026-12-13"
+    },
+    {
+     "sha256": "3d45b24b6c1eb22943a5828664e43b84c67e374affcbfa80100269634a5fdc16",
+     "text": "시작 오 분 전입니다.",
+     "picked": "P0170 · 3d45b24b6c1e · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:43 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__03_guest-3-5min",
+     "until": "2026-12-15"
     }
    ]
   },
@@ -695,23 +701,29 @@
    "cond": "온라인 참석 · open 예시 2",
    "cond_src": "engine",
    "order": 5,
-   "text": "화면으로 함께해 주신 여러분, 반갑고 고맙습니다.",
+   "text": "화면으로, 마음으로 함께해 주신 여러분, 고맙습니다.",
    "file": "assets/audio/narration/48_online-3-welcome.mp3",
-   "sha256": "e8646b1068e448d54005480682d7c499830dc0d2aab8de4466e1bfeaffdd71ce",
+   "sha256": "0bc5c18ff1354b1e713fa01955c720928d951dd59a7fb3be44c3428cf288d205",
    "src": [
     "assets/audio/_src/48_online-3-welcome/0.flac"
    ],
-   "voice": "문정",
+   "voice": "우성",
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "P0170 · e8646b1068e4 · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__48_online-3-welcome",
+   "picked": "P0071 · 0bc5c18ff135 · 대표님 11/30 고른 판(우성 11/28 audio_31) · CEO 12/15 19:49 «그대로» · 0-D 19:52 측정 깨끗 · 1-8 · docs 13008df | P0170 · e8646b1068e4 · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__48_online-3-welcome",
    "past": [
     {
      "sha256": "9706d7991740a31b2d3fddde544a85d1e6bf50526e3d6a6d87f96e975512552e",
      "text": "화면으로 함께해 주신 여러분, 반갑고 고맙습니다.",
      "picked": "확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__48_online-3-welcome",
      "until": "2026-12-13"
+    },
+    {
+     "sha256": "e8646b1068e448d54005480682d7c499830dc0d2aab8de4466e1bfeaffdd71ce",
+     "text": "화면으로 함께해 주신 여러분, 반갑고 고맙습니다.",
+     "picked": "P0170 · e8646b1068e4 · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__48_online-3-welcome",
+     "until": "2026-12-15"
     }
    ]
   },
@@ -1091,7 +1103,7 @@
    "order": null,
    "text": "예식에 앞서 두 사람이 준비한 영상을 함께 보겠습니다.",
    "file": "assets/audio/narration/130_narr-prevideo-in-ex4.mp3",
-   "sha256": "0c0c9d1aeb39c52a4d189a35ca1e86ea468f7bd3674be8e162ede17173545a53",
+   "sha256": "e396828b4d9f7fdb2625486fad01dafad0c045c638fe202a4eef4f0f682398a2",
    "src": [
     "assets/audio/_src/130_narr-prevideo-in-ex4/0.flac"
    ],
@@ -1099,13 +1111,19 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "P0170 · 0c0c9d1aeb39 · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__130_narr-prevideo-in-ex4",
+   "picked": "P0246 · e396828b4d9f · 대표님 12/14 22:5x 느린 1판 · 1-8 · docs 13008df | P0170 · 0c0c9d1aeb39 · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__130_narr-prevideo-in-ex4",
    "past": [
     {
      "sha256": "d83f141284ac1e6aeab60c1ea9215db22bfd3564585b3c9cbb54768ac0e7765f",
      "text": "예식에 앞서 두 사람이 준비한 영상을 함께 보겠습니다.",
      "picked": "확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__130_narr-prevideo-in-ex4",
      "until": "2026-12-13"
+    },
+    {
+     "sha256": "0c0c9d1aeb39c52a4d189a35ca1e86ea468f7bd3674be8e162ede17173545a53",
+     "text": "예식에 앞서 두 사람이 준비한 영상을 함께 보겠습니다.",
+     "picked": "P0170 · 0c0c9d1aeb39 · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 2026-11-30 08:45 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o2__130_narr-prevideo-in-ex4",
+     "until": "2026-12-15"
     }
    ]
   },
@@ -1258,7 +1276,7 @@
    "order": 10,
    "text": "이제 그간의 노고와 앞으로의 존경을 담아, 서로 인사하시겠습니다. 양가 어머님, 맞절. 이어서, 하객 여러분께 인사. 이제 두 분께서는 자리에 착석해 주시기 바랍니다.",
    "file": "assets/audio/narration/138_narr-candle-bow.mp3",
-   "sha256": "24633fcf2ee1fd203238978b1533de12d570d921d9bbea2870fbfec48f9ce4ce",
+   "sha256": "8254ef29dbbc0f92f5711cdf5b2959ccd8ba55356ca7b5c0fd539566912a7a95",
    "src": [
     "assets/audio/_src/138_narr-candle-bow/0.flac",
     "assets/audio/_src/138_narr-candle-bow/1.flac",
@@ -1268,7 +1286,7 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "P0125 · 24633fcf2ee1 · 대표님 12/13 문장마다 고름 → 이어 붙인 판 «ynno» «좋아»(새 판 ⓪①② + 예전 판 ③ · 원장 P0121 ~ P0125 · 원본 ae2db256111c · 앞뒤 쉼 0.30/0.40 맞춤 · 1-8) | 확정 · 미반영(우성 6.70 확정판 6.74 · XLmS WS_670_2 · 11/30 18:19 · 사이트 = 옛 판 · 0-D 12/05 대조) | 다시 · 2026-11-30 08:48 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__138_narr-candle-bow",
+   "picked": "P0240 · 8254ef29dbbc · 138 크기만 +1.2 dB(0-D 12/13 밤 대조 · 20:52 규칙) · 1-8 · docs 13008df | P0125 · 24633fcf2ee1 · 대표님 12/13 문장마다 고름 → 이어 붙인 판 «ynno» «좋아»(새 판 ⓪①② + 예전 판 ③ · 원장 P0121 ~ P0125 · 원본 ae2db256111c · 앞뒤 쉼 0.30/0.40 맞춤 · 1-8) | 확정 · 미반영(우성 6.70 확정판 6.74 · XLmS WS_670_2 · 11/30 18:19 · 사이트 = 옛 판 · 0-D 12/05 대조) | 다시 · 2026-11-30 08:48 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__138_narr-candle-bow",
    "past": [
     {
      "sha256": "8f58c16ffda0c87d036c9ab94b744473daf88ea1baabefdc6633dc2011ff9186",
@@ -1281,6 +1299,12 @@
      "text": "이제 그간의 노고와 앞으로의 존경을 담아, 서로 인사하시겠습니다. 양가 어머님, 맞절. 이어서, 하객 여러분께 인사. 고맙습니다. 자리로 돌아가셔도 좋습니다.",
      "picked": "P0125 · 24633fcf2ee1 · 대표님 12/13 문장마다 고름 → 이어 붙인 판 «ynno» «좋아»(새 판 ⓪①② + 예전 판 ③ · 원장 P0121 ~ P0125 · 원본 ae2db256111c · 앞뒤 쉼 0.30/0.40 맞춤 · 1-8) | 확정 · 미반영(우성 6.70 확정판 6.74 · XLmS WS_670_2 · 11/30 18:19 · 사이트 = 옛 판 · 0-D 12/05 대조) | 다시 · 2026-11-30 08:48 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__138_narr-candle-bow",
      "until": "2026-12-13"
+    },
+    {
+     "sha256": "24633fcf2ee1fd203238978b1533de12d570d921d9bbea2870fbfec48f9ce4ce",
+     "text": "이제 그간의 노고와 앞으로의 존경을 담아, 서로 인사하시겠습니다. 양가 어머님, 맞절. 이어서, 하객 여러분께 인사. 이제 두 분께서는 자리에 착석해 주시기 바랍니다.",
+     "picked": "P0125 · 24633fcf2ee1 · 대표님 12/13 문장마다 고름 → 이어 붙인 판 «ynno» «좋아»(새 판 ⓪①② + 예전 판 ③ · 원장 P0121 ~ P0125 · 원본 ae2db256111c · 앞뒤 쉼 0.30/0.40 맞춤 · 1-8) | 확정 · 미반영(우성 6.70 확정판 6.74 · XLmS WS_670_2 · 11/30 18:19 · 사이트 = 옛 판 · 0-D 12/05 대조) | 다시 · 2026-11-30 08:48 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__138_narr-candle-bow",
+     "until": "2026-12-14"
     }
    ]
   },
@@ -2217,7 +2241,7 @@
    "order": 33,
    "text": "다음은 양가 부모님께 감사의 인사를 드리는 순서입니다.",
    "file": "assets/audio/narration/179_narr-tribute-name-ex2.mp3",
-   "sha256": "bc1fe4fa07f98c129b27daf665d8c3d831fcf69f35c9a3a89926846e54f89264",
+   "sha256": "fdd9c5172130a623662ef7ebb5fcd0fea4f70a39b61dbcf760334ffdd9b702d4",
    "src": [
     "assets/audio/_src/179_narr-tribute-name-ex2/0.flac"
    ],
@@ -2225,13 +2249,19 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "P0169 · bc1fe4fa07f9 · 크기 · 앞 쉼 고침(CEO 12/13 20:52 · 대표님 20:50 승인 «말투가 달라지는 게 아니니» · 듣기 없이 0-D 확인으로 반영 · #2052 · 1-8) | 다시 · 2026-11-13 18:40 · 다시 — 문장 «다음은 양가 부모님께 감사의 인사를 드리는 순서입니다.» · https://claude.ai/artifact/4gCax5vScaoTDa6DDE82uG line/s223",
+   "picked": "P0244 · fdd9c5172130 · 대표님 12/14 22:44 «오늘 1판» e14_179_1(받은 판 fe99353b8783 · 앞뒤 무음만 맞춤) · 1-8 · docs 13008df | P0169 · bc1fe4fa07f9 · 크기 · 앞 쉼 고침(CEO 12/13 20:52 · 대표님 20:50 승인 «말투가 달라지는 게 아니니» · 듣기 없이 0-D 확인으로 반영 · #2052 · 1-8) | 다시 · 2026-11-13 18:40 · 다시 — 문장 «다음은 양가 부모님께 감사의 인사를 드리는 순서입니다.» · https://claude.ai/artifact/4gCax5vScaoTDa6DDE82uG line/s223",
    "past": [
     {
      "sha256": "61f3fc5c9ec26a811966d596fda0c12639c0b615fb6b7c9bcddda05dc7672d03",
      "text": "다음은 양가 부모님께 감사의 인사를 드리는 순서입니다.",
      "picked": "다시 · 2026-11-13 18:40 · 다시 — 문장 «다음은 양가 부모님께 감사의 인사를 드리는 순서입니다.» · https://claude.ai/artifact/4gCax5vScaoTDa6DDE82uG line/s223",
      "until": "2026-12-13"
+    },
+    {
+     "sha256": "bc1fe4fa07f98c129b27daf665d8c3d831fcf69f35c9a3a89926846e54f89264",
+     "text": "다음은 양가 부모님께 감사의 인사를 드리는 순서입니다.",
+     "picked": "P0169 · bc1fe4fa07f9 · 크기 · 앞 쉼 고침(CEO 12/13 20:52 · 대표님 20:50 승인 «말투가 달라지는 게 아니니» · 듣기 없이 0-D 확인으로 반영 · #2052 · 1-8) | 다시 · 2026-11-13 18:40 · 다시 — 문장 «다음은 양가 부모님께 감사의 인사를 드리는 순서입니다.» · https://claude.ai/artifact/4gCax5vScaoTDa6DDE82uG line/s223",
+     "until": "2026-12-14"
     }
    ]
   },
@@ -4119,7 +4149,7 @@
    "order": 36,
    "text": "부모님께서는 두 사람을 따뜻하게 안아 주시기 바랍니다.",
    "file": "assets/audio/narration/256_tribute-hug.mp3",
-   "sha256": "fbaee4c081bd5a6902daa8840b976e04856c123e3316a6f53a98254d4c8fd68d",
+   "sha256": "3d8457f9f722e077e6e1e2e5f4d901f9f7d04a49763a24bc1fb7729b9e3d0673",
    "src": [
     "assets/audio/_src/256_tribute-hug/0.flac"
    ],
@@ -4127,13 +4157,19 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "P0170 · fbaee4c081bd · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 2026-11-30 09:05 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/3__NEW_after256",
+   "picked": "P0162 · 3d8457f9f722 · 대표님 12/13 비교표 고름 · 1-8 · docs 13008df | P0170 · fbaee4c081bd · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 2026-11-30 09:05 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/3__NEW_after256",
    "past": [
     {
      "sha256": "802b88db96f40a2bf0506927cb36db0b9d51884be1f043fe217efe21f0ad77e4",
      "text": "부모님께서는 두 사람을 따뜻하게 안아 주시기 바랍니다.",
      "picked": "확정 · 2026-11-30 09:05 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/3__NEW_after256",
      "until": "2026-12-13"
+    },
+    {
+     "sha256": "fbaee4c081bd5a6902daa8840b976e04856c123e3316a6f53a98254d4c8fd68d",
+     "text": "부모님께서는 두 사람을 따뜻하게 안아 주시기 바랍니다.",
+     "picked": "P0170 · fbaee4c081bd · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 2026-11-30 09:05 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/3__NEW_after256",
+     "until": "2026-12-15"
     }
    ]
   },
@@ -4254,9 +4290,9 @@
    "cond": "기본 · 새 코스 전체 켬",
    "cond_src": "engine",
    "order": 7,
-   "text": "먼저 오늘의 성스러운 예식을 위하여 축복의 촛불을 밝히는 순서가 있겠습니다.",
+   "text": "먼저, 화촉점화 순서가 있겠습니다.",
    "file": "assets/audio/narration/263_bridge-b14-candle-name.mp3",
-   "sha256": "99e86834f4e1ac3f8c6e05e931a1f29cfa7d725c49bb37e535fec0be1266c489",
+   "sha256": "0192d2ee56eb5de03b5702746a787e1e985b576b23f5ba2194e1ff67651654ac",
    "src": [
     "assets/audio/_src/263_bridge-b14-candle-name/0.flac"
    ],
@@ -4264,13 +4300,19 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "P0170 · 99e86834f4e1 · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:47 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__263_bridge-b14-candle-name",
+   "picked": "P0164 · 0192d2ee56eb · 대표님 12/13 비교표 고름 · 글 «먼저, 화촉점화 순서가 있겠습니다.» · 1-8 · docs 13008df | P0170 · 99e86834f4e1 · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:47 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__263_bridge-b14-candle-name",
    "past": [
     {
      "sha256": "cb9c1f6b564baaf65d45e314cf719481d4f1c2bc4cd9d39ff590d64ea2ec911d",
      "text": "먼저 오늘의 성스러운 예식을 위하여 축복의 촛불을 밝히는 순서가 있겠습니다.",
      "picked": "확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:47 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__263_bridge-b14-candle-name",
      "until": "2026-12-13"
+    },
+    {
+     "sha256": "99e86834f4e1ac3f8c6e05e931a1f29cfa7d725c49bb37e535fec0be1266c489",
+     "text": "먼저 오늘의 성스러운 예식을 위하여 축복의 촛불을 밝히는 순서가 있겠습니다.",
+     "picked": "P0170 · 99e86834f4e1 · 남은 24줄 크기 맞춤(CEO 12/13 20:51 · 20:52 규칙 · 0-D 확인 · #2057 · 1-8) | 확정 · 미반영(사이트 = 옛 판 · 글 · 소리 둘 다 · 0-D 12/05 대조 · 원본 찾는 중 → 1-1) | 확정 · 2026-11-30 08:47 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/1__263_bridge-b14-candle-name",
+     "until": "2026-12-15"
     }
    ]
   },
@@ -5025,9 +5067,9 @@
    "cond": "기본 · 새 코스 전체 켬",
    "cond_src": "engine",
    "order": 2,
-   "text": "하객 여러분, 십 분 뒤 예식이 시작됩니다. 예식은 이십 분쯤 이어지고, 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다. 안내된 자리에 앉아 기다려 주세요.",
+   "text": "하객 여러분, 십 분 뒤 예식이 시작됩니다. 예식은 이십 분쯤 이어지고, 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다.",
    "file": "assets/audio/narration/309_guest-w-10m-n20.mp3",
-   "sha256": "3e1c265cafb755ec150750b4a56e7ce36a2f9d9e43d09a81e296c7b83e0e9580",
+   "sha256": "f9208f731fa41f6f72e13dc35c70dbf2a05c44253cb716e5046d8a74f3ba3691",
    "src": [
     "assets/audio/_src/309_guest-w-10m-n20/0.flac",
     "assets/audio/_src/309_guest-w-10m-n20/1.flac",
@@ -5037,8 +5079,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "다시 · 2026-12-05 17:56 · 다시 — 메모 «속도가 좀달라 일반적으로 다시녹음»(판 ver ad189ac2) · https://claude.ai/artifact/8fFNFqqXJMbyGTqenpspVW marks/r1_309",
-   "past": [],
+   "picked": "P0253 · f9208f731fa4 · 대표님 12/14 22:39 새 1판(글 ㉰) · 1-8 · docs 13008df | 다시 · 2026-12-05 17:56 · 다시 — 메모 «속도가 좀달라 일반적으로 다시녹음»(판 ver ad189ac2) · https://claude.ai/artifact/8fFNFqqXJMbyGTqenpspVW marks/r1_309",
+   "past": [
+    {
+     "sha256": "3e1c265cafb755ec150750b4a56e7ce36a2f9d9e43d09a81e296c7b83e0e9580",
+     "text": "하객 여러분, 십 분 뒤 예식이 시작됩니다. 예식은 이십 분쯤 이어지고, 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다. 안내된 자리에 앉아 기다려 주세요.",
+     "picked": "다시 · 2026-12-05 17:56 · 다시 — 메모 «속도가 좀달라 일반적으로 다시녹음»(판 ver ad189ac2) · https://claude.ai/artifact/8fFNFqqXJMbyGTqenpspVW marks/r1_309",
+     "until": "2026-12-15"
+    }
+   ],
    "check": {
     "why": "소리 ≠ 사이트 글 후보 — #1927(J-1129-177) 11/24 FINAL_LINES 글로 녹음 · 사이트 글은 그대로",
     "judge": "사이트 글이 나중 결정 — 소리를 다시",
@@ -5313,7 +5362,7 @@
    "order": 2,
    "text": "하객 여러분, 십 분 뒤 예식이 시작됩니다. 예식은 이십 분쯤 이어지고, 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다. 예식 뒤 식사 장소는 모바일 청첩장의 하객 안내에서 확인하실 수 있습니다. 자리에 앉아 잠시만 기다려 주세요.",
    "file": "assets/audio/narration/347_guest-w-10m-n20-meal.mp3",
-   "sha256": "72e5219c1c7e126cfff228d334bcf0e344ac2b899fec23a1198b70e1c3bd8cb8",
+   "sha256": "79cb20d1e3d70979c3b352f18adb15c05b8e668687be66c1d96dd99492bca9d3",
    "src": [
     "assets/audio/_src/347_guest-w-10m-n20-meal/0.flac",
     "assets/audio/_src/347_guest-w-10m-n20-meal/1.flac",
@@ -5324,8 +5373,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "다시 · 2026-12-05 17:57 · 다시 — 메모 «속도가 좀달라 일반적으로 다시녹음»(판 ver e9a58e30) · https://claude.ai/artifact/8fFNFqqXJMbyGTqenpspVW marks/r1_347",
-   "past": []
+   "picked": "P0155 · 79cb20d1e3d7 · 대표님 12/13 비교표 고름 · 1-8 · docs 13008df | 다시 · 2026-12-05 17:57 · 다시 — 메모 «속도가 좀달라 일반적으로 다시녹음»(판 ver e9a58e30) · https://claude.ai/artifact/8fFNFqqXJMbyGTqenpspVW marks/r1_347",
+   "past": [
+    {
+     "sha256": "72e5219c1c7e126cfff228d334bcf0e344ac2b899fec23a1198b70e1c3bd8cb8",
+     "text": "하객 여러분, 십 분 뒤 예식이 시작됩니다. 예식은 이십 분쯤 이어지고, 마친 뒤에는 다 함께 단체 사진 한 장을 찍습니다. 예식 뒤 식사 장소는 모바일 청첩장의 하객 안내에서 확인하실 수 있습니다. 자리에 앉아 잠시만 기다려 주세요.",
+     "picked": "다시 · 2026-12-05 17:57 · 다시 — 메모 «속도가 좀달라 일반적으로 다시녹음»(판 ver e9a58e30) · https://claude.ai/artifact/8fFNFqqXJMbyGTqenpspVW marks/r1_347",
+     "until": "2026-12-15"
+    }
+   ]
   },
   {
    "no": 348,
@@ -5743,7 +5799,7 @@
    "order": null,
    "text": "먼저, 신부 아버님의 따뜻한 덕담 말씀 듣겠습니다.",
    "file": "assets/audio/narration/363_bless-first-bf.mp3",
-   "sha256": "eca34b69fadff5978055bfc7143a4c17211dc062866a28667cd1675e74fc45f5",
+   "sha256": "e5ef79b7057e6666ccc6dd4c3ae869cfdf629911abebf290e4ffb28b5bbeee97",
    "src": [
     "assets/audio/_src/363_bless-first-bf/0.flac"
    ],
@@ -5751,8 +5807,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "다시 · 2026-11-30 09:00 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__NEW_91",
-   "past": []
+   "picked": "P0157 · e5ef79b7057e · 대표님 12/13 비교표 고름 · «먼저» · 1-8 · docs 13008df | 다시 · 2026-11-30 09:00 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__NEW_91",
+   "past": [
+    {
+     "sha256": "eca34b69fadff5978055bfc7143a4c17211dc062866a28667cd1675e74fc45f5",
+     "text": "먼저, 신부 아버님의 따뜻한 덕담 말씀 듣겠습니다.",
+     "picked": "다시 · 2026-11-30 09:00 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__NEW_91",
+     "until": "2026-12-15"
+    }
+   ]
   },
   {
    "no": 364,
@@ -5763,7 +5826,7 @@
    "order": null,
    "text": "먼저, 신랑 어머님의 따뜻한 덕담 말씀 듣겠습니다.",
    "file": "assets/audio/narration/364_bless-first-gm.mp3",
-   "sha256": "ec516251dd68bfbc5b2e1f294e1dc1f62e73c77d813429e303f24076cd84a787",
+   "sha256": "ddb109294e6a1df65e87cd91a02f521f29db422531d7677d0bfa2909efd67ef9",
    "src": [
     "assets/audio/_src/364_bless-first-gm/0.flac"
    ],
@@ -5771,8 +5834,15 @@
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "다시 · 2026-11-30 09:00 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__NEW_92",
-   "past": []
+   "picked": "P0158 · ddb109294e6a · 대표님 12/13 비교표 고름 · «먼저» · 1-8 · docs 13008df | 다시 · 2026-11-30 09:00 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__NEW_92",
+   "past": [
+    {
+     "sha256": "ec516251dd68bfbc5b2e1f294e1dc1f62e73c77d813429e303f24076cd84a787",
+     "text": "먼저, 신랑 어머님의 따뜻한 덕담 말씀 듣겠습니다.",
+     "picked": "다시 · 2026-11-30 09:00 · 다시 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o7__NEW_92",
+     "until": "2026-12-15"
+    }
+   ]
   },
   {
    "no": 365,
@@ -6319,16 +6389,23 @@
    "cond": "온라인 참석",
    "cond_src": "engine",
    "order": 5,
-   "text": "오늘 두 사람을 축복해 주시기 위하여 현장에 자리해 주신 하객분들과, 온라인으로 함께해 주시는 분들께 양가를 대표하여 감사의 말씀을 드립니다. 오늘 예식은 하객 여러분께서 증인이 되어 주시는, 주례 없는 결혼식으로 진행됩니다. 지금부터 신랑과 신부의 예식을 여러분의 박수로 시작하겠습니다!",
+   "text": "오래 기다리셨습니다. 현장과 온라인으로 함께해 주신 여러분께, 양가를 대신해 깊이 감사드립니다. 오늘은 주례 선생님을 따로 모시지 않고, 함께해 주신 모든 분이, 주례이자 사랑의 증인이 되어 주십니다. 그런 만큼, 지금부터 신랑과 신부의 예식을, 여러분의 큰 박수로 시작하겠습니다!",
    "file": "assets/audio/narration/385_narr-open-online.mp3",
-   "sha256": "81d33ea7287840135bf1368bb479daea411db69f55282b5c518dde5aea9b6297",
+   "sha256": "28202c6a08b8554d5cd06d1eca908bbb5d251653311c5dfaed08783ec2dda950",
    "src": [],
    "voice": "우성",
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 18:22 · «추천대로» — 처음 말투 «힘차게» 그대로 · 온라인 개식 385 그대로 · «담백하게» 판 녹음 안 함 · operations/결정_대장.md:76",
-   "past": []
+   "picked": "P0250 · 28202c6a08b8 · 대표님 11/30 고른 4차 판 · 글 = 소리 · 1-8 · docs 13008df | 확정 · 2026-11-30 18:22 · «추천대로» — 처음 말투 «힘차게» 그대로 · 온라인 개식 385 그대로 · «담백하게» 판 녹음 안 함 · operations/결정_대장.md:76",
+   "past": [
+    {
+     "sha256": "81d33ea7287840135bf1368bb479daea411db69f55282b5c518dde5aea9b6297",
+     "text": "오늘 두 사람을 축복해 주시기 위하여 현장에 자리해 주신 하객분들과, 온라인으로 함께해 주시는 분들께 양가를 대표하여 감사의 말씀을 드립니다. 오늘 예식은 하객 여러분께서 증인이 되어 주시는, 주례 없는 결혼식으로 진행됩니다. 지금부터 신랑과 신부의 예식을 여러분의 박수로 시작하겠습니다!",
+     "picked": "확정 · 2026-11-30 18:22 · «추천대로» — 처음 말투 «힘차게» 그대로 · 온라인 개식 385 그대로 · «담백하게» 판 녹음 안 함 · operations/결정_대장.md:76",
+     "until": "2026-12-15"
+    }
+   ]
   },
   {
    "no": 386,
@@ -6402,7 +6479,20 @@
    "layer": 6,
    "status": "live",
    "picked": "확정 · 2026-11-30 09:15 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o11__388_narr-close-bow-ex3-online",
-   "past": []
+   "past": [
+    {
+     "sha256": "3b7bda4f55bf13c45d4e8a5ee7bf0de7ede65f7060ef52eb84dad3773154daf7",
+     "text": "살면서 이렇게 뜨거운 응원과 축하를 받는 일이 또 얼마나 있을까요? 오늘 이 순간을 빛내 주신 여러분, 진심으로 감사드립니다. 두 사람이 앞으로 행복하게 잘 사는 모습도, 계속 지켜봐 주시고, 응원 많이 해 주시기 바랍니다. 현장과 화면 너머에서 함께해 주신 모든 분들, 정말 고맙습니다. 신랑 신부, 하객 여러분께 인사!",
+     "picked": "확정 · 2026-11-30 09:15 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o11__388_narr-close-bow-ex3-online",
+     "until": "2026-12-15"
+    },
+    {
+     "sha256": "9e40206cbb0372210ca52e53b991b5dde286f997b80c463d738728c071d4b716",
+     "text": "살면서 이렇게 뜨거운 응원과 축하를 받는 일이 또 얼마나 있을까요? 오늘 이 순간을, 현장과 화면으로 빛내 주신 여러분, 진심으로 감사드립니다. 두 사람이 앞으로 행복하게 잘 사는 모습도, 계속 지켜봐 주시고, 응원 많이 해 주시기 바랍니다. 신랑 신부, 하객 여러분께 인사!",
+     "picked": "확정 · 2026-11-30 09:15 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o11__388_narr-close-bow-ex3-online",
+     "until": "2026-12-15"
+    }
+   ]
   },
   {
    "no": 389,
@@ -6422,7 +6512,20 @@
    "layer": 6,
    "status": "live",
    "picked": "확정 · 2026-11-30 09:15 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o11__389_narr-close-bow-ex4-online",
-   "past": []
+   "past": [
+    {
+     "sha256": "89f63def34848a0a0d60a1247e94c3791db3c031b0aa34752a0669a802f6c52e",
+     "text": "이상으로 신랑 신부의 결혼식을 모두 마치겠습니다. 바쁘신 가운데 자리를 빛내 주신 하객 여러분께 양가 가족을 대신하여 진심으로 감사의 말씀을 드립니다. 현장과 화면 너머에서 함께해 주신 모든 분들, 정말 고맙습니다. 신랑 신부, 하객 여러분께 인사!",
+     "picked": "확정 · 2026-11-30 09:15 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o11__389_narr-close-bow-ex4-online",
+     "until": "2026-12-15"
+    },
+    {
+     "sha256": "e09004a2afcdecb3a392430cdcd721c0e3679d99cad1a94d3f6303c3b2eae98e",
+     "text": "이상으로 신랑 신부의 결혼식을 모두 마치겠습니다. 바쁘신 가운데 현장과 화면으로 함께해 주신 하객 여러분께, 양가 가족을 대신하여 진심으로 감사의 말씀을 드립니다. 신랑 신부, 하객 여러분께 인사!",
+     "picked": "확정 · 2026-11-30 09:15 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o11__389_narr-close-bow-ex4-online",
+     "until": "2026-12-15"
+    }
+   ]
   },
   {
    "no": 390,
