@@ -105,7 +105,7 @@ function res0(t) { return { getResponseCode: () => 201, getContentText: () => t 
   b = brk(CS, [["    if (RF_FRESH.wait && rfBusyNow()) {", '    if (false) {']]); r = b ? sc6(b) : null;
   ok('깨 보기 ⑥ — 옛 꼴이면 빨강', !!r && r.busyRan === 1, r);
   const run7 = (src) => { const code = ['rfKeys0', 'rfUpId', 'rfFresh'].map((f) => grabIn(src, f)).join('\n');
-    const sb = { QS: { get: () => 'AB12CD' }, localStorage: { getItem: () => 'tok' }, GUEST: false, S: { guestVoice: 'couple', up: { g0: { id: 'A' } } }, rfKeys: () => ['g0'], RF_EXEC: 'x', AbortController, setTimeout, clearTimeout, String,
+    const sb = { QS: { get: () => 'AB12CD' }, localStorage: { getItem: () => 'tok' }, GUEST: false, S: { guestVoice: 'couple', up: { g0: { id: 'A' } } }, rfKeys: () => ['g0'], conRitNew: () => null /* [CON_RIT_FRESH_1215] 식순 비교는 con-rit-fresh 가 잰다 */, RF_EXEC: 'x', AbortController, setTimeout, clearTimeout, String,
       fetch: () => Promise.resolve({ json: () => ({ ok: true, mirror: { production: { ritualDraft: { S: { guestVoice: 'narr', up: { g0: { id: 'A' } } } } } } }) }) };
     vm.createContext(sb); vm.runInContext(code, sb); return sb.rfFresh(); };
   r = await run7(CS); ok('⑦ [CON_SEL_FRESH] 파일이 같아도 목소리 선택이 바뀌면 sel 로 알린다', !!(r && r.sel && r.sel.includes('guestVoice')), r);
