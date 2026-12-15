@@ -11,6 +11,7 @@ const SRC = fs.readFileSync(process.env.BP_CON ? path.resolve(process.env.BP_CON
 let fail = 0; const ok = (m, c, d) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${c || d === undefined ? '' : ' → ' + JSON.stringify(d)}`); if (!c) fail++; };
 const grab = (name) => { const i = SRC.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0; for (let k = SRC.indexOf('{', i); k < SRC.length; k++) { if (SRC[k] === '{') d++; else if (SRC[k] === '}') { d--; if (!d) return SRC.slice(i, k + 1); } } return ''; };
 const varLine = (SRC.match(/^var EMG_ON = [^\n]*$/m) || [''])[0], stLine = (SRC.match(/^var EMG = \{[^\n]*$/m) || [''])[0];
+const listLine = (SRC.match(/^var EMG_SONGS = [^\n]*$/m) || [''])[0];   // ★[EMG_CHOPIN_1214]
 const EMG_FILE = 'assets/audio/console/emg-satie-gymnopedie1.mp3';   // ★[EMG_SATIE_1214] 곡이 들어옴(사티 짐노페디 1번 · 퍼블릭 도메인 · 대표님 12/14 09:02) · 스위치는 아직 끔
 ok('① 스위치 끔 · 곡 자리 = 사티 짐노페디 1번 · 대기 멘트 빈 자리(원문 «var EMG_ON = false, EMG_SONG = \'' + EMG_FILE + '\', EMG_WAIT = \'\', EMG_FADE_MS = 4000;»)', varLine.startsWith("var EMG_ON = false, EMG_SONG = '" + EMG_FILE + "', EMG_WAIT = '', EMG_FADE_MS = 4000;"), varLine);
 { const fp = path.join(ROOT, EMG_FILE), md = path.join(ROOT, 'assets/audio/console/EMG_SONG.md'); const sz = fs.existsSync(fp) ? fs.statSync(fp).size : 0;
@@ -21,7 +22,7 @@ function run(o) {
   const sb = { Audio: FakeAudio, GUEST: !!o.guest, MODE: o.mode || 'live', PARAM: { duckMusic: -8, songGain: 7 }, wired: false, AC: null, gSong: null, RitualCue: {}, audioOn() {}, render() { renders++; }, toast(t) { toasts.push(t); },
     dbGain: (db) => (db <= -89 ? 0.0001 : Math.pow(10, db / 20)), setTimeout: (f, ms) => { timers.push({ f, ms }); }, Math, Promise };
   vm.createContext(sb);
-  vm.runInContext([varLine.replace(/^var /, 'var ').replace('EMG_ON = false', 'EMG_ON = ' + (o.on ? 'true' : 'false')).replace(/EMG_SONG = '[^']*'/, 'EMG_SONG = ' + JSON.stringify(o.song || '')).replace("EMG_WAIT = ''", 'EMG_WAIT = ' + JSON.stringify(o.wait || '')), stLine, grab('emgReady'), grab('emgPlay'), grab('emgStop')].join('\n'), sb);
+  vm.runInContext([varLine.replace(/^var /, 'var ').replace('EMG_ON = false', 'EMG_ON = ' + (o.on ? 'true' : 'false')).replace(/EMG_SONG = '[^']*'/, 'EMG_SONG = ' + JSON.stringify(o.song || '')).replace("EMG_WAIT = ''", 'EMG_WAIT = ' + JSON.stringify(o.wait || '')), (o.list ? 'var EMG_SONGS = ' + JSON.stringify(o.list) + ';' : ''), stLine, grab('emgReady'), grab('emgPlay'), grab('emgStop')].join('\n'), sb);
   return { sb, made, timers, toasts, get renders() { return renders; } };
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -41,11 +42,19 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 { const r = run({ on: true, song: '/s.mp3' }); r.sb.emgStop(4000); ok('③ 흐르지 않으면 GO 가 아무것도 안 함', r.timers.length === 0 && r.made.length === 0); }
 { const r = run({ on: true, song: '/s.mp3', playFail: true }); r.sb.emgPlay(); await tick(); await tick();
   ok('② 재생이 막히면 상태를 비우고 알림 «비상 곡을 틀지 못했어요 (코드 M7)»', r.sb.EMG.st === '' && r.toasts.includes('비상 곡을 틀지 못했어요 (코드 M7)'), { st: r.sb.EMG.st, toasts: r.toasts }); }
+/* ★[EMG_CHOPIN_1214] 두 곡 차례 */
+{ const CH = 'assets/audio/console/emg-chopin-nocturne-op9no2.mp3', fp = path.join(ROOT, CH), sz = fs.existsSync(fp) ? fs.statSync(fp).size : 0, md = fs.readFileSync(path.join(ROOT, 'assets/audio/console/EMG_SONG.md'), 'utf8');
+  ok('⑤ 원문 곡 목록 = [EMG_SONG, 쇼팽 녹턴] · 쇼팽 파일(5 ~ 8MB mp3) · 출처 기록에 쇼팽 sha256', listLine.startsWith("var EMG_SONGS = [EMG_SONG, '" + CH + "'];") && sz > 5e6 && sz < 8e6 && /^(fffb|fff3|fffa)/.test(fs.readFileSync(fp).slice(0, 2).toString('hex')) && /28df3c476adbdc81/.test(md) && /fec1bfae26be64b9/.test(md), { listLine, sz }); }
+{ const r = run({ on: true, song: '/s.mp3', list: ['/s.mp3', '/c.mp3'] }); r.sb.emgPlay(); const a = r.made[0];
+  ok('⑤ 두 곡이면 한 곡 되풀이 안 함 · 첫 곡 = 사티', a && a.src === '/s.mp3' && a.loop === false && r.made.length === 1);
+  a.onended(); const s1 = a.src; a.onended(); const s2 = a.src;
+  ok('⑤ 끝나면 다음 곡 → 다시 첫 곡(같은 재생기 · 새 재생기 안 만듦)', s1 === '/c.mp3' && s2 === '/s.mp3' && r.made.length === 1 && a.paused === false, { s1, s2, n: r.made.length });
+  r.sb.emgStop(0); a.onended(); ok('⑤ 멈춘 뒤 끝 알림이 와도 다음 곡으로 넘기지 않는다', a.src === '/s.mp3', a.src); }
 /* ③ · ④ 자리 */
 const fireB = grab('fire'), panicB = grab('panic');
 ok('③ fire 첫머리에 emgStop(EMG_FADE_MS)(다음 GO = 빠짐)', /^function fire\(i, opt\)\{\s*opt = opt \|\| \{\};\s*emgStop\(EMG_FADE_MS\);/.test(fireB), fireB.slice(0, 120));
 ok('③ panic 에 emgStop(0)(전체 정지)', /emgStop\(0\);/.test(panicB));
-ok('④ 단추 마크업은 처음부터 숨김(hidden) · 누르면 emgPlay()', /<button type="button" class="emg" id="emgBtn" hidden onclick="emgPlay\(\)">/.test(SRC));
+ok('④ 단추 마크업은 처음부터 숨김(hidden) · 인라인 onclick 없음 · 누름은 스크립트 안에서 emgPlay 로 묶음 [EMG_BTN_BIND_1214 · 종전 이 칸은 깨진 인라인 onclick 을 지켰다]', /<button type="button" class="emg" id="emgBtn" hidden>/.test(SRC) && /\$\('#emgBtn'\); if \(eb\) eb\.addEventListener\('click', function\(\)\{ emgPlay\(\); \}\)/.test(SRC));
 ok('④ 단추는 스위치 · 멈춘 줄(STALL === cur · done)일 때만 보인다', SRC.includes("var es = (typeof EMG_ON !== 'undefined' && EMG_ON) && !GUEST && MODE !== 'preview' && ((STALL === cur && phase === 'done') || !!EMG.st); eb.hidden = !es;"));
 ok('④ 점검 줄 «비상 곡»은 켰을 때만', SRC.includes("+ ((typeof EMG_ON !== 'undefined' && EMG_ON) ? '<div class=\"kv\"><span class=\"k\">비상 곡</span>"));
 console.log(fail ? `emg-song: FAIL ${fail}` : 'emg-song: ok'); process.exit(fail ? 1 : 0);

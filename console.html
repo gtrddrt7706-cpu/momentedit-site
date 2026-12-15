@@ -121,8 +121,9 @@ body:not(.guest) .now .tag .pill{white-space:nowrap}   /* [PILL_WRAP] 디렉터 
 .now .no{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 .now h2{
   font-family:var(--serif-ko);font-size:clamp(24px,6.4vw,38px);font-weight:600;
-  margin:2px 0 10px;letter-spacing:-.02em;line-height:1.3;
+  margin:2px 0 10px;letter-spacing:-.02em;line-height:1.3;word-break:keep-all;
 }
+.now h2.long{font-size:clamp(19px,5vw,26px)}
 .now .txt{
   font-size:15px;color:var(--sub);line-height:1.85;white-space:pre-wrap;
   max-height:34vh;overflow-y:auto;padding-right:4px;
@@ -579,6 +580,7 @@ body.guest .now .hint{font-size:12.5px}
   .now .prog{margin-top:auto}
   .up{margin-top:0;align-content:start}
   .now h2{font-size:40px}
+  .now h2.long{font-size:28px;line-height:1.35}   /* ★[TITLE_LONG_1215 0-D ⑥] 사람 구간 제목(동작 설명 · 26자 넘음)은 1280 에서 세 줄 넘게 꺾였다 — 글은 그대로 · 크기만 */
   .ctl{padding:12px 16px 20px}
   .ctl .inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr;gap:12px;align-items:start}
   .sub3{margin-top:0}
@@ -729,6 +731,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
   </div>
 
   <p class="note" id="conResume" hidden style="text-align:center;margin:0 0 10px"></p><!-- [CON_RELOAD_GUARD] -->
+  <p class="note" id="conRit" hidden style="text-align:center;margin:0 0 10px;color:var(--gold-text)"></p><!-- ★[CON_RIT_FRESH_1215] 새 식순 · 다시 불러오기(디렉터 콘솔만) -->
   <button class="go" id="go">시작</button>
   <p class="note" style="text-align:center;margin-top:14px">
     시작하면 화면이 꺼지지 않게 붙잡습니다. 소리는 첫 버튼을 누를 때 열립니다.
@@ -799,7 +802,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
         <div class="txt" id="nTxt"></div>
         <p class="gwhy" id="gWhy" role="status" hidden></p><!-- [GUEST_WHY] 고객 미리 듣기 — 소리가 실패해 글로 흐른 까닭 한 줄(코드) -->
         <div class="hint" id="nHint" hidden></div>
-        <button type="button" class="emg" id="emgBtn" hidden onclick="emgPlay()">비상 곡 틀기</button><!-- ★[EMG_SONG_1214] 스위치 끔(EMG_ON) · 소리가 멈춘 줄에서만 -->
+        <button type="button" class="emg" id="emgBtn" hidden>비상 곡 틀기</button><!-- ★[EMG_SONG_1214] 스위치 끔(EMG_ON) · 소리가 멈춘 줄에서만 · ★[EMG_BTN_BIND_1214] 누름은 스크립트 안에서 묶는다(인라인 onclick 금지 · emgPlay 는 큰 (function(){ 안이라 밖에서 안 보인다 · 0-D 12/14 10:14) -->
         <div class="safe" id="nSafe" hidden></div>
         <div class="prog" id="nProg"><i></i></div>
         <div class="door-l" id="nDoor" hidden></div><!-- [DOOR_LEAD] 입장 장면에서만 -->
@@ -891,7 +894,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
 <script src="/assets/ritual-story.js"></script>
 <script src="/assets/bgm-picks.js"></script><!-- [BGM_PICKS_1023] 구간 음악 추천 곡(콘솔만 싣는다 · 고객 화면은 싣지 않는다) -->
 <script src="/assets/rec-process.js?v=1007u"></script><script src="/assets/entry-scene.js?v=1214ss"></script><script src="/assets/mr-center.js?v=1129a"></script><!-- [MR_CONSOLE_1129] 입장 곡 «잔잔하게»(① 가운데 소리 지우기) 식 한 곳 --><!-- [ENTRY_SCENE_DAY] 입장 음악 — 식순 화면과 같은 계산(entry-scene.js) · 소리 크기(rec-process.js) -->
-<script src="/assets/rite-pack.js?v=1205ds"></script><!-- ★[RITE_PACK_1130] 예식 팩(③-3 오프라인) · 스위치 ?rpk=1 · 설계 docs/handoff/rite-pack-design.md -->
+<script src="/assets/rite-pack.js?v=1215sw"></script><!-- ★[RITE_PACK_1130] 예식 팩(③-3 오프라인) · 스위치 ?rpk=1 · 설계 docs/handoff/rite-pack-design.md -->
 <script>
 (function(){
 'use strict';
@@ -938,8 +941,9 @@ var S = { course:'damback', entry:'A', declareWho:'', declare:'1',   // [DECLARE
           letter:'parent', bless:'off', valley:'none', guestVoice:'nar', digital:false };
 
 var S_BAD = false;   // [GUEST_LINK_CUT] 주소의 S 를 못 풀었다(잘린 링크)
+var S_DEF = JSON.parse(JSON.stringify(S)), S_URL = null;   // ★[CON_RIT_FRESH_1215] 주소로 받은 식순(디렉터 칩으로 바꾼 것과 가른다)
 if (QS.get('S')) {
-  try { var d = JSON.parse(decodeURIComponent(escape(atob(QS.get('S'))))); for (var k in d) S[k] = d[k]; } catch(e){ S_BAD = true; }
+  try { var d = JSON.parse(decodeURIComponent(escape(atob(QS.get('S'))))); S_URL = JSON.parse(JSON.stringify(d)); for (var k in d) S[k] = d[k]; } catch(e){ S_BAD = true; }
 }
 /* ★[GUEST_LINK_CUT 2026-10-07 1라운드 점검] 메신저로 옮기다 잘린 미리 듣기 주소(S 를 못 풂)는 고객 화면에서 시작하지 않는다 —
    종전엔 예외를 삼켜 기본 S(코스 «약속»)가 그대로 흘러, 고른 것과 다른 예식을 말없이 들려줬다. 인트로에 까닭 한 줄(L7) · «듣기 시작» 없음(gStop) */
@@ -1041,7 +1045,7 @@ function rfPaint(){ var sec = $('#rfSec'), box = $('#rfChk'), ks = rfKeys(), mu 
       : RF_SKIP === 'notok' ? '받지 않음 · 나레이션으로 나감 · 이 기기에 관리자 로그인이 없어요 (코드 L8)'
       : '파일 없음 · 나레이션으로 나감';
     return '<div class="kv"><span class="k">' + RF_LAB[k] + '</span><span class="v' + (st === 'ok' ? '' : ' dim') + '">' + ecWrap(t) + '</span></div>'; }).join('')
-    + ((typeof EMG_ON !== 'undefined' && EMG_ON) ? '<div class="kv"><span class="k">비상 곡</span><span class="v' + (emgReady() ? '' : ' dim') + '" id="rfEmg">' + (emgReady() ? '✓ 준비됨 · 소리가 멈추면 그 줄에서 틀 수 있어요' : '없음 · 곡 파일을 넣어야 해요') + '</span></div>' : '')   // ★[EMG_SONG_1214]
+    + ((typeof EMG_ON !== 'undefined' && EMG_ON) ? '<div class="kv"><span class="k">비상 곡</span><span class="v' + (emgReady() ? '' : ' dim') + '" id="rfEmg">' + (emgReady() ? '✓ 준비됨 · 소리가 멈추면 그 줄에서 틀 수 있어요' : '없음 · 곡 파일을 넣어야 해요') + ((typeof EMG_TEST !== 'undefined' && EMG_TEST) ? ' · 시험 모드' : '') + '</span></div>' : '')   // ★[EMG_SONG_1214]
     + (mu ? '<div class="kv"><span class="k">입장 음악</span><span class="v' + (ESD.st === 'ok' ? '' : ' dim') + '" id="rfMu">' + ecWrap(esc(esdLab())) + '</span></div>' : '')   // [ENTRY_SCENE_DAY] 두 분이 고른 곡 · 하이라이트 자리
     + (!_late && (ks.some(function(k){ return RF_ST[k] === 'fail'; }) || (mu && ESD.st === 'fail')) ? '<div class="kv"><span class="k"></span><span class="v"><button type="button" id="rfAgain">다시 받기</button></span></div>' : '');   // [CODE_NOWRAP] 코드는 한 덩어리
   var fb = document.getElementById('rfFresh'); if (fb) fb.onclick = rfFreshApply;   // [CON_FRESH]
@@ -1263,8 +1267,24 @@ function rfFresh(){ var code = QS.get('rf') || '', tok = ''; try { tok = localSt
       var rd = d && d.ok && d.mirror && d.mirror.production && d.mirror.production.ritualDraft; if (!rd || !rd.S) return null;
       var up = rd.S.up || {}, ch = rfKeys().filter(function(k){ return rfUpId(up, k) !== rfUpId(S.up, k); });
       var sel = ['guestVoice', 'entryVoice', 'pvVoice'].filter(function(f){ return String(rd.S[f] || '') !== String(S[f] || ''); });   // [CON_SEL_FRESH] 파일이 같아도 선택이 바뀌면 다른 줄이다
-      return { keys: ch, up: up, sel: sel.length ? sel : null }; },
+      return { keys: ch, up: up, sel: sel.length ? sel : null, rit: conRitNew(rd.S) }; },
     function(){ clearTimeout(tm); return null; }); }
+/* ★★[CON_RIT_FRESH_1215 CEO 12/15 18:57 «콘솔 자동 연동» ②] «시작» 때 식순도 최신인지 본다 — 위 rfFresh 가 이미 묻는 최신 저장본(adminDetail · 관리 화면 «당일 콘솔»과 같은 원천)으로.
+     비교는 글자가 아니라 엔진 결과(큐 순서 · 이름 · 글 · 소리 크기 · 사람 구간)끼리 — 저장 시각 같은 잔 값은 «새 식순»이 되지 않는다 · 디렉터가 칩으로 바꾼 것(S)은 비교에 넣지 않는다(주소 식순 S_URL 끼리)
+     새 식순 = 관리 화면이 주소를 만드는 식 그대로: 저장본 S 를 그대로 · mc 는 지우고 · 관리 화면이 덧붙인 값(사회자 · 사진 · 식사 · 안내)은 지금 주소의 것을 옮긴다
+     다르면 시작하지 않고 «새 식순이 있어요 · [다시 불러오기]»(디렉터 콘솔에만 · 고객 화면 GUEST 는 묻지도 않는다) · 누르면 새 식순 주소로 이 창을 다시 연다(시작 전이라 버릴 진행이 없다) · «시작»을 한 번 더 누르면 이 식순 그대로 */
+var CON_RIT_ADM = ['mc', 'photoWishN', 'photoNames', 'photoWishT', 'meal', 'mealFull', 'resv', 'photoShare', 'digital', 'guide'];
+function conRitSig(src){ try { var s = JSON.parse(JSON.stringify(S_DEF)); for (var k in src) s[k] = src[k]; var R2 = RitualCue.build(s, { mode: MODE });
+  return JSON.stringify((R2.cues || []).map(function(c){ return [c.k, c.slug, c.name, c.text || '', c.fire, c.duck, c.actId || '', c.live ? [c.live.t, c.live.duck] : 0]; })); } catch (e) { return ''; } }
+function conRitNew(rs){ if (GUEST || !S_URL || !rs || typeof rs !== 'object') return null;
+  var n = JSON.parse(JSON.stringify(rs)); delete n.mc; CON_RIT_ADM.forEach(function(k){ if (k in S_URL) n[k] = S_URL[k]; });
+  var a = conRitSig(S_URL), b = conRitSig(n); return (a && b && a !== b) ? n : null; }
+function conRitUrl(n){ var q = new URLSearchParams(location.search); q.set('S', btoa(unescape(encodeURIComponent(JSON.stringify(n))))); return location.pathname + '?' + q.toString(); }
+var CON_RIT = null;
+function conRitPaint(){ var el = $('#conRit'); if (!el) return; el.hidden = !CON_RIT; if (!CON_RIT) return;
+  el.innerHTML = '새 식순이 있어요 · 다시 불러오면 새 식순으로 · 시작을 한 번 더 누르면 이 식순 그대로 <button type="button" class="chip" id="conRitGo">다시 불러오기</button>';
+  $('#conRitGo').onclick = function(){ this.disabled = true; location.replace(conRitUrl(CON_RIT)); }; }
+window.__conRit = function(){ return { on: !!CON_RIT, url: CON_RIT ? conRitUrl(CON_RIT) : '' }; };   // 읽기 전용 · 검사(con-rit-fresh)가 본다
 function rfFreshApply(){ var x = RF_FRESH.ask; if (!x) return; S.up = S.up || {};
   x.keys.forEach(function(k){ if (x.up[k]) S.up[k] = x.up[k]; else delete S.up[k]; var sl = rfSlugOf(k); if (sl in RF_ORIG) CLIPS[sl] = RF_ORIG[sl]; delete RF_OWN[sl]; delete RF_ST[k]; delete RF_WHY[k]; delete RF_CUR[k]; delete RF_CACHED[k]; delete RF_FROM[k]; delete RF_PUTFAIL[k]; RF_GEN[k] = (RF_GEN[k] || 0) + 1; });   // [RF_CACHE_ID] 바뀐 자리는 보관 · 출처 표시도 걷는다   /* ★[RF_GEN_DROP 2026-10-30 GPT 5차 점검(당일 2) · VC_FIX5_1030] 바뀐 자리의 앞 요청을 여기서 버린다 — 새 저장본에 그 자리 파일이 없으면 새 요청이 안 나가 차례가 그대로였고, 늦게 온 옛 소리가 «받아 둠»으로 되살아났다 */
   if (typeof RF_READY !== 'undefined') RF_READY.late = false; /* [RF_AGAIN_RESET] «다시 불러오기»도 새 차례 — 늦음을 걷는다 */ RF_FRESH.ask = null; RF_FRESH.wait = true; RF_FRESH.list = true; rfPrefetch(); if (typeof rfOwnTxtLoad === 'function') rfOwnTxtLoad(); try { toast('새 소리를 받는 중이에요'); } catch (e) {} }   // [VC_DEC_1030_9] 새로 저장된 글도   // [CON_FRESH_WAIT] 받기가 끝날 때까지 시작을 잠근다
@@ -1806,7 +1826,16 @@ function duckTo(db, ms, xf){   /* [EAR_D_1106 ①] xf = 입장 곡 인계 — �
 var ES = window.EntryScene || null, ESD = { Sg: null, st: '', why: '', V0: null, vurl: '', vBusy: null, run: null };
 /* ★[B2_NA_16 2026-11-06 BATCH2 나16] 입장 앞(B7) 지문은 실제 재생 방식에 맞춘다 — 음악 연동 입장(곡을 받았다)은 한 번의 GO 뒤 «문 열기 시작» 표시에 맞춰 문을 연다 ·
      곡을 못 받아 일반 재생이면 종전 지문(입장 멘트에서 한 번 더 GO) */
-function hintOf(c){ if (!c) return ''; if (c.slug === 'bridge-b7-entry-ready' && esdWant() && ESD.st === 'ok') return '두 분과 현장 준비가 끝나면 입장 GO. 문은 화면의 ‘문 열기 시작’ 신호에 맞춰 엽니다.'; return c.hint || ''; }
+/* ★[DIR_TXT_PLAIN_1215 0-D 12/14 23:09 ①] 디렉터 화면에 안쪽 표식([TAG] · (TAG) · 자료 번호 · § · 구호(145))이 비치던 것 — 엔진 글(ritual-cue.js)은 그대로 둔다(표식은 검사가 붙잡는 끈) ·
+   그리는 자리(hintOf · 지금 카드 사람 구간 글 · 메모)에서만 걷는다 · 나레이션 글(c.text · 두 분 글)은 건드리지 않는다 · 검사 scripts/audit/dir-txt-plain.mjs */
+function dirTxt(s){ if (!s) return '';
+  return String(s).replace(/★+/g, '')
+    .replace(/\s*\[[A-Z][A-Z0-9_]{2,}(?:\s[^\]]*)?\]/g, '').replace(/\s*\([A-Z][A-Z0-9_]{2,}\)/g, '')
+    .replace(/«?자료 [A-Z]{1,3}(?:\s*·\s*[A-Z]{1,3})*»?/g, '').replace(/§\s?\d+/g, '').replace(/(구호)\(\d+\)/g, '$1')
+    .replace(/\(\s*(?:·\s*)*\)/g, '').replace(/\(\s*·?\s*/g, '(').replace(/\s*·\s*\)/g, ')')
+    .replace(/(?:[ \t]*·[ \t]*){2,}/g, ' · ').replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+([,.)])/g, '$1').replace(/^[ \t]*·[ \t]*|[ \t]*·[ \t]*$/gm, '').trim(); }
+window.__dirTxt = dirTxt;
+function hintOf(c){ if (!c) return ''; if (c.slug === 'bridge-b7-entry-ready' && esdWant() && ESD.st === 'ok') return '두 분과 현장 준비가 끝나면 입장 GO. 문은 화면의 ‘문 열기 시작’ 신호에 맞춰 엽니다.'; return dirTxt(c.hint); }
 function esdWant(){ return !!(ES && MODE !== 'preview' && !GUEST && S && S.mu && (S.mu.src === 'up' || (S.mu.src === 'rec' && /^[A-Za-z0-9_-]{1,16}$/.test(String(S.mu.k || '')))) && S.mu.hook != null); }   // [REC_SONG_1012] 두 분이 올린 곡 · 추천 곡(곡 키) 둘 다
 function esdMain(c){ return !!(c && c.k === 'entry' && c.slug === 'entry-' + (S.entry || 'A')); }
 /* ★★[SONG_ONLY_1205 2026-12-05 6-0 J-1205-04 · 1-0 16:49 «추천대로»] 곡만 장면 — 지인 사회자 날 엔진(1-8)이 입장 큐에 songOnly:true(소리 주소 · 파일 없음)를 달면
@@ -2075,10 +2104,14 @@ var STALL_WHY = '';
    소리가 멈춘 줄(STALL)에서 디렉터가 «비상 곡»을 누르면 — 대기 멘트 한 줄(EMG_WAIT · 1-0 글 → 1-1 녹음 → 대표님 듣고 승인) → 비상 곡을 큐 사이 크기(duckMusic)로 되풀이 → 다음 GO 에 4초에 걸쳐 빠진다.
    곡 길: 구간 곡과 같은 마디(gSong · 곡 보정 · 끝 리미터) — 곡 파일은 −23 LUFS 로 맞춰 넣는다 · 권리 증빙 있는 곡만(대표님 허락 뒤) · 켤 때 EMG_ON 과 두 주소를 함께 채운다 */
 var EMG_ON = false, EMG_SONG = 'assets/audio/console/emg-satie-gymnopedie1.mp3', EMG_WAIT = '', EMG_FADE_MS = 4000;   // ★[EMG_SATIE_1214] 곡 = 사티 짐노페디 1번(퍼블릭 도메인 · 대표님 12/14 09:02 · 출처 assets/audio/console/EMG_SONG.md) · 스위치는 아직 끔(대기 멘트 녹음 · 대표님 듣기 뒤 켜기 PR)
+var EMG_SONGS = [EMG_SONG, 'assets/audio/console/emg-chopin-nocturne-op9no2.mp3'];   // ★[EMG_CHOPIN_1214] 두 곡을 차례로 되풀이(사티 3분 2초 → 쇼팽 녹턴 Op.9 No.2 4분 29초 → 다시 사티) · 같은 곡만 7분 넘게 돌지 않게 · 둘 다 −23 LUFS · 출처 EMG_SONG.md
+var EMG_TEST = !GUEST && QS.get('emgTest') === '1'; if (EMG_TEST) EMG_ON = true;   // ★[EMG_TEST_1215 CEO 12/14 22:30 책상 리허설 · «비상 곡 단추(스위치 시험 모드)»] 주소에 ?emgTest=1 일 때만 이 탭에서 켜짐 · 평소(주소 없이)는 끔 그대로 · 고객 미리 듣기(GUEST)는 언제나 끔
 var EMG = { st: '', el: null, w: null, g: null, tk: 0 };
 function emgReady(){ return !!(EMG_ON && EMG_SONG && !GUEST && MODE !== 'preview'); }
 function emgPlay(){ if (!emgReady() || EMG.st) return; audioOn(); var tk = ++EMG.tk; EMG.st = 'wait';
-  var song = function(){ if (EMG.tk !== tk) return; EMG.st = 'song'; var a = new Audio(EMG_SONG); a.loop = true; a.preload = 'auto'; EMG.el = a;
+  var song = function(){ if (EMG.tk !== tk) return; EMG.st = 'song'; var L = ((typeof EMG_SONGS !== 'undefined' && EMG_SONGS) || [EMG_SONG]).filter(Boolean), li = 0; if (!L.length) L = [EMG_SONG];
+    var a = new Audio(L[0]); a.loop = L.length < 2; a.preload = 'auto'; EMG.el = a;
+    a.onended = function(){ if (EMG.tk !== tk || EMG.el !== a) return; li = (li + 1) % L.length; a.src = L[li]; a.play().catch(function(){}); };   /* ★[EMG_CHOPIN_1214] 한 재생기에서 주소만 바꿔 다음 곡(크기 마디 gSong 그대로) · 멈춘 뒤엔 넘기지 않는다 */
     try { if (wired && AC) { var sn = AC.createMediaElementSource(a); EMG.g = AC.createGain(); EMG.g.gain.value = 0.0001; sn.connect(EMG.g); EMG.g.connect(gSong); EMG.g.gain.setTargetAtTime(dbGain(PARAM.duckMusic) * Math.pow(10, (+PARAM.songGain || 0) / 20), AC.currentTime, 0.4); } else a.volume = Math.min(1, dbGain(PARAM.duckMusic)); } catch (e) { a.volume = Math.min(1, dbGain(PARAM.duckMusic)); }
     a.play().catch(function(){ if (EMG.tk === tk) { EMG.st = ''; toast('비상 곡을 틀지 못했어요 (코드 M7)'); try { render(); } catch (e) {} } }); try { render(); } catch (e) {} };
   if (EMG_WAIT) { var w = new Audio(EMG_WAIT); EMG.w = w; w.onended = song; w.onerror = song; w.play().catch(song); } else song();
@@ -2087,6 +2120,7 @@ function emgStop(ms){ if (!EMG.st) return; var tk = ++EMG.tk, a = EMG.el, g = EM
   if (!a) return; ms = Math.max(0, +ms || 0);
   try { if (g && AC) { var t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t); if (RitualCue.dbRamp && RitualCue.dbRamp(g.gain, AC, 0.0001, Math.max(0.02, ms / 1000))) {} else g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.02, ms / 1000)); } else a.volume = 0; } catch (e) {}
   setTimeout(function(){ try { a.pause(); } catch (e) {} try { if (g) g.disconnect(); } catch (e) {} }, ms + 100); }
+(function(){ var eb = $('#emgBtn'); if (eb) eb.addEventListener('click', function(){ emgPlay(); }); })();   /* ★[EMG_BTN_BIND_1214 0-D 12/14 10:14] 단추 ↔ emgPlay 를 같은 스코프에서 묶는다 · 종전 인라인 onclick 은 ReferenceError 로 소리가 안 났다(#2066 부터 · 스위치 끔이라 고객 영향 0) */
 function conStall(){ STALL = cur; phase = 'done'; var why = arguments[0] || ''; STALL_WHY = why; stopProg(); try { render(); } catch (e) {} toast(why || '소리가 중간에 멈췄어요'); }
 /* ★[CON_RELOAD_GUARD 2026-10-30 GPT 5차 점검(당일 6) · VC_FIX5_1030] 예식 도중 새로고침 · 탭 닫기는 브라우저가 한 번 묻는다 · 진행하던 순서는 이 탭에 적어 두고 다시 열면 시작 단추 위에 한 줄 —
    종전엔 확인 없이 처음 화면으로 돌아가 어느 순서까지 나갔는지 디렉터가 기억해서 찾아야 했다 · 고객 미리 듣기는 빼고 · 끝내기(나가기 · 마지막 순서)는 지운다 */
@@ -2579,7 +2613,7 @@ function render(){
   function muPill(q){ if (GUEST || !q || !esdMain(q) || !esdWant()) return; pill('vk mu', esdReady(q) ? '입장 음악 · ' + ((S.mu || {}).t || (S.mu || {}).name || '두 분이 고른 곡') : '입장 음악 없음 · 배경음으로'); }
 
   if (phase === 'end') {
-    $('#nName').textContent = GUEST ? '다 들으셨어요' : '진행이 끝났습니다';
+    $('#nName').textContent = GUEST ? '다 들으셨어요' : '진행이 끝났습니다'; $('#nName').classList.remove('long');
     $('#nTxt').className = 'txt';
     $('#nTxt').textContent = GUEST
       ? '보신 순서대로 당일에 진행됩니다. 장면 카드로 보신 말하기 차례는 두 분과 가까운 분들이 직접 맡습니다.'   /* ★[B2_FIX_NA_20 2026-11-06 재검증 재수정] 끝 화면도 첫 화면(A24)과 같은 약속 — 사람 구간은 소리 없이 장면 카드였다(«목소리로 바뀝니다»는 대역 음성을 들은 것처럼 읽혔다) */
@@ -2600,7 +2634,7 @@ function render(){
     up(null, null); return;
   }
   if (!c) {
-    $('#nName').textContent = GUEST ? '곧 시작해요' : '준비됨';
+    $('#nName').textContent = GUEST ? '곧 시작해요' : '준비됨'; $('#nName').classList.remove('long');
     $('#nTxt').className = 'txt';
     $('#nTxt').textContent = GUEST
       ? '잠시 후 처음부터 저절로 흘러요.'
@@ -2678,17 +2712,19 @@ function render(){
   if (c.own) pill('l', '두 분 목소리');
 
   $('#nName').textContent = (phase === 'live' && c.live) ? (c.live.tv || c.live.t) : c.name;   // [VOW_FIRST] tv = 보여 줄 글(신부부터 등) · t 는 장면 열쇠
+  $('#nName').classList.toggle('long', $('#nName').textContent.length > 26);   // [TITLE_LONG_1215] 디렉터 판만(고객 화면 · 끝 · 준비 화면은 아래 두 곳에서 풀린다)
   if (phase === 'live' && c.live) {
     tx.className = 'txt big';
-    tx.textContent = liveLead(c.live)
+    tx.textContent = ((c.actId === 'mc-read' && c.text) ? c.text + '\n' : '')   // ★[MC_READ_BODY_1215 0-D ⑤] «사회자 ○○ 님이 읽음» 카드에 읽을 글 그대로(앞 큐 «다음» 칸에만 있던 것)
+      + liveLead(c.live)
       + (cueEnd(c) ? '끝 신호: ' + cueEnd(c) + '\n' : '')   // [CUE_SIG 2026-10-04] 두 분 · 부모님이 직접 말하는 자리 — 이게 들리면(보이면) 다음 GO
-      + (c.live.fallback ? '막히면: ' + c.live.fallback + '\n' : '')
-      + (c.live.note ? c.live.note : '');
+      + (c.live.fallback ? '막히면: ' + dirTxt(c.live.fallback) + '\n' : '')
+      + (c.live.note ? dirTxt(c.live.note) : '');   // [DIR_TXT_PLAIN_1215]
   } else {
     tx.className = 'txt';
     tx.textContent = ownTxtFor(c) || c.text || '';   // [VC_DEC_1030_9] 디렉터 판 · 두 분 소리가 물린 줄은 두 분이 고친 글
   }
-  var htxt = (phase === 'live') ? (c.note || '') : (hintOf(c) || c.note || '');   // [B2_NA_16]
+  var htxt = (phase === 'live') ? dirTxt(c.note) : (hintOf(c) || dirTxt(c.note));   // [DIR_TXT_PLAIN_1215]   // [B2_NA_16]
   /* ★[RESCUE_REPLAY_1016 라운드 6] «재생 안 됨»으로 미룬 순서가 있으면 사진 시간 첫 큐에서 한 줄 — 고객 화면 안심 «사진 시간에 다시 틀어 드려요»(식전 영상 · 준비한 순서)의 짝 */
   if (RESCUED.length && (c.slug === 'narr-close' || /^narr-photo-pre|^narr-closing/.test(c.slug || '') || c.slug === 'end-0-photo'))   /* [CLOSING_LINE_1031] 새 코스는 마무리 멘트 */   /* [END_FLOW_1030] */ htxt = '미룬 순서 · ' + RESCUED.join(' · ') + ' · 사진 시간에 다시 틀어 주세요' + (htxt ? ' / ' + htxt : '');
   if (STALL === cur && phase === 'done') htxt = '소리가 중간에 멈췄어요 · 연결을 확인하고 [뒤로] 뒤 다시 누르면 이 줄을 처음부터 내보내요' + (htxt ? ' / ' + htxt : '');   // [CON_STALL]
@@ -2781,8 +2817,15 @@ function nxPaint(c){
 $('#u1More').addEventListener('click', function(){ var nx = $('#u1Nx'), on = !nx.classList.contains('open'); nx.classList.toggle('open', on); this.textContent = on ? '접기' : '전체 보기'; });
 
 var ORD_B = [], ORD_SIG = '', ORD_ARM = null;
+/* ★[ORD_TIDY_1215 0-D 12/14 23:09 ③④] ③ 사진 시간은 «단체 사진 → 마무리 → 단체 사진 → 마무리»로 블록이 엇갈려 같은 이름이 두 번 나왔다 — 앞 둘 안에 같은 이름이 다시 오면 그 자리부터 한 줄로 묶는다(«단체 사진 · 마무리»)
+   ④ 엔진 블록 이름 «부모님 헌정»(옛 코스 말) — 새 코스 카드 제목은 «부모님께 인사 …»라 목록도 그 말로(카드 이름이 «부모님께 인사»로 시작할 때만 · 엔진 글은 그대로) */
+function ordName(c){ var n = c.blockN || c.name; return (n === '부모님 헌정' && R.cues.some(function(q){ return q.blockN === n && /^부모님께 인사/.test(q.name || ''); })) ? '부모님께 인사' : n; }
 function ordBlocks(){ var out = [], last = null;
-  R.cues.forEach(function(c, i){ var n = c.blockN || c.name; if (!last || last.n !== n) { last = { n: n, i: i, j: i, sec: 0 }; out.push(last); } last.j = i; last.sec += (c.est || 0) + (c.live ? (c.live.est || 0) : 0); });
+  R.cues.forEach(function(c, i){ var n = ordName(c), sec = (c.est || 0) + (c.live ? (c.live.est || 0) : 0);
+    if (last && last.ns.indexOf(n) > -1) { last.j = i; last.sec += sec; return; }
+    var p = out.length >= 2 && out[out.length - 2].ns.indexOf(n) > -1 ? out[out.length - 2] : null;
+    if (p) { var q = out.pop(); q.ns.forEach(function(x){ if (p.ns.indexOf(x) < 0) p.ns.push(x); }); p.n = p.ns.join(' · '); p.j = i; p.sec += q.sec + sec; last = p; return; }
+    last = { n: n, ns: [n], i: i, j: i, sec: sec }; out.push(last); });
   return out; }
 function ordPaint(){
   var box = $('#ord'), L = $('#ordL'); if (!box) return;
@@ -2801,7 +2844,11 @@ function ordPaint(){
     e.lastElementChild.textContent = k === arm ? '한 번 더 누르면 이동' : fmt(b.sec);
     if (isCur) curEl = e; });
   if (curEl && curEl.dataset.k !== String(ordPaint.k)) { ordPaint.k = curEl.dataset.k;   // 지금 블록이 바뀔 때만 목록 안에서 보이게(바깥 쪽은 굴리지 않는다)
-    var top = curEl.offsetTop - L.offsetTop, h = L.clientHeight; if (top < L.scrollTop || top + curEl.offsetHeight > L.scrollTop + h) L.scrollTop = Math.max(0, top - h / 3); }
+    var top = curEl.offsetTop - L.offsetTop, h = L.clientHeight; if (top < L.scrollTop || top + curEl.offsetHeight > L.scrollTop + h) {
+      /* ★[ORD_SNAP_1215 0-D ②] 굴린 자리가 줄 사이에 서면 맨 위 줄이 머리 줄 밑에 반쯤 잘렸다(마지막 큐 실측) — 줄 머리에 맞추고 · 끝까지 맞출 수 있게 아래 여백을 깐다 */
+      var rows = L.children, rh = curEl.offsetHeight || 32, k0 = Math.max(0, +curEl.dataset.k - Math.max(1, Math.floor(h / rh / 3)));
+      L.style.paddingBottom = Math.max(8, h - rh * 2) + 'px';
+      L.scrollTop = k0 ? rows[k0].offsetTop - L.offsetTop : 0; } }
 }
 /* 두 번 눌러야 움직인다 — 시트(≡ 큐 목록)는 여는 것이 첫 번째 누름이지만 이 줄은 늘 떠 있어 한 번 스친 손이 예식 중 큐를 내보내지 않게 · 움직임은 시트와 같은 fire(그 블록의 첫 큐) */
 function ordTap(k){ var b = ORD_B[k]; if (!b) return;
@@ -3289,8 +3336,9 @@ $('#go').onclick = function(){
       var fin = function(r){ if (g !== lookG) return; if (r === 'again' && rfPending() && !RF_READY.late) { rfReadyWait().then(fin); return; }   /* [RF_WAIT_GEN] 새 받기가 옛 기다림을 끝냈으면 새 130초로 이어서 기다린다 */ delete go.dataset.look; if (RF_FRESH.ask && RF_FRESH.ask !== ak) return; if (r === 'late') { try { rfPaint(); toast(RF_LATE_SAY); } catch (e) {} } go.onclick.apply(self, args); }; rfReadyWait().then(fin); return; }   // [RF_WAIT_ONCE] 늦었으면 한 줄 알리고 받은 것만으로 시작   // [RF_LOOK_ALL] 다 받으면 처음부터 다시 검사해 시작 · [RF_READY_ALL] 그 사이 «새로 저장된 소리» 안내가 떴으면 시작하지 않는다(디렉터가 고른다)
     if (go.dataset.look) { lookG++; delete go.dataset.look; if (typeof RF_READY !== 'undefined') RF_READY.end('gone'); }   // [RF_WAIT_GEN]   // [RF_LOOK_ALL] 찾기가 이미 끝났다 — 기다리던 것은 버리고 지금 시작
     if (RF_FRESH.done || GUEST || !QS.get('rf')) return run.apply(self, args);
-    if (go.dataset.fresh) return; go.dataset.fresh = '1'; var t0 = go.textContent; go.textContent = '최신 소리 확인 중…';
+    if (go.dataset.fresh) return; go.dataset.fresh = '1'; var t0 = go.textContent; go.textContent = '최신 식순 · 소리 확인 중…';   // [CON_RIT_FRESH_1215]
     rfFresh().then(function(x){ delete go.dataset.fresh; go.textContent = t0; RF_FRESH.done = true;
+      if (x && x.rit) { lookG++; delete go.dataset.look; if (typeof RF_READY !== 'undefined') RF_READY.end('gone'); CON_RIT = x.rit; conRitPaint(); try { toast('새 식순이 있어요'); } catch (e) {} return; }   // ★[CON_RIT_FRESH_1215] 식순이 먼저(다시 열면 소리도 새로 받는다)
       if (x && x.sel) { lookG++; delete go.dataset.look; if (typeof RF_READY !== 'undefined') RF_READY.end('gone'); RF_FRESH.ask = x; rfPaint(); try { toast('목소리 선택이 바뀌었어요'); } catch (e) {} return; }   // [CON_SEL_FRESH] · [RF_READY_ALL] 앞서 기다리던 «시작»은 버린다(안내 뒤 디렉터가 직접 누른 것만)
       if (x && x.keys && x.keys.length) { lookG++; delete go.dataset.look; if (typeof RF_READY !== 'undefined') RF_READY.end('gone'); RF_FRESH.ask = x; rfPaint(); try { toast('새로 저장된 소리가 있어요'); } catch (e) {} return; }   // [RF_READY_ALL]
       go.onclick.apply(self, args); }); }; })();   // [RF_LOOK_ALL] 답 뒤에도 시작 직전에 다시 검사(그 사이 찾기가 시작됐으면 기다린다)
@@ -3382,6 +3430,7 @@ function rpkMissing(h){ var out = [], N = rpkNeedN(), nm = N.filter(function(it)
   if (!RPK.m) out.push(RitePack.line(null));
   else if (nm.length) out.push('나레이션 ' + nm.length + '개 · 팩에 없음');
   rfKeys().forEach(function(k){ if (RF_ST[k] && RF_ST[k] !== 'ok' && RF_ST[k] !== 'busy' && RF_ST[k] !== 'look') out.push(typeof rfDnIs === 'function' && rfDnIs(k) ? RF_LAB[k] + ' · ' + RF_DN_OFF + ' 나가요' : '두 분 목소리 · ' + (RF_LAB[k] || k) + ' · 나레이션으로 나가요'); });   // [RF_DN_1204] 이름판 받기 실패
+  if (RPK.m) { var xm = RPK_XS.filter(function(u){ return !h[rpkXKey(u)]; }).length; if (xm) out.push('비상 곡 ' + xm + '개 · 팩에 없음'); }   // [RPK_EMG_1215]
   if (esdWant() && ESD.st && ESD.st !== 'ok' && ESD.st !== 'busy') out.push('입장 곡 · 본식 피아노로 나가요');
   if (esdWant() && ESD.mr && ESD.mr.st === 'fail') out.push('입장 곡 반주 · 그 자리에서 모노로 만들어요');   /* [MR_ROW_NAME_1130] 이름 = «멘트 나올 때 · 모노»(#2054 · 옛 «잔잔하게») */
   if (typeof SMR_ON !== 'undefined' && SMR_ON && SMR.st && SMR.st !== 'ok' && SMR.st !== 'busy') out.push('축가 반주 · 디렉터가 따로 틀어요');
@@ -3393,26 +3442,53 @@ function rpkPaint(){ var sec = $('#rpkSec'); if (!sec) return; sec.hidden = !RPK
     var miss = RPK.busy ? [] : rpkMissing(h); RPK.miss = miss;
     if (mb) mb.innerHTML = miss.filter(function(t){ return !(!RPK.m && t === RitePack.line(null)); }).map(function(t){ return '<p class="note">빠짐 · ' + esc(t) + '</p>'; }).join('');   // 위 한 줄과 같은 말은 두 번 쓰지 않는다
     if (bt) { bt.disabled = RPK.busy; bt.textContent = RPK.m ? '예식 팩 다시 받기' : '예식 팩 받기'; } }); }
+/* ★[RPK_EMG_1215 COO 12/14 22:48] 비상 곡(사티 · 쇼팽 EMG_SONGS)과 그 앞 안내(EMG_WAIT)도 팩에 — 종전엔 서버 주소로 그때 받아 와이파이를 끄면 비상 곡이 안 나왔다 ·
+     받을 때 열쇠 x|<경로> · 열 때 팩에 있으면 그 자리를 blob 주소로 바꿔 물린다(비상 곡 코드는 그대로 · 주소만) */
+var RPK_XS = (function(){ var L = []; try { ((typeof EMG_SONGS !== 'undefined' && EMG_SONGS) || []).concat([typeof EMG_WAIT !== 'undefined' ? EMG_WAIT : '']).forEach(function(u){ if (u && !/^(blob|data):/.test(u) && L.indexOf(u) < 0) L.push(u); }); } catch (e) {} return L; })();
+function rpkXKey(u){ try { return 'x|' + new URL(u, location.href).pathname; } catch (e) { return 'x|' + u; } }
+function rpkXItems(){ return RPK_XS.map(function(u){ return { kind: 'n', key: rpkXKey(u), file: u, url: u, slugs: [] }; }); }
+function rpkXAttach(){ return Promise.all(RPK_XS.map(function(u){ return RitePack.get(rpkXKey(u)).then(function(r){ if (!r || !r.blob || RitePack.dead(r)) return 0; var nu = URL.createObjectURL(r.blob), n = 0;
+    try { if (typeof EMG_SONGS !== 'undefined' && EMG_SONGS) EMG_SONGS.forEach(function(x, i){ if (x === u) { EMG_SONGS[i] = nu; n = 1; } }); if (typeof EMG_SONG !== 'undefined' && EMG_SONG === u) { EMG_SONG = nu; n = 1; } if (typeof EMG_WAIT !== 'undefined' && EMG_WAIT === u) { EMG_WAIT = nu; n = 1; } } catch (e) {} return n; }); })).then(function(a){ RPK.xok = a.reduce(function(s, v){ return s + v; }, 0); return RPK.xok; }, function(){ return 0; }); }
 /* 전날 받기 — 나레이션은 늘 새로 · 두 분 목록 파일은 지금 받는 길(rfPrefetch)을 한 번 더 돌려 ②가 둔다 · 저장을 오래 두도록 부탁 */
 function rpkGet(){ if (!RPK_ON || RPK.busy) return; RPK.busy = true; RPK.why = ''; RPK.step = '나레이션'; rpkPaint();
   var N = rpkNeedN(), ck = rpkCk();
-  RitePack.persist().then(function(p){ RPK.persist = p; return RitePack.fetchNarr(N, { onStep: function(i, n){ RPK.step = '나레이션 ' + i + '/' + n; var ln = $('#rpkLine'); if (ln) ln.textContent = '받는 중 · ' + RPK.step; } }); })
+  RitePack.persist().then(function(p){ RPK.persist = p; return RitePack.fetchNarr(N, { onStep: function(i, n){ RPK.step = '나레이션 ' + i + '/' + n; var ln = $('#rpkLine'); if (ln) ln.textContent = '받는 중 · ' + RPK.step; } }).then(function(r0){ RPK.step = '비상 곡'; return RitePack.fetchNarr(rpkXItems()).then(function(rx){ RPK.xfail = rx.fail; return r0; }, function(){ return r0; }); }); })   /* [RPK_EMG_1215] 비상 곡도 같은 받기에 */
     .then(function(r){ return Promise.all(r.ok.map(function(o){ return RitePack.get(o.key).then(function(x){ return { key: o.key, tag: x && x.tag, bytes: x && x.bytes }; }); })).then(function(recs){
       var m = { at: Date.now(), sHash: RitePack.sHash(S), nVer: RitePack.narrVer(recs), n: N.length };
       if (r.fail.length) RPK.why = '나레이션 ' + r.fail.length + '개를 받지 못했어요 (코드 ' + r.fail[0].code + ')';
+      else if (RPK.xfail && RPK.xfail.length) RPK.why = '비상 곡 ' + RPK.xfail.length + '개를 받지 못했어요 (코드 ' + RPK.xfail[0].code + ')';   // [RPK_EMG_1215]
       return RitePack.putManifest(ck, m).then(function(){ RPK.m = m; }); }); })
-    .then(function(){ try { if (QS.get('rf') && rfKeys().length + (esdWant() ? 1 : 0) > 0 || (typeof SMR_ON !== 'undefined' && SMR_ON)) rfAgainRun(); } catch (e) {} return rpkAttach(); })
-    .then(function(){ RPK.busy = false; RPK.dirty = true; rpkPaint(); toast('예식 팩을 받았어요'); }, function(){ RPK.busy = false; RPK.dirty = true; RPK.why = '받지 못했어요 (코드 ' + (navigator.onLine === false ? 'L6' : 'M4') + ')'; rpkPaint(); }); }   // ★[RPK_CODE_1130] 연결 끊김 L6 · 그 밖은 이 기기 저장(M4) — 9 는 사고번호 몫
+    .then(function(){ try { if (QS.get('rf') && rfKeys().length + (esdWant() ? 1 : 0) > 0 || (typeof SMR_ON !== 'undefined' && SMR_ON)) rfAgainRun(); } catch (e) {} return rpkAttach().then(rpkXAttach); })   /* [RPK_EMG_1215] */
+    .then(function(){ RPK.busy = false; RPK.dirty = true; rpkPaint(); toast('예식 팩을 받았어요'); try { if (QS.get('sw') !== '0') RitePack.swSetup(false).then(function(v){ RPK.sw = v; }); } catch (e) {} /* [RPK_SW_1215] 받기 때 화면 파일도 새로 담는다 */ }, function(){ RPK.busy = false; RPK.dirty = true; RPK.why = '받지 못했어요 (코드 ' + (navigator.onLine === false ? 'L6' : 'M4') + ')'; rpkPaint(); }); }   // ★[RPK_CODE_1130] 연결 끊김 L6 · 그 밖은 이 기기 저장(M4) — 9 는 사고번호 몫
 /* ③ «시작»을 누를 때 빠진 것이 있으면 알림 한 줄(붙잡지 않음 · 목록은 시작 전 팩 칸에 늘 보인다) — ★[RPK_ON_1212] 켜기 전엔 첫 클릭을 한 번 붙잡았는데,
      기본 켜짐에서는 «시작» 한 번으로 바로 나가야 한다(6-0 결정 2 «막지 않음» · 콘솔 검사들이 시작 한 번을 전제로 한다) */
 function rpkGoGuard(e){ if (!RPK_ON || RPK.shown || !e.target || !e.target.closest || !e.target.closest('#go')) return; var miss = RPK.miss || []; if (!miss.length) return;
   RPK.shown = true; setTimeout(function(){ try { toast('빠진 소리 ' + miss.length + '곳 · 대신 길로'); } catch (x) {} }, 600); }
 if (RPK_ON) { try { rpkWrap(); } catch (e) {}
+  try { RitePack.swSetup(QS.get('sw') === '0').then(function(v){ RPK.sw = v; }); } catch (e) {}   // ★[RPK_SW_1215] 콘솔 화면 지키기(끊긴 채 새로 고침 · 새 탭 · 크롬 재시작에도 열림) · ?sw=0 이면 풀고 지움
   document.addEventListener('click', rpkGoGuard, true);
   $('#rpkGet').onclick = rpkGet;
-  RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach(); }).then(function(){ rpkPaint(); return rpkFresh(); }).then(function(){ rpkPaint(); }, function(){});
+  RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach().then(rpkXAttach); })   /* [RPK_EMG_1215] */.then(function(){ rpkPaint(); return rpkFresh(); }).then(function(){ rpkPaint(); }, function(){});
   setInterval(function(){ if (cur >= 0 || RPK.busy) return; var sg = ''; try { sg = MODE + '|' + RitePack.sHash(S) + '|' + JSON.stringify(RF_ST) + '|' + ESD.st + '|' + (ESD.mr ? ESD.mr.st : '') + '|' + (typeof SMR !== 'undefined' && SMR ? SMR.st : '') + '|' + Object.keys(SEGF).length; } catch (e) {} if (sg === RPK.sig) return; RPK.sig = sg; rpkPaint(); }, 1500); }   // [RPK_LIGHT_1130] 바뀐 것이 있을 때만 다시 그린다   // 시작 전에만 다시 센다(받는 줄의 상태가 바뀌면 따라가게)
-window.__rpk = function(){ return { on: RPK_ON, m: RPK.m, miss: RPK.miss || [], busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
+window.__rpk = function(){ return { emg: { songs: ((typeof EMG_SONGS !== 'undefined' && EMG_SONGS) || []).map(function(x){ return String(x).slice(0, 5); }), xs: RPK_XS.length, xok: RPK.xok || 0, url0: (typeof EMG_SONGS !== 'undefined' && EMG_SONGS && EMG_SONGS[0]) || '' }, sw: RPK.sw || null, on: RPK_ON, m: RPK.m, miss: RPK.miss || [], busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
+/* ★[CON_TSTART_AUTO_1215 CEO 12/15 18:57 «콘솔 자동 연동 ①»] 개식 시각을 관리 정보의 예식 시간으로 자동 채운다 — 종전엔 디렉터가 손으로 넣었다(비우면 손으로 내보냄).
+     원천: adminDetail 의 계약정보 예식 시간(contractReq.weddingTime) → 없으면 임시고정 자리(hold.slot) · 관리 화면 «당일 콘솔»(rf + 관리자 로그인)일 때만 ·
+     칸이 비어 있을 때만 채운다(디렉터가 넣은 값 · «비우기»를 누른 뒤는 덮지 않음) · 이 기기에 rf 별로 적어 두어 끊긴 채 다시 열어도 같은 시각 · 고객 미리 듣기(GUEST)는 안 함 */
+var TSA = { done: false, cleared: false };
+function tsaKey(){ return 'me_con_tstart_' + (QS.get('rf') || ''); }
+function tsaOk(v){ v = String(v || '').slice(0, 5); return /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : ''; }
+function tsaFill(v, why){ var el = $('#tStart'); v = tsaOk(v); if (!el || !v || TSA.cleared || cur >= 0) return false; if (el.value) return false; el.value = v; TSA.done = true; try { el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} if (why !== 'quiet') { try { toast('개식 시각 ' + v + ' 채움'); } catch (e) {} } return true; }
+function tsaLoad(){ var code = QS.get('rf') || '', tok = ''; try { tok = localStorage.getItem('me_admin_token') || ''; } catch (e) {} if (GUEST || MODE === 'preview' || !code) return;
+  try { var keep = localStorage.getItem(tsaKey()); if (keep) tsaFill(keep, 'quiet'); } catch (e) {}   // 끊긴 채 다시 열어도
+  if (!tok) return;
+  fetch(RF_EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'adminCall', token: tok, fn: 'adminDetail', args: [code] }) })
+    .then(function(r){ return r.json(); }).then(function(d){ d = (d && d.result) || d; if (!d || !d.ok) return;
+      var v = tsaOk((d.contractReq && d.contractReq.weddingTime) || (d.hold && d.hold.slot) || ''); if (!v) return;
+      try { localStorage.setItem(tsaKey(), v); } catch (e) {}
+      tsaFill(v); }, function(){}); }
+(function(){ var b = $('#tClear'); if (b) b.addEventListener('click', function(){ TSA.cleared = true; }); })();   // «비우기»를 누르면 다시 채우지 않는다
+try { tsaLoad(); } catch (e) {}
+window.__tsa = function(){ return { v: ($('#tStart') || {}).value || '', done: TSA.done, cleared: TSA.cleared }; };   // 읽기 전용 · 검사(con-tstart-auto)가 본다
 /* ★★[CON_PRECHECK_1205 2026-12-05 6-0 · 2-0 18:27] 예식 전 점검 한 장 — 현장 판(MODE console · 고객 미리 듣기 아님) · 스위치 ?pck=1(꺼진 채 들어간다)
      «시작»(두 분 소리 받기 기다림이 끝난 뒤) → 이 화면 → «점검 끝 · 진행 화면으로»(보이는 줄이 모두 ✔) 또는 «점검 건너뛰기(기록 남음)» → 진행 화면
      ① 소리 받기 = 이 판이 받아 둘 소리(두 분 소리 · 입장 곡 · 예식 팩 나레이션)의 받은 수 · 못 받으면 «! n개 못 받음 [다시 받기]»

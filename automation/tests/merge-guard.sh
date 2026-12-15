@@ -19959,6 +19959,33 @@ chk 'EMG_SONG_1214' console.html 6
 # ★[EMG_SATIE_1214 대표님 12/14 09:02 «물어보지 말고 받아»] 곡 자리 = 사티 짐노페디 1번(퍼블릭 도메인 · −23 LUFS) · 스위치는 아직 끔
 chk "var EMG_ON = false, EMG_SONG = 'assets/audio/console/emg-satie-gymnopedie1.mp3', EMG_WAIT = '', EMG_FADE_MS = 4000;" console.html 1
 chk 'EMG_SATIE_1214' scripts/audit/emg-song.mjs 1
+# ★[EMG_BTN_BIND_1214 0-D 12/14 10:14] 비상 곡 단추는 스크립트 안에서 묶는다(인라인 onclick 은 ReferenceError) · 실제 콘솔 쪽 검사 emg-btn
+nochk 'onclick="emgPlay' console.html
+chk 'EMG_BTN_BIND_1214' console.html 2
+# ★[EMG_TEST_1215 CEO 12/14 22:30 책상 리허설] ?emgTest=1 일 때만 이 탭에서 비상 곡 켜짐 · 원문 스위치는 끔 그대로 · 고객 미리 듣기는 언제나 끔
+chk "var EMG_TEST = !GUEST && QS.get('emgTest') === '1'; if (EMG_TEST) EMG_ON = true;" console.html 1
+chk 'EMG_TEST_1215' scripts/audit/emg-btn.mjs 2
+chk 'CON_REHEARSAL_1215' scripts/audit/console-rehearsal.mjs 1   # 콘솔 처음 ~ 끝 리허설 시뮬레이션 [CON_REHEARSAL_1215]
+chk 'function dirTxt(s)' console.html 1   # 디렉터 화면 안쪽 표식 걷기 [DIR_TXT_PLAIN_1215]
+chk 'return dirTxt(c.hint);' console.html 1   # [DIR_TXT_PLAIN_1215]
+chk 'MC_READ_BODY_1215' console.html 1   # MC 날 읽음 카드 본문 [MC_READ_BODY_1215]
+chk 'ORD_TIDY_1215' console.html 1   # 전체 순서 한 줄 묶기 · 부모님께 인사 [ORD_TIDY_1215]
+chk 'ORD_SNAP_1215' console.html 1   # 전체 순서 줄 머리 맞춤 [ORD_SNAP_1215]
+chk 'TITLE_LONG_1215' console.html 2   # 긴 제목 크기 [TITLE_LONG_1215]
+chk 'DIR_TXT_PLAIN_1215' scripts/audit/dir-txt-plain.mjs 1   # 검사 [DIR_TXT_PLAIN_1215]
+chk 'function conRitNew(rs)' console.html 1   # 시작 때 식순 최신 확인 [CON_RIT_FRESH_1215] (CEO 12/15 18:57 «콘솔 자동 연동» ②)
+chk 'rit: conRitNew(rd.S)' console.html 1   # 최신 저장본(adminDetail)으로 비교 [CON_RIT_FRESH_1215]
+chk 'if (x && x.rit) {' console.html 1   # 새 식순이면 시작 안 함 · 다시 불러오기 [CON_RIT_FRESH_1215]
+chk 'id="conRit"' console.html 1   # 디렉터 콘솔 안 줄 [CON_RIT_FRESH_1215]
+nochk 'function conRitNew(rs){ return null' console.html   # 깨 보기 흔적 금지 [CON_RIT_FRESH_1215]
+chk 'CON_RIT_FRESH_1215' scripts/audit/con-rit-fresh.mjs 1   # 검사 [CON_RIT_FRESH_1215]
+if command -v node >/dev/null 2>&1; then node scripts/audit/con-rit-fresh.mjs >/dev/null 2>&1; _crf=$?; if [ "$_crf" = 1 ]; then echo 'FAIL con-rit-fresh: 시작 때 식순 최신 확인이 어긋났다 — node scripts/audit/con-rit-fresh.mjs [CON_RIT_FRESH_1215]'; fail=1; else echo 'ok con-rit-fresh [CON_RIT_FRESH_1215]'; fi; fi
+if command -v node >/dev/null 2>&1; then node scripts/audit/emg-btn.mjs >/dev/null 2>&1; _emb=$?; if [ "$_emb" = 1 ]; then echo 'FAIL emg-btn: 비상 곡 단추가 emgPlay 를 못 부른다(켜고 누르면 오류) — node scripts/audit/emg-btn.mjs'; fail=1; fi; fi
+# ★[EMG_CHOPIN_1214 COO 10:01 비상 곡 ② 쇼팽 녹턴] 두 곡 차례 되풀이 · 멈춘 뒤 안 넘김
+chk "var EMG_SONGS = \[EMG_SONG, 'assets/audio/console/emg-chopin-nocturne-op9no2.mp3'\];" console.html 1
+chk 'EMG_CHOPIN_1214' console.html 2
+chk 'EMG_CHOPIN_1214' scripts/audit/emg-song.mjs 2
+chk '28df3c476adbdc81b52f8f230e629d2de773792ae31ff2c4730437b278001ed9' assets/audio/console/EMG_SONG.md 1
 chk '30f9659e5a4778c91b84f9309ac89ef8b860e4c0c5b5c62ee77dfb44df83924f' assets/audio/console/EMG_SONG.md 1
 chk '  emgStop(EMG_FADE_MS);   /\* ★\[EMG_SONG_1214\]' console.html 1
 chk 'EMG_SONG_1214' scripts/audit/emg-song.mjs 1
@@ -25387,6 +25414,7 @@ chk 'body.nx .u1x .hn:empty + .nxw .nx{height:calc(7.8em + 6px);-webkit-line-cla
 chk 'NX_HN_FOLD_1130' scripts/audit/console-next-1130.mjs 1
 chk "{ name: i, tests: 'console-next-1130 console-smr-1130[ ']" .github/workflows/merge-guard.yml 1   # [ADMIN_FULL_CI_1130] 칸 i 에 검사가 더 붙어도 둘은 남는다
 chk "{ name: i, tests: '[^']*admin-full'" .github/workflows/merge-guard.yml 1   # [ADMIN_FULL_CI_1130 · J-1129-223] 관리자 전 기능 점검은 브라우저 칸에서 돈다
+chk "r.candleAll.some((x) => /^안내 음성:.\*맞절/" scripts/audit/pr-201.mjs 1   # [PR201_FULL_TEXT_1214] 화촉 «맞절» 은 자르지 않은 글 전체로 잰다
 chk "new RegExp('D-' + mcD" scripts/audit/admin-full.mjs 1   # [MC_DDAY_REAL_1214] 지인 사회자 줄 기대 = 실제 남은 날(kst() 주말 미룸 때문에 월·화엔 D-7·D-6)
 nochk "!/D-5/.test(chip)" scripts/audit/admin-full.mjs 0   # [MC_DDAY_REAL_1214] «D-5» 고정 기대로 되돌리지 않는다
 chk "{ name: i, tests: '[^']*console-screen-1130" .github/workflows/merge-guard.yml 1   # [SCREEN_VIDEO_1130] 칸 i 에 영상 창 검사(다른 검사가 더 붙어도)
@@ -25560,6 +25588,19 @@ chk 'RITE_PACK_1130' scripts/audit/rite-pack.mjs 1
 chk 'RITE_PACK_FRESH' assets/rite-pack.js 1   # 같은 슬러그로 바뀐 나레이션은 인터넷 될 때 열면 그 파일만 새 판(1-0 부탁 J-177)
 chk 'return rpkFresh();' console.html 1
 chk 'RPK_CODE_1130' assets/rite-pack.js 1   # 팩 까닭 코드 한 뜻(L5 · L6 · M4 · 9 안 씀 · [ERR_ONE_MEANING] · 6-0 켜기 전 후속 ①)
+# ★[RPK_SW_1215 2026-12-15 CEO 12/14 22:33 «서비스 워커 먼저» · 오픈 막힘] 콘솔 화면 지키기 — 와이파이 끈 채 새로 고침 · 새 탭 · 크롬 재시작에도 콘솔이 열린다 · scope /console 만 · 화면 파일만 · 인터넷 먼저 3초 · ?sw=0 으로 풀림 · 소리는 예식 팩 길 그대로
+chk 'RPK_SW_1215' console-sw.js 1
+chk "self.addEventListener('fetch'" console-sw.js 1
+chk "if (req.destination !== 'script') return;" console-sw.js 1   # 화면 스크립트만 · 소리 · GAS 는 지나간다
+chk "SW.register('/console-sw.js', { scope: '/console' })" assets/rite-pack.js 1   # 범위는 콘솔만
+chk "RitePack.swSetup(QS.get('sw') === '0')" console.html 1   # 끄는 길 ?sw=0
+chk 'RPK_SW_1215' scripts/audit/rite-pack.mjs 2   # --sw: 서버 꺼진 채 새로 고침 · 새 탭 · 크롬 재시작 → 끝까지 · 깨 보기
+chk 'RPK_EMG_1215' console.html 4   # 비상 곡(사티 · 쇼팽 · EMG_WAIT)도 팩에 · 끊긴 채 blob 으로(COO 12/14 22:48)
+chk 'RPK_EMG_1215' scripts/audit/rite-pack.mjs 1
+# ★[CON_TSTART_AUTO_1215 2026-12-15 CEO 18:57 «콘솔 자동 연동 ①»] 개식 시각을 관리 정보 예식 시간(계약정보 weddingTime → 임시고정 자리)으로 자동 채움 · 칸이 비었을 때만 · «비우기» 뒤 안 덮음 · 고객 미리 듣기 안 함
+chk 'CON_TSTART_AUTO_1215' console.html 1
+chk 'if (GUEST || MODE === .preview. || !code) return;' console.html 1
+chk 'CON_TSTART_AUTO_1215' scripts/audit/con-tstart-auto.mjs 1
 chk 'RPK_LIGHT_1130' console.html 3   # 식순이 바뀔 때만 엔진 · 팩이 바뀔 때만 저장소를 다시 센다(6-0 켜기 전 후속 ②)
 if command -v node >/dev/null 2>&1; then node scripts/audit/rite-pack.mjs >/dev/null 2>&1; _rpk=$?; if [ "$_rpk" != 0 ]; then echo 'FAIL rite-pack: 예식 팩(목록 · 슬러그 · 판 · 지울 날 · 축가 반주 key)이 깨졌습니다 — node scripts/audit/rite-pack.mjs (브라우저 검사는 --live · --console)'; fail=1; else echo 'ok rite-pack: 예식 팩'; fi; fi
 # ★[CT_NUM_LINING 2026-11-30 J-1129-198 R2-4 · 부장 판정] 계약서 조 번호 · 목차 · 바닥글 숫자 lining-nums · 목차 «중요» 10px — CSS 만(계약 글 그대로)
@@ -26271,9 +26312,12 @@ chk 'FIT_ONE_LINE_1205' automation/consultation/ScreenB_schedule.html 1
 chk '드레스 시착은 상담 날 동의서로 비용을 먼저 안내드려요.</span> 시착 전에 취소하시면 예약금은 전액 돌려드려요.' schedule.html 1
 nochk '진행됩니다 (기본 2벌)' schedule.html
 # ★★[CI_LIGHT_1205 2026-12-05 대표님 17:25 «불필요한 거 전부 없애» · 17:26 «나중에 한 번에»] PR 마다 = guard 한 칸(가벼운 필수 · 3 ~ 4분) ·
-#   브라우저 소리 칸(bgm-sound a ~ i)은 야간 묶음(한국 02:30)과 손 실행에서만 · docs · .md · 소리 파일만 바꾼 PR 은 비밀값 검사만 · 전수 표 docs/rules/배포.md
+#   브라우저 소리 칸(bgm-sound a ~ i)은 야간 묶음(한국 02:37)과 손 실행에서만 · docs · .md · 소리 파일만 바꾼 PR 은 비밀값 검사만 · 전수 표 docs/rules/배포.md
 chk 'CI_LIGHT_1205' .github/workflows/merge-guard.yml 5
-chk "cron: '30 17" .github/workflows/merge-guard.yml 1
+chk "cron: '37 17" .github/workflows/merge-guard.yml 1
+chk "RED30_1214" .github/workflows/red-30.yml 1   # [RED30_1214] 30분 넘은 빨강 세기 워크플로(총회 3번 · Claude 사용량 0)
+nochk "write" .github/workflows/red-30.yml 0   # [RED30_1214] 읽기만 — 쓰기 권한(issues · contents · pull-requests write)을 붙이지 않는다
+chk "RED30_1214" scripts/ops/red-30.mjs 1   # [RED30_1214] 세는 스크립트
 chk "if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'" .github/workflows/merge-guard.yml 4   # 칸마다 checkout · node · 브라우저 · 검사 넷 다(칸 이름은 필수 칸이라 job 에 if 를 걸지 않는다)
 chk "if: steps.scope.outputs.light != 'true'" .github/workflows/merge-guard.yml 1
 chk '비밀값 노출 검사 (새로 넣은 줄)' .github/workflows/merge-guard.yml 1
@@ -26453,3 +26497,33 @@ chk 'lim = 10 \*\* ((THR + GAIN.get(n, 0)) / 20)' scripts/build-narration-pad.py
 chk "\[NIGHT_LISTEN_COUNT_1213\]" .github/workflows/nightly-screen.yml 1   # [NIGHT_LISTEN_COUNT_1213] 실청 판 소리는 snd_ 칸으로 센다
 nochk "n=\$(grep -o 'data:audio/mpeg' \"\$f\" | wc -l)" .github/workflows/nightly-screen.yml   # [NIGHT_LISTEN_COUNT_1213] 옛 셈(늘 1) 되살리지 않기
 chk "\[PART_FORCE_1213" scripts/assemble-narration.mjs 1   # [PART_FORCE_1213] --part 하나 + 묶음 하나면 그 파트를 따른다(1-0 판단 12/12) · stage-order-name ② 가 잰다
+# ★★[WALK_TIP_1214 CEO 13:40 · 2-0 13:48 글 · 3-0 13:50] ③ 연습하기 · 입장 걸음 팁 — 입장 순간 첫 카드에 한 번 · 글자 그대로 · 꼴(머리 13 --sub · 줄 14 본문색 1.7 · 사이 24 · 이유 12 --light) · 실화면 scripts/audit/walk-tip.mjs
+chk 'WALK_TIP_1214' order-preview.html 3
+chk 'WALK_TIP_1214' scripts/audit/walk-tip.mjs 1
+chk "var _wtOn=_prIn&&st.k==='entry'&&(!LP.q\[LP.i-1\]||LP.q\[LP.i-1\].k!=='entry');" order-preview.html 1   # [TIP_GAP_1214] 조건은 _wtOn 한 곳
+chk "if(_wtOn) h+=_walkTipH();" order-preview.html 1
+chk "'서 있는 동안 발뒤꿈치를 붙여 두세요. 손은 편한 곳에 두셔도 돼요.'" order-preview.html 1
+chk "WALK_TIP_WHY='사진에 두 분 얼굴이 또렷하게 남아요.';" order-preview.html 1
+chk "\[PR_FIVE_CHECK_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_CHECK_1214] 병합 창구 다섯 점검을 예약 실행으로(총회 3번)
+nochk "pulls.merge(" .github/workflows/pr-five-check.yml   # [PR_FIVE_CHECK_1214] 자동 점검은 병합하지 않는다(판단은 사람 · 병합 창구)
+nochk "addLabels\|removeLabel\|pulls.update(" .github/workflows/pr-five-check.yml   # [PR_FIVE_CHECK_1214] 라벨 · 닫기도 하지 않는다(hold/ready 쓰는 법은 3-0 정리 뒤)
+chk "\[PR_LABEL_RULE_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_LABEL_RULE_1214] hold/ready 라벨 읽기(3-0 12/14) · 머리 바뀐 뒤 ready 짚기
+chk "\[PR_FIVE_QUOTA_1214\]" .github/workflows/pr-five-check.yml 2   # [PR_FIVE_QUOTA_1214] 3-1 12/14 호출 양: 예약 매시 1번 · workflow_run 은 PR 하나일 때만 · 같은 PR 은 비싼 호출 건너뜀
+nochk "9,29,49" .github/workflows/pr-five-check.yml   # [PR_FIVE_QUOTA_1214] 20분마다(시간당 3번)로 되돌리지 않기
+chk "if (wr.length !== 1)" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_QUOTA_1214] main push 로 비어 오면 전부 돌지 않고 건너뜀
+chk "\[MC_FRIEND_FLAKE_1214\]" scripts/audit/mc-friend-1205.mjs 1   # [MC_FRIEND_FLAKE_1214] ⑤-1 코드 꼴만 잰다(무작위 서명 속 «f5» 흔들림)
+nochk "ME-F5|F5/i" scripts/audit/mc-friend-1205.mjs   # [MC_FRIEND_FLAKE_1214] 옛 흔들리는 셈 되살리지 않기
+chk "\[PR_FIVE_FRESH_1214\]" .github/workflows/pr-five-check.yml 1   # [PR_FIVE_FRESH_1214] PR 하나만 볼 때는 지난 값(meta)을 쓰지 않는다(3-1 12/14 참고)
+# ★★[PARENT_WORD_1214 CEO 13:40 «나머지 진행시켜 전부» · 3-0 13:50 글 · 13:52 꼴] 부모님께 드릴 말 — 장면 질문 · 칸 안 회색 예시 · 칸 아래 한 줄 · 대본 틀 세 칸(같은 도움 글 꼴 · 저장만) · 검사 scripts/audit/parent-word.mjs
+chk 'PARENT_WORD_1214' scripts/audit/parent-word.mjs 1
+chk "var TRIB_ASK=\['부모님과 함께한 장면 하나를 떠올려 적어 주세요.','예: 처음 자전거를 잡아 주시던 날 · 늦은 밤 데리러 오시던 차 안','‹감사합니다›보다 그 장면 한 구절이 더 오래 남아요.'\]," order-preview.html 1
+chk "TRIB_FRAME=\['그날 부모님이 해 주신 한마디','두 분이 드리는 답','인사'\];" order-preview.html 1
+chk "if(last&&kind==='tribute') h+='<p class=\"mk-note mk-tribund\">'" order-preview.html 1
+chk "+'<p class=\"mk-note mk-tribask\">'+esc(TRIB_ASK\[0\])+'</p>';" order-preview.html 1
+nochk '부모님이 해 주신 일 한 장면 → 그때 내 마음 → 앞으로 한 줄' order-preview.html
+# ★[TIP_GAP_1214 2-0 14:37 · 3-0 14:38] 두 팁 간격 — 입장 걸음 카드만 .lf-txt min-height 0(글 끝 ~ «함께» 24) · 부모님께 드릴 말 칸 아래 12 · 검사 walk-tip.mjs · parent-word.mjs
+chk "if(p.classList.contains('wt')){ p.style.minHeight='0px'; return; }" order-preview.html 1
+chk '\.lf-txt\.wt{min-height:0}\.lf-wtip{margin:10px 0 14px;text-align:left}' order-preview.html 1
+chk '^\.mk-tribund{margin-top:12px}' order-preview.html 1
+chk 'TIP_GAP_1214' scripts/audit/walk-tip.mjs 1
+chk 'TIP_GAP_1214' scripts/audit/parent-word.mjs 1

@@ -1412,6 +1412,7 @@ body.lsfull{overflow:hidden}
 .lf-rh{display:flex;justify-content:space-between;gap:8px}.lf-rhw{letter-spacing:0;text-transform:none;padding-right:10px}   /* [PR_PLAY_1124] 오른쪽 목록 «당일 기준» 한 번 */
 .lf-lab.who{margin-top:10px;font-size:16px;font-weight:600;color:var(--accent)}   /* [PR_ORDER] 말하는 차례 = «신랑 차례»가 머리 */
 .lf-lab.who+.lf-cue{margin-top:2px}
+.lf-txt.wt{min-height:0}.lf-wtip{margin:10px 0 14px;text-align:left}   /* ★[TIP_GAP_1214 2-0 14:37] 글 끝 ~ «함께» 24px(글 아래 14 + 10) */ .lf-wtip-g+.lf-wtip-g{margin-top:24px}.lf-wtip-h{margin:0 0 8px;font-family:var(--sans);font-size:12.5px;font-weight:400;line-height:1.5;color:var(--sub)}   /* [RIT_TYPE5] 13 → 12.5 · 이유 줄 12 → 12.5(이 쪽 다섯 단계 · 시험실 12 · 13px → 12.5px 선례) */ .lf-wtip-l{margin:0;font-family:var(--sans);font-size:14px;line-height:1.7;color:var(--accent);word-break:keep-all;overflow-wrap:anywhere;white-space:normal}.lf-wtip-y{margin:24px 0 0;font-family:var(--sans);font-size:12.5px;line-height:1.6;color:var(--light)}   /* ★[WALK_TIP_1214 2-0 13:48 꼴] 본문색은 이 쪽의 --accent(쪽 글자색 · 새 색 없음) · 말줄임 없음 */
 .lf-txt{font-family:var(--ko-serif);font-size:16px;line-height:1.85;color:var(--accent);margin:12px 0 14px;min-height:3.6em;word-break:keep-all;box-sizing:border-box}   /* [LF_STEADY] 잰 높이(테두리 포함)를 그대로 min-height 로 */
 .lf-txt.hint{font-family:var(--sans);font-size:14px;font-weight:600;color:var(--seal)}   /* [CL_HINT_199] 연습 «이어지는 줄»도 진사 · 짧게 */   /* [CLOSING_FULLER 1] */
 .lf-txt.talk{font-family:var(--sans);font-size:14px;color:var(--sub);background:var(--bg2);border:1px dashed var(--border);border-radius:8px;padding:10px 12px}
@@ -1653,6 +1654,7 @@ body.mkd .mk-strip{top:44px;margin:0 -16px 12px;padding:0;border-bottom:0}   /* 
 .mk-one{margin:6px 0 14px;font-size:14px;line-height:1.7;color:var(--sub);word-break:keep-all}
 .mk-sec-t{white-space:nowrap;color:var(--gold-deeper)}
 .mk-note{margin:0 0 10px;font-size:12.5px;line-height:1.6;color:var(--sub);word-break:keep-all}
+.mk-tribund{margin-top:12px}   /* ★[TIP_GAP_1214 2-0 14:37] 부모님께 드릴 말 · 칸 아래 12(틀 줄과 사이는 .mk-note 그대로) */
 .mk-vnar{margin-top:12px}   /* [VC_DEC_1030_3] 카드 아래 한 줄 · 카드에 붙지 않게 */
 .mk-vid{margin:0 0 10px}
 .mk-listen{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px}
@@ -5027,6 +5029,12 @@ function _gIdxOf(sl){ var m=/^guest-(?:ex\d+-)?([1-4])-/.exec(String(sl||'')); r
 /* ★★[PRACTICE_WALK_1101 검토 186 · 사장님 «연습 부분 하나씩 · 고객 입장에서 연습에 적절한지»] ③ 연습하기에서만 쓰는 화면 안내 — 녹음 · 나레이션 문장은 그대로 · ② 미리 듣기 글도 그대로 */
 var _scriptMode=false;   /* [B2_NA_47] 대본 글(scriptTextOpen)을 만드는 동안 = 화면 단계와 무관하게 대본 판 · ③ 에서 열어도 연습용 사진 카드 · 힌트를 끼우지 않는다 */
 var _prRoleCtx=false;   /* [PR_SIMPLE_1124] 역할 전달(④ 완성)이 연습 줄(요약 줄 포함)을 그대로 쓰게 */
+/* ★★[WALK_TIP_1214 CEO 13:40 «나머지 진행시켜 전부» · 2-0 13:48 글 · 3-0 13:50 봄] 연습하기 · 입장 걸음 — 줄마다 한 문장 · 해요체 · 글자 그대로(바꿀 땐 2-0 글과 함께)
+   자리: ③ 연습하기에서 입장 순간 첫 카드 아래 한 번(입장 걸음은 연습 화면이 말하는 순간이라) · 꼴: 묶음 머리 13 산세리프 --sub · 줄 14 산세리프 본문색 행간 1.7 · 기호 없음 · 묶음 사이 24 · 이유 한 줄 12 --light · 새 색 · 새 상자 없음 · 검사 scripts/audit/walk-tip.mjs */
+var WALK_TIP=[['함께',['문이 다 열리면 한 걸음 내딛고, 천천히 고개 숙여 인사해요.','문이 없으면 출발점에서 잠깐 멈췄다가 걸어요.']],
+  ['신랑',['걸으며 하는 인사는 한두 번이면 충분해요.','앞에 서면 한 번 인사하고, 앞을 보며 기다려요.','서 있는 동안 발뒤꿈치를 붙여 두세요. 손은 편한 곳에 두셔도 돼요.','여유 있어 보이려 애쓰지 않아도 돼요.']],
+  ['신부',['문이 멈춘 뒤에 인사해요.','손은 상대가 내밀면 얹고, 손을 얹은 다음 고개를 숙여요.']]], WALK_TIP_WHY='사진에 두 분 얼굴이 또렷하게 남아요.';
+function _walkTipH(){ return '<div class="lf-wtip" role="note" aria-label="입장 걸음">'+WALK_TIP.map(function(g){ return '<div class="lf-wtip-g"><p class="lf-wtip-h">'+esc(g[0])+'</p>'+g[1].map(function(t){ return '<p class="lf-wtip-l">'+esc(t)+'</p>'; }).join('')+'</div>'; }).join('')+'<p class="lf-wtip-y">'+esc(WALK_TIP_WHY)+'</p></div>'; }
 function _inPr(){ return _prRoleCtx||(!_scriptMode&&!!(STEPS[idx]&&STEPS[idx].k==='practice')); }
 /* ★★[CLOSING_FULLER 검토 189-1 · 사장님 13:54 «좀 더 길었으면 · 식당이랑 사진 안내는?»] 마무리 멘트(287 ~ 296)는 마이페이지 값으로 판이 갈린다(closingOf) —
    식사 장소 · 예약 시각(CUSTMEAL · CUSTMEALF · CUSTRESV)이나 하객 안내(CUSTGUIDE)가 아직 없으면 그 줄이 빠진 짧은 판이 나온다. 무엇을 하면 어떤 줄이 이어지는지 회색 한 줄씩(녹음 아님 · 화면만 · ② 흐름 · ③ 연습 · 전체 대본) · «» 는 흐름 줄에서 굵은 글로 바뀌어 쓰지 않는다.
@@ -5696,7 +5704,8 @@ function _exMineOld(kind){ var rows=(window.RITUAL_REF&&RITUAL_REF.rows)||[], ch
 function _mkSayTop(k,ref){ var h='', ks=_mkKinds(k); if(!ks.length) return ''; try{ _exMineOld(ks[0]); }catch(e){}   /* [EX_MINE_OLD] */
   var kind=ks[0], K=TX_KIND[kind]; MK.sayTop=k;
   /* ★서약 글칸 위 «마지막 한 문장은 하객분들 쪽으로 … 저희가 준비해 둬요» 안내 줄 금지 — 2026-10-06 사장님 «추천대로»로 옮김 [VOW_BOTH_ROWS] · 글칸 맨 아래 «두 분 함께» 줄이 보여 준다 */
-  if(kind==='tribute') h+='<p class="mk-note">한마디부터 1분쯤까지 · 적어 주시면 큰 글씨 카드로 드려요 · 비워 두셔도 돼요</p>';   /* [TRIB_CARD_SAME_1015] */
+  if(kind==='tribute') h+='<p class="mk-note">한마디부터 1분쯤까지 · 적어 주시면 큰 글씨 카드로 드려요 · 비워 두셔도 돼요</p>'   /* [TRIB_CARD_SAME_1015] */
+    +'<p class="mk-note mk-tribask">'+esc(TRIB_ASK[0])+'</p>';   /* ★[PARENT_WORD_1214] 장면 하나를 묻는 도움 글 · 같은 .mk-note 꼴(새 꼴 없음) */
   else if(kind==='toast') h+='<p class="mk-note">한 분 한 문장쯤 · 비워 두시면 당일 «위하여»만 외치셔도 돼요</p>';   // [TOAST_SAY] 안 적으면 어떻게 되는지 한 줄(엔진 cue2 · 나레이션이 하객 답을 청한다)   // [R1-20] 1분쯤 = 300자 · [TRIB_CARD_OPT] 그대로
   /* ★★[CUE_FORM 2026-10-06 사장님 «전에 쓰던 폼 그대로 · 텍스트박스에 바로 들어가는 것(AI 목소리 만드는 형태) · 현장에서 바로 할게요 체크 ·
      직접 육성으로 말하는 부분이지만 큐 사인을 알기 위해 적는 것 · 원치 않으면 체크하고 끝 신호만»]
@@ -5716,9 +5725,10 @@ function _mkSayLi(k,kind,w,lab,key,last){ var K=TX_KIND[kind], c=_mkChk(), id=ki
     +(K.chk?'<label class="upchk mk-ck"><input type="checkbox"'+(chk?' checked':'')+' data-fk="mkchk:'+id+'" aria-describedby="'+hid+'" onchange="mkChk(\''+id+'\',this.checked)"><span>'+esc(K.chk)+'</span></label>':'')+'</div>';   /* ★«예시 글 · 고쳐 써도 돼요» 칸마다 붙던 표 금지 — 2026-10-06 사용자 지시로 삭제 [EXTAG_OFF] · 위 «참고 예시» 설명 줄이 한 번 말한다 · 예시 속 이름 경고는 그대로 */
   h+=_txConfBox([id]);   /* [B2_NA_10] 부딪힌 글은 그 분 줄 안에 */
   if(chk) h+=_txIsLast(kind,w[0])?_cueBox(id):'<p class="mk-note mk-cue-first">'+esc(_txNextNote(kind,w[0]))+'</p>';
-  else h+='<textarea class="ta grow mk-txta mk-sayta" id="'+fid+'" rows="1" maxlength="4000" aria-label="'+esc((kind==='vow'?_vowNm():K.nm)+' · '+w[1])+'" placeholder="'+esc((w[0]==='g'?'신랑':'신부')+({welcome:(_welKind()==='thanks'?'의 감사문을':'의 감사 인사를') /* [THANKS_SWAP_1122] */,vow:'의 서약을',letter:'의 편지를',tribute:'의 인사를',toast:'의 한마디를'}[kind]||'의 말을')+' 적어 주세요')+'" oninput="mkTx(\''+id+'\',this)" onfocus="mkSayIn(this)" onblur="mkSayOut(this)">'+esc(v)+'</textarea>'   /* [THANKS_WORD_1013] «감사 인사»는 이제 다른 순간 이름(THANKS_GREET_1013) */
+  else h+='<textarea class="ta grow mk-txta mk-sayta" id="'+fid+'" rows="1" maxlength="4000" aria-label="'+esc((kind==='vow'?_vowNm():K.nm)+' · '+w[1])+'" placeholder="'+esc(kind==='tribute'?TRIB_ASK[1] /* ★[PARENT_WORD_1214] 칸 안 회색 예시 */:(w[0]==='g'?'신랑':'신부')+({welcome:(_welKind()==='thanks'?'의 감사문을':'의 감사 인사를') /* [THANKS_SWAP_1122] */,vow:'의 서약을',letter:'의 편지를',tribute:'의 인사를',toast:'의 한마디를'}[kind]||'의 말을')+' 적어 주세요')+'" oninput="mkTx(\''+id+'\',this)" onfocus="mkSayIn(this)" onblur="mkSayOut(this)">'+esc(v)+'</textarea>'   /* [THANKS_WORD_1013] «감사 인사»는 이제 다른 순간 이름(THANKS_GREET_1013) */
     +'<button type="button" class="mk-sayfold" hidden aria-controls="'+fid+'" aria-expanded="false" data-fk="mksayf:'+id+'" onclick="mkSayFold(\''+fid+'\')">펼치기</button>'
     +'<p class="mk-saym"><span class="mk-exw" id="mkw_'+u+'" role="status">'+esc(_exWarn(id,v))+'</span>'+_mkCnt(id,v,K.lim)+'</p>';   /* [EX_NAMES] · [SAY_INLINE_1123] 예시 이름 알림 + «n자 · 약 n초» = 회색 한 줄 */
+  if(last&&kind==='tribute') h+='<p class="mk-note mk-tribund">'+esc(TRIB_ASK[2])+'</p><p class="mk-note mk-tribfr">이렇게 쓰면 쉬워요 · '+TRIB_FRAME.map(function(x){ return '<span style="white-space:nowrap">'+esc(x)+'</span>'; }).join(' → ')   /* [PARENT_WORD_1214] 2-0 14:05 칸 안에서 안 끊기게 */+'</p>';   /* ★[PARENT_WORD_1214] 칸 아래 한 줄 + 대본 틀 세 칸 · 마지막 분 칸 아래 한 번(편지 B2_NA_22 줄과 같은 자리 · 같은 꼴) */
   if(last&&kind==='letter'&&(c['letter.g']||c['letter.b'])) h+='<p class="mk-note">따로 준비한 편지는 길이를 알 수 없어 기본 시간으로 계산해요.</p>';   /* [B2_NA_22] 시간 셈에서 보관 글을 뺀 까닭 한 줄 */
   return h+'</li>'; }
 /* [SAY_INLINE_1123] 흐름의 말하는 차례 한 자리(엔진 줄 i) — 번갈아 서약은 한 줄(«두 분 번갈아 · 신랑부터») 아래 줄 편집기 · 그 밖은 신랑 · 신부 차례 줄(첫인사 · 편지 = 신랑 다음 신부 · 서약 = 먼저 읽는 분부터) */
@@ -9511,6 +9521,7 @@ function _lfSteady(f){
       m.parentNode.removeChild(m); LP._lfH={key:key,n:Math.ceil(hN),t:Math.ceil(hT),r:hR};
     }
     /* [REF_EXAMPLE] 참고 예시 글은 길다(최대 400자대) — 전체 최대에 넣으면 모든 순간의 칸이 커진다. 그 순간의 예시끼리만 맞춘다 */
+    if(p.classList.contains('wt')){ p.style.minHeight='0px'; return; }   /* ★[TIP_GAP_1214 2-0 14:37] 입장 걸음 팁이 붙는 카드만 글 높이 그대로(빈자리 → 팁이 바로 아래) · 다른 카드 LF_STEADY 그대로 */
     var st=LP.q[LP.i]; if(st&&_inPr()&&LP.all&&(st.sum||st.talk2)){ p.style.minHeight='0px'; return; }   /* ★[PR_WAY_198 ⑤] 연습 말하는 차례 · 선언 · 덕담 요약 = 글 높이 그대로(목록 최대 296px 빈칸 걷음) · 하단 셋은 아래 붙박이라 흔들리지 않는다 */
     if(st&&st.ref){ p.style.minHeight=(LP._lfH.r[st.k]||0)+'px'; return; }
     var isT=p.classList.contains('talk'), H=isT?LP._lfH.t:LP._lfH.n, other=isT?LP._lfH.n:LP._lfH.t;
@@ -9577,9 +9588,11 @@ function _lFull(){
       var _tl=(!st.src&&!LP.paused&&LP.tAt&&LP.tMs&&LP.loadSt!==st)?Math.max(0,Date.now()-LP.tAt):-1;
       if(_tl>=0) h+='<div class="lf-tbar" aria-hidden="true"><i style="animation-duration:'+LP.tMs+'ms;animation-delay:-'+Math.min(_tl,LP.tMs)+'ms"></i></div>';
       else h+='<div class="lf-tbar'+(st.src?' au':' still')+'" aria-hidden="true"><i id="lfTbarI" style="animation:none;transform:scaleX('+(st.src&&LP.el&&LP.el.duration?Math.min(1,LP.el.currentTime/LP.el.duration):0)+')"></i></div>'; }   /* [TBAR_UP 2026-10-05 사장님 «타이머 배치가 아래로 처져 있다»] 할 일 줄 바로 아래 · 글 상자 위 */
-    if(!(_prIn&&st.sum)) h+='<p class="lf-txt'+(st.hint?' hint':'')+(((st.talk||st.skip||st.ref)&&!(_prIn&&!st.ref))?' talk':'')+(st.ref?' ref':'')+((_prIn&&st.talk2&&!st.sum)?' say':'')+'">'+esc(st.txt||'')+'</p>';
+    var _wtOn=_prIn&&st.k==='entry'&&(!LP.q[LP.i-1]||LP.q[LP.i-1].k!=='entry');   /* [WALK_TIP_1214] 팁이 붙는 카드 · ★[TIP_GAP_1214 2-0 14:37] 그 카드의 .lf-txt 만 min-height 0(wt) */
+    if(!(_prIn&&st.sum)) h+='<p class="lf-txt'+(_wtOn?' wt':'')+(st.hint?' hint':'')+(((st.talk||st.skip||st.ref)&&!(_prIn&&!st.ref))?' talk':'')+(st.ref?' ref':'')+((_prIn&&st.talk2&&!st.sum)?' say':'')+'">'+esc(st.txt||'')+'</p>';
     if(st.talk2){ if(PT.errK===LP.i&&PT.err) h+='<p class="lf-state" role="status">'+esc(PT.err)+'</p>'; }
     h+=_rh;   // [PR_ORDER]
+    if(_wtOn) h+=_walkTipH();   /* ★[WALK_TIP_1214 CEO 13:40 · 2-0 13:48 · 3-0 13:50] ③ 연습하기 입장 순간 첫 카드에 한 번 — 입장 걸음 팁(함께 · 신랑 · 신부) */
     if(practice&&st&&st.k!=='_close'){ var _nx2=LP.q[LP.i+1]; if(_nx2&&_nx2.k!==st.k) h+='<p class="lf-next">'+esc(_fgNext(st.k,_nx2.k))+'</p>'; }   /* [FLOW_GRASP_1101 2] 순간 끝 · 본문 아래 · 닫는 인사 뒤는 «이후 사진 촬영…» 줄이 말한다 */
     if(_prIn){}   /* [PR_CLEAR_1124 5] 연습은 위 한 줄로 끝 */
     else if(st.ref&&st.bothRef) h+='<p class="lf-refn">이 문장은 미리 넣어 두었어요</p>';   /* [B2_NA_67 · d-05] 고칠 수 없는 함께 읽는 문장 — 바꾸라는 안내 대신 */
@@ -10836,6 +10849,8 @@ function renderStep(k){
   h+='</div>'; return h;
 }
 // 글 입력 카드 단일 출처 — 각 순간(1차·showStatus=false)과 글 적어두기(2차·showStatus=true) 공용 (2026-07-22 · WRITE_2CHECK)
+var TRIB_ASK=['부모님과 함께한 장면 하나를 떠올려 적어 주세요.','예: 처음 자전거를 잡아 주시던 날 · 늦은 밤 데리러 오시던 차 안','‹감사합니다›보다 그 장면 한 구절이 더 오래 남아요.'],   /* [PARENT_WORD_1214] 도움 글 · 회색 예시 · 칸 아래 한 줄 */
+    TRIB_FRAME=['그날 부모님이 해 주신 한마디','두 분이 드리는 답','인사'];   /* [PARENT_WORD_1214] 대본 틀 세 칸 */
 function writeCard(kind, showStatus){
   var st=showStatus?wcStat(kind):'';
   if(kind==='welcome'){
@@ -10849,10 +10864,14 @@ function writeCard(kind, showStatus){
       +'<div style="margin-top:12px">'+fold('vowEx','서약 예시 보기',exBox('이렇게 써도 좋아요 · 서약 예시',EXVOW,true,true))+'</div></div>';
   }
   if(kind==='tribute'){   // [TRIB_CARD_OPT] 선택 칸 · [TRIB_ONE_SAY] 길이는 한마디부터 1분쯤까지 하나
+    /* ★★[PARENT_WORD_1214 CEO 13:40 «나머지 진행시켜 전부» · 3-0 13:50 글 · 13:52 꼴] 부모님께 드릴 말 — 장면 하나를 묻는 도움 글 · 칸 안 회색 예시 · 칸 아래 한 줄 · 대본 틀 세 칸.
+       칸 이름(«부모님께 드릴 말» · ritual-open.js 준비 줄)은 그대로 · 새 꼴 없이 이 칸의 .wd · placeholder · .prep-hint 꼴만 쓴다.
+       적은 글은 저장만(tributeText · 종전 길 그대로) · 나레이션 · 알림톡 · 녹음 나레이션에 새로 넣지 않는다 · 개인정보 칸 아님 · 검사 scripts/audit/parent-word.mjs */
     var lg=false;
-    return '<div class="wcard"><div class="wn">부모님께 드릴 말 <span class="wd" style="display:inline">· 선택</span></div><div class="wd">'+(lg?'':'한마디부터 1분쯤까지')+' · 적어 주시면 큰 글씨 카드로 드려요. 비워 두시면 당일 직접 말씀하시면 돼요.</div><textarea class="ta grow" rows="4" maxlength="4000" aria-label="부모님께 드릴 말" aria-describedby="tribCntOv" oninput="setv(\'tributeText\',this.value);wcCnt(this,\'tribCnt\');_taGrow(this)" placeholder="부모님께 전하고 싶은 말을 적어 보세요">'+esc(S.tributeText||'')+'</textarea>'
+    return '<div class="wcard"><div class="wn">부모님께 드릴 말 <span class="wd" style="display:inline">· 선택</span></div><div class="wd">'+(lg?'':'한마디부터 1분쯤까지')+' · 적어 주시면 큰 글씨 카드로 드려요. 비워 두시면 당일 직접 말씀하시면 돼요.</div><div class="wd">'+esc(TRIB_ASK[0])+'</div><textarea class="ta grow" rows="4" maxlength="4000" aria-label="부모님께 드릴 말" aria-describedby="tribCntOv" oninput="setv(\'tributeText\',this.value);wcCnt(this,\'tribCnt\');_taGrow(this)" placeholder="'+esc(TRIB_ASK[1])+'">'+esc(S.tributeText||'')+'</textarea>'
       +'<div class="lenhint">'+wcCntSpan('tribCnt',S.tributeText)+'</div>'+_wcOv('tribCnt',S.tributeText)
-      +'<div class="prep-hint">이렇게 쓰면 쉬워요 · 부모님이 해 주신 일 한 장면 → 그때 내 마음 → 앞으로 한 줄</div></div>';   /* [WRITE_FRAME] */
+      +'<div class="prep-hint">'+esc(TRIB_ASK[2])+'</div>'
+      +'<div class="prep-hint">이렇게 쓰면 쉬워요 · '+TRIB_FRAME.map(function(x){ return '<span style="white-space:nowrap">'+esc(x)+'</span>'; }).join(' → ')   /* [PARENT_WORD_1214] 2-0 14:05 칸 안에서 안 끊기게 */+'</div></div>';   /* [WRITE_FRAME] ★[PARENT_WORD_1214] 옛 틀(«한 장면 → 그때 내 마음 → 앞으로 한 줄»)은 이 세 칸 틀로 바꿨다 · 같은 자리에 틀 둘 금지 */
   }
   if(kind==='letter'){
     return '<div class="wcard">'+st+'<div class="wn">편지</div><div class="wd">한 분 400자쯤 · 한 분 1분 남짓</div><textarea class="ta grow" rows="4" maxlength="4000" aria-label="부모님께 드리는 편지" aria-describedby="letterCntOv" oninput="setv(\'letterText\',this.value);wcCnt(this,\'letterCnt\');wcSync(this,\'letter\');_taGrow(this)" placeholder="전하고 싶은 마음을 적어보세요">'+esc(S.letterText)+'</textarea>'

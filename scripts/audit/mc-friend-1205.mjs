@@ -129,7 +129,7 @@ ok('④-2 adminDetail 안에 그 줄이 있다(시험한 글 = 쓰는 글)', mcB
 const L = (t) => G.handleMcScriptLink({ token: t });
 const l1 = L('tME-F5'), l1b = L('tME-F5'), lmc = L('tME-MC');
 ok('⑤-1 지인 사회자 → ok · www 주소 ?t=YYYYMMDD.서명 · closesAt = 예식 + 30일 · 같은 부부는 같은 주소 · 코드가 주소에 없음',
-  l1.ok && /^https:\/\/www\.momentedit\.kr\/mc-script\.html\?t=\d{8}\.[A-Za-z0-9_-]{24}$/.test(l1.url) && l1.closesAt === add30(D(5)) && l1b.url === l1.url && !/ME-F5|F5/i.test(l1.url.split('?t=')[1]) && lmc.url !== l1.url, [l1, l1b]);
+  l1.ok && /^https:\/\/www\.momentedit\.kr\/mc-script\.html\?t=\d{8}\.[A-Za-z0-9_-]{24}$/.test(l1.url) && l1.closesAt === add30(D(5)) && l1b.url === l1.url && !/ME-?F5/.test(l1.url.split('?t=')[1]) && lmc.url !== l1.url, [l1, l1b]);
 const ln = L('tME-N5'), lk = L('tME-K5'), ls = L('tME-S5'), lnd = L('tME-ND'), lold = L('tME-OLD'), lx = L('tME-X5'), lbad = L('nope');
 ok('⑤-2 없음 · 열쇠 없음 · S.mc 만 · 예식일 없음 · 닫힘 · 취소 → L0 거절(코드 0 = 글이 까닭) · 로그인 풀림 → reason',
   [ln, lk, ls, lnd, lold, lx].every((r) => r.ok === false && r.ecode === 'L0' && r.error) && /예식 날짜/.test(lnd.error) && /닫혔/.test(lold.error) && lbad.ok === false && lbad.reason === 'expired', [ln, lnd, lold, lx, lbad]);
@@ -150,6 +150,7 @@ ok('⑥-2 S 는 허용 목록만 — vow · letter · ord 는 그대로 · up(�
 const KEYS = G.MC_SCRIPT_S_KEYS;
 ok('⑥-2b MC_SCRIPT_S_KEYS — 59개(3-9 실측 61 − up · mk) · 겹침 없음 · up · mk · mcName 없음 · 첫 줄 _gsr_',
   Array.isArray(KEYS) && KEYS.length === 59 && new Set(KEYS).size === 59 && !KEYS.includes('up') && !KEYS.includes('mk') && !KEYS.includes('mcName') && /function _mcPickS_\(rd\) \{ _gsr_\(\);/.test(PROD), KEYS && KEYS.length);
+/* [MC_FRIEND_FLAKE_1214] ⑤-1 «코드가 주소에 없음»은 코드 꼴(ME-F5)만 잰다 — 옛 «ME-F5 또는 F5 · 대소문자 무시» 셈은 무작위 서명 24자에 «f5»가 섞이면(약 1 ~ 3%) 빨강이 됐다(12/14 #2065 · #2075 흔들림 · 4-1 40번 중 1번 재현) */
 const flip = (s) => s.slice(0, -1) + (s.slice(-1) === 'A' ? 'B' : 'A');
 const vbad = V(flip(tok5)), vdate = V(add30(D(6)).replace(/-/g, '') + tok5.slice(8)), vjunk = V('../x'), vnone = V('');
 ok('⑥-3 서명 한 글자 · 날짜 바꿔치기 · 꼴 아님 · 빈 값 → G0 «링크를 열 수 없어요» · 이름 없음', [vbad, vdate, vjunk, vnone].every((r) => r.ok === false && r.ecode === 'G0' && /열 수 없어요/.test(r.error) && !r.cust && !r.S), [vbad, vdate]);
