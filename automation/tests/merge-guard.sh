@@ -19979,6 +19979,8 @@ chk 'if (x && x.rit) {' console.html 1   # 새 식순이면 시작 안 함 · �
 chk 'id="conRit"' console.html 1   # 디렉터 콘솔 안 줄 [CON_RIT_FRESH_1215]
 nochk 'function conRitNew(rs){ return null' console.html   # 깨 보기 흔적 금지 [CON_RIT_FRESH_1215]
 chk 'CON_RIT_FRESH_1215' scripts/audit/con-rit-fresh.mjs 1   # 검사 [CON_RIT_FRESH_1215]
+chk 'CON_FRESH_NOSTICK_1215' console.html 1   # 답 처리 오류도 «답 없음» · 시작 단추 안 멈춤 [CON_FRESH_NOSTICK_1215]
+chk 'CON_FRESH_NOSTICK_1215' scripts/audit/con-rit-fresh.mjs 1   # 관리 서버 실패 · 늦음 → 그대로 시작 [CON_FRESH_NOSTICK_1215]
 if command -v node >/dev/null 2>&1; then node scripts/audit/con-rit-fresh.mjs >/dev/null 2>&1; _crf=$?; if [ "$_crf" = 1 ]; then echo 'FAIL con-rit-fresh: 시작 때 식순 최신 확인이 어긋났다 — node scripts/audit/con-rit-fresh.mjs [CON_RIT_FRESH_1215]'; fail=1; else echo 'ok con-rit-fresh [CON_RIT_FRESH_1215]'; fi; fi
 if command -v node >/dev/null 2>&1; then node scripts/audit/emg-btn.mjs >/dev/null 2>&1; _emb=$?; if [ "$_emb" = 1 ]; then echo 'FAIL emg-btn: 비상 곡 단추가 emgPlay 를 못 부른다(켜고 누르면 오류) — node scripts/audit/emg-btn.mjs'; fail=1; fi; fi
 # ★[EMG_CHOPIN_1214 COO 10:01 비상 곡 ② 쇼팽 녹턴] 두 곡 차례 되풀이 · 멈춘 뒤 안 넘김
