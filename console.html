@@ -731,6 +731,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
   </div>
 
   <p class="note" id="conResume" hidden style="text-align:center;margin:0 0 10px"></p><!-- [CON_RELOAD_GUARD] -->
+  <p class="note" id="conRit" hidden style="text-align:center;margin:0 0 10px;color:var(--gold-text)"></p><!-- ★[CON_RIT_FRESH_1215] 새 식순 · 다시 불러오기(디렉터 콘솔만) -->
   <button class="go" id="go">시작</button>
   <p class="note" style="text-align:center;margin-top:14px">
     시작하면 화면이 꺼지지 않게 붙잡습니다. 소리는 첫 버튼을 누를 때 열립니다.
@@ -940,8 +941,9 @@ var S = { course:'damback', entry:'A', declareWho:'', declare:'1',   // [DECLARE
           letter:'parent', bless:'off', valley:'none', guestVoice:'nar', digital:false };
 
 var S_BAD = false;   // [GUEST_LINK_CUT] 주소의 S 를 못 풀었다(잘린 링크)
+var S_DEF = JSON.parse(JSON.stringify(S)), S_URL = null;   // ★[CON_RIT_FRESH_1215] 주소로 받은 식순(디렉터 칩으로 바꾼 것과 가른다)
 if (QS.get('S')) {
-  try { var d = JSON.parse(decodeURIComponent(escape(atob(QS.get('S'))))); for (var k in d) S[k] = d[k]; } catch(e){ S_BAD = true; }
+  try { var d = JSON.parse(decodeURIComponent(escape(atob(QS.get('S'))))); S_URL = JSON.parse(JSON.stringify(d)); for (var k in d) S[k] = d[k]; } catch(e){ S_BAD = true; }
 }
 /* ★[GUEST_LINK_CUT 2026-10-07 1라운드 점검] 메신저로 옮기다 잘린 미리 듣기 주소(S 를 못 풂)는 고객 화면에서 시작하지 않는다 —
    종전엔 예외를 삼켜 기본 S(코스 «약속»)가 그대로 흘러, 고른 것과 다른 예식을 말없이 들려줬다. 인트로에 까닭 한 줄(L7) · «듣기 시작» 없음(gStop) */
@@ -1265,8 +1267,24 @@ function rfFresh(){ var code = QS.get('rf') || '', tok = ''; try { tok = localSt
       var rd = d && d.ok && d.mirror && d.mirror.production && d.mirror.production.ritualDraft; if (!rd || !rd.S) return null;
       var up = rd.S.up || {}, ch = rfKeys().filter(function(k){ return rfUpId(up, k) !== rfUpId(S.up, k); });
       var sel = ['guestVoice', 'entryVoice', 'pvVoice'].filter(function(f){ return String(rd.S[f] || '') !== String(S[f] || ''); });   // [CON_SEL_FRESH] 파일이 같아도 선택이 바뀌면 다른 줄이다
-      return { keys: ch, up: up, sel: sel.length ? sel : null }; },
+      return { keys: ch, up: up, sel: sel.length ? sel : null, rit: conRitNew(rd.S) }; },
     function(){ clearTimeout(tm); return null; }); }
+/* ★★[CON_RIT_FRESH_1215 CEO 12/15 18:57 «콘솔 자동 연동» ②] «시작» 때 식순도 최신인지 본다 — 위 rfFresh 가 이미 묻는 최신 저장본(adminDetail · 관리 화면 «당일 콘솔»과 같은 원천)으로.
+     비교는 글자가 아니라 엔진 결과(큐 순서 · 이름 · 글 · 소리 크기 · 사람 구간)끼리 — 저장 시각 같은 잔 값은 «새 식순»이 되지 않는다 · 디렉터가 칩으로 바꾼 것(S)은 비교에 넣지 않는다(주소 식순 S_URL 끼리)
+     새 식순 = 관리 화면이 주소를 만드는 식 그대로: 저장본 S 를 그대로 · mc 는 지우고 · 관리 화면이 덧붙인 값(사회자 · 사진 · 식사 · 안내)은 지금 주소의 것을 옮긴다
+     다르면 시작하지 않고 «새 식순이 있어요 · [다시 불러오기]»(디렉터 콘솔에만 · 고객 화면 GUEST 는 묻지도 않는다) · 누르면 새 식순 주소로 이 창을 다시 연다(시작 전이라 버릴 진행이 없다) · «시작»을 한 번 더 누르면 이 식순 그대로 */
+var CON_RIT_ADM = ['mc', 'photoWishN', 'photoNames', 'photoWishT', 'meal', 'mealFull', 'resv', 'photoShare', 'digital', 'guide'];
+function conRitSig(src){ try { var s = JSON.parse(JSON.stringify(S_DEF)); for (var k in src) s[k] = src[k]; var R2 = RitualCue.build(s, { mode: MODE });
+  return JSON.stringify((R2.cues || []).map(function(c){ return [c.k, c.slug, c.name, c.text || '', c.fire, c.duck, c.actId || '', c.live ? [c.live.t, c.live.duck] : 0]; })); } catch (e) { return ''; } }
+function conRitNew(rs){ if (GUEST || !S_URL || !rs || typeof rs !== 'object') return null;
+  var n = JSON.parse(JSON.stringify(rs)); delete n.mc; CON_RIT_ADM.forEach(function(k){ if (k in S_URL) n[k] = S_URL[k]; });
+  var a = conRitSig(S_URL), b = conRitSig(n); return (a && b && a !== b) ? n : null; }
+function conRitUrl(n){ var q = new URLSearchParams(location.search); q.set('S', btoa(unescape(encodeURIComponent(JSON.stringify(n))))); return location.pathname + '?' + q.toString(); }
+var CON_RIT = null;
+function conRitPaint(){ var el = $('#conRit'); if (!el) return; el.hidden = !CON_RIT; if (!CON_RIT) return;
+  el.innerHTML = '새 식순이 있어요 · 다시 불러오면 새 식순으로 · 시작을 한 번 더 누르면 이 식순 그대로 <button type="button" class="chip" id="conRitGo">다시 불러오기</button>';
+  $('#conRitGo').onclick = function(){ this.disabled = true; location.replace(conRitUrl(CON_RIT)); }; }
+window.__conRit = function(){ return { on: !!CON_RIT, url: CON_RIT ? conRitUrl(CON_RIT) : '' }; };   // 읽기 전용 · 검사(con-rit-fresh)가 본다
 function rfFreshApply(){ var x = RF_FRESH.ask; if (!x) return; S.up = S.up || {};
   x.keys.forEach(function(k){ if (x.up[k]) S.up[k] = x.up[k]; else delete S.up[k]; var sl = rfSlugOf(k); if (sl in RF_ORIG) CLIPS[sl] = RF_ORIG[sl]; delete RF_OWN[sl]; delete RF_ST[k]; delete RF_WHY[k]; delete RF_CUR[k]; delete RF_CACHED[k]; delete RF_FROM[k]; delete RF_PUTFAIL[k]; RF_GEN[k] = (RF_GEN[k] || 0) + 1; });   // [RF_CACHE_ID] 바뀐 자리는 보관 · 출처 표시도 걷는다   /* ★[RF_GEN_DROP 2026-10-30 GPT 5차 점검(당일 2) · VC_FIX5_1030] 바뀐 자리의 앞 요청을 여기서 버린다 — 새 저장본에 그 자리 파일이 없으면 새 요청이 안 나가 차례가 그대로였고, 늦게 온 옛 소리가 «받아 둠»으로 되살아났다 */
   if (typeof RF_READY !== 'undefined') RF_READY.late = false; /* [RF_AGAIN_RESET] «다시 불러오기»도 새 차례 — 늦음을 걷는다 */ RF_FRESH.ask = null; RF_FRESH.wait = true; RF_FRESH.list = true; rfPrefetch(); if (typeof rfOwnTxtLoad === 'function') rfOwnTxtLoad(); try { toast('새 소리를 받는 중이에요'); } catch (e) {} }   // [VC_DEC_1030_9] 새로 저장된 글도   // [CON_FRESH_WAIT] 받기가 끝날 때까지 시작을 잠근다
@@ -3318,8 +3336,9 @@ $('#go').onclick = function(){
       var fin = function(r){ if (g !== lookG) return; if (r === 'again' && rfPending() && !RF_READY.late) { rfReadyWait().then(fin); return; }   /* [RF_WAIT_GEN] 새 받기가 옛 기다림을 끝냈으면 새 130초로 이어서 기다린다 */ delete go.dataset.look; if (RF_FRESH.ask && RF_FRESH.ask !== ak) return; if (r === 'late') { try { rfPaint(); toast(RF_LATE_SAY); } catch (e) {} } go.onclick.apply(self, args); }; rfReadyWait().then(fin); return; }   // [RF_WAIT_ONCE] 늦었으면 한 줄 알리고 받은 것만으로 시작   // [RF_LOOK_ALL] 다 받으면 처음부터 다시 검사해 시작 · [RF_READY_ALL] 그 사이 «새로 저장된 소리» 안내가 떴으면 시작하지 않는다(디렉터가 고른다)
     if (go.dataset.look) { lookG++; delete go.dataset.look; if (typeof RF_READY !== 'undefined') RF_READY.end('gone'); }   // [RF_WAIT_GEN]   // [RF_LOOK_ALL] 찾기가 이미 끝났다 — 기다리던 것은 버리고 지금 시작
     if (RF_FRESH.done || GUEST || !QS.get('rf')) return run.apply(self, args);
-    if (go.dataset.fresh) return; go.dataset.fresh = '1'; var t0 = go.textContent; go.textContent = '최신 소리 확인 중…';
+    if (go.dataset.fresh) return; go.dataset.fresh = '1'; var t0 = go.textContent; go.textContent = '최신 식순 · 소리 확인 중…';   // [CON_RIT_FRESH_1215]
     rfFresh().then(function(x){ delete go.dataset.fresh; go.textContent = t0; RF_FRESH.done = true;
+      if (x && x.rit) { lookG++; delete go.dataset.look; if (typeof RF_READY !== 'undefined') RF_READY.end('gone'); CON_RIT = x.rit; conRitPaint(); try { toast('새 식순이 있어요'); } catch (e) {} return; }   // ★[CON_RIT_FRESH_1215] 식순이 먼저(다시 열면 소리도 새로 받는다)
       if (x && x.sel) { lookG++; delete go.dataset.look; if (typeof RF_READY !== 'undefined') RF_READY.end('gone'); RF_FRESH.ask = x; rfPaint(); try { toast('목소리 선택이 바뀌었어요'); } catch (e) {} return; }   // [CON_SEL_FRESH] · [RF_READY_ALL] 앞서 기다리던 «시작»은 버린다(안내 뒤 디렉터가 직접 누른 것만)
       if (x && x.keys && x.keys.length) { lookG++; delete go.dataset.look; if (typeof RF_READY !== 'undefined') RF_READY.end('gone'); RF_FRESH.ask = x; rfPaint(); try { toast('새로 저장된 소리가 있어요'); } catch (e) {} return; }   // [RF_READY_ALL]
       go.onclick.apply(self, args); }); }; })();   // [RF_LOOK_ALL] 답 뒤에도 시작 직전에 다시 검사(그 사이 찾기가 시작됐으면 기다린다)

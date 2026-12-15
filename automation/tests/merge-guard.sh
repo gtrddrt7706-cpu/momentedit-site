@@ -19973,6 +19973,13 @@ chk 'ORD_TIDY_1215' console.html 1   # 전체 순서 한 줄 묶기 · 부모님
 chk 'ORD_SNAP_1215' console.html 1   # 전체 순서 줄 머리 맞춤 [ORD_SNAP_1215]
 chk 'TITLE_LONG_1215' console.html 2   # 긴 제목 크기 [TITLE_LONG_1215]
 chk 'DIR_TXT_PLAIN_1215' scripts/audit/dir-txt-plain.mjs 1   # 검사 [DIR_TXT_PLAIN_1215]
+chk 'function conRitNew(rs)' console.html 1   # 시작 때 식순 최신 확인 [CON_RIT_FRESH_1215] (CEO 12/15 18:57 «콘솔 자동 연동» ②)
+chk 'rit: conRitNew(rd.S)' console.html 1   # 최신 저장본(adminDetail)으로 비교 [CON_RIT_FRESH_1215]
+chk 'if (x && x.rit) {' console.html 1   # 새 식순이면 시작 안 함 · 다시 불러오기 [CON_RIT_FRESH_1215]
+chk 'id="conRit"' console.html 1   # 디렉터 콘솔 안 줄 [CON_RIT_FRESH_1215]
+nochk 'function conRitNew(rs){ return null' console.html   # 깨 보기 흔적 금지 [CON_RIT_FRESH_1215]
+chk 'CON_RIT_FRESH_1215' scripts/audit/con-rit-fresh.mjs 1   # 검사 [CON_RIT_FRESH_1215]
+if command -v node >/dev/null 2>&1; then node scripts/audit/con-rit-fresh.mjs >/dev/null 2>&1; _crf=$?; if [ "$_crf" = 1 ]; then echo 'FAIL con-rit-fresh: 시작 때 식순 최신 확인이 어긋났다 — node scripts/audit/con-rit-fresh.mjs [CON_RIT_FRESH_1215]'; fail=1; else echo 'ok con-rit-fresh [CON_RIT_FRESH_1215]'; fi; fi
 if command -v node >/dev/null 2>&1; then node scripts/audit/emg-btn.mjs >/dev/null 2>&1; _emb=$?; if [ "$_emb" = 1 ]; then echo 'FAIL emg-btn: 비상 곡 단추가 emgPlay 를 못 부른다(켜고 누르면 오류) — node scripts/audit/emg-btn.mjs'; fail=1; fi; fi
 # ★[EMG_CHOPIN_1214 COO 10:01 비상 곡 ② 쇼팽 녹턴] 두 곡 차례 되풀이 · 멈춘 뒤 안 넘김
 chk "var EMG_SONGS = \[EMG_SONG, 'assets/audio/console/emg-chopin-nocturne-op9no2.mp3'\];" console.html 1
