@@ -5072,7 +5072,8 @@
    "sha256": "f9208f731fa41f6f72e13dc35c70dbf2a05c44253cb716e5046d8a74f3ba3691",
    "src": [
     "assets/audio/_src/309_guest-w-10m-n20/0.flac",
-    "assets/audio/_src/309_guest-w-10m-n20/1.flac"
+    "assets/audio/_src/309_guest-w-10m-n20/1.flac",
+    "assets/audio/_src/309_guest-w-10m-n20/2.flac"
    ],
    "voice": "문정",
    "tempo": null,
