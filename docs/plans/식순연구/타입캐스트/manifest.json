@@ -52,7 +52,7 @@
       "dir": "assets/audio/narration",
       "clips": 83,
       "sents": 165,
-      "chars": 5710
+      "chars": 5709
     },
     {
       "file": "3_진행_후반.txt",
@@ -3412,7 +3412,7 @@
         },
         {
           "i": 2,
-          "text": "먼저 신랑님께서, 신부를 바라보며 읽어 주십시오.",
+          "text": "먼저 신랑님께서, 신부를 바라보며 읽어 주세요.",
           "before": 0,
           "after": 0
         }
