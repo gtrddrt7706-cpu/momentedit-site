@@ -16579,7 +16579,7 @@ chk 'CANDLE_FOUR_OFF_1019' order-preview.html 1
 chk 'CANDLE_FOUR_OFF_1019' api/_ritual-kb.js 1
 nochk "\['parents', '양가 부모님 네 분'\]" assets/ritual-open.js
 chk 'CANDLE_NAME_1019' assets/ritual-cue.js 4
-chk "candleName: '먼저 오늘의 성스러운 예식을 위하여 축복의 촛불을 밝히는 순서가 있겠습니다.'" assets/ritual-open.js 1   # ★[SRC_ALL_1023 검토 144] 자료집 글로만(옛 핀 «candleName: '이어서, 화촉 점화가 있겠습니다.'…») · 자료 RR
+chk "candleName: '먼저, 화촉점화 순서가 있겠습니다.'" assets/ritual-open.js 1   # ★[NARR_PICK_1215] 263 = 대표님 12/13 고른 판 P0164(글 = 소리) · ★[SRC_ALL_1023 검토 144] 자료집 글로만(옛 핀 «candleName: '이어서, 화촉 점화가 있겠습니다.'…») · 자료 RR
 chk 'OPEN_GAP_CHIP_1019' assets/ritual-cue.js 1
 chk 'OPEN_GAP_CHIP_1019' scripts/check-ritual-cue.js 1
 chk 'PHOTO_UP_1019' assets/ritual-cue.js 6
