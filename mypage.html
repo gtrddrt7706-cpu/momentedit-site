@@ -7304,6 +7304,10 @@ document.addEventListener('click', function(e){
      종전엔 기기 자정(new Date().setHours(0))으로 세서, 한국 밖 기기에서 같은 카드의 «예식 D-8»과 하루 어긋났다
      (KST 9/26 08:00 · LA 기기 = 9/25 → 기한 9/25 를 «9월 25일 (금)까지»로 · 오클랜드 기기 = 9/27 → 기한 9/26 을 «지금 바로»로). */
 function _duePastKst(ymd){ var m=String(ymd||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return !!m && Date.UTC(+m[1],+m[2]-1,+m[3])<_snapKstToday(); }
+/* ★★[PAST_PAY_WORD_1214 J-1213-05 · 2-0 22:24 main 실측 · 3-0 22:24] 결제 기한이 지난 카드(중도금 _mPast · 잔금 _bPast · 잔금+중도금 _balPast)의 말 — «지금 바로 결제 부탁드려요» 재촉 대신
+   다음에 일어날 일 한 문장. 앞 문장(«(날짜) 기한이 지났어요.» · «예식이 가까워 함께 받아요.»)과 .ln-bal 덩어리 · 기한 전 · 당일 · _mWith 문구는 그대로 · 검사 scripts/audit/past-pay-word.mjs */
+var PAST_PAY='결제해 주시면 바로 이어서 준비해요.';
+function _pastTwo(d){ return '<span class="ln-bal">'+(d?'<b>'+escapeHtml(d)+'</b> ':'')+'기한이 지났어요.</span><span class="ln-bal">'+PAST_PAY+'</span>'; }   /* ★[PAST_PAY_DATE_1218 대표님 12/18 21:23 «추천대로» · 2-0 21:27] 잔금 지남(②④)도 중도금 지남(①)과 같은 두 덩어리 · 날짜를 못 만들면 «기한이 지났어요.»만 */
 function renderBalance(p, mid){
   var box=$('mp_balance'); if(!box) return;
   if(!p){ box.style.display='none'; box.innerHTML=''; return; }
@@ -7335,10 +7339,11 @@ function renderBalance(p, mid){
     var balDateTxt=(p.dueDate&&!_bPast&&typeof fmtWedKo==='function')?fmtWedKo(p.dueDate):'';
     var balDue, balTag;
     if(balDateTxt){ balDue='<b>'+escapeHtml(balDateTxt)+'</b>까지'; balTag=' <span class="cc-mini">· '+dueLabel+'</span>'; }
-    else if(_bPast){ balDue='<b>지금 바로</b>'; balTag=''; }
+    else if(_bPast){ balDue=''; balTag=''; }   /* ★[PAST_PAY_WORD_1214 J-1213-05 · 2-0 22:24 · 3-0 22:24] 지남 = «지금 바로» 재촉 대신 PAST_PAY 한 문장(굵은 글 · 꼬리 없음) */
     else { balDue=dueLabel+'까지'; balTag=''; }
     var when='<div class="cc-note">'+(
-        p.due?(balDue+' 결제 부탁드려요'+balTag)
+        (_bPast&&!balDateTxt)?_pastTwo((p.dueDate&&typeof fmtWedKo==='function')?fmtWedKo(p.dueDate):'')   // [PAST_PAY_WORD_1214] · [PAST_PAY_DATE_1218] balDateTxt 는 지남이면 빈칸이라 날짜를 따로 만든다
+      : p.due?(balDue+' 결제 부탁드려요'+balTag)
       : (balDue+' 보내 주세요'+balTag)
     )+'</div>';
     if(p.extraPending && !!((window._mpStateD||{}).production) && !p.due){   // 하드 게이트 — 여유 있을 때만(마감 D-9 전). 마감 임박 시 자동 해제 → 선택제(기본 잔금 먼저 결제 가능)
@@ -7458,10 +7463,10 @@ function renderMid(p, bal){
     /* [MID_PAST_WORD 2026-09-26 · 점검 L3] 계약 뒤에 기한을 넘긴 중도금(단순 연체)은 서버가 기한일을 그대로 준다 — 연체 사실을 지우지 않으려는 설계다(70_journey _midDuePast 주석).
          그런데 카드는 지난 날짜에 앞으로의 부탁을 붙였다(오늘 9/26 에 «2026년 9월 17일 (목)까지 입금 부탁드려요»).
          날짜는 남기고 말만 사실대로 «(날짜) 기한이 지났어요.» / «지금 바로 입금 부탁드려요» — 한 줄로 이으면 390 에서 가운뎃점이 줄 머리에 섰다(검증 실측) → 두 덩어리.
-         잔금 카드(_bPast)·묶음(_balPast)과 같은 «지금 바로». 날짜가 없는 임박 갈래(서버 dueDate '')는 아래 [MID_WITH_WORD]. */
+         잔금 카드(_bPast)·묶음(_balPast)과 같은 «지금 바로»(★12/14 [PAST_PAY_WORD_1214] 지남 셋은 PAST_PAY 로 바꿈). 날짜가 없는 임박 갈래(서버 dueDate '')는 아래 [MID_WITH_WORD]. */
     var _mPast=!!midDateTxt && _duePastKst(p.dueDate);   // [KST_TODAY]
     /* [MID_WITH_WORD 2026-09-26 · 통합 점검 2라운드 R1] 임박 계약(서버 dueDate '' · dueLabel «계약 시 함께 납부» · 70_journey _midDuePast)은 기한이 서명 때 이미 지났다 —
-         라벨 뒤에 «까지»를 붙여 «계약 시 함께 납부까지 입금 부탁드려요»(문장이 안 됨)였다. 잔금 카드 _bPast(balDue='<b>지금 바로</b>' · 꼬리 없음)와 같은 말.
+         라벨 뒤에 «까지»를 붙여 «계약 시 함께 납부까지 입금 부탁드려요»(문장이 안 됨)였다. 잔금 카드 _bPast(옛 «지금 바로» · 꼬리 없음 · 지남은 [PAST_PAY_WORD_1214] PAST_PAY)와 같은 말.
          꼬리 «· 계약 시 함께 납부»는 붙이지 않는다 — 320 에서 가운뎃점이 줄 머리에 섰다(검증 실측 · CHECKS_NO_DANGLE).
          옛 서버 폴백(dueLabel «예식 149일 전» · 날짜 없음)은 종전대로 «…까지 입금 부탁드려요». */
     var _mWith=!midDateTxt && String(p.dueLabel||'')==='계약 시 함께 납부';   // [MID_WITH_WORD]
@@ -7472,11 +7477,11 @@ function renderMid(p, bal){
          가운뎃점이 줄 끝에 매달렸다(문구는 그대로 · 전역 cc-note 균형 줄바꿈 탓). 기한이 오늘이면 «…2026년 9월 / 26일 (토)까지…»로 날짜가 갈렸다.
          두 문장으로 끊어 한 덩어리씩(.ln-bal) · 날짜 꼬리 «· 예식 9일 전»은 가운뎃점 양옆과 낱말 사이를 &nbsp; 로 붙인다(CHECKS_NO_DANGLE). */
     if(balDateTxt){ comboDue='<b>'+escapeHtml(balDateTxt)+'</b>까지'; comboTag='&nbsp;<span class="cc-mini">·&nbsp;예식&nbsp;'+_pd.bal+'일&nbsp;전</span>'; }
-    else if(_balPast){ comboDue='<b>지금 바로</b>'; comboTag=''; }   // 임박 계약: 기한이 이미 지난 날짜라 달력 날짜 대신 즉시 납부 안내
+    else if(_balPast){ comboDue=''; comboTag=''; }   // [PAST_PAY_WORD_1214] 지남은 아래 PAST_PAY 한 문장   // 임박 계약: 기한이 이미 지난 날짜라 달력 날짜 대신 즉시 납부 안내
     else { comboDue='예식 '+_pd.bal+'일 전까지'; comboTag=''; }
     var when='<div class="cc-note">'+(
-        forceCombo?('<span class="ln-bal">예식이 가까워 함께 받아요.</span><span class="ln-bal">'+comboDue+' 결제 부탁드려요'+comboTag+'</span>')
-      : _mPast?('<span class="ln-bal"><b>'+escapeHtml(midDateTxt)+'</b> 기한이 지났어요.</span><span class="ln-bal">지금 바로 결제 부탁드려요</span>')
+        forceCombo?('<span class="ln-bal">예식이 가까워 함께 받아요.</span><span class="ln-bal">'+((_balPast&&!balDateTxt)?PAST_PAY:(comboDue+' 결제 부탁드려요'+comboTag))+'</span>')
+      : _mPast?('<span class="ln-bal"><b>'+escapeHtml(midDateTxt)+'</b> 기한이 지났어요.</span><span class="ln-bal">'+PAST_PAY+'</span>')   // [PAST_PAY_WORD_1214]
       : _mWith?'<b>지금 바로</b> 결제 부탁드려요'   // [MID_WITH_WORD]
       : p.due?(midDue+' 결제 부탁드려요'+midTag)
       : (midDue+' 보내 주세요'+midTag)
