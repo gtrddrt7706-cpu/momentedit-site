@@ -26543,8 +26543,11 @@ chk '이 부분은 담당자가 직접 안내해 드려요. 상담사 연결을 
 nochk '남겨 주신 내용은 그대로 전해 두었어요' api/_kb.js
 # ★★[PAST_PAY_WORD_1214 J-1213-05 · 2-0 22:24 · 3-0 22:24] 마이페이지 결제 기한이 지난 카드 셋(_mPast · _bPast · _balPast) = «지금 바로» 대신 PAST_PAY 한 문장 · 기한 전 · _mWith 그대로 · 검사 scripts/audit/past-pay-word.mjs
 chk "var PAST_PAY='결제해 주시면 바로 이어서 준비해요.';" mypage.html 1
-chk "(_bPast&&!balDateTxt)?PAST_PAY" mypage.html 1
+chk "(_bPast&&!balDateTxt)?_pastTwo((p.dueDate&&typeof fmtWedKo==='function')?fmtWedKo(p.dueDate):'')" mypage.html 1   # [PAST_PAY_DATE_1218] 잔금 지남도 날짜 + 두 덩어리
 chk "(_balPast&&!balDateTxt)?PAST_PAY:" mypage.html 1
 nochk "balDue='<b>지금 바로</b>'" mypage.html
 nochk "comboDue='<b>지금 바로</b>'" mypage.html
 chk 'PAST_PAY_WORD_1214' scripts/audit/past-pay-word.mjs 1
+# ★[PAST_PAY_DATE_1218 대표님 12/18 21:23 «추천대로» · 2-0 21:27] 잔금 지남 ②(p.due) · ④(p.due 아님)도 «(날짜) 기한이 지났어요.» + PAST_PAY 두 덩어리 · 날짜 없으면 «기한이 지났어요.»만 · 검사 past-pay-word.mjs
+chk "function _pastTwo(d){ return '<span class=\"ln-bal\">'+(d?'<b>'+escapeHtml(d)+'</b> ':'')+'기한이 지났어요.</span><span class=\"ln-bal\">'+PAST_PAY+'</span>'; }" mypage.html 1
+chk 'PAST_PAY_DATE_1218' scripts/audit/past-pay-word.mjs 1

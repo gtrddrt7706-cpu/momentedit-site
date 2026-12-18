@@ -7307,6 +7307,7 @@ function _duePastKst(ymd){ var m=String(ymd||'').match(/^(\d{4})-(\d{1,2})-(\d{1
 /* ★★[PAST_PAY_WORD_1214 J-1213-05 · 2-0 22:24 main 실측 · 3-0 22:24] 결제 기한이 지난 카드(중도금 _mPast · 잔금 _bPast · 잔금+중도금 _balPast)의 말 — «지금 바로 결제 부탁드려요» 재촉 대신
    다음에 일어날 일 한 문장. 앞 문장(«(날짜) 기한이 지났어요.» · «예식이 가까워 함께 받아요.»)과 .ln-bal 덩어리 · 기한 전 · 당일 · _mWith 문구는 그대로 · 검사 scripts/audit/past-pay-word.mjs */
 var PAST_PAY='결제해 주시면 바로 이어서 준비해요.';
+function _pastTwo(d){ return '<span class="ln-bal">'+(d?'<b>'+escapeHtml(d)+'</b> ':'')+'기한이 지났어요.</span><span class="ln-bal">'+PAST_PAY+'</span>'; }   /* ★[PAST_PAY_DATE_1218 대표님 12/18 21:23 «추천대로» · 2-0 21:27] 잔금 지남(②④)도 중도금 지남(①)과 같은 두 덩어리 · 날짜를 못 만들면 «기한이 지났어요.»만 */
 function renderBalance(p, mid){
   var box=$('mp_balance'); if(!box) return;
   if(!p){ box.style.display='none'; box.innerHTML=''; return; }
@@ -7341,7 +7342,7 @@ function renderBalance(p, mid){
     else if(_bPast){ balDue=''; balTag=''; }   /* ★[PAST_PAY_WORD_1214 J-1213-05 · 2-0 22:24 · 3-0 22:24] 지남 = «지금 바로» 재촉 대신 PAST_PAY 한 문장(굵은 글 · 꼬리 없음) */
     else { balDue=dueLabel+'까지'; balTag=''; }
     var when='<div class="cc-note">'+(
-        (_bPast&&!balDateTxt)?PAST_PAY   // [PAST_PAY_WORD_1214]
+        (_bPast&&!balDateTxt)?_pastTwo((p.dueDate&&typeof fmtWedKo==='function')?fmtWedKo(p.dueDate):'')   // [PAST_PAY_WORD_1214] · [PAST_PAY_DATE_1218] balDateTxt 는 지남이면 빈칸이라 날짜를 따로 만든다
       : p.due?(balDue+' 결제 부탁드려요'+balTag)
       : (balDue+' 보내 주세요'+balTag)
     )+'</div>';

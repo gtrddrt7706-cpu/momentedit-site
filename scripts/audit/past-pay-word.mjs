@@ -1,4 +1,4 @@
-// ★★[PAST_PAY_WORD_1214 J-1213-05 · 2-0 22:24 · 3-0 22:24] 마이페이지 결제 기한이 지난 카드 셋(중도금 · 잔금 · 잔금+중도금)에 «지금 바로» 0 · PAST_PAY 한 문장
+// ★★[PAST_PAY_WORD_1214 · PAST_PAY_DATE_1218 잔금 지남도 날짜 줄] J-1213-05 · 2-0 22:24 · 3-0 22:24] 마이페이지 결제 기한이 지난 카드 셋(중도금 · 잔금 · 잔금+중도금)에 «지금 바로» 0 · PAST_PAY 한 문장
 //   기한 전 · 당일 · 임박 계약(_mWith) 문구는 그대로 · 390 · 1280 실화면 · 종료 코드 0 = 통과 · 1 = 실패 · 2 = 재지 못함 · SHOT=<폴더> 면 스크린샷
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -23,6 +23,8 @@ try {
       const out = {};
       renderMid(Object.assign({}, base, { dday: 40, dueDate: kd(-3) }), null); out.mPast = note('mp_midpayment');
       renderBalance(Object.assign({}, base, { dday: 5, dueDate: kd(-2) }), null); out.bPast = note('mp_balance');
+      renderBalance(Object.assign({}, base, { due: false, dday: 5, dueDate: kd(-2) }), null); out.bPast4 = note('mp_balance');   /* [PAST_PAY_DATE_1218] ④ p.due 아님 */
+      out.fmt = fmtWedKo(kd(-2)); out.two = _pastTwo(''); 
       renderMid(Object.assign({}, base, { dday: 5, dueDate: kd(-6) }), Object.assign({}, base, { dday: 5, dueDate: kd(-2) })); out.combo = note('mp_midpayment');
       renderMid(Object.assign({}, base, { dday: 40, dueDate: kd(5) }), null); out.mFut = note('mp_midpayment');
       renderBalance(Object.assign({}, base, { dday: 12, dueDate: kd(3) }), null); out.bFut = note('mp_balance');
@@ -30,9 +32,11 @@ try {
       out.over = document.scrollingElement.scrollWidth > document.documentElement.clientWidth;
       return out; });
     ok(`${W} ① 중도금 지남 = «(날짜) 기한이 지났어요.» + PAST_PAY · 두 덩어리`, r.mPast && r.mPast.parts.length === 2 && /기한이 지났어요\.$/.test(r.mPast.parts[0]) && r.mPast.parts[1] === PAST, JSON.stringify(r.mPast));
-    ok(`${W} ② 잔금 지남 = PAST_PAY 한 문장 · 굵은 글 · 꼬리 없음`, r.bPast && r.bPast.t === PAST && !r.bPast.b.length, JSON.stringify(r.bPast));
+    ok(`${W} [PAST_PAY_DATE_1218] ② 잔금 지남(p.due) = «(날짜) 기한이 지났어요.» + PAST_PAY 두 덩어리 · 날짜 굵게`, r.bPast && r.bPast.parts.join('|') === r.fmt + ' 기한이 지났어요.|' + PAST && r.bPast.b.join() === r.fmt, JSON.stringify(r.bPast));
+    ok(`${W} [PAST_PAY_DATE_1218] ④ 잔금 지남(p.due 아님)도 같은 두 덩어리`, r.bPast4 && r.bPast4.parts.join('|') === r.fmt + ' 기한이 지났어요.|' + PAST, JSON.stringify(r.bPast4));
+    ok(`${W} [PAST_PAY_DATE_1218] 날짜를 못 만들면 «기한이 지났어요.»만 + PAST_PAY`, r.two === '<span class="ln-bal">기한이 지났어요.</span><span class="ln-bal">' + PAST + '</span>', r.two);
     ok(`${W} ③ 잔금+중도금 지남 = «예식이 가까워 함께 받아요.» + PAST_PAY`, r.combo && r.combo.parts.join('|') === '예식이 가까워 함께 받아요.|' + PAST, JSON.stringify(r.combo));
-    ok(`${W} 지남 카드 셋에 «지금 바로» 0`, [r.mPast, r.bPast, r.combo].every((x) => x && !/지금 바로/.test(x.t)));
+    ok(`${W} 지남 카드 셋에 «지금 바로» 0`, [r.mPast, r.bPast, r.bPast4, r.combo].every((x) => x && !/지금 바로/.test(x.t)));
     ok(`${W} 기한 전 문구 그대로(… 까지 결제 부탁드려요)`, r.mFut && /까지 결제 부탁드려요/.test(r.mFut.t) && r.bFut && /까지 결제 부탁드려요/.test(r.bFut.t), JSON.stringify([r.mFut, r.bFut]));
     ok(`${W} 임박 계약(_mWith) «지금 바로 결제 부탁드려요» 그대로`, r.mWith && r.mWith.t === '지금 바로 결제 부탁드려요', JSON.stringify(r.mWith));
     ok(`${W} 넘침 없음`, !r.over);
