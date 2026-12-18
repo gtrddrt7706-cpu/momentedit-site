@@ -378,6 +378,7 @@ const botLast = (pg) => pg.evaluate(() => { const m = [...document.querySelector
 const escTxt = (pg) => pg.evaluate(() => { const e = document.querySelector('.me-adv-esc-t'); return e ? e.textContent.trim() : ''; });
 await run('③ AI 위젯', async () => {
   const H504 = `{ status: 504, body: '<html><body>An error occurred with your deployment · FUNCTION_INVOCATION_TIMEOUT</body></html>', headers: { 'Content-Type': 'text/html', 'x-vercel-error': 'FUNCTION_INVOCATION_TIMEOUT' } }`;
+  const H504S = H504;
   for (const [pgUrl, label] of [['/inquiry.html', '파일판(assets/advisor-widget.js)'], ['/index.html', '홈 인라인 사본']]) {
     for (const [resp, want, nm] of [[`{ status: 429, body: { error: 'rate_limited', escalate: true } }`, /^잠깐 연결이 원활하지 않았어요\. 한 번 더 물어봐 주시겠어요\?$/, '429 → 다시 묻지 않음'],
       [H504, /^잠깐 연결이 원활하지 않았어요\. 한 번 더 물어봐 주시겠어요\?$/, '베르셀 504(HTML) → 한 번 더']]) {   // ★[ADVISOR_RETRY_1218 CEO 23:56] 대표님 ㋮ 글 그대로 · 코드는 손님 화면 X · 카드 X
@@ -424,15 +425,25 @@ await run('③ AI 위젯', async () => {
     ok(`③ 위젯(F7) — 디렉터 전달 ${nm}${/A\d/.test(nm) ? ' · «전달했어요» 없음' : ''}`, want.test(t) && (/전달됨/.test(nm) || !/전달했어요|남겼어요/.test(t)), t);
     await ctx.close();
   }
-  /* F8 — 날짜 확인 AI(위젯 스케줄 갈래) 503 → A3 · 서버가 점유를 모른 채 답함 → 답 끝에 코드 */
-  for (const [resp, want, nm] of [[`{ status: 503, body: { error: 'unconfigured' } }`, /AI 상담이 꺼져 있어요 · 잠시 뒤 다시 물어봐 주세요 \(코드 A3\)$/, '503 → A3'],
-    [`{ body: { reply: '지금은 일정 확인 시스템 연결이 잠시 원활하지 않아요.', avail: 'unknown', availWhy: 'fail' } }`, /원활하지 않아요 \(코드 A4\)$/, '점유 모름(avail unknown) → 답 끝 A4 · 코드 앞 끝 마침표는 걷는다(ERR_NO_DOT_PAGE)']]) {
+  /* F8 — 날짜 확인 AI(위젯 스케줄 갈래) · ★[SCHED_FAIL_ONE_1219 COO 00:38 · CEO 23:56] 일반 길과 같다:
+     실패는 ㋮ 글 그대로(코드 · 카드 · 대화 기록 0) · 다시 물어 나을 때만 한 번 더 · 점유 모름(avail unknown)은 서버 글만(옛 «(코드 A4)» 꼬리 걷음) */
+  const RM = '잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?', SV = '지금은 일정 확인 시스템 연결이 잠시 원활하지 않아요.';
+  for (const [resp, want, n, nm] of [[`{ status: 503, body: { error: 'unconfigured' } }`, RM, 1, '503 → ㋮ 글 · 다시 묻지 않음'],
+    [H504S, RM, 2, '베르셀 504(HTML) → 한 번 더 → ㋮ 글'],
+    [`{ body: { reply: '' } }`, RM, 2, '빈 답 → 한 번 더 → ㋮ 글'],
+    [`{ body: { reply: '${SV}', avail: 'unknown', availWhy: 'fail' } }`, SV, 1, '점유 모름(avail unknown) → 서버 글만 · 코드 꼬리 없음']]) {
     const { ctx, pg } = await open('/inquiry.html', `if (url.indexOf('/api/schedule-advisor') >= 0) return ${resp};`, { w: 1280 });
     await until(pg, () => !!(window.MEAdvisor && window.MEAdvisor.ask), null, 8000);
     await pg.evaluate(() => window.MEAdvisor.ask('내년 10월 9일 예식 가능한가요?'));
-    await until(pg, () => /코드 A/.test([...document.querySelectorAll('.me-adv-msg.bot')].map((m) => m.textContent).join('')));
-    const t = await botLast(pg);
-    ok(`③ 위젯 날짜 확인(F8) — ${nm}`, want.test(t), t);
+    await until(pg, (w) => [...document.querySelectorAll('.me-adv-msg.bot')].some((m) => m.textContent.trim() === w), want, 12000);
+    await pg.waitForTimeout(300);
+    const t = await botLast(pg), card = await pg.evaluate(() => !!document.querySelector('.me-adv-esc'));
+    const nS = await pg.evaluate(() => window.__calls.filter((c) => c.url.indexOf('/api/schedule-advisor') >= 0).length);
+    await pg.evaluate(() => window.MEAdvisor.ask('내년 10월 10일은요?'));
+    await until(pg, (k) => window.__calls.filter((c) => c.url.indexOf('/api/schedule-advisor') >= 0).length > k, nS, 12000);
+    const last = await pg.evaluate(() => { const c = window.__calls.filter((x) => x.url.indexOf('/api/schedule-advisor') >= 0); return c[c.length - 1].b; });
+    const leaked = want === RM && JSON.stringify((last && last.messages) || []).includes('한 번 더 물어봐 주시겠어요');
+    ok(`③ 위젯 날짜 확인(F8 · SCHED_FAIL_ONE_1219) — ${nm} · 물은 횟수 ${n} · 카드 0 · 대화 기록 0`, t === want && nS === n && !card && !leaked, { t, nS, card, leaked });
     await ctx.close();
   }
 });
