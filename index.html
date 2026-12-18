@@ -9521,7 +9521,7 @@ function replayHeroAnimation(){
       }).then(function(r){ return r.text().then(function(x){ if(tm) clearTimeout(tm); var j=null; try{ j=JSON.parse(x); }catch(e){} return {ok:r.ok,status:r.status,j:j}; }); })   // [ERR_CODE_PAGES] 깨진 답(HTML)도 상태 번호와 함께
         .then(function(res){
           var j=res.j||{};
-          if(res.ok && j.reply && !(j.retryable && tries<2)){
+          if(res.ok && j.reply && !j.retryable){   // ★[ADVISOR_RETRY_1218 3-1 00:18] retryable(빈 답)은 몇 번째든 성공 길 아님 — 카드 · 대화 기록에 실패 글이 들어가지 않게
             typing.remove();
             addMsg(j.reply,'bot');
             apiHistory.push({role:'assistant',content:j.reply});

@@ -26613,6 +26613,10 @@ chk 'if (tries < 2 && aiRetry(' assets/advisor-widget.js 2
 # CEO 23:56 마지막 실패 = ㋮ 글 그대로 · 코드는 콘솔 · 서버 기록만 · 카드 X
 chk "addMsg(AI_RETRY_MSG,'bot');" index.html 1
 chk 'tries<2?30000:15000' index.html 1   # CEO 00:01 두 번째 시도 15초
+chk 'if(res.ok && j.reply && !j.retryable){' index.html 1   # 3-1 00:18 빈 답(retryable)은 몇 번째든 성공 길 아님 · 카드 · 대화 기록에 실패 글 없음
+chk 'if (res.ok && j.reply && !j.retryable) {' assets/advisor-widget.js 1
+nochk 'j.retryable && tries<2' index.html
+nochk 'j.retryable && tries < 2' assets/advisor-widget.js
 chk 'tries < 2 ? 30000 : 15000' assets/advisor-widget.js 1
 chk "addMsg(AI_RETRY_MSG, 'bot');" assets/advisor-widget.js 1
 nochk "AI_RETRY_MSG+' (코드" index.html

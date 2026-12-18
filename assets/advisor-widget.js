@@ -476,7 +476,7 @@
         .then(function (res) {
           if (g !== advGen) return;   // [C2_ADV_RESET]
           var j = res.j || {};
-          if (res.ok && j.reply && !(j.retryable && tries < 2)) {
+          if (res.ok && j.reply && !j.retryable) {   // ★[ADVISOR_RETRY_1218 3-1 00:18] retryable(빈 답)은 몇 번째든 성공 길 아님 — 카드 · transcript 에 실패 글 없음
             typing.remove();
             lastNight = !!j.night; lastReplyAt = (typeof j.replyAt === 'string') ? j.replyAt.slice(0, 20) : '';   // [B3_Q15]
             addMsg(j.reply, 'bot');

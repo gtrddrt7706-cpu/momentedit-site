@@ -393,6 +393,23 @@ await run('③ AI 위젯', async () => {
       await ctx.close();
     }
   }
+  /* ★[ADVISOR_RETRY_1218 3-1 00:18] 빈 답이 두 번(retryable) — 두 번째도 성공 길이 아니다: 풍선은 ㋮ 글 · 카드 0(카드가 켜진 화면에서도) · 다음 질문에 실패 글을 답으로 넘기지 않는다 */
+  for (const [pgUrl, label] of [['/inquiry.html', '파일판'], ['/index.html', '홈 인라인']]) {
+    const { ctx, pg } = await open(pgUrl, `if (url.indexOf('/api/advisor') >= 0) return { body: { reply: '잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?', escalate: true, retryable: true } };`, { w: 1280, init: ESC_CARD_ON });
+    await until(pg, (u) => (u === '/inquiry.html' ? !!(window.MEAdvisor && window.MEAdvisor.ask) : !!document.getElementById('meAdvForm')), pgUrl, 8000);
+    const askQ = (q) => pgUrl === '/inquiry.html' ? pg.evaluate((x) => window.MEAdvisor.ask(x), q) : pg.evaluate((x) => { const i = document.getElementById('meAdvInput'); i.value = x; document.getElementById('meAdvForm').requestSubmit(); }, q);
+    await askQ('식사는 어떻게 되나요?');
+    await until(pg, () => /한 번 더 물어봐 주시겠어요/.test([...document.querySelectorAll('.me-adv-msg.bot')].map((m) => m.textContent).join('')));
+    await pg.waitForTimeout(300);
+    const card = await pg.evaluate(() => !!document.querySelector('.me-adv-esc'));
+    await pg.evaluate(() => { const i = document.getElementById('meAdvInput'); if (i) i.value = ''; });
+    await askQ('주차 돼요?');
+    await until(pg, () => window.__calls.filter((c) => c.url.indexOf('/api/advisor') >= 0).length >= 3);
+    const third = await pg.evaluate(() => window.__calls.filter((c) => c.url.indexOf('/api/advisor') >= 0)[2].b);
+    const leaked = JSON.stringify((third && third.messages) || []).includes('한 번 더 물어봐 주시겠어요');
+    ok(`③ 위젯 ${label}(ADVISOR_RETRY_1218) — 빈 답 두 번: 카드 0 · 다음 질문에 실패 글을 답으로 넘기지 않음`, !card && !leaked, { card, leaked });
+    await ctx.close();
+  }
   /* F7 — 디렉터 전달이 실패하면 «전달했어요»라 하지 않는다(503 → A3 · GAS delivered:false → A4) · 되면 «전달했어요» */
   for (const [resp, want, nm] of [[`{ status: 503, body: { error: 'handoff_unconfigured' } }`, /^자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요 \(코드 A3\)$/, '503 → A3'],
     [`{ body: { ok: true, delivered: false, why: 'gas_busy' } }`, /^자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요 \(코드 A4\)$/, 'GAS 거절(delivered:false) → A4'],
