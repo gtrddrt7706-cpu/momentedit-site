@@ -117,7 +117,7 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
       if (/\d|%|퍼센트|만 ?원/.test(ans)) return `계산 질문(${q}) 답에 숫자 · 비율이 있다: ${ans}`;
       const adv = read('api/advisor.js'), a = adv.indexOf('★계산 금지'), r1 = adv.indexOf('1. 아래 <지식>'), r9 = adv.indexOf('9. 에스컬레이션');
       const ban = adv.slice(a, adv.indexOf('\n', a));
-      for (const w of ['6개월 전', '전액 환급이에요', '바로 연결해 드릴게요']) if (!ban.includes(w)) return `advisor.js 계산 금지 줄에 «${w}» 막는 말이 없다(COO 21:43 실측)`;
+      for (const w of ['6개월 전', '전액 환급이에요', '바로 연결해 드릴게요', '기준 숫자(개월 · 일 · % · «전액»', '«약 5개월 전까지는 전액 환급» 같은 기준 문장도 금지']) if (!ban.includes(w)) return `advisor.js 계산 금지 줄에 «${w}» 막는 말이 없다(COO 21:43 · 22:03 실측)`;   // [KB_C6_NONUM_1218] 기준 숫자도 0
       if (a < 0 || r1 < 0 || r9 < 0 || a > r1 || a > r9 || !adv.includes(ans)) return 'advisor.js 계산 금지 줄이 규칙 1 · 9 위에 없거나 지식 답과 글이 다르다(COO 21:37)';
     }
     const contractNS = contract.replace(/\s+/g, '');   // 원문 태그(<strong>) 자리에 빈칸이 끼므로 빈칸을 빼고 견준다
