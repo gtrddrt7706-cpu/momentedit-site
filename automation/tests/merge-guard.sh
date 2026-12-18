@@ -26576,3 +26576,11 @@ chk 'KB_C6_NONUM_1218' scripts/audit/kb-cross-truth.mjs 1
 nochk '이때 답: <지식>의 공개된 규칙 문장' api/advisor.js
 nochk '예식 약 150일 전' api/_kb.js   # [KB_C6_NONUM_1218 3-1 22:08] 계약서 7조② «예식일 150일(5개월) 전까지» · «약» 없음
 nochk '공개 환불 규정 글 그대로 옮기고' api/advisor.js   # [KB_C6_NONUM_1218 CEO 22:08 (나)] 일반 질문도 요율 · 금액 0 · H4_REFUND 가 이김
+# ★[KB_CHIPS_1218 CEO 12/18 22:19 «칩 답도 같은 규칙»] 상담 칩 답(assets/advisor-kb.js)도 서버 답(_kb.js)과 같은 규칙 — «약» 빼고 계약서 원문 · 날짜 변경 수수료 요율은 칩에서 말하지 않음(결제 비율 10/40/50 은 결제 순서라 남김)
+chk 'KB_CHIPS_1218' assets/advisor-kb.js 1
+nochk '예식 약 150일 전' assets/advisor-kb.js
+nochk '예식 약 149일 전' assets/advisor-kb.js
+nochk '10%가 변경 수수료' assets/advisor-kb.js
+chk '변경 수수료는 계약서 8조에 있어요.' assets/advisor-kb.js 1
+chk '무료 취소 기간 종료 시' api/_kb.js 1   # 3-1 22:12 참고 · 계약서 4조 «기간» 한 마디
+chk 'KB_CHIPS_1218' docs/rules/문구.md 1
