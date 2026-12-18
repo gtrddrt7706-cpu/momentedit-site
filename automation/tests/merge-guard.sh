@@ -26545,7 +26545,7 @@ chk '두 분 날짜와 계약에 맞춘 금액은 담당자가 계약서와 함�
 nochk '«상담사 연결»을 눌러' api/_kb.js   # 안쪽 따옴표는 ‘ ’ (3-0 문서와 같게)
 chk 'KB_C6_FIX_1218' api/_kb.js 1   # ★[KB_C6_FIX_1218 3-1 사후 보류 · CEO 21:12 조건] 5 · 13 · 16조만 공개 문구 그대로 · 나머지 인용 금지 · «내 경우» 계산 금지 · 끝 꼴
 chk 'KB_C6_FIX_1218' api/advisor.js 1   # CEO 21:20 ② 계산 금지 줄을 규칙 9 위 따로
-chk '★계산 금지(아래 규칙 9보다 먼저 지킵니다)' api/advisor.js 1
+chk '★계산 금지(아래 모든 규칙, 특히 규칙 1 · 9보다 먼저 지킵니다)' api/advisor.js 1   # COO 21:37 규칙 1 위로
 chk '고객 예식일 · 날짜를 넣은 위약금 · 환급 · 기한 계산은 하지 않는다' api/_kb.js 1
 chk 'KB_C6_FIX_1218' scripts/audit/kb-cross-truth.mjs 1
 nochk '남겨 주신 내용은 그대로 전해 두었어요' api/_kb.js

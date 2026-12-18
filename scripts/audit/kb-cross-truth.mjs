@@ -115,8 +115,8 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
       const ans = (sec.match(/이때 답: «([^»]*)»/) || ['', ''])[1];
       if (!ans) return `계산 질문(${q})에 지식이 시키는 답이 없다`;
       if (/\d|%|퍼센트|만 ?원/.test(ans)) return `계산 질문(${q}) 답에 숫자 · 비율이 있다: ${ans}`;
-      const adv = read('api/advisor.js'), a = adv.indexOf('★계산 금지'), r9 = adv.indexOf('9. 에스컬레이션');
-      if (a < 0 || r9 < 0 || a > r9 || !adv.includes(ans)) return 'advisor.js 계산 금지 줄이 규칙 9 위에 없거나 지식 답과 글이 다르다';
+      const adv = read('api/advisor.js'), a = adv.indexOf('★계산 금지'), r1 = adv.indexOf('1. 아래 <지식>'), r9 = adv.indexOf('9. 에스컬레이션');
+      if (a < 0 || r1 < 0 || r9 < 0 || a > r1 || a > r9 || !adv.includes(ans)) return 'advisor.js 계산 금지 줄이 규칙 1 · 9 위에 없거나 지식 답과 글이 다르다(COO 21:37)';
     }
     const contractNS = contract.replace(/\s+/g, '');   // 원문 태그(<strong>) 자리에 빈칸이 끼므로 빈칸을 빼고 견준다
     const lines = sec.split('\n').filter((l) => /^- 제\d+조/.test(l));
