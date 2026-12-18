@@ -19598,7 +19598,7 @@ chk '}catch(e){} _mpAcctSweep(); return _kp>0; }' mypage.html 1   # [RELOGIN_KEE
 chk "window.MEAdvisor.reset();" mypage.html 1
 chk 'C2_ADV_RESET' assets/advisor-widget.js 8
 chk 'reset: reset,' assets/advisor-widget.js 1
-chk 'if (g !== advGen) return;' assets/advisor-widget.js 5   # [ADVISOR_RETRY_1218] 상담 길의 마지막 .then 이 빠지고 then · catch 두 자리에서 세대를 본다(sending 풀기는 그 안에서)
+chk 'if (g !== advGen) return;' assets/advisor-widget.js 4   # [SCHED_FAIL_ONE_1219] 일정 길도 then · catch 두 자리(마지막 .then 빠짐) · [ADVISOR_RETRY_1218] 상담 길의 마지막 .then 이 빠지고 then · catch 두 자리에서 세대를 본다(sending 풀기는 그 안에서)
 chk 'C2_LOADBAR_SWEEP' mypage.html 3
 chk "if(viewId==='loginView'||viewId==='forgotView'||viewId==='resetView') _mpBarsSweep();" mypage.html 1
 # [C2_LAYER_INERT] C2-5 겹창 · 판 · 서명판 · 내 내역 · 가족·친구 스냅이 떠 있는 동안 뒤 페이지 inert(스냅 기획 keep 규칙) — 본문(main)을 통째로 막지 않는다(그 안의 확인 판이 눌리지 않았다)
@@ -26614,11 +26614,20 @@ chk 'if (tries < 2 && aiRetry(' assets/advisor-widget.js 2
 chk "addMsg(AI_RETRY_MSG,'bot');" index.html 1
 chk 'tries<2?30000:15000' index.html 1   # CEO 00:01 두 번째 시도 15초
 chk 'if(res.ok && j.reply && !j.retryable){' index.html 1   # 3-1 00:18 빈 답(retryable)은 몇 번째든 성공 길 아님 · 카드 · 대화 기록에 실패 글 없음
-chk 'if (res.ok && j.reply && !j.retryable) {' assets/advisor-widget.js 1
+chk 'if (res.ok && j.reply && !j.retryable) {' assets/advisor-widget.js 2   # [SCHED_FAIL_ONE_1219] 일정 길도 같은 성공 조건
+# ★[SCHED_FAIL_ONE_1219 COO 00:38 · CEO 23:56] 위젯 일정 질문 길도 실패 = ㋮ 글 그대로 · 코드 콘솔만 · 카드 0 · 한 번 더(두 번째 15초) · 점유 모름은 서버 글만
+chk "addMsg(AI_RETRY_MSG, 'bot');" assets/advisor-widget.js 2
+chk 'sTries < 2 ? 30000 : 15000' assets/advisor-widget.js 1
+chk 'if (sTries < 2 && aiRetry(' assets/advisor-widget.js 2
+nochk "'잠시 뒤 다시 물어봐 주세요') + ' (코드 '" assets/advisor-widget.js
+nochk "(j.availWhy === 'unset' ? 'A3' : 'A4') + ')'" assets/advisor-widget.js
+chk 'SCHED_FAIL_ONE_1219' scripts/audit/err-pages.mjs 2
+# ★[SERVICE_UNKNOWN_1219 CEO 00:40] 지식에 없는 서비스(대리운전 등)는 해 드린다 · 안 해 드린다 단정 금지 · 아는 것만 + 애매 줄
+chk 'SERVICE_UNKNOWN_1219' api/advisor.js 1
+chk 'SERVICE_UNKNOWN_1219' scripts/audit/kb-cross-truth.mjs 1
 nochk 'j.retryable && tries<2' index.html
 nochk 'j.retryable && tries < 2' assets/advisor-widget.js
 chk 'tries < 2 ? 30000 : 15000' assets/advisor-widget.js 1
-chk "addMsg(AI_RETRY_MSG, 'bot');" assets/advisor-widget.js 1
 nochk "AI_RETRY_MSG+' (코드" index.html
 nochk "AI_RETRY_MSG) + ' (코드" assets/advisor-widget.js
 chk 'ADVISOR_RETRY_1218' scripts/audit/kb-cross-truth.mjs 5

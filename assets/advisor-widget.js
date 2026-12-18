@@ -438,23 +438,41 @@
     var typing = addTyping();
     if (useSched) {
       // 컨텍스트 연속성: 통합 transcript를 넘겨, 앞서 말한 날짜가 다른 엔진을 거쳤어도 유지되게 한다.
-      /* [ERR_CODE_PAGES] 종전엔 r.ok 를 안 보고 «지금은 일정 확인이 어려워요» 한 줄 — 몰림 · 꺼짐 · 업체 실패 · 서버 오류 · 시간 · 연결 · 베르셀 504 가 같았다.
-         서버가 점유 맵을 못 받아 «연결이 원활하지 않다»고 답한 것(avail:'unknown')도 코드를 단다(A4 조회 실패 · A3 설정 없음) */
-      aiFetch('/api/schedule-advisor', { messages: transcript.slice(-12), today: todayYmd(), page: PAGE }, 30000)
-        .then(function (res) {
-          if (g !== advGen) return;   // [C2_ADV_RESET]
-          typing.remove();
-          var j = res.j;
-          if (res.ok && j && j.reply) {
-            addMsg(j.avail === 'unknown' ? String(j.reply).replace(/[\s.]+$/, '') + ' (코드 ' + (j.availWhy === 'unset' ? 'A3' : 'A4') + ')' : j.reply, 'bot');   // [ERR_NO_DOT_PAGE] 코드 앞 끝 마침표는 걷는다(«…않아요. (코드» 금지)
-            transcript.push({ role: 'assistant', content: j.reply });
-            return;
-          }
-          var c = aiCode(res.status, j, null); keepQ(q);   // [B3_Q26] 실패 때 쓴 글을 남긴다
-          addMsg(aiWord(c) + ' · ' + (c === 'A0' ? '다시 적어 주세요' : '잠시 뒤 다시 물어봐 주세요') + ' (코드 ' + c + ')', 'bot');
-        })
-        .catch(function (e) { if (g !== advGen) return; typing.remove(); keepQ(q); var c = aiCode(0, null, e); addMsg((aiN(e) ? aiWord(c) + ' · 잠시 뒤 다시 물어봐 주세요' : AI_SCREEN) + ' (코드 ' + c + ')', 'bot'); })   // [ERR_N_HONEST] · [C2_ADV_RESET]
-        .then(function () { if (g !== advGen) return; sending = false; sendBtn.disabled = false; });
+      /* [ERR_CODE_PAGES] 종전엔 r.ok 를 안 보고 «지금은 일정 확인이 어려워요» 한 줄 — 까닭(코드)은 이제 콘솔에만 남긴다(아래 SCHED_FAIL_ONE_1219) */
+      /* ★[ADVISOR_RETRY_1218 · SCHED_FAIL_ONE_1219 COO 00:38 · CEO 23:56] 일정 질문 길도 일반 길과 같다 — 기술 실패는 손님 모르게 한 번 더(두 번째 15초) ·
+         그래도 실패면 «잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?» 글자 그대로 · 코드는 콘솔만 · 카드 0 · 대화 기록 0 ·
+         점유 맵을 못 받은 답(avail:'unknown')도 서버 글만(옛 «(코드 A3/A4)» 꼬리 걷음 · 까닭은 콘솔) */
+      var sTries = 0;
+      var sFail = function (c) {
+        typing.remove(); keepQ(q);   // [B3_Q26] 실패 때 쓴 글을 남긴다
+        try { console.warn('schedule-advisor fail code', c); } catch (e) {}
+        addMsg(AI_RETRY_MSG, 'bot');
+        sending = false; sendBtn.disabled = false;
+      };
+      var sGo = function () {
+        sTries++;
+        aiFetch('/api/schedule-advisor', { messages: transcript.slice(-12), today: todayYmd(), page: PAGE }, sTries < 2 ? 30000 : 15000)   // [ERR_CODE_PAGES] 첫 30초 · 두 번째 15초
+          .then(function (res) {
+            if (g !== advGen) return;   // [C2_ADV_RESET]
+            var j = res.j || {};
+            if (res.ok && j.reply && !j.retryable) {
+              typing.remove();
+              if (j.avail === 'unknown') { try { console.warn('schedule-advisor avail unknown', j.availWhy === 'unset' ? 'A3' : 'A4'); } catch (e) {} }
+              addMsg(j.reply, 'bot');
+              transcript.push({ role: 'assistant', content: j.reply });
+              sending = false; sendBtn.disabled = false;
+              return;
+            }
+            if (sTries < 2 && aiRetry(res.status, res.j, null)) return sGo();   // [ADVISOR_RETRY_1218] 손님 모르게 한 번 더
+            sFail(aiCode(res.status, res.j, null));   // [ERR_CODE_PAGES] 코드 판정은 그대로 · 손님 화면 대신 콘솔
+          })
+          .catch(function (e) {
+            if (g !== advGen) return;   // [C2_ADV_RESET]
+            if (sTries < 2 && aiRetry(0, null, e)) return sGo();
+            sFail(aiCode(0, null, e));   // [ERR_N_HONEST] 화면 쪽 예외 A0 도 콘솔만
+          });
+      };
+      sGo();
       return;
     }
     var advBody = { messages: transcript.slice(-14), page: PAGE };
