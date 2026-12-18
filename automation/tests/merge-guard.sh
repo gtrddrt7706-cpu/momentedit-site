@@ -26531,3 +26531,4 @@ chk 'TIP_GAP_1214' scripts/audit/walk-tip.mjs 1
 chk 'TIP_GAP_1214' scripts/audit/parent-word.mjs 1
 chk "\[PR_FIVE_QUIET_1215\]" .github/workflows/pr-five-check.yml 3   # [PR_FIVE_QUIET_1215] 댓글 대신 커밋 상태(CEO 12/15 21:28 «댓글 끄기» · 대표님 메일)
 nochk "createComment\|updateComment" .github/workflows/pr-five-check.yml   # [PR_FIVE_QUIET_1215] PR 댓글 다시 쓰지 않기(메일 감)
+chk 'ADVISOR_PAUSE_1218' api/advisor.js 2   # ★[ADVISOR_PAUSE_1218 CEO 12/18 21:40] #2099 전까지 상담 AI 멈춤 · 다시 켤 땐 이 핀과 함께 걷는다

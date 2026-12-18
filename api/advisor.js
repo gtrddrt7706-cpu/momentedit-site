@@ -80,11 +80,21 @@ const MYPAGE_STATE_RULE = `
 10. 아래 시스템 메시지의 [이 고객의 현재 상황 · 실제 데이터]는 지금 로그인한 이 고객의 진짜 데이터입니다. 고객이 '제/내/우리'처럼 본인의 상황(현재 단계, 다음 할 일, 결제 상태·금액, 예식일·남은 일수)을 물으면, 그 데이터에 적힌 사실로만 정확히 답합니다. 금액·날짜·단계는 데이터의 값을 그대로 인용합니다.
 11. 그 데이터에 없는 개인 정보는 추측하거나 지어내지 않습니다. 데이터로 답할 수 없는 개인 요청은 아는 일반 정책만 짧게 안내한 뒤 답변 끝에 [[ESCALATE]]로 디렉터 연결을 안내합니다. 가격·환불 규정 등 일반 질문은 <지식>을 사용합니다.`;
 
+const ADVISOR_PAUSE = true;   // [ADVISOR_PAUSE_1218] 다시 켤 때 false
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.statusCode = 405;
     res.setHeader('Allow', 'POST');
     return res.end(JSON.stringify({ error: 'method_not_allowed' }));
+  }
+
+  /* ★[ADVISOR_PAUSE_1218 CEO 12/18 21:40] 상담 AI 임시 멈춤 — «내 경우» 위약금 계산 답이 한 번도 나가면 안 된다.
+     #2099(계산 금지 줄) 병합 뒤 ADVISOR_PAUSE 를 false 로 되돌려 다시 켠다. 멈춘 동안은 AI 를 부르지 않고 안내 한 줄 + 상담 예약 유도만. */
+  if (ADVISOR_PAUSE) {
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    return res.end(JSON.stringify({ reply: '지금은 상담 신청으로 문의해 주세요.', escalate: false, toBooking: true, paused: true }));
   }
 
   if (!rateGate(req, 8, 100)) {   // 비용 가드 — 같은 IP 분당 8회·6시간 100회 초과 시 차단(프론트는 상담 연결로 폴백)
