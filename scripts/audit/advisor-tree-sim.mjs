@@ -96,9 +96,8 @@ console.log('\n══ ② 챗봇 답 vs 홈 화면 숫자 ══');
   /* 화면에 있는 값만 말해야 한다. 값이 갈리면 어느 쪽이 맞는지는 사람이 정할 문제 → 여기선 «갈렸다»를 잡는다 */
   const MUST = [
     ['330만', '주말·공휴일 올인원'], ['250만', '평일 올인원'],
-    ['30명', '전원 착석 상한 [SEATED30]'], ['2.5~4만', '인근 식당 1인 [FAQ_DINE_BAND]'],
-    ['90~140만', '35명 환산 [FAQ_DINE_BAND · CAP_35]'],
-  ];
+    ['30명', '전원 착석 상한 [SEATED30]'],
+  ];   // [DINE_TBD_1219] 옛 '2.5~4만' · '90~140만'(FAQ_DINE_BAND)은 장소 계약 전이라 걷었다 — 아래 «되살아나면 안 되는» 목록으로 옮김
   for (const [num, what] of MUST) {
     const inKb = all.includes(num), inSite = html.includes(num);
     if (inKb && inSite) ok(`${num} — 챗봇·홈 둘 다 같은 수 (${what})`);
@@ -106,7 +105,7 @@ console.log('\n══ ② 챗봇 답 vs 홈 화면 숫자 ══');
     else no(`${num} 를 챗봇이 말하지 않는다 — 홈만 말하는 수다 (${what})`);
   }
   /* 되살아나면 안 되는 옛 표현 */
-  for (const dead of ['파트너사', '파트너 식당', '보증인원이 있']) {
+  for (const dead of ['파트너사', '파트너 식당', '보증인원이 있', '2.5~4만', '90~140만', '후보를 안내해 드립니다']) {
     all.includes(dead) ? no('옛 표현이 챗봇 답에 되살아났다: ' + dead) : ok('옛 표현 없음: ' + dead);
   }
 }
@@ -146,8 +145,8 @@ console.log('\n══ ③ 위젯을 열어 실제로 눌러 본다 ══');
   if (trail.fail) no('경로를 못 눌렀다 — ' + trail.fail);
   else {
     ok('눌러 들어간 경로: ' + trail.steps.join(' › '));
-    /2\.5~4만/.test(trail.last) ? ok('화면에 뜬 답에 «1인 2.5~4만» 이 있다 [FAQ_DINE_BAND]') : no('화면 답에 가격대가 없다: ' + trail.last.slice(0, 90));
-    /90~140만/.test(trail.last) ? ok('화면에 뜬 답에 «35명 약 90~140만» 이 있다') : no('화면 답에 35명 환산이 없다');
+    /장소가 확정되면 인근 식당을 안내해 드려요\./.test(trail.last) ? ok('화면에 뜬 답에 «장소가 확정되면 인근 식당을 안내해 드려요.» 가 있다 [DINE_TBD_1219]') : no('화면 답에 장소 확정 한 줄이 없다: ' + trail.last.slice(0, 90));
+    !/[0-9]+(\.[0-9])?~[0-9]+만/.test(trail.last) ? ok('화면에 뜬 답에 인근 식당 가격 숫자가 없다 [DINE_TBD_1219]') : no('화면 답에 가격 숫자가 남았다');
     !/—/.test(trail.last) ? ok('화면에 뜬 답에 전각 줄표 없음') : no('화면 답에 전각 줄표');
   }
 }

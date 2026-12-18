@@ -12574,9 +12574,11 @@ chk 'FORM_ONE' form.html 1
 #   ★그런데 AI 지식 2곳만 그 결정을 못 따라갔다 — 「가격대는 상담에서」로 답하고 사람에게 넘겼다(escalate).
 #   고객은 FAQ 에서 숫자를 읽은 직후 챗봇에서 「모른다」를 들었다. 그래서 같은 헤지로 맞췄다.
 #   ★'식대'는 여전히 없는 개념이다 — 금액을 붙이면 안 된다(ai-live-sim-ci N6 의 forbid 가 잰다).
-chk '2.5~4만' api/_kb.js 1
-chk '2.5~4만' assets/advisor-kb.js 1
-chk '2.5~4만' index.html 5   # FAQ 02 박스·FAQ 08 본문·JSON-LD 2곳·FAQ_DINE_BAND 주석 — 하나라도 빠지면 화면끼리 어긋난다
+# ★은퇴 [DINE_TBD_1219 2026-12-19 CEO 23:36 · COO 01:10] 장소 계약 전이라 인근 식당 밴드는 근거가 없다 — 화면 · JSON-LD · 칩 · KB 에서 숫자를 걷었다(장소 확정 뒤 새 식당으로 다시 잰다)
+nochk '35명이면 약 90~140만' api/_kb.js
+nochk '1인 2.5~4만 원대가 가장 많아' assets/advisor-kb.js
+nochk '하객 35명 기준 약 90~140만' index.html
+nochk '인근 식당 기준 35명 약 90~140만' index.html
 nochk '가격대·메뉴는 식당마다 달라 단정하지 않는다' api/_kb.js
 nochk '구체적인 메뉴와 가격대는 상담에서 함께 정리해 드립니다' assets/advisor-kb.js
 chk 'function guideToken' guide.html 1
@@ -12600,7 +12602,7 @@ if command -v node >/dev/null 2>&1; then
 #   요일 교정·이메일 제거) · 에스컬레이션. fetch 만 가짜로 두면 그 전부를 브라우저 없이 잴 수 있다.
 #   ★모델이 «실제로 무슨 말을 하는지»는 여기서 안 잰다 — 그건 ai-live-sim-ci.js 몫이다(운영 서버 필요).
 chk 'ADVISOR_SIM' scripts/audit/advisor-sim.mjs 1
-chk 'FAQ_DINE_BAND' scripts/audit/advisor-sim.mjs 1   # 화면이 공개한 식사 가격대가 «실제로 모델에 가는가»를 잰다
+chk 'DINE_TBD_1219' scripts/audit/advisor-sim.mjs 1   # [DINE_TBD_1219] 옛 FAQ_DINE_BAND «가격대가 모델에 간다»를 «인근 식당 숫자가 모델에 안 간다»로 바꿈
 if command -v node >/dev/null 2>&1; then
   node scripts/audit/advisor-sim.mjs >/dev/null 2>&1; _adv=$?
   if [ "$_adv" != "0" ]; then echo "FAIL advisor-sim(exit $_adv): 챗봇 가드레일·후처리 — node scripts/audit/advisor-sim.mjs"; fail=1
@@ -25566,7 +25568,7 @@ nochk '<p>AI 성우 나레이션과 대본 가이드로' index.html
 chk '.terms-value a\[href\*="pf.kakao.com"\]::before' index.html 1          # R1-07 누름 44(보이지 않는 영역 · 줄 높이 그대로)
 chk '착용&nbsp;1벌&nbsp;포함' index.html 1                                      # R1-10 외톨이 낱말 · 줄 앞 «·» 셋
 chk '평일 150,000원)&nbsp;· <strong>중도금 40%' index.html 1
-chk '식당&#8288;·&#8288;인원에 따라' index.html 1
+nochk '하객 35명 기준 약 90~140만 원</strong>, 가벼운 곳은' index.html   # [DINE_TBD_1219] 옛 R1 «식당&#8288;·&#8288;인원에 따라» 줄이 든 가격 문장을 걷어 은퇴
 chk '원&#8288;·주말&nbsp;330만' index.html 1
 # ★★[SONG_MR_1130 2026-11-30 6-0 명세 J-1129-126 ③-2a · 1-0 값] 당일 콘솔 축가 반주(MR) — 스위치 ?smr=1 로만(꺼짐 = 지금 화면 · 소리) · 목록 key 'mr'(스튜디오 확인 ✓ 먼저 → 가장 새 파일) · −16 LUFS · 정점 −1 dBFS 이득만(자르기 · 페이드 · 다듬기 없음) ·
 #   축가 사람 구간 첫 GO = MR 시작(저절로 틀지 않음) · 틀고 있으면 멈춤 · «MR 처음부터» · 끝 · 멈춘 뒤 GO = 축가 마무리 · 파일 없음 «MR 없음 · 넘기기» · 전체 정지 · 뒤로 = 거둠 · 음악만 멈춤 = 마스터 아래 — 동작은 console-smr-1130 이 잰다(브라우저 · CI 칸 i)
