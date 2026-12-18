@@ -26531,3 +26531,13 @@ chk 'TIP_GAP_1214' scripts/audit/walk-tip.mjs 1
 chk 'TIP_GAP_1214' scripts/audit/parent-word.mjs 1
 chk "\[PR_FIVE_QUIET_1215\]" .github/workflows/pr-five-check.yml 3   # [PR_FIVE_QUIET_1215] 댓글 대신 커밋 상태(CEO 12/15 21:28 «댓글 끄기» · 대표님 메일)
 nochk "createComment\|updateComment" .github/workflows/pr-five-check.yml   # [PR_FIVE_QUIET_1215] PR 댓글 다시 쓰지 않기(메일 감)
+# ★[KB_CONTRACT6_1218 J-1213-09 «바로 할 일» · 판 12/14 18:58 확정] 계약서 v1.21 에서 상담 지식에 없던 5 · 10 · 11 · 13 · 15 · 16조 요약(15-2장) · 계약서 글은 안 바꿈 · 문안 3-10 확인
+chk 'KB_CONTRACT6_1218' api/_kb.js 2
+chk 'KB_CONTRACT6_1218' scripts/audit/kb-cross-truth.mjs 2
+chk '1급 감염병은 시설 폐쇄 명령 · 특별재난지역이면 위약금 면제, 집합 제한 행정명령이면 40% 감경, 위기경보 «심각»이면 20% 감경' api/_kb.js 1
+chk '제1심 관할은 의정부지방법원 고양지원' api/_kb.js 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/kb-cross-truth.mjs >/dev/null 2>&1 && echo 'ok kb-cross-truth: 계약서 3 ~ 16조 · 원천끼리 어긋남 0' || { echo 'FAIL kb-cross-truth: node scripts/audit/kb-cross-truth.mjs'; fail=$((fail+1)); }; fi
+chk 'KB_C6_HANDOFF_1218' api/_kb.js 1   # ★[KB_C6_HANDOFF_1218 2-0 12/18 20:59 · J-1213-09 원칙 2] 15-2장 위약금 · 해제 숫자는 사람 확인 칸용 · 손님 질문은 담당자에게 넘김
+chk 'KB_C6_HANDOFF_1218' scripts/audit/kb-cross-truth.mjs 2
+chk '이 부분은 담당자가 직접 안내해 드려요. 상담사 연결을 누르시면 바로 이어 드릴게요.»로 답하고 끝에 .\[ESCALATE\]' api/_kb.js 1   # 2-0 21:01 추천대로 · HANDOFF_TRUTH
+nochk '남겨 주신 내용은 그대로 전해 두었어요' api/_kb.js
