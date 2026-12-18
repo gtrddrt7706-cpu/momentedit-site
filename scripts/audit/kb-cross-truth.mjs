@@ -156,7 +156,22 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
       if (/상담 때 안내해 드려요\.» \[H4_ADDR|주차 · 휠체어 · 유아\(수유실 등\): «상담 때/.test(kb)) return '미정 항목에 옛 «상담 때 안내해 드려요»가 남았다(A3)';
       if (!adv.includes('«사람과 직접 이야기하고 싶으시면 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주세요.»')) return 'A4(d) 카톡 채널 한 줄이 없다';
       if (/\(e\) \[ESC_STUCK/.test(adv) || !/토큰을 붙이지 말고, 같은 설명을 되풀이하지 않고 다른 말/.test(adv)) return 'A4(e) 가 아직 토큰(넘김)이다';
-      if (!adv.includes("text = '잠시 후 다시 물어봐 주세요.';") || adv.includes('정확한 안내를 위해 상담사 연결을 도와드릴게요')) return 'A7 빈 답 글이 «잠시 후 다시 물어봐 주세요.» 가 아니다';
+      if (!adv.includes("text = '잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?';") || adv.includes('정확한 안내를 위해 상담사 연결을 도와드릴게요')) return 'A7 빈 답 글이 «잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?» 가 아니다 [ADVISOR_RETRY_1218]';
+      /* ★[ADVISOR_KAKAO_VAGUE_1218 대표님 23:35 · CEO 23:37] 정말 애매할 때(지식에 없는 새 사실 · 수치 불확실 · 서비스 밖)만 답 끝 카톡 한 줄 · 돈 · 확정은 «계약서 n조» 그대로 · 버튼 · 카드 없음 */
+      { const KV = '«이 부분은 정확히 안내드리기 어려워요. 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주시면 확인해 드릴게요.»';
+        if (!adv.includes(KV)) return '애매할 때 카톡 한 줄이 프롬프트에 없다 [ADVISOR_KAKAO_VAGUE_1218]';
+        if (!/돈 · 확정 질문[^\n]*«계약서 n조» 글만 쓰고 이 줄을 붙이지 않습니다/.test(adv)) return '돈 · 확정 질문에 카톡 줄을 붙이지 않는다는 줄이 없다 [ADVISOR_KAKAO_VAGUE_1218]';
+        if (!/^2\..*★정말 애매할 때의 카카오톡 한 줄/m.test(adv) || !/^6\..*★정말 애매할 때의 카카오톡 한 줄/m.test(adv)) return '규칙 2 · 6 이 애매할 때 카톡 한 줄로 이어지지 않는다 [ADVISOR_KAKAO_VAGUE_1218]';
+        const wid = read('assets/advisor-widget.js');   // COO 23:59 (가) 계약 손님 쪽 답 끝 카드는 C1 지금대로 · inquiry 만 noEscCard
+        if (!wid.includes('if (j.escalate && !CFG.noEscCard) showEscalation();') || !/noEscCard:\s*true/.test(read('inquiry.html'))) return '답 끝 카드 갈래가 C1 과 다르다 [ADVISOR_KAKAO_VAGUE_1218]'; }
+      /* ★[ADVISOR_RETRY_1218 대표님 23:36 ㋮ · CEO 23:37] 기술 실패는 손님 모르게 한 번 더 · 그래도 실패면 한 글(카톡 줄 없음) · 홈 인라인 · 파일판 같은 글 */
+      { const RM = "'잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?'";
+        for (const f of ['index.html', 'assets/advisor-widget.js']) { const t = read(f);
+          if (!t.includes(RM)) return `${f} 기술 실패 글이 없다 [ADVISOR_RETRY_1218]`;
+          if (!/tries\s*<\s*2\s*&&\s*aiRetry\(res\.status/.test(t) || !/tries\s*<\s*2\s*&&\s*aiRetry\(0/.test(t)) return `${f} 자동 재시도 한 번이 없다 [ADVISOR_RETRY_1218]`;
+          { const fo = (t.match(/var failOut\s*=\s*function[\s\S]*?\n\s*};/) || [''])[0];   // CEO 23:56 손님 화면은 ㋮ 글 그대로 · 코드 X · 카드 X
+            if (!fo || /\(코드|showEscalation|escalateOrBook|showBooking/.test(fo) || !/addMsg\(AI_RETRY_MSG,\s*'bot'\)/.test(fo)) return `${f} 마지막 실패가 ㋮ 글 한 줄이 아니다(코드 · 카드) [ADVISOR_RETRY_1218]`; }
+          if (/아래에서 디렉터와 이어서 상담하실 수 있어요/.test(t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''))) return `${f} 옛 실패 글 «아래에서 디렉터와 이어서 상담하실 수 있어요» 가 남았다 [ADVISOR_RETRY_1218]`; } }
       if (/escalate:\s*true/.test(chipsJs)) return '칩 답에 escalate 가 남았다(B4)';
       for (const id of ['video-style', 'video-length', 'result-other', 'special-pet', 'dining-allergy', 'special-pregnant', 'time-late', 'time-arrive', 'attire-outside', 'loc-where', 'loc-transport', 'loc-detail', 'guest-elder', 'special-foreign']) {
         const m = chipsJs.match(new RegExp("id: '" + id + "'[^\\n]*?answer: '([^']*)'"));
