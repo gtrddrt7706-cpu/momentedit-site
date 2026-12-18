@@ -1407,7 +1407,7 @@ chk '도로명 주소는 확정되면 안내드립니다' index.html 1
 # ★[HONOR_BASIS 2026-09-06 사용자 답변 "계약기준"] 「2027 상반기 한정」이 「2027년 하반기 오픈」과
 #   어긋나 보였다(하반기에 여는데 상반기 한정이면 예식을 못 한다). 기준이 «계약»임을 한 단어로 밝힌다.
 #   ★「계약」을 빼면 예식일 기준으로 읽혀 다시 모순이 된다.
-chk '오픈 전 사전 예약 · 오픈 뒤 6개월 안 계약 한정' index.html 1   # [HONOR_A_1130 J-1129-187 대표님 11/30 13:52] 옛 «2027 상반기 계약 한정» → 카드 3판 기간(같은 PR 에서 핀 바꿈) · [HOME_DETAIL_R2_1130 #4 · 3-0 확인 · COO 전달 11/30 20:55] «오픈 후 6개월 계약 한정» → «오픈 뒤 6개월 안 계약 한정»(두 번째 줄과 한 말 · 계약서 본문은 그대로)
+nochk '오픈 전 사전 예약 · 오픈 뒤 6개월 안 계약 한정' index.html   # [HOME_A2_1218] 가격 칸 혜택 카드 꼬리표 · 카드와 함께 지움
 nochk '오픈 후 6개월 계약 한정' index.html
 nochk '오픈 후 6개월 계약 한정' api/_kb.js
 nochk '>2027 상반기 계약 한정<' index.html
@@ -12187,7 +12187,7 @@ chk 'NAV_CREAM_PREVIEW_1130' index.html 2               # ★미리보기(J-1129
 nochk 'NAV_SOLID_BG_1114' index.html
 chk 'CTA_NARROW_1114' index.html 1                      # H-3 폰 360 전환 CTA 한 줄(좌우 여백만 24px · 글자 격은 CTA_TYPE_QUIET 그대로)
 chk 'GA_TAB_NARROW_1114' index.html 1                   # H-4 폰 360 탭 한 줄(좌우 여백 10px)
-chk 'FAQ_EG_GRID_1114' index.html 1                     # H-5 칩 넷이 한 줄에 안 들어가는 폭(389 이하)은 2 × 2
+chk 'HOME_B2_1218' index.html 8   # [HOME_B2_1218] 칩 넷 한 줄 · 374 이하만 2 × 2 · 옛 FAQ_EG_GRID 핀 은퇴
 chk 'STEP_ROW_STILL_1114' order-preview.html 1          # O-1 순간을 담아도 단계 줄 · 제목이 움직이지 않는다
 # ── HALLMARK FIX 묶음 2 (2026-11-14 · 결정 기록을 먼저 대조하고 넣은 것만)
 chk 'ACCESS_ADDR_WRAP_1114' index.html 1               # H-6 폰 주소 줄 — ↗ 는 주소 뒤 · 안내문은 주소 첫 글자에 맞춤
@@ -25294,7 +25294,7 @@ nochk "e19fc33ca86fd8ec0a0a503c930859974135d4e4ff75bae26ff4284c62d6ce89" automat
 # ★[FAQ_GUARANTEE_1130 2026-11-30 J-1129-175 대표님 결정 ⑤] 홈 FAQ 보증인원 질문 — 화면 · JSON-LD 둘 다(docs PR #158 44346b5 안 2 글자 그대로)
 chk '<span>웨딩홀처럼 보증인원과 식대를 미리 정해야 하나요?</span>' index.html 1
 chk '"name": "웨딩홀처럼 보증인원과 식대를 미리 정해야 하나요?"' index.html 1
-chk 'FAQ_EG_GRID_680_1130' index.html 1                 # HALLMARK H-5 — 칩 2×2 를 폰 전체로(이 커밋만 되돌리면 389 이하로 돌아감)
+nochk 'FAQ_EG_GRID_680_1130' index.html   # [HOME_B2_1218] 2 × 2 를 폰 전체로 넓힌 결정은 «칩 한 줄»로 바뀜
 # ★[CANON_FIX_1130 2026-11-30 J-1129-148 정본 ③⑥ · docs PR #153 기획 3-16] 상담 신청서 희망 시기 예시 = 오픈 표현(2027 하반기 예상)과 맞게 · 메타 검색어 35명
 chk '<label for="dateRange">예: 2027년 하반기 중 · 2027년 가을</label>' inquiry.html 1
 nochk '예: 2027년 5월 중' inquiry.html
@@ -26267,11 +26267,11 @@ nochk '<span class="honor-worth">약 30만 원 상당</span>' index.html
 nochk '약 30만 원 상당' api/_kb.js
 nochk '약 30만 원 상당' assets/advisor-kb.js
 # ★[HONOR_EARLY_1205 2026-12-05 CEO 16:01/16:03 · 0-D 통과 · 부장 16:11] 히어로 뒤 사전 예약 혜택 카드(새 칸 하나 · 글은 0-S 확정판 그대로)
-chk '<section id="honor-early" aria-labelledby="he-title">' index.html 1
-chk '브랜드의 시작을 함께해 주시는<br class="he-mo"> 부부께 드리는 예우</h2>' index.html 1
+nochk '<section id="honor-early"' index.html   # ★[HOME_A2_1218 대표님 12/18 21:06] 히어로 뒤 혜택 카드 지움 · 옛 핀(HONOR_EARLY_1205) 은퇴
+nochk '부부께 드리는 예우</h2>' index.html
 nochk '35만 원 상당' index.html   # [NO_2BU_1212] 값 줄 지움
-chk '<a href="#rsvp" class="cta-btn he-btn">상담 신청하기</a>' index.html 1   # 홈 상담 단추 꼴 그대로 · 하나만
-chk 'HONOR_EARLY_1205' scripts/audit/btn-tier.mjs 1                          # 채움 상담 단추 3(혜택 카드 · 가격 끝 · RSVP)
+nochk 'cta-btn he-btn' index.html
+chk 'HOME_A2_1218' scripts/audit/btn-tier.mjs 1   # 채움 상담 단추 2(가격 끝 · RSVP)
 # ★[MC_OPTION_1205 2026-12-05 J-1205-03 · CEO 14:57 대표님 · 0-S 한 장] 사회 = 기본 안내 목소리 · 선택 지인 사회자 · 추가 요금 없음 · 스튜디오 섭외는 없음
 #   FAQ 질문 «사회자 없이도 …되나요?»는 그대로(검색어) · 답 첫 줄에 선택지 · 상담 칩 셋 · 상담 지식 · 하객 안내문 두 갈래
 chk '원하시면 지인 사회자도 추가 요금 없이 함께하실 수 있습니다' index.html 2   # FAQ 화면 + 검색용(JSON-LD)
@@ -26406,7 +26406,7 @@ nochk '2부 드레스' index.html
 nochk '2부 드레스' api/_kb.js
 nochk '2부 드레스' assets/advisor-kb.js
 nochk '식당 인사 때' index.html
-chk '추가 시착 5만<span class="he-mo"> ·</span><br class="he-pc"> 추가 보정 20만 원 기준' index.html 1   # [NO_2BU_1212] 2-0 19:27 근거 줄
+nochk 'class="he-basis"' index.html   # [NO_2BU_1212] 근거 줄은 #honor-early 와 함께 걷힘 · [HOME_A2_1218] 혜택은 #honor 한 곳
 nochk '2부에도 단정하게' assets/dress-refs.js
 nochk '2부와 스냅' assets/dress-refs.js
 # ★[DRESS_WORD_1204 · COO 12/12 3-10 짚음] 홈 혜택 칸 · 상담 지식도 계약서 · 동의서와 같은 낱말 «드레스 시착»
@@ -26536,6 +26536,12 @@ chk 'TIP_GAP_1214' scripts/audit/walk-tip.mjs 1
 chk 'TIP_GAP_1214' scripts/audit/parent-word.mjs 1
 chk "\[PR_FIVE_QUIET_1215\]" .github/workflows/pr-five-check.yml 3   # [PR_FIVE_QUIET_1215] 댓글 대신 커밋 상태(CEO 12/15 21:28 «댓글 끄기» · 대표님 메일)
 nochk "createComment\|updateComment" .github/workflows/pr-five-check.yml   # [PR_FIVE_QUIET_1215] PR 댓글 다시 쓰지 않기(메일 감)
+# ★[HOME_A2_1218 · HOME_B2_1218 대표님 12/18 21:06 · CEO 21:10 · 시안 3판 J9KQtWL5] 혜택 한 곳(가격 첫 칸 #honor) · 질문창 FAQ 제목 뒤 · 칩 한 줄
+chk '<p class="hx-line">오픈 전에 계약하시면<br class="hx-m"> 드레스&nbsp;시착&nbsp;1벌&nbsp;· 보정 사진&nbsp;10장을 더 드려요.</p><p class="hx-sub">가격은 그대로예요</p>' index.html 1
+chk 'id="honor"' index.html 1
+nochk 'class="price-block highlight"' index.html
+chk 'HOME_A2_1218' index.html 4
+chk 'home-a2b2' scripts/audit/home-a2b2.mjs 1
 # ★[KB_CONTRACT6_1218 J-1213-09 «바로 할 일» · 판 12/14 18:58 확정] 계약서 v1.21 에서 상담 지식에 없던 5 · 10 · 11 · 13 · 15 · 16조 요약(15-2장) · 계약서 글은 안 바꿈 · 문안 3-10 확인
 chk 'KB_CONTRACT6_1218' api/_kb.js 2
 chk 'KB_CONTRACT6_1218' scripts/audit/kb-cross-truth.mjs 2
