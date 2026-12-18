@@ -23981,7 +23981,7 @@ nochk '계좌이체로만' assets/advisor-kb.js
 nochk '계좌이체만 가능' api/_kb.js
 chk '계약서의 시기별 기준을 따르고, 정확한 금액은 상담에서 확인해 드려요' api/_kb.js 1   # [H4_REFUND] 금액 · 요율 직접 말하지 않음
 chk '계약서의 시기별 기준을 따르고, 정확한 금액은 상담에서 확인해 드려요' assets/advisor-kb.js 1
-chk '상세 주소와 주차는 상담 때 안내해 드려요' assets/advisor-kb.js 1              # [H4_ADDR]
+nochk '상세 주소와 주차는 상담 때 안내해 드려요' assets/advisor-kb.js   # [H4_ADDR] → [ADVISOR_HANDOFF_LIST_1218] CEO 22:40 A3 «아직 정해지지 않았어요 · 정해지면 사이트에 안내»
 chk '아이도 자리를 쓰면 35명에 포함돼요' assets/advisor-kb.js 1                    # [H4_KIDS]
 chk '계약하시면 예약금은 전액 계약금으로 들어가고, 계약하지 않으시면 입어 보신 벌수만큼 벌당 5만 원을 빼고 돌려드려요.' assets/advisor-kb.js 1      # [H4_FIT · H4_FIT_WORD_1204 CEO 19:23] 규칙 그대로 · 말만 정확하게
 chk '계약하시면 예약금은 전액 계약금으로 들어가고, 계약하지 않으시면 입어 보신 벌수만큼 벌당 5만 원을 빼고 돌려드려요.' api/_kb.js 1
@@ -26595,3 +26595,19 @@ chk '★연결 안내 문장 금지(아래 모든 규칙보다 먼저 지킵니�
 nochk 'else if(j.escalate) showEscalation' index.html   # 홈 답 끝 연결 카드 되살리지 말 것
 nochk 'if(node.escalate){ showEscalation' index.html
 nochk '상담사 연결을 도와드릴게요"로 안내' api/_kb.js
+# ★[ADVISOR_HANDOFF_LIST_1218 CEO 22:40 «COO 추천대로»] 넘김 목록 결정 — A1 «계약서 n조 · 정해지면 안내» · A3 미정 글 · A4(d) 카톡 채널 한 줄 · A4(e) 다른 말로 · A7 빈 답 · B 칩 끝까지 · escalate 0 · C1 inquiry 카드 없음
+chk 'ADVISOR_HANDOFF_LIST_1218' api/advisor.js 4
+chk 'ADVISOR_HANDOFF_LIST_1218' api/_kb.js 4
+chk 'ADVISOR_HANDOFF_LIST_1218' assets/advisor-kb.js 1
+chk 'ADVISOR_HANDOFF_LIST_1218' inquiry.html 1
+chk 'ADVISOR_HANDOFF_LIST_1218' assets/advisor-widget.js 1
+chk 'ADVISOR_HANDOFF_LIST_1218' scripts/audit/kb-cross-truth.mjs 4
+chk '상세 주소와 주차는 아직 정해지지 않았어요. 정해지면 사이트에 안내드려요.' assets/advisor-kb.js 1
+chk "text = '잠시 후 다시 물어봐 주세요.';" api/advisor.js 1
+chk '«사람과 직접 이야기하고 싶으시면 카카오톡 채널 @momentedit 로 남겨 주세요(평일 10시 - 18시 답변).»' api/advisor.js 1
+chk '«자세한 건 계약서 n조에 적혀 있어요. 두 분 경우는 그 기준으로 정해지면 안내드려요.»로 답하고' api/_kb.js 1
+nochk 'escalate: true' assets/advisor-kb.js   # B4 칩 넘김 표시 되살리지 말 것
+nochk '정확한 안내를 위해 상담사 연결을 도와드릴게요' api/advisor.js   # A7
+nochk '(e) \[ESC_STUCK' api/advisor.js   # A4(e) 넘김 → 다른 말로
+chk 'j.escalate && !CFG.noEscCard' assets/advisor-widget.js 1
+chk '  noEscCard: true' inquiry.html 1
