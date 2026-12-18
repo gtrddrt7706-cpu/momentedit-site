@@ -16579,7 +16579,7 @@ chk 'CANDLE_FOUR_OFF_1019' order-preview.html 1
 chk 'CANDLE_FOUR_OFF_1019' api/_ritual-kb.js 1
 nochk "\['parents', '양가 부모님 네 분'\]" assets/ritual-open.js
 chk 'CANDLE_NAME_1019' assets/ritual-cue.js 4
-chk "candleName: '먼저 오늘의 성스러운 예식을 위하여 축복의 촛불을 밝히는 순서가 있겠습니다.'" assets/ritual-open.js 1   # ★[SRC_ALL_1023 검토 144] 자료집 글로만(옛 핀 «candleName: '이어서, 화촉 점화가 있겠습니다.'…») · 자료 RR
+chk "candleName: '먼저, 화촉점화 순서가 있겠습니다.'" assets/ritual-open.js 1   # ★[NARR_PICK_1215] 263 = 대표님 12/13 고른 판 P0164(글 = 소리) · ★[SRC_ALL_1023 검토 144] 자료집 글로만(옛 핀 «candleName: '이어서, 화촉 점화가 있겠습니다.'…») · 자료 RR
 chk 'OPEN_GAP_CHIP_1019' assets/ritual-cue.js 1
 chk 'OPEN_GAP_CHIP_1019' scripts/check-ritual-cue.js 1
 chk 'PHOTO_UP_1019' assets/ritual-cue.js 6
@@ -19962,6 +19962,26 @@ chk 'EMG_SATIE_1214' scripts/audit/emg-song.mjs 1
 # ★[EMG_BTN_BIND_1214 0-D 12/14 10:14] 비상 곡 단추는 스크립트 안에서 묶는다(인라인 onclick 은 ReferenceError) · 실제 콘솔 쪽 검사 emg-btn
 nochk 'onclick="emgPlay' console.html
 chk 'EMG_BTN_BIND_1214' console.html 2
+# ★[EMG_TEST_1215 CEO 12/14 22:30 책상 리허설] ?emgTest=1 일 때만 이 탭에서 비상 곡 켜짐 · 원문 스위치는 끔 그대로 · 고객 미리 듣기는 언제나 끔
+chk "var EMG_TEST = !GUEST && QS.get('emgTest') === '1'; if (EMG_TEST) EMG_ON = true;" console.html 1
+chk 'EMG_TEST_1215' scripts/audit/emg-btn.mjs 2
+chk 'CON_REHEARSAL_1215' scripts/audit/console-rehearsal.mjs 1   # 콘솔 처음 ~ 끝 리허설 시뮬레이션 [CON_REHEARSAL_1215]
+chk 'function dirTxt(s)' console.html 1   # 디렉터 화면 안쪽 표식 걷기 [DIR_TXT_PLAIN_1215]
+chk 'return dirTxt(c.hint);' console.html 1   # [DIR_TXT_PLAIN_1215]
+chk 'MC_READ_BODY_1215' console.html 1   # MC 날 읽음 카드 본문 [MC_READ_BODY_1215]
+chk 'ORD_TIDY_1215' console.html 1   # 전체 순서 한 줄 묶기 · 부모님께 인사 [ORD_TIDY_1215]
+chk 'ORD_SNAP_1215' console.html 1   # 전체 순서 줄 머리 맞춤 [ORD_SNAP_1215]
+chk 'TITLE_LONG_1215' console.html 2   # 긴 제목 크기 [TITLE_LONG_1215]
+chk 'DIR_TXT_PLAIN_1215' scripts/audit/dir-txt-plain.mjs 1   # 검사 [DIR_TXT_PLAIN_1215]
+chk 'function conRitNew(rs)' console.html 1   # 시작 때 식순 최신 확인 [CON_RIT_FRESH_1215] (CEO 12/15 18:57 «콘솔 자동 연동» ②)
+chk 'rit: conRitNew(rd.S)' console.html 1   # 최신 저장본(adminDetail)으로 비교 [CON_RIT_FRESH_1215]
+chk 'if (x && x.rit) {' console.html 1   # 새 식순이면 시작 안 함 · 다시 불러오기 [CON_RIT_FRESH_1215]
+chk 'id="conRit"' console.html 1   # 디렉터 콘솔 안 줄 [CON_RIT_FRESH_1215]
+nochk 'function conRitNew(rs){ return null' console.html   # 깨 보기 흔적 금지 [CON_RIT_FRESH_1215]
+chk 'CON_RIT_FRESH_1215' scripts/audit/con-rit-fresh.mjs 1   # 검사 [CON_RIT_FRESH_1215]
+chk 'CON_FRESH_NOSTICK_1215' console.html 1   # 답 처리 오류도 «답 없음» · 시작 단추 안 멈춤 [CON_FRESH_NOSTICK_1215]
+chk 'CON_FRESH_NOSTICK_1215' scripts/audit/con-rit-fresh.mjs 1   # 관리 서버 실패 · 늦음 → 그대로 시작 [CON_FRESH_NOSTICK_1215]
+if command -v node >/dev/null 2>&1; then node scripts/audit/con-rit-fresh.mjs >/dev/null 2>&1; _crf=$?; if [ "$_crf" = 1 ]; then echo 'FAIL con-rit-fresh: 시작 때 식순 최신 확인이 어긋났다 — node scripts/audit/con-rit-fresh.mjs [CON_RIT_FRESH_1215]'; fail=1; else echo 'ok con-rit-fresh [CON_RIT_FRESH_1215]'; fi; fi
 if command -v node >/dev/null 2>&1; then node scripts/audit/emg-btn.mjs >/dev/null 2>&1; _emb=$?; if [ "$_emb" = 1 ]; then echo 'FAIL emg-btn: 비상 곡 단추가 emgPlay 를 못 부른다(켜고 누르면 오류) — node scripts/audit/emg-btn.mjs'; fail=1; fi; fi
 # ★[EMG_CHOPIN_1214 COO 10:01 비상 곡 ② 쇼팽 녹턴] 두 곡 차례 되풀이 · 멈춘 뒤 안 넘김
 chk "var EMG_SONGS = \[EMG_SONG, 'assets/audio/console/emg-chopin-nocturne-op9no2.mp3'\];" console.html 1
@@ -20432,7 +20452,7 @@ chk 'LINE_R1_1014' assets/ritual-story.js 5   # [CANDLE_FOUR_OFF_1019] 네 분 �
 chk 'LINE_R1_1014' scripts/audit/open-course.mjs 2
 chk 'LINE_R1_1014' scripts/audit/ghi-polish.mjs 1
 chk '"잠시 후 신랑 신부의 결혼식이 시작됩니다. 오늘의 모습은 사진과 영상으로 마음껏 남겨, 두 사람에게 선물해 주세요."' assets/ritual-data.js 1   # ★[REVIEW31_1023 검토 157-1] 01 · 02 = G4 표 2 «다정» 판 · [GUEST_TRIM_1019] 셋째 문장을 걷어 받은 녹음 글로   # ★[AI_FIRST_PERSON_1018] 두 분 판은 1인칭   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «저희 예식이 십 분 뒤에 시작됩니다. 오늘의 순간은 자연스러운…»   # [GUEST_FLESH_1019] 셋째 문장을 붙였다   # ★[SRC_ALL_1023 검토 144] 자료집 글로만(옛 핀 «오늘 하루는 자연스러운…»)  # ★[REVIEW33_1023 검토 159] 실제 자료 글로 바뀜(옛 핀 글 이 줄에 있었음)   # [MODERN_WORDS_1024 검토 164] 새 글   # ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15 «핀을 새 글로»] 대표님 FINAL2 11/14 확정 문정 글 — 옛 «"잠시 후 신랑 신부의 결혼식이 진행될 예정입니다. 오늘 하루의 자연스러…» # ★[NARR_PR1_TEXT_1205] 반영 PR1 승인장부(docs narr/recovery-plan-1205 60976df) — 글을 소리(J-177 녹음 대본)에 맞춤 · 옛 핀 «02 "잠시 후 신랑 신부의 결혼식이 시작됩니다. 오늘 하루의 자연스러운 모습…»
-chk '"시작 오 분 전입니다."' assets/ritual-data.js 2   # [GUEST_FLESH_1019] 둘째 문장(입장 준비)을 붙였다 · 첫 문장은 그대로   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «저희 예식까지 오 분 남았습니다.…»   # ★[REVIEW26_1023 검토 150] 옛 핀 «chk '"시작 오 분 전입니다. ' assets/ritual-data.»
+chk '"시작 오 분 전입니다.' assets/ritual-data.js 2   # [NARR_PICK_1215] 03 나레이션 글이 둘째 문장까지(대표님 고른 판) · [GUEST_FLESH_1019] 둘째 문장(입장 준비)을 붙였다 · 첫 문장은 그대로   # ★[SOURCE_FIRST_1016] 자료 글로 옮김 · 옛 핀 «저희 예식까지 오 분 남았습니다.…»   # ★[REVIEW26_1023 검토 150] 옛 핀 «chk '"시작 오 분 전입니다. ' assets/ritual-data.»
 nochk '저희가 들어갈 때, 따로 일어서실 것 없습니다' assets/ritual-data.js
 nochk '저희가 들어갈 때, 따로 일어서실 것 없습니다' order-preview.html 1   # 남는 한 줄 = EX_OLD_1006(옛 글)
 nochk '이제 자리를 잡아 주시면 감사하겠습니다' assets/ritual-data.js
@@ -25570,6 +25590,19 @@ chk 'RITE_PACK_1130' scripts/audit/rite-pack.mjs 1
 chk 'RITE_PACK_FRESH' assets/rite-pack.js 1   # 같은 슬러그로 바뀐 나레이션은 인터넷 될 때 열면 그 파일만 새 판(1-0 부탁 J-177)
 chk 'return rpkFresh();' console.html 1
 chk 'RPK_CODE_1130' assets/rite-pack.js 1   # 팩 까닭 코드 한 뜻(L5 · L6 · M4 · 9 안 씀 · [ERR_ONE_MEANING] · 6-0 켜기 전 후속 ①)
+# ★[RPK_SW_1215 2026-12-15 CEO 12/14 22:33 «서비스 워커 먼저» · 오픈 막힘] 콘솔 화면 지키기 — 와이파이 끈 채 새로 고침 · 새 탭 · 크롬 재시작에도 콘솔이 열린다 · scope /console 만 · 화면 파일만 · 인터넷 먼저 3초 · ?sw=0 으로 풀림 · 소리는 예식 팩 길 그대로
+chk 'RPK_SW_1215' console-sw.js 1
+chk "self.addEventListener('fetch'" console-sw.js 1
+chk "if (req.destination !== 'script') return;" console-sw.js 1   # 화면 스크립트만 · 소리 · GAS 는 지나간다
+chk "SW.register('/console-sw.js', { scope: '/console' })" assets/rite-pack.js 1   # 범위는 콘솔만
+chk "RitePack.swSetup(QS.get('sw') === '0')" console.html 1   # 끄는 길 ?sw=0
+chk 'RPK_SW_1215' scripts/audit/rite-pack.mjs 2   # --sw: 서버 꺼진 채 새로 고침 · 새 탭 · 크롬 재시작 → 끝까지 · 깨 보기
+chk 'RPK_EMG_1215' console.html 4   # 비상 곡(사티 · 쇼팽 · EMG_WAIT)도 팩에 · 끊긴 채 blob 으로(COO 12/14 22:48)
+chk 'RPK_EMG_1215' scripts/audit/rite-pack.mjs 1
+# ★[CON_TSTART_AUTO_1215 2026-12-15 CEO 18:57 «콘솔 자동 연동 ①»] 개식 시각을 관리 정보 예식 시간(계약정보 weddingTime → 임시고정 자리)으로 자동 채움 · 칸이 비었을 때만 · «비우기» 뒤 안 덮음 · 고객 미리 듣기 안 함
+chk 'CON_TSTART_AUTO_1215' console.html 1
+chk 'if (GUEST || MODE === .preview. || !code) return;' console.html 1
+chk 'CON_TSTART_AUTO_1215' scripts/audit/con-tstart-auto.mjs 1
 chk 'RPK_LIGHT_1130' console.html 3   # 식순이 바뀔 때만 엔진 · 팩이 바뀔 때만 저장소를 다시 센다(6-0 켜기 전 후속 ②)
 if command -v node >/dev/null 2>&1; then node scripts/audit/rite-pack.mjs >/dev/null 2>&1; _rpk=$?; if [ "$_rpk" != 0 ]; then echo 'FAIL rite-pack: 예식 팩(목록 · 슬러그 · 판 · 지울 날 · 축가 반주 key)이 깨졌습니다 — node scripts/audit/rite-pack.mjs (브라우저 검사는 --live · --console)'; fail=1; else echo 'ok rite-pack: 예식 팩'; fi; fi
 # ★[CT_NUM_LINING 2026-11-30 J-1129-198 R2-4 · 부장 판정] 계약서 조 번호 · 목차 · 바닥글 숫자 lining-nums · 목차 «중요» 10px — CSS 만(계약 글 그대로)
@@ -26496,6 +26529,18 @@ chk '\.lf-txt\.wt{min-height:0}\.lf-wtip{margin:10px 0 14px;text-align:left}' or
 chk '^\.mk-tribund{margin-top:12px}' order-preview.html 1
 chk 'TIP_GAP_1214' scripts/audit/walk-tip.mjs 1
 chk 'TIP_GAP_1214' scripts/audit/parent-word.mjs 1
+chk "\[PR_FIVE_QUIET_1215\]" .github/workflows/pr-five-check.yml 3   # [PR_FIVE_QUIET_1215] 댓글 대신 커밋 상태(CEO 12/15 21:28 «댓글 끄기» · 대표님 메일)
+nochk "createComment\|updateComment" .github/workflows/pr-five-check.yml   # [PR_FIVE_QUIET_1215] PR 댓글 다시 쓰지 않기(메일 감)
+# ★[KB_CONTRACT6_1218 J-1213-09 «바로 할 일» · 판 12/14 18:58 확정] 계약서 v1.21 에서 상담 지식에 없던 5 · 10 · 11 · 13 · 15 · 16조 요약(15-2장) · 계약서 글은 안 바꿈 · 문안 3-10 확인
+chk 'KB_CONTRACT6_1218' api/_kb.js 2
+chk 'KB_CONTRACT6_1218' scripts/audit/kb-cross-truth.mjs 2
+chk '1급 감염병은 시설 폐쇄 명령 · 특별재난지역이면 위약금 면제, 집합 제한 행정명령이면 40% 감경, 위기경보 «심각»이면 20% 감경' api/_kb.js 1
+chk '제1심 관할은 의정부지방법원 고양지원' api/_kb.js 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/kb-cross-truth.mjs >/dev/null 2>&1 && echo 'ok kb-cross-truth: 계약서 3 ~ 16조 · 원천끼리 어긋남 0' || { echo 'FAIL kb-cross-truth: node scripts/audit/kb-cross-truth.mjs'; fail=$((fail+1)); }; fi
+chk 'KB_C6_HANDOFF_1218' api/_kb.js 1   # ★[KB_C6_HANDOFF_1218 2-0 12/18 20:59 · J-1213-09 원칙 2] 15-2장 위약금 · 해제 숫자는 사람 확인 칸용 · 손님 질문은 담당자에게 넘김
+chk 'KB_C6_HANDOFF_1218' scripts/audit/kb-cross-truth.mjs 2
+chk '이 부분은 담당자가 직접 안내해 드려요. 상담사 연결을 누르시면 바로 이어 드릴게요.»로 답하고 끝에 .\[ESCALATE\]' api/_kb.js 1   # 2-0 21:01 추천대로 · HANDOFF_TRUTH
+nochk '남겨 주신 내용은 그대로 전해 두었어요' api/_kb.js
 # ★★[PAST_PAY_WORD_1214 J-1213-05 · 2-0 22:24 · 3-0 22:24] 마이페이지 결제 기한이 지난 카드 셋(_mPast · _bPast · _balPast) = «지금 바로» 대신 PAST_PAY 한 문장 · 기한 전 · _mWith 그대로 · 검사 scripts/audit/past-pay-word.mjs
 chk "var PAST_PAY='결제해 주시면 바로 이어서 준비해요.';" mypage.html 1
 chk "(_bPast&&!balDateTxt)?PAST_PAY" mypage.html 1

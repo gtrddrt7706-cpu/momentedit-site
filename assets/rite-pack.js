@@ -178,6 +178,29 @@
     })).then(function () { return n; });
   }
 
+  /* ★[RPK_SW_1215] 콘솔 화면 지키기 — 서비스 워커(/console-sw.js · scope /console)를 걸고 지금 화면 파일 목록을 담게 한다 · off 면 풀고 지운다
+     돌려주는 것: { on, n, of, why } · 서비스 워커를 못 쓰는 브라우저 · 사생활 창은 조용히 { on:false } (지금 길 그대로) */
+  function shellList(doc, loc) {
+    var out = [loc.origin + loc.pathname];
+    [].slice.call(doc.scripts || []).forEach(function (sc) { var u = sc.src || ''; if (u && u.indexOf(loc.origin + '/') === 0 && out.indexOf(u) < 0) out.push(u); });
+    return out;
+  }
+  function swSetup(off) {
+    try {
+      if (typeof navigator === 'undefined' || !navigator.serviceWorker || !window.isSecureContext) return Promise.resolve({ on: false, why: 'none' });
+      var SW = navigator.serviceWorker;
+      if (off) return SW.getRegistrations().then(function (rs) { return Promise.all(rs.filter(function (r) { return /\/console\/?$/.test(r.scope); }).map(function (r) { return r.unregister(); })); })
+        .then(function () { return (window.caches ? caches.delete('me-console-shell-v1') : false); }).then(function () { return { on: false, why: 'off' }; }, function () { return { on: false, why: 'off' }; });
+      return SW.register('/console-sw.js', { scope: '/console' }).then(function () { return SW.ready; }).then(function (reg) {
+        var w = reg.active || reg.waiting || reg.installing; if (!w) return { on: false, why: 'noworker' };
+        var urls = shellList(document, location);
+        return new Promise(function (ok) { var ch = new MessageChannel(), t = setTimeout(function () { ok({ on: true, n: 0, of: urls.length, why: 'late' }); }, 15000);
+          ch.port1.onmessage = function (m) { clearTimeout(t); var d = m.data || {}; ok({ on: true, n: d.n || 0, of: d.of || urls.length, why: d.ok ? '' : 'part' }); };
+          w.postMessage({ type: 'shell', urls: urls }, [ch.port2]); });
+      }).catch(function () { return { on: false, why: 'fail' }; });
+    } catch (e) { return Promise.resolve({ on: false, why: 'fail' }); }
+  }
+
   /* 저장을 오래 두도록 부탁 — 거절돼도 막지 않는다 */
   function persist() { try { return (navigator.storage && navigator.storage.persist) ? navigator.storage.persist().then(function (v) { return !!v; }, function () { return false; }) : Promise.resolve(false); } catch (e) { return Promise.resolve(false); } }
 
@@ -188,6 +211,6 @@
     open: open, put: put, get: get, keys: keys, del: del, sweep: sweep,
     fetchNarr: fetchNarr, checkNarr: checkNarr, ownKey: ownKey, putList: putList, getList: getList, putOwn: putOwn, getOwn: getOwn,
     narrVer: narrVer, putManifest: putManifest, getManifest: getManifest, line: line, whenOf: whenOf,
-    attach: attach, persist: persist
+    attach: attach, persist: persist, swSetup: swSetup, shellList: shellList
   };
 });
