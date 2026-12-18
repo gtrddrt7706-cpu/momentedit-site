@@ -103,7 +103,27 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
     if (!/환불 · 위약금 · 해제 · 계약 조건 질문에는 숫자 · 조건을 말하지 말고/.test(sec)) return '위약금 · 해제 질문을 넘기라는 줄이 없다';
     if (/전해 두었어요/.test(sec)) return '위젯 자동 답에 «전해 두었어요»(전달 보장 없는 안심)가 있다 · HANDOFF_TRUTH';
     if (!/\[\[ESCALATE\]\]/.test(sec)) return '넘김에 [[ESCALATE]](확인된 인계 길)가 없다';
-    return /이 부분은 담당자가 직접 안내해 드려요\. 상담사 연결을 누르시면 바로 이어 드릴게요\./.test(sec) ? null : '넘김 문장이 정해 둔 글과 다르다'; },
+    /* ★[KB_C6_FIX_1218 3-1 사후 보류 · CEO 21:12 · 2-0 21:19 문구] 넘김 글에 시간 약속(«바로 이어») 0 · 끝 꼴 «자세한 건 계약서 n조» ·
+       «내 경우» 계산 금지 · 답해도 되는 5 · 13 · 16조는 계약서 공개 문구 그대로(원문에 글자 그대로 있어야 함) · 나머지는 인용 금지 */
+    if (/바로 이어/.test(sec)) return '넘김 글에 «바로 이어»(즉시 연결 약속)가 있다 · 실제 인계는 «인계 대기»에 쌓인다';
+    if (!/자세한 건 계약서 n조에 적혀 있어요\. 상담 때 담당자가 함께 확인해 드릴게요\. 먼저 물어보고 싶으시면 아래 «상담사 연결»을 눌러 주세요\./.test(sec)) return '넘김 문장이 2-0 21:19 글과 다르다';
+    if (!/고객 예식일 · 날짜를 넣은 위약금 · 환급 · 기한 계산은 하지 않는다/.test(sec)) return '«내 경우» 계산 금지 줄이 없다';
+    if (!/그 답 끝에도 «자세한 건 계약서 n조 · 상담 때 함께» 꼴/.test(sec)) return '답해도 되는 조의 끝 꼴 지시가 없다';
+    const contractNS = contract.replace(/\s+/g, '');   // 원문 태그(<strong>) 자리에 빈칸이 끼므로 빈칸을 빼고 견준다
+    const lines = sec.split('\n').filter((l) => /^- 제\d+조/.test(l));
+    for (const l of lines) {
+      const n = +l.match(/^- 제(\d+)조/)[1];
+      if ([13, 16].includes(n) || /^- 제5조① /.test(l)) {   // 답해도 되는 줄 = 5조① · 13조 · 16조 (5조③ 하자는 인용 금지)
+        if (!/공개 문구 그대로/.test(l)) return `제${n}조 줄이 «공개 문구 그대로»가 아니다`;
+        const q = (l.match(/«([\s\S]*)»/) || ['', ''])[1];
+        for (const piece of q.split(/ (?=[①②③④⑤⑥⑦⑧⑨⑩] )/)) {
+          const bits = piece.replace(/\s+/g, ' ').trim().split(/(?<=[.)」]) /);   // 원문은 문장 사이에 태그 · 줄바꿈이 끼어 있다 · 문장 단위로 원문에 있는지 본다
+          for (const b of bits) if (b.length > 8 && !contractNS.includes(b.replace(/\s+/g, ''))) return `제${n}조 «그대로» 줄에 원문에 없는 글이 있다: ${b.slice(0, 40)}`;
+        }
+      } else if (!/답에 인용 금지 · 근거 표시용/.test(l)) return `제${n}조 줄에 «답에 인용 금지 · 근거 표시용»이 없다`;
+    }
+    if (lines.length < 7) return `15-2장 조 줄이 ${lines.length}줄 · 일곱 줄이어야 한다`;
+    return null; },
   '[KB_C6_HANDOFF_1218] 위약금 · 40% · 20% · 해제 질문 — 숫자를 말하지 않고 담당자에게 넘긴다', 'kb']);
 
 const bad = [], ok = [];

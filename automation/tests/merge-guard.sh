@@ -26539,5 +26539,10 @@ chk '제1심 관할은 의정부지방법원 고양지원' api/_kb.js 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/kb-cross-truth.mjs >/dev/null 2>&1 && echo 'ok kb-cross-truth: 계약서 3 ~ 16조 · 원천끼리 어긋남 0' || { echo 'FAIL kb-cross-truth: node scripts/audit/kb-cross-truth.mjs'; fail=$((fail+1)); }; fi
 chk 'KB_C6_HANDOFF_1218' api/_kb.js 1   # ★[KB_C6_HANDOFF_1218 2-0 12/18 20:59 · J-1213-09 원칙 2] 15-2장 위약금 · 해제 숫자는 사람 확인 칸용 · 손님 질문은 담당자에게 넘김
 chk 'KB_C6_HANDOFF_1218' scripts/audit/kb-cross-truth.mjs 2
-chk '이 부분은 담당자가 직접 안내해 드려요. 상담사 연결을 누르시면 바로 이어 드릴게요.»로 답하고 끝에 .\[ESCALATE\]' api/_kb.js 1   # 2-0 21:01 추천대로 · HANDOFF_TRUTH
+nochk '바로 이어 드릴게요' api/_kb.js   # [KB_C6_FIX_1218] 즉시 연결 약속 걷음(실제 인계는 «인계 대기»에 쌓임) · 3-1 사후 보류 · CEO 21:12
+chk '자세한 건 계약서 n조에 적혀 있어요. 상담 때 담당자가 함께 확인해 드릴게요. 먼저 물어보고 싶으시면 아래 «상담사 연결»을 눌러 주세요.»로 답하고 끝에 .\[ESCALATE\]' api/_kb.js 1   # 2-0 21:19 글
+chk 'KB_C6_FIX_1218' api/_kb.js 1   # ★[KB_C6_FIX_1218 3-1 사후 보류 · CEO 21:12 조건] 5 · 13 · 16조만 공개 문구 그대로 · 나머지 인용 금지 · «내 경우» 계산 금지 · 끝 꼴
+chk 'KB_C6_FIX_1218' api/advisor.js 1   # 규칙 9 «계산 방식 끝까지 답»에 위약금 · 환불 계산 예외
+chk '고객 예식일 · 날짜를 넣은 위약금 · 환급 · 기한 계산은 하지 않는다' api/_kb.js 1
+chk 'KB_C6_FIX_1218' scripts/audit/kb-cross-truth.mjs 1
 nochk '남겨 주신 내용은 그대로 전해 두었어요' api/_kb.js
