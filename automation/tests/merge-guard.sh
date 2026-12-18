@@ -23750,6 +23750,11 @@ chk "if(ch){ save(); if(!PEND) scReset(); }" assets/entry-music.js 1
 chk "PAUSE={x:from,whole:!!whole,fresh:true}" assets/entry-music.js 1
 nochk "D.addEventListener('click',function(){ if(!emb()) return; var a=ctx(); try{ if(a&&a.state==='suspended') a.resume(); }catch(x){} },true);" assets/bgm-bed.js   # ★[IOS_GESTURE_1107] 옛 «탭에 resume 만» — 되살리지 말 것
 chk 'clear-head bgm-vol ios-gesture' .github/workflows/merge-guard.yml 1
+chk 'var mrP=mrPre(u);' assets/entry-music.js 1   # 반주를 곡과 나란히 받기 [MR_LATE_SAME_1218] (COO 12/18 21:28)
+chk 'function mrPre(u)' assets/entry-music.js 1   # [MR_LATE_SAME_1218]
+chk 'MR_LATE_SAME_1218' assets/entry-music.js 3   # 엔진 깨우기는 반주까지 온 뒤 [MR_LATE_SAME_1218]
+chk 'r5-ai' scripts/audit/ios-gesture.mjs 1   # 흉내 서버에 반주 · 곡과 같은 늦음(ios-gesture 가 지킴) [MR_LATE_SAME_1218]
+chk 'IOS_GESTURE_MR_1218' scripts/audit/ios-gesture.mjs 1   # 7-0 흉내 반주 · 곡과 같은 늦음 [IOS_GESTURE_MR_1218]
 chk 'REPEAT_FIX_1107' assets/bgm-picks.js 4   # [REPEAT_FIX_1107] 들린 기록으로 빌려 오기 칸 다시 짜기 · 원곡 len(파일 안 되풀이) · 강조 자리 · 본식 피아노 곡만 빌림
 chk 'REPEAT_FIX_1107' assets/bgm-bed.js 2
 chk 'REPEAT_FIX_1107' console.html 4
