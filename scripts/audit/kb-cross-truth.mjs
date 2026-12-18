@@ -83,6 +83,17 @@ const RULES = [
     '[KB_DELIV] 챗봇 「사진은 언제 받나요?」 — 계약서 제12조①이 정한 기한을 그대로 답해야 한다', 'advisor'],
 ];
 
+/* ★[KB_CONTRACT6_1218 J-1213-09 «바로 할 일»] 계약서 16조가 상담 지식(api/_kb.js)에 모두 다뤄졌나 — «있어야 할 줄» 검사.
+   2026-12-13 실측: 5 · 10 · 11 · 13 · 15 · 16조 내용이 지식에 0줄이었다(«검수» · «불가항력» · «저작권» · «관할» 0) →
+   상담 AI 가 그 조항을 물으면 지어내거나 넘길 수밖에 없었다. 1 · 2조(목적 · 당사자)는 답할 사실이 없어 뺀다.
+   계약서 쪽 조 제목이 바뀌면 이 검사도 함께 고칠 것. */
+const ART_TOPIC = { 3: /포함/, 4: /잔금/, 5: /제5조|재보정/, 6: /계약 체결|계약.{0,6}성립|전자서명/, 7: /청약철회/, 8: /예식일 변경/,
+  9: /위약금/, 10: /불가항력/, 11: /잔금 미납/, 12: /제12조|보관/, 13: /저작권/, 14: /개인정보/, 15: /관할/, 16: /전자계약|완전합의|양도/ };
+RULES.push(['contract/v1-1.html', contract, '제16조 기타',
+  (t) => { const miss = Object.entries(ART_TOPIC).filter(([, re]) => !re.test(t)).map(([n]) => n + '조');
+    return miss.length ? '계약서 ' + miss.join(' · ') + ' 내용이 상담 지식에 없다' : null; },
+  '[KB_CONTRACT6_1218] 계약서 3 ~ 16조 — 상담 지식이 모든 조를 다뤄야 지어내지 않는다', 'kb']);
+
 const bad = [], ok = [];
 for (const [srcName, src, anchor, wrong, why, targetName = 'ritual'] of RULES) {
   const target = TARGETS[targetName]();
