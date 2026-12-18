@@ -23350,7 +23350,7 @@ nochk '그 첫 장면에도' index.html
 chk 'B2_HOME_12' index.html 1
 nochk '캡처가 아니라 실제로 움직이는 도구' index.html
 chk 'B2_HOME_20' index.html 1
-chk 'B2_HOME_20' assets/advisor-kb.js 1
+nochk '메뉴는 마이페이지의 예식 후 식사에서 식당별로' assets/advisor-kb.js   # [DINE_TBD_1219 · 3-1 01:08] B2_HOME_20 이 지키던 칩 메뉴 꼬리를 걷어 은퇴(장소 확정 뒤 되살릴 때 다시 건다)
 nochk '다이닝 찾기에서' index.html
 nochk '다이닝 찾기에서' assets/advisor-kb.js
 nochk '마이페이지 다이닝 단계' api/_kb.js
@@ -26629,7 +26629,8 @@ chk 'SERVICE_UNKNOWN_1219' scripts/audit/kb-cross-truth.mjs 1
 chk '    text = innerClean(text);' api/advisor.js 1
 chk 'ADV_NO_INNER_1219' scripts/audit/kb-cross-truth.mjs 3
 chk 'DINE_TBD_1219' api/advisor.js 1
-chk 'DINE_TBD_1219' api/_kb.js 4
+chk 'DINE_TBD_1219' api/_kb.js 6
+chk 'DINE_TBD_1219' assets/advisor-kb.js 4
 chk 'HANDOFF_NO_CODE_1219' assets/advisor-widget.js 2
 chk 'HANDOFF_NO_CODE_1219' scripts/audit/err-pages.mjs 3
 nochk "남겨 주세요 (코드 ' + r.code" assets/advisor-widget.js

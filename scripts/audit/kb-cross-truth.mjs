@@ -167,10 +167,17 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
           if (!fn || !/\n    text = innerClean\(text\);/.test(adv)) return '출력 거르기 innerClean 이 답에 걸려 있지 않다 [ADV_NO_INNER_1219]';
           const innerClean = new Function(fn + '; return innerClean;')();
           const o = innerClean('대리운전은 저희 <지식>에 없는 부분이라 [SERVICE_UNKNOWN_1219] H4_REFUND 원칙(규칙 9 참고) ★계산 금지. [[ESCALATE]]');
-          if (/<|지식>|_1219|H4_REFUND|규칙 9|★/.test(o) || !o.includes('[[ESCALATE]]')) return `출력 거르기가 안쪽 이름을 남기거나 토큰을 지웠다: ${o} [ADV_NO_INNER_1219]`; }
+          if (/<|지식>|_1219|H4_REFUND|규칙 9|★/.test(o) || !o.includes('[[ESCALATE]]')) return `출력 거르기가 안쪽 이름을 남기거나 토큰을 지웠다: ${o} [ADV_NO_INNER_1219]`;
+          for (const keep of ['드레스코드(규칙은 따로 없어요)는 자유예요.', '하객은 35명까지(규칙상 최대) 가능해요.', 'D-149 · 4K · 1:1 · A/B · 330만 원'])   // 3-1 01:08 손님 글은 그대로
+            if (innerClean(keep) !== keep) return `출력 거르기가 손님 글을 줄였다: ${keep} → ${innerClean(keep)} [ADV_NO_INNER_1219]`; }
         /* ★[DINE_TBD_1219 CEO 00:58] 식사 장소 말 빼기 — 마이페이지 «예식 후 식사» 닫힘(VENUE_TBD_1218 B)과 같은 말 */
         if (!/★식사 장소 말하지 않음\(\[DINE_TBD_1219\][^\n]*«장소가 확정되면 인근 식당을 안내해 드려요\.» 한 줄/.test(adv)) return '식당 · 식사 장소 질문 한 줄 규칙이 없다 [DINE_TBD_1219]';
         if (/하객용 화면\(식사 장소 확인/.test(kb) || !/★\[DINE_TBD_1219 CEO 00:58\] 지금은 장소 계약 전이라 «예식 후 식사»가 닫혀 있다/.test(kb)) return 'KB 가 아직 하객 화면에서 식사 장소를 확인한다고 말한다 [DINE_TBD_1219]';
+        /* ★[DINE_TBD_1219 · 3-1 01:08 ①] 서버 = 칩 — 칩(assets/advisor-kb.js)도 식당 안내 말 0 · 식사 칩 넷은 «장소가 확정되면 인근 식당을 안내해 드려요.» */
+        for (const id of ['extra-dining', 'dining-how', 'dining-menu', 'dining-allergy']) {
+          const m = chipsJs.match(new RegExp("id: '" + id + "'[^\\n]*?answer: '([^']*)'"));
+          if (!m || !m[1].includes('장소가 확정되면 인근 식당을 안내해 드려요.')) return `칩 ${id} 에 장소 확정 한 줄이 없다 [DINE_TBD_1219]`; }
+        if (/후보를 안내해 드립니다|마이페이지에서 마음에 드는 곳|식당 제안과 예약 안내|식당별로 볼 수|식당 선정 시/.test(chipsJs)) return '칩이 아직 식당을 안내한다 [DINE_TBD_1219]';
         /* ★[HANDOFF_NO_CODE_1219 CEO 00:58 «넘김 폼도 ㋮ 기준»] 상담원 연결 실패 글에 코드 없음 · 코드는 콘솔 */
         { const w2 = read('assets/advisor-widget.js');
           if (/남겨 주세요 \(코드|'남겨 주세요 \(코드 ' \+ r\.code/.test(w2) || !w2.includes("console.warn('[advisor] handoff fail', r.code)")) return '상담원 연결 실패 글에 코드가 남았다 [HANDOFF_NO_CODE_1219]'; }
