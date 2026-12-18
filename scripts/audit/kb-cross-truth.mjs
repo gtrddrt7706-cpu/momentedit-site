@@ -129,14 +129,28 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
       const home = read('index.html');
       if (/if\(node\.escalate\)\{ ?showEscalation|else if\(j\.escalate\) ?showEscalation/.test(home)) return '홈이 답 끝 상담원 연결 카드를 다시 띄운다 [ADVISOR_NO_HANDOFF_1218]';
       /* ★[ADVISOR_HANDOFF_LIST_1218 CEO 22:40 · COO 추천대로] 넘김 목록 결정: A3 미정 글 · A4(d) 카톡 채널 한 줄 · A4(e) 토큰 없이 다른 말로 · A7 빈 답 · B 칩 escalate 0 · C1 inquiry 카드 없음 */
-      const A3 = '아직 정해지지 않았어요. 정해지면 사이트에 안내드려요.', kb = read('api/_kb.js'), chipsJs = read('assets/advisor-kb.js');
+      const A3 = '아직 정해지지 않았어요.', kb = read('api/_kb.js'), chipsJs = read('assets/advisor-kb.js');
       if (!adv.includes(`«${A3}»`) || !kb.includes(`«${A3}»`)) return 'A3 미정 글이 advisor.js · _kb.js 에 없다 [ADVISOR_HANDOFF_LIST_1218]';
-      { /* ★[ADVISOR_A3_HOME_1218 CEO 22:50] 주차 · 대중교통은 홈 «오시는 길» 글 그대로 · «정해지면 사이트에 안내»는 도로명 주소에만 · 휠체어 · 유아 · 참석 코드는 «아직 정해지지 않았어요.»만 */
-        const homeTxt = read('index.html').replace(/<[^>]+>/g, '');
-        const park = (homeTxt.match(/Parking\s*([^\n]+?)\s*\n/) || [])[1]?.trim(), trans = (homeTxt.match(/Transit\s*([^\n]+?)\s*\n/) || [])[1]?.replace(/\s+/g, ' ').trim();
-        if (!park || !trans) return '홈 «오시는 길»의 Parking · Transit 글을 못 찾았다';
-        for (const [nm, t] of [['주차', park], ['대중교통', trans]]) if (!kb.includes(t) || !chipsJs.includes(t)) return `${nm} 글이 홈 «오시는 길»(${t})과 다르다 · 홈부터 고치고 지식 · 칩을 맞출 것 [ADVISOR_A3_HOME_1218]`;
-        if ((kb.match(/정해지면 사이트에 안내드려요/g) || []).length !== 3 || /주차는 아직|주차 · 휠체어 · 유아\(수유실 등\): «아직 정해지지 않았어요\. 정해지면/.test(kb + chipsJs)) return '«정해지면 사이트에 안내»가 도로명 주소 밖으로 번졌거나 주차를 미정이라 한다';
+      { /* ★[VENUE_TBD_1218 대표님 12/18 23:34 «아직 미정이야, 장소는 계약을 안 했어» · CEO 23:36 · 2-0 23:37 목록] 옛 ADVISOR_A3_HOME_1218(«오시는 길 그대로»)은 근거 없는 정보라 은퇴 ·
+           장소 · 주소 · 주차 · 교통 질문은 AI · 칩 · 홈 · 마이페이지 · 일정 화면 모두 한 글 · 원당 · 3호선 · 공영주차 · 전용 주차 · 환승 · GeoCoordinates · 지도 0 */
+        const V = '장소는 확정되면 주소·주차·오시는 길을 안내드려요.';
+        if (!adv.includes(`«${V}»`) || !kb.includes(`«${V}»`)) return `장소 통일 글 «${V}» 가 advisor.js · _kb.js 에 없다 [VENUE_TBD_1218]`;
+        for (const id of ['loc-where', 'loc-transport', 'loc-detail']) if (!chipsJs.includes(`id: '${id}'`) || !new RegExp(`id: '${id}'[^\\n]*?answer: '${V.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'`).test(chipsJs)) return `칩 ${id} 답이 장소 통일 글이 아니다 [VENUE_TBD_1218]`;
+        const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '');
+        const bad = /원당|3호선|공영주차|전용 주차|환승|GeoCoordinates|maps\/embed/;   // 식당 지도 링크(마이페이지 예식 후 식사 · 결정 B)는 장소가 아니라 따로 둔다
+        for (const f of ['api/_kb.js', 'api/advisor.js', 'assets/advisor-kb.js', 'index.html', 'inquiry.html', 'mypage.html', 'schedule.html', 'parents.html', 'privacy.html'])
+          { const m = strip(read(f)).match(bad); if (m) return `${f} 에 장소 구체 정보 «${m[0]}» 가 남았다(장소 계약 전) [VENUE_TBD_1218]`; }
+        if (/향동/.test(strip(kb).replace(/고양지원/g, '')) || /향동/.test(strip(chipsJs))) return 'AI 지식 · 칩에 동네 이름(향동)이 남았다 · 장소 질문은 통일 글만 [VENUE_TBD_1218]';
+        if (/map\.naver|google\.com\/maps/.test(strip(read('index.html')))) return '홈에 스튜디오 지도 링크가 남았다 [VENUE_TBD_1218]';
+        if (!strip(read('index.html')).includes(`<span class="access-value">${V.replace('주소·주차·오시는', '<span style="white-space:nowrap">주소·주차·오시는</span>')}</span>`)) return `홈 «오시는 길» 칸이 통일 글 한 줄이 아니다 [VENUE_TBD_1218]`;   // 가운뎃점이 줄 머리에 서지 않게 묶음(390 실측)
+        /* ★[VENUE_TBD_1218 CEO 23:40 A] 고객 화면에 동네 이름(향동) 0 · 바닥글 사업자 칸 · 계약서 · 식당 목록(dining-data · 결정 B 보관)은 뺀다 */
+        for (const f of ['index.html', 'inquiry.html', 'mypage.html', 'schedule.html', 'parents.html', 'privacy.html', 'guide.html', 'shared/venue.js', 'automation/consultation/ScreenA_apply.html'])
+          { const t = strip(read(f)).split('\n').filter((l) => !/class="f-copy"/.test(l)).join('\n'); const m = t.match(/.{0,20}향동.{0,20}/); if (m) return `${f} 고객 화면에 동네 이름 «${m[0].trim()}» 가 남았다 [VENUE_TBD_1218 A]`; }
+        /* ★[VENUE_TBD_1218 CEO 23:40 B] 예식 후 식사 추천은 장소 확정까지 닫힘 · 스위치 한 줄(DINE_OPEN) */
+        { const mp = read('mypage.html');
+          if (!/^var DINE_OPEN = false;/m.test(mp)) return '마이페이지 DINE_OPEN 스위치가 false 가 아니다(장소 확정 전) [VENUE_TBD_1218 B]';
+          if (!mp.includes("if(!DINE_OPEN){ _miniToast('장소가 확정되면 열려요'); return; }") || !mp.includes("!DINE_OPEN?'장소가 확정되면 열려요':")) return '예식 후 식사 진입점(줄 · 하객 안내 칩)이 닫혀 있지 않다 [VENUE_TBD_1218 B]';
+          if (!read('assets/dining-data.js')) return '식당 목록(dining-data.js)은 지우지 않고 보관한다 [VENUE_TBD_1218 B]'; }
         if (!/휠체어 · 유아\(수유실 등\): «아직 정해지지 않았어요\.» /.test(kb) || !kb.includes('참석 코드는 «아직 정해지지 않았어요.»')) return '휠체어 · 유아 · 참석 코드 글이 «아직 정해지지 않았어요.»만이 아니다';
       }
       if (/상담 때 안내해 드려요\.» \[H4_ADDR|주차 · 휠체어 · 유아\(수유실 등\): «상담 때/.test(kb)) return '미정 항목에 옛 «상담 때 안내해 드려요»가 남았다(A3)';
