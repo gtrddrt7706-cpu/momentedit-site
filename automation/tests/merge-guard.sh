@@ -26610,10 +26610,17 @@ chk "var AI_RETRY_MSG='잠깐 연결이 원활하지 않았어요. 한 번 더 �
 chk "var AI_RETRY_MSG = '잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?';" assets/advisor-widget.js 1
 chk 'if(tries<2 && aiRetry(' index.html 2
 chk 'if (tries < 2 && aiRetry(' assets/advisor-widget.js 2
+# CEO 23:56 마지막 실패 = ㋮ 글 그대로 · 코드는 콘솔 · 서버 기록만 · 카드 X
+chk "addMsg(AI_RETRY_MSG,'bot');" index.html 1
+chk 'tries<2?30000:15000' index.html 1   # CEO 00:01 두 번째 시도 15초
+chk 'tries < 2 ? 30000 : 15000' assets/advisor-widget.js 1
+chk "addMsg(AI_RETRY_MSG, 'bot');" assets/advisor-widget.js 1
+nochk "AI_RETRY_MSG+' (코드" index.html
+nochk "AI_RETRY_MSG) + ' (코드" assets/advisor-widget.js
 chk 'ADVISOR_RETRY_1218' scripts/audit/kb-cross-truth.mjs 5
 # ★[ADVISOR_KAKAO_VAGUE_1218 대표님 23:35 «만약 정말 애매하다면 카카오톡 문의하기 알려 줘야지» · CEO 23:37] 애매할 때만 답 끝 카톡 한 줄 · 말로만(버튼 · 카드 없음) · 돈 · 확정은 «계약서 n조»
 chk '«이 부분은 정확히 안내드리기 어려워요. 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주시면 확인해 드릴게요.»' api/advisor.js 1
-chk 'if (j.escalate && !CFG.noEscCard && !ADV_EP) showEscalation();' assets/advisor-widget.js 1
+chk 'if (j.escalate && !CFG.noEscCard) showEscalation();' assets/advisor-widget.js 1   # COO 23:59 (가) 계약 손님 쪽 카드 C1 지금대로
 chk 'ADVISOR_KAKAO_VAGUE_1218' scripts/audit/kb-cross-truth.mjs 5
 chk '«사람과 직접 이야기하고 싶으시면 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주세요.»' api/advisor.js 1
 chk '«자세한 건 계약서 n조에 적혀 있어요.»로만 답하고 끝에' api/_kb.js 1

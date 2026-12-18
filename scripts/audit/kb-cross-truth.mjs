@@ -148,13 +148,15 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
         if (!adv.includes(KV)) return '애매할 때 카톡 한 줄이 프롬프트에 없다 [ADVISOR_KAKAO_VAGUE_1218]';
         if (!/돈 · 확정 질문[^\n]*«계약서 n조» 글만 쓰고 이 줄을 붙이지 않습니다/.test(adv)) return '돈 · 확정 질문에 카톡 줄을 붙이지 않는다는 줄이 없다 [ADVISOR_KAKAO_VAGUE_1218]';
         if (!/^2\..*★정말 애매할 때의 카카오톡 한 줄/m.test(adv) || !/^6\..*★정말 애매할 때의 카카오톡 한 줄/m.test(adv)) return '규칙 2 · 6 이 애매할 때 카톡 한 줄로 이어지지 않는다 [ADVISOR_KAKAO_VAGUE_1218]';
-        const wid = read('assets/advisor-widget.js');
-        if (!wid.includes('if (j.escalate && !CFG.noEscCard && !ADV_EP) showEscalation();')) return '상담 AI 답 끝에 카드가 뜬다(말로만) [ADVISOR_KAKAO_VAGUE_1218]'; }
+        const wid = read('assets/advisor-widget.js');   // COO 23:59 (가) 계약 손님 쪽 답 끝 카드는 C1 지금대로 · inquiry 만 noEscCard
+        if (!wid.includes('if (j.escalate && !CFG.noEscCard) showEscalation();') || !/noEscCard:\s*true/.test(read('inquiry.html'))) return '답 끝 카드 갈래가 C1 과 다르다 [ADVISOR_KAKAO_VAGUE_1218]'; }
       /* ★[ADVISOR_RETRY_1218 대표님 23:36 ㋮ · CEO 23:37] 기술 실패는 손님 모르게 한 번 더 · 그래도 실패면 한 글(카톡 줄 없음) · 홈 인라인 · 파일판 같은 글 */
       { const RM = "'잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?'";
         for (const f of ['index.html', 'assets/advisor-widget.js']) { const t = read(f);
           if (!t.includes(RM)) return `${f} 기술 실패 글이 없다 [ADVISOR_RETRY_1218]`;
           if (!/tries\s*<\s*2\s*&&\s*aiRetry\(res\.status/.test(t) || !/tries\s*<\s*2\s*&&\s*aiRetry\(0/.test(t)) return `${f} 자동 재시도 한 번이 없다 [ADVISOR_RETRY_1218]`;
+          { const fo = (t.match(/var failOut\s*=\s*function[\s\S]*?\n\s*};/) || [''])[0];   // CEO 23:56 손님 화면은 ㋮ 글 그대로 · 코드 X · 카드 X
+            if (!fo || /\(코드|showEscalation|escalateOrBook|showBooking/.test(fo) || !/addMsg\(AI_RETRY_MSG,\s*'bot'\)/.test(fo)) return `${f} 마지막 실패가 ㋮ 글 한 줄이 아니다(코드 · 카드) [ADVISOR_RETRY_1218]`; }
           if (/아래에서 디렉터와 이어서 상담하실 수 있어요/.test(t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''))) return `${f} 옛 실패 글 «아래에서 디렉터와 이어서 상담하실 수 있어요» 가 남았다 [ADVISOR_RETRY_1218]`; } }
       if (/escalate:\s*true/.test(chipsJs)) return '칩 답에 escalate 가 남았다(B4)';
       for (const id of ['video-style', 'video-length', 'result-other', 'special-pet', 'dining-allergy', 'special-pregnant', 'time-late', 'time-arrive', 'attire-outside', 'loc-where', 'loc-transport', 'loc-detail', 'guest-elder', 'special-foreign']) {
