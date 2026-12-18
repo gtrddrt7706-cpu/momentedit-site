@@ -161,6 +161,19 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
       { const KV = '«이 부분은 정확히 안내드리기 어려워요. 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주시면 확인해 드릴게요.»';
         if (!adv.includes(KV)) return '애매할 때 카톡 한 줄이 프롬프트에 없다 [ADVISOR_KAKAO_VAGUE_1218]';
         if (!/SERVICE_UNKNOWN_1219[^\n]*«해 드려요» · «안 해 드려요»로 단정하지 않습니다[^\n]*«정말 애매할 때» 카카오톡 한 줄/.test(adv)) return '지식에 없는 서비스 여부를 단정하지 않는다는 줄이 없다 [SERVICE_UNKNOWN_1219]';
+        /* ★[ADV_NO_INNER_1219 CEO 00:58 · COO 실측 «저희 <지식>에 없는 부분이라»] 안쪽 이름은 손님 글에 없다 — 규칙 + 출력 거르기(실제로 돌려 잰다) */
+        if (!/SERVICE_UNKNOWN_1219[^\n]*«○○는 저희가 아직 안내해 드릴 수 없는 부분이에요\.» 꼴/.test(adv) || !/★안쪽 이름 금지\(\[ADV_NO_INNER_1219\]/.test(adv)) return '안쪽 이름 금지 규칙 · «저희가 아직 안내해 드릴 수 없는 부분» 꼴이 없다 [ADV_NO_INNER_1219]';
+        { const fn = (adv.match(/function innerClean\(t\) \{[\s\S]*?\n\}\n/) || [''])[0];
+          if (!fn || !/\n    text = innerClean\(text\);/.test(adv)) return '출력 거르기 innerClean 이 답에 걸려 있지 않다 [ADV_NO_INNER_1219]';
+          const innerClean = new Function(fn + '; return innerClean;')();
+          const o = innerClean('대리운전은 저희 <지식>에 없는 부분이라 [SERVICE_UNKNOWN_1219] H4_REFUND 원칙(규칙 9 참고) ★계산 금지. [[ESCALATE]]');
+          if (/<|지식>|_1219|H4_REFUND|규칙 9|★/.test(o) || !o.includes('[[ESCALATE]]')) return `출력 거르기가 안쪽 이름을 남기거나 토큰을 지웠다: ${o} [ADV_NO_INNER_1219]`; }
+        /* ★[DINE_TBD_1219 CEO 00:58] 식사 장소 말 빼기 — 마이페이지 «예식 후 식사» 닫힘(VENUE_TBD_1218 B)과 같은 말 */
+        if (!/★식사 장소 말하지 않음\(\[DINE_TBD_1219\][^\n]*«장소가 확정되면 인근 식당을 안내해 드려요\.» 한 줄/.test(adv)) return '식당 · 식사 장소 질문 한 줄 규칙이 없다 [DINE_TBD_1219]';
+        if (/하객용 화면\(식사 장소 확인/.test(kb) || !/★\[DINE_TBD_1219 CEO 00:58\] 지금은 장소 계약 전이라 «예식 후 식사»가 닫혀 있다/.test(kb)) return 'KB 가 아직 하객 화면에서 식사 장소를 확인한다고 말한다 [DINE_TBD_1219]';
+        /* ★[HANDOFF_NO_CODE_1219 CEO 00:58 «넘김 폼도 ㋮ 기준»] 상담원 연결 실패 글에 코드 없음 · 코드는 콘솔 */
+        { const w2 = read('assets/advisor-widget.js');
+          if (/남겨 주세요 \(코드|'남겨 주세요 \(코드 ' \+ r\.code/.test(w2) || !w2.includes("console.warn('[advisor] handoff fail', r.code)")) return '상담원 연결 실패 글에 코드가 남았다 [HANDOFF_NO_CODE_1219]'; }
         if (!/돈 · 확정 질문[^\n]*«계약서 n조» 글만 쓰고 이 줄을 붙이지 않습니다/.test(adv)) return '돈 · 확정 질문에 카톡 줄을 붙이지 않는다는 줄이 없다 [ADVISOR_KAKAO_VAGUE_1218]';
         if (!/^2\..*★정말 애매할 때의 카카오톡 한 줄/m.test(adv) || !/^6\..*★정말 애매할 때의 카카오톡 한 줄/m.test(adv)) return '규칙 2 · 6 이 애매할 때 카톡 한 줄로 이어지지 않는다 [ADVISOR_KAKAO_VAGUE_1218]';
         const wid = read('assets/advisor-widget.js');   // COO 23:59 (가) 계약 손님 쪽 답 끝 카드는 C1 지금대로 · inquiry 만 noEscCard

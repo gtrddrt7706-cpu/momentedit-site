@@ -18593,13 +18593,13 @@ chk 'SHARE_COPY_FAIL' index.html 1
 chk 'TOAST_WIDTH' index.html 1
 chk 'width: max-content;' index.html 1
 chk 'function codeHtml(t)' index.html 1
-chk 'ERR_N_HONEST' index.html 3
+chk 'ERR_N_HONEST' index.html 2   # [AI_SCREEN_OFF_1219] 쓰는 곳 0 이던 AI_SCREEN 정의(이 표식 한 자리)를 걷어 3→2
 chk 'SHARE_COPY_FAIL' assets/advisor-widget.js 2
 chk 'var shareFail = function ()' assets/advisor-widget.js 1
 nochk 'navigator.clipboard.writeText(data.url).then(shareCopied).catch(function () {});' assets/advisor-widget.js
 chk 'function codeHtml(t)' assets/advisor-widget.js 1
 chk 'HANDOFF_ECODE' assets/advisor-widget.js 1
-chk 'ERR_N_HONEST' assets/advisor-widget.js 4
+chk 'ERR_N_HONEST' assets/advisor-widget.js 3   # [AI_SCREEN_OFF_1219] 같은 까닭 4→3
 chk 'ERR_N_HONEST' shared/hydrate.js 1
 chk 'ERR_CODE_GLUE' shared/hydrate.js 1
 chk 'PV_IMG_CODE' preview.html 1
@@ -26625,6 +26625,14 @@ chk 'SCHED_FAIL_ONE_1219' scripts/audit/err-pages.mjs 2
 # ★[SERVICE_UNKNOWN_1219 CEO 00:40] 지식에 없는 서비스(대리운전 등)는 해 드린다 · 안 해 드린다 단정 금지 · 아는 것만 + 애매 줄
 chk 'SERVICE_UNKNOWN_1219' api/advisor.js 1
 chk 'SERVICE_UNKNOWN_1219' scripts/audit/kb-cross-truth.mjs 1
+# ★[ADV_NO_INNER_1219 · DINE_TBD_1219 · HANDOFF_NO_CODE_1219 CEO 00:58] 안쪽 이름 손님 글 금지(규칙 + 출력 거르기) · 식사 장소 말 빼기 · 상담원 연결 실패 글 코드 없음
+chk '    text = innerClean(text);' api/advisor.js 1
+chk 'ADV_NO_INNER_1219' scripts/audit/kb-cross-truth.mjs 3
+chk 'DINE_TBD_1219' api/advisor.js 1
+chk 'DINE_TBD_1219' api/_kb.js 4
+chk 'HANDOFF_NO_CODE_1219' assets/advisor-widget.js 2
+chk 'HANDOFF_NO_CODE_1219' scripts/audit/err-pages.mjs 3
+nochk "남겨 주세요 (코드 ' + r.code" assets/advisor-widget.js
 nochk 'j.retryable && tries<2' index.html
 nochk 'j.retryable && tries < 2' assets/advisor-widget.js
 chk 'tries < 2 ? 30000 : 15000' assets/advisor-widget.js 1

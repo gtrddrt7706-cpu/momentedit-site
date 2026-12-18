@@ -9486,7 +9486,6 @@ function replayHeroAnimation(){
      AI 상담 실패를 한 줄 + «(코드 A#)»로 — 429 몰림 1 · 업체 401·402·403 → 2 · 503 꺼짐 3 · 502 업체 실패 4(업체 HTTP 번호를 함께) · 500 서버 9 · 400 질문 0 ·
      기다리다 멈춤 5 · 연결 끊김 6 · 답이 JSON 이 아님(베르셀 504 등) 7. ★파일판 assets/advisor-widget.js 와 같은 표 · 같은 말 — 한쪽만 고치지 말 것(ADV_TWO_COPIES) */
   function aiN(e) { return (e && e.name === 'AbortError') ? 5 : (e && e.name === 'SyntaxError') ? 7 : (e && e.name === 'TypeError' && /Failed to fetch|Load failed|Network ?Error|network connection|Internet connection/i.test(String(e.message || ''))) ? 6 : 0; }   // [ERR_N_HONEST] 파일판과 같은 줄
-  var AI_SCREEN = '화면 오류예요 · 새로 고쳐 주세요';   // [ERR_N_HONEST] 0 은 서버 400(«질문을 읽지 못했어요»)과 말이 다르다 — 화면 쪽 예외
   function aiCode(st,j,e){ if(e) return 'A'+aiN(e); if(!j) return 'A7'+(st&&st!==200?' · '+st:''); var u=+(j.upstream||0);
     if(st===429) return 'A1'; if(st===503) return 'A3'; if(st===502) return ((u===401||u===402||u===403)?'A2':'A4')+(u?' · '+u:''); if(st>=500) return 'A9'; return 'A0'; }
   function aiWord(c){ var n=c.charAt(1), off=false; try{ off=n==='6'&&navigator.onLine===false; }catch(x){}
