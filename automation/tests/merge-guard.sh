@@ -26568,3 +26568,4 @@ chk 'KB_C6_NONUM_1218' api/advisor.js 1   # ★[KB_C6_NONUM_1218 COO 12/18 22:03
 chk 'KB_C6_NONUM_1218' api/_kb.js 1
 chk 'KB_C6_NONUM_1218' scripts/audit/kb-cross-truth.mjs 1
 nochk '이때 답: <지식>의 공개된 규칙 문장' api/advisor.js
+nochk '예식 약 150일 전' api/_kb.js   # [KB_C6_NONUM_1218 3-1 22:08] 계약서 7조② «예식일 150일(5개월) 전까지» · «약» 없음
