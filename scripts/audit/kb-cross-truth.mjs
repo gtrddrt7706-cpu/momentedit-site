@@ -94,6 +94,16 @@ RULES.push(['contract/v1-1.html', contract, '제16조 기타',
     return miss.length ? '계약서 ' + miss.join(' · ') + ' 내용이 상담 지식에 없다' : null; },
   '[KB_CONTRACT6_1218] 계약서 3 ~ 16조 — 상담 지식이 모든 조를 다뤄야 지어내지 않는다', 'kb']);
 
+/* ★[KB_C6_HANDOFF_1218 2-0 12/18 20:59 · J-1213-09 원칙 2(대표님 12/14 18:58)] 15-2장(계약서 요약)의 위약금 · 감경 · 해제 숫자는
+   «근거 표시 · 사람 확인 칸용» — 손님에게 숫자 · 조건을 말하지 말고 담당자에게 넘긴다. 장 끝 줄이 그 넘김 문장과
+   «숫자 · 조건을 말하지 말고»를 품고 있어야 한다(AI 를 실제로 부르는 시험은 이 방에서 못 한다 · 지식 글로 막는다). */
+RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
+  (t) => { const sec = (t.match(/## 15-2\.[\s\S]*?(?=\n## )/) || [''])[0];
+    if (!sec) return '15-2장(계약서 요약)을 못 찾았다 — 절 제목이 바뀌었으면 이 검사도 함께 고칠 것';
+    if (!/환불 · 위약금 · 해제 · 계약 조건 질문에는 숫자 · 조건을 말하지 말고/.test(sec)) return '위약금 · 해제 질문을 넘기라는 줄이 없다';
+    return /이 부분은 담당자가 직접 안내해 드려요\. 남겨 주신 내용은 그대로 전해 두었어요\./.test(sec) ? null : '넘김 문장이 정해 둔 글과 다르다'; },
+  '[KB_C6_HANDOFF_1218] 위약금 · 40% · 20% · 해제 질문 — 숫자를 말하지 않고 담당자에게 넘긴다', 'kb']);
+
 const bad = [], ok = [];
 for (const [srcName, src, anchor, wrong, why, targetName = 'ritual'] of RULES) {
   const target = TARGETS[targetName]();

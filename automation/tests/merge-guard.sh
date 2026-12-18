@@ -26537,3 +26537,6 @@ chk 'KB_CONTRACT6_1218' scripts/audit/kb-cross-truth.mjs 2
 chk '1급 감염병은 시설 폐쇄 명령 · 특별재난지역이면 위약금 면제, 집합 제한 행정명령이면 40% 감경, 위기경보 «심각»이면 20% 감경' api/_kb.js 1
 chk '제1심 관할은 의정부지방법원 고양지원' api/_kb.js 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/kb-cross-truth.mjs >/dev/null 2>&1 && echo 'ok kb-cross-truth: 계약서 3 ~ 16조 · 원천끼리 어긋남 0' || { echo 'FAIL kb-cross-truth: node scripts/audit/kb-cross-truth.mjs'; fail=$((fail+1)); }; fi
+chk 'KB_C6_HANDOFF_1218' api/_kb.js 1   # ★[KB_C6_HANDOFF_1218 2-0 12/18 20:59 · J-1213-09 원칙 2] 15-2장 위약금 · 해제 숫자는 사람 확인 칸용 · 손님 질문은 담당자에게 넘김
+chk 'KB_C6_HANDOFF_1218' scripts/audit/kb-cross-truth.mjs 2
+chk '이 부분은 담당자가 직접 안내해 드려요. 남겨 주신 내용은 그대로 전해 두었어요.' api/_kb.js 1
