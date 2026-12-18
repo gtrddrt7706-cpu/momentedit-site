@@ -160,6 +160,7 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
       /* ★[ADVISOR_KAKAO_VAGUE_1218 대표님 23:35 · CEO 23:37] 정말 애매할 때(지식에 없는 새 사실 · 수치 불확실 · 서비스 밖)만 답 끝 카톡 한 줄 · 돈 · 확정은 «계약서 n조» 그대로 · 버튼 · 카드 없음 */
       { const KV = '«이 부분은 정확히 안내드리기 어려워요. 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주시면 확인해 드릴게요.»';
         if (!adv.includes(KV)) return '애매할 때 카톡 한 줄이 프롬프트에 없다 [ADVISOR_KAKAO_VAGUE_1218]';
+        if (!/SERVICE_UNKNOWN_1219[^\n]*«해 드려요» · «안 해 드려요»로 단정하지 않습니다[^\n]*«정말 애매할 때» 카카오톡 한 줄/.test(adv)) return '지식에 없는 서비스 여부를 단정하지 않는다는 줄이 없다 [SERVICE_UNKNOWN_1219]';
         if (!/돈 · 확정 질문[^\n]*«계약서 n조» 글만 쓰고 이 줄을 붙이지 않습니다/.test(adv)) return '돈 · 확정 질문에 카톡 줄을 붙이지 않는다는 줄이 없다 [ADVISOR_KAKAO_VAGUE_1218]';
         if (!/^2\..*★정말 애매할 때의 카카오톡 한 줄/m.test(adv) || !/^6\..*★정말 애매할 때의 카카오톡 한 줄/m.test(adv)) return '규칙 2 · 6 이 애매할 때 카톡 한 줄로 이어지지 않는다 [ADVISOR_KAKAO_VAGUE_1218]';
         const wid = read('assets/advisor-widget.js');   // COO 23:59 (가) 계약 손님 쪽 답 끝 카드는 C1 지금대로 · inquiry 만 noEscCard

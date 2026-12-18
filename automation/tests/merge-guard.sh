@@ -26622,6 +26622,9 @@ chk 'if (sTries < 2 && aiRetry(' assets/advisor-widget.js 2
 nochk "'잠시 뒤 다시 물어봐 주세요') + ' (코드 '" assets/advisor-widget.js
 nochk "(j.availWhy === 'unset' ? 'A3' : 'A4') + ')'" assets/advisor-widget.js
 chk 'SCHED_FAIL_ONE_1219' scripts/audit/err-pages.mjs 2
+# ★[SERVICE_UNKNOWN_1219 CEO 00:40] 지식에 없는 서비스(대리운전 등)는 해 드린다 · 안 해 드린다 단정 금지 · 아는 것만 + 애매 줄
+chk 'SERVICE_UNKNOWN_1219' api/advisor.js 1
+chk 'SERVICE_UNKNOWN_1219' scripts/audit/kb-cross-truth.mjs 1
 nochk 'j.retryable && tries<2' index.html
 nochk 'j.retryable && tries < 2' assets/advisor-widget.js
 chk 'tries < 2 ? 30000 : 15000' assets/advisor-widget.js 1
