@@ -74,7 +74,9 @@
   "370_speech-cfr",
   "379_speech-none",
   "04_guest-4-1min",
-  "309_guest-w-10m-n20"
+  "309_guest-w-10m-n20",
+  "388_narr-close-bow-ex3-online",
+  "389_narr-close-bow-ex4-online"
  ],
  "added": [
   {
@@ -87,6 +89,8 @@
   }
  ],
  "notes": {
-  "309_guest-w-10m-n20": "[NARR_PICK_1215] 309 고른 판에서 «천천히 자리를 잡아 주세요.»가 빠져 #2 자리가 대장에 없다 · 옛 소리는 남긴다(narr-keep)"
+  "309_guest-w-10m-n20": "[NARR_PICK_1215] 309 고른 판에서 «천천히 자리를 잡아 주세요.»가 빠져 #2 자리가 대장에 없다 · 옛 소리는 남긴다(narr-keep)",
+  "388_narr-close-bow-ex3-online": "[GUHO_SPLICE_1215] 4차 판으로 문장 수가 줄어 구호 자리가 옮겨짐 · 옛 자리 flac 은 그대로 두고 새 자리에 복사본(narr-keep)",
+  "389_narr-close-bow-ex4-online": "[GUHO_SPLICE_1215] 4차 판으로 문장 수가 줄어 구호 자리가 옮겨짐 · 옛 자리 flac 은 그대로 두고 새 자리에 복사본(narr-keep)"
  }
 }

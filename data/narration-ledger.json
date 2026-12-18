@@ -6475,17 +6475,18 @@
    "cond": "온라인 참석 · close 예시 3",
    "cond_src": "engine",
    "order": 41,
-   "text": "살면서 이렇게 뜨거운 응원과 축하를 받는 일이 또 얼마나 있을까요? 오늘 이 순간을 빛내 주신 여러분, 진심으로 감사드립니다. 두 사람이 앞으로 행복하게 잘 사는 모습도, 계속 지켜봐 주시고, 응원 많이 해 주시기 바랍니다. 현장과 화면 너머에서 함께해 주신 모든 분들, 정말 고맙습니다. 신랑 신부, 하객 여러분께 인사!",
+   "text": "살면서 이렇게 뜨거운 응원과 축하를 받는 일이 또 얼마나 있을까요? 오늘 이 순간을, 현장과 화면으로 빛내 주신 여러분, 진심으로 감사드립니다. 두 사람이 앞으로 행복하게 잘 사는 모습도, 계속 지켜봐 주시고, 응원 많이 해 주시기 바랍니다. 신랑 신부, 하객 여러분께 인사!",
    "file": "assets/audio/narration/388_narr-close-bow-ex3-online.mp3",
-   "sha256": "3b7bda4f55bf13c45d4e8a5ee7bf0de7ede65f7060ef52eb84dad3773154daf7",
+   "sha256": "c00cd6824dbca731ccf535f73148ca406885b15f6cc8c49db0ecb00c1bcdee42",
    "src": [
+    "assets/audio/_src/388_narr-close-bow-ex3-online/3.flac",
     "assets/audio/_src/388_narr-close-bow-ex3-online/4.flac"
    ],
    "voice": "우성",
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:15 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o11__388_narr-close-bow-ex3-online",
+   "picked": "P0251 · c00cd6824dbc · 대표님 11/30 고른 4차 판 본문 + 구호 창고 판(186#3) · CEO 12/15 20:58 ① · 1-8 | 확정 · 2026-11-30 09:15 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o11__388_narr-close-bow-ex3-online",
    "past": [
     {
      "sha256": "3b7bda4f55bf13c45d4e8a5ee7bf0de7ede65f7060ef52eb84dad3773154daf7",
@@ -6508,17 +6509,18 @@
    "cond": "온라인 참석 · close 예시 4",
    "cond_src": "engine",
    "order": 41,
-   "text": "이상으로 신랑 신부의 결혼식을 모두 마치겠습니다. 바쁘신 가운데 자리를 빛내 주신 하객 여러분께 양가 가족을 대신하여 진심으로 감사의 말씀을 드립니다. 현장과 화면 너머에서 함께해 주신 모든 분들, 정말 고맙습니다. 신랑 신부, 하객 여러분께 인사!",
+   "text": "이상으로 신랑 신부의 결혼식을 모두 마치겠습니다. 바쁘신 가운데 현장과 화면으로 함께해 주신 하객 여러분께, 양가 가족을 대신하여 진심으로 감사의 말씀을 드립니다. 신랑 신부, 하객 여러분께 인사!",
    "file": "assets/audio/narration/389_narr-close-bow-ex4-online.mp3",
-   "sha256": "89f63def34848a0a0d60a1247e94c3791db3c031b0aa34752a0669a802f6c52e",
+   "sha256": "a2ce6c5e6e86500853632c4b3f7717d28b21cfd4565104fc71bc65a8031f04f3",
    "src": [
+    "assets/audio/_src/389_narr-close-bow-ex4-online/2.flac",
     "assets/audio/_src/389_narr-close-bow-ex4-online/3.flac"
    ],
    "voice": "우성",
    "tempo": null,
    "layer": 6,
    "status": "live",
-   "picked": "확정 · 2026-11-30 09:15 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o11__389_narr-close-bow-ex4-online",
+   "picked": "P0252 · a2ce6c5e6e86 · 대표님 11/30 고른 4차 판 본문 + 구호 창고 판(186#3) · CEO 12/15 20:58 ① · 1-8 | 확정 · 2026-11-30 09:15 · 좋음 · https://claude.ai/artifact/5SsbjDYqUbe5xcu4oX9u3m check/o11__389_narr-close-bow-ex4-online",
    "past": [
     {
      "sha256": "89f63def34848a0a0d60a1247e94c3791db3c031b0aa34752a0669a802f6c52e",
