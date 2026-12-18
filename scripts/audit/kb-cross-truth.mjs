@@ -131,6 +131,14 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
       /* ★[ADVISOR_HANDOFF_LIST_1218 CEO 22:40 · COO 추천대로] 넘김 목록 결정: A3 미정 글 · A4(d) 카톡 채널 한 줄 · A4(e) 토큰 없이 다른 말로 · A7 빈 답 · B 칩 escalate 0 · C1 inquiry 카드 없음 */
       const A3 = '아직 정해지지 않았어요. 정해지면 사이트에 안내드려요.', kb = read('api/_kb.js'), chipsJs = read('assets/advisor-kb.js');
       if (!adv.includes(`«${A3}»`) || !kb.includes(`«${A3}»`)) return 'A3 미정 글이 advisor.js · _kb.js 에 없다 [ADVISOR_HANDOFF_LIST_1218]';
+      { /* ★[ADVISOR_A3_HOME_1218 CEO 22:50] 주차 · 대중교통은 홈 «오시는 길» 글 그대로 · «정해지면 사이트에 안내»는 도로명 주소에만 · 휠체어 · 유아 · 참석 코드는 «아직 정해지지 않았어요.»만 */
+        const homeTxt = read('index.html').replace(/<[^>]+>/g, '');
+        const park = (homeTxt.match(/Parking\s*([^\n]+?)\s*\n/) || [])[1]?.trim(), trans = (homeTxt.match(/Transit\s*([^\n]+?)\s*\n/) || [])[1]?.replace(/\s+/g, ' ').trim();
+        if (!park || !trans) return '홈 «오시는 길»의 Parking · Transit 글을 못 찾았다';
+        for (const [nm, t] of [['주차', park], ['대중교통', trans]]) if (!kb.includes(t) || !chipsJs.includes(t)) return `${nm} 글이 홈 «오시는 길»(${t})과 다르다 · 홈부터 고치고 지식 · 칩을 맞출 것 [ADVISOR_A3_HOME_1218]`;
+        if ((kb.match(/정해지면 사이트에 안내드려요/g) || []).length !== 3 || /주차는 아직|주차 · 휠체어 · 유아\(수유실 등\): «아직 정해지지 않았어요\. 정해지면/.test(kb + chipsJs)) return '«정해지면 사이트에 안내»가 도로명 주소 밖으로 번졌거나 주차를 미정이라 한다';
+        if (!/휠체어 · 유아\(수유실 등\): «아직 정해지지 않았어요\.» /.test(kb) || !kb.includes('참석 코드는 «아직 정해지지 않았어요.»')) return '휠체어 · 유아 · 참석 코드 글이 «아직 정해지지 않았어요.»만이 아니다';
+      }
       if (/상담 때 안내해 드려요\.» \[H4_ADDR|주차 · 휠체어 · 유아\(수유실 등\): «상담 때/.test(kb)) return '미정 항목에 옛 «상담 때 안내해 드려요»가 남았다(A3)';
       if (!adv.includes('«사람과 직접 이야기하고 싶으시면 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주세요.»')) return 'A4(d) 카톡 채널 한 줄이 없다';
       if (/\(e\) \[ESC_STUCK/.test(adv) || !/토큰을 붙이지 말고, 같은 설명을 되풀이하지 않고 다른 말/.test(adv)) return 'A4(e) 가 아직 토큰(넘김)이다';

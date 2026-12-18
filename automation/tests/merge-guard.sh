@@ -26597,12 +26597,12 @@ nochk 'if(node.escalate){ showEscalation' index.html
 nochk '상담사 연결을 도와드릴게요"로 안내' api/_kb.js
 # ★[ADVISOR_HANDOFF_LIST_1218 CEO 22:40 «COO 추천대로»] 넘김 목록 결정 — A1 «계약서 n조 · 정해지면 안내» · A3 미정 글 · A4(d) 카톡 채널 한 줄 · A4(e) 다른 말로 · A7 빈 답 · B 칩 끝까지 · escalate 0 · C1 inquiry 카드 없음
 chk 'ADVISOR_HANDOFF_LIST_1218' api/advisor.js 4
-chk 'ADVISOR_HANDOFF_LIST_1218' api/_kb.js 4
+chk 'ADVISOR_HANDOFF_LIST_1218' api/_kb.js 2   # 주소 · 주차 두 줄은 ADVISOR_A3_HOME_1218 로 넘어감
 chk 'ADVISOR_HANDOFF_LIST_1218' assets/advisor-kb.js 1
 chk 'ADVISOR_HANDOFF_LIST_1218' inquiry.html 1
 chk 'ADVISOR_HANDOFF_LIST_1218' assets/advisor-widget.js 1
 chk 'ADVISOR_HANDOFF_LIST_1218' scripts/audit/kb-cross-truth.mjs 4
-chk '상세 주소와 주차는 아직 정해지지 않았어요. 정해지면 사이트에 안내드려요.' assets/advisor-kb.js 1
+chk '도로명 주소는 아직 정해지지 않았어요. 정해지면 사이트에 안내드려요. 주차는 전용 주차 2대 · 인근 공영주차장 5분 거리예요.' assets/advisor-kb.js 1   # [ADVISOR_A3_HOME_1218] CEO 22:50
 chk "text = '잠시 후 다시 물어봐 주세요.';" api/advisor.js 1
 chk '«사람과 직접 이야기하고 싶으시면 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주세요.»' api/advisor.js 1
 chk '«자세한 건 계약서 n조에 적혀 있어요.»로만 답하고 끝에' api/_kb.js 1
@@ -26626,3 +26626,9 @@ chk 'ADVISOR_ART_TOPIC_1218' assets/advisor-kb.js 1
 chk 'ADVISOR_ART_TOPIC_1218' scripts/audit/kb-cross-truth.mjs 2
 chk '날짜 변경 수수료는 «계약서 제8조 기준으로»' api/advisor.js 1
 nochk '함께 확인해 안내드릴게요' assets/advisor-kb.js
+# ★[ADVISOR_A3_HOME_1218 CEO 22:50 «추천대로»] 주차 · 대중교통 = 홈 «오시는 길» 글 그대로 · «정해지면 사이트에 안내» = 도로명 주소만 · 휠체어 · 유아 · 참석 코드 = «아직 정해지지 않았어요.»만
+chk 'ADVISOR_A3_HOME_1218' api/advisor.js 1
+chk 'ADVISOR_A3_HOME_1218' api/_kb.js 3
+chk 'ADVISOR_A3_HOME_1218' assets/advisor-kb.js 1
+chk 'ADVISOR_A3_HOME_1218' scripts/audit/kb-cross-truth.mjs 2
+nochk '주차는 아직 정해지지' assets/advisor-kb.js
