@@ -52,9 +52,12 @@ for (const W of [390, 1280]) {
       inFs: parseFloat(getComputedStyle(document.querySelector('#faqAskInput')).fontSize),
       askFirst: !!(ask && item && (ask.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING)),
       gap: (() => { const c = [...document.querySelectorAll('#faq .faq-eg')].filter(vis).map((e) => e.getBoundingClientRect().bottom); return item && c.length ? Math.round(item.getBoundingClientRect().top - Math.max(...c)) : null; })(),
-      dressLine: (() => { const p = document.querySelector('#honor .hx-line'); if (!p) return null; const n = p.firstChild, t = n.textContent;
-        const top = (i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return Math.round(r.getBoundingClientRect().top); };
-        const a = t.indexOf('드레스'), b = t.indexOf('1벌'); return a < 0 || b < 0 ? null : top(a) === top(b + 1); })(),
+      dressLine: (() => { const p = document.querySelector('#honor .hx-line'); if (!p) return null;
+        const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n, hit = null;
+        while ((n = w.nextNode())) { const t = n.textContent; if (t.includes('드레스') && t.includes('1벌')) { hit = n; break; } }
+        if (!hit) return null; const t = hit.textContent;
+        const top = (i) => { const r = document.createRange(); r.setStart(hit, i); r.setEnd(hit, i + 1); return Math.round(r.getBoundingClientRect().top); };
+        return top(t.indexOf('드레스')) === top(t.indexOf('1벌') + 1); })(),
       over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
   });

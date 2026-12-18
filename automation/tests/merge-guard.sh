@@ -26542,7 +26542,7 @@ chk 'KB_C6_HANDOFF_1218' scripts/audit/kb-cross-truth.mjs 2
 chk '이 부분은 담당자가 직접 안내해 드려요. 상담사 연결을 누르시면 바로 이어 드릴게요.»로 답하고 끝에 .\[ESCALATE\]' api/_kb.js 1   # 2-0 21:01 추천대로 · HANDOFF_TRUTH
 nochk '남겨 주신 내용은 그대로 전해 두었어요' api/_kb.js
 # ★[HOME_A2_1218 · HOME_B2_1218 대표님 12/18 21:06 · CEO 21:10 · 시안 3판 J9KQtWL5] 혜택 한 곳(가격 첫 칸 #honor) · 질문창 FAQ 제목 뒤 · 칩 한 줄
-chk '<p class="hx-line">오픈 전에 계약하시면 드레스&nbsp;시착&nbsp;1벌&nbsp;· 보정 사진&nbsp;10장을 더 드려요.</p><p class="hx-sub">가격은 그대로예요</p>' index.html 1
+chk '<p class="hx-line">오픈 전에 계약하시면<br class="hx-m"> 드레스&nbsp;시착&nbsp;1벌&nbsp;· 보정 사진&nbsp;10장을 더 드려요.</p><p class="hx-sub">가격은 그대로예요</p>' index.html 1
 chk 'id="honor"' index.html 1
 nochk 'class="price-block highlight"' index.html
 chk 'HOME_A2_1218' index.html 4
