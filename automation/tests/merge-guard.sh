@@ -12187,7 +12187,7 @@ chk 'NAV_CREAM_PREVIEW_1130' index.html 2               # ★미리보기(J-1129
 nochk 'NAV_SOLID_BG_1114' index.html
 chk 'CTA_NARROW_1114' index.html 1                      # H-3 폰 360 전환 CTA 한 줄(좌우 여백만 24px · 글자 격은 CTA_TYPE_QUIET 그대로)
 chk 'GA_TAB_NARROW_1114' index.html 1                   # H-4 폰 360 탭 한 줄(좌우 여백 10px)
-chk 'HOME_B2_1218' index.html 8   # [HOME_B2_1218] 칩 넷 한 줄 · 374 이하만 2 × 2 · 옛 FAQ_EG_GRID 핀 은퇴
+chk 'HOME_B2_1218' index.html 8   # [HOME_B2_1218] 칩 넷 한 줄 · 옛 FAQ_EG_GRID 핀 은퇴 · 374 이하 2 × 2 도 HOME_CHIPS_ONELINE_1218 로 걷음
 chk 'STEP_ROW_STILL_1114' order-preview.html 1          # O-1 순간을 담아도 단계 줄 · 제목이 움직이지 않는다
 # ── HALLMARK FIX 묶음 2 (2026-11-14 · 결정 기록을 먼저 대조하고 넣은 것만)
 chk 'ACCESS_ADDR_WRAP_1114' index.html 1               # H-6 폰 주소 줄 — ↗ 는 주소 뒤 · 안내문은 주소 첫 글자에 맞춤
@@ -26611,3 +26611,9 @@ nochk '정확한 안내를 위해 상담사 연결을 도와드릴게요' api/ad
 nochk '(e) \[ESC_STUCK' api/advisor.js   # A4(e) 넘김 → 다른 말로
 chk 'j.escalate && !CFG.noEscCard' assets/advisor-widget.js 1
 chk '  noEscCard: true' inquiry.html 1
+# ★[HOME_CHIPS_ONELINE_1218 대표님 22:28 «2줄 하지 마 한 줄로» · CEO 22:29 · 2-0 22:30 명세] 칩 넷 모든 폭 한 줄 · 넘치면 칩 줄만 가로로 밀기 · 374 이하 2 × 2 취소
+chk 'HOME_CHIPS_ONELINE_1218' index.html 2
+chk '  flex-wrap: nowrap;   /\* ★\[HOME_CHIPS_ONELINE_1218' index.html 1
+chk '.faq-ask-eg::-webkit-scrollbar { display: none; }' index.html 1
+nochk 'grid-template-columns: repeat(2, max-content); justify-content: start' index.html   # 374 이하 2 × 2 되살리지 말 것
+chk 'HOME_CHIPS_ONELINE_1218' scripts/audit/home-a2b2.mjs 2
