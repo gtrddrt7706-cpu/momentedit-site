@@ -110,7 +110,7 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
     if (!sec.includes('«자세한 건 계약서 n조에 적혀 있어요.»로만 답하고 끝에 [[ESCALATE]]')) return '넘김 문장이 CEO 22:48 (ㄴ) «자세한 건 계약서 n조에 적혀 있어요.»만이 아니다 [ADVISOR_HANDOFF_LIST_1218]';
     if (/정해지면 안내드려요\.»로 답하고 끝에/.test(sec)) return 'A1 넘김에 «정해지면 안내» 빈 약속이 남았다(CEO 22:48 (ㄴ))';
     if (/상담 때 담당자/.test(sec)) return '15-2장에 «상담 때 담당자» 말이 남았다(CEO 22:40 A1) [ADVISOR_HANDOFF_LIST_1218]';
-    if (!sec.includes('이때 답: «두 분 날짜에 맞춘 금액은 계약서 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.» 이 글 하나만(토큰 없음')) return '«내 경우» 계산 질문 답이 CEO 22:30 글(토큰 없음)이 아니다';
+    if (!sec.includes('이때 답: «두 분 날짜에 맞춘 금액은 계약서 제7조 · 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.» 이 글 하나만(토큰 없음')) return '«내 경우» 계산 질문 답이 CEO 22:30 글(토큰 없음)이 아니다';
     if (/먼저 물어보고 싶으시면|‘상담사 연결’을 눌러|상담사 연결을 도와드릴게요/.test(read('api/_kb.js'))) return '_kb.js 답 글에 «상담사 연결» 안내 문장이 남았다 [ADVISOR_NO_HANDOFF_1218]';
     if (!sec.includes('«자세한 건 계약서 n조에 적혀 있어요.» 로 끝낸다')) return '답해도 되는 줄 끝 꼴(넘김 아님)이 «자세한 건 계약서 n조에 적혀 있어요.» 가 아니다';
     if (!/‘내 날짜면 위약금 얼마’ · ‘지금 취소하면 얼마 돌려받나’처럼 두 분 경우의 금액 · 비율 · 날짜를 계산하지 않는다/.test(sec)) return '«내 경우» 계산 금지 줄이 없다';
@@ -155,6 +155,12 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
       for (const [n, t] of [[7, '청약철회및무상취소'], [8, '계약의변경'], [9, '위약금']]) if (!cNS.includes(`제${n}조${t}`)) return `계약서 제${n}조 제목이 «${t}»가 아니다 — 주제별 조항 안내를 다시 볼 것`;
       for (const w of ['취소 · 환불 금액은 «계약서 제7조 · 제9조 기준으로»', '날짜 변경 수수료는 «계약서 제8조 기준으로»', '위약금은 «계약서 제9조 기준으로»']) if (!adv.includes(w) || !kb.includes(w)) return `주제별 조항 «${w}» 가 advisor.js · _kb.js 에 없다 [ADVISOR_ART_TOPIC_1218]`;
       if (!chipsJs.includes("'취소 기준은 예식일까지 남은 날짜에 따라 달라져요. 두 분 날짜에 맞춘 금액은 계약서 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.'")) return '칩 위약금 답이 서버 위약금 글과 다르다(3-0 (가))';
+      /* ★[ADVISOR_FIX3_1218 CEO 23:04] ① 휠체어 시설 미정 글이 맨 앞 · 단정 X ② 취소 · 환불 = 7 · 9(기본) · 위약금만 9 ③ «정확한 금액은 상담에서» 0 */
+      { const el = (chipsJs.match(/id: 'guest-elder'[^\n]*?answer: '([^']*)'/) || [])[1] || '';
+        if (!el.startsWith('휠체어·엘리베이터 같은 시설 세부 사항은 아직 정해지지 않았어요.') || /오실 수 있어요/.test(el)) return '칩 어르신 답이 시설 미정 글로 시작하지 않거나 «오실 수 있어요» 단정이 있다(CEO 23:04 ①)';
+        if (!kb.includes('맨 앞에 «휠체어·엘리베이터 같은 시설 세부 사항은 아직 정해지지 않았어요.»') || !kb.includes('«네, 오실 수 있어요»처럼 된다고 단정하지 않는다')) return '지식 어르신 · 휠체어 줄이 CEO 23:04 ① 꼴이 아니다';
+        if (!/질문에 «위약금»이라는 말이 있을 때만 «계약서 제9조 기준으로»/.test(adv) || !ans.includes('제7조 · 제9조')) return '계산 질문 기본 조항이 «제7조 · 제9조»가 아니다(CEO 23:04 ② · COO 실측)';
+        if (/정확한 금액은 상담에서 확인해 드려요/.test(chipsJs + kb.replace(/«정확한 금액은 상담에서 확인해 드려요» 약속 걷음/, ''))) return '«정확한 금액은 상담에서 확인해 드려요» 약속이 남았다(CEO 23:04 ③)'; }
       if (/함께 확인해 안내드릴게요/.test(chipsJs)) return '칩에 «함께 확인해 안내드릴게요»(확인 약속)가 남았다';
       if (!/noEscCard: true/.test(read('inquiry.html')) || !/j\.escalate && !CFG\.noEscCard/.test(read('assets/advisor-widget.js'))) return 'inquiry 답 끝 카드 끄기(C1)가 없다';
     }
