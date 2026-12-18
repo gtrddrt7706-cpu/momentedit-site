@@ -76,6 +76,8 @@ const PR1_CLAP = /^bridge-b10-speech-clap$/;
 /* ★[NARR_B2_PICK_1212 묶음 2 · 대표님 11/30 고른 판(번호원장 P0015~P0059) · CEO 12/06 10:04 «검사를 고름에 맞춰 고침(예외 목록 · 근거 줄) — 고른 판을 바꾸지 않음»] 고른 녹음 대본이 옛 문체 자에 걸린 자리 — 그 slug · 그 낱말만 뺀다(다른 자리의 같은 말은 그대로 걸린다)
    129 «어떻게 … 어떻게»(W13) · 170 · 193 반지 «반지를 … 반지를» · 193 «주겠습니다» 두 번(W13) · 178 편지 맺음 «큰 박수 부탁드립니다»(W7) · 250 축가 맺음 «따뜻한 축가»(W1) · «박수 부탁드립니다»(W7) · 이음말 둘(bless «부모님께서» · 식전 영상 판 2 «어떻게») */
 FINAL_OK.push(['W13', /^narr-prevideo-in-ex3$/, '어떻게'], ['W13', /^narr-ring-in(-ex\d)?$/, '반지를'], ['W13', /^narr-ring-in(-ex\d)?$/, '주겠습니다'], ['W1', /^narr-song-end-friend$/, '따뜻한 축가']);
+/* ★[NARR_ENG8_1218 CEO 12/15 19:49 ③ · 원장 P0258] 316 guest-w-1m-online 고른 판 «휴대폰은 소중한 시간을 위해, 무음으로 부탁드립니다.» — 대표님 11/30 «좋음» 녹음 대본(P0077) · 그 slug · «소중한» 한 낱말만 W1 밖 */
+FINAL_OK.push(['W1', /^guest-w-1m-online$/, '소중한']);
 const B2_CLAP = /^(narr-letter-end(-ex\d)?|narr-song-end-friend)$/;
 const B2_BRIDGE_OK = { 'bless|부모님께서': 1, 'prevideo {"pvEx":2}|어떻게': 1 };
 const finalOk = (id, slug, t) => { for (const [i, re, w] of FINAL_OK) if (i === id && re.test(slug)) t = id === 'W13' ? t : t.split(w).join(' '); return t; };
