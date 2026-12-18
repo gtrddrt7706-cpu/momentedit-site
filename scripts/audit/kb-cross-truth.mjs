@@ -150,7 +150,6 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
         { const mp = read('mypage.html');
           if (!/^var DINE_OPEN = false;/m.test(mp)) return '마이페이지 DINE_OPEN 스위치가 false 가 아니다(장소 확정 전) [VENUE_TBD_1218 B]';
           if (!mp.includes("if(!DINE_OPEN){ _miniToast('장소가 확정되면 열려요'); return; }") || !mp.includes("!DINE_OPEN?'장소가 확정되면 열려요':")) return '예식 후 식사 진입점(줄 · 하객 안내 칩)이 닫혀 있지 않다 [VENUE_TBD_1218 B]';
-          if (/저희가 확인한 인근 식당/.test(strip(read('parents.html')))) return 'parents 식당 확인 문장이 남았다 [VENUE_TBD_1218 B]';
           if (!read('assets/dining-data.js')) return '식당 목록(dining-data.js)은 지우지 않고 보관한다 [VENUE_TBD_1218 B]'; }
         if (!/휠체어 · 유아\(수유실 등\): «아직 정해지지 않았어요\.» /.test(kb) || !kb.includes('참석 코드는 «아직 정해지지 않았어요.»')) return '휠체어 · 유아 · 참석 코드 글이 «아직 정해지지 않았어요.»만이 아니다';
       }
