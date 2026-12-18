@@ -10201,7 +10201,12 @@ chk '사정이 있어 오시기 어려운 분께도' parents.html 1
 # ★[PAR_SPLIT 2026-09-20] 35음절 한 문장을 둘로 갈랐다 — 혼주께 소리로도 나가는 글이다.
 #   지키는 것은 «갖출 것은 갖춘 예식»이라는 말이지 한 문장이라는 모양이 아니다([G8_OUT_SPLIT] 와 같다).
 chk '갖춘 본식입니다' parents.html 1
-chk '안내해 드리고,' parents.html 1
+nochk '안내해 드리고,' parents.html   # [PAR_DINE_CUT_1218 CEO 23:54 (가)] 은퇴 · 식당 확인 문장을 걷어 이 쉼표 자리가 없어짐
+# ★[PAR_DINE_CUT_1218 CEO 23:54 (가) · 장소 미계약 VENUE_TBD_1218 B] 편지 식당 문장 = «장소가 확정되면 인근 식당을 안내해 드립니다.» · 녹음은 옛 문장만 잘라 냄 · 원본 보관 · 새 문장은 대기함
+chk '장소가 확정되면 인근 식당을 안내해 드립니다.' parents.html 1
+nochk '저희가 확인한 인근 식당' parents.html
+chk 'PAR_DINE_CUT_1218' parents.html 1
+chk '장소가 확정되면 인근 식당을 안내해 드립니다.' 'docs/plans/식순연구/parents-letter-대기.json' 1
 chk 'ID_ONE' scripts/build-dubbing-script.mjs 1
 nochk "\['G13-3', '하객과 함께" scripts/build-dubbing-script.mjs
 if command -v node >/dev/null 2>&1; then node scripts/audit/redub-covers.mjs >/dev/null 2>&1 \
