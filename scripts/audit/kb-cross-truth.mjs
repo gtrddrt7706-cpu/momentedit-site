@@ -106,19 +106,26 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
     /* ★[KB_C6_FIX_1218 3-1 사후 보류 · CEO 21:12 · 2-0 21:19 문구] 넘김 글에 시간 약속(«바로 이어») 0 · 끝 꼴 «자세한 건 계약서 n조» ·
        «내 경우» 계산 금지 · 답해도 되는 5 · 13 · 16조는 계약서 공개 문구 그대로(원문에 글자 그대로 있어야 함) · 나머지는 인용 금지 */
     if (/바로 이어/.test(sec)) return '넘김 글에 «바로 이어»(즉시 연결 약속)가 있다 · 실제 인계는 «인계 대기»에 쌓인다';
-    if (!sec.includes('«자세한 건 계약서 n조에 적혀 있어요. 상담 때 담당자가 함께 확인해 드릴게요. 먼저 물어보고 싶으시면 아래 ‘상담사 연결’을 눌러 주세요.»')) return '넘김 문장이 2-0 21:22 글과 다르다';
-    if (!sec.includes('«두 분 날짜와 계약에 맞춘 금액은 담당자가 계약서와 함께 확인해 드려요. 먼저 물어보고 싶으시면 아래 ‘상담사 연결’을 눌러 주세요.» + [[ESCALATE]]')) return '«내 경우» 계산 질문 답(2-0 21:22 글 + [[ESCALATE]])이 없다';
+    /* ★[ADVISOR_NO_HANDOFF_1218 대표님 22:24 «웬만하면 상담사 연결은 없게 해» · CEO 22:30] 답 글에 «상담사 연결» 안내 0 · 계산 질문 답은 CEO 글 그대로 · 토큰 없음 */
+    if (!sec.includes('«자세한 건 계약서 n조에 적혀 있어요. 상담 때 담당자가 함께 확인해 드릴게요.»로 답하고 끝에 [[ESCALATE]]')) return '넘김 문장이 «자세한 건 계약서 n조 … 확인해 드릴게요.» 가 아니다';
+    if (!sec.includes('이때 답: «두 분 날짜에 맞춘 금액은 계약서 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.» 이 글 하나만(토큰 없음')) return '«내 경우» 계산 질문 답이 CEO 22:30 글(토큰 없음)이 아니다';
+    if (/먼저 물어보고 싶으시면|‘상담사 연결’을 눌러|상담사 연결을 도와드릴게요/.test(read('api/_kb.js'))) return '_kb.js 답 글에 «상담사 연결» 안내 문장이 남았다 [ADVISOR_NO_HANDOFF_1218]';
     if (!sec.includes('«자세한 건 계약서 n조에 적혀 있어요. 상담 때 담당자가 함께 확인해 드릴게요.» 로 끝낸다')) return '답해도 되는 줄 끝 꼴(넘김 아님)이 2-0 21:22 글과 다르다';
     if (!/‘내 날짜면 위약금 얼마’ · ‘지금 취소하면 얼마 돌려받나’처럼 두 분 경우의 금액 · 비율 · 날짜를 계산하지 않는다/.test(sec)) return '«내 경우» 계산 금지 줄이 없다';
         { /* 계산 질문 시험 한 줄(지식 글 기준 · AI 를 부르지 않는다): «내 날짜면 위약금 얼마?»에 지식이 시키는 답에 숫자 · % 가 없어야 하고, advisor.js 도 같은 답을 규칙 9 위에 둬야 한다 */
       const q = '내 예식이 3월 20일인데 지금 취소하면 위약금 얼마예요?';
       const ans = (sec.match(/이때 답: «([^»]*)»/) || ['', ''])[1];
       if (!ans) return `계산 질문(${q})에 지식이 시키는 답이 없다`;
-      if (/\d|%|퍼센트|만 ?원/.test(ans)) return `계산 질문(${q}) 답에 숫자 · 비율이 있다: ${ans}`;
+      if (/\d|%|퍼센트|만 ?원/.test(ans.replace(/제\d+조/g, ''))) return `계산 질문(${q}) 답에 숫자 · 비율이 있다: ${ans}`;   // 조 번호(제9조)는 숫자 기준이 아니다 [ADVISOR_NO_HANDOFF_1218]
       const adv = read('api/advisor.js'), a = adv.indexOf('★계산 금지'), r1 = adv.indexOf('1. 아래 <지식>'), r9 = adv.indexOf('9. 에스컬레이션');
       const ban = adv.slice(a, adv.indexOf('\n', a));
       for (const w of ['6개월 전', '전액 환급이에요', '바로 연결해 드릴게요', '기준 숫자(개월 · 일 · % · «전액»', '«약 5개월 전까지는 전액 환급» 같은 기준 문장도 금지', '«기준은 환불 규정과 계약서에 적혀 있어요.»', '계약서 v1.21 원문 숫자만', '«약 180일»', '요율 · 금액(%, 원)은 말하지 않고', '«요율은 환불 규정 표에 있어요']) if (!ban.includes(w)) return `advisor.js 계산 금지 줄에 «${w}» 막는 말이 없다(COO 21:43 · 22:03 실측)`;   // [KB_C6_NONUM_1218] 기준 숫자도 0
       if (a < 0 || r1 < 0 || r9 < 0 || a > r1 || a > r9 || !adv.includes(ans)) return 'advisor.js 계산 금지 줄이 규칙 1 · 9 위에 없거나 지식 답과 글이 다르다(COO 21:37)';
+      const nh = adv.indexOf('★연결 안내 문장 금지');
+      if (nh < 0 || nh > r1) return 'advisor.js 에 «★연결 안내 문장 금지» 줄이 규칙 1 위에 없다 [ADVISOR_NO_HANDOFF_1218]';
+      if (/먼저 물어보고 싶으시면|사람이 이어서 도와드리겠다고 안내/.test(adv)) return 'advisor.js 에 «상담사 연결» 안내 글이 남았다 [ADVISOR_NO_HANDOFF_1218]';
+      const home = read('index.html');
+      if (/if\(node\.escalate\)\{ ?showEscalation|else if\(j\.escalate\) ?showEscalation/.test(home)) return '홈이 답 끝 상담원 연결 카드를 다시 띄운다 [ADVISOR_NO_HANDOFF_1218]';
     }
     const contractNS = contract.replace(/\s+/g, '');   // 원문 태그(<strong>) 자리에 빈칸이 끼므로 빈칸을 빼고 견준다
     const lines = sec.split('\n').filter((l) => /^- 제\d+조/.test(l));
