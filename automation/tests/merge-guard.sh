@@ -14755,10 +14755,10 @@ chk 'if(!isSnap||!_dueBal) return false;' mypage.html 1
 chk '_payDays().bal)<=_snapKstToday()' mypage.html 1
 # [MID_PAST_WORD] 2026-09-26 통합 점검 G1b(L3) — 계약 뒤 기한을 넘긴 중도금(단순 연체)은 날짜를 남기고 «(날짜) 기한이 지났어요.» / «지금 바로 입금 부탁드려요»(지난 날짜에 «…까지 입금 부탁드려요» 금지) · 두 덩어리
 chk 'MID_PAST_WORD' mypage.html 1
-chk ': _mPast?(.<span class="ln-bal"><b>.+escapeHtml(midDateTxt)+.</b> 기한이 지났어요.</span><span class="ln-bal">지금 바로 결제 부탁드려요</span>.)' mypage.html 1
+chk ': _mPast?(.<span class="ln-bal"><b>.+escapeHtml(midDateTxt)+.</b> 기한이 지났어요.</span><span class="ln-bal">.+PAST_PAY+.</span>.)' mypage.html 1   # [PAST_PAY_WORD_1214] 둘째 덩어리 «지금 바로 결제 부탁드려요» → PAST_PAY
 # [COMBO_NOTE_SPLIT] 2026-09-26 통합 점검 G1b(L5 B9 ①) — 중도금·잔금 묶음 카드 «예식이 가까워 함께 받아요.» / «(기한) 입금 부탁드려요» 두 덩어리(«받아요 · / 지금 바로» 가운뎃점 줄 끝 매달림) · 날짜 꼬리 «·&nbsp;예식&nbsp;N일&nbsp;전»
 chk 'COMBO_NOTE_SPLIT' mypage.html 1
-chk 'forceCombo?(.<span class="ln-bal">예식이 가까워 함께 받아요.</span><span class="ln-bal">.+comboDue+. 결제 부탁드려요.+comboTag+.</span>.)' mypage.html 1
+chk 'forceCombo?(.<span class="ln-bal">예식이 가까워 함께 받아요.</span><span class="ln-bal">.+((_balPast&&!balDateTxt)?PAST_PAY:(comboDue+. 결제 부탁드려요.+comboTag))+.</span>.)' mypage.html 1   # [PAST_PAY_WORD_1214] 지남이면 둘째 덩어리 = PAST_PAY
 chk 'cc-mini">·&nbsp;예식&nbsp;' mypage.html 1
 nochk 'forceCombo?(.예식이 가까워 함께 받아요 · .' mypage.html 0
 # [KST_TODAY] 2026-09-26 통합 점검 G1b(L8-tz) — 잔금 카드 _bPast · 묶음 카드 _balPast · 중도금 연체 _mPast · 스냅 계약금 카드 _balLate · 서명 창 «오늘(날짜)»는 한국 날짜(_snapKstToday) — 기기 자정 셈으로 되돌리면 LA 기기는 하루 전, 오클랜드 기기는 하루 뒤를 «오늘»로 센다(머리·NOW·NEXT·보관 쪽 [KST_TODAY] 는 G1)
@@ -23750,6 +23750,11 @@ chk "if(ch){ save(); if(!PEND) scReset(); }" assets/entry-music.js 1
 chk "PAUSE={x:from,whole:!!whole,fresh:true}" assets/entry-music.js 1
 nochk "D.addEventListener('click',function(){ if(!emb()) return; var a=ctx(); try{ if(a&&a.state==='suspended') a.resume(); }catch(x){} },true);" assets/bgm-bed.js   # ★[IOS_GESTURE_1107] 옛 «탭에 resume 만» — 되살리지 말 것
 chk 'clear-head bgm-vol ios-gesture' .github/workflows/merge-guard.yml 1
+chk 'var mrP=mrPre(u);' assets/entry-music.js 1   # 반주를 곡과 나란히 받기 [MR_LATE_SAME_1218] (COO 12/18 21:28)
+chk 'function mrPre(u)' assets/entry-music.js 1   # [MR_LATE_SAME_1218]
+chk 'MR_LATE_SAME_1218' assets/entry-music.js 3   # 엔진 깨우기는 반주까지 온 뒤 [MR_LATE_SAME_1218]
+chk 'r5-ai' scripts/audit/ios-gesture.mjs 1   # 흉내 서버에 반주 · 곡과 같은 늦음(ios-gesture 가 지킴) [MR_LATE_SAME_1218]
+chk 'IOS_GESTURE_MR_1218' scripts/audit/ios-gesture.mjs 1   # 7-0 흉내 반주 · 곡과 같은 늦음 [IOS_GESTURE_MR_1218]
 chk 'REPEAT_FIX_1107' assets/bgm-picks.js 4   # [REPEAT_FIX_1107] 들린 기록으로 빌려 오기 칸 다시 짜기 · 원곡 len(파일 안 되풀이) · 강조 자리 · 본식 피아노 곡만 빌림
 chk 'REPEAT_FIX_1107' assets/bgm-bed.js 2
 chk 'REPEAT_FIX_1107' console.html 4
@@ -26537,3 +26542,37 @@ chk 'id="honor"' index.html 1
 nochk 'class="price-block highlight"' index.html
 chk 'HOME_A2_1218' index.html 4
 chk 'home-a2b2' scripts/audit/home-a2b2.mjs 1
+# ★[KB_CONTRACT6_1218 J-1213-09 «바로 할 일» · 판 12/14 18:58 확정] 계약서 v1.21 에서 상담 지식에 없던 5 · 10 · 11 · 13 · 15 · 16조 요약(15-2장) · 계약서 글은 안 바꿈 · 문안 3-10 확인
+chk 'KB_CONTRACT6_1218' api/_kb.js 2
+chk 'KB_CONTRACT6_1218' scripts/audit/kb-cross-truth.mjs 2
+chk '1급 감염병은 시설 폐쇄 명령 · 특별재난지역이면 위약금 면제, 집합 제한 행정명령이면 40% 감경, 위기경보 «심각»이면 20% 감경' api/_kb.js 1
+chk '제1심 관할은 의정부지방법원 고양지원' api/_kb.js 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/kb-cross-truth.mjs >/dev/null 2>&1 && echo 'ok kb-cross-truth: 계약서 3 ~ 16조 · 원천끼리 어긋남 0' || { echo 'FAIL kb-cross-truth: node scripts/audit/kb-cross-truth.mjs'; fail=$((fail+1)); }; fi
+chk 'KB_C6_HANDOFF_1218' api/_kb.js 1   # ★[KB_C6_HANDOFF_1218 2-0 12/18 20:59 · J-1213-09 원칙 2] 15-2장 위약금 · 해제 숫자는 사람 확인 칸용 · 손님 질문은 담당자에게 넘김
+chk 'KB_C6_HANDOFF_1218' scripts/audit/kb-cross-truth.mjs 2
+nochk '바로 이어 드릴게요' api/_kb.js   # [KB_C6_FIX_1218] 즉시 연결 약속 걷음(실제 인계는 «인계 대기»에 쌓임) · 3-1 사후 보류 · CEO 21:12
+chk '먼저 물어보고 싶으시면 아래 ‘상담사 연결’을 눌러 주세요.»로 답하고 끝에 .\[ESCALATE\]' api/_kb.js 1   # 2-0 21:22 글(안쪽 ‘ ’)
+chk '두 분 날짜와 계약에 맞춘 금액은 담당자가 계약서와 함께 확인해 드려요.' api/advisor.js 1   # 2-0 21:22 «내 경우» 계산 질문 답
+nochk '«상담사 연결»을 눌러' api/_kb.js   # 안쪽 따옴표는 ‘ ’ (3-0 문서와 같게)
+chk 'KB_C6_FIX_1218' api/_kb.js 1   # ★[KB_C6_FIX_1218 3-1 사후 보류 · CEO 21:12 조건] 5 · 13 · 16조만 공개 문구 그대로 · 나머지 인용 금지 · «내 경우» 계산 금지 · 끝 꼴
+chk 'KB_C6_FIX_1218' api/advisor.js 1   # CEO 21:20 ② 계산 금지 줄을 규칙 9 위 따로
+chk '★계산 금지(아래 모든 규칙, 특히 규칙 1 · 9보다 먼저 지킵니다)' api/advisor.js 1   # COO 21:37 규칙 1 위로
+chk '고객 예식일 · 날짜를 넣은 위약금 · 환급 · 기한 계산은 하지 않는다' api/_kb.js 1
+chk 'KB_C6_FIX_1218' scripts/audit/kb-cross-truth.mjs 1
+nochk '남겨 주신 내용은 그대로 전해 두었어요' api/_kb.js
+# ★★[PAST_PAY_WORD_1214 J-1213-05 · 2-0 22:24 · 3-0 22:24] 마이페이지 결제 기한이 지난 카드 셋(_mPast · _bPast · _balPast) = «지금 바로» 대신 PAST_PAY 한 문장 · 기한 전 · _mWith 그대로 · 검사 scripts/audit/past-pay-word.mjs
+chk "var PAST_PAY='결제해 주시면 바로 이어서 준비해요.';" mypage.html 1
+chk "(_bPast&&!balDateTxt)?_pastTwo((p.dueDate&&typeof fmtWedKo==='function')?fmtWedKo(p.dueDate):'')" mypage.html 1   # [PAST_PAY_DATE_1218] 잔금 지남도 날짜 + 두 덩어리
+chk "(_balPast&&!balDateTxt)?PAST_PAY:" mypage.html 1
+nochk "balDue='<b>지금 바로</b>'" mypage.html
+nochk "comboDue='<b>지금 바로</b>'" mypage.html
+chk 'PAST_PAY_WORD_1214' scripts/audit/past-pay-word.mjs 1
+# ★[PAST_PAY_DATE_1218 대표님 12/18 21:23 «추천대로» · 2-0 21:27] 잔금 지남 ②(p.due) · ④(p.due 아님)도 «(날짜) 기한이 지났어요.» + PAST_PAY 두 덩어리 · 날짜 없으면 «기한이 지났어요.»만 · 검사 past-pay-word.mjs
+chk "function _pastTwo(d){ return '<span class=\"ln-bal\">'+(d?'<b>'+escapeHtml(d)+'</b> ':'')+'기한이 지났어요.</span><span class=\"ln-bal\">'+PAST_PAY+'</span>'; }" mypage.html 1
+chk 'PAST_PAY_DATE_1218' scripts/audit/past-pay-word.mjs 1
+chk 'KB_C6_NONUM_1218' api/advisor.js 1   # ★[KB_C6_NONUM_1218 COO 12/18 22:03 실사이트 실측] 자기 날짜 · 기간을 말한 위약금 · 환불 질문엔 기준 숫자(개월 · 일 · % · 전액)도 말하지 않는다
+chk 'KB_C6_NONUM_1218' api/_kb.js 1
+chk 'KB_C6_NONUM_1218' scripts/audit/kb-cross-truth.mjs 1
+nochk '이때 답: <지식>의 공개된 규칙 문장' api/advisor.js
+nochk '예식 약 150일 전' api/_kb.js   # [KB_C6_NONUM_1218 3-1 22:08] 계약서 7조② «예식일 150일(5개월) 전까지» · «약» 없음
+nochk '공개 환불 규정 글 그대로 옮기고' api/advisor.js   # [KB_C6_NONUM_1218 CEO 22:08 (나)] 일반 질문도 요율 · 금액 0 · H4_REFUND 가 이김
