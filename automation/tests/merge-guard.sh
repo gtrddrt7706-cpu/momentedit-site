@@ -26569,3 +26569,4 @@ chk 'KB_C6_NONUM_1218' api/_kb.js 1
 chk 'KB_C6_NONUM_1218' scripts/audit/kb-cross-truth.mjs 1
 nochk '이때 답: <지식>의 공개된 규칙 문장' api/advisor.js
 nochk '예식 약 150일 전' api/_kb.js   # [KB_C6_NONUM_1218 3-1 22:08] 계약서 7조② «예식일 150일(5개월) 전까지» · «약» 없음
+nochk '공개 환불 규정 글 그대로 옮기고' api/advisor.js   # [KB_C6_NONUM_1218 CEO 22:08 (나)] 일반 질문도 요율 · 금액 0 · H4_REFUND 가 이김
