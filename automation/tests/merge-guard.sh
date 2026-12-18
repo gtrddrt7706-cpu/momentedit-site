@@ -26542,7 +26542,8 @@ chk 'KB_C6_HANDOFF_1218' scripts/audit/kb-cross-truth.mjs 2
 nochk '바로 이어 드릴게요' api/_kb.js   # [KB_C6_FIX_1218] 즉시 연결 약속 걷음(실제 인계는 «인계 대기»에 쌓임) · 3-1 사후 보류 · CEO 21:12
 chk '자세한 건 계약서 n조에 적혀 있어요. 상담 때 담당자가 함께 확인해 드릴게요. 먼저 물어보고 싶으시면 아래 «상담사 연결»을 눌러 주세요.»로 답하고 끝에 .\[ESCALATE\]' api/_kb.js 1   # 2-0 21:19 글
 chk 'KB_C6_FIX_1218' api/_kb.js 1   # ★[KB_C6_FIX_1218 3-1 사후 보류 · CEO 21:12 조건] 5 · 13 · 16조만 공개 문구 그대로 · 나머지 인용 금지 · «내 경우» 계산 금지 · 끝 꼴
-chk 'KB_C6_FIX_1218' api/advisor.js 1   # 규칙 9 «계산 방식 끝까지 답»에 위약금 · 환불 계산 예외
+chk 'KB_C6_FIX_1218' api/advisor.js 1   # CEO 21:20 ② 계산 금지 줄을 규칙 9 위 따로
+chk '★계산 금지(아래 규칙 9보다 먼저 지킵니다)' api/advisor.js 1
 chk '고객 예식일 · 날짜를 넣은 위약금 · 환급 · 기한 계산은 하지 않는다' api/_kb.js 1
 chk 'KB_C6_FIX_1218' scripts/audit/kb-cross-truth.mjs 1
 nochk '남겨 주신 내용은 그대로 전해 두었어요' api/_kb.js
