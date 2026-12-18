@@ -1403,7 +1403,7 @@ chk 'OPEN_TIMING' index.html 1
 chk '2027년 하반기 오픈을 예상하며(오픈일 미정)' index.html 2   # [J48_OPEN_TBD_1129 대표님 11/29 «오픈일 미정 · 내년 하반기 정도»] 옛 [H4_02 · B3_Q01 2026-11-06] 오픈 시점 = 사장님 지시 «2027년 4월»(종전 «하반기» · 홈 · 일반 KB · 즉답 함께) · 소개 섹션 한 줄은 그대로 지킨다
 nochk '2027년 하반기 정식 오픈' api/_kb.js
 nochk '2027년 하반기 정식 오픈' assets/advisor-kb.js
-chk '도로명 주소는 확정되면 안내드립니다' index.html 1
+nochk '도로명 주소는 확정되면 안내드립니다' index.html   # [VENUE_TBD_1218] 은퇴 · 대표님 12/18 23:34 «장소는 계약을 안 했어»
 # ★[HONOR_BASIS 2026-09-06 사용자 답변 "계약기준"] 「2027 상반기 한정」이 「2027년 하반기 오픈」과
 #   어긋나 보였다(하반기에 여는데 상반기 한정이면 예식을 못 한다). 기준이 «계약»임을 한 단어로 밝힌다.
 #   ★「계약」을 빼면 예식일 기준으로 읽혀 다시 모순이 된다.
@@ -13952,7 +13952,7 @@ chk 'HOLD_DATE_KEEP' mypage.html 1
 chk "white-space:nowrap\">'+escapeHtml(_dw\[2\])+' · '+escapeHtml(slotTxt)" mypage.html 1
 chk 'PLACE_NO_DOT' mypage.html 3
 nochk '전용 주차 가능 · 정확한 위치는' mypage.html
-chk 'white-space:nowrap">약 15분 · 전용 주차 가능</span> <span class="ln-bal">정확한 위치는' mypage.html 2
+nochk 'white-space:nowrap">약 15분 · 전용 주차 가능</span> <span class="ln-bal">정확한 위치는' mypage.html   # [VENUE_TBD_1218] 은퇴 · 대표님 12/18 23:34 «장소는 계약을 안 했어»
 chk 'SNAP_TRUST_FLOW' mypage.html 1
 chk '정식 계약은 <b>촬영 전</b> 마이페이지로 보내드리는' mypage.html 1
 chk 'CANCEL_PANEL_NEAR' mypage.html 2
@@ -23927,7 +23927,7 @@ nochk 'hydrate.js?v=20261106a' i-family/family-06.html    # [검토 C] 새 토�
 nochk 'hydrate.js?v=20261106a' i-family/family-07.html    # [검토 C] 새 토큰(ENTRY_TIME_1106)을 아는 hydrate 판을 받게
 nochk 'hydrate.js?v=20261106a' i-family/family-08.html    # [검토 C] 새 토큰(ENTRY_TIME_1106)을 아는 hydrate 판을 받게
 # ★★[H4_HOME 2026-11-06 홈 4차 H02 ~ H22 · 대본 판정] 홈 · FAQ · 즉답 · AI 지식을 같은 말로 — 되돌리면 빨강
-chk '2027년 하반기 오픈 예상 · 도로명 주소는 확정되면 안내드립니다' index.html 1   # [H4_02 · J48_OPEN_TBD_1129] 주소 괄호(보이는 글 · aria 같은 줄)
+nochk '2027년 하반기 오픈 예상 · 도로명 주소는 확정되면 안내드립니다' index.html   # [VENUE_TBD_1218] 은퇴 · 대표님 12/18 23:34 «장소는 계약을 안 했어»
 nochk '정식 오픈을 앞두고' index.html                                             # [H4_02] 날짜 확정처럼 읽힌다
 chk '준비부터 촬영·예식·정리까지 140분입니다. 본식과 단체 사진은 합쳐 40분입니다.' index.html 1   # [H4_03] 표 리드
 chk '촬영 55분(두 공간·이동 포함)과 입장 준비 5분입니다.' index.html 1         # [H4_03 · H4_SNAP] 단독 스냅
@@ -25925,7 +25925,7 @@ nochk "'계약완료':'계약서 서명'," mypage.html
 # [PLACE_SUB_BLOCK_1205] 상담 장소 덧줄(교통 · 위치)은 주소 아래 줄 — 1280 에서 주소 옆에 붙지 않게
 chk 'PLACE_SUB_BLOCK_1205' mypage.html 2
 chk '.vg-sub-line{display:block}' mypage.html 1
-chk 'var PLACE_SUB = .<span class="vg-sub vg-sub-line">' mypage.html 1
+nochk 'var PLACE_SUB = .<span class="vg-sub vg-sub-line">' mypage.html   # [VENUE_TBD_1218] 은퇴 · 대표님 12/18 23:34 «장소는 계약을 안 했어»
 # [DEP_ACCT_PICKED_1205] 시간선택완료 · 입금 확인 전 상담 카드 = 입금 계좌 칸(계약금 카드와 같은 _acctBox) · 계좌는 서버(일정 화면과 같은 CONFIG.ACCOUNT)
 chk 'DEP_ACCT_PICKED_1205' mypage.html 1
 chk "_dep.account) ? _acctBox(_dep.account, _dep.holder, '입금 계좌', '') : '');" mypage.html 1
@@ -26602,7 +26602,7 @@ chk 'ADVISOR_HANDOFF_LIST_1218' assets/advisor-kb.js 1
 chk 'ADVISOR_HANDOFF_LIST_1218' inquiry.html 1
 chk 'ADVISOR_HANDOFF_LIST_1218' assets/advisor-widget.js 1
 chk 'ADVISOR_HANDOFF_LIST_1218' scripts/audit/kb-cross-truth.mjs 4
-chk '도로명 주소는 아직 정해지지 않았어요. 정해지면 사이트에 안내드려요. 주차는 전용 주차 2대 · 인근 공영주차장 5분 거리예요.' assets/advisor-kb.js 1   # [ADVISOR_A3_HOME_1218] CEO 22:50
+nochk '도로명 주소는 아직 정해지지 않았어요. 정해지면 사이트에 안내드려요. 주차는 전용 주차 2대 · 인근 공영주차장 5분 거리예요.' assets/advisor-kb.js   # [VENUE_TBD_1218] 은퇴 · 대표님 12/18 23:34 «장소는 계약을 안 했어»
 chk "text = '잠시 후 다시 물어봐 주세요.';" api/advisor.js 1
 chk '«사람과 직접 이야기하고 싶으시면 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주세요.»' api/advisor.js 1
 chk '«자세한 건 계약서 n조에 적혀 있어요.»로만 답하고 끝에' api/_kb.js 1
@@ -26627,10 +26627,10 @@ chk 'ADVISOR_ART_TOPIC_1218' scripts/audit/kb-cross-truth.mjs 2
 chk '날짜 변경 수수료는 «계약서 제8조 기준으로»' api/advisor.js 1
 nochk '함께 확인해 안내드릴게요' assets/advisor-kb.js
 # ★[ADVISOR_A3_HOME_1218 CEO 22:50 «추천대로»] 주차 · 대중교통 = 홈 «오시는 길» 글 그대로 · «정해지면 사이트에 안내» = 도로명 주소만 · 휠체어 · 유아 · 참석 코드 = «아직 정해지지 않았어요.»만
-chk 'ADVISOR_A3_HOME_1218' api/advisor.js 1
+nochk 'ADVISOR_A3_HOME_1218' api/advisor.js   # [VENUE_TBD_1218] 은퇴(«오시는 길 그대로»는 근거 없는 정보)
 chk 'ADVISOR_A3_HOME_1218' api/_kb.js 3
-chk 'ADVISOR_A3_HOME_1218' assets/advisor-kb.js 1
-chk 'ADVISOR_A3_HOME_1218' scripts/audit/kb-cross-truth.mjs 2
+nochk 'ADVISOR_A3_HOME_1218' assets/advisor-kb.js   # [VENUE_TBD_1218] 은퇴
+chk 'ADVISOR_A3_HOME_1218' scripts/audit/kb-cross-truth.mjs 1   # [VENUE_TBD_1218] 은퇴 표기만 남음
 nochk '주차는 아직 정해지지' assets/advisor-kb.js
 # ★[ADVISOR_FIX3_1218 CEO 23:04 «추천대로» · #2107 뒤 ⚠ 셋] ① 휠체어 시설 미정 글을 맨 앞(단정 X) ② 취소 · 환불 금액 = 제7조 · 제9조(위약금만 제9조) ③ 칩 «정확한 금액은 상담에서» 걷음
 chk 'ADVISOR_FIX3_1218' api/advisor.js 1
@@ -26639,3 +26639,20 @@ chk 'ADVISOR_FIX3_1218' assets/advisor-kb.js 2
 chk 'ADVISOR_FIX3_1218' scripts/audit/kb-cross-truth.mjs 1
 chk "answer: '휠체어·엘리베이터 같은 시설 세부 사항은 아직 정해지지 않았어요. 양가 어르신을" assets/advisor-kb.js 1
 chk '질문에 «위약금»이라는 말이 있을 때만 «계약서 제9조 기준으로»' api/advisor.js 1
+# ★[VENUE_TBD_1218 대표님 12/18 23:34 «아직 미정이야, 장소는 계약을 안 했어» · CEO 23:36 · 2-0 23:37 목록 1 ~ 7] 장소 · 주소 · 주차 · 교통 · 지도 = 통일 글 «장소는 확정되면 주소·주차·오시는 길을 안내드려요.»
+chk '<span class="access-value">장소는 확정되면 <span style="white-space:nowrap">주소·주차·오시는</span> 길을 안내드려요.</span>' index.html 1   # 가운뎃점 줄 머리 금지(390)
+nochk 'GeoCoordinates' index.html
+nochk 'google.com/maps/embed' index.html
+nochk 'map.naver.com/v5/search/경기도' index.html
+nochk '3호선 원당역' schedule.html
+nochk '3호선 원당역' automation/consultation/ScreenB_schedule.html
+nochk '원당역에서 버스' mypage.html
+nochk '전용 주차 2대' api/_kb.js
+nochk '전용 주차 2대' assets/advisor-kb.js
+chk "answer: '장소는 확정되면 주소·주차·오시는 길을 안내드려요.'" assets/advisor-kb.js 3
+chk '«장소는 확정되면 주소·주차·오시는 길을 안내드려요.»' api/advisor.js 1
+chk 'VENUE_TBD_1218' index.html 1
+chk 'VENUE_TBD_1218' mypage.html 2
+chk 'VENUE_TBD_1218' schedule.html 1
+chk 'VENUE_TBD_1218' api/after-concierge.js 1
+chk 'VENUE_TBD_1218' scripts/audit/kb-cross-truth.mjs 7
