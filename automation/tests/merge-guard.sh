@@ -26617,3 +26617,10 @@ chk '  flex-wrap: nowrap;   /\* ★\[HOME_CHIPS_ONELINE_1218' index.html 1
 chk '.faq-ask-eg::-webkit-scrollbar { display: none; }' index.html 1
 nochk 'grid-template-columns: repeat(2, max-content); justify-content: start' index.html   # 374 이하 2 × 2 되살리지 말 것
 chk 'HOME_CHIPS_ONELINE_1218' scripts/audit/home-a2b2.mjs 2
+# ★[ADVISOR_ART_TOPIC_1218 CEO 22:43 ②] 계산 질문 조항 주제별(취소 · 환불 7 · 9 / 날짜 변경 8 / 위약금 9) · 칩 위약금 답 = 서버 글(3-0 (가))
+chk 'ADVISOR_ART_TOPIC_1218' api/advisor.js 1
+chk 'ADVISOR_ART_TOPIC_1218' api/_kb.js 1
+chk 'ADVISOR_ART_TOPIC_1218' assets/advisor-kb.js 1
+chk 'ADVISOR_ART_TOPIC_1218' scripts/audit/kb-cross-truth.mjs 2
+chk '날짜 변경 수수료는 «계약서 제8조 기준으로»' api/advisor.js 1
+nochk '함께 확인해 안내드릴게요' assets/advisor-kb.js

@@ -141,6 +141,12 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
         if (/상담에서 (안내|도와|정리)|상담 확정 후|상담 때 안내/.test(m[1])) return `칩 ${id} 답이 아직 상담으로 미룬다(B1 · B2 · B3 · A3): ${m[1].slice(0, 40)}`;
       }
       if (!chipsJs.includes("'반려동물은 케이지(이동장)에 넣어 오시면 함께 입장할 수 있어요. 화동처럼 식순에 역할이 있으면 케이지 없이도 돼요.'")) return '칩 반려동물 답이 지식(B3_Q12)과 다르다(B2)';
+      /* ★[ADVISOR_ART_TOPIC_1218 CEO 22:43 ②] 계산 질문 조항은 주제별 · 조 제목이 계약서 원문과 맞아야 한다 · 칩 위약금 답은 서버 글과 같다(3-0 (가)) */
+      const cNS = contract.replace(/<[^>]+>/g, ' ').replace(/\s+/g, '');
+      for (const [n, t] of [[7, '청약철회및무상취소'], [8, '계약의변경'], [9, '위약금']]) if (!cNS.includes(`제${n}조${t}`)) return `계약서 제${n}조 제목이 «${t}»가 아니다 — 주제별 조항 안내를 다시 볼 것`;
+      for (const w of ['취소 · 환불 금액은 «계약서 제7조 · 제9조 기준으로»', '날짜 변경 수수료는 «계약서 제8조 기준으로»', '위약금은 «계약서 제9조 기준으로»']) if (!adv.includes(w) || !kb.includes(w)) return `주제별 조항 «${w}» 가 advisor.js · _kb.js 에 없다 [ADVISOR_ART_TOPIC_1218]`;
+      if (!chipsJs.includes("'취소 기준은 예식일까지 남은 날짜에 따라 달라져요. 두 분 날짜에 맞춘 금액은 계약서 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.'")) return '칩 위약금 답이 서버 위약금 글과 다르다(3-0 (가))';
+      if (/함께 확인해 안내드릴게요/.test(chipsJs)) return '칩에 «함께 확인해 안내드릴게요»(확인 약속)가 남았다';
       if (!/noEscCard: true/.test(read('inquiry.html')) || !/j\.escalate && !CFG\.noEscCard/.test(read('assets/advisor-widget.js'))) return 'inquiry 답 끝 카드 끄기(C1)가 없다';
     }
     const contractNS = contract.replace(/\s+/g, '');   // 원문 태그(<strong>) 자리에 빈칸이 끼므로 빈칸을 빼고 견준다
