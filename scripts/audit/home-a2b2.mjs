@@ -5,6 +5,7 @@
 //     ② 칩 넷이 한 줄(top 같음) · 칩 글자 13px(390) · 칩 오른쪽 끝 ≤ 레일 왼끝(390 은 338 · [RAIL_LOCKED] 레일은 재기만 함)
 //     ③ FAQ 제목 줄(sec-label) · 질문창 eyebrow · head · 검색창 · 첫 칩의 왼쪽 끝이 같다(±1)
 //     ④ head 18px > 입력 16px · 질문창이 FAQ 목록(.faq-item) 앞
+//     ④-2 혜택 줄 «드레스 시착 1벌»은 한 줄(2-0 21:27)
 //     ⑤ 칩과 첫 질문 사이 24px 이상 · 가로 넘침 0
 //   ★감사 브라우저는 바깥 웹폰트를 막아 대체 서체로 잰다 — 칩 끝이 실제(320)보다 넓게(333) 나오는 가장 나쁜 쪽 값이다.
 //   FAQ→RSVP 경계(264/344)는 section-rhythm.mjs 가 잰다.
@@ -51,6 +52,9 @@ for (const W of [390, 1280]) {
       inFs: parseFloat(getComputedStyle(document.querySelector('#faqAskInput')).fontSize),
       askFirst: !!(ask && item && (ask.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING)),
       gap: (() => { const c = [...document.querySelectorAll('#faq .faq-eg')].filter(vis).map((e) => e.getBoundingClientRect().bottom); return item && c.length ? Math.round(item.getBoundingClientRect().top - Math.max(...c)) : null; })(),
+      dressLine: (() => { const p = document.querySelector('#honor .hx-line'); if (!p) return null; const n = p.firstChild, t = n.textContent;
+        const top = (i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return Math.round(r.getBoundingClientRect().top); };
+        const a = t.indexOf('드레스'), b = t.indexOf('1벌'); return a < 0 || b < 0 ? null : top(a) === top(b + 1); })(),
       over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
   });
@@ -70,6 +74,7 @@ for (const W of [390, 1280]) {
   if (!(R.headFs > R.inFs) || R.headFs !== 18 || R.inFs !== 16) say(`제목 ${R.headFs} > 입력 ${R.inFs} (18 > 16) 이 아니다`);
   if (!R.askFirst) say('질문창이 FAQ 목록 앞이 아니다');
   if (R.gap == null || R.gap < 24) say(`칩과 첫 질문 사이가 24px 보다 좁다(${R.gap}) · 폰 옛 margin(36 auto 0)이 되살아났나`);
+  if (R.dressLine !== true) say(`혜택 줄 «드레스 시착 1벌»이 한 줄에 있지 않다(${R.dressLine}) · &nbsp; 묶음이 풀렸나 [HOME_A2_1218 2-0 21:27]`);
   if (R.over > 0) say(`가로 넘침 ${R.over}px`);
   if (!fail) console.log(`✓ ${W}px  혜택 한 곳 · 칩 넷 한 줄 ${R.chips[0].fs} · 칩 ${Math.round(R.chips[0].l)}~${Math.round(chipR)} · 레일 ${R.rail == null ? '없음' : Math.round(R.rail)} · 왼쪽 끝 ${Math.round(L[0])} · 제목 ${R.headFs} > 입력 ${R.inFs} · 칩→질문 ${R.gap} · 넘침 0`);
   await pg.close();
