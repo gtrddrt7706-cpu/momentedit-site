@@ -26631,6 +26631,7 @@ chk 'ADV_NO_INNER_1219' scripts/audit/kb-cross-truth.mjs 3
 chk 'DINE_TBD_1219' api/advisor.js 1
 chk 'DINE_TBD_1219' api/_kb.js 6
 chk 'DINE_TBD_1219' assets/advisor-kb.js 4
+chk 'DINE_TBD_1219' index.html 3
 chk 'HANDOFF_NO_CODE_1219' assets/advisor-widget.js 2
 chk 'HANDOFF_NO_CODE_1219' scripts/audit/err-pages.mjs 3
 nochk "남겨 주세요 (코드 ' + r.code" assets/advisor-widget.js

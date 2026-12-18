@@ -178,6 +178,8 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
           const m = chipsJs.match(new RegExp("id: '" + id + "'[^\\n]*?answer: '([^']*)'"));
           if (!m || !m[1].includes('장소가 확정되면 인근 식당을 안내해 드려요.')) return `칩 ${id} 에 장소 확정 한 줄이 없다 [DINE_TBD_1219]`; }
         if (/후보를 안내해 드립니다|마이페이지에서 마음에 드는 곳|식당 제안과 예약 안내|식당별로 볼 수|식당 선정 시/.test(chipsJs)) return '칩이 아직 식당을 안내한다 [DINE_TBD_1219]';
+        { const home = read('index.html').replace(/<!--[\s\S]*?-->/g, '');   // [DINE_TBD_1219 · COO 01:09 ③] 홈 카드 · FAQ · JSON-LD 도 같은 말(주석 빼고 잰다)
+          if (/식당·카페 후보|마이페이지에서 인근 식당|총 예상 비용/.test(home) || (home.match(/장소가 확정되면 인근 식당을 안내해 드려요\./g) || []).length < 3) return '홈이 아직 식당을 안내한다(카드 · FAQ · JSON-LD) [DINE_TBD_1219]'; }
         /* ★[HANDOFF_NO_CODE_1219 CEO 00:58 «넘김 폼도 ㋮ 기준»] 상담원 연결 실패 글에 코드 없음 · 코드는 콘솔 */
         { const w2 = read('assets/advisor-widget.js');
           if (/남겨 주세요 \(코드|'남겨 주세요 \(코드 ' \+ r\.code/.test(w2) || !w2.includes("console.warn('[advisor] handoff fail', r.code)")) return '상담원 연결 실패 글에 코드가 남았다 [HANDOFF_NO_CODE_1219]'; }
