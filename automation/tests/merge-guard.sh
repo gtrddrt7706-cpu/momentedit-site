@@ -26564,3 +26564,9 @@ chk 'PAST_PAY_WORD_1214' scripts/audit/past-pay-word.mjs 1
 # ★[PAST_PAY_DATE_1218 대표님 12/18 21:23 «추천대로» · 2-0 21:27] 잔금 지남 ②(p.due) · ④(p.due 아님)도 «(날짜) 기한이 지났어요.» + PAST_PAY 두 덩어리 · 날짜 없으면 «기한이 지났어요.»만 · 검사 past-pay-word.mjs
 chk "function _pastTwo(d){ return '<span class=\"ln-bal\">'+(d?'<b>'+escapeHtml(d)+'</b> ':'')+'기한이 지났어요.</span><span class=\"ln-bal\">'+PAST_PAY+'</span>'; }" mypage.html 1
 chk 'PAST_PAY_DATE_1218' scripts/audit/past-pay-word.mjs 1
+chk 'KB_C6_NONUM_1218' api/advisor.js 1   # ★[KB_C6_NONUM_1218 COO 12/18 22:03 실사이트 실측] 자기 날짜 · 기간을 말한 위약금 · 환불 질문엔 기준 숫자(개월 · 일 · % · 전액)도 말하지 않는다
+chk 'KB_C6_NONUM_1218' api/_kb.js 1
+chk 'KB_C6_NONUM_1218' scripts/audit/kb-cross-truth.mjs 1
+nochk '이때 답: <지식>의 공개된 규칙 문장' api/advisor.js
+nochk '예식 약 150일 전' api/_kb.js   # [KB_C6_NONUM_1218 3-1 22:08] 계약서 7조② «예식일 150일(5개월) 전까지» · «약» 없음
+nochk '공개 환불 규정 글 그대로 옮기고' api/advisor.js   # [KB_C6_NONUM_1218 CEO 22:08 (나)] 일반 질문도 요율 · 금액 0 · H4_REFUND 가 이김
