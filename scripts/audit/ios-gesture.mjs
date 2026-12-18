@@ -38,8 +38,7 @@ window.addEventListener('message',function(ev){ var d=ev.data||{}; if(ev.origin!
   if(d.type==='momentedit:ritualFileGet'){ var g=d.data;
     if(g.key==='rec'){ setTimeout(function(){ if(g.id==='list'){ back({type:'momentedit:ritualFileData',key:'rec',id:'list',ok:true,songs:H.rl}); return; }
         if(!H.rs[g.id]){ back({type:'momentedit:ritualFileData',key:'rec',id:g.id,ok:false,error:'곡을 불러오지 못했어요 (코드 L3)',ecode:'L3'}); return; }
-        back({type:'momentedit:ritualFileData',key:'rec',id:g.id,ok:true,mime:'audio/wav',data:H.rs[g.id]}); }, g.id==='list'?H.ldelay:/-ai$/.test(g.id)?40:H.sdelay); return; }
-      /* ★[IOS_GESTURE_MR_1218] 반주(-ai)는 곡 늦음(sdelay)을 따르지 않고 40ms — 이 검사는 손짓 창을 재는 것이고, 반주가 곡만큼 늦으면 장면 시작이 그만큼 더 밀려 7칸이 빨강이 됐다(12/15~12/18). 반주 늦음 자체는 코드 방에 따로 알림 */
+        back({type:'momentedit:ritualFileData',key:'rec',id:g.id,ok:true,mime:'audio/wav',data:H.rs[g.id]}); }, g.id==='list'?H.ldelay:H.sdelay); return; }
     if(g.key==='bed'){ setTimeout(function(){ if(g.id==='list'){ back({type:'momentedit:ritualFileData',key:'bed',id:'list',ok:true,songs:H.have.map(function(f){ return {f:f}; })}); return; }
         if(!H.songs[g.id]){ back({type:'momentedit:ritualFileData',key:'bed',id:g.id,ok:false,error:'곡 파일을 찾을 수 없어요. (코드 L3)',ecode:'L3'}); return; }
         back({type:'momentedit:ritualFileData',key:'bed',id:g.id,ok:true,mime:'audio/wav',data:H.songs[g.id]}); }, g.id==='list'?H.ldelay:H.sdelay); return; }
