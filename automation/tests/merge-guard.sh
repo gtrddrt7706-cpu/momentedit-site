@@ -14755,10 +14755,10 @@ chk 'if(!isSnap||!_dueBal) return false;' mypage.html 1
 chk '_payDays().bal)<=_snapKstToday()' mypage.html 1
 # [MID_PAST_WORD] 2026-09-26 통합 점검 G1b(L3) — 계약 뒤 기한을 넘긴 중도금(단순 연체)은 날짜를 남기고 «(날짜) 기한이 지났어요.» / «지금 바로 입금 부탁드려요»(지난 날짜에 «…까지 입금 부탁드려요» 금지) · 두 덩어리
 chk 'MID_PAST_WORD' mypage.html 1
-chk ': _mPast?(.<span class="ln-bal"><b>.+escapeHtml(midDateTxt)+.</b> 기한이 지났어요.</span><span class="ln-bal">지금 바로 결제 부탁드려요</span>.)' mypage.html 1
+chk ': _mPast?(.<span class="ln-bal"><b>.+escapeHtml(midDateTxt)+.</b> 기한이 지났어요.</span><span class="ln-bal">.+PAST_PAY+.</span>.)' mypage.html 1   # [PAST_PAY_WORD_1214] 둘째 덩어리 «지금 바로 결제 부탁드려요» → PAST_PAY
 # [COMBO_NOTE_SPLIT] 2026-09-26 통합 점검 G1b(L5 B9 ①) — 중도금·잔금 묶음 카드 «예식이 가까워 함께 받아요.» / «(기한) 입금 부탁드려요» 두 덩어리(«받아요 · / 지금 바로» 가운뎃점 줄 끝 매달림) · 날짜 꼬리 «·&nbsp;예식&nbsp;N일&nbsp;전»
 chk 'COMBO_NOTE_SPLIT' mypage.html 1
-chk 'forceCombo?(.<span class="ln-bal">예식이 가까워 함께 받아요.</span><span class="ln-bal">.+comboDue+. 결제 부탁드려요.+comboTag+.</span>.)' mypage.html 1
+chk 'forceCombo?(.<span class="ln-bal">예식이 가까워 함께 받아요.</span><span class="ln-bal">.+((_balPast&&!balDateTxt)?PAST_PAY:(comboDue+. 결제 부탁드려요.+comboTag))+.</span>.)' mypage.html 1   # [PAST_PAY_WORD_1214] 지남이면 둘째 덩어리 = PAST_PAY
 chk 'cc-mini">·&nbsp;예식&nbsp;' mypage.html 1
 nochk 'forceCombo?(.예식이 가까워 함께 받아요 · .' mypage.html 0
 # [KST_TODAY] 2026-09-26 통합 점검 G1b(L8-tz) — 잔금 카드 _bPast · 묶음 카드 _balPast · 중도금 연체 _mPast · 스냅 계약금 카드 _balLate · 서명 창 «오늘(날짜)»는 한국 날짜(_snapKstToday) — 기기 자정 셈으로 되돌리면 LA 기기는 하루 전, 오클랜드 기기는 하루 뒤를 «오늘»로 센다(머리·NOW·NEXT·보관 쪽 [KST_TODAY] 는 G1)
@@ -23750,6 +23750,11 @@ chk "if(ch){ save(); if(!PEND) scReset(); }" assets/entry-music.js 1
 chk "PAUSE={x:from,whole:!!whole,fresh:true}" assets/entry-music.js 1
 nochk "D.addEventListener('click',function(){ if(!emb()) return; var a=ctx(); try{ if(a&&a.state==='suspended') a.resume(); }catch(x){} },true);" assets/bgm-bed.js   # ★[IOS_GESTURE_1107] 옛 «탭에 resume 만» — 되살리지 말 것
 chk 'clear-head bgm-vol ios-gesture' .github/workflows/merge-guard.yml 1
+chk 'var mrP=mrPre(u);' assets/entry-music.js 1   # 반주를 곡과 나란히 받기 [MR_LATE_SAME_1218] (COO 12/18 21:28)
+chk 'function mrPre(u)' assets/entry-music.js 1   # [MR_LATE_SAME_1218]
+chk 'MR_LATE_SAME_1218' assets/entry-music.js 3   # 엔진 깨우기는 반주까지 온 뒤 [MR_LATE_SAME_1218]
+chk 'r5-ai' scripts/audit/ios-gesture.mjs 1   # 흉내 서버에 반주 · 곡과 같은 늦음(ios-gesture 가 지킴) [MR_LATE_SAME_1218]
+chk 'IOS_GESTURE_MR_1218' scripts/audit/ios-gesture.mjs 1   # 7-0 흉내 반주 · 곡과 같은 늦음 [IOS_GESTURE_MR_1218]
 chk 'REPEAT_FIX_1107' assets/bgm-picks.js 4   # [REPEAT_FIX_1107] 들린 기록으로 빌려 오기 칸 다시 짜기 · 원곡 len(파일 안 되풀이) · 강조 자리 · 본식 피아노 곡만 빌림
 chk 'REPEAT_FIX_1107' assets/bgm-bed.js 2
 chk 'REPEAT_FIX_1107' console.html 4
@@ -26549,3 +26554,13 @@ chk '★계산 금지(아래 모든 규칙, 특히 규칙 1 · 9보다 먼저 �
 chk '고객 예식일 · 날짜를 넣은 위약금 · 환급 · 기한 계산은 하지 않는다' api/_kb.js 1
 chk 'KB_C6_FIX_1218' scripts/audit/kb-cross-truth.mjs 1
 nochk '남겨 주신 내용은 그대로 전해 두었어요' api/_kb.js
+# ★★[PAST_PAY_WORD_1214 J-1213-05 · 2-0 22:24 · 3-0 22:24] 마이페이지 결제 기한이 지난 카드 셋(_mPast · _bPast · _balPast) = «지금 바로» 대신 PAST_PAY 한 문장 · 기한 전 · _mWith 그대로 · 검사 scripts/audit/past-pay-word.mjs
+chk "var PAST_PAY='결제해 주시면 바로 이어서 준비해요.';" mypage.html 1
+chk "(_bPast&&!balDateTxt)?_pastTwo((p.dueDate&&typeof fmtWedKo==='function')?fmtWedKo(p.dueDate):'')" mypage.html 1   # [PAST_PAY_DATE_1218] 잔금 지남도 날짜 + 두 덩어리
+chk "(_balPast&&!balDateTxt)?PAST_PAY:" mypage.html 1
+nochk "balDue='<b>지금 바로</b>'" mypage.html
+nochk "comboDue='<b>지금 바로</b>'" mypage.html
+chk 'PAST_PAY_WORD_1214' scripts/audit/past-pay-word.mjs 1
+# ★[PAST_PAY_DATE_1218 대표님 12/18 21:23 «추천대로» · 2-0 21:27] 잔금 지남 ②(p.due) · ④(p.due 아님)도 «(날짜) 기한이 지났어요.» + PAST_PAY 두 덩어리 · 날짜 없으면 «기한이 지났어요.»만 · 검사 past-pay-word.mjs
+chk "function _pastTwo(d){ return '<span class=\"ln-bal\">'+(d?'<b>'+escapeHtml(d)+'</b> ':'')+'기한이 지났어요.</span><span class=\"ln-bal\">'+PAST_PAY+'</span>'; }" mypage.html 1
+chk 'PAST_PAY_DATE_1218' scripts/audit/past-pay-word.mjs 1
