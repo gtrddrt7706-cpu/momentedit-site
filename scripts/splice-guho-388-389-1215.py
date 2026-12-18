@@ -8,7 +8,7 @@ import os, sys, glob, subprocess, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 N = os.path.join(ROOT, 'assets/audio/narration'); SR = 48000; TAIL = 0.40
 GUHO = os.path.join(ROOT, 'assets/audio/_src/186_narr-close-bow-ex3/3.flac')
-SLUGS = ['388_narr-close-bow-ex3-online', '389_narr-close-bow-ex4-online']
+SLUGS = ['387_narr-close-bow-ex2-online', '388_narr-close-bow-ex3-online', '389_narr-close-bow-ex4-online']   # 387 = CEO 12/18 21:12 ② 같은 방식(본문 = 12/15 엔진 고른 판 P0261)
 def load(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, dtype=np.float32).copy()
 def save(x, f): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '192k', '-ar', str(SR), '-ac', '1', f], input=x.astype(np.float32).tobytes(), check=True)
 def frames_db(x, w=0.01):
@@ -28,7 +28,7 @@ def med(x):
     db, _ = frames_db(x, 0.02); v = db[db > -40]; return float(np.median(v)) if len(v) else -30.0
 S = lambda t: int(round(t * SR))
 def build(slug):
-    src = sorted(glob.glob(os.path.join(ROOT, 'assets/audio/_src/picks', slug, '4차_본문원본_*.mp3')))[0]
+    src = sorted(glob.glob(os.path.join(ROOT, 'assets/audio/_src/picks', slug, '*_본문원본_*.mp3')))[0]
     x = load(src); g = runs(x); c0, c1 = g[-1]; assert 2.0 < c1 - c0 < 3.6, (slug, '구호 길이', g[-1])
     u = load(GUHO); a, b = speech(u); u = u[max(0, S(a - 0.02)):S(b + 0.02)]
     u = u * (10 ** ((med(x[S(c0):S(c1)]) - med(u)) / 20))
