@@ -9340,7 +9340,7 @@ function replayHeroAnimation(){
     transcript.push({role:'assistant',content:node.answer});
     if(!apiHistory.length||apiHistory[apiHistory.length-1].role==='assistant'){ apiHistory.push({role:'user',content:node.label}); apiHistory.push({role:'assistant',content:node.answer}); }   // [B3_Q30]
     try{ var tp=(stack.length?stack[stack.length-1].label:'')||node.label; tp=String(tp).split(' · ')[0]; input.setAttribute('placeholder',tp+'에 대해 이어서 물어보세요.'); }catch(eT){}   // [B3_Q30] 예: «사진에 대해 이어서 물어보세요.»
-    if(node.escalate){ showEscalation(); }   // 답 못 푸는 경우 바로 카톡 연결 노출(중간 버튼 생략)
+    /* ★[ADVISOR_NO_HANDOFF_1218 대표님 22:24 «웬만하면 상담사 연결은 없게 해, AI가 모든 걸 답변할 거야» · CEO 22:30] 홈은 답 끝 상담원 연결 카드를 띄우지 않는다(칩 escalate 무시) · 되살리지 말 것 · 오류 폴백만 남김 */
     scrollQTop(qEl);   // 질문을 상단으로 — 답 시작이 바로 보이게
   }
 
@@ -9535,7 +9535,7 @@ function replayHeroAnimation(){
           transcript.push({role:'assistant',content:j.reply});
           logQ(lastQ, !!j.escalate);
           if(j.toBooking) showBookingLink();   // 날짜 확인 → 예약 페이지 스케줄 AI로 유도(카톡 연결보다 우선)
-          else if(j.escalate) showEscalation();   // 답 못 푸는 경우 바로 카톡 연결 노출(중간 버튼 생략)
+          // ★[ADVISOR_NO_HANDOFF_1218] 답 끝 상담원 연결 카드 없음(j.escalate 는 기록에만 · logQ) · 오류 폴백(아래 else)만 카드를 띄운다
           scrollQTop(pendingQEl);   // 질문을 상단으로 — 답 시작이 바로 보이게
         } else {
           // 키 미설정·오류 등: 우아한 폴백. ★[ERR_CODE_PAGES 2026-10-07] 종전엔 «진단 코드는 화면 대신 콘솔로»였다 — 이제 짧은 코드(A#)만 문구 끝에 붙인다(스크린샷으로 원인이 보이게 · 사장님 지시)

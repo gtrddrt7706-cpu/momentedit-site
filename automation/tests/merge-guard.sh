@@ -23981,7 +23981,7 @@ nochk '계좌이체로만' assets/advisor-kb.js
 nochk '계좌이체만 가능' api/_kb.js
 chk '계약서의 시기별 기준을 따르고, 정확한 금액은 상담에서 확인해 드려요' api/_kb.js 1   # [H4_REFUND] 금액 · 요율 직접 말하지 않음
 chk '계약서의 시기별 기준을 따르고, 정확한 금액은 상담에서 확인해 드려요' assets/advisor-kb.js 1
-chk '상세 주소와 주차는 상담 때 안내해 드려요' assets/advisor-kb.js 1              # [H4_ADDR]
+nochk '상세 주소와 주차는 상담 때 안내해 드려요' assets/advisor-kb.js   # [H4_ADDR] → [ADVISOR_HANDOFF_LIST_1218] CEO 22:40 A3 «아직 정해지지 않았어요 · 정해지면 사이트에 안내»
 chk '아이도 자리를 쓰면 35명에 포함돼요' assets/advisor-kb.js 1                    # [H4_KIDS]
 chk '계약하시면 예약금은 전액 계약금으로 들어가고, 계약하지 않으시면 입어 보신 벌수만큼 벌당 5만 원을 빼고 돌려드려요.' assets/advisor-kb.js 1      # [H4_FIT · H4_FIT_WORD_1204 CEO 19:23] 규칙 그대로 · 말만 정확하게
 chk '계약하시면 예약금은 전액 계약금으로 들어가고, 계약하지 않으시면 입어 보신 벌수만큼 벌당 5만 원을 빼고 돌려드려요.' api/_kb.js 1
@@ -26551,8 +26551,8 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/kb-cross-truth.mjs >
 chk 'KB_C6_HANDOFF_1218' api/_kb.js 1   # ★[KB_C6_HANDOFF_1218 2-0 12/18 20:59 · J-1213-09 원칙 2] 15-2장 위약금 · 해제 숫자는 사람 확인 칸용 · 손님 질문은 담당자에게 넘김
 chk 'KB_C6_HANDOFF_1218' scripts/audit/kb-cross-truth.mjs 2
 nochk '바로 이어 드릴게요' api/_kb.js   # [KB_C6_FIX_1218] 즉시 연결 약속 걷음(실제 인계는 «인계 대기»에 쌓임) · 3-1 사후 보류 · CEO 21:12
-chk '먼저 물어보고 싶으시면 아래 ‘상담사 연결’을 눌러 주세요.»로 답하고 끝에 .\[ESCALATE\]' api/_kb.js 1   # 2-0 21:22 글(안쪽 ‘ ’)
-chk '두 분 날짜와 계약에 맞춘 금액은 담당자가 계약서와 함께 확인해 드려요.' api/advisor.js 1   # 2-0 21:22 «내 경우» 계산 질문 답
+nochk '먼저 물어보고 싶으시면' api/_kb.js   # [ADVISOR_NO_HANDOFF_1218] 대표님 22:24 «상담사 연결은 없게» · CEO 22:30 — 답 끝 연결 안내 걷음(옛 2-0 21:22 글)
+nochk '두 분 날짜와 계약에 맞춘 금액은 담당자가 계약서와 함께 확인해 드려요.' api/advisor.js   # [ADVISOR_NO_HANDOFF_1218] 계산 질문 넘김 말 → CEO 22:30 글
 nochk '«상담사 연결»을 눌러' api/_kb.js   # 안쪽 따옴표는 ‘ ’ (3-0 문서와 같게)
 chk 'KB_C6_FIX_1218' api/_kb.js 1   # ★[KB_C6_FIX_1218 3-1 사후 보류 · CEO 21:12 조건] 5 · 13 · 16조만 공개 문구 그대로 · 나머지 인용 금지 · «내 경우» 계산 금지 · 끝 꼴
 chk 'KB_C6_FIX_1218' api/advisor.js 1   # CEO 21:20 ② 계산 금지 줄을 규칙 9 위 따로
@@ -26584,9 +26584,51 @@ nochk '10%가 변경 수수료' assets/advisor-kb.js
 chk '변경 수수료는 계약서 8조에 있어요.' assets/advisor-kb.js 1
 chk '무료 취소 기간 종료 시' api/_kb.js 1   # 3-1 22:12 참고 · 계약서 4조 «기간» 한 마디
 chk 'KB_CHIPS_1218' docs/rules/문구.md 1
+# ★[ADVISOR_NO_HANDOFF_1218 대표님 22:24 «웬만하면 상담사 연결은 없게 해, AI가 모든 걸 답변할 거야» · 22:28 «추천대로» · CEO 22:30] 답 끝 상담사 연결 안내 0 · 계산 질문 넘김 말 새 글 · 홈 답 끝 연결 카드 없음(오류 폴백만)
+chk 'ADVISOR_NO_HANDOFF_1218' api/advisor.js 2
+chk 'ADVISOR_NO_HANDOFF_1218' api/_kb.js 2
+chk 'ADVISOR_NO_HANDOFF_1218' index.html 2
+chk 'ADVISOR_NO_HANDOFF_1218' scripts/audit/kb-cross-truth.mjs 6
+chk '«두 분 날짜에 맞춘 금액은 계약서 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.» 이 글 하나만' api/advisor.js 1
+chk '«두 분 날짜에 맞춘 금액은 계약서 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.» 이 글 하나만' api/_kb.js 1
+chk '★연결 안내 문장 금지(아래 모든 규칙보다 먼저 지킵니다' api/advisor.js 1
+nochk 'else if(j.escalate) showEscalation' index.html   # 홈 답 끝 연결 카드 되살리지 말 것
+nochk 'if(node.escalate){ showEscalation' index.html
+nochk '상담사 연결을 도와드릴게요"로 안내' api/_kb.js
+# ★[ADVISOR_HANDOFF_LIST_1218 CEO 22:40 «COO 추천대로»] 넘김 목록 결정 — A1 «계약서 n조 · 정해지면 안내» · A3 미정 글 · A4(d) 카톡 채널 한 줄 · A4(e) 다른 말로 · A7 빈 답 · B 칩 끝까지 · escalate 0 · C1 inquiry 카드 없음
+chk 'ADVISOR_HANDOFF_LIST_1218' api/advisor.js 4
+chk 'ADVISOR_HANDOFF_LIST_1218' api/_kb.js 2   # 주소 · 주차 두 줄은 ADVISOR_A3_HOME_1218 로 넘어감
+chk 'ADVISOR_HANDOFF_LIST_1218' assets/advisor-kb.js 1
+chk 'ADVISOR_HANDOFF_LIST_1218' inquiry.html 1
+chk 'ADVISOR_HANDOFF_LIST_1218' assets/advisor-widget.js 1
+chk 'ADVISOR_HANDOFF_LIST_1218' scripts/audit/kb-cross-truth.mjs 4
+chk '도로명 주소는 아직 정해지지 않았어요. 정해지면 사이트에 안내드려요. 주차는 전용 주차 2대 · 인근 공영주차장 5분 거리예요.' assets/advisor-kb.js 1   # [ADVISOR_A3_HOME_1218] CEO 22:50
+chk "text = '잠시 후 다시 물어봐 주세요.';" api/advisor.js 1
+chk '«사람과 직접 이야기하고 싶으시면 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주세요.»' api/advisor.js 1
+chk '«자세한 건 계약서 n조에 적혀 있어요.»로만 답하고 끝에' api/_kb.js 1
+nochk '두 분 경우는 그 기준으로 정해지면 안내드려요' api/_kb.js   # CEO 22:48 (ㄴ) 빈 약속 걷음
+nochk '@momentedit 로 남겨' api/advisor.js   # CEO 22:48 (ㄱ) 아이디 · 답변 시간 빼기
+nochk 'escalate: true' assets/advisor-kb.js   # B4 칩 넘김 표시 되살리지 말 것
+nochk '정확한 안내를 위해 상담사 연결을 도와드릴게요' api/advisor.js   # A7
+nochk '(e) \[ESC_STUCK' api/advisor.js   # A4(e) 넘김 → 다른 말로
+chk 'j.escalate && !CFG.noEscCard' assets/advisor-widget.js 1
+chk '  noEscCard: true' inquiry.html 1
 # ★[HOME_CHIPS_ONELINE_1218 대표님 22:28 «2줄 하지 마 한 줄로» · CEO 22:29 · 2-0 22:30 명세] 칩 넷 모든 폭 한 줄 · 넘치면 칩 줄만 가로로 밀기 · 374 이하 2 × 2 취소
 chk 'HOME_CHIPS_ONELINE_1218' index.html 2
 chk '  flex-wrap: nowrap;   /\* ★\[HOME_CHIPS_ONELINE_1218' index.html 1
 chk '.faq-ask-eg::-webkit-scrollbar { display: none; }' index.html 1
 nochk 'grid-template-columns: repeat(2, max-content); justify-content: start' index.html   # 374 이하 2 × 2 되살리지 말 것
 chk 'HOME_CHIPS_ONELINE_1218' scripts/audit/home-a2b2.mjs 2
+# ★[ADVISOR_ART_TOPIC_1218 CEO 22:43 ②] 계산 질문 조항 주제별(취소 · 환불 7 · 9 / 날짜 변경 8 / 위약금 9) · 칩 위약금 답 = 서버 글(3-0 (가))
+chk 'ADVISOR_ART_TOPIC_1218' api/advisor.js 1
+chk 'ADVISOR_ART_TOPIC_1218' api/_kb.js 1
+chk 'ADVISOR_ART_TOPIC_1218' assets/advisor-kb.js 1
+chk 'ADVISOR_ART_TOPIC_1218' scripts/audit/kb-cross-truth.mjs 2
+chk '날짜 변경 수수료는 «계약서 제8조 기준으로»' api/advisor.js 1
+nochk '함께 확인해 안내드릴게요' assets/advisor-kb.js
+# ★[ADVISOR_A3_HOME_1218 CEO 22:50 «추천대로»] 주차 · 대중교통 = 홈 «오시는 길» 글 그대로 · «정해지면 사이트에 안내» = 도로명 주소만 · 휠체어 · 유아 · 참석 코드 = «아직 정해지지 않았어요.»만
+chk 'ADVISOR_A3_HOME_1218' api/advisor.js 1
+chk 'ADVISOR_A3_HOME_1218' api/_kb.js 3
+chk 'ADVISOR_A3_HOME_1218' assets/advisor-kb.js 1
+chk 'ADVISOR_A3_HOME_1218' scripts/audit/kb-cross-truth.mjs 2
+nochk '주차는 아직 정해지지' assets/advisor-kb.js

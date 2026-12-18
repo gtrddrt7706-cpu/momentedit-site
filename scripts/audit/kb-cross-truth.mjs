@@ -106,19 +106,57 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
     /* ★[KB_C6_FIX_1218 3-1 사후 보류 · CEO 21:12 · 2-0 21:19 문구] 넘김 글에 시간 약속(«바로 이어») 0 · 끝 꼴 «자세한 건 계약서 n조» ·
        «내 경우» 계산 금지 · 답해도 되는 5 · 13 · 16조는 계약서 공개 문구 그대로(원문에 글자 그대로 있어야 함) · 나머지는 인용 금지 */
     if (/바로 이어/.test(sec)) return '넘김 글에 «바로 이어»(즉시 연결 약속)가 있다 · 실제 인계는 «인계 대기»에 쌓인다';
-    if (!sec.includes('«자세한 건 계약서 n조에 적혀 있어요. 상담 때 담당자가 함께 확인해 드릴게요. 먼저 물어보고 싶으시면 아래 ‘상담사 연결’을 눌러 주세요.»')) return '넘김 문장이 2-0 21:22 글과 다르다';
-    if (!sec.includes('«두 분 날짜와 계약에 맞춘 금액은 담당자가 계약서와 함께 확인해 드려요. 먼저 물어보고 싶으시면 아래 ‘상담사 연결’을 눌러 주세요.» + [[ESCALATE]]')) return '«내 경우» 계산 질문 답(2-0 21:22 글 + [[ESCALATE]])이 없다';
-    if (!sec.includes('«자세한 건 계약서 n조에 적혀 있어요. 상담 때 담당자가 함께 확인해 드릴게요.» 로 끝낸다')) return '답해도 되는 줄 끝 꼴(넘김 아님)이 2-0 21:22 글과 다르다';
+    /* ★[ADVISOR_NO_HANDOFF_1218 대표님 22:24 «웬만하면 상담사 연결은 없게 해» · CEO 22:30] 답 글에 «상담사 연결» 안내 0 · 계산 질문 답은 CEO 글 그대로 · 토큰 없음 */
+    if (!sec.includes('«자세한 건 계약서 n조에 적혀 있어요.»로만 답하고 끝에 [[ESCALATE]]')) return '넘김 문장이 CEO 22:48 (ㄴ) «자세한 건 계약서 n조에 적혀 있어요.»만이 아니다 [ADVISOR_HANDOFF_LIST_1218]';
+    if (/정해지면 안내드려요\.»로 답하고 끝에/.test(sec)) return 'A1 넘김에 «정해지면 안내» 빈 약속이 남았다(CEO 22:48 (ㄴ))';
+    if (/상담 때 담당자/.test(sec)) return '15-2장에 «상담 때 담당자» 말이 남았다(CEO 22:40 A1) [ADVISOR_HANDOFF_LIST_1218]';
+    if (!sec.includes('이때 답: «두 분 날짜에 맞춘 금액은 계약서 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.» 이 글 하나만(토큰 없음')) return '«내 경우» 계산 질문 답이 CEO 22:30 글(토큰 없음)이 아니다';
+    if (/먼저 물어보고 싶으시면|‘상담사 연결’을 눌러|상담사 연결을 도와드릴게요/.test(read('api/_kb.js'))) return '_kb.js 답 글에 «상담사 연결» 안내 문장이 남았다 [ADVISOR_NO_HANDOFF_1218]';
+    if (!sec.includes('«자세한 건 계약서 n조에 적혀 있어요.» 로 끝낸다')) return '답해도 되는 줄 끝 꼴(넘김 아님)이 «자세한 건 계약서 n조에 적혀 있어요.» 가 아니다';
     if (!/‘내 날짜면 위약금 얼마’ · ‘지금 취소하면 얼마 돌려받나’처럼 두 분 경우의 금액 · 비율 · 날짜를 계산하지 않는다/.test(sec)) return '«내 경우» 계산 금지 줄이 없다';
         { /* 계산 질문 시험 한 줄(지식 글 기준 · AI 를 부르지 않는다): «내 날짜면 위약금 얼마?»에 지식이 시키는 답에 숫자 · % 가 없어야 하고, advisor.js 도 같은 답을 규칙 9 위에 둬야 한다 */
       const q = '내 예식이 3월 20일인데 지금 취소하면 위약금 얼마예요?';
       const ans = (sec.match(/이때 답: «([^»]*)»/) || ['', ''])[1];
       if (!ans) return `계산 질문(${q})에 지식이 시키는 답이 없다`;
-      if (/\d|%|퍼센트|만 ?원/.test(ans)) return `계산 질문(${q}) 답에 숫자 · 비율이 있다: ${ans}`;
+      if (/\d|%|퍼센트|만 ?원/.test(ans.replace(/제\d+조/g, ''))) return `계산 질문(${q}) 답에 숫자 · 비율이 있다: ${ans}`;   // 조 번호(제9조)는 숫자 기준이 아니다 [ADVISOR_NO_HANDOFF_1218]
       const adv = read('api/advisor.js'), a = adv.indexOf('★계산 금지'), r1 = adv.indexOf('1. 아래 <지식>'), r9 = adv.indexOf('9. 에스컬레이션');
       const ban = adv.slice(a, adv.indexOf('\n', a));
       for (const w of ['6개월 전', '전액 환급이에요', '바로 연결해 드릴게요', '기준 숫자(개월 · 일 · % · «전액»', '«약 5개월 전까지는 전액 환급» 같은 기준 문장도 금지', '«기준은 환불 규정과 계약서에 적혀 있어요.»', '계약서 v1.21 원문 숫자만', '«약 180일»', '요율 · 금액(%, 원)은 말하지 않고', '«요율은 환불 규정 표에 있어요']) if (!ban.includes(w)) return `advisor.js 계산 금지 줄에 «${w}» 막는 말이 없다(COO 21:43 · 22:03 실측)`;   // [KB_C6_NONUM_1218] 기준 숫자도 0
       if (a < 0 || r1 < 0 || r9 < 0 || a > r1 || a > r9 || !adv.includes(ans)) return 'advisor.js 계산 금지 줄이 규칙 1 · 9 위에 없거나 지식 답과 글이 다르다(COO 21:37)';
+      const nh = adv.indexOf('★연결 안내 문장 금지');
+      if (nh < 0 || nh > r1) return 'advisor.js 에 «★연결 안내 문장 금지» 줄이 규칙 1 위에 없다 [ADVISOR_NO_HANDOFF_1218]';
+      if (/먼저 물어보고 싶으시면|사람이 이어서 도와드리겠다고 안내/.test(adv)) return 'advisor.js 에 «상담사 연결» 안내 글이 남았다 [ADVISOR_NO_HANDOFF_1218]';
+      const home = read('index.html');
+      if (/if\(node\.escalate\)\{ ?showEscalation|else if\(j\.escalate\) ?showEscalation/.test(home)) return '홈이 답 끝 상담원 연결 카드를 다시 띄운다 [ADVISOR_NO_HANDOFF_1218]';
+      /* ★[ADVISOR_HANDOFF_LIST_1218 CEO 22:40 · COO 추천대로] 넘김 목록 결정: A3 미정 글 · A4(d) 카톡 채널 한 줄 · A4(e) 토큰 없이 다른 말로 · A7 빈 답 · B 칩 escalate 0 · C1 inquiry 카드 없음 */
+      const A3 = '아직 정해지지 않았어요. 정해지면 사이트에 안내드려요.', kb = read('api/_kb.js'), chipsJs = read('assets/advisor-kb.js');
+      if (!adv.includes(`«${A3}»`) || !kb.includes(`«${A3}»`)) return 'A3 미정 글이 advisor.js · _kb.js 에 없다 [ADVISOR_HANDOFF_LIST_1218]';
+      { /* ★[ADVISOR_A3_HOME_1218 CEO 22:50] 주차 · 대중교통은 홈 «오시는 길» 글 그대로 · «정해지면 사이트에 안내»는 도로명 주소에만 · 휠체어 · 유아 · 참석 코드는 «아직 정해지지 않았어요.»만 */
+        const homeTxt = read('index.html').replace(/<[^>]+>/g, '');
+        const park = (homeTxt.match(/Parking\s*([^\n]+?)\s*\n/) || [])[1]?.trim(), trans = (homeTxt.match(/Transit\s*([^\n]+?)\s*\n/) || [])[1]?.replace(/\s+/g, ' ').trim();
+        if (!park || !trans) return '홈 «오시는 길»의 Parking · Transit 글을 못 찾았다';
+        for (const [nm, t] of [['주차', park], ['대중교통', trans]]) if (!kb.includes(t) || !chipsJs.includes(t)) return `${nm} 글이 홈 «오시는 길»(${t})과 다르다 · 홈부터 고치고 지식 · 칩을 맞출 것 [ADVISOR_A3_HOME_1218]`;
+        if ((kb.match(/정해지면 사이트에 안내드려요/g) || []).length !== 3 || /주차는 아직|주차 · 휠체어 · 유아\(수유실 등\): «아직 정해지지 않았어요\. 정해지면/.test(kb + chipsJs)) return '«정해지면 사이트에 안내»가 도로명 주소 밖으로 번졌거나 주차를 미정이라 한다';
+        if (!/휠체어 · 유아\(수유실 등\): «아직 정해지지 않았어요\.» /.test(kb) || !kb.includes('참석 코드는 «아직 정해지지 않았어요.»')) return '휠체어 · 유아 · 참석 코드 글이 «아직 정해지지 않았어요.»만이 아니다';
+      }
+      if (/상담 때 안내해 드려요\.» \[H4_ADDR|주차 · 휠체어 · 유아\(수유실 등\): «상담 때/.test(kb)) return '미정 항목에 옛 «상담 때 안내해 드려요»가 남았다(A3)';
+      if (!adv.includes('«사람과 직접 이야기하고 싶으시면 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주세요.»')) return 'A4(d) 카톡 채널 한 줄이 없다';
+      if (/\(e\) \[ESC_STUCK/.test(adv) || !/토큰을 붙이지 말고, 같은 설명을 되풀이하지 않고 다른 말/.test(adv)) return 'A4(e) 가 아직 토큰(넘김)이다';
+      if (!adv.includes("text = '잠시 후 다시 물어봐 주세요.';") || adv.includes('정확한 안내를 위해 상담사 연결을 도와드릴게요')) return 'A7 빈 답 글이 «잠시 후 다시 물어봐 주세요.» 가 아니다';
+      if (/escalate:\s*true/.test(chipsJs)) return '칩 답에 escalate 가 남았다(B4)';
+      for (const id of ['video-style', 'video-length', 'result-other', 'special-pet', 'dining-allergy', 'special-pregnant', 'time-late', 'time-arrive', 'attire-outside', 'loc-where', 'loc-transport', 'loc-detail', 'guest-elder', 'special-foreign']) {
+        const m = chipsJs.match(new RegExp("id: '" + id + "'[^\\n]*?answer: '([^']*)'"));
+        if (!m) return `칩 ${id} 를 못 찾았다`;
+        if (/상담에서 (안내|도와|정리)|상담 확정 후|상담 때 안내/.test(m[1])) return `칩 ${id} 답이 아직 상담으로 미룬다(B1 · B2 · B3 · A3): ${m[1].slice(0, 40)}`;
+      }
+      if (!chipsJs.includes("'반려동물은 케이지(이동장)에 넣어 오시면 함께 입장할 수 있어요. 화동처럼 식순에 역할이 있으면 케이지 없이도 돼요.'")) return '칩 반려동물 답이 지식(B3_Q12)과 다르다(B2)';
+      /* ★[ADVISOR_ART_TOPIC_1218 CEO 22:43 ②] 계산 질문 조항은 주제별 · 조 제목이 계약서 원문과 맞아야 한다 · 칩 위약금 답은 서버 글과 같다(3-0 (가)) */
+      const cNS = contract.replace(/<[^>]+>/g, ' ').replace(/\s+/g, '');
+      for (const [n, t] of [[7, '청약철회및무상취소'], [8, '계약의변경'], [9, '위약금']]) if (!cNS.includes(`제${n}조${t}`)) return `계약서 제${n}조 제목이 «${t}»가 아니다 — 주제별 조항 안내를 다시 볼 것`;
+      for (const w of ['취소 · 환불 금액은 «계약서 제7조 · 제9조 기준으로»', '날짜 변경 수수료는 «계약서 제8조 기준으로»', '위약금은 «계약서 제9조 기준으로»']) if (!adv.includes(w) || !kb.includes(w)) return `주제별 조항 «${w}» 가 advisor.js · _kb.js 에 없다 [ADVISOR_ART_TOPIC_1218]`;
+      if (!chipsJs.includes("'취소 기준은 예식일까지 남은 날짜에 따라 달라져요. 두 분 날짜에 맞춘 금액은 계약서 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.'")) return '칩 위약금 답이 서버 위약금 글과 다르다(3-0 (가))';
+      if (/함께 확인해 안내드릴게요/.test(chipsJs)) return '칩에 «함께 확인해 안내드릴게요»(확인 약속)가 남았다';
+      if (!/noEscCard: true/.test(read('inquiry.html')) || !/j\.escalate && !CFG\.noEscCard/.test(read('assets/advisor-widget.js'))) return 'inquiry 답 끝 카드 끄기(C1)가 없다';
     }
     const contractNS = contract.replace(/\s+/g, '');   // 원문 태그(<strong>) 자리에 빈칸이 끼므로 빈칸을 빼고 견준다
     const lines = sec.split('\n').filter((l) => /^- 제\d+조/.test(l));

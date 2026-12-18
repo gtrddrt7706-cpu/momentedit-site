@@ -468,7 +468,7 @@
           lastNight = !!j.night; lastReplyAt = (typeof j.replyAt === 'string') ? j.replyAt.slice(0, 20) : '';   // [B3_Q15]
           addMsg(j.reply, 'bot');
           transcript.push({ role: 'assistant', content: j.reply });
-          if (j.escalate) showEscalation();   // 답 못 푸는 경우 바로 카톡 연결 노출(중간 버튼 생략)
+          if (j.escalate && !CFG.noEscCard) showEscalation();   // 답 못 푸는 경우 바로 카톡 연결 노출 · ★[ADVISOR_HANDOFF_LIST_1218 CEO 22:40 C1] noEscCard 페이지(inquiry)는 답 끝 카드 없음 · 오류 폴백만
           if (j.toBooking) showBooking();     // (식순 독립 모드 등) 인계 대신 상담 예약 유도
         } else {
           try { console.warn('advisor fallback', (res.status || '?'), (j && j.error) || ''); } catch (e) {}
