@@ -7100,11 +7100,16 @@ if(a.paused){var p=a.play();b.setAttribute('aria-pressed','true');if(p&&p.catch)
 }
 .faq-ask-eg {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;   /* ★[HOME_CHIPS_ONELINE_1218 대표님 22:28 «2줄 하지 마 한 줄로» · CEO 22:29] 모든 폭 칩 넷 한 줄 · 2 × 2 되살리지 말 것 */
   justify-content: flex-start;
   gap: 8px;
   margin-top: 14px;
+  overflow-x: auto;   /* 좁은 폭에서 넘치면 이 줄만 가로로 민다(페이지 넘침 0) */
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
+.faq-ask-eg::-webkit-scrollbar { display: none; }
 /* ★★[FAQ_ASK_CLEAR 2026-08-10] 이 두 줄만 오른쪽으로 24px 안쪽에 앉힌다.
    왜 — 여기가 화면에서 우측 아이콘 레일과 세로로 겹치는 **유일한** 줄이다. 옛 처방은
    그 순간 레일을 통째로 숨기는 것이었는데(FAQ_DODGE), 사용자가 「어느 지점에서 사라지는데」로
@@ -7165,10 +7170,10 @@ if(a.paused){var p=a.play();b.setAttribute('aria-pressed','true');if(p&&p.catch)
     padding: 6px 8px;
   }
 }
-/* ★[HOME_B2_1218 대표님 12/18 21:06 · CEO 21:10] 칩 넷 한 줄(390 · 1280) — 옛 2 × 2 격자(FAQ_EG_GRID_1114 · 680_1130)는 이 결정으로 걷음.
-   375 이하에서도 한 줄이 안 들어가는 폭(374 이하)만 2 × 2 · 오른쪽 24px 비켜 앉기(FAQ_ASK_CLEAR) · 높이 44 는 그대로. */
+/* ★[HOME_B2_1218 대표님 12/18 21:06 · CEO 21:10] 칩 넷 한 줄 — 옛 2 × 2 격자(FAQ_EG_GRID_1114 · 680_1130)는 이 결정으로 걷음.
+   ★[HOME_CHIPS_ONELINE_1218 대표님 22:28 · CEO 22:29] 374 이하 2 × 2 예외도 취소 — 모든 폭 한 줄 · 덜 밀리게 칩 옆 여백만 6 → 6 · 글자 13 · 높이 · 오른쪽 24px(FAQ_ASK_CLEAR) 그대로. */
 @media (max-width: 374px) {
-  .faq-ask-eg { display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; gap: 8px; }
+  .faq-eg { padding: 6px 6px; }
 }
 .faq-ask-form {
   max-width: 560px;   /* [HOME_B2_1218] */

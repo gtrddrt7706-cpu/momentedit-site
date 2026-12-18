@@ -1,8 +1,9 @@
 // home-a2b2.mjs — 홈 A2(사전 예약 혜택 한 곳) · B2(질문창 FAQ 제목 뒤 · 왼쪽 정렬 · 칩 한 줄) 가 다시 어긋나는 것을 막는다.
 //   ★[HOME_A2_1218] [HOME_B2_1218] 대표님 12/18 21:06 · CEO 21:10 승인 · 2-0 명세
-//   390 · 1280 에서 잰다:
+//   ★[HOME_CHIPS_ONELINE_1218 대표님 22:28 «2줄 하지 마 한 줄로» · CEO 22:29] 374 이하 2 × 2 예외 취소 — 모든 폭 한 줄 · 넘치면 칩 줄만 가로로 민다
+//   320 · 360 · 375 · 390 · 430 · 1280 · 1440 에서 잰다(칩 줄 안 가로 밀림은 허용 · 그 폭 목록을 찍는다):
 //     ① #honor-early 0 · 혜택 블록은 #honor 하나(.hx) · 옛 혜택 카드(price-block highlight) 0
-//     ② 칩 넷이 한 줄(top 같음) · 칩 글자 13px(390) · 칩 오른쪽 끝 ≤ 레일 왼끝(390 은 338 · [RAIL_LOCKED] 레일은 재기만 함)
+//     ② 칩 넷이 한 줄(top 같음 · 모든 폭) · 칩 글자 13px(모든 폭) · 칩 줄 상자는 화면 안(폰은 오른쪽 24px 비켜 앉기 FAQ_ASK_CLEAR) · 칩 오른쪽 끝 ≤ 레일 왼끝(390 은 338 · [RAIL_LOCKED] 레일은 재기만 함)
 //     ③ FAQ 제목 줄(sec-label) · 질문창 eyebrow · head · 검색창 · 첫 칩의 왼쪽 끝이 같다(±1)
 //     ④ head 18px > 입력 16px · 질문창이 FAQ 목록(.faq-item) 앞
 //     ④-2 혜택 줄 «드레스 시착 1벌»은 한 줄(2-0 21:27)
@@ -30,7 +31,8 @@ const eng = await launchBrowser();
 if (!eng) { console.log('브라우저 없음 — 건너뜀'); srv.close(); process.exit(0); }
 
 let fail = 0;
-for (const W of [390, 1280]) {
+const pushed = [];
+for (const W of [320, 360, 375, 390, 430, 1280, 1440]) {
   const { page: pg } = await eng.newPage({ port: PORT, viewport: { width: W, height: 900 } });
   await pg.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'load' });
   await pg.addStyleTag({ content: '.reveal{opacity:1!important;transform:none!important}section{content-visibility:visible!important}' });
@@ -39,6 +41,8 @@ for (const W of [390, 1280]) {
     const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
     const box = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
     const chips = [...document.querySelectorAll('#faq .faq-eg')].filter(vis).map((e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: Math.round(b.top), fs: getComputedStyle(e).fontSize }; });
+    const row = document.querySelector('#faq .faq-ask-eg'); const rb = row.getBoundingClientRect();
+    const rowBox = { r: rb.right, sw: row.scrollWidth, cw: row.clientWidth, wrap: getComputedStyle(row).flexWrap, disp: getComputedStyle(row).display };
     const rail = [...document.querySelectorAll('.me-fab-stack')].filter(vis).map((e) => e.getBoundingClientRect().left);
     const ask = document.querySelector('#faq .faq-ask'), item = document.querySelector('#faq .faq-item');
     return {
@@ -46,7 +50,7 @@ for (const W of [390, 1280]) {
       honor: document.querySelectorAll('#honor').length,
       hx: [...document.querySelectorAll('.hx')].length,
       oldCard: document.querySelectorAll('.price-block.highlight').length,
-      chips, rail: rail.length ? Math.min(...rail) : null,
+      chips, rowBox, rail: rail.length ? Math.min(...rail) : null,
       lefts: { label: box('#faq .sec-label')?.left, eyebrow: box('#faq .faq-ask-eyebrow')?.left, head: box('#faq .faq-ask-head')?.left, form: box('#faq .faq-ask-form')?.left, chip: chips[0]?.l },
       headFs: parseFloat(getComputedStyle(document.querySelector('#faq .faq-ask-head')).fontSize),
       inFs: parseFloat(getComputedStyle(document.querySelector('#faqAskInput')).fontSize),
@@ -67,9 +71,13 @@ for (const W of [390, 1280]) {
   if (R.oldCard) say(`옛 혜택 카드(price-block highlight)가 남았다(${R.oldCard})`);
   if (R.chips.length !== 4) say(`칩이 넷이 아니다(${R.chips.length})`);
   if (new Set(R.chips.map((c) => c.t)).size > 1) say(`칩이 한 줄이 아니다(top ${[...new Set(R.chips.map((c) => c.t))].join('/')})`);
-  if (W === 390 && R.chips.some((c) => c.fs !== '13px')) say(`칩 글자가 13px 아니다(${[...new Set(R.chips.map((c) => c.fs))].join('/')})`);
+  if (R.rowBox.disp !== 'flex' || R.rowBox.wrap !== 'nowrap') say(`칩 줄이 flex · nowrap 이 아니다(${R.rowBox.disp} · ${R.rowBox.wrap}) · 2 × 2 가 되살아났나 [HOME_CHIPS_ONELINE_1218]`);
+  if (W <= 700 && R.rowBox.r > W - 24 + 0.5) say(`칩 줄 오른쪽 끝(${R.rowBox.r.toFixed(1)})이 화면 - 24(${W - 24})을 넘었다 [FAQ_ASK_CLEAR]`);
+  if (R.rowBox.sw > R.rowBox.cw) pushed.push(`${W}(${R.rowBox.sw - R.rowBox.cw}px)`);
+  if (R.chips.some((c) => c.fs !== '13px')) say(`칩 글자가 13px 아니다(${[...new Set(R.chips.map((c) => c.fs))].join('/')})`);
   const chipR = Math.max(...R.chips.map((c) => c.r));
-  const cap = W === 390 ? Math.min(338, R.rail ?? 338) : R.rail;   // 390 은 명세 338(레일 왼끝) 을 상한으로 고정
+  // 390 은 명세 338(레일 왼끝) 상한 · PC 는 레일 왼끝 · 그 밖 폰 폭은 칩 줄이 가로로 밀리므로 위 «화면 - 24» 로만 잰다(2-0 22:30 명세)
+  const cap = W === 390 ? Math.min(338, R.rail ?? 338) : W > 700 ? R.rail : null;
   if (cap != null && chipR > cap) say(`칩 오른쪽 끝(${chipR.toFixed(1)})이 상한(${cap.toFixed(1)})을 넘었다`);
   const L = Object.values(R.lefts);
   if (L.some((x) => x == null)) say(`왼쪽 끝을 잴 요소가 없다 ${JSON.stringify(R.lefts)}`);
@@ -83,5 +91,6 @@ for (const W of [390, 1280]) {
   await pg.close();
 }
 await eng.close(); srv.close();
+console.log(`칩 줄 안 가로 밀림(허용): ${pushed.length ? pushed.join(' · ') : '없음'}`);
 if (fail) { console.log(`\n총 ${fail}건 [HOME_A2_1218] [HOME_B2_1218]`); process.exit(1); }
 console.log('✓ home-a2b2 정상');
