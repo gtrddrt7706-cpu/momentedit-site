@@ -14,6 +14,7 @@
 // ★소리가 «아직 없는» 것은 어긋남이 아니다 — 아직 안 받은 것뿐이다. 따로 센다.
 //
 // ★종료 코드 0 다 맞음 · 1 어긋남 · 2 파일을 못 읽음
+import { isWholeTake } from '../lib/whole-take.mjs';   // [PAR_DINE_CUT_1218] build-redub-byvoice 와 같은 거름
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,6 +44,7 @@ const bad = [];
 for (const c of man.clips) {
   if (c.mix) continue;                                   // 합성은 재료로 판정한다
   if (RETIRED.has(c.file)) continue;                     // 폐지한 자리는 안 나간다
+  if (isWholeTake(c)) continue;                          // ★[PAR_DINE_CUT_1218 · LETTER_WHOLE_TAKE] 통낭독 편지는 letter-mirror 가 «페이지 파일 ↔ 화면»으로 본다 · build-redub-byvoice 와 같은 거름(REDUB_COVERS) · 원본 narration/43 은 덮지 않고 보관(COO 00:09)
   const dir = c.dir || NAR;
   const key = pad2(c.no) + '_' + c.file;
   const said = rec[dir + '|' + key];

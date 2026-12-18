@@ -35,7 +35,7 @@ const PORT = await freePort();   // [FREE_PORT_5 2026-09-06] 포트를 리터럴
 //   커널에서 빈 포트를 받아 쓴다 — 리터럴로 되돌리지 말 것(_freeport.mjs 주석 참조).
 const LEAD = 2000;        // parents.html 의 LEAD_IN 과 같은 값 — 여기가 어긋나면 아래 대기가 헛돈다
 const WARM = 1;           // 누르는 즉시 나가는 워밍업 문장 수(엔진 깨우기) — 본문은 이보다 많아야 한다
-const AUDIO_PATH = '/assets/audio/parents-letter.mp3';
+const AUDIO_PATH = '/assets/audio/parents-letter-1218.mp3';   // [PAR_DINE_CUT_1218] 페이지가 쓰는 파일
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
