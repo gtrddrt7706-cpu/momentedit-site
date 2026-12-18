@@ -9515,49 +9515,60 @@ function replayHeroAnimation(){
   function aiWord(c){ var n=c.charAt(1), off=false; try{ off=n==='6'&&navigator.onLine===false; }catch(x){}
     return ({'0':'질문을 읽지 못했어요','1':'질문이 잠깐 많았어요','2':'AI 상담이 잠시 멈췄어요','3':'AI 상담이 꺼져 있어요','4':'AI가 답을 만들지 못했어요',
       '5':'답이 너무 늦어요','6':off?'인터넷이 끊겼어요':'연결이 끊겼어요','7':'서버가 잠깐 멈췄어요','9':'서버에서 오류가 났어요'})[n]||'지금은 답하지 못했어요'; }
+  /* ★[ADVISOR_RETRY_1218 대표님 23:36 ㋮ · CEO 23:37] 기술 실패(빈 답 · 오류 · 끊김)는 손님 모르게 한 번 더 묻는다 → 그래도 실패면 한 줄
+     «잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?»(카톡 줄 없음) + 코드([ERR_CODES]). 다시 물어도 소용없는 것(400 질문 · 429 몰림 · 503 꺼짐 · 키 401·402·403)은 다시 묻지 않는다.
+     ★파일판 assets/advisor-widget.js 와 같은 판정 · 같은 글(ADV_TWO_COPIES) */
+  var AI_RETRY_MSG='잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?';
+  function aiRetry(st,j,e){ if(e) return aiN(e)>=5; if(!j) return true; if(st===200) return !!j.retryable||!j.reply; var u=+(j.upstream||0); return (st===502&&u!==401&&u!==402&&u!==403)||st===500||st===504; }
   function ask(){
     sending=true; sendBtn.disabled=true;
-    var typing=addTyping();
+    var typing=addTyping(), tries=0;
     var lastQ=(apiHistory.length&&apiHistory[apiHistory.length-1].role==='user')?apiHistory[apiHistory.length-1].content:'';
-    var ac=(typeof AbortController!=='undefined')?new AbortController():null, tm=ac?setTimeout(function(){ try{ ac.abort(); }catch(e){} },30000):null;   // [ERR_CODE_PAGES] 30초 제한
-    fetch('/api/advisor',{
-      method:'POST',
-      headers:{'content-type':'application/json'},
-      body:JSON.stringify({messages:apiHistory}),
-      signal:ac?ac.signal:undefined
-    }).then(function(r){ return r.text().then(function(x){ if(tm) clearTimeout(tm); var j=null; try{ j=JSON.parse(x); }catch(e){} return {ok:r.ok,status:r.status,j:j}; }); })   // [ERR_CODE_PAGES] 깨진 답(HTML)도 상태 번호와 함께
-      .then(function(res){
-        typing.remove();
-        var j=res.j||{};
-        if(res.ok && j.reply){
-          addMsg(j.reply,'bot');
-          apiHistory.push({role:'assistant',content:j.reply});
-          transcript.push({role:'assistant',content:j.reply});
-          logQ(lastQ, !!j.escalate);
-          if(j.toBooking) showBookingLink();   // 날짜 확인 → 예약 페이지 스케줄 AI로 유도(카톡 연결보다 우선)
-          // ★[ADVISOR_NO_HANDOFF_1218] 답 끝 상담원 연결 카드 없음(j.escalate 는 기록에만 · logQ) · 오류 폴백(아래 else)만 카드를 띄운다
-          scrollQTop(pendingQEl);   // 질문을 상단으로 — 답 시작이 바로 보이게
-        } else {
-          // 키 미설정·오류 등: 우아한 폴백. ★[ERR_CODE_PAGES 2026-10-07] 종전엔 «진단 코드는 화면 대신 콘솔로»였다 — 이제 짧은 코드(A#)만 문구 끝에 붙인다(스크린샷으로 원인이 보이게 · 사장님 지시)
+    var done=function(){ sending=false; sendBtn.disabled=false; };
+    var failOut=function(txt){   // 마지막 실패 — 한 줄 + 코드 · 아래 카드(카톡 단추)는 종전대로([HANDOFF_TRUTH])
+      typing.remove(); keepQ();   // [B3_Q26]
+      addMsg(txt,'bot');
+      logQ(lastQ, true);
+      showEscalation();
+      scrollQTop(pendingQEl);
+      done();
+    };
+    var go=function(){
+      tries++;
+      var ac=(typeof AbortController!=='undefined')?new AbortController():null, tm=ac?setTimeout(function(){ try{ ac.abort(); }catch(e){} },30000):null;   // [ERR_CODE_PAGES] 30초 제한
+      fetch('/api/advisor',{
+        method:'POST',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({messages:apiHistory}),
+        signal:ac?ac.signal:undefined
+      }).then(function(r){ return r.text().then(function(x){ if(tm) clearTimeout(tm); var j=null; try{ j=JSON.parse(x); }catch(e){} return {ok:r.ok,status:r.status,j:j}; }); })   // [ERR_CODE_PAGES] 깨진 답(HTML)도 상태 번호와 함께
+        .then(function(res){
+          var j=res.j||{};
+          if(res.ok && j.reply && !(j.retryable && tries<2)){
+            typing.remove();
+            addMsg(j.reply,'bot');
+            apiHistory.push({role:'assistant',content:j.reply});
+            transcript.push({role:'assistant',content:j.reply});
+            logQ(lastQ, !!j.escalate);
+            if(j.toBooking) showBookingLink();   // 날짜 확인 → 예약 페이지 스케줄 AI로 유도(카톡 연결보다 우선)
+            // ★[ADVISOR_NO_HANDOFF_1218] 답 끝 상담원 연결 카드 없음(j.escalate 는 기록에만 · logQ) · 오류 폴백(failOut)만 카드를 띄운다
+            scrollQTop(pendingQEl);   // 질문을 상단으로 — 답 시작이 바로 보이게
+            done();
+            return;
+          }
+          if(tries<2 && aiRetry(res.status,res.j,null)) return go();   // [ADVISOR_RETRY_1218] 손님 모르게 한 번 더
           try{ console.warn('advisor fallback', (res.status||'?'), (j&&j.error)||''); }catch(e){}
-          var c=aiCode(res.status,res.j,null); keepQ();   // [B3_Q26]
-          addMsg(aiWord(c)+' · 아래에서 디렉터와 이어서 상담하실 수 있어요 (코드 '+c+')','bot');   /* [HANDOFF_TRUTH] 아래 카드(카톡 단추)는 늘 나온다 — «디렉터가 직접 안내해 드릴게요»는 전달이 실패해도 약속이라 걷었다(책임질 수 없는 안심 금지) */
-          logQ(lastQ, true);
-          showEscalation();
-          scrollQTop(pendingQEl);
-        }
-      }).catch(function(e){
-        if(tm) clearTimeout(tm);
-        typing.remove();
-        try{ console.warn('advisor fallback network'); }catch(e2){}
-        var c=aiCode(0,null,e); keepQ();   // [ERR_CODE_PAGES] 종전 «연결이 잠시 불안정합니다» — 시간 A5 · 연결 A6 · 깨진 답 A7 · [ERR_N_HONEST] 화면 쪽 예외 A0
-        addMsg((aiN(e)?aiWord(c)+' · 아래에서 디렉터와 이어서 상담하실 수 있어요':AI_SCREEN)+' (코드 '+c+')','bot');   /* [HANDOFF_TRUTH] 아래 카드(카톡 단추)는 늘 나온다 — «디렉터가 직접 안내해 드릴게요»는 전달이 실패해도 약속이라 걷었다(책임질 수 없는 안심 금지) */
-        logQ(lastQ, true);
-        showEscalation();
-        scrollQTop(pendingQEl);
-      }).then(function(){
-        sending=false; sendBtn.disabled=false;
-      });
+          var c=aiCode(res.status,res.j,null);
+          failOut((c==='A0'?aiWord(c)+' · 다시 적어 주세요':AI_RETRY_MSG)+' (코드 '+c+')');   // [ERR_CODE_PAGES] 코드는 그대로 끝에
+        }).catch(function(e){
+          if(tm) clearTimeout(tm);
+          if(tries<2 && aiRetry(0,null,e)) return go();   // [ADVISOR_RETRY_1218]
+          try{ console.warn('advisor fallback network'); }catch(e2){}
+          var c=aiCode(0,null,e);   // [ERR_CODE_PAGES] 시간 A5 · 연결 A6 · 깨진 답 A7 · [ERR_N_HONEST] 화면 쪽 예외 A0
+          failOut((aiN(e)?AI_RETRY_MSG:AI_SCREEN)+' (코드 '+c+')');
+        });
+    };
+    go();
   }
 })();
 </script>

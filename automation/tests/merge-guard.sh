@@ -18238,8 +18238,8 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/err-pages.mjs >/dev/
 #   카톡 단추 카드는 늘 나오므로 «아래에서 디렉터와 이어서 상담하실 수 있어요»(늘 참)로
 nochk "'디렉터가 직접 안내해 드릴게요') + ' (코드 '" assets/advisor-widget.js
 nochk "' · 디렉터가 직접 안내해 드릴게요 (코드 '" index.html
-chk '아래에서 디렉터와 이어서 상담하실 수 있어요' assets/advisor-widget.js 2
-chk '아래에서 디렉터와 이어서 상담하실 수 있어요' index.html 2
+nochk '아래에서 디렉터와 이어서 상담하실 수 있어요' assets/advisor-widget.js   # [ADVISOR_RETRY_1218] 은퇴 · 대표님 23:36 ㋮ 실패 글 «잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?»
+nochk '아래에서 디렉터와 이어서 상담하실 수 있어요' index.html   # [ADVISOR_RETRY_1218] 은퇴
 # ★★[ERR_CODE_MYPAGE 2026-10-07 사장님 «다른 부분들도 스크린샷으로 혹은 고객이 오류 코드 등을 알려 주면 관리자가 어떤 문제인지 알 수 있게 · 전부 개선»]
 #   마이페이지 실패 문구 = 원인 한 줄 + «(코드 X#)»(글자 = 자리 · 숫자 = 무슨 일 · assets/err-codes.js 와 같은 뜻) · 보내기 한 벌(_post)이 늦음 5 · 끊김 6 · 깨진 답 7 을 가른다
 #   F1 까닭 없는 getMyState 실패에 로그아웃 · 초안 삭제하던 결함 · F5 저장 실패 판 · F6 거짓 «다른 기기에서 먼저 저장됐어요» · F7 빌더 중계 까닭 · F10 다이닝 AI 영문 기술어 · F11 카드 승인 확인
@@ -19598,7 +19598,7 @@ chk '}catch(e){} _mpAcctSweep(); return _kp>0; }' mypage.html 1   # [RELOGIN_KEE
 chk "window.MEAdvisor.reset();" mypage.html 1
 chk 'C2_ADV_RESET' assets/advisor-widget.js 8
 chk 'reset: reset,' assets/advisor-widget.js 1
-chk 'if (g !== advGen) return;' assets/advisor-widget.js 6
+chk 'if (g !== advGen) return;' assets/advisor-widget.js 5   # [ADVISOR_RETRY_1218] 상담 길의 마지막 .then 이 빠지고 then · catch 두 자리에서 세대를 본다(sending 풀기는 그 안에서)
 chk 'C2_LOADBAR_SWEEP' mypage.html 3
 chk "if(viewId==='loginView'||viewId==='forgotView'||viewId==='resetView') _mpBarsSweep();" mypage.html 1
 # [C2_LAYER_INERT] C2-5 겹창 · 판 · 서명판 · 내 내역 · 가족·친구 스냅이 떠 있는 동안 뒤 페이지 inert(스냅 기획 keep 규칙) — 본문(main)을 통째로 막지 않는다(그 안의 확인 판이 눌리지 않았다)
@@ -26603,7 +26603,18 @@ chk 'ADVISOR_HANDOFF_LIST_1218' inquiry.html 1
 chk 'ADVISOR_HANDOFF_LIST_1218' assets/advisor-widget.js 1
 chk 'ADVISOR_HANDOFF_LIST_1218' scripts/audit/kb-cross-truth.mjs 4
 chk '도로명 주소는 아직 정해지지 않았어요. 정해지면 사이트에 안내드려요. 주차는 전용 주차 2대 · 인근 공영주차장 5분 거리예요.' assets/advisor-kb.js 1   # [ADVISOR_A3_HOME_1218] CEO 22:50
-chk "text = '잠시 후 다시 물어봐 주세요.';" api/advisor.js 1
+nochk "text = '잠시 후 다시 물어봐 주세요.';" api/advisor.js   # [ADVISOR_RETRY_1218] 은퇴 · 빈 답 = 기술 실패 글
+# ★[ADVISOR_RETRY_1218 대표님 23:36 ㋮ · CEO 23:37] 기술 실패(빈 답 · 오류 · 끊김) = 손님 모르게 한 번 더 → 그래도 실패면 한 글(카톡 줄 없음 · 코드는 끝에 [ERR_CODES])
+chk "text = '잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?';" api/advisor.js 1
+chk "var AI_RETRY_MSG='잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?';" index.html 1
+chk "var AI_RETRY_MSG = '잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?';" assets/advisor-widget.js 1
+chk 'if(tries<2 && aiRetry(' index.html 2
+chk 'if (tries < 2 && aiRetry(' assets/advisor-widget.js 2
+chk 'ADVISOR_RETRY_1218' scripts/audit/kb-cross-truth.mjs 5
+# ★[ADVISOR_KAKAO_VAGUE_1218 대표님 23:35 «만약 정말 애매하다면 카카오톡 문의하기 알려 줘야지» · CEO 23:37] 애매할 때만 답 끝 카톡 한 줄 · 말로만(버튼 · 카드 없음) · 돈 · 확정은 «계약서 n조»
+chk '«이 부분은 정확히 안내드리기 어려워요. 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주시면 확인해 드릴게요.»' api/advisor.js 1
+chk 'if (j.escalate && !CFG.noEscCard && !ADV_EP) showEscalation();' assets/advisor-widget.js 1
+chk 'ADVISOR_KAKAO_VAGUE_1218' scripts/audit/kb-cross-truth.mjs 5
 chk '«사람과 직접 이야기하고 싶으시면 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주세요.»' api/advisor.js 1
 chk '«자세한 건 계약서 n조에 적혀 있어요.»로만 답하고 끝에' api/_kb.js 1
 nochk '두 분 경우는 그 기준으로 정해지면 안내드려요' api/_kb.js   # CEO 22:48 (ㄴ) 빈 약속 걷음

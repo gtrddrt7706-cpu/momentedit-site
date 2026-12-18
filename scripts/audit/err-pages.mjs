@@ -376,8 +376,8 @@ const escTxt = (pg) => pg.evaluate(() => { const e = document.querySelector('.me
 await run('③ AI 위젯', async () => {
   const H504 = `{ status: 504, body: '<html><body>An error occurred with your deployment · FUNCTION_INVOCATION_TIMEOUT</body></html>', headers: { 'Content-Type': 'text/html', 'x-vercel-error': 'FUNCTION_INVOCATION_TIMEOUT' } }`;
   for (const [pgUrl, label] of [['/inquiry.html', '파일판(assets/advisor-widget.js)'], ['/index.html', '홈 인라인 사본']]) {
-    for (const [resp, want, nm] of [[`{ status: 429, body: { error: 'rate_limited', escalate: true } }`, /질문이 잠깐 많았어요 · 아래에서 디렉터와 이어서 상담하실 수 있어요 \(코드 A1\)$/, '429 → A1'],
-      [H504, /서버가 잠깐 멈췄어요 · 아래에서 디렉터와 이어서 상담하실 수 있어요 \(코드 A7 · 504\)$/, '베르셀 504(HTML) → A7 · 504']]) {
+    for (const [resp, want, nm] of [[`{ status: 429, body: { error: 'rate_limited', escalate: true } }`, /^잠깐 연결이 원활하지 않았어요\. 한 번 더 물어봐 주시겠어요\? \(코드 A1\)$/, '429 → A1(다시 묻지 않음)'],
+      [H504, /^잠깐 연결이 원활하지 않았어요\. 한 번 더 물어봐 주시겠어요\? \(코드 A7 · 504\)$/, '베르셀 504(HTML) → 한 번 더 → A7 · 504']]) {   // ★[ADVISOR_RETRY_1218] 실패 글 한 줄 · 코드는 끝에
       const { ctx, pg } = await open(pgUrl, `if (url.indexOf('/api/advisor') >= 0) return ${resp}; if (url.indexOf('/api/handoff') >= 0) return { body: { ok: true, delivered: true } };`, { w: 1280 });
       await until(pg, (u) => (u === '/inquiry.html' ? !!(window.MEAdvisor && window.MEAdvisor.ask) : !!document.getElementById('meAdvForm')), pgUrl, 8000);   // 위젯이 다 선 뒤에 묻는다(고정 시간이 아니라)
       if (pgUrl === '/inquiry.html') await pg.evaluate(() => window.MEAdvisor.ask('식사는 어떻게 되나요?'));
@@ -385,6 +385,8 @@ await run('③ AI 위젯', async () => {
       await until(pg, () => /코드 A/.test([...document.querySelectorAll('.me-adv-msg.bot')].map((m) => m.textContent).join('')));
       const t = await botLast(pg);
       ok(`③ 위젯 ${label}(F6) — ${nm}`, want.test(t), t);
+      { const nA = await pg.evaluate(() => window.__calls.filter((c) => c.url.indexOf('/api/advisor') >= 0).length);
+        ok(`③ 위젯 ${label}(ADVISOR_RETRY_1218) — ${nm}: 물은 횟수 ${/504/.test(nm) ? 2 : 1}(손님 모르게 한 번 더는 다시 물어 나을 때만)`, nA === (/504/.test(nm) ? 2 : 1), nA); }
       await ctx.close();
     }
   }
@@ -392,7 +394,7 @@ await run('③ AI 위젯', async () => {
   for (const [resp, want, nm] of [[`{ status: 503, body: { error: 'handoff_unconfigured' } }`, /^자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요 \(코드 A3\)$/, '503 → A3'],
     [`{ body: { ok: true, delivered: false, why: 'gas_busy' } }`, /^자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요 \(코드 A4\)$/, 'GAS 거절(delivered:false) → A4'],
     [`{ body: { ok: true, delivered: true } }`, /디렉터에게 (바로 전달했어요|남겼어요)|문의를 (디렉터에게 )?남겼어요/, '전달됨 → «전달했어요»']]) {
-    const { ctx, pg } = await open('/inquiry.html', `if (url.indexOf('/api/advisor') >= 0) return { body: { reply: '확인이 필요해 디렉터에게 연결해 드릴게요.', escalate: true } }; if (url.indexOf('/api/handoff') >= 0) return ${resp};`, { w: 1280 });
+    const { ctx, pg } = await open('/inquiry.html', `if (url.indexOf('/api/advisor') >= 0) return { status: 503, body: { error: 'advisor_unconfigured', escalate: true } };   /* [ADVISOR_KAKAO_VAGUE_1218] 상담 AI 답 끝엔 카드가 없다(말로만) — 카드는 실패 폴백에서만 뜬다 · 503 은 다시 묻지 않는다 */ if (url.indexOf('/api/handoff') >= 0) return ${resp};`, { w: 1280 });
     await until(pg, () => !!(window.MEAdvisor && window.MEAdvisor.ask), null, 8000);
     await pg.evaluate(() => window.MEAdvisor.ask('계약금 환불이 되나요?'));
     await until(pg, () => !!document.querySelector('.me-adv-esc-go'));   // [H4_HANDOFF_ASK] 고객이 «상담원 연결»을 눌러야 보낸다
@@ -674,7 +676,7 @@ await run('⑤ guide · seat 2라운드', async () => {
 });
 await run('⑤ AI 위젯 · 공유 2라운드', async () => {
   /* [HANDOFF_ECODE] api/handoff 가 넘긴 GAS 까닭 코드(A3)를 그대로 — 종전엔 delivered:false 면 늘 A4 */
-  let w = await open('/inquiry.html', `if (url.indexOf('/api/advisor') >= 0) return { body: { reply: '확인이 필요해 디렉터에게 연결해 드릴게요.', escalate: true } }; if (url.indexOf('/api/handoff') >= 0) return { body: { ok: true, delivered: false, why: 'gas_unauthorized', ecode: 'A3' } };`, { w: 360 });
+  let w = await open('/inquiry.html', `if (url.indexOf('/api/advisor') >= 0) return { status: 503, body: { error: 'advisor_unconfigured', escalate: true } };   /* [ADVISOR_KAKAO_VAGUE_1218] 상담 AI 답 끝엔 카드가 없다(말로만) — 카드는 실패 폴백에서만 뜬다 · 503 은 다시 묻지 않는다 */ if (url.indexOf('/api/handoff') >= 0) return { body: { ok: true, delivered: false, why: 'gas_unauthorized', ecode: 'A3' } };`, { w: 360 });
   await until(w.pg, () => !!(window.MEAdvisor && window.MEAdvisor.ask), null, 8000);
   await w.pg.evaluate(() => window.MEAdvisor.ask('계약금 환불이 되나요?'));
   await until(w.pg, () => !!document.querySelector('.me-adv-esc-go')); await w.pg.click('.me-adv-esc-go');   // [H4_HANDOFF_ASK]
