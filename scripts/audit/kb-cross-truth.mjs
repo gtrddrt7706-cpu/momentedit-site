@@ -107,7 +107,8 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
        «내 경우» 계산 금지 · 답해도 되는 5 · 13 · 16조는 계약서 공개 문구 그대로(원문에 글자 그대로 있어야 함) · 나머지는 인용 금지 */
     if (/바로 이어/.test(sec)) return '넘김 글에 «바로 이어»(즉시 연결 약속)가 있다 · 실제 인계는 «인계 대기»에 쌓인다';
     /* ★[ADVISOR_NO_HANDOFF_1218 대표님 22:24 «웬만하면 상담사 연결은 없게 해» · CEO 22:30] 답 글에 «상담사 연결» 안내 0 · 계산 질문 답은 CEO 글 그대로 · 토큰 없음 */
-    if (!sec.includes('«자세한 건 계약서 n조에 적혀 있어요. 두 분 경우는 그 기준으로 정해지면 안내드려요.»로 답하고 끝에 [[ESCALATE]]')) return '넘김 문장이 CEO 22:40 A1 꼴(«계약서 n조 · 정해지면 안내»)이 아니다 [ADVISOR_HANDOFF_LIST_1218]';
+    if (!sec.includes('«자세한 건 계약서 n조에 적혀 있어요.»로만 답하고 끝에 [[ESCALATE]]')) return '넘김 문장이 CEO 22:48 (ㄴ) «자세한 건 계약서 n조에 적혀 있어요.»만이 아니다 [ADVISOR_HANDOFF_LIST_1218]';
+    if (/정해지면 안내드려요\.»로 답하고 끝에/.test(sec)) return 'A1 넘김에 «정해지면 안내» 빈 약속이 남았다(CEO 22:48 (ㄴ))';
     if (/상담 때 담당자/.test(sec)) return '15-2장에 «상담 때 담당자» 말이 남았다(CEO 22:40 A1) [ADVISOR_HANDOFF_LIST_1218]';
     if (!sec.includes('이때 답: «두 분 날짜에 맞춘 금액은 계약서 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.» 이 글 하나만(토큰 없음')) return '«내 경우» 계산 질문 답이 CEO 22:30 글(토큰 없음)이 아니다';
     if (/먼저 물어보고 싶으시면|‘상담사 연결’을 눌러|상담사 연결을 도와드릴게요/.test(read('api/_kb.js'))) return '_kb.js 답 글에 «상담사 연결» 안내 문장이 남았다 [ADVISOR_NO_HANDOFF_1218]';
@@ -131,7 +132,7 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
       const A3 = '아직 정해지지 않았어요. 정해지면 사이트에 안내드려요.', kb = read('api/_kb.js'), chipsJs = read('assets/advisor-kb.js');
       if (!adv.includes(`«${A3}»`) || !kb.includes(`«${A3}»`)) return 'A3 미정 글이 advisor.js · _kb.js 에 없다 [ADVISOR_HANDOFF_LIST_1218]';
       if (/상담 때 안내해 드려요\.» \[H4_ADDR|주차 · 휠체어 · 유아\(수유실 등\): «상담 때/.test(kb)) return '미정 항목에 옛 «상담 때 안내해 드려요»가 남았다(A3)';
-      if (!adv.includes('«사람과 직접 이야기하고 싶으시면 카카오톡 채널 @momentedit 로 남겨 주세요(평일 10시 - 18시 답변).»')) return 'A4(d) 카톡 채널 한 줄이 없다';
+      if (!adv.includes('«사람과 직접 이야기하고 싶으시면 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주세요.»')) return 'A4(d) 카톡 채널 한 줄이 없다';
       if (/\(e\) \[ESC_STUCK/.test(adv) || !/토큰을 붙이지 말고, 같은 설명을 되풀이하지 않고 다른 말/.test(adv)) return 'A4(e) 가 아직 토큰(넘김)이다';
       if (!adv.includes("text = '잠시 후 다시 물어봐 주세요.';") || adv.includes('정확한 안내를 위해 상담사 연결을 도와드릴게요')) return 'A7 빈 답 글이 «잠시 후 다시 물어봐 주세요.» 가 아니다';
       if (/escalate:\s*true/.test(chipsJs)) return '칩 답에 escalate 가 남았다(B4)';

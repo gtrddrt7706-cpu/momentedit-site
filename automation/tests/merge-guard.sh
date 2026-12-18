@@ -26604,8 +26604,10 @@ chk 'ADVISOR_HANDOFF_LIST_1218' assets/advisor-widget.js 1
 chk 'ADVISOR_HANDOFF_LIST_1218' scripts/audit/kb-cross-truth.mjs 4
 chk '상세 주소와 주차는 아직 정해지지 않았어요. 정해지면 사이트에 안내드려요.' assets/advisor-kb.js 1
 chk "text = '잠시 후 다시 물어봐 주세요.';" api/advisor.js 1
-chk '«사람과 직접 이야기하고 싶으시면 카카오톡 채널 @momentedit 로 남겨 주세요(평일 10시 - 18시 답변).»' api/advisor.js 1
-chk '«자세한 건 계약서 n조에 적혀 있어요. 두 분 경우는 그 기준으로 정해지면 안내드려요.»로 답하고' api/_kb.js 1
+chk '«사람과 직접 이야기하고 싶으시면 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주세요.»' api/advisor.js 1
+chk '«자세한 건 계약서 n조에 적혀 있어요.»로만 답하고 끝에' api/_kb.js 1
+nochk '두 분 경우는 그 기준으로 정해지면 안내드려요' api/_kb.js   # CEO 22:48 (ㄴ) 빈 약속 걷음
+nochk '@momentedit 로 남겨' api/advisor.js   # CEO 22:48 (ㄱ) 아이디 · 답변 시간 빼기
 nochk 'escalate: true' assets/advisor-kb.js   # B4 칩 넘김 표시 되살리지 말 것
 nochk '정확한 안내를 위해 상담사 연결을 도와드릴게요' api/advisor.js   # A7
 nochk '(e) \[ESC_STUCK' api/advisor.js   # A4(e) 넘김 → 다른 말로
