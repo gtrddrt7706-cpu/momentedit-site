@@ -142,7 +142,16 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
           { const m = strip(read(f)).match(bad); if (m) return `${f} 에 장소 구체 정보 «${m[0]}» 가 남았다(장소 계약 전) [VENUE_TBD_1218]`; }
         if (/향동/.test(strip(kb).replace(/고양지원/g, '')) || /향동/.test(strip(chipsJs))) return 'AI 지식 · 칩에 동네 이름(향동)이 남았다 · 장소 질문은 통일 글만 [VENUE_TBD_1218]';
         if (/map\.naver|google\.com\/maps/.test(strip(read('index.html')))) return '홈에 스튜디오 지도 링크가 남았다 [VENUE_TBD_1218]';
-        if (!strip(read('index.html')).includes(`<span class="access-value">${V.replace('주소·주차·오시는', '<span style="white-space:nowrap">주소·주차·오시는</span>')}</span>`))   // 가운뎃점이 줄 머리에 서지 않게 묶음(390 실측) return `홈 «오시는 길» 칸이 통일 글 한 줄이 아니다 [VENUE_TBD_1218]`;
+        if (!strip(read('index.html')).includes(`<span class="access-value">${V.replace('주소·주차·오시는', '<span style="white-space:nowrap">주소·주차·오시는</span>')}</span>`)) return `홈 «오시는 길» 칸이 통일 글 한 줄이 아니다 [VENUE_TBD_1218]`;   // 가운뎃점이 줄 머리에 서지 않게 묶음(390 실측)
+        /* ★[VENUE_TBD_1218 CEO 23:40 A] 고객 화면에 동네 이름(향동) 0 · 바닥글 사업자 칸 · 계약서 · 식당 목록(dining-data · 결정 B 보관)은 뺀다 */
+        for (const f of ['index.html', 'inquiry.html', 'mypage.html', 'schedule.html', 'parents.html', 'privacy.html', 'guide.html', 'shared/venue.js', 'automation/consultation/ScreenA_apply.html'])
+          { const t = strip(read(f)).split('\n').filter((l) => !/class="f-copy"/.test(l)).join('\n'); const m = t.match(/.{0,20}향동.{0,20}/); if (m) return `${f} 고객 화면에 동네 이름 «${m[0].trim()}» 가 남았다 [VENUE_TBD_1218 A]`; }
+        /* ★[VENUE_TBD_1218 CEO 23:40 B] 예식 후 식사 추천은 장소 확정까지 닫힘 · 스위치 한 줄(DINE_OPEN) */
+        { const mp = read('mypage.html');
+          if (!/^var DINE_OPEN = false;/m.test(mp)) return '마이페이지 DINE_OPEN 스위치가 false 가 아니다(장소 확정 전) [VENUE_TBD_1218 B]';
+          if (!mp.includes("if(!DINE_OPEN){ _miniToast('장소가 확정되면 열려요'); return; }") || !mp.includes("!DINE_OPEN?'장소가 확정되면 열려요':")) return '예식 후 식사 진입점(줄 · 하객 안내 칩)이 닫혀 있지 않다 [VENUE_TBD_1218 B]';
+          if (/저희가 확인한 인근 식당/.test(strip(read('parents.html')))) return 'parents 식당 확인 문장이 남았다 [VENUE_TBD_1218 B]';
+          if (!read('assets/dining-data.js')) return '식당 목록(dining-data.js)은 지우지 않고 보관한다 [VENUE_TBD_1218 B]'; }
         if (!/휠체어 · 유아\(수유실 등\): «아직 정해지지 않았어요\.» /.test(kb) || !kb.includes('참석 코드는 «아직 정해지지 않았어요.»')) return '휠체어 · 유아 · 참석 코드 글이 «아직 정해지지 않았어요.»만이 아니다';
       }
       if (/상담 때 안내해 드려요\.» \[H4_ADDR|주차 · 휠체어 · 유아\(수유실 등\): «상담 때/.test(kb)) return '미정 항목에 옛 «상담 때 안내해 드려요»가 남았다(A3)';

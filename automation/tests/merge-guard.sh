@@ -10201,7 +10201,7 @@ chk '사정이 있어 오시기 어려운 분께도' parents.html 1
 # ★[PAR_SPLIT 2026-09-20] 35음절 한 문장을 둘로 갈랐다 — 혼주께 소리로도 나가는 글이다.
 #   지키는 것은 «갖출 것은 갖춘 예식»이라는 말이지 한 문장이라는 모양이 아니다([G8_OUT_SPLIT] 와 같다).
 chk '갖춘 본식입니다' parents.html 1
-chk '안내해 드리고,' parents.html 1
+nochk '안내해 드리고,' parents.html   # [VENUE_TBD_1218 CEO 23:40 B] 은퇴 · 식당 확인 문장을 걷어 이 쉼표 자리가 없어짐
 chk 'ID_ONE' scripts/build-dubbing-script.mjs 1
 nochk "\['G13-3', '하객과 함께" scripts/build-dubbing-script.mjs
 if command -v node >/dev/null 2>&1; then node scripts/audit/redub-covers.mjs >/dev/null 2>&1 \
@@ -26652,7 +26652,22 @@ nochk '전용 주차 2대' assets/advisor-kb.js
 chk "answer: '장소는 확정되면 주소·주차·오시는 길을 안내드려요.'" assets/advisor-kb.js 3
 chk '«장소는 확정되면 주소·주차·오시는 길을 안내드려요.»' api/advisor.js 1
 chk 'VENUE_TBD_1218' index.html 1
-chk 'VENUE_TBD_1218' mypage.html 2
+chk 'VENUE_TBD_1218' mypage.html 5
 chk 'VENUE_TBD_1218' schedule.html 1
 chk 'VENUE_TBD_1218' api/after-concierge.js 1
-chk 'VENUE_TBD_1218' scripts/audit/kb-cross-truth.mjs 7
+chk 'VENUE_TBD_1218' scripts/audit/kb-cross-truth.mjs 14
+# ★[VENUE_TBD_1218 CEO 23:40 A · B] A 동네 이름(향동) 걷음 · «경기 고양»까지만 · B 예식 후 식사 추천 닫힘(DINE_OPEN 한 줄로 다시 연다 · 식당 목록은 보관)
+chk '"addressLocality": "고양시",' index.html 1
+chk '"addressLocality": "고양시",' inquiry.html 1
+chk '"addressLocality": "고양시",' automation/consultation/ScreenA_apply.html 1
+nochk '고양 향동 스튜디오' mypage.html
+nochk '경기 고양 향동 프라이빗' index.html
+nochk "덕양구 향동동 (정확한 주소는 본계약 후" shared/venue.js
+chk "address:   '장소는 확정되면 주소·주차·오시는 길을 안내드려요.'," shared/venue.js 1
+chk '^var DINE_OPEN = false;' mypage.html 1
+chk "if(!DINE_OPEN){ _miniToast('장소가 확정되면 열려요'); return; }" mypage.html 1
+chk "!DINE_OPEN?'장소가 확정되면 열려요':" mypage.html 1
+nochk '저희가 확인한 인근 식당' parents.html
+chk '장소가 확정되면 인근 식당을 안내해 드립니다.' parents.html 1
+chk 'VENUE_TBD_1218' parents.html 1
+chk 'VENUE_TBD_1218' shared/venue.js 1

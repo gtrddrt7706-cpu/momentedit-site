@@ -3143,6 +3143,7 @@ function openRitualPreview(p, inv){
    완성 화면에서 «청첩장은 만들어졌어요. 「완료」를 누르면 한 번 더 저장해요.»(390 · y720~810)가 바로 그 「완료」(781~829)를 가려, 「완료」 한가운데 누름을 알림이 받아 아무 일도 안 났다
    (단계 저장 실패 알림도 2/4 「다음」 가운데를 덮었다 · 320 은 네 줄로 접혀 「수정하기」까지). 알림은 누름을 받지 않고(mpToast 와 같게),
    보이는 막대와 겹치면 그 막대 위 12px 로 올라선다. 겹치지 않으면(막대 없는 화면 · 막대가 화면 가운데 선 짧은 단계) 종전 자리 그대로. 알림 문구 · 막대 모양은 그대로다. */
+var DINE_OPEN = false;   // ★[VENUE_TBD_1218 CEO 23:40 B] 예식 후 식사 추천은 장소 확정까지 닫음 · 장소가 정해지면 true 한 줄로 다시 연다(dining-data.js · after-concierge 데이터는 그대로 보관)
 function _toastOverBar(t){ try{
   var tr=t.getBoundingClientRect(), bs=document.querySelectorAll('.mp-fs .wz-bar,#mp_snapOverlay .wz-bar,#mp_photoOverlay .wz-bar,#mp_pvcOverlay .wz-bar');
   for(var i=bs.length-1;i>=0;i--){ var r=bs[i].getBoundingClientRect();
@@ -7904,6 +7905,7 @@ function renderProduction(p, inv){
   var _vuB=$('mp_vuOpen'); if(_vuB) _vuB.addEventListener('click', function(){ var f=$('mp_vuFold'); if(!f) return; var o=f.hidden; f.hidden=!o; window._vuFoldOpen=o; _vuB.setAttribute('aria-expanded', String(o)); });   /* [PREP_MAP_B_1213] 줄 전체가 단추 — 글자는 바꾸지 않는다(옛 «닫기» 바꿔 쓰기 걷음) */   // ★[UMBRELLA_ROW_1116] «상영 영상» 한 줄 → 아래 식전 · 식중 두 줄 여닫기(두 줄 단추는 위 둘이 이미 잇는다)
   var st=$('mp_invStart'); if(st) st.addEventListener('click', function(){ startInvFlow(inv||{}, p.base||{}); });
   var dn=$('mp_diningStart'); if(dn) dn.addEventListener('click', function(e){ if(e&&e.preventDefault)e.preventDefault();
+    if(!DINE_OPEN){ _miniToast('장소가 확정되면 열려요'); return; }   // ★[VENUE_TBD_1218 CEO 23:40 B] 장소 확정 전 · 식당 추천 닫음
     var _dd0=p.diningDraft||{};
     if(_dd0.reserveTime==null && _dd0.reserveName==null && p.guideinfoDraft && (p.guideinfoDraft.reserveTime||p.guideinfoDraft.reserveName)){
       try{ _dd0=JSON.parse(JSON.stringify(_dd0)); }catch(_e){}   // 구(확인서 입력) 예약값을 위저드로 이관 — 새 입력칸에서 보이고·지울 수 있게(유령값 방지)
@@ -11256,7 +11258,7 @@ function _guideSections(p){
 function _guideSectionChips(p, inv){
   var g=_guideSections(p);
   /* [B2_MA_14 · d-18] 식사 칩 = «식사 · 예식 후 식사»(줄임 «애프터» 금지) · 공개 있음 ✓ / 사용 안 함 / 공개한 곳 없음 / 준비 전 */
-  var items=[['내 자리 찾기',g.seat],['예식 후 식사',g.dining,g.dnOff?'사용 안 함':g.dnHidden?'공개한 곳 없음':g.dnPend?'장소 미정':'준비 전']];   // 오시는 길·드레스코드 섹션 폐지(2026-07-17) — 칩도 함께 제거
+  var items=[['내 자리 찾기',g.seat],['예식 후 식사',g.dining,!DINE_OPEN?'장소가 확정되면 열려요':g.dnOff?'사용 안 함':g.dnHidden?'공개한 곳 없음':g.dnPend?'장소 미정':'준비 전']];   // ★[VENUE_TBD_1218 CEO 23:40 B] 장소 확정 전 닫힘 한 줄   // 오시는 길·드레스코드 섹션 폐지(2026-07-17) — 칩도 함께 제거
   // ★'라이브 중계' 칩 재추가 금지 — 2026-07-18 사용자 지시로 제거(라이브는 온라인 청첩장·모바일 참석 QR 경로 전담 · 하객 안내는 식사·자리 전용. 페이지 쪽 라이브 섹션은 07-17에 이미 제거됨)
   return '<div class="gd-chips">'+items.map(function(it){ return '<span class="gd-chip'+(it[1]?' on':'')+'">'+(it[1]?'✓ ':'')+it[0]+(it[1]?'':' · '+(it[2]||'비어 있음'))+'</span>'; }).join('')+'</div>';
 }
@@ -14595,13 +14597,13 @@ function _dineSlot(wt){
   /* ★[DN_ORIGIN_ALL_1102 GPT 2라운드 04] 예식 시각이 있는 세 갈래에도 «어디서부터»를 — 목록 아래 각주를 뺀 뒤([DN_ONE_CAUTION_1102]) 이 갈래엔 출발점이 없었다 */
   /* [DN_CLOCK_SAY 2026-09-26 · 점검 L5 clock24 · 사장님 결정 ②] 도착 시각은 말하는 꼴(«11시 50분» · «3시» · «6시 10분») — 앞말(오전 · 오후 · 저녁 예식)이 이미 때를 말한다.
        바로 아래 예약 시간 칸의 예시(«오후 1시 30분»)와 같은 꼴이다. 숫자는 _DN_ARR 한 곳(★[EARLY_EAT_OWNER_1115] 하객 도착 기준 11:00 · 14:20 · 17:40 · 옛 11:50 · 15:00 · 18:10). */
-  if(wt==='10:00') return {lead:'오전 예식이라 하객은 11시쯤부터 식당에 도착해요. 차로 걸리는 시간은 고양 향동 스튜디오 출발 기준이에요.'};   // [B2_K35 2026-11-06 대본 판정] 근거 없는 두 단정(오전 «모든 정찬 식당이 여유로운 시간대» · 저녁 «정찬 코스 만족도 최고»)만 덜고 도착 기준은 그대로
-  if(wt==='13:20') return {lead:'오후 예식은 하객이 2시 20분쯤부터 도착해 식사가 식당 브레이크 타임에 걸리기 쉬워요. 브레이크 없는 곳, 또는 여유로운 카페·브런치 파티가 잘 맞아요. 차로 걸리는 시간은 고양 향동 스튜디오 출발 기준이에요.'};
-  if(wt==='16:40') return {lead:'저녁 예식이라 하객은 5시 40분쯤부터 식당에 도착해요. 차로 걸리는 시간은 고양 향동 스튜디오 출발 기준이에요.'};   // [B2_K35]
+  if(wt==='10:00') return {lead:'오전 예식이라 하객은 11시쯤부터 식당에 도착해요. 차로 걸리는 시간은 스튜디오 출발 기준이에요.'};   // [B2_K35 2026-11-06 대본 판정] 근거 없는 두 단정(오전 «모든 정찬 식당이 여유로운 시간대» · 저녁 «정찬 코스 만족도 최고»)만 덜고 도착 기준은 그대로
+  if(wt==='13:20') return {lead:'오후 예식은 하객이 2시 20분쯤부터 도착해 식사가 식당 브레이크 타임에 걸리기 쉬워요. 브레이크 없는 곳, 또는 여유로운 카페·브런치 파티가 잘 맞아요. 차로 걸리는 시간은 스튜디오 출발 기준이에요.'};
+  if(wt==='16:40') return {lead:'저녁 예식이라 하객은 5시 40분쯤부터 식당에 도착해요. 차로 걸리는 시간은 스튜디오 출발 기준이에요.'};   // [B2_K35]
   /* [DN_TRUE_COPY] 2026-09-26 사장님 결정 ⑰ · «직접 검증해 둔»은 검증한 곳(v:true)이 있을 때만 쓴다 — 지금 80곳이 전부 미검증이라
      머리 제목도 «검증» 대신 «추천»으로 바뀌는데(_dnVerifiedN) 이 줄만 «검증»이라고 말하고 있었다(책임질 수 없는 안심). */
   var _vN=0; for(var _i=0;_i<DINE_DB.length;_i++){ if(DINE_DB[_i].v) _vN++; }
-  return {lead:'고양 향동 스튜디오 기준으로, 예식 시간대에 맞춰 디렉터가 '+(_vN>0?'직접 검증해 둔':'추천하는')+' 연계 식당 · 카페예요.'};   /* ★[DINE_ORIGIN] 기준점은 리드 줄(큰 글씨)에 둔다 — 각주에만 두면 축소해서 볼 때 안 읽힌다 */
+  return {lead:'스튜디오 기준으로, 예식 시간대에 맞춰 디렉터가 '+(_vN>0?'직접 검증해 둔':'추천하는')+' 연계 식당 · 카페예요.'};   /* ★[DINE_ORIGIN] 기준점은 리드 줄(큰 글씨)에 둔다 — 각주에만 두면 축소해서 볼 때 안 읽힌다 */
 }
 // [다이닝 v1] 구조화 식당 DB(DINE_DB)는 assets/dining-data.js 로 옮겼다 [DINE_DATA_NI16] — 이 파일 머리에서 먼저 읽는다(관리자 «당일 콘솔»과 같은 원천)
 var _DN_PRICE={low:'~2만',mid:'2~5만',high:'5만+'};
