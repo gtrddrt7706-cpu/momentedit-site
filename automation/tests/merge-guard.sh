@@ -8370,6 +8370,9 @@ chk 'GW10M_MEAL_1205' assets/ritual-cue.js 3   # ★346 · 347 · 348 10분 전 
 chk 'GW10M_MEAL_1205' scripts/audit/narr-words.mjs 1   # 346 ~ 348 W2 «자리에 앉아» 허용 한 줄
 chk 'GW10M_MEAL_1205' scripts/audit/open-course.mjs 1
 chk 'GW10M_MEAL_1205' scripts/audit/pv-lead-k3.mjs 2
+chk 'NARR_ENG8_1218' scripts/audit/pv-lead-k3.mjs 1   # ★[NARR_ENG8_1218] CEO 12/15 19:49 ③ 엔진 고른 판 — 299 · 304 · 345 · 349 머리 «잠시 안내 말씀드립니다.» · 316 새 글 · 되돌리면 빨강
+chk 'notice: gw(.잠시 안내 말씀드립니다.)' assets/ritual-cue.js 1
+chk 'NARR_ENG8_1218' assets/ritual-cue.js 3
 # ★[J177_268_NEW_1201] 268 신부 아버님 기본 말투만 새 글(3안) · 다른 갈래 틀 그대로
 chk 'J177_268_NEW_1201' assets/ritual-cue.js 1
 chk "narr-declare-in-friend-bdad'\] = '다음은 성혼선언입니다. 두 사람이 부부가 되었음을, 오늘은 신부 아버님의 목소리로 선언해 주시겠습니다.';" assets/ritual-cue.js 1
