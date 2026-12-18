@@ -23979,8 +23979,8 @@ chk '카드 결제와 계좌 이체 모두 가능해요' api/_kb.js 1           
 chk '카드 결제와 계좌 이체 모두 가능해요' assets/advisor-kb.js 2
 nochk '계좌이체로만' assets/advisor-kb.js
 nochk '계좌이체만 가능' api/_kb.js
-chk '계약서의 시기별 기준을 따르고, 정확한 금액은 상담에서 확인해 드려요' api/_kb.js 1   # [H4_REFUND] 금액 · 요율 직접 말하지 않음
-chk '계약서의 시기별 기준을 따르고, 정확한 금액은 상담에서 확인해 드려요' assets/advisor-kb.js 1
+nochk '정확한 금액은 상담에서 확인해 드려요' api/_kb.js   # [H4_REFUND] → [ADVISOR_FIX3_1218] CEO 23:04 ③ 약속 걷음   # [H4_REFUND] 금액 · 요율 직접 말하지 않음
+nochk '정확한 금액은 상담에서 확인해 드려요' assets/advisor-kb.js   # [H4_REFUND] → [ADVISOR_FIX3_1218] CEO 23:04 ③ 약속 걷음
 nochk '상세 주소와 주차는 상담 때 안내해 드려요' assets/advisor-kb.js   # [H4_ADDR] → [ADVISOR_HANDOFF_LIST_1218] CEO 22:40 A3 «아직 정해지지 않았어요 · 정해지면 사이트에 안내»
 chk '아이도 자리를 쓰면 35명에 포함돼요' assets/advisor-kb.js 1                    # [H4_KIDS]
 chk '계약하시면 예약금은 전액 계약금으로 들어가고, 계약하지 않으시면 입어 보신 벌수만큼 벌당 5만 원을 빼고 돌려드려요.' assets/advisor-kb.js 1      # [H4_FIT · H4_FIT_WORD_1204 CEO 19:23] 규칙 그대로 · 말만 정확하게
@@ -26589,8 +26589,8 @@ chk 'ADVISOR_NO_HANDOFF_1218' api/advisor.js 2
 chk 'ADVISOR_NO_HANDOFF_1218' api/_kb.js 2
 chk 'ADVISOR_NO_HANDOFF_1218' index.html 2
 chk 'ADVISOR_NO_HANDOFF_1218' scripts/audit/kb-cross-truth.mjs 6
-chk '«두 분 날짜에 맞춘 금액은 계약서 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.» 이 글 하나만' api/advisor.js 1
-chk '«두 분 날짜에 맞춘 금액은 계약서 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.» 이 글 하나만' api/_kb.js 1
+chk '«두 분 날짜에 맞춘 금액은 계약서 제7조 · 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.» 이 글 하나만' api/advisor.js 1
+chk '«두 분 날짜에 맞춘 금액은 계약서 제7조 · 제9조 기준으로 정해져요. 기준 표는 홈 ‘자주 묻는 질문’에서 보실 수 있어요.» 이 글 하나만' api/_kb.js 1
 chk '★연결 안내 문장 금지(아래 모든 규칙보다 먼저 지킵니다' api/advisor.js 1
 nochk 'else if(j.escalate) showEscalation' index.html   # 홈 답 끝 연결 카드 되살리지 말 것
 nochk 'if(node.escalate){ showEscalation' index.html
@@ -26632,3 +26632,10 @@ chk 'ADVISOR_A3_HOME_1218' api/_kb.js 3
 chk 'ADVISOR_A3_HOME_1218' assets/advisor-kb.js 1
 chk 'ADVISOR_A3_HOME_1218' scripts/audit/kb-cross-truth.mjs 2
 nochk '주차는 아직 정해지지' assets/advisor-kb.js
+# ★[ADVISOR_FIX3_1218 CEO 23:04 «추천대로» · #2107 뒤 ⚠ 셋] ① 휠체어 시설 미정 글을 맨 앞(단정 X) ② 취소 · 환불 금액 = 제7조 · 제9조(위약금만 제9조) ③ 칩 «정확한 금액은 상담에서» 걷음
+chk 'ADVISOR_FIX3_1218' api/advisor.js 1
+chk 'ADVISOR_FIX3_1218' api/_kb.js 3
+chk 'ADVISOR_FIX3_1218' assets/advisor-kb.js 2
+chk 'ADVISOR_FIX3_1218' scripts/audit/kb-cross-truth.mjs 1
+chk "answer: '휠체어·엘리베이터 같은 시설 세부 사항은 아직 정해지지 않았어요. 양가 어르신을" assets/advisor-kb.js 1
+chk '질문에 «위약금»이라는 말이 있을 때만 «계약서 제9조 기준으로»' api/advisor.js 1
