@@ -260,7 +260,6 @@
      429 몰림 1 · 업체 401·402·403 → 2 · 503 꺼짐(키 없음) 3 · 502 업체 실패 4(업체 HTTP 번호를 함께) · 500 서버 9 · 400 질문 0 ·
      기다리다 멈춤 5 · 연결 끊김 6 · 답이 JSON 이 아님(베르셀 504 · 함수 오류 화면) 7. index.html 위젯 · schedule.html 날짜 확인과 같은 표다 */
   function aiN(e) { return (e && e.name === 'AbortError') ? 5 : (e && e.name === 'SyntaxError') ? 7 : (e && e.name === 'TypeError' && /Failed to fetch|Load failed|Network ?Error|network connection|Internet connection/i.test(String(e.message || ''))) ? 6 : 0; }   // [ERR_N_HONEST] 6 은 fetch 가 연결을 못 한 글일 때만 · 그 밖의 스크립트 예외는 0
-  var AI_SCREEN = '화면 오류예요 · 새로 고쳐 주세요';   // [ERR_N_HONEST] 0 은 서버 400(«질문을 읽지 못했어요»)과 말이 다르다 — 화면 쪽 예외
   function aiCode(st, j, e) {
     if (e) return 'A' + aiN(e);
     if (!j) return 'A7' + (st && st !== 200 ? ' · ' + st : '');
@@ -285,7 +284,7 @@
   // ── 에스컬레이션: 답 못 푸는 경우 중간 버튼 없이 바로 카톡 상담 연결(showEscalation)을 띄운다(2026-07-05 사용자 지시) ──
   /* ★★[ERR_CODE_PAGES · HANDOFF_TRUTH 2026-10-07] 종전엔 /api/handoff 를 던져 두기만 하고 답을 안 기다린 채 «디렉터에게 바로 전달했어요»라 했다 —
      몰림(429) · 꺼짐(503) · 업체 실패(502) · 연결 끊김 · 서버의 delivered:false(관리자 시트에 못 넣음)에도 같은 말이었다.
-     이제 답을 기다려 전달됐을 때만 «전달했어요» · 아니면 «자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요 (코드 A#)».
+     이제 답을 기다려 전달됐을 때만 «전달했어요» · 아니면 «자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요»(코드는 콘솔 · HANDOFF_NO_CODE_1219).
      답을 못 받은 것(5 늦음 · 7 깨짐)은 «결과 모름»이라 «전달됐는지 확인하지 못했어요»로 말한다(서버는 이미 넣었을 수 있다) */
   var handoffP = null;
   function doHandoff() {
@@ -345,7 +344,9 @@
           : '디렉터에게 바로 전달했어요. 카카오톡으로 이어서 상담하실 수 있어요.');
         return;
       }
-      t.innerHTML = codeHtml((r.unsure ? '전달됐는지 확인하지 못했어요' : '자동 전달이 안 됐어요') + ' · ' + (ki.mail ? '이메일로' : '카카오톡으로') + ' 남겨 주세요 (코드 ' + r.code + ')');   // [ERR_CODE_GLUE]
+      /* ★[HANDOFF_NO_CODE_1219 CEO 00:58 «넘김 폼도 ㋮ 기준»] 손님 글에 코드 없음 · 까닭은 콘솔(SCHED_FAIL_ONE_1219 · ADVISOR_RETRY_1218 과 같은 길) */
+      try { console.warn('[advisor] handoff fail', r.code); } catch (e) {}
+      t.textContent = (r.unsure ? '전달됐는지 확인하지 못했어요' : '자동 전달이 안 됐어요') + ' · ' + (ki.mail ? '이메일로' : '카카오톡으로') + ' 남겨 주세요';
     });
     });
     box.appendChild(t);
