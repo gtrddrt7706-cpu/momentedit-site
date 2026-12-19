@@ -97,7 +97,7 @@ try {
     ok('⑦ 이어서 → 멈춤 풀림 · 같은 자리(다음으로 안 넘어감)', !s.xoOpen && !s.paused && s.cur === before.cur, { s, before: before.cur });
     /* ⑦-2 조용히 선 자리에서 멈춤 → 이어서 = 그대로 선다(저절로 다음을 내지 않는다 · 고객 미리 듣기와 다름) */
     await c.p.evaluate(() => window.__conGoto(6)); await c.p.waitForTimeout(200); await c.p.click('#bEmg'); await c.p.click('#xoPz'); await c.p.waitForTimeout(300); await c.p.click('#xoPGo'); await c.p.waitForTimeout(600); s = await E(c.p);
-    ok('⑦ 조용히 선 자리(6 대기)에서 멈춤 → 이어서 — 여전히 조용히(5 끝남 · 6 대기 · 안 나감)', !s.paused && s.cur === 5 && s.arrive === 6 && s.phase === 'done', s);
+    ok('⑦ 조용히 선 자리(6 대기)에서 멈춤 → 이어서 — 여전히 조용히(5 끝남 · 6 대기 · 안 나감) · 아래 알림 «이어서 · 다음은 GO 로»([UNPAUSE_GO_TOAST_1219])', !s.paused && s.cur === 5 && s.arrive === 6 && s.phase === 'done' && /이어서 · 다음은 GO 로/.test(s.toast), s);
     /* ⑧ 소리가 안 나요 */
     await c.p.click('#bEmg'); await c.p.click('#xoSnd'); await c.p.waitForTimeout(200);
     const sv = await c.p.evaluate(() => ({ t: document.querySelector('#xoSTxt').textContent, emg: !document.querySelector('#xoSEmg').hidden, n2: document.querySelector('#xoSNext2').textContent, sub: document.querySelector('#xoSndT').textContent }));

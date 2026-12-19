@@ -26861,3 +26861,8 @@ chk '^var TONE_PK = 0.19;' console.html 1
 chk 'gn.gain.exponentialRampToValueAtTime(TONE_PK, t + 0.04); gn.gain.setValueAtTime(TONE_PK, t + 0.8);' console.html 1
 nochk 'gn.gain.exponentialRampToValueAtTime(0.35, t + 0.04)' console.html 0
 chk '<p class="dnote">이 크기가 말소리 크기예요 · 앰프는 이걸로 맞춰요</p>' console.html 1
+# [UNPAUSE_GO_TOAST_1219 6-0 23:24] 진행자 화면 · 멈춤을 풀어도 저절로 안 나가는 자리면 아래 알림 «이어서 · 다음은 GO 로» (실행 검사 con-emg-menu ⑦-2)
+chk "toast('이어서 · 다음은 GO 로');" console.html 1
+# [STALL_TXT_HOLD_1219 3-0 · 0-E 23:22] 멈춘 줄 안내 — 뒤로가 2초 길게 누르기가 되어 «[뒤로]를 길게 누른 뒤»
+chk '연결을 확인하고 \[뒤로\]를 길게 누른 뒤 다시 누르면 이 줄을 처음부터 내보내요' console.html 1
+nochk '연결을 확인하고 \[뒤로\] 뒤 다시 누르면' console.html 0

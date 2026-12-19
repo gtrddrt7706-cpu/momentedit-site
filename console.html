@@ -2272,7 +2272,7 @@ function clearT(){ timers.forEach(clearTimeout); timers = []; LATER = []; stopPr
 /* ★[B2_NA_63 2026-11-06 2차 묶음] 미리듣기 멈춤 · 이어듣기 — 걸어 둔 순서 타이머(later)를 «남은 시간»과 함께 적어 두었다가 이어 들을 때 그만큼만 다시 건다(쉼 · 음악 전환 · 사람 카드) */
 var LATER = [], HELD_LATER = null, HELD_SETTLE = null;
 function later(fn, ms){ var o = { fn: fn, at: Date.now() + ms }; var t = setTimeout(function(){ LATER = (LATER || []).filter(function(x){ return x !== o; }); fn(); }, ms); o.t = t; (LATER = LATER || []).push(o); timers.push(t); return t; }
-/* [CON_STALL] 멈춘 줄 — 자동 진행을 세우고(phase done · 다음 순서로 저절로 가지 않는다) 디렉터 칸에 할 일 한 줄. [뒤로] → 다시 누름이 그 줄을 처음부터 다시 낸다 */
+/* [CON_STALL] 멈춘 줄 — 자동 진행을 세우고(phase done · 다음 순서로 저절로 가지 않는다) 디렉터 칸에 할 일 한 줄. [뒤로] 길게([BACK_HOLD_1219] · [STALL_TXT_HOLD_1219]) → 다시 누름이 그 줄을 처음부터 다시 낸다 */
 var STALL = -1;
 /* ★[B2_NA_12 2026-11-06 BATCH2 나12] 현장 콘솔 — 소리를 못 받음 · 0초에서 멈춤 · 재생 실패도 «다 나갔다»로 치지 않고 그 줄에서 선다(까닭 한 줄) · 실제로 끝까지 흐른 증거(ended · 끝 1초 안)만 다음으로 */
 var STALL_WHY = '';
@@ -2315,6 +2315,7 @@ function conStall(){ STALL = cur; phase = 'done'; var why = arguments[0] || ''; 
 function conMark(i){ if (GUEST) return; conPosPut(i); try { var c = R && R.cues[i]; if (c) sessionStorage.setItem('me_con_at', JSON.stringify({ q: location.search, i: i, n: String(c.name || ''), at: Date.now() })); } catch (e) {} }
 function conMarkOff(){ try { sessionStorage.removeItem('me_con_at'); } catch (e) {} try { var _k = conPosKey(); if (_k) localStorage.removeItem(_k); } catch (e) {} }   // [RESUME_DAY_1219] 끝 · 나가기 = 이어서 기록도 지운다
 /* ★[RESUME_DAY_1219 B5] 기기가 꺼져도 다시 열면 «이어서» — 이 기기 localStorage · 12시간 · 오늘 날짜 · 같은 식순 판(sHash) · 서버로 자리를 맞추지 않는다 */
+/* [RESUME_DAY_1219] ★연습 모드(B13)가 생기면 이 열쇠는 빈 값 — 아침 리허설 자리가 예식 «이어서»로 남지 않게(0-E 12/19 23:23 나중 줄) */
 function conPosKey(){ var rf = QS.get('rf') || ''; return (!GUEST && MODE === 'console' && rf) ? 'me_con_pos_' + rf : ''; }
 function conSh(){ try { return window.RitePack ? String(RitePack.sHash(S)) : segCk(); } catch (e) { return ''; } }
 function conPosPut(i){ var k = conPosKey(), c = R && R.cues[i]; if (!k || !c) return; try { localStorage.setItem(k, JSON.stringify({ i: i, n: String(c.name || '').slice(0, 40), t: R.cues.length, at: Date.now(), d: dayYmd(), h: conSh() })); } catch (e) {} }
@@ -2679,7 +2680,7 @@ function setPaused(on){
     if (bgmWas) { BED.el.forEach(function(e, k){ if (bgmWas[k]) { try { var pp = e.play(); if (pp && pp.catch) pp.catch(function(){}); } catch (x) {} } }); }
     var _ro = BED.reopen; BED.reopen = null; if (_ro && BED.mode !== 'off') { BED.onFail = _ro.ofl || null; BED.bkNow = _ro.bk; bedPlay(_ro.sid, _ro.xf, _ro.at); BED.bkNow = null; BED.onFail = null; }   /* [PAUSE_REOPEN_1115] */
     if (BED.hushK > -1) { clearTimeout(BED.hushT); BED.hushT = setTimeout(bedUnhush, BED_OPEN_MS * 2 + 600); }
-    var hl = HELD_LATER || [], hs = HELD_SETTLE; HELD_LATER = null; HELD_SETTLE = null;
+    var hl = HELD_LATER || [], hs = HELD_SETTLE, _stood = false; HELD_LATER = null; HELD_SETTLE = null;
     var reLater = function(){ hl.forEach(function(h){ later(h.fn, h.left); }); };   // [B2_NA_63] 남은 시간만 · 한 번
     if (hs) { reLater(); hs(); render(); return; }   // [B2_NA_63] 멈춤 중에 끝난 소리 — 이제 한 번 마무리한다
     var live = !!aNarr._live && aNarr._livePg === aNarr._pg && !!aNarr.getAttribute('src') && !aNarr.ended;
@@ -2691,7 +2692,9 @@ function setPaused(on){
     } else if (progS && progS.el != null && progS.el < progS.sec) {
       runProg(progS.sec, progS.done, progS.el); reLater();
     } else if (hl.length) { progS = null; reLater(); }   // [B2_NA_63] 쉼 · 음악 전환 중이었으면 남은 시간 뒤에 그 일이 다음으로 넘긴다
-    else { progS = null; if (GUEST || MODE === 'preview') advance(); }   // ★[EMG_MENU_1219] 진행자의 «잠시 멈춤 → 이어서»는 다음 순서로 넘기지 않는다(기다리던 자리면 그대로 선다)
+    else { progS = null; if (GUEST || MODE === 'preview') advance(); else _stood = true; }   // ★[EMG_MENU_1219] 진행자의 «잠시 멈춤 → 이어서»는 다음 순서로 넘기지 않는다(기다리던 자리면 그대로 선다)
+    /* ★[UNPAUSE_GO_TOAST_1219 6-0 23:24] 진행자 화면 · 멈춤을 풀어도 저절로 안 나가는 자리(끝난 순서에 섬 · 손 대기)면 한 줄 — 단추 글은 그대로 · 번호는 안 넣음 */
+    if (!GUEST && MODE !== 'preview' && phase === 'done' && (_stood || (typeof MAN_HOLD !== 'undefined' && MAN_HOLD))) toast('이어서 · 다음은 GO 로');
   }
   render();
 }
@@ -2923,7 +2926,7 @@ function render(){
   var htxt = (phase === 'live') ? dirTxt(c.note) : (hintOf(c) || dirTxt(c.note));   // [DIR_TXT_PLAIN_1215]   // [B2_NA_16]
   /* ★[RESCUE_REPLAY_1016 라운드 6] «재생 안 됨»으로 미룬 순서가 있으면 사진 시간 첫 큐에서 한 줄 — 고객 화면 안심 «사진 시간에 다시 틀어 드려요»(식전 영상 · 준비한 순서)의 짝 */
   if (RESCUED.length && (c.slug === 'narr-close' || /^narr-photo-pre|^narr-closing/.test(c.slug || '') || c.slug === 'end-0-photo'))   /* [CLOSING_LINE_1031] 새 코스는 마무리 멘트 */   /* [END_FLOW_1030] */ htxt = '미룬 순서 · ' + RESCUED.join(' · ') + ' · 사진 시간에 다시 틀어 주세요' + (htxt ? ' / ' + htxt : '');
-  if (STALL === cur && phase === 'done') htxt = '소리가 중간에 멈췄어요 · 연결을 확인하고 [뒤로] 뒤 다시 누르면 이 줄을 처음부터 내보내요' + (htxt ? ' / ' + htxt : '');   // [CON_STALL]
+  if (STALL === cur && phase === 'done') htxt = '소리가 중간에 멈췄어요 · 연결을 확인하고 [뒤로]를 길게 누른 뒤 다시 누르면 이 줄을 처음부터 내보내요' + (htxt ? ' / ' + htxt : '');   // [CON_STALL]
   if (STALL === cur && phase === 'done' && STALL_WHY) htxt = htxt.replace('소리가 중간에 멈췄어요', STALL_WHY.replace(/\.$/, ''));   /* [B2_NA_12] 까닭별 한 줄 */
   if (!GUEST && ARRIVE >= 0 && ARRIVE === cur + 1 && phase === 'done') htxt = '소리 없이 섰어요 · 아직 아무것도 안 나갔어요' + (htxt ? ' / ' + htxt : '');   // [SHEET_SILENT_1219 · BACK_HOLD_1219]
   h.hidden = !htxt; h.textContent = htxt;

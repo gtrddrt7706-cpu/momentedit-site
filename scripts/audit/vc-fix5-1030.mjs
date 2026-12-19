@@ -125,7 +125,7 @@ const CS = fs.readFileSync(path.join(ROOT, 'console.html'), 'utf8');
   const b = brk(CS, [["    if (!GUEST && MODE !== 'preview' && left > 1) {", '    if (false) {']]); r = b ? run10(b, false) : null;
   ok('깨 보기 ⑩ — 옛 꼴이면 빨강', !!r && r.cb === true, r);
   ok('⑩ [CON_STALL] 입장 장면(Web Audio)도 소리 장치가 멈춰 있었으면 다 나간 것으로 치지 않는다', CS.includes("later(function(){ if (ESD.run === run && a.state !== 'running') { conStall(); return; } if (!ESD.run || ESD.run === run) done(); }"));
-  ok('⑩ [CON_STALL] 멈춘 줄엔 디렉터 칸에 할 일 한 줄([뒤로] 뒤 다시 누르면 처음부터)', /if \(STALL === cur && phase === 'done'\) htxt = '소리가 중간에 멈췄어요 · 연결을 확인하고 \[뒤로\] 뒤 다시 누르면 이 줄을 처음부터 내보내요'/.test(CS)); }
+  ok('⑩ [CON_STALL] 멈춘 줄엔 디렉터 칸에 할 일 한 줄([뒤로]를 길게 누른 뒤 다시 누르면 처음부터 · [STALL_TXT_HOLD_1219])', /if \(STALL === cur && phase === 'done'\) htxt = '소리가 중간에 멈췄어요 · 연결을 확인하고 \[뒤로\]를 길게 누른 뒤 다시 누르면 이 줄을 처음부터 내보내요'/.test(CS)); }
 { /* ⑪ CON_RELOAD_GUARD */
   const reg = lineIn(CS, /window\.addEventListener\('beforeunload'[^\n]*/); let h = null;
   const sb = { window: { addEventListener: (t, f) => { if (t === 'beforeunload') h = f; } }, GUEST: false, R: { cues: [1, 2, 3] }, cur: 1, phase: 'live', $: () => ({ classList: { contains: () => true } }) };
