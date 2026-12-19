@@ -1418,8 +1418,8 @@ chk '드레스 시착 +1벌 · 보정 셀렉트 +10장, 오픈 뒤' assets/advis
 nochk '보정 셀렉트 +10장(약 35만 원 상당)' assets/advisor-kb.js
 # DAYWEAR_HOLD_1205 (CEO 15:59 · 대표님 정하기 전 임시): AI 상담은 당일 드레스 벌 수 · 추가 비용을 숫자로 말하지 않는다 · 시착과 섞지 않는다
 chk 'DAYWEAR_HOLD_1205' api/_kb.js 1
-chk '물으면 «시그니처 예식 당일 드레스는 1벌이에요. 더 입으시는 건 상담에서 자세히 안내드려요.»' api/_kb.js 1   # [NO_PART2_1212] 당일 드레스 1벌
-chk '시그니처 예식 당일 드레스는 1벌이고, 더 입으시는 건 상담에서 자세히 안내드려요. 웨딩스냅은 착용 1벌이 포함되고, 추가 착용은 1벌당 50,000원(최대 2벌)이에요.' assets/advisor-kb.js 1   # [NO_PART2_1212]
+chk '물으면 «시그니처 예식 당일 드레스는 1벌이에요. 더 입으시는 건 아직 정해지지 않았어요.»' api/_kb.js 1   # [NO_PART2_1212] 당일 드레스 1벌
+chk '시그니처 예식 당일 드레스는 1벌이고, 더 입으시는 건 아직 정해지지 않았어요. 웨딩스냅은 착용 1벌이 포함되고, 추가 착용은 1벌당 50,000원(최대 2벌)이에요.' assets/advisor-kb.js 1   # [NO_PART2_1212]
 chk 'HOME_TAP40' index.html 1                   # 텍스트 링크 히트영역 ::before (규칙 블록)
 # ★★[FOLD_319 2026-09-06 사용자 "추천대로"] 320px 미만에서만 도는 블록.
 #   280px 에서 가로로 12px, 300px 에서 2px 이 샜다(갤럭시 폴드 커버 화면 정도).
@@ -5127,7 +5127,7 @@ chk "_pmDoneOpen, '끝난 일 '+_pmDone.length+'개 보기', '끝난 일 접기'
 chk 'PREP_MAP_LINE_1214' mypage.html 8
 chk 'PREP_MAP_LINE_1214' scripts/audit/prep-map.mjs 3
 chk "function _pmNmH(nm){ return '<span class=\"pm-nm\" data-nm=\"'+escapeHtml(nm)+'\">'+escapeHtml(nm)+'</span>'; }" mypage.html 1
-chk "var PM_TL=\['순서 마감','글 마감','순서 지남','반주 음원','영상 없음','확인 필요','다시 확정','지남'\];" mypage.html 1   # 3-1 01:47 · 3-0 (가) 손님 할 일 신호 둘
+chk "var PM_TL=\['순서 마감','글 마감','순서 지남','반주 음원','영상 없음','확인 필요','다시 확정','지남','장소가 확정되면 열려요'\];" mypage.html 1   # 3-1 01:47 · 3-0 (가) 손님 할 일 신호 둘
 chk "var _prepHtml=_pmVis.map(_pmH).join('')+(_pmCfStale?_pmCfRowH:'')" mypage.html 1   # 다시 확정이면 확인서 줄은 보이는 줄
 chk "else if(r.late || r.vis || (l!=null && l<=7)) _pmVis.push(r);" mypage.html 1   # 영상 확인 필요면 보이는 줄
 chk '.pm-tl-do{color:var(--text)}' mypage.html 1
@@ -26654,6 +26654,12 @@ chk 'REC_13_1219' api/_kb.js 1
 chk 'REC_13_1219' assets/advisor-kb.js 1
 chk 'REC_13_1219' scripts/audit/kb-cross-truth.mjs 4
 nochk '녹화본은 따로 제공하지 않고' assets/advisor-kb.js
+# ★[TIDY_1219 3-0 12/19] 빈 약속 · 닫힌 식사 안내 · 변경 수수료 숫자 · 준비 목록 꼬리 · 부케 소개는 거절 아님
+chk 'TIDY_1219' scripts/audit/kb-cross-truth.mjs 6
+chk 'TIDY_1219' mypage.html 1
+chk 'TIDY_1219' api/advisor.js 1
+nochk '상담에서 자세히 안내드려요' assets/advisor-kb.js
+nochk '모바일청첩장·예식 후 식사 안내까지' index.html
 # ★[ADV_NO_INNER_1219 · DINE_TBD_1219 · HANDOFF_NO_CODE_1219 CEO 00:58] 안쪽 이름 손님 글 금지(규칙 + 출력 거르기) · 식사 장소 말 빼기 · 상담원 연결 실패 글 코드 없음
 chk '    text = innerClean(text);' api/advisor.js 1
 chk 'ADV_NO_INNER_1219' scripts/audit/kb-cross-truth.mjs 3
