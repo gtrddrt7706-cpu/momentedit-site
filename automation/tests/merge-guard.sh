@@ -25667,6 +25667,12 @@ chk 'if (fresh && CLIPS' assets/rite-pack.js 1
 chk 'RPK_REATTACH_1219' scripts/audit/rite-pack.mjs 1
 # ★[RPK_DAY_OWN_1219 6-0 23:17] 당일 첫 화면 «꼭» 셋째 줄 «두 분 목소리(· 입장 곡)» 브라우저 검사 — rite-pack.mjs --day
 chk 'RPK_DAY_OWN_1219' scripts/audit/rite-pack.mjs 1
+# ★[RPK_GAP_ROWS_1219 콘솔 회의 A5 · CEO 21:24 «진행»] 빠진 소리마다 «무엇 · 대신 무엇» 줄(rpkGapRows) · «시작» 뒤 «빠진 소리 n곳 · 대신 길로» 알림 삭제(되살리기 금지) — rite-pack.mjs --gap
+chk 'RPK_GAP_ROWS_1219' console.html 3
+chk 'function rpkGapRows()' console.html 1
+nochk "toast('빠진 소리 " console.html 0
+nochk 'rpkGoGuard' console.html 0
+chk 'RPK_GAP_ROWS_1219' scripts/audit/rite-pack.mjs 2
 # ★[CON_TSTART_AUTO_1215 2026-12-15 CEO 18:57 «콘솔 자동 연동 ①»] 개식 시각을 관리 정보 예식 시간(계약정보 weddingTime → 임시고정 자리)으로 자동 채움 · 칸이 비었을 때만 · «비우기» 뒤 안 덮음 · 고객 미리 듣기 안 함
 chk 'CON_TSTART_AUTO_1215' console.html 1
 chk 'if (GUEST || MODE === .preview. || !code) return;' console.html 1

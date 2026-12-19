@@ -3690,15 +3690,20 @@ function rpkFresh(){ if (navigator.onLine === false || cur >= 0) return Promise.
         return n && RPK.m ? RitePack.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return /^n\|/.test(k); }).map(function(k){ return RitePack.get(k).then(function(x){ return { key: k, tag: x && x.tag, bytes: x && x.bytes }; }); })); })
           .then(function(recs){ RPK.m = Object.assign({}, RPK.m, { nVer: RitePack.narrVer(recs) }); return RitePack.putManifest(rpkCk(), RPK.m); }).then(function(){ return n; }) : n; }); }, function(){ return 0; }); }
 function rpkHave(){ if (RPK.hv && !RPK.dirty) return Promise.resolve(RPK.hv); return RitePack.keys().then(function(ks){ var h = {}; ks.forEach(function(k){ h[k] = 1; }); RPK.hv = h; RPK.dirty = false; return h; }, function(){ return {}; }); }   // [RPK_LIGHT_1130] 팩이 바뀐 뒤(받기 · 새 판 · 물리기)에만 다시 센다
+/* ★[RPK_GAP_ROWS_1219 A5 · 6-0 1-6 · 6-4 #7 · 2-0 #10] 빠진 소리마다 «무엇 · 대신 무엇» 한 줄 — 6-3 dayRows 가 첫 화면 «있으면 좋음»에 붙인다(줄 = { k, lab, must:false, ok:false, n })
+     종전엔 «시작» 뒤 알림 «빠진 소리 n곳 · 대신 길로» 하나였다 — 무엇이 빠졌는지 몰랐고 폰에서 음악 막대를 덮었다 · 팩 · 나레이션 · 비상 곡 · 배경 음악은 첫 화면 제 줄이 이미 말한다(여기 안 넣음) */
+function rpkGapRows(){ var L = [], add = function(k, lab, n){ L.push({ k: 'gap-' + k, lab: lab, must: false, ok: false, n: n }); };
+  try { rfKeys().forEach(function(k){ if (RF_ST[k] && RF_ST[k] !== 'ok' && RF_ST[k] !== 'busy' && RF_ST[k] !== 'look') { if (typeof rfDnIs === 'function' && rfDnIs(k)) add(k, RF_LAB[k] || k, RF_DN_OFF + ' 나가요'); else add(k, '두 분 목소리 · ' + (RF_LAB[k] || k), '나레이션으로 나가요'); } }); } catch (e) {}   // [RF_DN_1204] 이름판 받기 실패
+  try { if (esdWant() && ESD.st && ESD.st !== 'ok' && ESD.st !== 'busy') add('entry', '입장 곡', '본식 피아노로 나가요');
+    if (esdWant() && ESD.mr && ESD.mr.st === 'fail') add('mr', '입장 곡 반주', '그 자리에서 모노로 만들어요');   /* [MR_ROW_NAME_1130] 이름 = «멘트 나올 때 · 모노»(#2054 · 옛 «잔잔하게») */
+    if (typeof SMR_ON !== 'undefined' && SMR_ON && SMR.st && SMR.st !== 'ok' && SMR.st !== 'busy') add('smr', '축가 반주', '디렉터가 따로 틀어요'); } catch (e) {}
+  return L; }
 /* ③ 빠진 것 — 지금 식순 기준 · 받는 중인 줄은 세지 않는다(그 기다림은 종전 시작 잠금이 맡는다) */
 function rpkMissing(h){ var out = [], N = rpkNeedN(), nm = N.filter(function(it){ return !h[it.key]; });
   if (!RPK.m) out.push(RitePack.line(null));
   else if (nm.length) out.push('나레이션 ' + nm.length + '개 · 팩에 없음');
-  rfKeys().forEach(function(k){ if (RF_ST[k] && RF_ST[k] !== 'ok' && RF_ST[k] !== 'busy' && RF_ST[k] !== 'look') out.push(typeof rfDnIs === 'function' && rfDnIs(k) ? RF_LAB[k] + ' · ' + RF_DN_OFF + ' 나가요' : '두 분 목소리 · ' + (RF_LAB[k] || k) + ' · 나레이션으로 나가요'); });   // [RF_DN_1204] 이름판 받기 실패
   if (RPK.m) { var xm = RPK_XS.filter(function(u){ return !h[rpkXKey(u)]; }).length; if (xm) out.push('비상 곡 ' + xm + '개 · 팩에 없음'); }   // [RPK_EMG_1215]
-  if (esdWant() && ESD.st && ESD.st !== 'ok' && ESD.st !== 'busy') out.push('입장 곡 · 본식 피아노로 나가요');
-  if (esdWant() && ESD.mr && ESD.mr.st === 'fail') out.push('입장 곡 반주 · 그 자리에서 모노로 만들어요');   /* [MR_ROW_NAME_1130] 이름 = «멘트 나올 때 · 모노»(#2054 · 옛 «잔잔하게») */
-  if (typeof SMR_ON !== 'undefined' && SMR_ON && SMR.st && SMR.st !== 'ok' && SMR.st !== 'busy') out.push('축가 반주 · 디렉터가 따로 틀어요');
+  rpkGapRows().forEach(function(r){ out.push(r.lab + ' · ' + r.n); });   // [RPK_GAP_ROWS_1219] 두 분 목소리 · 입장 곡 · 반주 — 첫 화면 줄과 같은 말
   try { if (BP) { var bg = BP.SEGS.filter(function(d){ return !d.entry && segOnC(d.id) && !segPlan(d.id); }).map(function(d){ return d.nm; }); if (bg.length) out.push('배경 음악 곡 파일 없는 칸 ' + bg.length + '곳 · ' + bg.join(' · ')); } } catch (e) {}   // 칸마다 한 줄이면 길다 — 한 줄로
   return out; }
 function rpkPaint(){ var sec = $('#rpkSec'); if (!sec) return; sec.hidden = !RPK_ON; if (!RPK_ON) return;
@@ -3725,17 +3730,14 @@ function rpkGet(){ if (!RPK_ON || RPK.busy) return; RPK.busy = true; RPK.why = '
       return RitePack.putManifest(ck, m).then(function(){ RPK.m = m; }); }); })
     .then(function(){ try { if (QS.get('rf') && rfKeys().length + (esdWant() ? 1 : 0) > 0 || (typeof SMR_ON !== 'undefined' && SMR_ON)) rfAgainRun(); } catch (e) {} return rpkAttach().then(rpkXAttach); })   /* [RPK_EMG_1215] */
     .then(function(){ RPK.busy = false; RPK.dirty = true; rpkPaint(); toast('예식 팩을 받았어요'); try { if (QS.get('sw') !== '0') RitePack.swSetup(false).then(function(v){ RPK.sw = v; }); } catch (e) {} /* [RPK_SW_1215] 받기 때 화면 파일도 새로 담는다 */ }, function(){ RPK.busy = false; RPK.dirty = true; RPK.why = '받지 못했어요 (코드 ' + (navigator.onLine === false ? 'L6' : 'M4') + ')'; rpkPaint(); }); }   // ★[RPK_CODE_1130] 연결 끊김 L6 · 그 밖은 이 기기 저장(M4) — 9 는 사고번호 몫
-/* ③ «시작»을 누를 때 빠진 것이 있으면 알림 한 줄(붙잡지 않음 · 목록은 시작 전 팩 칸에 늘 보인다) — ★[RPK_ON_1212] 켜기 전엔 첫 클릭을 한 번 붙잡았는데,
-     기본 켜짐에서는 «시작» 한 번으로 바로 나가야 한다(6-0 결정 2 «막지 않음» · 콘솔 검사들이 시작 한 번을 전제로 한다) */
-function rpkGoGuard(e){ if (!RPK_ON || RPK.shown || !e.target || !e.target.closest || !e.target.closest('#go')) return; var miss = RPK.miss || []; if (!miss.length) return;
-  RPK.shown = true; setTimeout(function(){ try { toast('빠진 소리 ' + miss.length + '곳 · 대신 길로'); } catch (x) {} }, 600); }
+/* ★[RPK_GAP_ROWS_1219] «시작» 뒤 알림 «빠진 소리 n곳 · 대신 길로» 되살리기 금지 — 2026-12-19 콘솔 개선 A5(CEO 21:24 «진행»)로 삭제 · 무엇이 빠졌는지 알 수 없었고 폰에서 음악 막대를 덮었다.
+     빠진 것은 시작 전 첫 화면 줄(rpkGapRows · 팩 · 두 분 목소리 줄)과 팩 칸 «빠짐 ·» 목록이 말한다 · «시작»은 종전대로 붙잡지 않는다(6-0 결정 2 «막지 않음») */
 if (RPK_ON) { try { rpkWrap(); } catch (e) {}
   try { RitePack.swSetup(QS.get('sw') === '0').then(function(v){ RPK.sw = v; }); } catch (e) {}   // ★[RPK_SW_1215] 콘솔 화면 지키기(끊긴 채 새로 고침 · 새 탭 · 크롬 재시작에도 열림) · ?sw=0 이면 풀고 지움
-  document.addEventListener('click', rpkGoGuard, true);
   $('#rpkGet').onclick = rpkGet;
   RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach().then(rpkXAttach); })   /* [RPK_EMG_1215] */.then(function(){ rpkPaint(); return rpkFresh(); }).then(function(){ rpkPaint(); }, function(){});
   setInterval(function(){ if (cur >= 0 || RPK.busy) return; var sg = ''; try { sg = MODE + '|' + RitePack.sHash(S) + '|' + JSON.stringify(RF_ST) + '|' + ESD.st + '|' + (ESD.mr ? ESD.mr.st : '') + '|' + (typeof SMR !== 'undefined' && SMR ? SMR.st : '') + '|' + Object.keys(SEGF).length; } catch (e) {} if (sg === RPK.sig) return; RPK.sig = sg; rpkPaint(); }, 1500); }   // [RPK_LIGHT_1130] 바뀐 것이 있을 때만 다시 그린다   // 시작 전에만 다시 센다(받는 줄의 상태가 바뀌면 따라가게)
-window.__rpk = function(){ return { emg: { songs: ((typeof EMG_SONGS !== 'undefined' && EMG_SONGS) || []).map(function(x){ return String(x).slice(0, 5); }), xs: RPK_XS.length, xok: RPK.xok || 0, wait: (typeof EMG_WAIT !== 'undefined' ? String(EMG_WAIT).slice(0, 5) : ''),   /* [EMG_WAIT_PICK3_1219] 대기 멘트도 팩 blob 으로 물렸나 */ url0: (typeof EMG_SONGS !== 'undefined' && EMG_SONGS && EMG_SONGS[0]) || '' }, sw: RPK.sw || null, on: RPK_ON, m: RPK.m, miss: RPK.miss || [], busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
+window.__rpk = function(){ return { emg: { songs: ((typeof EMG_SONGS !== 'undefined' && EMG_SONGS) || []).map(function(x){ return String(x).slice(0, 5); }), xs: RPK_XS.length, xok: RPK.xok || 0, wait: (typeof EMG_WAIT !== 'undefined' ? String(EMG_WAIT).slice(0, 5) : ''),   /* [EMG_WAIT_PICK3_1219] 대기 멘트도 팩 blob 으로 물렸나 */ url0: (typeof EMG_SONGS !== 'undefined' && EMG_SONGS && EMG_SONGS[0]) || '' }, sw: RPK.sw || null, on: RPK_ON, m: RPK.m, miss: RPK.miss || [], gap: rpkGapRows(), busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
 /* ★[CON_TSTART_AUTO_1215 CEO 12/15 18:57 «콘솔 자동 연동 ①»] 개식 시각을 관리 정보의 예식 시간으로 자동 채운다 — 종전엔 디렉터가 손으로 넣었다(비우면 손으로 내보냄).
      원천: adminDetail 의 계약정보 예식 시간(contractReq.weddingTime) → 없으면 임시고정 자리(hold.slot) · 관리 화면 «당일 콘솔»(rf + 관리자 로그인)일 때만 ·
      칸이 비어 있을 때만 채운다(디렉터가 넣은 값 · «비우기»를 누른 뒤는 덮지 않음) · 이 기기에 rf 별로 적어 두어 끊긴 채 다시 열어도 같은 시각 · 고객 미리 듣기(GUEST)는 안 함 */
