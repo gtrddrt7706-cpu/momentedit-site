@@ -1,4 +1,4 @@
-// ★★[COMBO_171_1030 검토 171 2026-10-30] 순간 조합 · 진행 틈 — C01 인사 받는 분이 바뀌면 한 줄 · C02 선언 → 덕담 255 · C03 축가 맺는 말 힌트 · C04 덕담 인원 시간 · C05 연습 목록 «당일 노래» · N2 콘솔 지문
+// ★★[COMBO_171_1030 검토 171 2026-10-30] 순간 조합 · 진행 틈 — C01 인사 받는 분이 바뀌면 한 줄 · C02 선언 → 덕담 255 · C03 축가 맺는 말 힌트 · C04 덕담 인원 시간 · C05 연습 목록 «축가 부르실 분»(PR_CLEAR_1124) · N2 콘솔 지문
 //   종료 코드 0 = 통과 · 1 = 실패 · 2 = 재지 못함
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -13,7 +13,7 @@ const O = require(path.join(ROOT, 'assets/ritual-open.js')), C = require(path.jo
 /* ★[DECL_TITLE_1031 검토 174] C02 는 글자 추측(«아버 · 어머»)을 걷고 «첫 덕담도 이어서» 답으로 가른다 — 네 = 255 없이 덕담 · 아니요 · 안 고름 = 255 → 디렉터 GO (decl-title.mjs 가 호칭 판까지 잰다) */
 const fam = (t, ans) => { const S = O.applyExample({ course: 'open' }, 'family'); S.course = 'open'; if (t) S.declTitle = t; if (ans) { S.declBless = ans; S.declBlessKey = O.declBlessKey(S); } const cs = C.build(C.norm(S), { mode: 'console' }).cues; const i = cs.findIndex((c) => c.k === 'bless'); return { cs, i }; };
 { const a = fam('gdad', 'yes'), b = fam('other'), z = fam('');
-  ok('C02 선언한 분이 첫 덕담도 이어서(네) — 255 없이 덕담으로 이어 감', !/^bridge-b9-declare-seat-end/.test(a.cs[a.i - 1].slug) && a.cs[a.i].fire !== 'manual');
+  ok('C02 선언한 분이 첫 덕담도 이어서(네) — 255 없이 덕담으로 이어 감 · ★[B3_OFF_1219] 111 이 빠져 선언 박수 뒤 첫 줄이 덕담 여는 말(CLAP_GO 디렉터 GO)', !/^bridge-b9-declare-seat-end/.test(a.cs[a.i - 1].slug) && a.cs[a.i - 1].slug === 'narr-declare-family-out' && a.cs[a.i].fire === 'manual');
   /* ★[NARR_GO_1122 ④] 선언 박수 뒤 255(자리로) → 111(«정말 고맙습니다») 순서 — 덕담 바로 앞은 111 · 255 는 그 앞(옛 기대 «바로 앞 255»를 새 순서로) */
   const seat = (q) => /^bridge-b9-declare-seat-end/.test(q.cs[q.i - 1].slug) || (q.cs[q.i - 1].slug === 'bridge-b3-clap-thanks' && /^bridge-b9-declare-seat-end/.test(q.cs[q.i - 2].slug));
   ok('C02 다른 분 · 안 고름 — 255(자리로) · 111 뒤 디렉터 GO 로 덕담', seat(b) && b.cs[b.i].fire === 'manual' && /마이크가 부모님께 넘어가면/.test(b.cs[b.i].hint || '') && seat(z) && z.cs[z.i].fire === 'manual'); }
@@ -43,7 +43,8 @@ try {
     return out; });
   ok('C01 편지를 «각자 부모님께»로 바꾸면 «인사 대상이 서로의 부모님으로 바뀌었어요 · 적어 두신 글을 확인해 주세요» + 인사 칸으로 · 글은 그대로', r.t.some((x) => /^인사 대상이 서로의 부모님으로 바뀌었어요 · 적어 두신 글을 확인해 주세요/.test(x)) && r.at === 'tribute' && r.keep === '엄마, 아빠, 키워 주셔서 고마워요', JSON.stringify(r));
   ok('C01 인쇄 카드 «서로의 부모님께 드릴 말»', r.card);
-  ok('C05 ③ 연습 목록 축가 = «당일 노래»', r.song.length > 0 && r.song.every((x) => /당일\s*노래/.test(x) && !/나레이션/.test(x)), JSON.stringify(r.song));
+  // ★[PR_CLEAR_1124 2026-11-24 대표님 «추천대로» #1839] 연습 목록 축가 꼬리표는 «당일 노래» → «축가 부르실 분»(order-preview.html _prTag) — 옛 글자 기대는 은퇴(RULES_SLIM_1107 ⑧) · 2026-12-19 COO
+  ok('C05 ③ 연습 목록 축가 = «축가 부르실 분»(PR_CLEAR_1124)', r.song.length > 0 && r.song.every((x) => /축가\s*부르실\s*분/.test(x) && !/당일\s*노래/.test(x) && !/나레이션/.test(x)), JSON.stringify(r.song));
   ok('pageerror 0', !errs.length, errs.slice(0, 2).join(' | '));
   await pg.close();
 } catch (e) { console.log('FAIL 예외', e && e.message); fail++; }

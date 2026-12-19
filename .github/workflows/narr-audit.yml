@@ -7,7 +7,7 @@
 name: Narration Audit
 on:
   schedule:
-    - cron: '0 19 * * *'   # UTC 19:00 = 한국 04:00
+    - cron: '23 19 * * *'   # UTC 19:23 = 한국 04:23 (정각 몰림 피함 · CRON_OFFHOUR_1214)
   workflow_dispatch:
   pull_request:
     paths: ['scripts/narr-audit.py', 'scripts/narr-audit-map.mjs', '.github/workflows/narr-audit.yml']   # 첫 실행(12/05 밤) = 이 PR · main 에 들어간 뒤엔 위 두 길

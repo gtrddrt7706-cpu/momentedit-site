@@ -16,10 +16,10 @@ on:
     branches: [main]
   # ★★[CI_LIGHT_1205 2026-12-05 대표님 17:25 · 17:26 «불필요한 거 전부 없애» · «나중에 한 번에 하면 효율적»]
   #   PR 마다 = 가벼운 필수(guard 한 칸 · 3 ~ 4분) → 초록이면 바로 병합 · 무거운 브라우저 소리 칸(bgm-sound a ~ i · 칸마다 1 ~ 22분)은
-  #   하루 한 번 모아서(아래 cron · 한국 02:30) · 손으로는 Actions → Merge Guard → Run workflow.
+  #   하루 한 번 모아서(아래 cron · 한국 02:37) · 손으로는 Actions → Merge Guard → Run workflow.
   #   빨강이면 그날 병합 목록에서 원인을 찾아 다음 날 아침 고침 PR. 전 22 ~ 44분 → 후 약 4분(PR #1993 의 CI 실측 표 · docs/rules/배포.md).
   schedule:
-    - cron: '30 17 * * *'   # UTC 17:30 = 한국 02:30 (nightly-screen 03:00 보다 앞)
+    - cron: '37 17 * * *'   # UTC 17:37 = 한국 02:37 (nightly-screen 03:13 보다 앞 · :00 · :30 몰림 피함 · CRON_OFFHOUR_1214)
 # ★[CI_CONCURRENCY_1130 2026-11-30 4-1] 같은 PR(또는 main)에 새 실행이 오면 옛 실행은 취소한다.
 #   왜 — 가지에 몇 번 연달아 푸시하면 옛 헤드 실행이 줄에 남아 러너를 차지했다(11/30 실측: 한 가지 5벌 · main 5벌 ·
 #   대표님이 기다리는 PR 이 1시간 넘게 queued). 필수 칸은 «지금 헤드»의 결과만 보므로 옛 실행은 쓸모가 없다.
@@ -134,7 +134,7 @@ jobs:
     steps:
       - name: PR · main push 에서는 건너뜀
         if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
-        run: echo "브라우저 소리 검사는 하루 한 번 모아서 돈다(한국 02:30 · CI_LIGHT_1205) — 이 칸은 건너뜀"
+        run: echo "브라우저 소리 검사는 하루 한 번 모아서 돈다(한국 02:37 · CI_LIGHT_1205) — 이 칸은 건너뜀"
       - uses: actions/checkout@v4
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
       - uses: actions/setup-node@v4

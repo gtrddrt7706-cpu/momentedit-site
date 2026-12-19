@@ -21,7 +21,10 @@ const RL = [{ k: 'r5', name: '경쾌하게', t: '시험 입장 곡', a: '시험 
   { k: 'r1', name: '잔잔하게', t: '짧은 판 곡', a: '시험 가수', hook: 40, hook0: 40, len: 70, file: 'r1.mp3', pf: 'r1p.mp3', p0: 10, p1: 70, hooks: [40], img: '/assets/home/snap.webp', pos: '50% 50%' }];
 const HAVE = ['B01', 'B02', 'B04', 'B05', 'B06', 'B09', 'B10', 'B12', 'B13', 'B15', 'B17', 'B21', 'B28'];
 const SONG = {}; HAVE.forEach((k, i) => { SONG[k] = wav(20, 180 + i * 20).toString('base64'); });
-const RS = { r5: wav(140, 250).toString('base64'), 'r1-p': wav(60, 300).toString('base64'), r1: wav(70, 300).toString('base64') };
+const RS = { r5: wav(140, 250).toString('base64'), 'r1-p': wav(60, 300).toString('base64'), r1: wav(70, 300).toString('base64'),
+  /* ★[IOS_GESTURE_MR_1218] [MR_DEF_AI_1214] 뒤로 고르지 않으면 추천 곡은 «반주만»(rec <곡>-ai)을 받는다 — 흉내 서버에 반주 파일이 없으면
+     mrSoft(모노 계산 · 작업자)로 넘어가 크롬 흉내에서 끝나지 않아 장면이 «불러오는 중»에 머물렀다(12/15~12/18 밤 bgm-sound (b) 빨강 · 7-0) */
+  'r5-ai': wav(140, 250).toString('base64'), 'r1-ai': wav(70, 300).toString('base64'), 'r1-p-ai': wav(60, 300).toString('base64') };
 const HARNESS = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0"><iframe id="fr" style="width:100vw;height:100vh;border:0;display:block"></iframe>
 <script>
 window.H={sdelay:40,ldelay:40,rl:${JSON.stringify(RL)},rs:${JSON.stringify(RS)},log:[],draft:null,saved:null,delay:40,have:${JSON.stringify(HAVE)},songs:${JSON.stringify(SONG)}};

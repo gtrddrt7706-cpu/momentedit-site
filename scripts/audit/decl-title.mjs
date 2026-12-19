@@ -28,7 +28,7 @@ ok('그 밖의 분 칸 글(이름 · 관계)은 소리 글에 안 나온다', cu
 // ── 2. 자리로 · 덕담 연결
 const near = (S) => { const cs = cuesOf(S), i = cs.findIndex((c) => c.k === 'bless'); return { seat: cs.slice(0, i).filter((c) => c.slug === 'bridge-b9-declare-seat-end').map((c) => c.text), bless: cs[i] }; };
 { const yes = mk('family', { declTitle: 'gdad', declBless: 'yes' }); yes.declBlessKey = O.declBlessKey(yes); const r = near(yes);
-  ok('같은 부모님(네) — 자리로 없이 그분이 첫 덕담 · 메모', !r.seat.length && r.bless.fire !== 'manual' && /첫 덕담 · 성혼 선언을 읽으신 신랑 아버님께서/.test(r.bless.note || ''), JSON.stringify(r)); }
+  ok('같은 부모님(네) — 자리로 없이 그분이 첫 덕담 · 메모 · ★[B3_OFF_1219] 111 이 빠져 박수 뒤 첫 줄 = 덕담 여는 말(CLAP_GO 디렉터 GO)', !r.seat.length && r.bless.fire === 'manual' && /첫 덕담 · 성혼 선언을 읽으신 신랑 아버님께서/.test(r.bless.note || ''), JSON.stringify(r)); }
 { const no = mk('family', { declTitle: 'bmom', declBless: 'no' }); no.declBlessKey = O.declBlessKey(no); const r = near(no);
   ok('다른 분(아니요) — «신부 어머님께서는 자리로 돌아가셔도 좋습니다.» → 디렉터 GO', r.seat[0] === '신부 어머님께서는 자리로 돌아가셔도 좋습니다.' && r.bless.fire === 'manual', JSON.stringify(r.seat)); }
 { const r = near(mk('family', { declTitle: 'other', declareWho: '아버지 친구' }));
