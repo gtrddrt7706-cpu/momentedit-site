@@ -9552,7 +9552,7 @@ function productionDashHtml(t, inv, dd, fd, base, rd, sd, p){
     { id:'mp_invStart', nm:'청첩장', done: ist==='완료', doneTail:(_iSkip?'안 함':'완료'), ymd:'', tail:_ivStepTag||'', sk:'0000' },   // [INV_SKIP_ROW] 청첩장 없이 = 예식 후 식사 「안 함」과 같은 말 · tag:_iSkip?'안 함':_ivStepTag
     /* ★★[SEAT_DRINK_LABEL 2026-08-09] 「최종 확정 · 좌석」 → 「좌석 · 음료」 · ★★[SEAT_ROW_TRUTH 2026-08-14] 이 줄의 진실은 t.seat(누르면 곧장 좌석 편집기) — t.final 로 되돌리지 말 것 */
     { id:'mp_finalStart', nm:'좌석 · 음료', done:_seatDone, doneTail:'완료', ymd:_pmD9, late:(!_seatDone && _seatL!=null && _seatL<0), tail:(!_seatDone && _seatL!=null && _seatL<0)?'지남':(_fdStepTag||'') },
-    { id:'mp_diningStart', nm:'예식 후 식사', done:_dDone, doneTail:(_dSkip?'안 함':'완료'), ymd:'', sk:'9998' },
+    { id:'mp_diningStart', nm:'예식 후 식사', done:_dDone, doneTail:(_dSkip?'안 함':'완료'), ymd:'', tail:(DINE_OPEN?'':'장소가 확정되면 열려요'), sk:'9998' },   // ★[TIDY_1219 · VENUE_TBD_1218 B] 닫힌 동안 준비 목록 줄 꼬리도 하객 안내 칩 · 알림과 같은 말
     _ritRow,
     _pvRow,   _mvRow,   /* ★[MID_VIDEO_1106] 식중 영상(선택)은 식전 영상 바로 뒤 · [VIDEO_NAME_1114] 식순에 없으면 줄 없음 · [PR_PREP_ONE] · [PREP_LIST] 준비 목록은 식순 줄 아래가 아니라 «준비 체크» 한 곳 */
     /* 단체 사진 — 전용 화면(PHOTOFLOW) · [GROUP_SNAP_NAME 2026-09-26 사장님 선택] «단체 사진» → «가족 · 친구 스냅» · [PHOTO_EMPTY_SAVE] 구도 · 다른 내용이 있으면 끝난 줄 */
