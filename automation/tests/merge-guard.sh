@@ -19974,7 +19974,7 @@ nochk '쉼 조각이 선 판' scripts/audit/entry-bgm.mjs
 # ── 2026-12-14 [EMG_SONG_1214] CEO 12/13 22:39 D2 하객용 비상 곡 — 멈춘 줄 «비상 곡 틀기» → 대기 멘트 → 곡 되풀이(duckMusic) → 다음 GO 4초 빠짐 · ★스위치 끔 · 곡 빈 자리(권리 증빙 · 대표님 허락 전)
 chk 'EMG_SONG_1214' console.html 6
 # ★[EMG_SATIE_1214 대표님 12/14 09:02 «물어보지 말고 받아»] 곡 자리 = 사티 짐노페디 1번(퍼블릭 도메인 · −23 LUFS) · 스위치는 아직 끔
-chk "var EMG_ON = false, EMG_SONG = 'assets/audio/console/emg-satie-gymnopedie1.mp3', EMG_WAIT = '', EMG_FADE_MS = 4000;" console.html 1
+chk "var EMG_ON = false, EMG_SONG = 'assets/audio/console/emg-satie-gymnopedie1.mp3', EMG_WAIT = 'assets/audio/console/emg-wait.mp3', EMG_FADE_MS = 4000;" console.html 1   # [EMG_WAIT_PICK3_1219] 대기 멘트 빈 자리 → 판 3(검사 은퇴 길) · 스위치 끔 · 사티 · 4초 그대로
 chk 'EMG_SATIE_1214' scripts/audit/emg-song.mjs 1
 # ★[EMG_BTN_BIND_1214 0-D 12/14 10:14] 비상 곡 단추는 스크립트 안에서 묶는다(인라인 onclick 은 ReferenceError) · 실제 콘솔 쪽 검사 emg-btn
 nochk 'onclick="emgPlay' console.html
