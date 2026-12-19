@@ -99,7 +99,7 @@ const listMp3 = (d) => fs.existsSync(path.join(root, d))
     .map((x) => path.join(root, d, x))
   : [];
 
-const LETTER = path.join(root, 'assets/audio/parents-letter-1218.mp3');
+const LETTER = path.join(root, 'assets/audio/parents-letter-1219.mp3');
 const NARR = listMp3('assets/audio/narration');
 const CAST = listMp3('assets/audio/cast');
 

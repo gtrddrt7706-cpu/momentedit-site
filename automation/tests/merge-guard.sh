@@ -5669,7 +5669,7 @@ chk '참석이 어려운' i/cover-08.html 1
 #   챗봇·KB 까지 통째로 지웠다. 그쪽이 사장님 말씀에 더 가깝다 — 내 쪽을 접는다.
 #   지금은 scripts/audit/no-tradition.mjs 가 그 자리를 대신 지킨다(게이트가 실행한다).
 nochk '폐백 등 전통 절차의 진행 여부와 방식은 상담에서' assets/advisor-kb.js
-chk '식사 자리' parents.html 1
+chk '예식 뒤 식사는' parents.html 1   # [PAR_LETTER_NEW_1219] 옛 «식사 자리» 기대 은퇴 · 새 편지는 식사를 «예식 뒤 식사는 …»으로 말한다(PAR_DINE 뜻 «식사 0건 금지»는 그대로)
 chk '보증하지 않습니다' parents.html 1
 chk 'JOURNAL_AUDIO_SYNC' scripts/build-journal-audio.py 2
 
@@ -10210,12 +10210,20 @@ chk '사정이 있어 오시기 어려운 분께도' parents.html 1
 #   지키는 것은 «갖출 것은 갖춘 예식»이라는 말이지 한 문장이라는 모양이 아니다([G8_OUT_SPLIT] 와 같다).
 chk '갖춘 본식입니다' parents.html 1
 nochk '안내해 드리고,' parents.html   # [PAR_DINE_CUT_1218 CEO 23:54 (가)] 은퇴 · 식당 확인 문장을 걷어 이 쉼표 자리가 없어짐
-# ★[PAR_DINE_CUT_1218 CEO 23:54 (가) · 장소 미계약 VENUE_TBD_1218 B] 편지 식당 문장 = «장소가 확정되면 인근 식당을 안내해 드립니다.» · 녹음은 옛 문장만 잘라 냄 · 원본 보관 · 새 문장은 대기함
-chk '장소가 확정되면 인근 식당을 안내해 드립니다.' parents.html 1
+# ★[PAR_LETTER_NEW_1219 대표님 12/19 22:04 «최선이면 적용해» · CEO 22:05 «최선» · COO 22:06] 편지 전체 = 새 편지(1안 · 45문장) · 1-0 최종 녹음글 글자 그대로
+#   소리 = assets/audio/parents-letter-1219.mp3(0-D letter_new2 · sha256 fa702eba) · 옛 녹음 parents-letter.mp3 · narration/43 은 그대로 보관 · PAR_DINE_CUT_1218 은 이 판에 흡수(«장소가 확정되면 …» 문장 은퇴)
+nochk '장소가 확정되면 인근 식당을 안내해 드립니다.' parents.html   # [PAR_LETTER_NEW_1219] 은퇴 · 새 편지가 식사 자리를 «원하시는 식당 · 그 식당에 바로»로 말한다
 nochk '저희가 확인한 인근 식당' parents.html
-chk 'PAR_DINE_CUT_1218' parents.html 2
-chk "var AUDIO_SRC='/assets/audio/parents-letter-1218.mp3';" parents.html 1   # COO 00:09 원본 자리는 덮지 않는다 · 잘린 판은 새 파일
-chk '장소가 확정되면 인근 식당을 안내해 드립니다.' 'docs/plans/식순연구/parents-letter-대기.json' 1
+chk '오신 분들께는 핑거 푸드와 음료를 준비해 둡니다.' parents.html 1
+chk '오지 않으신 분의 몫까지 저희에게 치르시는 일은 없습니다.' parents.html 1
+chk '양가가 원하시는 식당에서 따로 하시고 비용도 그 식당에 바로 치르시게 됩니다.' parents.html 1
+chk '원하시면 링크를 받은 분만 들어오시는' parents.html 1
+chk '궁금하신 점은 이 안내 아래에서 바로 물어보실 수 있습니다.' parents.html 1
+nochk '외부에 공개되지 않는' parents.html
+nochk '축의는 여느 예식과 같습니다' parents.html
+chk 'PAR_LETTER_NEW_1219' parents.html 2
+chk "var AUDIO_SRC='/assets/audio/parents-letter-1219.mp3';" parents.html 1   # 원본 자리는 덮지 않는다 · 새 편지는 새 파일
+chk '오신 분들께는 핑거 푸드와 음료를 준비해 둡니다.' scripts/build-dubbing-script.mjs 1
 chk 'ID_ONE' scripts/build-dubbing-script.mjs 1
 nochk "\['G13-3', '하객과 함께" scripts/build-dubbing-script.mjs
 if command -v node >/dev/null 2>&1; then node scripts/audit/redub-covers.mjs >/dev/null 2>&1 \
@@ -11742,8 +11750,8 @@ chk 'LOOSE_COVER' scripts/audit/flow-shape.js 1
 chk 'PLETTER_TRIM' scripts/apply-parents-letter.mjs 1   # ★넣은 날부터 1개뿐이었다
 chk 'TERM_DIGITAL' scripts/apply-parents-letter.mjs 1
 chk 'BODY_SLICE' scripts/apply-parents-letter.mjs 1
-chk '축의는 여느 예식과 같습니다' scripts/build-dubbing-script.mjs 1
-chk '축의는 여느 예식과 같습니다' parents.html 1
+chk '하객분들의 축의는 청첩장에 적힌' scripts/build-dubbing-script.mjs 1   # [PAR_LETTER_NEW_1219] 옛 «축의는 여느 예식과 같습니다» 기대 은퇴 · 돈 이야기를 흐리지 않는 뜻은 새 문장(어디로 · 바로)이 잇는다
+chk '하객분들의 축의는 청첩장에 적힌' parents.html 1
 nochk '저희가 감히 다 알지 못합니다' scripts/build-dubbing-script.mjs
 nochk '저희가 감히 다 알지 못합니다' parents.html
 # ★★[TERM_SCOPE 2026-09-12] 파일 전체를 보면 «바로 아래 적힌 결정»과 부딪힌다.
