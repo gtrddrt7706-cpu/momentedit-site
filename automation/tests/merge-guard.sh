@@ -26881,3 +26881,6 @@ chk "return (!GUEST && MODE === 'console' && rf) ? 'me_con_vol_' + rf : '';" con
 # [U1MORE_44_1219 6-4 · 6-0 23:57] 390 «다음 멘트 · 전체 보기» 누름 칸 44px(알약은 ::before · 실행 검사 con-big-name ⑤)
 chk 'body.nx .u1x .nxm{position:absolute;right:0;bottom:-12px;z-index:1;min-height:44px;min-width:64px;' console.html 1
 nochk 'border-radius:99px;padding:2px 10px;line-height:1.5}' console.html 0
+# [VOL_NO_SHIFT_1219 6-4 · 6-0 01:01] 펼친 음악 밀대는 위로 떠오르는 판 — 큰 단추 y 0px 이동 · 덮지 않음(실행 검사 con-vol-lock ② · 390 · 1280)
+chk '^.vol #volBox{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;' console.html 1
+chk '^.vol{margin-top:12px;position:relative}' console.html 1

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* ★[VOL_LOCK_1219 C2 콘솔 묶음 ③ · 6-3 #3 / 2-0 #5 / 0-D S8] 실행 검사(실제 크롬) — 음악 밀대
    ① 진행 화면에선 닫혀 있다(밀대 안 보임 · «음악 크기» 한 줄 단추 44px 이상)
-   ② 누르면 펼침 · dB 눈금(−12 · −6 · 0 dB) · «기본» 금빛 눈금 · 단추 글은 dB(«기본 · −3 dB»)
+   ② 누르면 펼침(큰 단추 y 0px 이동 · 덮지 않음 [VOL_NO_SHIFT_1219]) · dB 눈금(−12 · −6 · 0 dB) · «기본» 금빛 눈금 · 단추 글은 dB(«기본 · −3 dB»)
    ③ 밀대를 옮기면 dB 로 읽힘(50 → −6 dB) · 새로 고침 → 다시 시작해도 그 값 그대로(이 기기 12시간)
    ④ 8초 손대지 않으면 닫힌다
    ⑤ «기본으로» → 프로필 자리로 · 저장 지움
@@ -44,14 +44,16 @@ const go = async (p) => { await p.click('#mBtn'); await p.waitForTimeout(1650); 
 const hold = async (p, sel, ms) => { const b = await p.$(sel); const r = await b.boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up(); await p.waitForTimeout(200); };
 
 const V = (p) => p.evaluate(() => { const t = document.querySelector('#volTg'), b = document.querySelector('#volBox'), v = document.querySelector('#vol'), B = (e) => e && e.offsetParent ? e.getBoundingClientRect() : null;
-  return { tg: B(t) ? Math.round(B(t).height) : 0, open: !!b && !b.hidden, volVis: !!B(v), v: v ? +v.value : -1, lab: (document.querySelector('#volV') || {}).textContent || '', ticks: [...document.querySelectorAll('.vtk span')].filter((x) => !x.hidden).map((x) => x.textContent), exp: t ? t.getAttribute('aria-expanded') : '',
+  const mb = document.querySelector('#mBtn').getBoundingClientRect(), bx = b && !b.hidden ? b.getBoundingClientRect() : null;
+  return { mainY: Math.round(mb.top), mainH: Math.round(mb.height), cover: !!bx && bx.top < mb.bottom && bx.bottom > mb.top && bx.left < mb.right && bx.right > mb.left, tg: B(t) ? Math.round(B(t).height) : 0, open: !!b && !b.hidden, volVis: !!B(v), v: v ? +v.value : -1, lab: (document.querySelector('#volV') || {}).textContent || '', ticks: [...document.querySelectorAll('.vtk span')].filter((x) => !x.hidden).map((x) => x.textContent), exp: t ? t.getAttribute('aria-expanded') : '',
     ls: Object.keys(localStorage).filter((k) => /^me_con_vol_/.test(k)).map((k) => k + '=' + localStorage.getItem(k)).join(','), docW: document.documentElement.scrollWidth, vw: innerWidth }; });
 const setV = (p, n) => p.evaluate((n) => { const v = document.querySelector('#vol'); v.value = String(n); v.dispatchEvent(new Event('input', { bubbles: true })); }, n);
 try {
   const c = await open(390, 'mode=console&rf=TV1&rpk=0&day=0'); ok('시작 → 진행 화면', await start(c.p));
   let s = await V(c.p);
   ok('① 닫힘 — 밀대 안 보임 · «음악 크기» 단추 44px 이상 · 글 «기본 · −n dB»', !s.open && !s.volVis && s.tg >= 44 && /^기본 · (−\d+|0) dB$/.test(s.lab) && s.exp === 'false', s);
-  await c.p.click('#volTg'); await c.p.waitForTimeout(150); s = await V(c.p);
+  const y0 = s.mainY; await c.p.click('#volTg'); await c.p.waitForTimeout(150); s = await V(c.p);
+  ok('② 펼쳐도 큰 단추 자리 그대로(y 0px 이동 · 높이 그대로) · 펼친 판이 큰 단추를 덮지 않음 [VOL_NO_SHIFT_1219]', s.mainY === y0 && !s.cover, { y0, s });
   ok('② 펼침 — 밀대 보임 · dB 눈금 −12 · −6 · 0 dB · aria-expanded', s.open && s.volVis && ['−12', '−6', '0 dB'].every((x) => s.ticks.includes(x)) && s.exp === 'true' && s.docW <= s.vw, s);
   if (SHOT) { fs.mkdirSync(SHOT, { recursive: true }); await c.p.screenshot({ path: path.join(SHOT, 'vol_390.png') }); }
   await setV(c.p, 50); s = await V(c.p);
@@ -62,6 +64,9 @@ try {
   await c.p.click('#volTg'); await c.p.waitForTimeout(150); await c.p.click('#volDef'); await c.p.waitForTimeout(150); s = await V(c.p);
   ok('⑤ «기본으로» → 프로필 자리 · 저장 지움 · 글 «기본 · …»', s.v !== 50 && /^기본 · /.test(s.lab) && !s.ls, s);
   ok('화면 오류 0', !c.errs.length, c.errs.slice(0, 3)); await c.ctx.close();
+  { const d = await open(1280, 'mode=console&rf=TV2&rpk=0&day=0'); await start(d.p); const a0 = await V(d.p); await d.p.click('#volTg'); await d.p.waitForTimeout(150); const a1 = await V(d.p);
+    ok('② 1280 펼쳐도 큰 단추 y 0px 이동 · 덮지 않음 · 가로 넘침 없음', a1.open && a1.mainY === a0.mainY && !a1.cover && a1.docW <= a1.vw, { a0: a0.mainY, a1 });
+    if (SHOT) await d.p.screenshot({ path: path.join(SHOT, 'vol_1280.png') }); await d.ctx.close(); }
   const g = await open(390, 'mode=preview&embed=1'); s = await V(g.p); ok('⑥ 고객 미리 듣기 — 음악 크기 단추 없음', !s.tg && !s.volVis, s); await g.ctx.close();
 } catch (e) { ok('실행 ' + e.message, false); }
 await br.close(); srv.close();

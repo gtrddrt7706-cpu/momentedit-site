@@ -248,12 +248,15 @@ body.guest #pjvSec, body.guest #bPjStop, body.guest #bPjRe{display:none !importa
 .sub3 #bFade{position:relative;overflow:hidden}
 .sub3 #bFade::after{content:'';position:absolute;left:0;bottom:0;height:4px;width:var(--fade,0%);background:var(--gold)}
 @media (max-width:899px){ .sub3{grid-template-columns:repeat(3,1fr)} .sub3 button{min-height:56px;padding-top:8px;padding-bottom:8px} }
-.vol{margin-top:12px}
+.vol{margin-top:12px;position:relative}
 /* ★[VOL_LOCK_1219 C2] 닫힌 꼴 = 한 줄 단추(누름 44) · 펼친 꼴 = 밀대 + dB 눈금 + «기본으로» */
 .vol #volTg{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--sub);background:transparent}
 .vol #volTg b{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
 .vol #volTg[aria-expanded="true"]{border-color:var(--gold-text)}
-.vol .vrow{display:flex;align-items:center;gap:12px;margin-top:10px}
+.vol .vrow{display:flex;align-items:center;gap:12px}
+/* ★[VOL_NO_SHIFT_1219 6-4 · 6-0 01:01] 펼친 밀대는 «음악 크기» 위로 떠오르는 판 — 아래 판 높이가 안 바뀌어 큰 단추 좌표 0px 이동 · 위로 덮는 것은 메모 · 뒤로 줄까지(큰 단추는 안 덮음) */
+.vol #volBox{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;padding:12px 12px 8px;background:var(--bg);border:1px solid var(--gold-text);border-radius:12px;box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+.vol #volBox[hidden]{display:none}
 .vol .vtrk{position:relative;flex:1;min-width:0;padding-bottom:16px}
 .vol input{width:100%;accent-color:var(--gold);height:28px;margin:0}
 .vol .vtk{position:absolute;left:8px;right:8px;bottom:0;height:14px}
