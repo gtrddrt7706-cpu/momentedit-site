@@ -26898,3 +26898,10 @@ chk "else if (r.act === 'vol') volBack();" console.html 1
 chk "var _arr = !GUEST && MODE !== 'preview' && ARRIVE > -1;" console.html 1
 chk "var hasAudio = !_arr && aNarr.getAttribute('src')" console.html 1
 chk "if (!GUEST && MODE !== 'preview' && ARRIVE > -1) { hl = \[\]; hs = null; progS = null; }" console.html 1
+# [GAP_DAY_1219 6-4 #2136 A5 · 6-0 02:06] 첫 화면 «빠진 소리 · 대신 무엇» — 두 분 목소리 · 입장 곡은 두 분 소리 줄(꼭) 한 줄에 · 반주만 있으면 좋음(실행 검사 con-gap-day)
+chk "var _gp = \[\]; try { if (RPK_ON && typeof rpkGapRows === 'function') _gp = rpkGapRows() || \[\]; } catch (e) { _gp = \[\]; }" console.html 1
+chk "o.bad + '개 못 받음' + (_gOwn.length ? ' · ' + _gOwn.join(' · ') : '')" console.html 1
+# [DAY_DOT_WRAP_1219 · DAY_K_MIN_1219] 첫 화면 줄 글 «·» 덩이째 줄 바꿈 · 짧은 이름은 한 줄(390 «두 / 분 / 목 / 소 / 리» 막기 · con-gap-day ①)
+chk '^#day .dln .dkw{white-space:nowrap}' console.html 1
+chk '^#day .dln .k.kn{white-space:nowrap}' console.html 1
+nochk '^#day .dln .k{flex:1;min-width:0}' console.html 0
