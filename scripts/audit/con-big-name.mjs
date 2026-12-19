@@ -4,6 +4,7 @@
    ② 파랑(저절로 나가는 자리) = «기다리는 중 · m:ss 뒤 저절로» + «급하면 눌러 지금 내보내기» · 1초마다 줄어든다
    ③ 단추 자리 · 크기 그대로(높이 93px 안팎 · 넓이 = 조작부 폭) · 390 가로 넘침 없음
    ④ 고객 미리 듣기 화면은 옛 꼴 그대로(«다음 순서로»)
+   ⑤ [U1MORE_44_1219 6-4 · 6-0] 390 «다음 멘트 · 전체 보기» 누름 칸 44px 이상
    시험 식순만(실제 고객 이름 없음) · BN_CON=<console.html>(깨 보기) · BN_SHOT=<폴더> · 종료 0 통과 · 1 실패 · 2 재지 못함 */
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -44,7 +45,7 @@ const hold = async (p, sel, ms) => { const b = await p.$(sel); const r = await b
 
 const M = (p) => p.evaluate(() => { const m = document.querySelector('#mBtn'), n = m && m.querySelector('.mn'), v = m && m.querySelector('.mv'), s = m && m.querySelector('small'), B = (e) => e ? e.getBoundingClientRect() : null;
   return { txt: m ? m.textContent.replace(/\s+/g, ' ').trim() : '', cls: m ? m.className : '', nm: n ? n.textContent : '', mv: v ? v.textContent : '', sm: s ? s.textContent : '', nmFs: n ? parseFloat(getComputedStyle(n).fontSize) : 0, mvFs: v ? parseFloat(getComputedStyle(v).fontSize) : 0,
-    nmTop: B(n) ? B(n).top : 0, mvTop: B(v) ? B(v).top : 0, h: B(m) ? Math.round(B(m).height) : 0, ovf: !!m && m.scrollHeight > m.clientHeight + 1, w: B(m) ? Math.round(B(m).width) : 0, docW: document.documentElement.scrollWidth, vw: innerWidth }; });
+    nmTop: B(n) ? B(n).top : 0, mvTop: B(v) ? B(v).top : 0, h: B(m) ? Math.round(B(m).height) : 0, ovf: !!m && m.scrollHeight > m.clientHeight + 1, mo: (() => { const e = document.querySelector('#u1More'); if (!e || e.hidden || !e.offsetParent) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; })(), w: B(m) ? Math.round(B(m).width) : 0, docW: document.documentElement.scrollWidth, vw: innerWidth }; });
 try {
   for (const w of [390, 1280]) {
     const c = await open(w, 'mode=console&rf=TE1&rpk=0&day=0');
@@ -52,6 +53,10 @@ try {
     ok(`① ${w} 진행 화면 열림`, await start(c.p));
     m = await M(c.p);
     ok(`① ${w} 진행 화면 — 이름 20px · 할 일보다 위 · 할 일 글은 더 작다`, m.nm && m.nmFs === 20 && m.mvFs < m.nmFs && m.nmTop < m.mvTop && /^(다음|시작|내보내기|기다리는 중)/.test(m.txt), m);
+    if (w === 390) { let mo = null; for (let i = 0; i < 6 && !mo; i++) { const q = await M(c.p); mo = q.mo; if (!mo) { await c.p.click('#mBtn'); await c.p.waitForTimeout(1650); } }
+      ok('⑤ 390 «다음 멘트 · 전체 보기» 누름 칸 44px 이상(종전 71×23 · [U1MORE_44_1219])', !!mo && mo.h >= 44 && mo.w >= 44, mo);
+      if (mo) { await c.p.click('#u1More'); await c.p.waitForTimeout(200); const q = await M(c.p); ok('⑤ 390 «전체 보기» 누르면 «접기» · 그 칸도 44px', !!q.mo && q.mo.h >= 44, q.mo);
+        if (SHOT) await c.p.screenshot({ path: path.join(SHOT, 'u1more_open_390.png') }); await c.p.click('#u1More'); await c.p.waitForTimeout(200); } }
     ok(`③ ${w} 큰 단추 높이 = 종전 그대로(폰 96 · PC 104) · 가로 넘침 없음`, m.h === (w >= 900 ? 104 : 96) && m.docW <= m.vw, m);
     if (w === 390 && SHOT) { fs.mkdirSync(SHOT, { recursive: true }); await c.p.screenshot({ path: path.join(SHOT, 'big_390.png') }); }
     /* ② 파랑 자리 찾기 — GO 를 눌러 가며 «기다리는 중» 이 뜰 때까지(소리 파일 없음 → 글 카드 · 남은 시간 막대로 흐른다) */
