@@ -171,3 +171,10 @@
 - ★[RPK_RIT_REGET_1219 A6] 6-3 «새 식순이 있어요 · 다시 불러오기(팩도 같이 받음)» 단추가 `rpkRegetMark()` 를 부르고 다시 연다 → 열린 뒤 `rpkReget()` 가 한 번만 팩을 받는다(인터넷 될 때 · 시작 전 · 이미 이 식순 판이면 안 받음 · 표는 이 탭 sessionStorage `me_rpk_reget` 하나라 다른 탭으로 안 번짐). 결과는 `window.__rpk().reget`(get · same · offline · busy · '').
 - ★[RPK_STATE_1219 B9] `rpkState()` → `{ pack: off|busy|none|stale|part|ok, have, n, online, fromPack, warn, line }` · 6-3 이 «시작» 위 경고(warn)와 진행 중 위 막대(line: «팩 ✓» · «끊김 · 팩으로» · «팩 없음» · «끊김 · 팩 없음» · «팩이 옛 식순» · «팩 n / N» · «팩 받는 중»)를 그린다 · 읽기 전용 `window.__rpk().state`.
 - 검사 `rite-pack.mjs --state`(흉내 · 390 · 안 받음 → 받기 → 끊김 → 표 두고 새 식순 → 표 없이 새 식순) · 깨 보기 rpkReget 빼면 빨강 1 · #2136 판이면 빨강 5.
+
+## 17. 영상은 전날 한 번 고르면 기억(A8) — 2026-12-19 콘솔 회의 · CEO 21:24 «진행»
+
+- ★[PJV_HANDLE_1219] 크롬이고 당일 콘솔 주소(rf)가 있으면 영상 칸 «파일 고르기»가 크롬 파일 창(`showOpenFilePicker`)으로 바뀐다 → 고른 파일의 «자리»(FileSystemFileHandle)만 팩 저장소 `v|<rf>|<pre·mid>` 에 둔다(`RitePack.putVid` · `getVid` · 지울 날 = 예식일 · 영상 바이트도 서버 전송도 없음).
+- 다음에 열면 `pjvRestore()`: 읽기 허락이 살아 있으면 저절로 다시 물림 · «물어봄»이면 «전날 고른 ○○» + [이어 쓰기] 한 번(허락은 누름이 있어야 묻는다) · 파일을 옮겼으면 «○○ · 파일을 못 찾았어요 · 다시 골라 주세요».
+- 사파리 · rf 없는 주소 = 종전 파일 고르기 그대로. 첫 화면 «영상 ✓» 줄은 6-3 몫 — `pjvState()` → `[{ k, lab, st: ok|busy|wait|lost|none, name, kept }]` · 읽기 전용 `window.__pjv().st`.
+- 검사 `scripts/audit/pjv-handle.mjs`(흉내 · 시험 파일은 브라우저 개인 저장소 OPFS 의 진짜 핸들 · 파일 창과 허락 «물어봄»만 흉내 · 390 · 1280) · 깨 보기 `PH_CON=<옛 사본>` 빨강 12 · `console-screen-1130.mjs` 그대로 통과.

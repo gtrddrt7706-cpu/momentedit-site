@@ -220,6 +220,11 @@
                must:[콘솔이 더하는 꼭 줄 {id,label,ok,v,miss}], nice:[콘솔이 더하는 있으면 좋음 줄], key(준비 끝 저장 열쇠 · 없으면 ck), now }
        ★0-E ② «준비 끝 ✓ 어제»는 당일 열 때 다시 확인 두 줄 — prev(저장한 준비 끝) · again(저장한 날이 오늘보다 앞) · lines = [«어제 21:40 준비 끝», «오늘 12:10 다시 확인»] */
   var SHELL = 'me-console-shell-v1';
+  /* ★[PJV_HANDLE_1219 A8] 영상 파일 «자리»(크롬 파일 핸들)만 기억 — 영상 바이트는 담지 않는다(크다 · 서버로도 안 감) · 열쇠 v|<rf>|<pre·mid> · 지울 날 = 예식일(모르면 +7일) */
+  function vidKey(rf, kind) { return 'v|' + String(rf || '') + '|' + String(kind || ''); }
+  function putVid(rf, kind, handle, name, wed, now) { if (!rf || !kind || !handle) return Promise.resolve(false); var exp = (isYmd(wed) && today(now) <= wed) ? wed : addDays(today(now), NARR_DAYS);
+    return put(vidKey(rf, kind), { handle: handle, name: String(name || ''), at: now != null ? now : Date.now(), exp: exp }); }
+  function getVid(rf, kind, now) { return get(vidKey(rf, kind)).then(function (r) { return (r && !dead(r, now) && r.handle) ? r : null; }); }
   function hm(t) { var d = new Date(+t + 9 * 3600e3); return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()); }
   function shellCheck() {   // 인터넷 없이 열리는지 — 서비스 워커가 이 탭을 맡았고 화면 파일이 캐시에 다 있나
     try {
@@ -278,6 +283,7 @@
     fetchNarr: fetchNarr, checkNarr: checkNarr, ownKey: ownKey, putList: putList, getList: getList, putOwn: putOwn, getOwn: getOwn,
     narrVer: narrVer, putManifest: putManifest, getManifest: getManifest, line: line, whenOf: whenOf,
     attach: attach, persist: persist, swSetup: swSetup, shellList: shellList,
-    ready: ready, saveReady: saveReady, getReady: getReady, readyRows: readyRows, shellCheck: shellCheck, hm: hm
+    ready: ready, saveReady: saveReady, getReady: getReady, readyRows: readyRows, shellCheck: shellCheck, hm: hm,
+    vidKey: vidKey, putVid: putVid, getVid: getVid
   };
 });

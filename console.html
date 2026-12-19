@@ -3210,7 +3210,7 @@ window.__smr = function(){ var el = SMR.el; return { on: SMR_ON, st: SMR.st, id:
          끝나면 검은 화면으로 페이드 · 큰 단추 = 다음(«영상이 끝나면» 큐) · 파일이 없으면 «영상 없음 · 넘기기»(그때는 지금처럼 디렉터가 따로 · [재생 안 됨]도 그대로)
    거두기: 순서가 바뀌거나 사람 구간을 벗어나면(전체 정지 · 뒤로 · 재생 안 됨) 창에 stop(검은 화면) · 배경음은 엔진대로(영상 사람 구간 = 완전히 끔)
    검사 scripts/audit/console-screen-1130.mjs */
-var PJV = { f: {}, win: null, alive: false, placed: false, i: -1, ph: '', kind: '' };
+var PJV = { f: {}, hp: {}, win: null, alive: false, placed: false, i: -1, ph: '', kind: '' };   // hp[칸] = 전날 고른 파일 자리(이어 쓰기 기다림 · [PJV_HANDLE_1219])
 var PJV_CH = (PJV_ON && 'BroadcastChannel' in window) ? new BroadcastChannel('me-screen') : null;
 var PJV_LAB = { pre: '식전 영상', mid: '식중 영상' };
 var PJV_MEASURE_MAX = 300 * 1048576;   // [PJV_BIG_FILE] 소리 크기를 재는 파일 크기 상한(넘으면 원본 그대로)
@@ -3227,9 +3227,12 @@ function pjvPaint(){ var sec = $('#pjvSec'), box = $('#pjvChk'), ks = pjvKinds()
   ks.forEach(function(k){ var row = document.getElementById('pjvRow-' + k);
     if (!row) { row = document.createElement('div'); row.className = 'kv'; row.id = 'pjvRow-' + k;
       row.innerHTML = '<span class="k">' + PJV_LAB[k] + '</span><span class="v" id="pjvV-' + k + '"></span><label class="pjv-pick"><span id="pjvL-' + k + '">파일 고르기</span><input type="file" accept="video/*" id="pjvF-' + k + '" aria-label="' + PJV_LAB[k] + ' 파일 고르기"></label>';
-      box.appendChild(row); row.querySelector('input').addEventListener('change', function(){ pjvPick(k, this.files && this.files[0]); }); }
-    var f = PJV.f[k], v = document.getElementById('pjvV-' + k), lb = document.getElementById('pjvL-' + k); if (lb) lb.textContent = f ? '다시 고르기' : '파일 고르기';
-    v.textContent = !f ? '아직 안 고름 · 안 고르면 디렉터가 따로 틀어요' : f.st === 'busy' ? f.name + ' · 크기 재는 중…' : '✓ ' + f.name + ' · ' + fmt(f.dur) + ((f.lu == null || f.g >= 0.999) ? ' · 크기는 원본 그대로' : ''); });
+      box.appendChild(row); row.querySelector('input').addEventListener('change', function(){ pjvPick(k, this.files && this.files[0]); });
+      row.querySelector('.pjv-pick').addEventListener('click', function(e){ if (!pjvHOn()) return; e.preventDefault(); pjvPickH(k); });   // [PJV_HANDLE_1219] 크롬이면 파일 자리를 기억하는 창으로
+      var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'pjv-pick'; rb.id = 'pjvR-' + k; rb.hidden = true; rb.addEventListener('click', function(){ pjvResume(k); }); row.insertBefore(rb, row.querySelector('label.pjv-pick')); }
+    var f = PJV.f[k], hp = PJV.hp[k], v = document.getElementById('pjvV-' + k), lb = document.getElementById('pjvL-' + k), rbt = document.getElementById('pjvR-' + k); if (lb) lb.textContent = f ? '다시 고르기' : '파일 고르기';
+    if (rbt) { rbt.hidden = !(hp && !f); rbt.textContent = '이어 쓰기'; }
+    v.textContent = !f ? (hp ? (hp.lost ? hp.name + ' · 파일을 못 찾았어요 · 다시 골라 주세요' : '전날 고른 ' + hp.name) : '아직 안 고름 · 안 고르면 디렉터가 따로 틀어요') : f.st === 'busy' ? f.name + ' · 크기 재는 중…' : '✓ ' + f.name + ' · ' + fmt(f.dur) + ((f.lu == null || f.g >= 0.999) ? ' · 크기는 원본 그대로' : ''); });
   var ob = $('#pjvOpen'); if (ob) ob.textContent = PJV.alive ? '영상 창 열림 · 다시 열기' : '영상 창 열기'; }
 /* 파일 고르기 — 길이 · 소리 크기를 재고 blob 주소를 둔다(창에는 틀 때 보낸다) */
 function pjvPick(k, file){ if (!file) return; var old = PJV.f[k]; if (old && old.url) { try { URL.revokeObjectURL(old.url); } catch (e) {} }
@@ -3238,6 +3241,24 @@ function pjvPick(k, file){ if (!file) return; var old = PJV.f[k]; if (old && old
   if (file.size > PJV_MEASURE_MAX) { f.m = 'skip'; f.st = 'ok'; pjvPaint(); try { render(); } catch (e) {} return; }   /* ★[PJV_BIG_FILE 2026-11-30 6-0 #1917 검토 B] 300MB 넘는 영상은 통째로 읽어 재지 않는다(맥북 크롬 탭이 죽을 수 있다) — 이득 1 · «크기는 원본 그대로» */
   file.arrayBuffer().then(function(ab){ return smrDecode(ab); }).then(function(b){ if (PJV.f[k] !== f) return; var m = smrGain(b); f.g = m.g; f.lu = m.lu; f.m = 'ok'; if (!f.dur) f.dur = b.duration; })
     .catch(function(){ f.m = 'fail'; }).then(function(){ if (PJV.f[k] !== f) return; f.st = 'ok'; pjvPaint(); try { render(); } catch (e) {} }); }
+/* ★[PJV_HANDLE_1219 콘솔 회의 A8 · 6-4 #14] 영상은 전날 한 번 고르면 기억 — 크롬 파일 창(showOpenFilePicker)으로 고르면 파일 «자리»를 예식 팩 저장소에 둔다(영상 바이트 · 서버 전송 없음)
+     다음에 열면: 읽기 허락이 살아 있으면 저절로 다시 물림 · 아니면 «전날 고른 ○○» + [이어 쓰기] 한 번(허락은 누름이 있어야 묻는다 · 단추가 할 일을 말하니 글은 이름만) · 파일을 옮겼으면 «다시 골라 주세요»
+     크롬이 아니거나(사파리) 당일 콘솔 주소(rf)가 없으면 종전 파일 고르기 그대로 · 첫 화면 «영상 ✓» 줄은 6-3 몫(pjvState) */
+function pjvHOn(){ return !!(window.showOpenFilePicker && window.RitePack && RitePack.putVid && QS.get('rf')); }
+function pjvPickH(k){ var rf = QS.get('rf'); window.showOpenFilePicker({ types: [{ description: '영상', accept: { 'video/*': ['.mp4', '.mov', '.m4v', '.webm'] } }], multiple: false })
+  .then(function(a){ var h = a && a[0]; if (!h) return; return h.getFile().then(function(file){ delete PJV.hp[k]; pjvPick(k, file); PJV.f[k].kept = 1; return RitePack.putVid(rf, k, h, file.name, RF_WED); }); })
+  .catch(function(e){ if (e && e.name === 'AbortError') return; toast('파일을 열지 못했어요 (코드 M4)'); }); }
+function pjvLoadH(k, rec){ return rec.handle.getFile().then(function(file){ delete PJV.hp[k]; pjvPick(k, file); PJV.f[k].kept = 1; return true; }, function(){ PJV.hp[k] = { name: rec.name, rec: rec, lost: true }; pjvPaint(); return false; }); }
+function pjvResume(k){ var hp = PJV.hp[k]; if (!hp || !hp.rec) return; if (hp.lost) { if (pjvHOn()) pjvPickH(k); return; }
+  var h = hp.rec.handle; (h.requestPermission ? h.requestPermission({ mode: 'read' }) : Promise.resolve('granted')).then(function(p){ if (p === 'granted') return pjvLoadH(k, hp.rec); toast('허락이 있어야 이어 써요 · 다시 골라도 돼요'); }, function(){ toast('허락이 있어야 이어 써요 · 다시 골라도 돼요'); }); }
+function pjvRestore(){ var rf = QS.get('rf'); if (!PJV_ON || GUEST || !rf || !window.RitePack || !RitePack.getVid) return Promise.resolve(0);
+  return Promise.all(pjvKinds().map(function(k){ if (PJV.f[k]) return 0; return RitePack.getVid(rf, k).then(function(rec){ if (!rec || PJV.f[k]) return 0; var h = rec.handle;
+    return (h.queryPermission ? h.queryPermission({ mode: 'read' }) : Promise.resolve('prompt')).then(function(p){ if (p === 'granted') return pjvLoadH(k, rec).then(function(ok){ return ok ? 1 : 0; });
+      PJV.hp[k] = { name: rec.name, rec: rec }; return 0; }, function(){ PJV.hp[k] = { name: rec.name, rec: rec }; return 0; }); }, function(){ return 0; }); }))
+    .then(function(a){ pjvPaint(); return a.reduce(function(x, y){ return x + y; }, 0); }); }
+/* 칸마다 상태 한 줄 — ok(물림) · busy(재는 중) · wait(이어 쓰기 한 번 · 또는 파일 잃음 lost) · none(안 고름) */
+function pjvState(){ return pjvKinds().map(function(k){ var f = PJV.f[k], hp = PJV.hp[k];
+  return { k: k, lab: PJV_LAB[k], st: f ? (f.st === 'busy' ? 'busy' : 'ok') : hp ? (hp.lost ? 'lost' : 'wait') : 'none', name: f ? f.name : hp ? hp.name : '', kept: !!(f && f.kept) }; }); }
 /* 창 열기 — 창 관리 권한이면 외부 화면에 · 아니면 두 번째 창 */
 function pjvOpen(){ var url = '/console-screen.html', done = function(w, placed){ PJV.win = w || null; PJV.placed = !!placed;
     toast(!w ? '창이 막혔어요 · 팝업을 허용해 주세요' : placed ? '외부 화면에 열었어요 · 한 번 눌러 전체 화면' : '영상 창을 외부 화면으로 끌어 주세요'); pjvPaint(); };
@@ -3269,7 +3290,8 @@ $('#bPjStop').addEventListener('click', function(){ if (!pjvHere() || PJV.ph !==
 $('#bPjRe').addEventListener('click', function(){ var k = pjvHere(), f = k && PJV.f[k]; if (!f || f.st !== 'ok') return; PJV.i = cur; pjvSend({ cmd: 'load', url: f.url, gain: f.g, kind: k }); pjvSend({ cmd: 'play' }); PJV.ph = 'play'; toast('영상을 처음부터 틀어요'); render(); });
 if (PJV_CH) pjvSend({ cmd: 'ping' });   // 이미 열린 창이 있으면 답한다(콘솔을 다시 열었을 때)
 try { pjvPaint(); } catch (e) {}
-window.__pjv = function(){ var o = {}; Object.keys(PJV.f).forEach(function(k){ var f = PJV.f[k]; o[k] = { name: f.name, st: f.st, m: f.m || '', dur: Math.round(f.dur * 100) / 100, g: Math.round(f.g * 1e4) / 1e4, lu: f.lu == null ? null : Math.round(f.lu * 100) / 100 }; }); return { on: PJV_ON, alive: PJV.alive, placed: PJV.placed, i: PJV.i, ph: PJV.ph, kind: PJV.kind, f: o }; };   // 읽기 전용 · 검사가 본다
+try { pjvRestore(); } catch (e) {}   // [PJV_HANDLE_1219] 전날 고른 영상 자리 다시 물리기
+window.__pjv = function(){ var o = {}; Object.keys(PJV.f).forEach(function(k){ var f = PJV.f[k]; o[k] = { name: f.name, st: f.st, m: f.m || '', dur: Math.round(f.dur * 100) / 100, g: Math.round(f.g * 1e4) / 1e4, lu: f.lu == null ? null : Math.round(f.lu * 100) / 100 }; }); return { on: PJV_ON, alive: PJV.alive, placed: PJV.placed, i: PJV.i, ph: PJV.ph, kind: PJV.kind, f: o, st: pjvState() }; };   // 읽기 전용 · 검사가 본다
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]; }); }
 /* ★[CODE_NOWRAP 2026-10-07 1라운드 점검] «(코드 L9 · 7KQ2)»가 괄호 안에서 줄이 갈리지 않게 한 덩어리(.ec-nw · white-space:nowrap)로 — 마이페이지 _errHtml · 식순 화면 _ecNw 와 같은 모양.
    h 는 이미 이스케이프한 HTML(코드 글자에는 &<>" 가 없다) · 글 자체는 그대로 */

@@ -25680,6 +25680,13 @@ chk 'rpkPaint(); rpkReget(); }, function(){ rpkReget(); });' console.html 1
 chk 'RPK_STATE_1219' console.html 1
 chk 'state: rpkState()' console.html 1
 chk 'RPK_STATE_1219' scripts/audit/rite-pack.mjs 1
+# ★[PJV_HANDLE_1219 콘솔 회의 A8] 영상은 전날 한 번 고르면 기억(크롬 파일 핸들 · 자리만 v|<rf>|<칸> · 바이트 · 서버 전송 없음) · 다음에 열면 저절로 또는 [이어 쓰기] 한 번 — scripts/audit/pjv-handle.mjs
+chk 'PJV_HANDLE_1219' assets/rite-pack.js 1
+chk 'vidKey: vidKey, putVid: putVid, getVid: getVid' assets/rite-pack.js 1
+chk 'PJV_HANDLE_1219' console.html 4
+chk 'function pjvRestore()' console.html 1
+chk 'function pjvState()' console.html 1
+chk 'PJV_HANDLE_1219' scripts/audit/pjv-handle.mjs 1
 # ★[CON_TSTART_AUTO_1215 2026-12-15 CEO 18:57 «콘솔 자동 연동 ①»] 개식 시각을 관리 정보 예식 시간(계약정보 weddingTime → 임시고정 자리)으로 자동 채움 · 칸이 비었을 때만 · «비우기» 뒤 안 덮음 · 고객 미리 듣기 안 함
 chk 'CON_TSTART_AUTO_1215' console.html 1
 chk 'if (GUEST || MODE === .preview. || !code) return;' console.html 1
