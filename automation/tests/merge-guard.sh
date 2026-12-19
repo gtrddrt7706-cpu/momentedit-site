@@ -26870,7 +26870,7 @@ nochk '연결을 확인하고 \[뒤로\] 뒤 다시 누르면' console.html 0
 chk '^function mainSet(main, verb, name, note, wait, n1)' console.html 1
 chk ".main.nm .mn{order:-1;display:block;font-size:20px;" console.html 1
 chk "mainSet(main, waitTxt(n1), n1.name, '급하면 눌러 지금 내보내기', true, n1);" console.html 2
-chk "  mainCd();   // \[BIG_NAME_1219\]" console.html 1
+chk "  if (typeof mainCd === 'function') mainCd();   // \[BIG_NAME_1219\]" console.html 1
 chk "n1.fire === 'chain' && progS && progT && " console.html 1
 nochk "main.innerHTML = '지금 바로 → <small>'" console.html 0
 # [VOL_LOCK_1219 C2 · 6-3 #3 · 2-0 #5 · 0-D S8] 음악 밀대 — 펼칠 때만(8초 뒤 닫힘) · dB 눈금 · «기본» 눈금 · 이 기기 12시간 값 유지 (실행 검사 con-vol-lock)
