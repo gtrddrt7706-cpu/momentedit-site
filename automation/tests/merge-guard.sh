@@ -7803,6 +7803,7 @@ chk 'COVER_PAIR' scripts/audit/deploycheck-coverage.mjs 1
 #   리터럴을 표식으로 세어 30일 창이 영구히 붉었다(붉은 채 사는 게이트 = 무시되는 게이트).
 #   ★COVER_SCOPE 가 말하는 «좁힘»과 다른 것이다 — 그건 의도된 범위, 이건 오탐이었다.
 chk 'COVER_COMMENT_ONLY' scripts/audit/deploycheck-coverage.mjs 1
+chk 'COVER_SHALLOW_EDGE' scripts/audit/deploycheck-coverage.mjs 1   # 잘린 체크아웃의 경계 커밋을 «새로 추가»로 세지 않는다 — 없으면 10월 표식이 거짓 빨강
 chk 'COVER_PAIR' scripts/audit/deploycheck-sim.mjs 1
 chk 'listedPairs' scripts/audit/deploycheck-coverage.mjs 2
 # ★★[DEMO_BADGE_PLACE 2026-08-30 사용자 지적 «라이브 페이지도 개선해 줘»] 표본 경고를 두 자리로 나눈다.

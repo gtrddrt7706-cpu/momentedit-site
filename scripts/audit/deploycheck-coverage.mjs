@@ -48,8 +48,23 @@ if (depth <= 1) {
   process.exit(0);
 }
 
+/* ★★[COVER_SHALLOW_EDGE 2026-12-19] 이력이 «여러 커밋이지만 잘린» 체크아웃(clone --depth 50 등)도 같은 함정이다.
+   잘린 끝(경계) 커밋은 부모가 없어 git 이 «모든 파일을 새로 추가한 커밋»으로 본다 — 경계가 창(DAYS) 안이면
+   10월 표식(AUTHED_RESTORE · VC_ENROLL_BADREC)까지 「최근에 들어온 것」이 되어 거짓 빨강이 난다.
+   실측 12/19: 전체 이력 43/43 초록 · depth 50 은 135개 중 2개 빠짐 빨강(같은 main).
+   ★경계 커밋은 log 에서 뺀다(--not) — 그 커밋에서 실제로 바뀐 것은 이 자리에서 알 수 없으니 「안 쟀다」고 한 줄 남긴다. */
+let edges = [];
+try {
+  if (execSync('git rev-parse --is-shallow-repository', { cwd: REPO }).toString().trim() === 'true') {
+    const sf = execSync('git rev-parse --git-path shallow', { cwd: REPO }).toString().trim();
+    edges = fs.readFileSync(path.resolve(REPO, sf), 'utf8').split('\n').map(x => x.trim()).filter(Boolean);
+  }
+} catch (e) { edges = []; }
+if (edges.length) console.log(`  얕은 체크아웃 — 잘린 끝 커밋 ${edges.length}개는 «새로 추가»로 보이므로 빼고 잰다(그 커밋의 변경은 안 쟀다 · 정확히 재려면 fetch-depth: 0).`);
+const notEdges = edges.length ? ` --not ${edges.join(' ')}` : '';
+
 let log = '';
-try { log = execSync(`git log --since="${DAYS} days ago" -p -- ${GAS.join(' ')}`, { cwd: REPO, maxBuffer: 1 << 28 }).toString(); }
+try { log = execSync(`git log --since="${DAYS} days ago" -p HEAD${notEdges} -- ${GAS.join(' ')}`, { cwd: REPO, maxBuffer: 1 << 28 }).toString(); }
 catch (e) { console.log('건너뜀 — git 로그를 못 읽었다:', e.message); process.exit(0); }
 
 /* 추가된 줄(+)에서만 표식을 줍는다 — 지워진 표식까지 요구하면 정리를 막는다.
