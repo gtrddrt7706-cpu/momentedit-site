@@ -26643,6 +26643,12 @@ chk 'SERVICE_UNKNOWN_1219' scripts/audit/kb-cross-truth.mjs 1
 chk 'OUTSIDE_DECLINE_1219' api/advisor.js 1
 chk 'OUTSIDE_DECLINE_1219' api/_kb.js 1
 chk 'OUTSIDE_DECLINE_1219' scripts/audit/kb-cross-truth.mjs 4
+# ★[REC_13_1219 CEO 16:06 ②] 녹화본 · 끊김 = «계약서 제13조에 정리돼 있어요.»만(계약서 13조⑤ ↔ KB 다름 · 장소 계약 때 한꺼번에 정함)
+chk 'REC_13_1219' api/advisor.js 1
+chk 'REC_13_1219' api/_kb.js 1
+chk 'REC_13_1219' assets/advisor-kb.js 1
+chk 'REC_13_1219' scripts/audit/kb-cross-truth.mjs 4
+nochk '녹화본은 따로 제공하지 않고' assets/advisor-kb.js
 # ★[ADV_NO_INNER_1219 · DINE_TBD_1219 · HANDOFF_NO_CODE_1219 CEO 00:58] 안쪽 이름 손님 글 금지(규칙 + 출력 거르기) · 식사 장소 말 빼기 · 상담원 연결 실패 글 코드 없음
 chk '    text = innerClean(text);' api/advisor.js 1
 chk 'ADV_NO_INNER_1219' scripts/audit/kb-cross-truth.mjs 3
