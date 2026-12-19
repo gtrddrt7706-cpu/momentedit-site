@@ -187,7 +187,7 @@ if (process.argv.includes('--ready')) {
     ok('⑩ A2 처음 여는 날 두 줄 중 «오늘 HH:MM 다시 확인» 한 줄(저장한 준비 끝 없음)', f.lines.length === 1 && f.lines[0] === '오늘 21:40 다시 확인' && f.prev === null, JSON.stringify(f.lines));
     ok('⑩ A2 식순이 바뀜 — 예식 팩 줄 거짓 «식순이 바뀌었어요 · 다시 받기» · changed', !R.chg.ok && R.chg.changed && R.chg.must[0].why === '식순이 바뀌었어요 · 다시 받기', JSON.stringify(R.chg.must[0]));
     { const sh = (R.nosw.nice || []).find((r) => r.id === 'shell'); ok('⑩ A2 화면 안 담김 — «인터넷 없이 열리는지» 거짓 · «아직 안 담김» · ★[SHELL_NICE_1219] 있으면 좋은 것이라 꼭(ok · 빨간 줄)은 그대로', R.nosw.ok && !R.nosw.must.some((r) => r.id === 'shell') && sh && !sh.ok && sh.v === '아직 안 담김', JSON.stringify([R.nosw.ok, sh])); }
-    ok('⑩ A2 콘솔이 더한 꼭 줄(앰프) · 있으면 좋음 줄(배경 음악)이 붙고 꼭 줄만 ok 를 가른다', !R.extra.ok && R.extra.must[3].id === 'amp' && R.extra.nice[1].v === '8 / 8 · 1' && R.extra.miss.some((t) => t === '앰프에서 시험 소리 · 아직 안 해 봄'), JSON.stringify(R.extra.miss));
+    ok('⑩ A2 콘솔이 더한 꼭 줄(앰프) · 있으면 좋음 줄(배경 음악)이 붙고([SHELL_NICE_1219] 앰프 = 꼭 셋째) 꼭 줄만 ok 를 가른다', !R.extra.ok && R.extra.must[2].id === 'amp' && R.extra.nice[1].v === '8 / 8 · 1' && R.extra.miss.some((t) => t === '앰프에서 시험 소리 · 아직 안 해 봄'), JSON.stringify(R.extra.miss));
     ok('⑩ A2 readyRows — 납작한 꼴 { k, lab, ok, must, hint, n } · 꼭 줄 먼저', R.rows.map((r) => r.k + (r.must ? '!' : '') + (r.ok ? '' : '✗')).join() === 'pack!,own!,amp!✗,emg✗,bgm,shell' && R.rows[2].hint === '아직 안 해 봄' && R.rows[0].n === '2 / 2', JSON.stringify(R.rows));
     const d2 = R.day2, d3 = R.day2bad;
     ok('⑩ A2 ★0-E ② 다음 날 열면 두 줄 — «어제 21:40 준비 끝» · «오늘 12:10 다시 확인» · again', d2.ok && d2.again && d2.lines.join(' / ') === '어제 21:40 준비 끝 / 오늘 12:10 다시 확인', JSON.stringify(d2.lines));

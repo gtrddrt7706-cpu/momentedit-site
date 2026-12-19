@@ -26808,3 +26808,6 @@ chk 'nice.push(shRow);   // \[SHELL_NICE_1219\]' assets/rite-pack.js 1
 nochk "must.push(row('shell'" assets/rite-pack.js 0
 chk "ks.includes('shell') && !ks.includes('shell!')" scripts/audit/con-day-first.mjs 1
 chk "'pack!,own!,amp!✗,emg✗,bgm,shell'" scripts/audit/rite-pack.mjs 1
+# [SHELL_NICE_1219 · 3-1 22:36 권함] rite-pack --ready(1초 · 브라우저 없음)를 게이트에 건다 — 꼭 줄 순서가 바뀌면 TypeError 로 죽던 것이 초록으로 보였다
+chk "R.extra.must\[2\].id === 'amp'" scripts/audit/rite-pack.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/rite-pack.mjs --ready >/dev/null 2>&1; _rpr=$?; if [ "$_rpr" != 0 ] && [ "$_rpr" != 2 ]; then echo 'FAIL rite-pack --ready: 당일 준비 판정(꼭 · 있으면 좋음 · readyRows)이 깨졌습니다 — node scripts/audit/rite-pack.mjs --ready [SHELL_NICE_1219]'; fail=1; fi; fi
