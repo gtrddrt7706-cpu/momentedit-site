@@ -1,4 +1,4 @@
-// ★★[COMBO_171_1030 검토 171 2026-10-30] 순간 조합 · 진행 틈 — C01 인사 받는 분이 바뀌면 한 줄 · C02 선언 → 덕담 255 · C03 축가 맺는 말 힌트 · C04 덕담 인원 시간 · C05 연습 목록 «당일 노래» · N2 콘솔 지문
+// ★★[COMBO_171_1030 검토 171 2026-10-30] 순간 조합 · 진행 틈 — C01 인사 받는 분이 바뀌면 한 줄 · C02 선언 → 덕담 255 · C03 축가 맺는 말 힌트 · C04 덕담 인원 시간 · C05 연습 목록 «축가 부르실 분»(PR_CLEAR_1124) · N2 콘솔 지문
 //   종료 코드 0 = 통과 · 1 = 실패 · 2 = 재지 못함
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -43,7 +43,8 @@ try {
     return out; });
   ok('C01 편지를 «각자 부모님께»로 바꾸면 «인사 대상이 서로의 부모님으로 바뀌었어요 · 적어 두신 글을 확인해 주세요» + 인사 칸으로 · 글은 그대로', r.t.some((x) => /^인사 대상이 서로의 부모님으로 바뀌었어요 · 적어 두신 글을 확인해 주세요/.test(x)) && r.at === 'tribute' && r.keep === '엄마, 아빠, 키워 주셔서 고마워요', JSON.stringify(r));
   ok('C01 인쇄 카드 «서로의 부모님께 드릴 말»', r.card);
-  ok('C05 ③ 연습 목록 축가 = «당일 노래»', r.song.length > 0 && r.song.every((x) => /당일\s*노래/.test(x) && !/나레이션/.test(x)), JSON.stringify(r.song));
+  // ★[PR_CLEAR_1124 2026-11-24 대표님 «추천대로» #1839] 연습 목록 축가 꼬리표는 «당일 노래» → «축가 부르실 분»(order-preview.html _prTag) — 옛 글자 기대는 은퇴(RULES_SLIM_1107 ⑧) · 2026-12-19 COO
+  ok('C05 ③ 연습 목록 축가 = «축가 부르실 분»(PR_CLEAR_1124)', r.song.length > 0 && r.song.every((x) => /축가\s*부르실\s*분/.test(x) && !/당일\s*노래/.test(x) && !/나레이션/.test(x)), JSON.stringify(r.song));
   ok('pageerror 0', !errs.length, errs.slice(0, 2).join(' | '));
   await pg.close();
 } catch (e) { console.log('FAIL 예외', e && e.message); fail++; }
