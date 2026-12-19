@@ -143,7 +143,7 @@ const CONVO = [{ role: 'user', content: '환불 규정이 복잡해서 사람과
   ok('② handoff — 관리자 시험(test)은 요약 고장을 숨기지 않는다(502 · GAS 로 안 보냄) — 매일 안전점검이 잡게', r.status === 502 && !r.calls.some((c) => c.b.action === 'aiHandoff'), { status: r.status, j: r.j });
   r = await callApi('handoff.js', { messages: CONVO, page: '메인' }, { ANTHROPIC_API_KEY: 'k', HANDOFF_WEBHOOK_URL: HOOK },
     (u, b) => (u.startsWith(HOOK) ? (b.action === 'aiHandoff' ? J({ ok: false, error: 'busy' }) : J({ ok: true })) : J({ content: [{ type: 'text', text: JSON.stringify({ category: '환불', summary: '요약', suggestedReply: '답', rationale: '근거', confidence: '보통' }) }], usage: {} })));
-  ok('② handoff — GAS 가 거절하면 delivered:false · why(gas_busy) — 화면이 «자동 전달이 안 됐어요 (코드 A4)»로 말한다', r.status === 200 && r.j && r.j.delivered === false && r.j.why === 'gas_busy', r.j);
+  ok('② handoff — GAS 가 거절하면 delivered:false · why(gas_busy) — 화면이 «자동 전달이 안 됐어요»로 말한다(코드 A4 는 콘솔 · HANDOFF_NO_CODE_1219)', r.status === 200 && r.j && r.j.delivered === false && r.j.why === 'gas_busy', r.j);
   /* ★[HANDOFF_CUT_1204 2026-12-04 J-1204-03] 답이 한도에서 끊겨(stop_reason max_tokens · 생각 블록만) JSON 이 없을 때 —
      관리자 시험은 502 + why 'cut'(안전점검이 계속 잡게) · 실제 인계는 원문을 GAS 로 · 로그엔 끝난 까닭 · 출력 토큰 · 블록 종류만(고객 글 없음) */
   {
@@ -371,28 +371,52 @@ await run('③ schedule', async () => {
   await s.ctx.close();
 });
 
+/* ★[ADVISOR_KAKAO_VAGUE_1218 · ADVISOR_HANDOFF_LIST_1218 C1] inquiry 는 답 끝 카드가 없다(noEscCard) · 카드는 계약 손님 쪽(mypage · parents · schedule)에만 —
+   전달(handoff) 시험은 inquiry 화면을 빌리되 그 설정만 끈다(로그인 화면을 띄우지 않으려고) */
+const ESC_CARD_ON = `(function(){ var v; Object.defineProperty(window, 'ME_ADV_PAGE', { configurable: true, get: function(){ return v; }, set: function(x){ if (x) x.noEscCard = false; v = x; } }); })();`;
 const botLast = (pg) => pg.evaluate(() => { const m = [...document.querySelectorAll('.me-adv-msg.bot')]; return m.length ? m[m.length - 1].textContent.trim() : ''; });
 const escTxt = (pg) => pg.evaluate(() => { const e = document.querySelector('.me-adv-esc-t'); return e ? e.textContent.trim() : ''; });
 await run('③ AI 위젯', async () => {
   const H504 = `{ status: 504, body: '<html><body>An error occurred with your deployment · FUNCTION_INVOCATION_TIMEOUT</body></html>', headers: { 'Content-Type': 'text/html', 'x-vercel-error': 'FUNCTION_INVOCATION_TIMEOUT' } }`;
+  const H504S = H504;
   for (const [pgUrl, label] of [['/inquiry.html', '파일판(assets/advisor-widget.js)'], ['/index.html', '홈 인라인 사본']]) {
-    for (const [resp, want, nm] of [[`{ status: 429, body: { error: 'rate_limited', escalate: true } }`, /질문이 잠깐 많았어요 · 아래에서 디렉터와 이어서 상담하실 수 있어요 \(코드 A1\)$/, '429 → A1'],
-      [H504, /서버가 잠깐 멈췄어요 · 아래에서 디렉터와 이어서 상담하실 수 있어요 \(코드 A7 · 504\)$/, '베르셀 504(HTML) → A7 · 504']]) {
+    for (const [resp, want, nm] of [[`{ status: 429, body: { error: 'rate_limited', escalate: true } }`, /^잠깐 연결이 원활하지 않았어요\. 한 번 더 물어봐 주시겠어요\?$/, '429 → 다시 묻지 않음'],
+      [H504, /^잠깐 연결이 원활하지 않았어요\. 한 번 더 물어봐 주시겠어요\?$/, '베르셀 504(HTML) → 한 번 더']]) {   // ★[ADVISOR_RETRY_1218 CEO 23:56] 대표님 ㋮ 글 그대로 · 코드는 손님 화면 X · 카드 X
       const { ctx, pg } = await open(pgUrl, `if (url.indexOf('/api/advisor') >= 0) return ${resp}; if (url.indexOf('/api/handoff') >= 0) return { body: { ok: true, delivered: true } };`, { w: 1280 });
       await until(pg, (u) => (u === '/inquiry.html' ? !!(window.MEAdvisor && window.MEAdvisor.ask) : !!document.getElementById('meAdvForm')), pgUrl, 8000);   // 위젯이 다 선 뒤에 묻는다(고정 시간이 아니라)
       if (pgUrl === '/inquiry.html') await pg.evaluate(() => window.MEAdvisor.ask('식사는 어떻게 되나요?'));
       else await pg.evaluate(() => { const i = document.getElementById('meAdvInput'); i.value = '식사는 어떻게 되나요?'; document.getElementById('meAdvForm').requestSubmit(); });
-      await until(pg, () => /코드 A/.test([...document.querySelectorAll('.me-adv-msg.bot')].map((m) => m.textContent).join('')));
-      const t = await botLast(pg);
-      ok(`③ 위젯 ${label}(F6) — ${nm}`, want.test(t), t);
+      await until(pg, () => /한 번 더 물어봐 주시겠어요/.test([...document.querySelectorAll('.me-adv-msg.bot')].map((m) => m.textContent).join('')));
+      const t = await botLast(pg), card = await pg.evaluate(() => !!document.querySelector('.me-adv-esc, .me-adv-book, #meAdvEsc'));
+      ok(`③ 위젯 ${label}(F6) — ${nm} · 카드 0`, want.test(t) && !card, { t, card });
+      { const nA = await pg.evaluate(() => window.__calls.filter((c) => c.url.indexOf('/api/advisor') >= 0).length);
+        ok(`③ 위젯 ${label}(ADVISOR_RETRY_1218) — ${nm}: 물은 횟수 ${/504/.test(nm) ? 2 : 1}(손님 모르게 한 번 더는 다시 물어 나을 때만)`, nA === (/504/.test(nm) ? 2 : 1), nA); }
       await ctx.close();
     }
   }
-  /* F7 — 디렉터 전달이 실패하면 «전달했어요»라 하지 않는다(503 → A3 · GAS delivered:false → A4) · 되면 «전달했어요» */
-  for (const [resp, want, nm] of [[`{ status: 503, body: { error: 'handoff_unconfigured' } }`, /^자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요 \(코드 A3\)$/, '503 → A3'],
-    [`{ body: { ok: true, delivered: false, why: 'gas_busy' } }`, /^자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요 \(코드 A4\)$/, 'GAS 거절(delivered:false) → A4'],
+  /* ★[ADVISOR_RETRY_1218 3-1 00:18] 빈 답이 두 번(retryable) — 두 번째도 성공 길이 아니다: 풍선은 ㋮ 글 · 카드 0(카드가 켜진 화면에서도) · 다음 질문에 실패 글을 답으로 넘기지 않는다 */
+  for (const [pgUrl, label] of [['/inquiry.html', '파일판'], ['/index.html', '홈 인라인']]) {
+    const { ctx, pg } = await open(pgUrl, `if (url.indexOf('/api/advisor') >= 0) return { body: { reply: '잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?', escalate: true, retryable: true } };`, { w: 1280, init: ESC_CARD_ON });
+    await until(pg, (u) => (u === '/inquiry.html' ? !!(window.MEAdvisor && window.MEAdvisor.ask) : !!document.getElementById('meAdvForm')), pgUrl, 8000);
+    const askQ = (q) => pgUrl === '/inquiry.html' ? pg.evaluate((x) => window.MEAdvisor.ask(x), q) : pg.evaluate((x) => { const i = document.getElementById('meAdvInput'); i.value = x; document.getElementById('meAdvForm').requestSubmit(); }, q);
+    await askQ('식사는 어떻게 되나요?');
+    await until(pg, () => /한 번 더 물어봐 주시겠어요/.test([...document.querySelectorAll('.me-adv-msg.bot')].map((m) => m.textContent).join('')));
+    await pg.waitForTimeout(300);
+    const card = await pg.evaluate(() => !!document.querySelector('.me-adv-esc'));
+    await pg.evaluate(() => { const i = document.getElementById('meAdvInput'); if (i) i.value = ''; });
+    await askQ('주차 돼요?');
+    await until(pg, () => window.__calls.filter((c) => c.url.indexOf('/api/advisor') >= 0).length >= 3);
+    const third = await pg.evaluate(() => window.__calls.filter((c) => c.url.indexOf('/api/advisor') >= 0)[2].b);
+    const leaked = JSON.stringify((third && third.messages) || []).includes('한 번 더 물어봐 주시겠어요');
+    ok(`③ 위젯 ${label}(ADVISOR_RETRY_1218) — 빈 답 두 번: 카드 0 · 다음 질문에 실패 글을 답으로 넘기지 않음`, !card && !leaked, { card, leaked });
+    await ctx.close();
+  }
+  /* F7 — 디렉터 전달이 실패하면 «전달했어요»라 하지 않는다(503 → A3 · GAS delivered:false → A4) · 되면 «전달했어요»
+     ★[HANDOFF_NO_CODE_1219 CEO 00:58] 손님 글에 «(코드 …)» 없음 · 코드는 콘솔(아래 ⑤ HANDOFF_ECODE 가 잰다) */
+  for (const [resp, want, nm] of [[`{ status: 503, body: { error: 'handoff_unconfigured' } }`, /^자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요$/, '503 → A3'],
+    [`{ body: { ok: true, delivered: false, why: 'gas_busy' } }`, /^자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요$/, 'GAS 거절(delivered:false) → A4'],
     [`{ body: { ok: true, delivered: true } }`, /디렉터에게 (바로 전달했어요|남겼어요)|문의를 (디렉터에게 )?남겼어요/, '전달됨 → «전달했어요»']]) {
-    const { ctx, pg } = await open('/inquiry.html', `if (url.indexOf('/api/advisor') >= 0) return { body: { reply: '확인이 필요해 디렉터에게 연결해 드릴게요.', escalate: true } }; if (url.indexOf('/api/handoff') >= 0) return ${resp};`, { w: 1280 });
+    const { ctx, pg } = await open('/inquiry.html', `if (url.indexOf('/api/advisor') >= 0) return { body: { reply: '확인이 필요해 디렉터에게 연결해 드릴게요.', escalate: true } }; if (url.indexOf('/api/handoff') >= 0) return ${resp};`, { w: 1280, init: ESC_CARD_ON });
     await until(pg, () => !!(window.MEAdvisor && window.MEAdvisor.ask), null, 8000);
     await pg.evaluate(() => window.MEAdvisor.ask('계약금 환불이 되나요?'));
     await until(pg, () => !!document.querySelector('.me-adv-esc-go'));   // [H4_HANDOFF_ASK] 고객이 «상담원 연결»을 눌러야 보낸다
@@ -402,15 +426,25 @@ await run('③ AI 위젯', async () => {
     ok(`③ 위젯(F7) — 디렉터 전달 ${nm}${/A\d/.test(nm) ? ' · «전달했어요» 없음' : ''}`, want.test(t) && (/전달됨/.test(nm) || !/전달했어요|남겼어요/.test(t)), t);
     await ctx.close();
   }
-  /* F8 — 날짜 확인 AI(위젯 스케줄 갈래) 503 → A3 · 서버가 점유를 모른 채 답함 → 답 끝에 코드 */
-  for (const [resp, want, nm] of [[`{ status: 503, body: { error: 'unconfigured' } }`, /AI 상담이 꺼져 있어요 · 잠시 뒤 다시 물어봐 주세요 \(코드 A3\)$/, '503 → A3'],
-    [`{ body: { reply: '지금은 일정 확인 시스템 연결이 잠시 원활하지 않아요.', avail: 'unknown', availWhy: 'fail' } }`, /원활하지 않아요 \(코드 A4\)$/, '점유 모름(avail unknown) → 답 끝 A4 · 코드 앞 끝 마침표는 걷는다(ERR_NO_DOT_PAGE)']]) {
+  /* F8 — 날짜 확인 AI(위젯 스케줄 갈래) · ★[SCHED_FAIL_ONE_1219 COO 00:38 · CEO 23:56] 일반 길과 같다:
+     실패는 ㋮ 글 그대로(코드 · 카드 · 대화 기록 0) · 다시 물어 나을 때만 한 번 더 · 점유 모름(avail unknown)은 서버 글만(옛 «(코드 A4)» 꼬리 걷음) */
+  const RM = '잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?', SV = '지금은 일정 확인 시스템 연결이 잠시 원활하지 않아요.';
+  for (const [resp, want, n, nm] of [[`{ status: 503, body: { error: 'unconfigured' } }`, RM, 1, '503 → ㋮ 글 · 다시 묻지 않음'],
+    [H504S, RM, 2, '베르셀 504(HTML) → 한 번 더 → ㋮ 글'],
+    [`{ body: { reply: '' } }`, RM, 2, '빈 답 → 한 번 더 → ㋮ 글'],
+    [`{ body: { reply: '${SV}', avail: 'unknown', availWhy: 'fail' } }`, SV, 1, '점유 모름(avail unknown) → 서버 글만 · 코드 꼬리 없음']]) {
     const { ctx, pg } = await open('/inquiry.html', `if (url.indexOf('/api/schedule-advisor') >= 0) return ${resp};`, { w: 1280 });
     await until(pg, () => !!(window.MEAdvisor && window.MEAdvisor.ask), null, 8000);
     await pg.evaluate(() => window.MEAdvisor.ask('내년 10월 9일 예식 가능한가요?'));
-    await until(pg, () => /코드 A/.test([...document.querySelectorAll('.me-adv-msg.bot')].map((m) => m.textContent).join('')));
-    const t = await botLast(pg);
-    ok(`③ 위젯 날짜 확인(F8) — ${nm}`, want.test(t), t);
+    await until(pg, (w) => [...document.querySelectorAll('.me-adv-msg.bot')].some((m) => m.textContent.trim() === w), want, 12000);
+    await pg.waitForTimeout(300);
+    const t = await botLast(pg), card = await pg.evaluate(() => !!document.querySelector('.me-adv-esc'));
+    const nS = await pg.evaluate(() => window.__calls.filter((c) => c.url.indexOf('/api/schedule-advisor') >= 0).length);
+    await pg.evaluate(() => window.MEAdvisor.ask('내년 10월 10일은요?'));
+    await until(pg, (k) => window.__calls.filter((c) => c.url.indexOf('/api/schedule-advisor') >= 0).length > k, nS, 12000);
+    const last = await pg.evaluate(() => { const c = window.__calls.filter((x) => x.url.indexOf('/api/schedule-advisor') >= 0); return c[c.length - 1].b; });
+    const leaked = want === RM && JSON.stringify((last && last.messages) || []).includes('한 번 더 물어봐 주시겠어요');
+    ok(`③ 위젯 날짜 확인(F8 · SCHED_FAIL_ONE_1219) — ${nm} · 물은 횟수 ${n} · 카드 0 · 대화 기록 0`, t === want && nS === n && !card && !leaked, { t, nS, card, leaked });
     await ctx.close();
   }
 });
@@ -674,13 +708,15 @@ await run('⑤ guide · seat 2라운드', async () => {
 });
 await run('⑤ AI 위젯 · 공유 2라운드', async () => {
   /* [HANDOFF_ECODE] api/handoff 가 넘긴 GAS 까닭 코드(A3)를 그대로 — 종전엔 delivered:false 면 늘 A4 */
-  let w = await open('/inquiry.html', `if (url.indexOf('/api/advisor') >= 0) return { body: { reply: '확인이 필요해 디렉터에게 연결해 드릴게요.', escalate: true } }; if (url.indexOf('/api/handoff') >= 0) return { body: { ok: true, delivered: false, why: 'gas_unauthorized', ecode: 'A3' } };`, { w: 360 });
+  let w = await open('/inquiry.html', `if (url.indexOf('/api/advisor') >= 0) return { body: { reply: '확인이 필요해 디렉터에게 연결해 드릴게요.', escalate: true } }; if (url.indexOf('/api/handoff') >= 0) return { body: { ok: true, delivered: false, why: 'gas_unauthorized', ecode: 'A3' } };`, { w: 360, init: ESC_CARD_ON });
+  const hLogs = []; w.pg.on('console', (m) => hLogs.push(m.text()));
   await until(w.pg, () => !!(window.MEAdvisor && window.MEAdvisor.ask), null, 8000);
   await w.pg.evaluate(() => window.MEAdvisor.ask('계약금 환불이 되나요?'));
   await until(w.pg, () => !!document.querySelector('.me-adv-esc-go')); await w.pg.click('.me-adv-esc-go');   // [H4_HANDOFF_ASK]
   await until(w.pg, () => { const e = document.querySelector('.me-adv-esc-t'); return !!e && !/전달하고 있어요/.test(e.textContent); });
-  const et = await escTxt(w.pg), egb = await gluedBad(w.pg, '.me-adv-esc-t');
-  ok('⑤ 위젯(HANDOFF_ECODE) — GAS 설정 문제는 «자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요 (코드 A3)» · 코드는 한 덩어리', /^자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요 \(코드 A3\)$/.test(et) && !egb.length, { et, egb });
+  const et = await escTxt(w.pg);
+  await w.pg.waitForTimeout(200);
+  ok('⑤ 위젯(HANDOFF_ECODE · HANDOFF_NO_CODE_1219) — GAS 설정 문제는 손님 글 «자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요»(코드 없음) · 까닭 코드 A3 는 콘솔', /^자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요$/.test(et) && hLogs.some((l) => /handoff fail A3/.test(l)), { et, hLogs });
   await w.ctx.close();
   /* [ERR_CODE_GLUE] 위젯 답 풍선 · 홈 인라인 사본도 한 덩어리 */
   for (const pgUrl of ['/inquiry.html', '/index.html']) {
@@ -688,9 +724,10 @@ await run('⑤ AI 위젯 · 공유 2라운드', async () => {
     await until(w.pg, (u) => (u === '/inquiry.html' ? !!(window.MEAdvisor && window.MEAdvisor.ask) : !!document.getElementById('meAdvForm')), pgUrl, 8000);
     if (pgUrl === '/inquiry.html') await w.pg.evaluate(() => window.MEAdvisor.ask('식사는 어떻게 되나요?'));
     else await w.pg.evaluate(() => { const i = document.getElementById('meAdvInput'); i.value = '식사는 어떻게 되나요?'; document.getElementById('meAdvForm').requestSubmit(); });
-    await until(w.pg, () => /코드 A1/.test([...document.querySelectorAll('.me-adv-msg.bot')].map((m) => m.textContent).join('')));
-    const gb = await w.pg.evaluate(() => { const m = [...document.querySelectorAll('.me-adv-msg.bot')].pop(); const sp = m && m.querySelector('.ec-code'); return sp ? getComputedStyle(sp).whiteSpace + '|' + sp.textContent : 'none'; });
-    ok(`⑤ 위젯 ${pgUrl}(ERR_CODE_GLUE) — 답 풍선의 «(코드 A1)»은 nowrap 한 덩어리 · 글자는 그대로`, gb === 'nowrap|(코드 A1)', gb);
+    await until(w.pg, () => /한 번 더 물어봐 주시겠어요/.test([...document.querySelectorAll('.me-adv-msg.bot')].map((m) => m.textContent).join('')));
+    /* ★[ADVISOR_RETRY_1218 CEO 23:56] 상담 AI 실패 풍선엔 코드가 없다(콘솔 · 서버 기록만) — 옛 ERR_CODE_GLUE «(코드 A1)» 한 덩어리 검사는 이 자리에서 은퇴 */
+    const gb = await w.pg.evaluate(() => { const m = [...document.querySelectorAll('.me-adv-msg.bot')].pop(); return m ? m.textContent.trim() : ''; });
+    ok(`⑤ 위젯 ${pgUrl}(ADVISOR_RETRY_1218) — 실패 풍선은 대표님 ㋮ 글 그대로 · 코드 없음`, gb === '잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?', gb);
     await w.ctx.close();
   }
   /* [SHARE_COPY_FAIL] PC 에서 공유 복사가 안 되면 말없이 지나가지 않는다 — 위젯 파일판(토스트를 만든다) · 홈(meToast) 같은 말 */
