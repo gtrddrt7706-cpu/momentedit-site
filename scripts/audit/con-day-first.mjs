@@ -94,7 +94,7 @@ try {
     ok('⑤ ⑥ 화면 오류 0', !c.errs.length, c.errs.slice(0, 3)); await ctx.close(); }
   /* ⑦ [DAY_READY_1219] 예식 팩이 켜진 판 — 줄은 RitePack.ready 한 곳(팩 · 인터넷 없이 열리는지 = 꼭) */
   { const c = await open(390, 'mode=console&rf=TD7&rpk=1', { wait: 2500 }); const s = await st(c.p); const ks = s.x ? s.x.rows.map((r) => r.k + (r.must ? '!' : '')) : [];
-    ok('⑦ 팩 켜짐 — RitePack.ready 줄: 식순 판 · 예식 팩 · 인터넷 없이 열리는지(꼭) · 비상 곡(있으면 좋음) · 팩 안 받음 = 빨간 줄 + «예식 팩 받기» 단추', s.x && s.x.ready && ks[0] === 'rit!' && ks.includes('pack!') && ks.includes('shell!') && ks.includes('emg') && s.x.rows.some((r) => r.k === 'pack' && r.ok === false) && /꼭 필요한 것/.test(s.strip) && await c.p.evaluate(() => [].some.call(document.querySelectorAll('#dayMust button'), (b) => b.textContent === '예식 팩 받기')), { ks, strip: s.strip });
+    ok('⑦ 팩 켜짐 — RitePack.ready 줄: 식순 판 · 예식 팩 · 인터넷 없이 열리는지 · 비상 곡(있으면 좋음 · [SHELL_NICE_1219]) · 팩 안 받음 = 빨간 줄 + «예식 팩 받기» 단추', s.x && s.x.ready && ks[0] === 'rit!' && ks.includes('pack!') && ks.includes('shell') && !ks.includes('shell!') && ks.includes('emg') && s.x.rows.some((r) => r.k === 'pack' && r.ok === false) && /꼭 필요한 것/.test(s.strip) && await c.p.evaluate(() => [].some.call(document.querySelectorAll('#dayMust button'), (b) => b.textContent === '예식 팩 받기')), { ks, strip: s.strip });
     await shot(c.p, 'day_rpk_390');
     await c.p.evaluate(() => { const b = [].find.call(document.querySelectorAll('#dayMust button'), (x) => x.textContent === '예식 팩 받기'); b.click(); }); await c.p.waitForTimeout(500);
     const s2 = await st(c.p); const pk = s2.x.rows.find((r) => r.k === 'pack');

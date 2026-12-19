@@ -26795,10 +26795,16 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/con-day-first.mjs >/
 # ★[DAY_READY_1219 · DAY_POLISH_1219 · DAY_WAIT_BIG_1219 2026-12-19 6-4 #2125 · 3-1 권함 · 6-0 22:12] 첫 화면 후속 — 팩 켜진 판은 RitePack.ready 한 곳(받는 중 = ✗ 아님) · 빨간 줄 테두리형 · «예식 준비» · 기계 코드 없음 · 받는 중 큰 글 · 다시 눌러도 한 번
 chk 'DAY_READY_1219' console.html 2
 chk "return RitePack.ready(ctx).then(function(res){" console.html 1
-chk 'rite-pack.js?v=1219rd' console.html 1
+chk 'rite-pack.js?v=1219sn' console.html 1
 chk 'DAY_POLISH_1219' console.html 3
 chk "#day .dstrip{background:var(--bg2);border:1.5px solid var(--seal);" console.html 1
 chk "DAY.wt ? '소리 받는 중 · 곧 시작해요' : '시작'" console.html 1
 chk "\$('#dayGo').onclick = function(){ if (DAY.wt) return;" console.html 1
 chk 'DAY_READY_1219' scripts/audit/con-day-first.mjs 1
 chk 'DAY_WAIT_BIG_1219' scripts/audit/con-day-first.mjs 1
+# ★[SHELL_NICE_1219 3-1 12/19 22:27 · 합본 A2 ★0-E ①] «인터넷 없이 열리는지»는 있으면 좋은 것 — 꼭 = 식순 판 · 예식 팩 · 두 분 소리 · 입장 곡만(서비스 워커는 처음 연 탭을 맡지 않는다)
+chk "var shRow = row('shell', '인터넷 없이 열리는지'" assets/rite-pack.js 1
+chk 'nice.push(shRow);   // \[SHELL_NICE_1219\]' assets/rite-pack.js 1
+nochk "must.push(row('shell'" assets/rite-pack.js 0
+chk "ks.includes('shell') && !ks.includes('shell!')" scripts/audit/con-day-first.mjs 1
+chk "'pack!,own!,amp!✗,emg✗,bgm,shell'" scripts/audit/rite-pack.mjs 1

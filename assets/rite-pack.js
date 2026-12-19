@@ -247,11 +247,12 @@
         nm.map(function (it) { return it.slug || it.file; }), !m ? '아직 받지 않았어요' : changed ? '식순이 바뀌었어요 · 다시 받기' : nm.length ? nm.length + '곳 팩에 없음' : ''));
       var O = ctx.own || [], om = O.filter(function (o) { return !h[o.key]; });
       if (O.length) must.push(row('own', '두 분 목소리 · 입장 곡', !om.length, om.length ? (O.length - om.length) + ' / ' + O.length : '이 기기에 있음', om.map(function (o) { return o.label; })));
-      must.push(row('shell', '인터넷 없이 열리는지', sw.on && sw.of > 0 && sw.n === sw.of, sw.on ? (sw.n === sw.of ? '확인됨' : sw.n + ' / ' + sw.of) : '아직 안 담김', [], sw.on ? '' : '인터넷 될 때 한 번 열어 두기'));
+      var shRow = row('shell', '인터넷 없이 열리는지', sw.on && sw.of > 0 && sw.n === sw.of, sw.on ? (sw.n === sw.of ? '확인됨' : sw.n + ' / ' + sw.of) : '아직 안 담김', [], sw.on ? '' : '인터넷 될 때 한 번 열어 두기');   // ★[SHELL_NICE_1219 3-1 12/19 22:27 · 합본 A2 ★0-E ①] «꼭» = 식순 판 · 예식 팩 · 두 분 소리 · 입장 곡만 — 서비스 워커는 처음 연 탭을 맡지 않아(다시 열어야) 꼭에 두면 처음 연 기기마다 빨간 줄 · «준비 끝 저장» 잠김
       (ctx.must || []).forEach(function (r) { if (r && r.label) must.push(row(r.id || '', r.label, r.ok, r.v, r.miss, r.why)); });
       var X = ctx.xs || [], xm = X.filter(function (k) { return !h[k]; });
       if (X.length) nice.push(row('emg', '비상 곡', !xm.length, (X.length - xm.length) + ' / ' + X.length));
       (ctx.nice || []).forEach(function (r) { if (r && r.label) nice.push(row(r.id || '', r.label, r.ok, r.v, r.miss, r.why)); });
+      nice.push(shRow);   // [SHELL_NICE_1219] 있으면 좋은 것 끝
       var bad = must.filter(function (r) { return !r.ok; }), ok = !bad.length;
       var miss = must.concat(nice).filter(function (r) { return !r.ok; }).map(function (r) { return r.label + (r.why ? ' · ' + r.why : r.v ? ' · ' + r.v : ''); });
       var again = !!(prev && prev.day && prev.day < day), lines = [];

@@ -183,12 +183,12 @@ if (process.argv.includes('--ready')) {
     });
     const e = R.empty, f = R.full;
     ok('⑩ A2 빈 팩 — ok 거짓 · 띠 «꼭 필요한 것 N개가 안 됐어요» · 예식 팩 0 / 2 «아직 받지 않았어요»', !e.ok && /^꼭 필요한 것 \d개가 안 됐어요$/.test(e.strip) && e.must[0].id === 'pack' && e.must[0].v === '0 / 2' && e.must[0].why === '아직 받지 않았어요' && e.must[0].miss.join() === 'a,b', JSON.stringify(e.must));
-    ok('⑩ A2 다 받음 — ok 참 · 꼭 = 예식 팩 2 / 2 · 두 분 «이 기기에 있음» · 인터넷 없이 «확인됨» · 비상 곡은 있으면 좋음(0 / 1 이어도 ok)', f.ok && f.strip === '' && f.must.map((r) => r.id + ':' + r.v).join() === 'pack:2 / 2,own:이 기기에 있음,shell:확인됨' && f.nice[0].id === 'emg' && !f.nice[0].ok && f.nice[0].v === '0 / 1', JSON.stringify([f.must, f.nice]));
+    ok('⑩ A2 다 받음 — ok 참 · 꼭 = 예식 팩 2 / 2 · 두 분 «이 기기에 있음» · [SHELL_NICE_1219] 인터넷 없이 «확인됨»은 있으면 좋음 · 비상 곡은 있으면 좋음(0 / 1 이어도 ok)', f.ok && f.strip === '' && f.must.map((r) => r.id + ':' + r.v).join() === 'pack:2 / 2,own:이 기기에 있음' && f.nice.some((r) => r.id === 'shell' && r.ok && r.v === '확인됨') && f.nice[0].id === 'emg' && !f.nice[0].ok && f.nice[0].v === '0 / 1', JSON.stringify([f.must, f.nice]));
     ok('⑩ A2 처음 여는 날 두 줄 중 «오늘 HH:MM 다시 확인» 한 줄(저장한 준비 끝 없음)', f.lines.length === 1 && f.lines[0] === '오늘 21:40 다시 확인' && f.prev === null, JSON.stringify(f.lines));
     ok('⑩ A2 식순이 바뀜 — 예식 팩 줄 거짓 «식순이 바뀌었어요 · 다시 받기» · changed', !R.chg.ok && R.chg.changed && R.chg.must[0].why === '식순이 바뀌었어요 · 다시 받기', JSON.stringify(R.chg.must[0]));
-    ok('⑩ A2 화면 안 담김 — «인터넷 없이 열리는지» 거짓 · «아직 안 담김»', !R.nosw.ok && R.nosw.must[2].v === '아직 안 담김', JSON.stringify(R.nosw.must[2]));
+    { const sh = (R.nosw.nice || []).find((r) => r.id === 'shell'); ok('⑩ A2 화면 안 담김 — «인터넷 없이 열리는지» 거짓 · «아직 안 담김» · ★[SHELL_NICE_1219] 있으면 좋은 것이라 꼭(ok · 빨간 줄)은 그대로', R.nosw.ok && !R.nosw.must.some((r) => r.id === 'shell') && sh && !sh.ok && sh.v === '아직 안 담김', JSON.stringify([R.nosw.ok, sh])); }
     ok('⑩ A2 콘솔이 더한 꼭 줄(앰프) · 있으면 좋음 줄(배경 음악)이 붙고 꼭 줄만 ok 를 가른다', !R.extra.ok && R.extra.must[3].id === 'amp' && R.extra.nice[1].v === '8 / 8 · 1' && R.extra.miss.some((t) => t === '앰프에서 시험 소리 · 아직 안 해 봄'), JSON.stringify(R.extra.miss));
-    ok('⑩ A2 readyRows — 납작한 꼴 { k, lab, ok, must, hint, n } · 꼭 줄 먼저', R.rows.map((r) => r.k + (r.must ? '!' : '') + (r.ok ? '' : '✗')).join() === 'pack!,own!,shell!,amp!✗,emg✗,bgm' && R.rows[3].hint === '아직 안 해 봄' && R.rows[0].n === '2 / 2', JSON.stringify(R.rows));
+    ok('⑩ A2 readyRows — 납작한 꼴 { k, lab, ok, must, hint, n } · 꼭 줄 먼저', R.rows.map((r) => r.k + (r.must ? '!' : '') + (r.ok ? '' : '✗')).join() === 'pack!,own!,amp!✗,emg✗,bgm,shell' && R.rows[2].hint === '아직 안 해 봄' && R.rows[0].n === '2 / 2', JSON.stringify(R.rows));
     const d2 = R.day2, d3 = R.day2bad;
     ok('⑩ A2 ★0-E ② 다음 날 열면 두 줄 — «어제 21:40 준비 끝» · «오늘 12:10 다시 확인» · again', d2.ok && d2.again && d2.lines.join(' / ') === '어제 21:40 준비 끝 / 오늘 12:10 다시 확인', JSON.stringify(d2.lines));
     ok('⑩ A2 다음 날 팩 하나가 지워짐 — 두 번째 줄에 무엇이 안 됐나 · ok 거짓', !d3.ok && d3.lines[1] === '오늘 12:10 다시 확인 · 예식 팩 1곳 팩에 없음' && d3.must[0].v === '1 / 2', JSON.stringify(d3.lines));
