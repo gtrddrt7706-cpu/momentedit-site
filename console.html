@@ -3735,6 +3735,8 @@ function rpkMissing(h){ var out = [], N = rpkNeedN(), nm = N.filter(function(it)
   else if (nm.length) out.push('나레이션 ' + nm.length + '개 · 팩에 없음');
   if (RPK.m) { var xm = RPK_XS.filter(function(u){ return !h[rpkXKey(u)]; }).length; if (xm) out.push('비상 곡 ' + xm + '개 · 팩에 없음'); }   // [RPK_EMG_1215]
   rpkGapRows().forEach(function(r){ out.push(r.lab + ' · ' + r.n); });   // [RPK_GAP_ROWS_1219] 두 분 목소리 · 입장 곡 · 반주 — 첫 화면 줄과 같은 말
+  /* ★[RPK_SKIP_MISS_1220 0-E · 6-3 #2140 나중 줄] 아예 받지 않은 판(RF_SKIP · rf 코드 없음 · 관리자 로그인 없음)도 팩 칸 «빠짐 ·»에 자리마다 «무엇 · 대신 무엇» — 첫 화면은 6-3 dayRows(GAP_SKIP_NAME_1220)가 말한다 · rpkGapRows 는 그대로(실패 줄만 · 첫 화면 두 줄 겹침 없음) */
+  try { if (RF_SKIP) rfKeys().forEach(function(k){ if (RF_ST[k]) return; out.push(typeof rfDnIs === 'function' && rfDnIs(k) ? (RF_LAB[k] || k) + ' · ' + RF_DN_OFF + ' 나가요' : '두 분 목소리 · ' + (RF_LAB[k] || k) + ' · 나레이션으로 나가요'); }); } catch (e) {}
   try { if (BP) { var bg = BP.SEGS.filter(function(d){ return !d.entry && segOnC(d.id) && !segPlan(d.id); }).map(function(d){ return d.nm; }); if (bg.length) out.push('배경 음악 곡 파일 없는 칸 ' + bg.length + '곳 · ' + bg.join(' · ')); } } catch (e) {}   // 칸마다 한 줄이면 길다 — 한 줄로
   return out; }
 function rpkPaint(){ var sec = $('#rpkSec'); if (!sec) return; sec.hidden = !RPK_ON; if (!RPK_ON) return;
@@ -3766,7 +3768,9 @@ function rpkGet(){ if (!RPK_ON || RPK.busy) return; RPK.busy = true; RPK.why = '
 function rpkRegetMark(){ try { sessionStorage.setItem('me_rpk_reget', '1'); } catch (e) {} }
 function rpkReget(){ var w = false; try { w = sessionStorage.getItem('me_rpk_reget') === '1'; sessionStorage.removeItem('me_rpk_reget'); } catch (e) {} RPK.reget = '';
   if (!w || !RPK_ON) return; if (navigator.onLine === false) { RPK.reget = 'offline'; return; } if (cur >= 0 || RPK.busy) { RPK.reget = 'busy'; return; }
-  if (RPK.m && RPK.m.sHash === RitePack.sHash(S)) { RPK.reget = 'same'; return; } RPK.reget = 'get'; rpkGet(); }
+  if (!(RPK.m && RPK.m.sHash === RitePack.sHash(S))) { RPK.reget = 'get'; rpkGet(); return; }
+  /* ★[RPK_REGET_PART_1220 0-E #2139 나중 줄] 같은 식순 판이어도 팩이 일부만이면(have < need) 다시 받는다 */
+  RPK.dirty = true; rpkHave().then(function(h){ var N = rpkNeedN() || [], miss = N.filter(function(it){ return !h[it.key]; }).length; if (!miss) { RPK.reget = 'same'; return; } if (cur >= 0 || RPK.busy || navigator.onLine === false) { RPK.reget = 'busy'; return; } RPK.reget = 'part'; rpkGet(); }, function(){ RPK.reget = 'same'; }); }
 /* ★[RPK_STATE_1219 B9 · 6-3 W4 · 6-4 #4 · 6-0 2-13] 팩 상태 한 곳 — 6-3 «시작» 위 경고 · 진행 중 위 막대가 읽는다(그리는 자리는 6-3)
      pack: off(팩 꺼짐) · busy(받는 중) · none(안 받음) · stale(식순이 바뀜) · part(일부만) · ok / online · fromPack(지금 나는 나레이션이 팩 blob) /
      warn: «시작» 위에 크게 알릴 때 참 / line: 위 막대 한 줄(«팩 ✓» · «끊김 · 팩으로» · «팩 없음» · «끊김 · 팩 없음» · «팩 n / N» · «팩 받는 중») */

@@ -25680,6 +25680,12 @@ chk 'rpkPaint(); rpkReget(); }, function(){ rpkReget(); });' console.html 1
 chk 'RPK_STATE_1219' console.html 1
 chk 'state: rpkState()' console.html 1
 chk 'RPK_STATE_1219' scripts/audit/rite-pack.mjs 1
+# ★[RPK_REGET_PART_1220 · RPK_SKIP_MISS_1220 0-E #2139 · 6-3 #2140 나중 줄] 같은 식순이어도 팩 일부만이면 다시 받기 · 받지 않은 판도 팩 칸 «빠짐 ·»에 자리마다 «무엇 · 대신 무엇» — rite-pack.mjs --state ⑥⑦
+chk 'RPK_REGET_PART_1220' console.html 1
+chk "RPK.reget = 'part'; rpkGet();" console.html 1
+chk 'RPK_SKIP_MISS_1220' console.html 1
+chk 'RPK_REGET_PART_1220' scripts/audit/rite-pack.mjs 1
+chk 'RPK_SKIP_MISS_1220' scripts/audit/rite-pack.mjs 1
 # ★[PJV_HANDLE_1219 콘솔 회의 A8] 영상은 전날 한 번 고르면 기억(크롬 파일 핸들 · 자리만 v|<rf>|<칸> · 바이트 · 서버 전송 없음) · 다음에 열면 저절로 또는 [이어 쓰기] 한 번 — scripts/audit/pjv-handle.mjs
 chk 'PJV_HANDLE_1219' assets/rite-pack.js 1
 chk 'vidKey: vidKey, putVid: putVid, getVid: getVid' assets/rite-pack.js 1
