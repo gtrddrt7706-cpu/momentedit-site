@@ -8,13 +8,17 @@
 var AI_COST_CFG = {
   USD_KRW: 1400,    // 원/달러 (추정 — 변동 시 이 값만 수정)
   RETAIN_DAYS: 35,  // 로그 보관일(이번 달 집계 커버 · 그 이후 자동 삭제)
+  ALERT_PAD: 1.5,   // [AI_PRICE_1219] 여유 1.5배 — 월 예산 경보만 이 배수로 일찍 울린다(이번 달 합 × 1.5 ≥ 예산) · 표시 금액에는 곱하지 않는다
   // 모델별 1M토큰당 USD [입력, 출력]. 캐시쓰기=입력×1.25, 캐시읽기=입력×0.1.
   // ★[MODEL_GEN5 2026-08-03] api/ 의 모델 상수를 바꾸면 반드시 여기도 같이 고칠 것.
   //   미등록 모델은 아래 fallback으로 조용히 잘못 청구되고, 경보도 안 뜬다(집계만 틀어진다).
   PRICE: {
     // 현행 세대
     'claude-opus-5':   { input: 5, output: 25 },
-    'claude-sonnet-5': { input: 3, output: 15 },   // 2026-08-31까지 도입가 $2/$10. 정가로 잡아 과대추정 = 예산 경보가 일찍 울리는 안전한 방향
+    // ★[AI_PRICE_1219 2026-12-19 COO 22:30 · 0-E 264f9c48] 공식 가격표 https://platform.claude.com/docs/en/about-claude/pricing (12/19 7-0 직접 확인):
+    //   Claude Sonnet 5 = 입력 $2 · 출력 $10 /1M(캐시쓰기 $2.50 = ×1.25 · 캐시읽기 $0.20 = ×0.1 → 아래 식과 맞음). 옛 값 $3/$15(«9/1 정가» 가정)는 원화 집계를 1.5배 부풀렸다.
+    //   넉넉히 보는 몫은 집계가 아니라 월 예산 경보에만 ALERT_PAD(여유 1.5배)로 건다 — 화면 · 아침 보고 금액은 실제 단가 그대로.
+    'claude-sonnet-5': { input: 2, output: 10 },
     'claude-haiku-4-5-20251001': { input: 1, output: 5 },
     // 구세대 — 되돌릴(revert) 때를 대비해 남겨 둔다. 지우지 말 것
     'claude-opus-4-8':   { input: 5, output: 25 },
@@ -473,7 +477,9 @@ function aiMorningReport(preview) { _gsr_();
     var byS = ((costS.day && costS.day.bySurface) || []).map(function (s) { return s.surface + ' ₩' + s.krw + '(' + s.calls + '콜)'; }).join(' · ');
     if (byS) rows.push(['접점별 24h 비용', byS, false]);
     var budgetV = Number(PropertiesService.getScriptProperties().getProperty('AI_MONTH_BUDGET_KRW') || 0);
-    if (budgetV > 0 && monT2 >= budgetV) rows.push(['월 AI 예산 초과', '이번달 ₩' + monT2 + ' / 예산 ₩' + budgetV + ' · 관리자 인건비 패널 확인', true]);
+    // [AI_PRICE_1219] 단가를 공식값($2/$10)으로 내린 뒤에도 경보는 예전처럼 일찍 — 이번 달 합 × ALERT_PAD(여유 1.5배) ≥ 예산이면 줄을 띄운다(금액은 실제 값)
+    var padX = Number(AI_COST_CFG.ALERT_PAD) || 1;
+    if (budgetV > 0 && monT2 * padX >= budgetV) rows.push([monT2 >= budgetV ? '월 AI 예산 초과' : '월 AI 예산 가까움(여유 ' + padX + '배)', '이번달 ₩' + monT2 + ' / 예산 ₩' + budgetV + ' · 관리자 인건비 패널 확인', true]);
     if (dayT2 >= 15000) rows.push(['일 AI 비용 이상징후', '24시간 ₩' + dayT2 + ' · 평소 대비 급증(어뷰징 가능성) · 관리자 인건비 패널 확인', true]);
   } catch (e) {}
   rows.push(['안전점검', safetyStr, !!((safety.fails && safety.fails.length) || safety.regress)]);

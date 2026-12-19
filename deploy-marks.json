@@ -5115,6 +5115,12 @@
    "fn": "_errArea",
    "mark": "MC_FRIEND_1205",
    "why": "mcScriptLink = L · mcScriptView = G · 옛것이면 실패 코드가 X"
+  },
+  {
+   "file": "96_ai_cost",
+   "fn": "aiMorningReport",
+   "mark": "AI_PRICE_1219",
+   "why": "Sonnet 5 단가를 공식 $2/$10 로 · 월 예산 경보는 여유 1.5배(ALERT_PAD)로 일찍 — 옛 판이면 비용이 1.5배로 보이고 «가까움» 줄이 없다"
   }
  ],
  "fns": {
