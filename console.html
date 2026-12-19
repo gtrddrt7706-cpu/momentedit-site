@@ -651,7 +651,7 @@ body.guest .now .hint{font-size:12.5px}
 #day .dln .k{flex:1;min-width:auto}
 #day .dln .k.kn{white-space:nowrap}   /* ★[DAY_K_MIN_1219] 짧은 이름(8자 안 · «·» 없음)은 긴 값 + 단추에 밀려도 한 줄(390 «두 / 분 / 목 / 소 / 리» 막기) · 값이 «·» 덩이로 대신 꺾인다 */
 #day .dln .v{font-size:14px;color:var(--sub);text-align:right}
-#day .dln .dkw{white-space:nowrap}   /* ★[DAY_DOT_WRAP_1219] 첫 화면 줄 글은 «·» 덩이째 줄을 바꾼다(390 «시작 10분 / 전» 갈림 막기) */
+#day .dln .dkw,#dayStrip .dkw{white-space:nowrap}   /* ★[DAY_DOT_WRAP_1219] 첫 화면 줄 글은 «·» 덩이째 줄을 바꾼다(390 «시작 10분 / 전» 갈림 막기) */
 #day .dln button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg3);color:var(--text);font-size:14px;font-weight:600;flex-shrink:0}
 #day .dst{width:24px;height:24px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--bg3);color:var(--sub)}
 #day .dln[data-st="ok"] .dst{background:var(--live);color:var(--text)}
@@ -3843,6 +3843,10 @@ function dayRows(h){ var L = [];
        반주(축가 · 입장 곡 반주)는 두 분 소리 줄이 없어 있으면 좋음 한 줄씩 · rpkGapRows 가 없는 판(#2136 전)이나 팩 꺼짐이면 없음 */
   var _gp = []; try { if (RPK_ON && typeof rpkGapRows === 'function') _gp = rpkGapRows() || []; } catch (e) { _gp = []; }
   var _gOwn = _gp.filter(function(r){ return !/^gap-(mr|smr)$/.test(r.k); }).map(function(r){ return String(r.lab || '').replace(/^두 분 목소리 · /, '') + ' · ' + String(r.n || '').replace(/ 나가요$/, ''); });
+  /* ★[GAP_SKIP_NAME_1220 0-E #2138 ② 나중 줄] 아예 받지 않은 판(RF_SKIP · rf 코드 없음 · 관리자 로그인 없음)도 «무엇 · 대신 무엇» — 종전엔 이름 없이 «3개 못 받음»만 나왔다.
+       받지 않은 자리는 받기를 시작도 안 해 RF_ST 가 비어 rpkGapRows 가 세지 않는다(그 판은 실패 줄 · 이 판은 건너뛴 줄 — 겹치지 않음) · 대신이 같은 자리는 묶어 «하객 입장 때 · 시작 10분 전 · 나레이션으로» 한 번 */
+  var _gSk = {}; try { if (RF_SKIP) rfKeys().forEach(function(k){ if (RF_ST[k]) return; var d = (typeof rfDnIs === 'function' && rfDnIs(k)) ? RF_DN_OFF : '나레이션으로'; (_gSk[d] = _gSk[d] || []).push(RF_LAB[k] || k); }); } catch (e) { _gSk = {}; }
+  Object.keys(_gSk).forEach(function(d){ _gOwn.push(_gSk[d].join(' · ') + ' · ' + d); });
   if (o.tot) L.push({ k: 'own', lab: nm.join(' · ') || '두 분 소리', must: true, ok: o.bad ? false : o.wait ? null : true, n: o.bad ? o.bad + '개 못 받음' + (_gOwn.length ? ' · ' + _gOwn.join(' · ') : '') : o.wait ? '받는 중 ' + o.ok + ' / ' + o.tot : '이 기기에 있음', act: o.bad ? 'own' : '' });
   _gp.forEach(function(r){ if (/^gap-(mr|smr)$/.test(r.k)) L.push(r); });   // [GAP_DAY_1219] 반주는 있으면 좋음
   if (BP && BP.SEGS) { var sg = BP.SEGS.filter(function(d){ try { return d.id !== 'M3' && segOnC(d.id); } catch (e) { return false; } }), sn = sg.filter(function(d){ try { return !!segPlan(d.id); } catch (e) { return false; } }).length;
@@ -3903,7 +3907,7 @@ function dayPaint(){ if (!DAY.open) return; dayResPaint();   // [RESUME_DAY_1219
     if (bad.length) stx = '꼭 필요한 것 ' + bad.length + '개가 안 됐어요|' + bad.map(function(r){ return r.lab + ' · ' + r.n; }).join(' / ');
     else if (DAY.spk === 'no') stx = '앰프에서 안 들렸어요|볼륨 · 선 연결 · 맥 출력을 확인해 주세요';
     var sr = $('#dayStrip'); sr.textContent = ''; sr.hidden = !stx;
-    if (stx) { var p1 = stx.split('|'), bb = document.createElement('b'); bb.textContent = p1[0]; sr.appendChild(bb); sr.appendChild(document.createTextNode(p1[1] || '')); }
+    if (stx) { var p1 = stx.split('|'), bb = document.createElement('b'); bb.textContent = p1[0]; sr.appendChild(bb); String(p1[1] || '').split(' / ').forEach(function(x, i){ if (i) sr.appendChild(document.createTextNode(' / ')); var sp = document.createElement('span'); dayTx(sp, x); sr.appendChild(sp); }); }   // ★[DAY_STRIP_WRAP_1220] 아래 띠 글도 «·» 덩이째 줄을 바꾼다(390 «시작 1분 / 전» · «3개 / 못 받음» 갈림 · DAY_DOT_WRAP 과 같은 자 · 글자는 그대로)
     $('#dayGo1').textContent = DAY.wt ? '소리 받는 중 · 곧 시작해요' : (DAY.resM ? '처음부터 시작' : '시작');   // [RESUME_DAY_1219] 이어서 칸이 서면   // ★[DAY_WAIT_BIG_1219 6-0 22:12] 기다리는 동안 큰 글 · 작은 «확인 중…»만으론 또 누른다
     $('#dayGo2').textContent = DAY.wt ? '다시 누르지 않아도 돼요' : bad.length ? '누르면 한 번 더 물어요' : '첫 순서부터';
     $('#dayChg').hidden = !DAY.chg; }); }

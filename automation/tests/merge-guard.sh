@@ -26902,6 +26902,13 @@ chk "if (!GUEST && MODE !== 'preview' && ARRIVE > -1) { hl = \[\]; hs = null; pr
 chk "var _gp = \[\]; try { if (RPK_ON && typeof rpkGapRows === 'function') _gp = rpkGapRows() || \[\]; } catch (e) { _gp = \[\]; }" console.html 1
 chk "o.bad + '개 못 받음' + (_gOwn.length ? ' · ' + _gOwn.join(' · ') : '')" console.html 1
 # [DAY_DOT_WRAP_1219 · DAY_K_MIN_1219] 첫 화면 줄 글 «·» 덩이째 줄 바꿈 · 짧은 이름은 한 줄(390 «두 / 분 / 목 / 소 / 리» 막기 · con-gap-day ①)
-chk '^#day .dln .dkw{white-space:nowrap}' console.html 1
+chk '^#day .dln .dkw,#dayStrip .dkw{white-space:nowrap}' console.html 1
 chk '^#day .dln .k.kn{white-space:nowrap}' console.html 1
 nochk '^#day .dln .k{flex:1;min-width:0}' console.html 0
+# [GAP_SKIP_NAME_1220 0-E #2138 ②] 아예 받지 않은 판(RF_SKIP)도 «무엇 · 대신 무엇» — 대신이 같으면 묶어 한 번(con-gap-day ⑤)
+chk "var _gSk = {}; try { if (RF_SKIP) rfKeys().forEach(function(k){ if (RF_ST\[k\]) return;" console.html 1
+chk "Object.keys(_gSk).forEach(function(d){ _gOwn.push(_gSk\[d\].join(' · ') + ' · ' + d); });" console.html 1
+# [DAY_STRIP_WRAP_1220] 아래 띠 글도 «·» 덩이째(dayTx · DAY_DOT_WRAP 과 같은 자 · con-gap-day ⑤)
+chk "String(p1\[1\] || '').split(' / ').forEach(function(x, i){ if (i) sr.appendChild(document.createTextNode(' / ')); var sp = document.createElement('span'); dayTx(sp, x); sr.appendChild(sp); });" console.html 1
+nochk "sr.appendChild(document.createTextNode(p1\[1\] || ''))" console.html 0
+chk 'GAP_SKIP_NAME_1220' scripts/audit/con-gap-day.mjs 2

@@ -4,8 +4,10 @@
       · 있으면 좋음 칸에 같은 일을 말하는 줄 없음(같은 설명 두 곳 금지)
    ② 다 받은 판 → «이 기기에 있음»(✓) · 대신 글 없음
    ③ 예식 팩 꺼짐(rpk=0) → 종전 «1개 못 받음»만
+   ⑤ [GAP_SKIP_NAME_1220 0-E #2138 ②] 아예 받지 않은 판(RF_SKIP · 관리자 로그인 없음) → «3개 못 받음 · 하객 입장 때 · 시작 10분 전 · 시작 1분 전 · 나레이션으로»(대신이 같으면 묶음) · ④ ⑤ 는 390 · 820 둘 다(0-E 나중 줄)
    ④ [3-0 02:45 실패 숨기지 않기] 목소리는 다 받고 입장 곡만 못 받은 판 → 꼭 줄 ✕ «1개 못 받음 · 입장 곡 · 본식 피아노로»(pckSndOf 가 입장 곡 fail 을 센다 · ESD.st 는 '' · busy · fail · ok 넷뿐이라 대신 글이 있으면 늘 셈 안)
    ★[DAY_K_MIN_1219] 이름 칸은 한 글자씩 꺾이지 않는다(긴 값 + 단추 줄)
+   ★[DAY_STRIP_WRAP_1220] 아래 띠(«꼭 필요한 것 n개가 안 됐어요») 글도 «·» 덩이째(⑤에서 잼)
    ★[DAY_DOT_WRAP_1219] 첫 화면 줄 글은 «·» 덩이째 줄을 바꾼다(390 «시작 10분 / 전» 갈림 막기)
    (반주 빠짐 gap-mr · gap-smr 의 있으면 좋음 줄은 6-4 rite-pack --gap 이 rpkGapRows 꼴을 잰다 · 이 흉내에선 반주 실패를 만들지 않는다)
    폰 390 · 태블릿 820 · GD_CON=<console.html 사본>(깨 보기) · GD_SHOT=<폴더> · 종료 0 통과 · 1 실패 · 2 재지 못함 */
@@ -37,19 +39,20 @@ const SE = Object.assign(JSON.parse(JSON.stringify(SV)), { entry: 'A', entryVoic
 const b64 = (S) => encodeURIComponent(Buffer.from(unescape(encodeURIComponent(JSON.stringify(S))), 'binary').toString('base64'));
 let br; try { br = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); } catch (e) { console.log('못 쟀다 — 브라우저 ' + e.message); srv.close(); process.exit(2); }
 const RX = /두 분 목소리 · 시작 10분 전/;
-const look = async (W, H, fail, rpk, S) => {
+const look = async (W, H, fail, rpk, S, noTok) => {
   const ctx = await br.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: SHOT ? 2 : 1 });
-  await ctx.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; try { localStorage.setItem('me_admin_token', 'test'); } catch (e) {} });
+  await ctx.addInitScript((nt) => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; try { if (!nt) localStorage.setItem('me_admin_token', 'test'); } catch (e) {} }, !!noTok);
   await ctx.route(/script\.google\.com/, (rt) => { const b = JSON.parse(rt.request().postData() || '{}'); setTimeout(() => rt.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ result: gasAns(b, fail) }) }).catch(() => {}), b.fn === 'adminRitualFileGet' ? 300 : 0); });
   const pg = await ctx.newPage(), errs = []; pg.on('pageerror', (e) => errs.push(e.message));
   await pg.goto(`${base}/console.html?mode=console&rf=TGAP${rpk ? '' : '&rpk=0'}&S=${b64(S || SV)}`);
   const rd = () => pg.evaluate(() => { const f = (id) => [].map.call(document.querySelectorAll(id + ' .dln'), (d) => ({ st: d.getAttribute('data-st'), k: (d.querySelector('.k') || {}).textContent || '', v: (d.querySelector('.v') || {}).textContent || '', kh: Math.round(((d.querySelector('.k') || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect()).height), rh: Math.round(d.getBoundingClientRect().height), vh: Math.round(((d.querySelector('.v') || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect()).height) }));
     const W = [].filter.call(document.querySelectorAll('#day .dln .dkw'), (w) => w.offsetParent && w.getClientRects().length > 1).map((w) => w.textContent);
-    return { must: f('#dayMust'), nice: f('#dayNice'), wrap: W, dkw: document.querySelectorAll('#day .dln .dkw').length }; });
+    const SW = [].filter.call(document.querySelectorAll('#dayStrip .dkw'), (w) => w.offsetParent && w.getClientRects().length > 1).map((w) => w.textContent), st = document.querySelector('#dayStrip');
+    return { must: f('#dayMust'), nice: f('#dayNice'), wrap: W, dkw: document.querySelectorAll('#day .dln .dkw').length, strip: st && !st.hidden ? st.textContent : '', swrap: SW, sdkw: document.querySelectorAll('#dayStrip .dkw').length }; });
   let s = { must: [], nice: [] };
   for (let z = 0; z < 60; z++) { await pg.waitForTimeout(250); s = await rd(); const o = s.must.find((x) => /두 분/.test(x.k)); if (o && (o.st === 'ok' || o.st === 'no')) break; }
   await pg.waitForTimeout(1800); s = await rd();   // 팩 칸 · 첫 화면은 1.5초마다 다시 센다
-  if (SHOT) { fs.mkdirSync(SHOT, { recursive: true }); await pg.evaluate(() => { const n = document.querySelector('#dayMust'); if (n) n.scrollIntoView({ block: 'center' }); }); await pg.waitForTimeout(200); await pg.screenshot({ path: path.join(SHOT, `gap-${fail ? 'fail' : 'ok'}${rpk ? '' : '-rpk0'}-${W}.png`) }); }
+  if (SHOT) { fs.mkdirSync(SHOT, { recursive: true }); await pg.evaluate(() => { const n = document.querySelector('#dayMust'); if (n) n.scrollIntoView({ block: 'center' }); }); await pg.waitForTimeout(200); await pg.screenshot({ path: path.join(SHOT, `gap-${noTok ? 'skip' : fail ? 'fail' : 'ok'}${rpk ? '' : '-rpk0'}${S === SE ? '-entry' : ''}-${W}.png`) }); }
   await ctx.close(); return { s, errs };
 };
 try {
@@ -63,11 +66,17 @@ try {
     { const pk = a.s.must.find((x) => /^예식 팩/.test(x.k)); ok(`① ${W} 이웃 줄 «예식 팩 · 아직 받지 않았어요» 값 한 줄 그대로`, !!pk && pk.vh <= 24 && pk.kh <= 24, pk); }
     ok(`① ${W} 화면 오류 0`, !a.errs.length, a.errs.slice(0, 3));
     if (W === 390) { const b = await look(W, H, '', true), ob = OWN(b.s); ok('② 390 다 받음 → «이 기기에 있음»(✓) · 대신 글 없음', !!ob && ob.st === 'ok' && ob.v === '이 기기에 있음', b.s.must);
-      const c = await look(W, H, 'V1', false), oc = OWN(c.s); ok('③ 390 예식 팩 꺼짐(rpk=0) → 종전 «1개 못 받음»만', !!oc && oc.v === '1개 못 받음', c.s.must);
+      const c = await look(W, H, 'V1', false), oc = OWN(c.s); ok('③ 390 예식 팩 꺼짐(rpk=0) → 종전 «1개 못 받음»만', !!oc && oc.v === '1개 못 받음', c.s.must); }
+    {
       /* ④ 3-0 02:45 «실패 숨기지 않기» — 두 분 목소리는 다 받고 입장 곡만 못 받은 판: 두 분 소리 줄(꼭)이 ✕ 로 세고 «입장 곡 · 본식 피아노로»를 붙인다 */
-      const e0 = await look(W, H, '', true, SE), oe0 = OWN(e0.s); ok(`④ 390 입장 곡 있는 판 · 다 받음 → «두 분 목소리 · 입장 곡 · 이 기기에 있음»(✓) — ${oe0 ? oe0.k + ' · ' + oe0.v : '없음'}`, !!oe0 && oe0.st === 'ok' && /입장 곡/.test(oe0.k), e0.s.must);
-      const e = await look(W, H, FID, true, SE), oe = OWN(e.s); ok(`④ 390 목소리 다 받음 · 입장 곡만 못 받음 → 꼭 줄 ✕ «1개 못 받음 · 입장 곡 · 본식 피아노로» — ${oe ? oe.k + ' · ' + oe.v : '없음'}`, !!oe && oe.st === 'no' && oe.v === '1개 못 받음 · 입장 곡 · 본식 피아노로', e.s.must);
-      ok('④ 390 입장 곡만 못 받음 → 있으면 좋음에 같은 일 없음 · 오류 0', !e.s.nice.some((x) => /입장 곡|피아노/.test(x.k + x.v)) && !e.errs.length, { nice: e.s.nice, errs: e.errs }); }
+      const e0 = await look(W, H, '', true, SE), oe0 = OWN(e0.s); ok(`④ ${W} 입장 곡 있는 판 · 다 받음 → «두 분 목소리 · 입장 곡 · 이 기기에 있음»(✓) — ${oe0 ? oe0.k + ' · ' + oe0.v : '없음'}`, !!oe0 && oe0.st === 'ok' && /입장 곡/.test(oe0.k), e0.s.must);
+      const e = await look(W, H, FID, true, SE), oe = OWN(e.s); ok(`④ ${W} 목소리 다 받음 · 입장 곡만 못 받음 → 꼭 줄 ✕ «1개 못 받음 · 입장 곡 · 본식 피아노로» — ${oe ? oe.k + ' · ' + oe.v : '없음'}`, !!oe && oe.st === 'no' && oe.v === '1개 못 받음 · 입장 곡 · 본식 피아노로', e.s.must);
+      ok(`④ ${W} 입장 곡만 못 받음 → 있으면 좋음에 같은 일 없음 · 오류 0`, !e.s.nice.some((x) => /입장 곡|피아노/.test(x.k + x.v)) && !e.errs.length, { nice: e.s.nice, errs: e.errs }); }
+    /* ⑤ [GAP_SKIP_NAME_1220 0-E #2138 ②] 아예 받지 않은 판(관리자 로그인 없음 · RF_SKIP notok) → 이름 없이 «3개 못 받음»만이 아니라 «무엇 · 대신 무엇» (대신이 같은 자리는 묶어 한 번) */
+    { const k = await look(W, H, '', true, SV, true), ok5 = OWN(k.s), want = '3개 못 받음 · 하객 입장 때 · 시작 10분 전 · 시작 1분 전 · 나레이션으로';
+      ok(`⑤ ${W} 받지 않음(로그인 없음) → 꼭 줄 ✕ «${want}» — ${ok5 ? ok5.v : '없음'}`, !!ok5 && ok5.st === 'no' && ok5.v === want, k.s.must);
+      ok(`⑤ ${W} 있으면 좋음에 같은 일 없음 · «·» 덩이 안 줄바꿈 없음 · 오류 0`, !k.s.nice.some((x) => /두 분 목소리|나레이션으로/.test(x.k + x.v)) && !k.s.wrap.length && !k.errs.length, { nice: k.s.nice, wrap: k.s.wrap, errs: k.errs }); 
+      ok(`⑤ ${W} 아래 띠 글 그대로 · «·» 덩이 안 줄바꿈 없음 [DAY_STRIP_WRAP_1220]`, k.s.strip.indexOf('두 분 목소리 · ' + want) >= 0 && k.s.sdkw >= 5 && !k.s.swrap.length, { strip: k.s.strip, swrap: k.s.swrap, sdkw: k.s.sdkw }); }
   }
 } catch (e) { ok('실행 ' + e.message, false); }
 await br.close(); srv.close();
