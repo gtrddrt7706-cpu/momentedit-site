@@ -262,6 +262,10 @@
     });
   }
 
+  /* 6-3 이 부탁한 납작한 꼴(12/19 21:25) — ready() 결과를 한 줄 목록으로: [{ k, lab, ok, must, hint, n }] (꼭 줄 먼저) */
+  function readyRows(res) { var f = function (must) { return function (r) { return { k: r.id, lab: r.label, ok: r.ok, must: must, hint: r.ok ? '' : r.why, n: r.v }; }; };
+    return res ? (res.must || []).map(f(true)).concat((res.nice || []).map(f(false))) : []; }
+
   /* 저장을 오래 두도록 부탁 — 거절돼도 막지 않는다 */
   function persist() { try { return (navigator.storage && navigator.storage.persist) ? navigator.storage.persist().then(function (v) { return !!v; }, function () { return false; }) : Promise.resolve(false); } catch (e) { return Promise.resolve(false); } }
 
@@ -273,6 +277,6 @@
     fetchNarr: fetchNarr, checkNarr: checkNarr, ownKey: ownKey, putList: putList, getList: getList, putOwn: putOwn, getOwn: getOwn,
     narrVer: narrVer, putManifest: putManifest, getManifest: getManifest, line: line, whenOf: whenOf,
     attach: attach, persist: persist, swSetup: swSetup, shellList: shellList,
-    ready: ready, saveReady: saveReady, getReady: getReady, shellCheck: shellCheck, hm: hm
+    ready: ready, saveReady: saveReady, getReady: getReady, readyRows: readyRows, shellCheck: shellCheck, hm: hm
   };
 });

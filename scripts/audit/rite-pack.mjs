@@ -165,6 +165,7 @@ if (process.argv.includes('--ready')) {
       out.nosw = await P.ready(Object.assign({}, base, { shell: { on: false, n: 0, of: 4 }, now: D1 }));
       out.extra = await P.ready(Object.assign({}, base, { must: [{ id: 'amp', label: '앰프에서 시험 소리', ok: false, why: '아직 안 해 봄' }], nice: [{ id: 'bgm', label: '배경 음악 · 영상', ok: true, v: '8 / 8 · 1' }], now: D1 }));
       await P.saveReady('R1', out.full, '2026-12-20', D1);
+      out.rows = P.readyRows(out.extra);
       out.day2 = await P.ready(Object.assign({}, base, { now: D2 }));
       await P.del('n|b');
       out.day2bad = await P.ready(Object.assign({}, base, { now: D2 }));
@@ -187,6 +188,7 @@ if (process.argv.includes('--ready')) {
     ok('⑩ A2 식순이 바뀜 — 예식 팩 줄 거짓 «식순이 바뀌었어요 · 다시 받기» · changed', !R.chg.ok && R.chg.changed && R.chg.must[0].why === '식순이 바뀌었어요 · 다시 받기', JSON.stringify(R.chg.must[0]));
     ok('⑩ A2 화면 안 담김 — «인터넷 없이 열리는지» 거짓 · «아직 안 담김»', !R.nosw.ok && R.nosw.must[2].v === '아직 안 담김', JSON.stringify(R.nosw.must[2]));
     ok('⑩ A2 콘솔이 더한 꼭 줄(앰프) · 있으면 좋음 줄(배경 음악)이 붙고 꼭 줄만 ok 를 가른다', !R.extra.ok && R.extra.must[3].id === 'amp' && R.extra.nice[1].v === '8 / 8 · 1' && R.extra.miss.some((t) => t === '앰프에서 시험 소리 · 아직 안 해 봄'), JSON.stringify(R.extra.miss));
+    ok('⑩ A2 readyRows — 납작한 꼴 { k, lab, ok, must, hint, n } · 꼭 줄 먼저', R.rows.map((r) => r.k + (r.must ? '!' : '') + (r.ok ? '' : '✗')).join() === 'pack!,own!,shell!,amp!✗,emg✗,bgm' && R.rows[3].hint === '아직 안 해 봄' && R.rows[0].n === '2 / 2', JSON.stringify(R.rows));
     const d2 = R.day2, d3 = R.day2bad;
     ok('⑩ A2 ★0-E ② 다음 날 열면 두 줄 — «어제 21:40 준비 끝» · «오늘 12:10 다시 확인» · again', d2.ok && d2.again && d2.lines.join(' / ') === '어제 21:40 준비 끝 / 오늘 12:10 다시 확인', JSON.stringify(d2.lines));
     ok('⑩ A2 다음 날 팩 하나가 지워짐 — 두 번째 줄에 무엇이 안 됐나 · ok 거짓', !d3.ok && d3.lines[1] === '오늘 12:10 다시 확인 · 예식 팩 1곳 팩에 없음' && d3.must[0].v === '1 / 2', JSON.stringify(d3.lines));
