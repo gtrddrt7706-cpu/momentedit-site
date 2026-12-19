@@ -139,7 +139,7 @@ try {
       const h0 = await big();
       await c.pg.evaluate(() => { document.getElementById('bMute').click(); }); await c.pg.waitForTimeout(500); await c.pg.evaluate(() => { document.getElementById('bMute').click(); }); await c.pg.waitForTimeout(300); const h1 = await big();   /* 음악만 멈춤 → 다시 */
       await c.pg.evaluate(() => { window.__esdT.panic(); }); await c.pg.waitForTimeout(400); await c.pg.evaluate(() => { window.__bgmGo.tap(); }); await c.pg.waitForTimeout(500); const h2 = await big();   /* 전체 정지 → GO */
-      c.pg.once('dialog', (d) => d.accept()); await c.pg.click('#bExit'); await c.pg.waitForTimeout(400); await c.pg.click('#go'); await c.pg.waitForTimeout(700); const h3 = await big(), st = await c.pg.evaluate(() => window.__bgmSt());
+      await c.pg.evaluate(() => window.__conExit());   /* [EXIT_HOLD_1219] 확인 창 없음 · 2초 길게 */ await c.pg.waitForTimeout(400); await c.pg.click('#go'); await c.pg.waitForTimeout(700); const h3 = await big(), st = await c.pg.evaluate(() => window.__bgmSt());
       const rC = { 넣은기록: h0.length, 멈춤다시뒤: h1.length, 정지GO뒤: h2.length, 나가기시작뒤: h3.length, 남은곡: h3, 새판큐: st.cur };
       console.log('  재 본 값 C', JSON.stringify(rC));
       if (h0.length !== 7) skip('C — 들린 기록을 넣지 못했다 ' + JSON.stringify(rC));
@@ -163,7 +163,7 @@ try {
       await c.pg.waitForTimeout(X * 1000 + 600);   /* 같은 곡 다시 잇기 겹침이 끝날 때까지 */
       const good = path.join(TMP, 'B24good.wav'); fs.writeFileSync(good, wav(40, 300)); await c.pg.locator('[data-seg-file="B24"]').first().setInputFiles(good); await c.pg.waitForTimeout(1200); const s2 = await c.seg();
       await c.nearEnd(X + 1.0); const k2 = await c.pg.waitForFunction(() => { const s = window.__seg.st(); return s.id === 'B24' && !s.opening; }, null, { timeout: 9000 }).then(() => true, () => false); const s3 = await c.seg();
-      c.pg.once('dialog', (d) => d.accept()); await c.pg.click('#bExit'); await c.pg.waitForTimeout(400); await c.pg.click('#go'); await c.pg.waitForTimeout(700); const s4 = await c.seg();
+      await c.pg.evaluate(() => window.__conExit());   /* [EXIT_HOLD_1219] 확인 창 없음 · 2초 길게 */ await c.pg.waitForTimeout(400); await c.pg.click('#go'); await c.pg.waitForTimeout(700); const s4 = await c.seg();
       const rD = { 깨진뒤표시: s1.bad, 상태줄: s1.err, 바꿔넣은뒤표시: s2.bad, 다음차례곡: s3.id, 다시시작뒤표시: s4.bad };
       console.log('  재 본 값 D', JSON.stringify(rD));
       if (!p0 || !k1) skip('D — 준비(하객 맞이 곡 틀기 · 깨진 두 곡 건너뜀)가 안 됐다 ' + JSON.stringify(rD));

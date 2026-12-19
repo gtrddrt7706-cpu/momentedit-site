@@ -2,7 +2,7 @@
 /* ★★[CON_REMAIN_1205 · CON_FADE_BTN_1205 · CON_PRECHECK_1205 2026-12-05 6-0 · 2-0 18:27 화면 정함] 당일 콘솔 현장 준비 셋
    ③ 남은 시간 — 진행 막대 아래 시간 줄 양끝: 왼쪽 «지난 0:42» · 오른쪽 «남은 1:18»(같은 크기 · 굵기 600 · 숫자 폭 고정) · 30초 이하면 남은 시간만 인장색(--seal)
       · 사람 순서(GO 를 기다리는 사람 구간)는 «사람 순서 · 약 N분»(어림 없으면 비움) · 고객 미리 듣기는 종전 전체 길이 그대로
-   ④ 서서히 줄이기 — .sub3 순서 «서서히 줄이기 · 음악만 멈춤 · 뒤로 · 재생 안 됨» · 폰 390 2×2(칸 높이 56 · 사이 8) · PC 한 줄 넷
+   ④ 서서히 줄이기 — .sub3 순서 «서서히 줄이기 · 음악만 멈춤 · 재생 안 됨»([BACK_HOLD_1219] 뒤로는 아래 줄) · 폰 · PC 한 줄 셋(칸 높이 56 · 사이 8)
       · 3초 동안 음악 마스터만 최저로 · 단추 안 채움 막대 · 끝나면 «음악만 멈춤» 켜짐(aria-pressed) · 한 번 더 누르면 음악이 돌아온다
       · 줄이는 중 «음악만 멈춤» = 바로 멈춤 · 말(나레이션)은 줄이지 않는다(나레이션 재생기는 마스터 밖 · 흐름이 끊기지 않는다)
    ⑨ 예식 전 점검 — 스위치 ?pck=1 · 현장 판에서만(미리 듣기 · 손님 판 · 스위치 꺼짐 = 종전대로 바로 진행 화면)
@@ -95,9 +95,9 @@ try {
     const gotN = await toNarr(c.p); ok(`④ ${W} 준비 — 40초 소리가 흐르는 큐까지 왔다(느린 실행기 기다림 [CON_PREP_CI_WAIT_1213])`, gotN);
     const lay = await c.p.evaluate(() => [...document.querySelectorAll('.sub3 button')].map((b) => { const r = b.getBoundingClientRect(); return { id: b.id, t: b.firstChild.textContent.trim(), s: (b.querySelector('small') || {}).textContent || '', x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; }));
     const ord = lay.map((b) => b.t).join(' · ');
-    ok(`④ ${W} 순서 «서서히 줄이기 · 음악만 멈춤 · 뒤로 · 재생 안 됨» · 첫 단추 아랫줄 «3초 · 음악만»`, ord === '서서히 줄이기 · 음악만 멈춤 · 뒤로 · 재생 안 됨' && lay[0].s === '3초 · 음악만', lay);
-    if (W === 390) ok('④ 390 2×2 — 두 줄 두 칸 · 칸 높이 56 이상 · 같은 높이 · 사이 8', lay[0].y === lay[1].y && lay[2].y === lay[3].y && lay[2].y > lay[0].y && lay.every((b) => b.h >= 56 && b.h === lay[0].h) && lay[1].x - (lay[0].x + lay[0].w) === 8 && lay[2].y - (lay[0].y + lay[0].h) === 8, lay);
-    else ok('④ 1280 한 줄 넷 — 같은 줄 · 같은 높이 · 48 이상', lay.every((b) => b.y === lay[0].y && b.h === lay[0].h && b.h >= 48), lay);
+    ok(`④ ${W} 순서 «서서히 줄이기 · 음악만 멈춤 · 재생 안 됨»([BACK_HOLD_1219] 뒤로는 아래 작은 길게 누르기 줄) · 첫 단추 아랫줄 «3초 · 음악만»`, ord === '서서히 줄이기 · 음악만 멈춤 · 재생 안 됨' && lay[0].s === '3초 · 음악만', lay);
+    if (W === 390) ok('④ 390 한 줄 셋([BACK_HOLD_1219]) — 같은 줄 · 칸 높이 56 이상 · 같은 높이 · 사이 8', lay.length === 3 && lay.every((b) => b.y === lay[0].y && b.h >= 56 && b.h === lay[0].h) && lay[1].x - (lay[0].x + lay[0].w) === 8 && lay[2].x - (lay[1].x + lay[1].w) === 8, lay);
+    else ok('④ 1280 한 줄 셋([BACK_HOLD_1219]) — 같은 줄 · 같은 높이 · 48 이상', lay.length === 3 && lay.every((b) => b.y === lay[0].y && b.h === lay[0].h && b.h >= 48), lay);
     const g0 = await c.p.evaluate(() => ({ m: window.__smr().master, nt: document.querySelector('#aNarr').currentTime, np: document.querySelector('#aNarr').paused, v: document.querySelector('#aNarr').volume }));
     if (W === 390) await c.p.tap('#bFade'); else await c.p.click('#bFade');
     await c.p.waitForTimeout(1500);

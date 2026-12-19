@@ -117,7 +117,7 @@ try {
       await c.fire(iO); const q1 = await c.waitDb('M1', 'v == null || v <= -60', 15000); await c.pg.waitForTimeout(600);
       await c.pg.evaluate(() => { window.__slowName = 'M2'; window.__slowMs = 1300; });
       const tGo = await c.fire(iC); await c.pg.waitForTimeout(200);
-      const tBk = await c.pg.evaluate(() => performance.now()); await c.pg.click('#bBack');
+      const tBk = await c.pg.evaluate(() => performance.now()); await c.pg.evaluate(() => window.__conBack());   /* [BACK_HOLD_1219] 누름은 2초 길게 — 동작만 부른다 */
       await c.pg.waitForTimeout(10000);   /* 늦은 열림(1.3초) · 정적 차단 복원 타이머(8.6초)까지 */
       const sc = await c.pg.evaluate(() => ({ st: window.__bgmSt(), seg: window.__seg.st() }));
       const s1 = await c.smp(), W1 = win(s1, tBk, 10000);

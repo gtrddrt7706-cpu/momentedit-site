@@ -202,7 +202,7 @@ try {
       await c.fire(4); const q = await c.waitDb('B01', 'v == null || v <= -60', 15000); await c.w(600);
       await c.pg.evaluate(() => { window.__slowName = 'B05'; window.__slowMs = 2500; });
       await c.fire(7); await c.w(500); await c.fire(8); await c.w(200);
-      const tB = await c.now(); await c.pg.click('#bBack'); await c.w(200); await c.pg.click('#bBack'); await c.w(9500);
+      const tB = await c.now(); await c.pg.evaluate(() => window.__conBack()); await c.w(200); await c.pg.evaluate(() => window.__conBack());   /* [BACK_HOLD_1219] */ await c.w(9500);
       const s1 = await c.st(), sb = await c.pg.evaluate(() => window.__bgmSt()), W = win(await c.smp(), tB, 9500);
       const rE = { 준비: [g, q], 화면큐: sb.cur, 단계: sb.phase, 화촉곡최고: peak(W, 'B05'), 앞곡최고: peak(W, 'B01'), 지금곡: s1.id, 구간: s1.seg };
       console.log('  재 본 값 E', JSON.stringify(rE));
@@ -244,7 +244,7 @@ try {
     else {
       await c.on(); const g = await c.waitDb('BG', 'v != null && v > -40', 8000); const W0 = win(await c.smp(), 0, 1e12), bg0 = peak(W0, 'BG');
       await c.fire(14); const m = await c.waitDb('B09', 'v != null && v > -40', 10000); await c.w(4000);
-      await c.pg.click('#bExit'); await c.w(800); await c.pg.evaluate(() => { window.__rl.smp = []; }); const tS = await c.now(); await c.pg.click('#go'); await c.w(4000);
+      await c.pg.evaluate(() => window.__conExit());   /* [EXIT_HOLD_1219] */ await c.w(800); await c.pg.evaluate(() => { window.__rl.smp = []; }); const tS = await c.now(); await c.pg.click('#go'); await c.w(4000);
       const W = win(await c.smp(), tS + 500, 3500), s1 = await c.st(), rH = { 준비: [g, m], 첫판배경곡: bg0, 새판배경곡최고: peak(W, 'BG'), xg: s1.xg, 재생기: s1.on };
       console.log('  재 본 값 H', JSON.stringify(rH));
       if (!g || !m) skip('H — 준비(배경 음악 파일 · 본식 곡)를 못 만들었다 ' + JSON.stringify(rH));

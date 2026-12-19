@@ -227,7 +227,7 @@ body.guest #pjvSec, body.guest #bPjStop, body.guest #bPjRe{display:none !importa
   width:var(--hold,0%);transition:width .1s linear;
 }
 .main:active{filter:brightness(1.08)}
-.sub3{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}   /* [CON_FADE_BTN_1205] PC 한 줄 넷 · 폰(아래 @media)은 2×2 */
+.sub3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}   /* [CON_FADE_BTN_1205] · ★[BACK_HOLD_1219 B4] 뒤로가 아래 작은 줄로 내려가 한 줄 셋 */
 .sub3 button{
   padding:15px 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);
   font-size:14px;font-weight:600;color:var(--sub);line-height:1.3;
@@ -239,7 +239,7 @@ body.guest #pjvSec, body.guest #bPjStop, body.guest #bPjRe{display:none !importa
 /* ★[CON_FADE_BTN_1205 2026-12-05 6-0 · 2-0 18:27] «서서히 줄이기» — 줄이는 3초 동안 단추 안 아래에 채움 막대(--fade) · 폰 390 은 2×2(칸 높이 56 · 사이 8) */
 .sub3 #bFade{position:relative;overflow:hidden}
 .sub3 #bFade::after{content:'';position:absolute;left:0;bottom:0;height:4px;width:var(--fade,0%);background:var(--gold)}
-@media (max-width:899px){ .sub3{grid-template-columns:repeat(2,1fr)} .sub3 button{min-height:56px;padding-top:8px;padding-bottom:8px} }
+@media (max-width:899px){ .sub3{grid-template-columns:repeat(3,1fr)} .sub3 button{min-height:56px;padding-top:8px;padding-bottom:8px} }
 .vol{display:flex;align-items:center;gap:12px;margin-top:12px}
 .vol span{font-size:11px;color:var(--dim);flex:0 0 auto}
 .vol input{flex:1;accent-color:var(--gold);height:26px}
@@ -661,7 +661,58 @@ body.guest .now .hint{font-size:12.5px}
 #day .dsht{margin:0;font-size:15px;color:var(--sub);line-height:1.6}
 #day .dsheet .go{margin:0;min-height:72px;font-size:20px}
 @media (min-width:700px){ #day .dname{font-size:36px} #day .dwhen{font-size:17px} #day .dgo{min-height:128px} #day .dgo .t1{font-size:26px} #day .dpin{gap:22px;padding-top:30px} }
-#day[hidden],#day [hidden]{display:none}   /* 맨 뒤 — 위 display 가 hidden 을 덮지 않게 */
+#day[hidden],#day [hidden]{display:none}
+/* ★[EMG_MENU_1219 · BACK_HOLD_1219 · EXIT_HOLD_1219 · SHEET_SILENT_1219 · RESUME_DAY_1219] 묶음 ② (B3 ~ B7 · 2-0 시안 Emg · EmgSound · EmgPause · EmgGoto · Resume) — 새 색 없음(콘솔 변수 그대로) */
+#run .bar #bSheet,#run .bar #bExit{min-height:44px;min-width:64px;padding:0 12px;font-size:13px}
+#run .bar #bExit{margin-left:12px}
+@media (max-width:479px){ #run .bar .clk{display:none} #run .bar{gap:8px;padding:10px 12px} }   /* [EMG_MENU_1219] 폰은 위급 자리를 위해 시계를 뺀다(폰 위에 시각이 있다) */
+#run .bar #bEmg{min-height:48px;min-width:76px;margin-left:12px;padding:0 14px;border:1.5px solid var(--gold-text);color:var(--gold-text);background:transparent;border-radius:12px;font-size:17px;font-weight:700;flex:0 0 auto}
+.lp{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lp>i.lpb{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--gold-text);pointer-events:none}
+.bkrow{display:flex;justify-content:flex-end;margin-top:8px}
+.bkrow #bBack{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--sub);font-size:13px}
+.bkrow #bBack small{font-size:11px;color:var(--dim);margin-left:6px}
+body.guest .bkrow, body.guest #bEmg{display:none !important}
+#xo{position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow-y:auto;word-break:keep-all}
+#xo .xhd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);min-height:64px;flex-shrink:0}
+#xo .xmeta{font-size:14px;color:var(--sub);line-height:1.45;margin:0;min-width:0}
+#xo .xmeta b{color:var(--text);font-weight:600}
+#xo .xcl{min-height:48px;min-width:76px;padding:0 14px;border:1px solid #4A433C;border-radius:12px;background:var(--bg3);color:var(--text);font-size:16px;font-weight:600;flex:0 0 auto}
+#xo .xbody{padding:16px;display:flex;flex-direction:column;gap:12px;max-width:640px;width:100%;margin:0 auto}
+#xo .xv{display:flex;flex-direction:column;gap:12px}
+#xo .xnote{font-size:13px;color:var(--sub);line-height:1.55;margin:0}
+#xo .xq{font-size:17px;font-weight:700;margin:4px 0 0}
+#xo .eb{width:100%;min-height:72px;border-radius:14px;background:#24201C;border:1px solid #4A433C;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:12px 18px;text-align:left;gap:4px;color:var(--text)}
+#xo .eb .t1{font-size:19px;font-weight:700}
+#xo .eb .t2{font-size:14px;color:var(--sub);line-height:1.4}
+#xo .eb.top{min-height:104px;background:var(--seal);border:none}
+#xo .eb.top .t1{font-size:22px}
+#xo .eb.top .t2{color:var(--text);opacity:.92}
+#xo .xcard{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px;line-height:1.6;color:var(--sub);margin:0}
+#xo .xst{font-family:var(--serif-ko);font-size:30px;font-weight:600;line-height:1.25;margin:0}
+#xo .xgrp{font-size:13px;color:var(--sub);font-weight:600;margin:0 0 6px}
+#xo .xtxt{font-size:17px;line-height:1.7;color:var(--text);margin:0;white-space:pre-line}
+#xo .xtxt.big{font-size:30px;line-height:1.55}
+#xo .xgo{width:100%;min-height:104px;border-radius:16px;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text);padding:0 16px;text-align:center;background:var(--seal)}
+#xo .xgo .t1{font-size:22px;font-weight:700;line-height:1.25}
+#xo .xgo .t2{font-size:14px;line-height:1.35;opacity:.92}
+#xo .xsec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#xo .sb{min-height:52px;border-radius:12px;background:var(--bg2);border:1px solid #3A342E;font-size:16px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;color:var(--text)}
+#xo .sb small{font-size:12px;color:var(--sub);font-weight:500;margin-top:2px}
+#xo .xb2{min-height:48px;border-radius:12px;background:var(--bg3);border:1px solid #4A433C;font-size:16px;font-weight:600;padding:0 16px;color:var(--text)}
+#xo .xel{font-size:15px;color:var(--gold-text);font-variant-numeric:tabular-nums;margin:0}
+#xo .num{min-height:52px;border-radius:12px;background:var(--bg2);border:1px solid #3A342E;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:16px;width:100%;text-align:left;color:var(--text);flex:0 0 auto}
+#xo .num b{width:32px;font-variant-numeric:tabular-nums;color:var(--sub);font-weight:600;flex:0 0 auto}
+#xo .num small{margin-left:auto;font-size:13px;color:var(--gold-text);flex:0 0 auto}
+#xo .num.sel{border:1.5px solid var(--gold-text);background:#24201C}
+#xo .num.done{color:var(--dim)}
+#xo[hidden],#xo [hidden]{display:none}
+#sheet .shgo{display:flex;gap:8px;padding:10px 12px 4px}
+#sheet .shgo input{flex:1;min-width:0;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:16px;padding:0 12px}
+#sheet .shgo button{min-height:44px;padding:0 16px;border:1px solid #4A433C;border-radius:10px;background:var(--bg3);color:var(--text);font-size:15px;font-weight:600}
+#day .dres .dq{margin:0 0 4px}
+#day .dres .dnote{margin:6px 0 10px}
+#day .dgo.dlo{background:var(--bg3);border:1px solid #4A433C;min-height:72px}   /* 맨 뒤 — 위 display 가 hidden 을 덮지 않게 */
 #dayBack{position:sticky;top:0;z-index:5;display:block;width:100%;min-height:48px;margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--text);font-size:15px;font-weight:600}
 #dayBack[hidden]{display:none}
 html{caret-color:transparent}
@@ -807,11 +858,18 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     <div class="dchg" id="dayChg" hidden><span>식순 바뀜</span><button type="button" id="dayUndo">되돌리기</button></div>
     <div><h1 class="dname" id="dayH"></h1><p class="dwhen" id="dayWhen"></p></div>
     <div class="dcard" id="dayStamp"></div>
+    <div class="dcard dres" id="dayRes" hidden><!-- ★[RESUME_DAY_1219 B5 · 시안 Resume-390] 오늘 · 같은 식순 판 · 12시간 안일 때만 -->
+      <p class="dgrp">진행하다 멈춘 자리</p>
+      <p class="dq" id="dayResN"></p>
+      <p class="dnote" id="dayResT"></p>
+      <button type="button" class="go dgo" id="dayResGo"><span class="t1" id="dayResGo1">이어서</span><span class="t2">소리 없이 그 자리에 서요 · 다음에 누르면 나가요</span></button>
+    </div>
     <div><p class="dgrp">꼭 필요한 것</p><div id="dayMust"></div></div>
     <div class="dcard dspk" id="daySpk">
       <p class="dq">앰프에서 소리가 나나요?</p>
       <button type="button" class="dbtn2" id="dayTone">시험 소리 내기</button>
       <div class="dsec"><button type="button" class="dsb" id="dayHeard" aria-pressed="false">들렸어요</button><button type="button" class="dsb" id="dayNot" aria-pressed="false">안 들려요</button></div>
+      <p class="dnote">이 크기가 말소리 크기예요 · 앰프는 이걸로 맞춰요</p><!-- [TONE_NARR_LEVEL_1219] -->
       <p class="dnote">TV에서 들리면 맥 위쪽 소리 표시 → 출력을 앰프로</p>
     </div>
     <div id="dayNiceBox"><p class="dgrp">있으면 좋은 것 · 빠져도 시작은 돼요</p><div id="dayNice"></div></div>
@@ -867,7 +925,8 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     <span class="eta" id="bEta" hidden></span><!-- [CONSOLE_NEXT_TEXT_1130 ④] 끝 예상 HH:MM — 지금 시각 + 남은 큐 est(+ 사람 구간 est) · 시각 큐는 그 시각 앞으로 당기지 않는다 · 진행자 화면만 -->
     <span class="clk" id="bClock"></span>
     <button id="bSheet">≡ 큐 목록</button>
-    <button id="bExit">나가기</button>
+    <button id="bExit" type="button" class="lp" aria-label="나가기 · 2초 길게 누르기">나가기<i class="lpb"></i></button><!-- ★[EXIT_HOLD_1219 B7] 2초 길게 · 채움 막대 · 확인 창 없음 -->
+    <button id="bEmg" type="button" aria-haspopup="dialog">위급</button><!-- ★[EMG_MENU_1219 B3] 누르면 목록만 · 소리는 그대로 -->
   </div>
   <div id="mcRun" hidden></div><!-- [MC_LINE_1205] 진행 화면 머리 · 같은 한 줄 -->
 
@@ -933,9 +992,9 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
         <div class="sub3">
           <button id="bFade" type="button">서서히 줄이기<small>3초 · 음악만</small></button><!-- ★[CON_FADE_BTN_1205 2026-12-05 6-0 · 2-0 18:27] 순서 = 서서히 줄이기 · 음악만 멈춤 · 뒤로 · 재생 안 됨 · 말(나레이션)은 줄이지 않는다 · 끝나면 «음악만 멈춤» 켜짐으로 이어진다 -->
           <button id="bMute" aria-pressed="false">음악만 멈춤<small>말은 그대로</small></button><!-- [MUTE_PRESSED_1115] 누름 상태 = aria-pressed · 켜진 동안 아랫줄 «지금 멈춰 있음» -->
-          <button id="bBack">뒤로<small>한 칸 되돌림</small></button>
           <button id="bWait" disabled>재생 안 됨<small>사진 시간으로 미룸</small></button><!-- ★[WAIT_CLIP_OFF_1016] 대기 클립(49 · WAIT_BRIDGE_RETIRED 9/6) 판 없음 · 되살리지 말 것 -->
         </div>
+        <div class="bkrow"><button id="bBack" type="button" class="lp" aria-label="뒤로 · 2초 길게 누르기">뒤로 · 길게<small>소리 없이 한 칸</small><i class="lpb"></i></button></div><!-- ★[BACK_HOLD_1219 B4] 작게 · 아래 · 2초 길게(나가기와 같은 막대) · 도착은 조용히 → 큰 단추 «다시 내보내기» -->
         <p class="bed-err" id="bedErr" role="status" hidden></p><!-- [DETAIL_R3_1101 ②] 곡 파일을 못 열면 빨간 한 줄 -->
         <!-- ★★[AUTO_ONLY_1031 검토 177 사장님 «당일 소리는 식순에서 자동으로 나오는 나레이션만»] 이 판은 소리를 틀지 않는다 — 연출 글은 디렉터가 말로 읽는 메모다(녹음 · 파일 · 번호는 그대로 · clip-status MANUAL_OFF).
              ★★[PHOTOCUE_BOARD 2026-08-08] 촬영 시간의 '골라 트는 판'.
@@ -953,6 +1012,41 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
           <b id="volV">70</b>
         </div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ★★[EMG_MENU_1219 B3 · 2-0 시안 Emg-390 · EmgSound · EmgPause · EmgGoto] 위급 — 여는 것만으로는 아무것도 바뀌지 않는다 · 넷 중 하나를 고를 때만 움직인다 -->
+<section id="xo" hidden role="dialog" aria-modal="true" aria-labelledby="xoH">
+  <div class="xhd"><p class="xmeta"><b id="xoH">위급</b> · <span id="xoPos"></span></p><button type="button" class="xcl" id="xoClose">닫기</button></div>
+  <div class="xbody">
+    <div class="xv" id="xoL">
+      <p class="xnote">아직 아무것도 바뀌지 않았어요</p>
+      <p class="xq">무엇이 일어났나요?</p>
+      <button type="button" class="eb top" id="xoSnd"><span class="t1">소리가 안 나요</span><span class="t2" id="xoSndT"></span></button>
+      <button type="button" class="eb" id="xoPz"><span class="t1">잠시 멈춤</span><span class="t2">하울링 · 아기 울음 · 배경 곡은 올리지 않아요</span></button>
+      <button type="button" class="eb" id="xoBk"><span class="t1">잘못 눌렀어요</span><span class="t2">소리 없이 앞 자리로 · 다시 낼지는 그다음에</span></button>
+      <button type="button" class="eb" id="xoGo"><span class="t1">다른 순서로 가기</span><span class="t2">번호로 고르면 소리 없이 그 자리에 서요</span></button>
+      <p class="xcard">기기가 꺼졌다면 예비 기기에서 콘솔을 열고 «이어서»를 누르세요. 두 기기의 판 이름이 같은지 위쪽에서 확인해요.</p>
+    </div>
+    <div class="xv" id="xoS" hidden>
+      <p class="xst">소리가 멈췄어요</p>
+      <p class="xnote" id="xoSNote"></p>
+      <div class="xcard"><p class="xgrp">이 순서에서 나갈 말 · 직접 읽어도 돼요</p><p class="xtxt" id="xoSTxt"></p></div>
+      <button type="button" class="xgo" id="xoSNext"><span class="t1" id="xoSNext1">다음 순서로</span><span class="t2" id="xoSNext2"></span></button>
+      <div class="xsec"><button type="button" class="sb" id="xoSAgain">다시 틀기<small>이 순서 처음부터</small></button><button type="button" class="sb" id="xoSBig" aria-pressed="false">글 크게 보기<small>사회자에게 보여 주기</small></button></div>
+      <p class="xnote" id="xoSEmg" hidden>비상 곡은 사람이 «음악만 멈춤»을 누른 때에는 나오지 않아요</p>
+    </div>
+    <div class="xv" id="xoP" hidden>
+      <p class="xst">멈춘 상태예요</p>
+      <p class="xnote">말과 음악이 모두 멈췄어요. 배경 곡도 올리지 않아요. 준비가 되면 아래를 누르세요.</p>
+      <p class="xel" id="xoPEl">멈춘 지 0:00</p>
+      <button type="button" class="xgo" id="xoPGo"><span class="t1" id="xoPGo1">이어서</span><span class="t2">멈춘 곳부터 다시 나가요</span></button>
+      <button type="button" class="xb2" id="xoPRe">이 순서 처음부터</button>
+    </div>
+    <div class="xv" id="xoG" hidden>
+      <p class="xnote">갈 순서를 고르세요. 고르면 소리 없이 그 자리에 서요.</p>
+      <div class="xv" id="xoGL"></div>
     </div>
   </div>
 </section>
@@ -2132,7 +2226,7 @@ function cueAt(i){ return (R && (shown[i] || R.cues[i])) || null; }
 var castNow = null;                       // 지금 흐르는 배역 예시 클립(배지의 원천)
 var blkNow = '', blkFresh = false;        // 블록 머리말은 블록이 바뀌는 첫 큐에서만 띄운다
 function resetRun(){
-  cur = -1; phase = 'idle'; fired = {}; CLK_SKIP = {}; GONE_SIG = ''; shown = {}; liveT0 = 0; RESCUED = []; TAKE_USED = {}; STALL = -1; MAN_HOLD = false;   // [STALL_HOLD_CLOCK] 새로 시작하면 앞 판의 멈춤은 걷는다
+  cur = -1; phase = 'idle'; fired = {}; CLK_SKIP = {}; GONE_SIG = ''; shown = {}; liveT0 = 0; RESCUED = []; TAKE_USED = {}; STALL = -1; MAN_HOLD = false; ARRIVE = -1;   // [STALL_HOLD_CLOCK] 새로 시작하면 앞 판의 멈춤은 걷는다
   castNow = null; blkNow = ''; blkFresh = false;
   /* ★[HEARD_RESET_1114 2026-11-14 BGM 섹션 · GPT 라운드 1 검증 07] 새로 시작하면 들린 곡 기록(HEARD · REPEAT_FIX_1107 ①)을 비운다 — 종전엔 같은 탭에서 «■ 나가기 → 시작»(리허설 뒤 본 예식)을 해도 앞 판 기록이 남아
        아무 곡도 안 들린 새 판의 테이블 인사 목록 차례가 달라졌다(들린 기록 8 → 8 그대로) · 이 함수는 시작 · 끝난 뒤 다시 · 나가기에서만 불린다(음악만 멈춤 · 전체 정지 → GO 는 기록을 그대로 둔다) */
@@ -2218,10 +2312,17 @@ function emgStop(ms){ if (!EMG.st) return; var tk = ++EMG.tk, a = EMG.el, g = EM
 function conStall(){ STALL = cur; phase = 'done'; var why = arguments[0] || ''; STALL_WHY = why; stopProg(); try { render(); } catch (e) {} toast(why || '소리가 중간에 멈췄어요'); }
 /* ★[CON_RELOAD_GUARD 2026-10-30 GPT 5차 점검(당일 6) · VC_FIX5_1030] 예식 도중 새로고침 · 탭 닫기는 브라우저가 한 번 묻는다 · 진행하던 순서는 이 탭에 적어 두고 다시 열면 시작 단추 위에 한 줄 —
    종전엔 확인 없이 처음 화면으로 돌아가 어느 순서까지 나갔는지 디렉터가 기억해서 찾아야 했다 · 고객 미리 듣기는 빼고 · 끝내기(나가기 · 마지막 순서)는 지운다 */
-function conMark(i){ if (GUEST) return; try { var c = R && R.cues[i]; if (c) sessionStorage.setItem('me_con_at', JSON.stringify({ q: location.search, i: i, n: String(c.name || ''), at: Date.now() })); } catch (e) {} }
-function conMarkOff(){ try { sessionStorage.removeItem('me_con_at'); } catch (e) {} }
+function conMark(i){ if (GUEST) return; conPosPut(i); try { var c = R && R.cues[i]; if (c) sessionStorage.setItem('me_con_at', JSON.stringify({ q: location.search, i: i, n: String(c.name || ''), at: Date.now() })); } catch (e) {} }
+function conMarkOff(){ try { sessionStorage.removeItem('me_con_at'); } catch (e) {} try { var _k = conPosKey(); if (_k) localStorage.removeItem(_k); } catch (e) {} }   // [RESUME_DAY_1219] 끝 · 나가기 = 이어서 기록도 지운다
+/* ★[RESUME_DAY_1219 B5] 기기가 꺼져도 다시 열면 «이어서» — 이 기기 localStorage · 12시간 · 오늘 날짜 · 같은 식순 판(sHash) · 서버로 자리를 맞추지 않는다 */
+function conPosKey(){ var rf = QS.get('rf') || ''; return (!GUEST && MODE === 'console' && rf) ? 'me_con_pos_' + rf : ''; }
+function conSh(){ try { return window.RitePack ? String(RitePack.sHash(S)) : segCk(); } catch (e) { return ''; } }
+function conPosPut(i){ var k = conPosKey(), c = R && R.cues[i]; if (!k || !c) return; try { localStorage.setItem(k, JSON.stringify({ i: i, n: String(c.name || '').slice(0, 40), t: R.cues.length, at: Date.now(), d: dayYmd(), h: conSh() })); } catch (e) {} }
+function conPosGet(){ var k = conPosKey(); if (!k) return null; try { var m = JSON.parse(localStorage.getItem(k) || 'null'); if (!m || m.d !== dayYmd() || m.h !== conSh() || !(Date.now() - (+m.at || 0) < 43200000) || !(m.i >= 0)) return null; return m; } catch (e) { return null; } }
+function conPan(){ try { var m = RPK.m; return (m && m.at && window.RitePack && m.sHash === RitePack.sHash(S)) ? (new Date(+m.at).getMonth() + 1) + '/' + new Date(+m.at).getDate() + ' ' + dayHm(m.at) : ''; } catch (e) { return ''; } }
 window.addEventListener('beforeunload', function(e){ try { if (GUEST || !R || cur < 0 || phase === 'end' || !$('#run').classList.contains('on')) return; e.preventDefault(); e.returnValue = ''; } catch (x) {} });
 function toast(m){
+  if (typeof DAY !== 'undefined' && DAY && DAY.open && DAY.wt && /받는 중|확인 중/.test(String(m || ''))) return;   // ★[DAY_WAIT_NO_TOAST_1219 3-0 22:27 작은 점] 첫 화면이 큰 글로 «소리 받는 중»을 이미 말한다 · 아래 알림이 «식순 고치기» 위를 덮던 것
   var el = $('#toast'); el.textContent = m;
   try { var gb = !GUEST && $('#mBtn'), pk = $('#pck'), gr = (gb && gb.offsetParent && !(pk && !pk.hidden)) ? gb.getBoundingClientRect() : null; if (gr && gr.width && innerWidth >= 900) { el.style.left = Math.round(gr.left + gr.width / 2) + 'px'; el.style.bottom = Math.round(innerHeight - gr.top + 12) + 'px'; } else { el.style.left = ''; el.style.bottom = ''; } } catch (e) {}   // ★[CON_REMAIN_1205 2-0 12/12] PC — 알림은 «다음» 단추 위 가운데(음악 줄 «음악» 글자를 덮던 것) · 폰 · 손님 · 점검 화면은 종전 자리
   el.classList.add('on');
@@ -2456,7 +2557,7 @@ function fire(i, opt){
   aNarr._pg = (aNarr._pg || 0) + 1;   // [PLAY_GEN] 새 순서 — 앞 순서 소리의 늦은 결과는 버린다
   STALL = -1; conMark(i);   // [CON_STALL] · [CON_RELOAD_GUARD]
   if (!opt.clock && typeof MAN_HOLD !== 'undefined') { if (MAN_HOLD && startAt) { var _now = Date.now(); for (var _k = 0; _k < R.cues.length; _k++) { var _ck = R.cues[_k]; if (_k !== i && _ck.fire === 'clock' && !fired[_k] && _ck.atMin != null && _now >= startAt + _ck.atMin * 60000) fired[_k] = true; } } MAN_HOLD = false; }   // [B2_NA_02] 디렉터가 낸 순서 = 손 대기 풂 · 지난 시각 안내 버림
-  cur = i; fired[i] = true; GWHY = null;   // [GUEST_WHY] 새 순서 — 앞 판(다시 듣기 · 이전)의 까닭이 남지 않게
+  cur = i; fired[i] = true; GWHY = null; ARRIVE = -1;   // [EMG_MENU_1219] 조용히 선 자리는 나가는 순간 끝   // [GUEST_WHY] 새 순서 — 앞 판(다시 듣기 · 이전)의 까닭이 남지 않게
   var c = resolve(R.cues[i]);
   try { $('#nProg').firstElementChild.style.width = '0%'; $('#nEl').textContent = fmt(0); $('#nTo').textContent = fmt(c.est || 0); } catch (e) {}   /* ★[CARD_PROG_RESET_N20_1118 NIGHT20 #04] 새 순서 = 새 막대 — 종전엔 소리가 나기 전(음악이 먼저 오르는 3 ~ 6초 · 개식 · 화촉 등)과 첫 0.2초 동안 앞 순서 값이 남아 «0:25 / 0:04» · 막대 가득이 새 카드 아래 보였다 · clearT 가 앞 막대 타이머는 이미 멈췄다 */
   try { tmTo(c.est || 0, 0); } catch (e) {}   // [CON_REMAIN_1205] 새 카드 = «남은 m:ss» 꼴로(고객 미리 듣기는 종전 전체 길이)
@@ -2590,7 +2691,7 @@ function setPaused(on){
     } else if (progS && progS.el != null && progS.el < progS.sec) {
       runProg(progS.sec, progS.done, progS.el); reLater();
     } else if (hl.length) { progS = null; reLater(); }   // [B2_NA_63] 쉼 · 음악 전환 중이었으면 남은 시간 뒤에 그 일이 다음으로 넘긴다
-    else { progS = null; advance(); }
+    else { progS = null; if (GUEST || MODE === 'preview') advance(); }   // ★[EMG_MENU_1219] 진행자의 «잠시 멈춤 → 이어서»는 다음 순서로 넘기지 않는다(기다리던 자리면 그대로 선다)
   }
   render();
 }
@@ -2824,6 +2925,7 @@ function render(){
   if (RESCUED.length && (c.slug === 'narr-close' || /^narr-photo-pre|^narr-closing/.test(c.slug || '') || c.slug === 'end-0-photo'))   /* [CLOSING_LINE_1031] 새 코스는 마무리 멘트 */   /* [END_FLOW_1030] */ htxt = '미룬 순서 · ' + RESCUED.join(' · ') + ' · 사진 시간에 다시 틀어 주세요' + (htxt ? ' / ' + htxt : '');
   if (STALL === cur && phase === 'done') htxt = '소리가 중간에 멈췄어요 · 연결을 확인하고 [뒤로] 뒤 다시 누르면 이 줄을 처음부터 내보내요' + (htxt ? ' / ' + htxt : '');   // [CON_STALL]
   if (STALL === cur && phase === 'done' && STALL_WHY) htxt = htxt.replace('소리가 중간에 멈췄어요', STALL_WHY.replace(/\.$/, ''));   /* [B2_NA_12] 까닭별 한 줄 */
+  if (!GUEST && ARRIVE >= 0 && ARRIVE === cur + 1 && phase === 'done') htxt = '소리 없이 섰어요 · 아직 아무것도 안 나갔어요' + (htxt ? ' / ' + htxt : '');   // [SHEET_SILENT_1219 · BACK_HOLD_1219]
   h.hidden = !htxt; h.textContent = htxt;
   { var eb = $('#emgBtn'); if (eb) { var es = (typeof EMG_ON !== 'undefined' && EMG_ON) && !GUEST && MODE !== 'preview' && ((STALL === cur && phase === 'done') || !!EMG.st); eb.hidden = !es; if (es) { eb.disabled = !emgReady() || !!EMG.st; eb.textContent = EMG.st ? '비상 곡 흐르는 중 · 다음 GO 에 4초에 걸쳐 빠져요' : (emgReady() ? '비상 곡 틀기' : '비상 곡 없음'); } } }   /* ★[EMG_SONG_1214] 멈춘 줄에서만 · 스위치 끔이면 늘 숨김 */
   sf.hidden = true; nb.hidden = true;
@@ -2831,7 +2933,10 @@ function render(){
 
   up(n1, n2);
 
-  if (n1 && n1.fire === 'chain' && phase !== 'live') {
+  if (!GUEST && n1 && ARRIVE >= 0 && ARRIVE === cur + 1 && phase === 'done') {   // ★[BACK_HOLD_1219 · SHEET_SILENT_1219] 조용히 선 자리 — 누르면 그때 소리가 난다
+    main.innerHTML = (fired[ARRIVE] ? '다시 내보내기' : '내보내기') + ' <small>' + esc(n1.name) + '</small>';
+    main.className = 'main';
+  } else if (n1 && n1.fire === 'chain' && phase !== 'live') {
     main.innerHTML = '지금 바로 → <small>' + esc(n1.name) + ' · 기다리지 않고 내보냅니다</small>';
     main.className = 'main wait';
   } else if (cheerPending()) {
@@ -3180,7 +3285,7 @@ var PANIC_AT = null;
      풀리는 것은 디렉터가 순서를 직접 낼 때(fire · 시각이 낸 것 말고) · 새로 시작(resetRun)뿐 · 손으로 낼 때 이미 지난 시각 안내는 버린다(몰려 나가지 않게) ·
      파일 오류 멈춤(STALL)과는 다른 상태로 둔다 · 끝난 판(end)에서는 시각 큐를 내지 않는다 ·
      예식이 늦어 1분 전 안내가 개식과 겹치면 개식이 먼저 — 1분 전 안내는 건너뛴다(다음 시각 큐가 이미 왔거나 그 안내 길이 안에 오면) */
-var MAN_HOLD = false;
+var MAN_HOLD = false, ARRIVE = -1;   // [EMG_MENU_1219] ARRIVE = 조용히 선 순서(다음 GO 가 낼 것) · -1 = 없음
 function panic(){
   clearT();
   emgStop(0);   /* ★[EMG_SONG_1214] 전체 정지 = 비상 곡도 바로 멈춤 */
@@ -3308,7 +3413,9 @@ function bedBackDrop(i){ var g = BED.goBk; BED.goBk = null; var _o = BED.opening
   if (op) { BED.opening = null; try { BED.el[op.nx].pause(); } catch (e) {} }
   if (BED.hushK != null && BED.hushK > -1) { var k = BED.hushK; clearTimeout(BED.hushT); BED.hushK = -1; try { BED.el[k].pause(); } catch (e) {} BED.seg = ''; BED.list = []; BED.li = 0; BED.cut = null; BED.res = g.res; return; }
   BED.seg = g.seg; BED.list = g.list; BED.li = g.li; BED.cut = g.cut; BED.res = g.res; }
-$('#bBack').onclick = function(){
+function conBack(){   /* ★[BACK_HOLD_1219 B4] 동작 그대로 · 누르는 길만 2초 길게(아래 lpBind) · 키보드 PageUp · ← 는 바로 */
+  if (!R) return;
+  var _to = cur;   // 되돌린 뒤 다음 GO 가 다시 낼 순서
   bedBackDrop(cur);   // [BACK_DROP_OPEN_1115] 떠나는 큐의 아직 안 열린 곡 요청
   clearT();
   try { aNarr.pause(); aNarr.currentTime = 0; } catch(e){}
@@ -3318,9 +3425,10 @@ $('#bBack').onclick = function(){
   cur = Math.max(-1, cur - 1);
   phase = cur < 0 ? 'idle' : 'done';
   MAN_HOLD = true;   // [B2_FIX_NA_02_ORDER] 그리기 전에
+  ARRIVE = _to >= 0 ? _to : -1;   // [BACK_HOLD_1219] 큰 단추 = «다시 내보내기 · 이름»
   render();
-  toast('한 칸 되돌렸습니다 · 자동으로 넘어가지 않습니다');   // [B2_NA_02]
-};
+  toast('한 칸 되돌렸어요 · 소리 없음');   // [B2_NA_02] · [TOAST_MIN] 20자 안
+}
 
 /* 큐 목록 시트 — 점프 + 보조 클립 */
 /* ★★[HELPER_RETIRED 2026-09-19] 폐지한 자리는 버튼으로도 남기지 않는다.
@@ -3337,7 +3445,14 @@ $('#sheet').onclick = function(e){ if (e.target.id === 'sheet') $('#sheet').clas
 
 function buildSheet(){
   var L = $('#shList'); L.innerHTML = '';
-  var h = document.createElement('div'); h.className = 'sheetsec'; h.textContent = '진행 순서 — 눌러서 그 자리로';
+  var h = document.createElement('div'); h.className = 'sheetsec'; h.textContent = '진행 순서 · 누르면 소리 없이 그 자리에 서요';   /* ★[SHEET_SILENT_1219 B6 · B8] 종전엔 누르는 즉시 그 순서가 나갔다(잘못 누르면 곧바로 소리) */
+  try { var _hh = $('#sheet header h3'); if (_hh) _hh.textContent = '큐 목록 · ' + (cur < 0 ? 0 : cur + 1) + ' / ' + R.cues.length + (conPan() ? ' · 판 ' + conPan() : ''); } catch (e) {}
+  var gw = document.createElement('div'); gw.className = 'shgo';
+  gw.innerHTML = '<input id="shNo" type="number" inputmode="numeric" min="1" max="' + R.cues.length + '" placeholder="순서 번호로 가기 · 1 ~ ' + R.cues.length + '" aria-label="순서 번호"><button type="button" id="shNoGo">가기</button>';
+  L.appendChild(gw);
+  var _go = function(){ var n = parseInt(($('#shNo') || {}).value, 10); if (!(n >= 1 && n <= R.cues.length)) { toast('1 ~ ' + R.cues.length + ' 사이 번호'); return; } $('#sheet').classList.remove('on'); conGoto(n - 1); };
+  gw.querySelector('#shNoGo').onclick = _go;
+  gw.querySelector('#shNo').onkeydown = function(e){ if (e.key === 'Enter') { e.preventDefault(); _go(); } };
   L.appendChild(h);
   R.cues.forEach(function(c0, i){
     var c = cueAt(i);
@@ -3345,7 +3460,7 @@ function buildSheet(){
     b.className = 'qi' + (i === cur ? ' cur' : '') + (i < cur ? ' done' : '');
     b.innerHTML = '<span class="n">' + (c.no || '—') + '</span><span class="t">' + esc(c.name)
       + '<small>' + fireLabel(c.fire) + ' · ' + fmt(c.est) + (c.live ? ' + 사람 ' + (c.live.showT || fmt(c.live.est)) : '') + '</small></span>';   // [EST_TRUE_1031]
-    b.onclick = function(){ $('#sheet').classList.remove('on'); fire(i); };
+    b.onclick = function(){ $('#sheet').classList.remove('on'); conGoto(i); };   // [SHEET_SILENT_1219] 조용히 도착 · 다음 GO 에 나간다
     L.appendChild(b);
   });
 }
@@ -3366,7 +3481,7 @@ function tick(){
   var SK = (typeof CLK_SKIP !== 'undefined') ? CLK_SKIP : {}, cu = (typeof cur !== 'undefined') ? cur : -1;   // [B2_NA_61]
   if (R && startAt && MODE !== 'preview' && typeof clockGone === 'function') { var gs = R.cues.map(function(c){ return clockGone(c) ? 1 : 0; }).join(''); if (gs !== GONE_SIG) { GONE_SIG = gs; try { render(); } catch (e) {} } }   // [B2_NA_61] 지나는 그 순간 표시를 바꾼다
   if (!R || !startAt || MODE === 'preview' || phase === 'clip' || phase === 'live' || STALL >= 0) return;   /* ★[STALL_HOLD_CLOCK 2026-10-30 GPT 6차 점검(당일 3) · VC_FIX6_1030] 소리가 멈춘 채면 시각 큐도 기다린다 — 풀리는 것은 디렉터가 순서를 직접 낼 때(fire · [뒤로] 뒤 다시 누름 포함)뿐 · 종전엔 개식 시각에 저절로 나가 복구 중에 끼어들었다 */
-  if ((typeof MAN_HOLD !== 'undefined' && MAN_HOLD) || phase === 'end') return;   // [B2_NA_02] 손 대기 · 끝난 판
+  if ((typeof MAN_HOLD !== 'undefined' && MAN_HOLD) || phase === 'end' || (typeof PAUSED !== 'undefined' && PAUSED)) return;   // [B2_NA_02] 손 대기 · 끝난 판 · [EMG_MENU_1219] 잠시 멈춤 중
   for (var i = 0; i < R.cues.length; i++) {
     var c = R.cues[i];
     if (c.fire !== 'clock' || fired[i] || c.atMin == null || SK[i] || i < cu) continue;   // [B2_NA_61] 지나간 순서로 되돌아가지 않는다
@@ -3445,20 +3560,16 @@ $('#go').onclick = function(){
 (function(){ if (GUEST) return; try { var m = JSON.parse(sessionStorage.getItem('me_con_at') || 'null'), el = $('#conResume'); if (!m || !el || m.q !== location.search || Date.now() - (+m.at || 0) > 43200000) return;   // [CON_RELOAD_GUARD] 같은 주소 · 12시간 안
   el.textContent = '진행하던 순서 · ' + String(m.n || '').slice(0, 40) + ' · 시작 뒤 ≡ 큐 목록에서 이 순서를 누르세요'; el.hidden = false; } catch (e) {} })();
 
-$('#bExit').onclick = function(){
-  try {
-    if (R && cur >= 0) {
-      var _tot = (R.cues && R.cues.length) || 0;
-      if (!confirm('진행을 끝낼까요?\n지금 ' + (cur + 1) + ' / ' + _tot + ' 번째 순서입니다.\n끝내면 처음부터 다시 시작해야 합니다.')) return;
-    }
-  } catch(e){}
+function conExit(){   /* ★[EXIT_HOLD_1219 B7] 2초 길게 누름이 확인이다(확인 창 없음 · 아래 lpBind) */
+  xoClose(); try { if (PAUSED) { PAUSED = false; HELD_LATER = null; HELD_SETTLE = null; bgmWas = null; BED.reopen = null; } } catch (e) {}   // [EMG_MENU_1219] 멈춤 중 나가기 — 멈춤 기록을 남기지 않는다
+  emgStop(300);
   clearT(); esdStop(0.3); conMarkOff();   // [ENTRY_SCENE_DAY] · [CON_RELOAD_GUARD]
   try { aNarr.pause(); BED.el.forEach(function(e){ e.pause(); }); } catch(e){} FBF.tk++; clearInterval(FBF.iv); BED.seg = ''; BED.mode = ''; BED.res = null; BED.tk = (BED.tk || 0) + 1; BED.later = null; BED.opening = null; BED.fade = [0, 0, 0]; BED.xing = 0; songGainSet(false);   // [BGM_SEG8_1023]
   if (wakeLock) { try { wakeLock.release(); } catch(e){} wakeLock = null; }
   $('#run').classList.remove('on');
   $('#setup').style.display = '';
-  resetRun(); R = null;
-};
+  resetRun(); R = null; ARRIVE = -1;
+}
 
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'visible' && $('#run').classList.contains('on')) wakeOn();   // [B2_NA_60] 풀린 잠금은 release 에서 비워 둔다
@@ -3481,7 +3592,7 @@ document.addEventListener('keydown', function(e){
   if ((e.code === 'Enter' || e.code === 'NumpadEnter') && e.target === mBtn) { e.preventDefault(); _goKbAt = Date.now(); mainTap(); return; }
   if (e.code === 'Space' || e.code === 'PageDown' || e.code === 'ArrowRight') { e.preventDefault(); _goKbAt = Date.now(); mainTap(); }
   if (GUEST) return;      // ★뒤로·전체 정지는 디렉터 것이다
-  if (e.code === 'PageUp' || e.code === 'ArrowLeft') { e.preventDefault(); $('#bBack').onclick(); }
+  if (e.code === 'PageUp' || e.code === 'ArrowLeft') { e.preventDefault(); conBack(); }
   if (e.code === 'Escape') { e.preventDefault(); panic(); }
 });
 
@@ -3692,7 +3803,7 @@ function dayLn(r, stamp){ var d = document.createElement('div'); d.className = '
   if (r.act) { var b = document.createElement('button'); b.type = 'button'; b.textContent = r.act === 'pack' ? '예식 팩 받기' : '다시 받기'; b.onclick = function(){ try { if (r.act === 'pack') rpkGet(); else rfAgainRun(); } catch (e) {} setTimeout(dayPaint, 300); }; d.appendChild(b); }
   return d; }
 function dayFill(id, L, stamp){ var box = $(id); if (!box) return; box.textContent = ''; L.forEach(function(r){ box.appendChild(dayLn(r, stamp)); }); }
-function dayPaint(){ if (!DAY.open) return;
+function dayPaint(){ if (!DAY.open) return; dayResPaint();   // [RESUME_DAY_1219]
   var p = RPK_ON ? rpkHave() : Promise.resolve(null);
   p.then(dayReady).then(function(o){ if (!DAY.open) return; var L = o.L, res = o.res; DAY.rows = L; DAY.res = res;
     var must = L.filter(function(r){ return r.must; }), nice = L.filter(function(r){ return !r.must; }), mBad = must.filter(function(r){ return r.ok === false; }), mWait = must.some(function(r){ return r.ok === null; });
@@ -3721,7 +3832,7 @@ function dayPaint(){ if (!DAY.open) return;
     else if (DAY.spk === 'no') stx = '앰프에서 안 들렸어요|볼륨 · 선 연결 · 맥 출력을 확인해 주세요';
     var sr = $('#dayStrip'); sr.textContent = ''; sr.hidden = !stx;
     if (stx) { var p1 = stx.split('|'), bb = document.createElement('b'); bb.textContent = p1[0]; sr.appendChild(bb); sr.appendChild(document.createTextNode(p1[1] || '')); }
-    $('#dayGo1').textContent = DAY.wt ? '소리 받는 중 · 곧 시작해요' : '시작';   // ★[DAY_WAIT_BIG_1219 6-0 22:12] 기다리는 동안 큰 글 · 작은 «확인 중…»만으론 또 누른다
+    $('#dayGo1').textContent = DAY.wt ? '소리 받는 중 · 곧 시작해요' : (DAY.resM ? '처음부터 시작' : '시작');   // [RESUME_DAY_1219] 이어서 칸이 서면   // ★[DAY_WAIT_BIG_1219 6-0 22:12] 기다리는 동안 큰 글 · 작은 «확인 중…»만으론 또 누른다
     $('#dayGo2').textContent = DAY.wt ? '다시 누르지 않아도 돼요' : bad.length ? '누르면 한 번 더 물어요' : '첫 순서부터';
     $('#dayChg').hidden = !DAY.chg; }); }
 function daySheet(h, t, y, fn){ DAY.sheet = fn; $('#daySheetH').textContent = h; $('#daySheetT').textContent = t; $('#daySheetY').textContent = y; $('#dayDim').hidden = $('#daySheet').hidden = false; try { $('#daySheetY').focus(); } catch (e) {} }
@@ -3738,14 +3849,16 @@ function dayUndo(){ if (!DAY.snap) return; try { var o = JSON.parse(DAY.snap), _
   DAY.chg = false; DAY.snap = null; try { toast('식순을 되돌렸어요'); } catch (e) {} dayPaint(); }
 function dayStart(){ var go = $('#go'), t0 = Date.now(); daySheetOff(); DAY.wt = true; dayPaint(); go.click();
   clearInterval(DAY.wtv); DAY.wtv = setInterval(function(){
-    if ($('#run').classList.contains('on')) { clearInterval(DAY.wtv); DAY.wt = null; dayHide(); return; }
+    if ($('#run').classList.contains('on')) { clearInterval(DAY.wtv); DAY.wt = null; dayHide(); dayResLand(); return; }
     var waiting = go.dataset.look || go.dataset.fresh || (typeof PCK !== 'undefined' && PCK.open);
     if ((!waiting && Date.now() - t0 > 600) || Date.now() - t0 > 150000) { clearInterval(DAY.wtv); DAY.wt = null; if (!(typeof PCK !== 'undefined' && PCK.open)) { dayEditOpen(); try { ($('#conRit').hidden ? $('#go') : $('#conRit')).scrollIntoView({ block: 'center' }); } catch (e) {} } }
   }, 300); }
+/* ★[TONE_NARR_LEVEL_1219 6-0 22:25 · 0-D 실측] 시험 소리 = 나레이션 크기(평균 −16 ~ −19 · 가운데 −17.5) — 종전 0.35 는 사인파 RMS −12.1 dB 로 4 ~ 8 dB 커서 앰프를 여기 맞추면 당일 말이 작게 들렸다 · 0.19 = RMS −17.4 dB(같은 나레이션 길) */
+var TONE_PK = 0.19;
 function toneBeep(){ try { audioOn(); } catch (e) {} if (!AC) return false;   // [CON_PRECHECK_1205] 점검 한 장 · [DAY_FIRST_1219] 첫 화면이 같이 쓴다 — 말이 나가는 길(나레이션과 같은 출력)
   try { if (AC.state === 'suspended') AC.resume(); var t = AC.currentTime + 0.05, gn = AC.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.connect(AC.destination);
     [[660, 0], [880, 0.45]].forEach(function(f){ var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f[0]; o.connect(gn); o.start(t + f[1]); o.stop(t + f[1] + 0.42); });
-    gn.gain.exponentialRampToValueAtTime(0.35, t + 0.04); gn.gain.setValueAtTime(0.35, t + 0.8); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); return true; } catch (e) { return false; } }
+    gn.gain.exponentialRampToValueAtTime(TONE_PK, t + 0.04); gn.gain.setValueAtTime(TONE_PK, t + 0.8); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); return true; } catch (e) { return false; } }
 if (DAY_ON) {
   var _db = document.createElement('button'); _db.type = 'button'; _db.id = 'dayBack'; _db.hidden = true; _db.textContent = '← 첫 화면으로'; var _st = $('#setup'); if (_st) _st.insertBefore(_db, _st.firstChild);
   _db.onclick = function(){ DAY.chg = !!DAY.snap && daySnapOf() !== DAY.snap; if (!DAY.chg) DAY.snap = null; dayOpen(); };
@@ -3757,7 +3870,7 @@ if (DAY_ON) {
     try { localStorage.setItem(dayKey(), JSON.stringify({ at: Date.now(), sh: daySh(), spk: DAY.spk || '' })); } catch (e) {} done(); };
   $('#dayGo').onclick = function(){ if (DAY.wt) return; var bad = DAY.rows.filter(function(r){ return r.must && r.ok === false; });
     if (!bad.length) { dayStart(); return; }
-    daySheet('그래도 시작할까요?', '빠진 것 · ' + bad.map(function(r){ return r.lab; }).join(' · ') + '. 소리가 없는 자리는 문안 카드가 크게 떠요. 디렉터가 읽어 주세요.', '그래도 시작', dayStart); };
+    daySheet('그래도 시작할까요?', '빠진 것 · ' + bad.map(function(r){ return r.lab; }).join(' · ') + '.' + (bad.some(function(r){ return r.k === 'rit' || r.k === 'pack' || r.k === 'own'; }) ? ' 소리가 없는 자리는 문안 카드가 크게 떠요. 디렉터가 읽어 주세요.' : ''), '그래도 시작', dayStart); };   // ★[DAY_SHEET_WHY_1219 0-E 22:44 작은 점] 소리 줄이 빠졌을 때만 문안 카드 한 줄(앰프만 ✗ 면 어긋났다)
   $('#dayEdit').onclick = function(){ if (dayIsToday() && !DAY.asked) { daySheet('예식 중엔 바꾸지 마세요', '바꾸면 첫 화면에 «식순 바뀜 · 되돌리기»가 떠요.', '그래도 열기', function(){ DAY.asked = true; daySheetOff(); dayEditOpen(); }); return; } dayEditOpen(); };
   $('#dayUndo').onclick = dayUndo;
   $('#daySheetY').onclick = function(){ var f = DAY.sheet; if (f) f(); };
@@ -3766,6 +3879,95 @@ if (DAY_ON) {
   try { if (navigator.getBattery) navigator.getBattery().then(function(b){ var up = function(){ DAY.bat = { charging: !!b.charging, level: +b.level || 0 }; }; up(); b.addEventListener('chargingchange', up); b.addEventListener('levelchange', up); }, function(){}); } catch (e) {}
   dayOpen(); }
 window.__day = function(){ return { on: DAY_ON, open: DAY.open, spk: DAY.spk, tones: DAY.tones || 0, chg: DAY.chg, asked: DAY.asked, today: dayIsToday(), wt: !!DAY.wt, ready: dayReadyOn(), stamp: (DAY.res ? DAY.res.prev : dayStampGet()), rows: DAY.rows.map(function(r){ return { k: r.k, ok: r.ok, must: !!r.must, n: r.n }; }) }; };   // 읽기 전용 · 검사(con-day-first)가 본다
+
+/* ═════════════════════════════════════════════════════
+   ★★[EMG_MENU_1219 · BACK_HOLD_1219 · EXIT_HOLD_1219 · SHEET_SILENT_1219 · RESUME_DAY_1219] 묶음 ② (B3 ~ B7 · 6-0 명세 · 2-0 시안)
+   · 조용히 도착(conGoto) = #bBack 과 같은 줄기 — 소리를 멈추고 그 앞 자리에 «끝남»으로 선다 · 다음 GO 가 그 순서를 낸다
+   · 큰 «다음»(#mBtn) 자리 · 크기는 그대로 · 비상 곡 스위치(EMG_ON)는 끈 채 · 서버로 자리를 맞추지 않는다
+   ═════════════════════════════════════════════════════ */
+function conGoto(i){ if (!R || !(i >= 0 && i < R.cues.length)) return;
+  if (PAUSED) xoUnpause();
+  bedBackDrop(cur); clearT();
+  try { aNarr.pause(); aNarr.currentTime = 0; } catch (e) {}
+  aNarr._pg = (aNarr._pg || 0) + 1;   // [PLAY_GEN]
+  esdStop(0.6); esdFadeCut(0.3);
+  cur = i - 1; phase = cur < 0 ? 'idle' : 'done'; STALL = -1; MAN_HOLD = true; ARRIVE = i;
+  conPosPut(i); render(); toast('소리 없이 섰어요');
+}
+/* 길게 누르기 — 채움 막대(2초) · 짧게 누르면 아래 알림 한 줄 · 키보드(Enter · Space)도 누르고 있는 동안 찬다 */
+function lpBind(b, ms, fn, msg){ if (!b) return; var bar = b.querySelector('.lpb'), t0 = 0, iv = null, done = false;
+  var end = function(){ if (iv) clearInterval(iv); iv = null; if (bar) bar.style.width = '0%'; };
+  var start = function(){ if (iv) return; done = false; t0 = Date.now(); iv = setInterval(function(){ var r = Math.min(1, (Date.now() - t0) / ms); if (bar) bar.style.width = (r * 100) + '%'; if (r >= 1) { end(); done = true; fn(); } }, 40); };
+  var up = function(){ var short = !!iv && !done; end(); if (short) toast(msg); };
+  b.addEventListener('pointerdown', function(e){ if (e.button > 0) return; start(); });
+  b.addEventListener('pointerup', up); b.addEventListener('pointerleave', end); b.addEventListener('pointercancel', end);
+  b.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) start(); } });
+  b.addEventListener('keyup', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); up(); } });
+  b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+}
+var LP_MS = 2000;
+lpBind($('#bBack'), LP_MS, conBack, '2초 길게 누르면 되돌려요');
+lpBind($('#bExit'), LP_MS, conExit, '2초 길게 누르면 나가요');
+
+/* 위급 목록 */
+var XO = { v: '', pz: null, iv: null };
+function xoCue(k){ return (R && k >= 0 && k < R.cues.length) ? cueAt(k) : null; }
+function xoView(v){ XO.v = v; ['L', 'S', 'P', 'G'].forEach(function(k){ $('#xo' + k).hidden = k !== v; }); $('#xoClose').hidden = v === 'P';
+  var c = xoCue(cur), N = R ? R.cues.length : 0;
+  $('#xoH').textContent = v === 'S' ? '소리가 안 나요' : v === 'P' ? '잠시 멈춤' : v === 'G' ? '다른 순서로' : '위급';
+  $('#xoPos').textContent = (cur < 0 ? 0 : cur + 1) + ' / ' + N + (c ? ' · ' + c.name : '') + (v === 'G' && conPan() ? ' · 판 ' + conPan() : ''); }
+function xoOpen(){ if (!R || GUEST) return; $('#xoSndT').textContent = (EMG_ON ? '잔잔한 비상 곡이 흐르고, ' : '이 순서 글이 크게 뜨고, ') + '할 일 셋이 떠요'; xoView('L'); $('#xo').hidden = false; try { $('#xoSnd').focus(); } catch (e) {} }
+function xoClose(){ var x = $('#xo'); if (!x || x.hidden) return; if (XO.v === 'P' && PAUSED) return; x.hidden = true; XO.v = ''; clearInterval(XO.iv); try { $('#bEmg').focus(); } catch (e) {} }
+function xoShut(){ clearInterval(XO.iv); $('#xo').hidden = true; XO.v = ''; }
+function xoSound(){ var k = cur >= 0 ? cur : 0, c = xoCue(k), n = xoCue(k + (cur >= 0 ? 1 : 0));
+  var em = EMG_ON && !(muted && MUTE_BY === 'hand'); if (em) emgPlay();
+  $('#xoSNote').textContent = em ? '잔잔한 피아노가 흐르고 있어요. 하객은 기다리는 중으로 들어요.' : '아래 글을 직접 읽거나 다시 틀어 보세요.';
+  $('#xoSEmg').hidden = !EMG_ON;
+  $('#xoSTxt').textContent = c ? (ownTxtFor(c) || c.text || c.name || '') : ''; $('#xoSTxt').classList.remove('big'); $('#xoSBig').setAttribute('aria-pressed', 'false');
+  $('#xoSNext1').textContent = cur >= 0 ? '다음 순서로' : '시작'; $('#xoSNext2').textContent = n ? n.name : '마무리';
+  xoView('S'); }
+function xoPause(){ if (!R || phase === 'end') return; emgStop(300);
+  XO.pz = { at: Date.now(), esd: (ESD.run && MODE !== 'preview') ? esdPause() : false };
+  setPaused(true); if (!PAUSED) { XO.pz = null; return; }
+  var c = xoCue(cur); $('#xoPGo1').textContent = '이어서' + (c ? ' · ' + c.name : '');
+  var paint = function(){ var s = Math.floor((Date.now() - (XO.pz ? XO.pz.at : Date.now())) / 1000); $('#xoPEl').textContent = '멈춘 지 ' + fmt(s); };
+  paint(); clearInterval(XO.iv); XO.iv = setInterval(paint, 1000); xoView('P'); }
+function xoUnpause(){ var z = XO.pz; XO.pz = null; clearInterval(XO.iv); if (z && z.esd && ESD.paused && !ESD.run) { try { esdResume(); } catch (e) {} } if (PAUSED) setPaused(false); }
+function xoGotoList(){ var L = $('#xoGL'); L.innerHTML = '';
+  R.cues.forEach(function(c0, i){ var c = cueAt(i), b = document.createElement('button'); b.type = 'button';
+    b.className = 'num' + (i === cur ? ' sel' : '') + (i < cur ? ' done' : '');
+    b.innerHTML = '<b>' + (i + 1) + '</b><span>' + esc(c.name) + '</span>' + (i === cur ? '<small>지금 자리</small>' : '');
+    b.onclick = function(){ xoShut(); conGoto(i); }; L.appendChild(b); });
+  xoView('G'); try { var s = L.querySelector('.sel'); if (s) s.scrollIntoView({ block: 'center' }); } catch (e) {} }
+if (!GUEST) {
+  $('#bEmg').addEventListener('click', xoOpen);
+  $('#xoClose').addEventListener('click', function(){ if (XO.v && XO.v !== 'L' && XO.v !== 'S') xoView('L'); else xoClose(); });
+  $('#xoSnd').addEventListener('click', xoSound);
+  $('#xoPz').addEventListener('click', xoPause);
+  $('#xoBk').addEventListener('click', function(){ xoShut(); conBack(); });
+  $('#xoGo').addEventListener('click', xoGotoList);
+  $('#xoSNext').addEventListener('click', function(){ xoShut(); mainTap(); });
+  $('#xoSAgain').addEventListener('click', function(){ xoShut(); fire(cur >= 0 ? cur : 0); });
+  $('#xoSBig').addEventListener('click', function(){ var t = $('#xoSTxt'), on = !t.classList.contains('big'); t.classList.toggle('big', on); this.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  $('#xoPGo').addEventListener('click', function(){ xoUnpause(); xoShut(); render(); });
+  $('#xoPRe').addEventListener('click', function(){ var k = cur >= 0 ? cur : 0; xoUnpause(); xoShut(); fire(k); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && XO.v && XO.v !== 'P') { e.stopPropagation(); xoClose(); } }, true);
+} else { var _be = $('#bEmg'); if (_be) _be.hidden = true; var _bk = $('#bBack'); if (_bk && _bk.parentNode) _bk.parentNode.hidden = true; }
+
+/* 첫 화면 «이어서» */
+function dayResPaint(){ var el = $('#dayRes'); if (!el) return; var m = conPosGet(); DAY.resM = m; el.hidden = !m;
+  $('#dayGo').classList.toggle('dlo', !!m && !DAY.wt); if (!m) return;
+  $('#dayResN').textContent = (m.i + 1) + ' / ' + m.t + ' · ' + m.n;
+  $('#dayResT').textContent = '오늘 ' + dayHm(m.at) + '에 멈춤 · 같은 식순 판' + (conPan() ? ' ' + conPan() : '');
+  $('#dayResGo1').textContent = '이어서 · ' + (m.i + 1) + '번 ' + m.n; }
+function dayResLand(){ var ri = DAY.resI; DAY.resI = null; if (ri != null && ri >= 0) setTimeout(function(){ conGoto(ri); }, 0); }
+if (DAY_ON) {
+  var _dg0 = $('#dayGo').onclick;
+  $('#dayGo').onclick = function(){ if (!DAY.wt) DAY.resI = null; return _dg0.apply(this, arguments); };
+  $('#dayResGo').onclick = function(){ if (DAY.wt) return; var m = conPosGet(); if (!m) { dayResPaint(); return; } DAY.resI = m.i; return _dg0.apply($('#dayGo'), arguments); };
+}
+window.__emg2 = function(){ return { cur: cur, phase: phase, arrive: ARRIVE, paused: PAUSED, xo: XO.v, hold: MAN_HOLD, pos: conPosGet(), key: conPosKey() }; };
+window.__conBack = conBack; window.__conExit = conExit; window.__conGoto = conGoto;
 paint();
 try { mcPaint(); } catch (e) {}   // [MC_LINE_1205]
 try { rehPaint(); } catch (e) {}   // [REHEARSAL]
