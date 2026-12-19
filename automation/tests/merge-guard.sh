@@ -26888,3 +26888,7 @@ chk '^.vol{margin-top:12px;position:relative}' console.html 1
 chk "if (_sv != null && _sv !== _vd) L.push({ k: 'vol', lab: '음악 크기가 기본이 아니에요', must: false, ok: false, n: volDb(_sv), act: 'vol' });" console.html 1
 chk "m.d === dayYmd() && Date.now() - (+m.at || 0) < 43200000" console.html 1
 chk "else if (r.act === 'vol') volBack();" console.html 1
+# [BACK_PAUSE_SILENT_1219 6-0 02:02 · 0-D] 소리 없이 선 자리(뒤로 · 잘못 눌렀어요 · 다른 순서로)에서 «멈춤 → 이어서»는 소리 없음(실행 검사 con-back-pause · 대조 ④ 그냥 멈춤은 멈춘 곳부터)
+chk "var _arr = !GUEST && MODE !== 'preview' && ARRIVE > -1;" console.html 1
+chk "var hasAudio = !_arr && aNarr.getAttribute('src')" console.html 1
+chk "if (!GUEST && MODE !== 'preview' && ARRIVE > -1) { hl = \[\]; hs = null; progS = null; }" console.html 1
