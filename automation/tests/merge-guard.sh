@@ -25665,6 +25665,8 @@ chk 'RPK_READY_1219' scripts/audit/rite-pack.mjs 1
 chk 'RPK_REATTACH_1219' assets/rite-pack.js 2
 chk 'if (fresh && CLIPS' assets/rite-pack.js 1
 chk 'RPK_REATTACH_1219' scripts/audit/rite-pack.mjs 1
+# ★[RPK_DAY_OWN_1219 6-0 23:17] 당일 첫 화면 «꼭» 셋째 줄 «두 분 목소리(· 입장 곡)» 브라우저 검사 — rite-pack.mjs --day
+chk 'RPK_DAY_OWN_1219' scripts/audit/rite-pack.mjs 1
 # ★[CON_TSTART_AUTO_1215 2026-12-15 CEO 18:57 «콘솔 자동 연동 ①»] 개식 시각을 관리 정보 예식 시간(계약정보 weddingTime → 임시고정 자리)으로 자동 채움 · 칸이 비었을 때만 · «비우기» 뒤 안 덮음 · 고객 미리 듣기 안 함
 chk 'CON_TSTART_AUTO_1215' console.html 1
 chk 'if (GUEST || MODE === .preview. || !code) return;' console.html 1
