@@ -26624,9 +26624,13 @@ chk 'if (sTries < 2 && aiRetry(' assets/advisor-widget.js 2
 nochk "'잠시 뒤 다시 물어봐 주세요') + ' (코드 '" assets/advisor-widget.js
 nochk "(j.availWhy === 'unset' ? 'A3' : 'A4') + ')'" assets/advisor-widget.js
 chk 'SCHED_FAIL_ONE_1219' scripts/audit/err-pages.mjs 2
-# ★[SERVICE_UNKNOWN_1219 CEO 00:40] 지식에 없는 서비스(대리운전 등)는 해 드린다 · 안 해 드린다 단정 금지 · 아는 것만 + 애매 줄
+# ★[SERVICE_UNKNOWN_1219 CEO 00:40] 지식에 없는 서비스(드론 촬영 등 · 대리운전은 12/19 OUTSIDE_DECLINE 거절 한 줄로 옮김)는 해 드린다 · 안 해 드린다 단정 금지 · 아는 것만 + 애매 줄
 chk 'SERVICE_UNKNOWN_1219' api/advisor.js 1
 chk 'SERVICE_UNKNOWN_1219' scripts/audit/kb-cross-truth.mjs 1
+# ★[OUTSIDE_DECLINE_1219 대표님 09:46 · CEO 09:47] 대리운전 · 택시 · 식당 예약 대행 = 정중히 거절 한 줄 · 애매 줄 없음 · KB 사실 한 줄
+chk 'OUTSIDE_DECLINE_1219' api/advisor.js 1
+chk 'OUTSIDE_DECLINE_1219' api/_kb.js 1
+chk 'OUTSIDE_DECLINE_1219' scripts/audit/kb-cross-truth.mjs 4
 # ★[ADV_NO_INNER_1219 · DINE_TBD_1219 · HANDOFF_NO_CODE_1219 CEO 00:58] 안쪽 이름 손님 글 금지(규칙 + 출력 거르기) · 식사 장소 말 빼기 · 상담원 연결 실패 글 코드 없음
 chk '    text = innerClean(text);' api/advisor.js 1
 chk 'ADV_NO_INNER_1219' scripts/audit/kb-cross-truth.mjs 3

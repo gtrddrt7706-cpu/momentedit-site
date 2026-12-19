@@ -174,6 +174,10 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
         /* ★[DINE_TBD_1219 CEO 00:58] 식사 장소 말 빼기 — 마이페이지 «예식 후 식사» 닫힘(VENUE_TBD_1218 B)과 같은 말 */
         if (!/★식사 장소 말하지 않음\(\[DINE_TBD_1219\][^\n]*«장소가 확정되면 인근 식당을 안내해 드려요\.» 한 줄/.test(adv)) return '식당 · 식사 장소 질문 한 줄 규칙이 없다 [DINE_TBD_1219]';
         if (/하객용 화면\(식사 장소 확인/.test(kb) || !/★\[DINE_TBD_1219 CEO 00:58\] 지금은 장소 계약 전이라 «예식 후 식사»가 닫혀 있다/.test(kb)) return 'KB 가 아직 하객 화면에서 식사 장소를 확인한다고 말한다 [DINE_TBD_1219]';
+        /* ★[OUTSIDE_DECLINE_1219 대표님 09:46 · CEO 09:47] 예식 밖 수배(대리운전 · 택시 · 식당 예약 대행)는 정해진 거절 한 줄 · 애매 줄 · 넘김 없음 · KB 사실 한 줄 */
+        if (!/★예식 밖 수배는 정중히 거절\(\[OUTSIDE_DECLINE_1219\][^\n]*«대리운전·식당 예약 같은 예식 밖 수배는 저희가 도와드리지 않는 부분이에요\. 양해 부탁드려요\.»[^\n]*카카오톡 한 줄 · \[\[ESCALATE\]\] 를 붙이지 않고/.test(adv)) return '예식 밖 수배 거절 한 줄 규칙이 없다 [OUTSIDE_DECLINE_1219]';
+        if (/SERVICE_UNKNOWN_1219[^\n]*\(예: 대리운전/.test(adv)) return 'SERVICE_UNKNOWN 예시에 대리운전이 남아 애매 줄로 간다 [OUTSIDE_DECLINE_1219]';
+        if (!/★\[OUTSIDE_DECLINE_1219[^\n]*예식 후 식당은 스튜디오 밖\(외부\)이다\. 대리운전 · 택시 · 식당 예약 대행/.test(kb)) return 'KB 에 «식당은 외부 · 밖 수배 안 함» 사실이 없다 [OUTSIDE_DECLINE_1219]';
         /* ★[DINE_TBD_1219 · 3-1 01:08 ①] 서버 = 칩 — 칩(assets/advisor-kb.js)도 식당 안내 말 0 · 식사 칩 넷은 «장소가 확정되면 인근 식당을 안내해 드려요.» */
         for (const id of ['extra-dining', 'dining-how', 'dining-menu', 'dining-allergy']) {
           const m = chipsJs.match(new RegExp("id: '" + id + "'[^\\n]*?answer: '([^']*)'"));
