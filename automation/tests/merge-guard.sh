@@ -26660,6 +26660,9 @@ chk 'TIDY_1219' mypage.html 1
 chk 'TIDY_1219' api/advisor.js 1
 nochk '상담에서 자세히 안내드려요' assets/advisor-kb.js
 nochk '모바일청첩장·예식 후 식사 안내까지' index.html
+# ★[TIDY2_1219 3-0 19:02] 홈 LocalBusiness 설명 · 가격 칸에 남은 «예식 후 식사 안내» 걷음
+chk 'TIDY2_1219' scripts/audit/kb-cross-truth.mjs 1
+nochk '청첩장·예식 후 식사 안내가 통합된' index.html
 # ★[ADV_NO_INNER_1219 · DINE_TBD_1219 · HANDOFF_NO_CODE_1219 CEO 00:58] 안쪽 이름 손님 글 금지(규칙 + 출력 거르기) · 식사 장소 말 빼기 · 상담원 연결 실패 글 코드 없음
 chk '    text = innerClean(text);' api/advisor.js 1
 chk 'ADV_NO_INNER_1219' scripts/audit/kb-cross-truth.mjs 3
