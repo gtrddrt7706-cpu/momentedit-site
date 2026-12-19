@@ -796,7 +796,7 @@
      그래서 자리는 남기고 여기 표시한다 — 안 하면 녹음 대기 목록이
      "소리가 없으니 녹음하라"고 하고, 폐지한 것을 다시 녹음하게 된다(실제로 한 번 그렇게 나왔다).
      ★되살리려면 여기서 빼는 것만으로는 안 된다. GADD 부터 되돌려야 하고 그건 사용자 지시에 반한다. */
-  var RETIRED = { 'narr-prevideo-out': 1 /* ★[PV_OUT_OFF_1122] 261 영상 받는 말 — 2026-11-22 사용자 지시로 삭제 · 되살리지 말 것 */, 'narr-ringwarm-out': 1, 'ringwarm-family': 1, 'ringwarm-all': 1,
+  var RETIRED = { 'narr-prevideo-out': 1 /* ★[PV_OUT_OFF_1122] 261 영상 받는 말 — 2026-11-22 사용자 지시로 삭제 · 되살리지 말 것 */, 'bridge-b3-clap-thanks': 1 /* ★[B3_OFF_1219] 111 선언 박수 뒤 «정말 고맙습니다.» — 2026-12-19 사용자 지시로 삭제 · 되살리지 말 것 */, 'narr-ringwarm-out': 1, 'ringwarm-family': 1, 'ringwarm-all': 1,
     /* ★★[CAKE_FILES_OFF_1110 사장님 11/10 12:42 «케이크는 없어졌잖아 삭제해» · 대본 A] 케이크 5클립(41 toast-cake · 42 toast-both · 76 toast-both-b · 77 narr-cake-out · 107 toast-both-pour-b)은
        mp3 · _src · 대장까지 지웠다 — FILES 에는 번호 자리만 남긴다(빼면 뒤 번호가 전부 밀린다) · 되살리기 금지 · 옛 초안 both → toast 옮기기는 그대로(CAKE_OLD_OFF_1017) */
     'toast-cake': 1, 'toast-both': 1, 'toast-both-b': 1, 'narr-cake-out': 1, 'toast-both-pour-b': 1,
@@ -1964,7 +1964,9 @@
              «정말 고맙습니다»가 먼저 나오면 누구에게 고맙다는지 첫 귀에 모른다 · 자리로 안내 → 그분께 감사 · 호칭 판(283 ~ 286)도 같은 자리 · 디렉터 GO(자리로 돌아가면)는 그대로 다음 순간이 진다 */
         var _seatFirst = slugB === 'bridge-b3-clap-thanks' && _more[0] === 'bridge-b9-declare-seat-end';
         if (_seatFirst) { _more.shift(); pushMore('bridge-b9-declare-seat-end'); }
-        if (slugB) _bl.push(cue({ k: bc.k, blockN: bc.blockN, slug: slugB, name: '이음말 · ' + ({ 'bridge-b3-clap-thanks': '박수 뒤', 'bridge-b4-breath': '숨 고르기', 'bridge-b5-video-out': '영상 끝', 'bridge-b6-lighter': '가벼운 순서로' })[slugB],
+        /* ★★[B3_OFF_1219 대표님 12/19 고른 기록 «111 정말 고맙습니다 = 빼기»] 선언 박수 뒤 «정말 고맙습니다.»(111) 줄은 식순에서 뺀다 — 2026-12-19 사용자 지시로 삭제 · 되살리지 말 것 ·
+             slugB 는 그대로 자리 안내(255 · 호칭 판) · 디렉터 GO 를 정하는 표시로만 쓴다 · 소리 파일 · 번호 · 대장은 그대로(RETIRED) */
+        if (slugB && slugB !== 'bridge-b3-clap-thanks') _bl.push(cue({ k: bc.k, blockN: bc.blockN, slug: slugB, name: '이음말 · ' + ({ 'bridge-b3-clap-thanks': '박수 뒤', 'bridge-b4-breath': '숨 고르기', 'bridge-b5-video-out': '영상 끝', 'bridge-b6-lighter': '가벼운 순서로' })[slugB],
           text: EXTRA[slugB], duck: slugB === 'bridge-b3-clap-thanks' ? PARAM.duckSpeech : PARAM.duckMusic, note: '이음말 · 다음 순간이 무엇이든 맞는 한 줄(BRIDGE_LINK)' }));   /* ★[MEANING_R1_1102 5] 선언 박수 뒤 나레이션 −16(박수 −8 → 0.8초 미리 낮춤) */
         _more.forEach(pushMore);
       }
