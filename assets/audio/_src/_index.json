@@ -4605,12 +4605,12 @@
    "voice": "우성",
    "when": "2026-12-18"
   },
-  "388_narr-close-bow-ex3-online#4": {
+  "388_narr-close-bow-ex3-online#3": {
    "text": "신랑 신부, 하객 여러분께 인사!",
    "voice": "우성",
    "when": "2026-12-18"
   },
-  "389_narr-close-bow-ex4-online#3": {
+  "389_narr-close-bow-ex4-online#2": {
    "text": "신랑 신부, 하객 여러분께 인사!",
    "voice": "우성",
    "when": "2026-12-18"
@@ -5131,6 +5131,16 @@
    "voice": "우성",
    "when": "2026-10-22",
    "keepGap": true
+  },
+  "388_narr-close-bow-ex3-online#4": {
+   "text": "신랑 신부, 하객 여러분께 인사!",
+   "voice": "우성",
+   "when": "2026-12-15"
+  },
+  "389_narr-close-bow-ex4-online#3": {
+   "text": "신랑 신부, 하객 여러분께 인사!",
+   "voice": "우성",
+   "when": "2026-12-15"
   }
  },
  "_언제": "2026-12-18 · 955자리",
