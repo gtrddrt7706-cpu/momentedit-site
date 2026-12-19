@@ -26884,3 +26884,7 @@ nochk 'border-radius:99px;padding:2px 10px;line-height:1.5}' console.html 0
 # [VOL_NO_SHIFT_1219 6-4 · 6-0 01:01] 펼친 음악 밀대는 위로 떠오르는 판 — 큰 단추 y 0px 이동 · 덮지 않음(실행 검사 con-vol-lock ② · 390 · 1280)
 chk '^.vol #volBox{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;' console.html 1
 chk '^.vol{margin-top:12px;position:relative}' console.html 1
+# [VOL_NOT_DEF_1219 · VOL_DAY_1219 6-0 01:11 · 3-0 · 0-E] 당일 첫 화면 «음악 크기가 기본이 아니에요 · −N dB» 있으면 좋음 줄 + «기본으로» · 저장 값에 날짜 · 다른 날 값은 버림 · 나가기에서 안 지움(실행 검사 con-vol-lock ⑦)
+chk "if (_sv != null && _sv !== _vd) L.push({ k: 'vol', lab: '음악 크기가 기본이 아니에요', must: false, ok: false, n: volDb(_sv), act: 'vol' });" console.html 1
+chk "m.d === dayYmd() && Date.now() - (+m.at || 0) < 43200000" console.html 1
+chk "else if (r.act === 'vol') volBack();" console.html 1

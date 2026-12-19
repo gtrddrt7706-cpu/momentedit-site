@@ -1602,8 +1602,11 @@ var VOLD = 70, VOLT = null;
 function volKey(){ var rf = QS.get('rf') || ''; return (!GUEST && MODE === 'console' && rf) ? 'me_con_vol_' + rf : ''; }
 function volDb(v){ v = +v; if (!(v > 0)) return '끔'; var d = Math.round(20 * Math.log10(v / 100)); return d === 0 ? '0 dB' : '−' + Math.abs(d) + ' dB'; }
 function volShow(){ var v = +$('#vol').value, vv = $('#volV'); if (vv) vv.textContent = v === VOLD ? '기본 · ' + volDb(v) : volDb(v); }
-function volGet(){ var k = volKey(); if (!k) return null; try { var m = JSON.parse(localStorage.getItem(k) || 'null'); return (m && m.v >= 0 && m.v <= 100 && Date.now() - (+m.at || 0) < 43200000) ? +m.v : null; } catch (e) { return null; } }
-function volPut(v){ var k = volKey(); if (!k) return; try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify({ v: +v, at: Date.now() })); } catch (e) {} }
+function volGet(){ var k = volKey(); if (!k) return null; try { var m = JSON.parse(localStorage.getItem(k) || 'null'); return (m && m.v >= 0 && m.v <= 100 && m.d === dayYmd() && Date.now() - (+m.at || 0) < 43200000) ? +m.v : null; } catch (e) { return null; } }   // ★[VOL_DAY_1219 0-E ①] 오늘 날짜도 같이 본다 · 다른 날 값은 버린다
+function volPut(v){ var k = volKey(); if (!k) return; try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify({ v: +v, at: Date.now(), d: dayYmd() })); } catch (e) {} }
+/* ★[VOL_NOT_DEF_1219 6-0 01:11 · 3-0 · 0-E ②] 당일 첫 화면 «있으면 좋음» — 이 기기에 남은 음악 크기가 기본(리허설 프로필 자리)이 아니면 한 줄 · 기본이면 안 보임 · «시작» 안 막음 · «나가기»에서도 지우지 않는다(0-E ③) */
+function volDefNow(){ try { var t = (MODE === 'preview' || GUEST) ? REH_DEF.musicTrim : rehVals().musicTrim; return isFinite(+t) ? Math.max(0, Math.min(100, Math.round(100 * Math.pow(10, t / 20)))) : 70; } catch (e) { return 70; } }
+function volBack(){ var d = volDefNow(); volPut(null); try { $('#vol').value = String(d); VOLD = d; volShow(); applyMaster(); } catch (e) {} }
 function volArm(){ clearTimeout(VOLT); VOLT = setTimeout(function(){ volOpen(false); }, 8000); }
 function volOpen(on){ var b = $('#volBox'), t = $('#volTg'); if (!b || !t) return; b.hidden = !on; t.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) volArm(); else clearTimeout(VOLT); }
 $('#volTg').onclick = function(){ volOpen($('#volBox').hidden); };
@@ -3833,6 +3836,7 @@ function dayRows(h){ var L = [];
     if (sg.length) L.push({ k: 'bgm', lab: '배경 음악', must: false, ok: sn >= sg.length, n: sn + ' / ' + sg.length, hint: sn >= sg.length ? '' : '빈 칸은 앞 곡이 이어져요' }); }
   var tv = ($('#tStart') || {}).value || '';
   L.push({ k: 'tstart', lab: tv ? '개식 시각 ' + tv : '개식 시각이 비어 있어요', must: false, ok: !!tv, n: tv ? '안내 저절로' : '안내는 손으로' });
+  { var _sv = volGet(), _vd = volDefNow(); if (_sv != null && _sv !== _vd) L.push({ k: 'vol', lab: '음악 크기가 기본이 아니에요', must: false, ok: false, n: volDb(_sv), act: 'vol' }); }   // [VOL_NOT_DEF_1219]
   if (DAY.bat) L.push({ k: 'bat', lab: DAY.bat.charging ? '충전 중' : '충전기가 꽂혀 있지 않아요', must: false, ok: !!DAY.bat.charging, n: Math.round((DAY.bat.level || 0) * 100) + '%' });
   return L; }
 /* ★[DAY_READY_1219 6-4 #2125 beed478] 예식 팩이 켜진 판은 RitePack.ready(ctx) 한 곳에서 줄을 받는다(팩 = 꼭 · 비상 곡 · 인터넷 없이 열리는지 = 있으면 좋음 [SHELL_NICE_1219] · 준비 끝 기록 = 팩 저장소 r|<rf>)
@@ -3847,14 +3851,14 @@ function dayReady(h){ var loc = dayRows(h);
   if (DAY.shell) ctx.shell = DAY.shell;
   return RitePack.ready(ctx).then(function(res){ var wait = {}, ord = { rit: 0, pack: 1, own: 2, shell: 3 };
     loc.forEach(function(r){ if (r.ok === null) wait[r.k] = r; }); if (RPK.busy) wait.pack = { n: '받는 중' };
-    var L = RitePack.readyRows(res).map(function(r){ if (wait[r.k]) { r.ok = null; r.n = wait[r.k].n || r.n; r.hint = ''; } if (r.ok === false && (r.k === 'pack' || r.k === 'own')) r.act = r.k; if (r.ok === false && r.hint && r.k !== 'rit') r.n = r.hint; return r; });
+    var L = RitePack.readyRows(res).map(function(r){ if (wait[r.k]) { r.ok = null; r.n = wait[r.k].n || r.n; r.hint = ''; } if (r.ok === false && (r.k === 'pack' || r.k === 'own' || r.k === 'vol')) r.act = r.k; if (r.ok === false && r.hint && r.k !== 'rit') r.n = r.hint; return r; });
     L = L.filter(function(r){ return r.must; }).sort(function(a, b){ return (ord[a.k] != null ? ord[a.k] : 9) - (ord[b.k] != null ? ord[b.k] : 9); }).concat(L.filter(function(r){ return !r.must; }));
     return { L: L, res: res }; }, function(){ return { L: loc, res: null }; }); }
 function dayLn(r, stamp){ var d = document.createElement('div'); d.className = 'dln'; var st = r.ok === true ? 'ok' : r.ok === null ? 'wait' : (r.must || stamp) ? 'no' : 'soso'; d.setAttribute('data-st', st);
   var m = document.createElement('span'); m.className = 'dst'; m.setAttribute('aria-hidden', 'true'); m.textContent = st === 'ok' ? '✓' : st === 'no' ? '✕' : st === 'soso' ? '!' : '…'; d.appendChild(m);
   var k = document.createElement('span'); k.className = 'k'; k.textContent = r.lab; d.appendChild(k);
   if (r.n) { var v = document.createElement('span'); v.className = 'v'; v.textContent = r.n; d.appendChild(v); }
-  if (r.act) { var b = document.createElement('button'); b.type = 'button'; b.textContent = r.act === 'pack' ? '예식 팩 받기' : '다시 받기'; b.onclick = function(){ try { if (r.act === 'pack') rpkGet(); else rfAgainRun(); } catch (e) {} setTimeout(dayPaint, 300); }; d.appendChild(b); }
+  if (r.act) { var b = document.createElement('button'); b.type = 'button'; b.textContent = r.act === 'pack' ? '예식 팩 받기' : r.act === 'vol' ? '기본으로' : '다시 받기'; b.onclick = function(){ try { if (r.act === 'pack') rpkGet(); else if (r.act === 'vol') volBack(); else rfAgainRun(); } catch (e) {} setTimeout(dayPaint, 300); }; d.appendChild(b); }   // [VOL_NOT_DEF_1219]
   return d; }
 function dayFill(id, L, stamp){ var box = $(id); if (!box) return; box.textContent = ''; L.forEach(function(r){ box.appendChild(dayLn(r, stamp)); }); }
 function dayPaint(){ if (!DAY.open) return; dayResPaint();   // [RESUME_DAY_1219]
