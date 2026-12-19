@@ -52,7 +52,7 @@ async function open(S0, mode, W) {
       return rt.fulfill({ status: 200, headers: H, body: J({ ok: true }) }); }
     return rt.fulfill({ status: 200, body: '' }); });
   await pg.goto(`http://127.0.0.1:${port}/console.html`); await pg.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); });
-  await pg.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(J(S0)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(800);
+  await pg.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(J(S0)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(800);
   return { ctx, pg, errs, gets };
 }
 const st = (pg) => pg.evaluate(() => Object.assign(window.__esd.s(), { rf: (document.getElementById('rfMu') || {}).textContent || '', again: !!document.getElementById('rfAgain'),

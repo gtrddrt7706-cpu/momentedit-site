@@ -30,7 +30,7 @@ async function page(ctx, qs, gas) { const pg = await ctx.newPage(); pg.on('pagee
   await pg.route('**/*', (rt) => { const u = rt.request().url(); if (u.startsWith('http://127.0.0.1:' + port)) return rt.continue(); const H = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
     if (gas && /script\.google\.com/.test(u)) { let b = {}; try { b = JSON.parse(rt.request().postData() || '{}'); } catch {} const g = gas(b); if (g) return rt.fulfill({ status: 200, headers: H, body: JSON.stringify(g) }); }
     return rt.fulfill({ status: 200, headers: H, body: '{"ok":true}' }); });
-  await pg.goto(`http://127.0.0.1:${port}/console.html?${qs}`); await pg.waitForTimeout(900); return pg; }
+  await pg.goto(`http://127.0.0.1:${port}/console.html?day=0&${qs}`); await pg.waitForTimeout(900); return pg; }
 const vals = (pg) => pg.evaluate(() => { const o = {}; document.querySelectorAll('[data-reh]').forEach((i) => { o[i.getAttribute('data-reh')] = i.value; }); return { o, now: (document.getElementById('rehNow') || {}).textContent || '' }; });
 try {
   const ctx = await br.newContext({ viewport: { width: 1280, height: 900 } });

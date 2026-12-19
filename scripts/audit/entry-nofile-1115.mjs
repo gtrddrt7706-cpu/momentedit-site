@@ -71,7 +71,7 @@ async function runCase(kind) {
     return rt.fulfill({ status: 200, headers: H, body: '{"ok":false}' }); });
   const base = `http://127.0.0.1:${port}`;
   if (kind === 'got') { await pg.goto(base + '/console.html'); await pg.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); }); }   /* 로컬 서버 · 가짜 값 */
-  await pg.goto(`${base}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}` + (kind === 'got' ? '&rf=ME0001' : '')); await pg.waitForTimeout(900);
+  await pg.goto(`${base}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}` + (kind === 'got' ? '&rf=ME0001' : '')); await pg.waitForTimeout(900);
   let put = 0; for (const [sg, hz] of FILES) { const p = path.join(TMP, sg + '.wav'); fs.writeFileSync(p, wav(30, hz)); try { await pg.setInputFiles(`.sg[data-seg="${sg}"] .sg-song:nth-of-type(1) [data-seg-file]`, p, { timeout: 4000 }); put++; } catch {} }
   await pg.waitForTimeout(1200);
   if (kind === 'got') { const okE = await pg.waitForFunction(() => window.__esd && window.__esd.s().st === 'ok' && window.__esd.s().v0, null, { timeout: 60000 }).then(() => true, () => false); if (!okE) { await ctx.close(); return { skip: '받은 날 — 입장 장면 준비 안 됨 ' + JSON.stringify(await pg.evaluate(() => window.__esd && window.__esd.s()).catch(() => null)) }; } }

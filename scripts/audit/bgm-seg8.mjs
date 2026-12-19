@@ -28,7 +28,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
 await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const port = srv.address().port;
 let br; try { br = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); } catch (e) { console.log('못 쟀다 — 브라우저 ' + e.message); srv.close(); process.exit(2); }
 const S0 = (() => { const S = O.applyExample({ course: 'open' }, 'standard'); S.course = 'open'; return S; })();
-const URL0 = `http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S0)).toString('base64'))}`;
+const URL0 = `http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S0)).toString('base64'))}`;
 const ctx = await br.newContext({ viewport: { width: 1280, height: 900 } });   // 한 기기 — 다시 열어도 같은 localStorage · IndexedDB
 const errs = [];
 async function page() { const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
@@ -113,7 +113,7 @@ try {
         if (q.fn === 'adminRitualFileGet') return rt.fulfill({ status: 200, headers: H, body: JSON.stringify({ ok: true, id: FID, mime: 'audio/wav', data: SONG }) }); }
       return rt.fulfill({ status: 200, headers: H, body: '{"ok":true}' }); });
     await p2.goto(`http://127.0.0.1:${port}/console.html`); await p2.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); });
-    await p2.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S1)).toString('base64'))}&rf=ME0001`); await p2.waitForTimeout(900);
+    await p2.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S1)).toString('base64'))}&rf=ME0001`); await p2.waitForTimeout(900);
     await p2.setInputFiles('.sg[data-seg="M4"] .sg-song:nth-of-type(1) [data-seg-file]', F.m2); await p2.waitForTimeout(800);
     await p2.waitForFunction(() => window.__esd.s().st === 'ok', null, { timeout: 30000 }).catch(() => {});
     const lab = await p2.evaluate(() => (document.getElementById('rfMu') || {}).textContent || '');

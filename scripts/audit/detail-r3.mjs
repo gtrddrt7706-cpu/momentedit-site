@@ -26,7 +26,7 @@ await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const port = srv.addres
 let br; try { br = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); } catch (e) { console.log('못 쟀다 — 브라우저 ' + e.message); srv.close(); process.exit(2); }
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'r3-')); const fileOf = (n, sec, hz) => { const p = path.join(TMP, n); fs.writeFileSync(p, hz === 'bad' ? Buffer.from('this is not audio at all '.repeat(40)) : wav(sec, hz)); return p; };
 const base = () => { const S0 = O.applyExample({ course: 'open' }, 'standard'); S0.course = 'open'; S0.on = Object.assign({}, S0.on, { tribute: 1, table: 1, toast: 1 }); return S0; };
-const url = (S0, rf) => `http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S0)).toString('base64'))}${rf ? '&rf=' + rf : ''}`;
+const url = (S0, rf) => `http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S0)).toString('base64'))}${rf ? '&rf=' + rf : ''}`;
 async function page(ctx, S0, rf, init) { const errs = [], pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
   if (init) await pg.addInitScript(init); await pg.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; window.__bgmLog = []; });
   await pg.route('**/*', (rt) => (rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: '{"ok":true}' })));

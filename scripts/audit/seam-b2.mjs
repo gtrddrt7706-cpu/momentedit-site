@@ -89,7 +89,7 @@ const S0of = (on, entry) => { const S = O.applyExample({ course: 'open' }, 'stan
 const con = async (S, files) => { const ctx = await br.newContext({ viewport: { width: 1280, height: 900 } }), errs = [], pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
   await pg.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; window.__bgmLog = []; });
   await pg.route('**/*', (rt) => (rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: '{"ok":true}' })));
-  await pg.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`); await pg.waitForTimeout(900);
+  await pg.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`); await pg.waitForTimeout(900);
   if (files && files.length) { const TMP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'seambg-')); for (const [sg, hz, sec] of files) { const p = path.join(TMP, sg + '.wav'); fs.writeFileSync(p, wav(sec || 40, hz)); await pg.setInputFiles(`.sg[data-seg="${sg}"] .sg-song:nth-of-type(1) [data-seg-file]`, p, { timeout: 4000 }); } await pg.waitForTimeout(1200); }
   await pg.click('#go'); await pg.waitForTimeout(700);
   const Rq = await pg.evaluate(() => window.__bgmR()); return { ctx, pg, errs, Rq,
@@ -152,7 +152,7 @@ try {
         if (b.fn === 'adminRitualFileGet') return rt.fulfill({ status: 200, headers: H, body: JSON.stringify({ ok: true, id: FID, mime: 'audio/wav', data: SONG }) }); }
       return rt.fulfill({ status: 200, headers: H, body: '{"ok":true}' }); });
     await pg.goto(`http://127.0.0.1:${port}/console.html`); await pg.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); });
-    await pg.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S1)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(800);
+    await pg.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S1)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(800);
     await pg.waitForFunction(() => window.__esd.s().st === 'ok', null, { timeout: 60000 }).catch(() => {}); await pg.click('#go'); await pg.waitForFunction(() => window.__esd.s().v0 && window.__esd.idx().e >= 0, null, { timeout: 60000 }).catch(() => {});
     const Rq = await pg.evaluate(() => window.__bgmR()), I = await pg.evaluate(() => window.__esd.idx()), iA = Rq.findIndex((x) => x.slug === 'narr-entry-arrive');
     await pg.evaluate((j) => window.__esd.fire(j), I.e); await pg.waitForTimeout(500);
@@ -185,7 +185,7 @@ try {
         if (b.fn === 'adminRitualFileGet') return rt.fulfill({ status: 200, headers: H, body: JSON.stringify({ ok: true, id: FID, mime: 'audio/wav', data: SONG }) }); }
       return rt.fulfill({ status: 200, headers: H, body: '{"ok":true}' }); });
     await pg.goto(`http://127.0.0.1:${port}/console.html`); await pg.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); });
-    await pg.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S1)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(800);
+    await pg.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S1)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(800);
     await pg.waitForFunction(() => window.__esd.s().st === 'ok', null, { timeout: 60000 }).catch(() => {}); await pg.click('#go'); await pg.waitForFunction(() => window.__esd.s().v0 && window.__esd.idx().e >= 0, null, { timeout: 60000 }).catch(() => {});   /* 시작(GO 판)이 서고 입장 큐가 잡힐 때까지 */
     const Rq = await pg.evaluate(() => window.__bgmR()), I = await pg.evaluate(() => window.__esd.idx()), iA = Rq.findIndex((x) => x.slug === 'narr-entry-arrive'), i8 = Rq.findIndex((x, j) => j > iA && x.slug === 'bridge-b8-face-guests'), iW = Rq.findIndex((x, j) => j > i8 && x.k !== 'entry' && x.k !== 'matjeol' && x.slug !== 'bridge-b8-face-guests');
     await pg.evaluate((j) => window.__esd.fire(j), I.e); await pg.waitForFunction(() => window.__esd.s().phase !== 'clip', null, { timeout: 60000 }).catch(() => {}); await pg.waitForTimeout(3000);
@@ -211,7 +211,7 @@ try {
           if (b.fn === 'adminRitualFileGet') return rt.fulfill({ status: 200, headers: H, body: JSON.stringify({ ok: true, id: FID, mime: 'audio/wav', data: SONG }) }); }
         return rt.fulfill({ status: 200, headers: H, body: '{"ok":true}' }); });
       await pg.goto(`http://127.0.0.1:${port}/console.html`); await pg.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); });
-      await pg.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S1)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(800);
+      await pg.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S1)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(800);
       await pg.waitForFunction(() => window.__esd.s().st === 'ok', null, { timeout: 60000 }).catch(() => {}); await pg.click('#go'); await pg.waitForFunction(() => window.__esd.s().v0 && window.__esd.idx().e >= 0, null, { timeout: 60000 }).catch(() => {});   /* 시작(GO 판)이 서고 입장 큐가 잡힐 때까지 */
       if (need != null) await pg.evaluate((n) => window.__esdT.need(n), need); const I = await pg.evaluate(() => window.__esd.idx()); await pg.evaluate((j) => window.__esd.fire(j), I.e); await pg.waitForTimeout(500);
       for (let k = 0; k < 3 && !(await pg.evaluate(() => window.__esd.s().run)); k++) { await pg.waitForTimeout(1500); await pg.evaluate((j) => window.__esd.fire(j), I.e); await pg.waitForTimeout(500); }   /* 시험 기기가 바빠 장면이 늦게 서면 다시 GO */
@@ -248,7 +248,7 @@ try {
     const ctx = await br.newContext({ viewport: { width: 1280, height: 900 } }), pg = await ctx.newPage(), errs = []; pg.on('pageerror', (e) => errs.push(e.message));
     await pg.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; window.__bgmLog = []; try { delete window.AudioContext; delete window.webkitAudioContext; } catch (e) {} window.AudioContext = undefined; window.webkitAudioContext = undefined; });
     await pg.route('**/*', (rt) => (rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: '{"ok":true}' })));
-    const S = S0of({}, 'A'); await pg.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`); await pg.waitForTimeout(900);
+    const S = S0of({}, 'A'); await pg.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`); await pg.waitForTimeout(900);
     const TMP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'seamb2-')), fp = path.join(TMP, 'M1.wav'); fs.writeFileSync(fp, wav(60, 330)); await pg.setInputFiles('.sg[data-seg="M1"] .sg-song:nth-of-type(1) [data-seg-file]', fp, { timeout: 4000 }); await pg.waitForTimeout(1200);
     await pg.click('#go'); await pg.waitForTimeout(4000);
     const n = await pg.evaluate(() => window.__bgmR().length); const v0 = await pg.evaluate(() => { const a = [...document.querySelectorAll('audio')].filter((x) => !x.paused && /blob:/.test(x.src)); return a.length ? a[0].volume : null; });

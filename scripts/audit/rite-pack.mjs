@@ -225,7 +225,7 @@ if (process.argv.includes('--console')) {
       const ctx = await br.newContext({ viewport: { width: W, height: 900 } }); const errs = [];
       await ctx.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; try { localStorage.setItem('me_admin_token', 'test'); } catch (e) {} });
       await ctx.route('https://script.google.com/**', (rt) => gas.down ? rt.abort('internetdisconnected') : rt.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ result: gasAns(rt.request().postData()) }) }));
-      const url = `${base}/console.html?rf=T${k}&rpk=1&smr=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(sOf(k))).toString('base64'))}`;
+      const url = `${base}/console.html?day=0&rf=T${k}&rpk=1&smr=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(sOf(k))).toString('base64'))}`;
       /* 전날: 받기 */
       gas.down = false; let pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
       await pg.goto(url); await pg.waitForTimeout(1500);
@@ -312,22 +312,22 @@ if (process.argv.includes('--guard')) {
       ok('⑧①-2 기본 켜짐 — ?rpk 없이 열면 팩 켜짐 · 팩 칸 보임 · GAS 받기 길 감쌈 / 고객 미리 듣기(embed=1)는 꺼짐', v.on === true && v.sec && v.wrapped && vg.on === false && !vg.sec, JSON.stringify({ v, vg })); }
     /* ② 두 분 파일이 팩을 이긴다 — 전날 팩(나레이션 g0 자리 포함) → 다음 날 열면 CLIPS = 두 분 소리 · 팩 나레이션은 대신(RF_ORIG) */
     { const d1 = await open('console.html', SV, 'rpk=1&'); await d1.pg.click('#rpkGet'); for (let z = 0; z < 60; z++) { await d1.pg.waitForTimeout(250); const s = await d1.pg.evaluate(() => window.__rpk()); if (s.m && !s.busy) break; } await d1.pg.close();
-      const d2p = await d1.ctx.newPage(); await d2p.goto(`${base}/console.html?rf=TG&rpk=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(SV)).toString('base64'))}`); await d2p.waitForTimeout(3000);
+      const d2p = await d1.ctx.newPage(); await d2p.goto(`${base}/console.html?day=0&rf=TG&rpk=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(SV)).toString('base64'))}`); await d2p.waitForTimeout(3000);
       const v = await d2p.evaluate(() => window.__rpk().own);
       ok('⑧② 두 분 목소리 자리 셋 — 지금 소리는 두 분 파일 · 팩 나레이션은 대신(RF_ORIG)으로만 · 순서 상관없이', Array.isArray(v) && v.length === 3 && v.every((x) => x[1] === true && x[2] === true), JSON.stringify(v));
       await d1.ctx.close(); }
     /* ④ [RITE_PACK_FRESH] 1-0 부탁(J-177) — 전날 받은 뒤 같은 슬러그로 파일이 바뀌면, 인터넷 될 때 열면 그 파일만 새 판으로 · 나머지는 그대로 */
     { const d1 = await open('console.html', S0, 'rpk=1&'); await d1.pg.click('#rpkGet'); for (let z = 0; z < 60; z++) { await d1.pg.waitForTimeout(250); const s = await d1.pg.evaluate(() => window.__rpk()); if (s.m && !s.busy) break; }
       const f0 = cuesOf(S0).find((c) => c.file).file, before = await d1.pg.evaluate(() => window.__rpk().m.nVer); await d1.pg.close(); VER[f0] = 'v2';
-      const p2 = await d1.ctx.newPage(); await p2.goto(`${base}/console.html?rf=TG&rpk=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(S0)).toString('base64'))}`); await p2.waitForTimeout(4000);
+      const p2 = await d1.ctx.newPage(); await p2.goto(`${base}/console.html?day=0&rf=TG&rpk=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(S0)).toString('base64'))}`); await p2.waitForTimeout(4000);
       const v = await p2.evaluate(async (f) => { const r = await RitePack.get('n|' + f); return { fresh: window.__rpk().fresh, tag: r && r.tag, bytes: r && r.bytes, nVer: window.__rpk().m.nVer, line: document.getElementById('rpkLine').textContent }; }, f0);
-      const p3 = await d1.ctx.newPage(); await p3.goto(`${base}/console.html?rf=TG&rpk=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(S0)).toString('base64'))}`); await p3.waitForTimeout(3000);
+      const p3 = await d1.ctx.newPage(); await p3.goto(`${base}/console.html?day=0&rf=TG&rpk=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(S0)).toString('base64'))}`); await p3.waitForTimeout(3000);
       const v3 = await p3.evaluate(() => window.__rpk().fresh); delete VER[f0];
       ok(`⑧④ 같은 슬러그 파일이 바뀌면 그 파일만 새 판(${f0}) · 나레이션 판 바뀜 · 한 줄에 «새 판으로 받음» · 다시 열면 0`, v.fresh === 1 && v.tag === '"v2"' && v.bytes === CLIP2.length && v.nVer !== before && /나레이션 1개 새 판으로 받음/.test(v.line) && v3 === 0, JSON.stringify({ v, v3, before }));
       await d1.ctx.close(); }
     /* ⑤ 6-0 기준 — 망이 느리거나 없어 판 맞추기(HEAD)가 답을 못 받아도 «시작»이 늦지 않는다 · 조용히(알림 · 빠짐 없음) · 3초 한도 */
     { const d1 = await open('console.html', S0, 'rpk=1&'); await d1.pg.click('#rpkGet'); for (let z = 0; z < 60; z++) { await d1.pg.waitForTimeout(250); const s = await d1.pg.evaluate(() => window.__rpk()); if (s.m && !s.busy) break; } await d1.pg.close();
-      const startMs = async (hang) => { HEADM.hang = hang; const p = await d1.ctx.newPage(); await p.goto(`${base}/console.html?rf=TG&rpk=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(S0)).toString('base64'))}`); await p.waitForTimeout(1200);
+      const startMs = async (hang) => { HEADM.hang = hang; const p = await d1.ctx.newPage(); await p.goto(`${base}/console.html?day=0&rf=TG&rpk=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(S0)).toString('base64'))}`); await p.waitForTimeout(1200);
         const t0 = Date.now(); await p.click('#go'); let again = false, ms = -1; for (let z = 0; z < 300; z++) { await p.waitForTimeout(50); const g = await p.evaluate(() => ({ cur: window.__bgmSt().cur, phase: window.__bgmSt().phase, shown: window.__rpk().miss.length, vis: !!document.getElementById('go').offsetParent, rs: (document.getElementById('conResume') || {}).textContent || '' })); if (process.env.RP_DBG && z % 20 === 0) console.log('dbg', hang, z, JSON.stringify(g)); if (g.cur >= 0 || !g.vis) { ms = Date.now() - t0; break; }   /* [RPK_ON_1212] 시작 = 준비 화면이 닫힌 순간(«시작» 한 번) */ if (!again && g.shown && g.vis) { again = true; await p.click('#go'); } }   /* 시작 = 준비 화면이 닫히고 진행 화면이 선 순간(첫 큐는 GO 로 나간다) */
         const v = await p.evaluate(() => ({ line: document.getElementById('rpkLine').textContent, fresh: window.__rpk().fresh, miss: window.__rpk().miss, toast: (document.getElementById('toast') || {}).textContent || '' }));
         const t1 = Date.now(), ch = await p.evaluate(() => RitePack.checkNarr().then((L) => L.length)), cms = Date.now() - t1; await p.close(); return { ms, v, cms, ch }; };
@@ -361,7 +361,7 @@ if (process.argv.includes('--sw')) {
     srv.on('connection', (c) => { socks.add(c); c.on('close', () => socks.delete(c)); }); srv.listen(port, '127.0.0.1', () => { port = srv.address().port; r(); }); });
   const down = () => new Promise((r) => { for (const c of socks) c.destroy(); srv.close(() => r()); });
   await up(); const base = () => `http://127.0.0.1:${port}`;
-  const S = sOf('standard'), url = (q) => `${base()}/console.html?${q || ''}S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`;
+  const S = sOf('standard'), url = (q) => `${base()}/console.html?day=0&${q || ''}S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`;
   const launch = (dir) => pw.chromium.launchPersistentContext(dir, { viewport: { width: 1280, height: 900 }, args: ['--autoplay-policy=no-user-gesture-required'] });
   const init = (ctx) => ctx.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; });
   const opened = async (pg) => { try { return await pg.evaluate(() => !!(window.__rpk && document.getElementById('go'))); } catch (e) { return false; } };

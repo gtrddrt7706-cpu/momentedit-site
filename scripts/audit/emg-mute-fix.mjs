@@ -3,7 +3,7 @@
 //   S1 «음악만 멈춤»을 켠 채 비상 곡 → 비상 곡 마디가 살아 있고(디렉터 음량) 멈춤이 풀린다(종전 −108 dB)
 //   S2 비상 곡 → 앞 곡(음악 마스터)이 1.5초 안에 내려간다 · 다음 GO 에 제자리(종전 두 곡 겹침)
 //   S3 «서서히 줄이기» 뒤 멈춤 → 다음 GO 에 풀린다(종전 남아서 뒤 곡 전부 무음) · 직접 누른 «음악만 멈춤»은 GO 뒤에도 그대로
-//   ★[EMG_LEVEL_KEEP_1219 COO 19:07 · 0-D] 비상 곡 크기는 main 그대로 — 종전 길(EMG.g → gSong → gMaster)의 곱 = duck × 곡 보정 × gSong × 디렉터 음량 · 구간 곡 보정 켜짐(gSong +7)에서도 같다
+//   ★[EMG_LEVEL_HEARD_1219 COO 21:30 · 0-D 바로잡음] 비상 곡 크기 = 대표님이 들으신 크기 — duck × 곡 보정(+7 한 번) × 디렉터 음량 · gSong(바닥 곡 보정)은 곱하지 않는다 · gSong 1 과 켜짐 두 자리에서 같은 값(옛 EMG_LEVEL_KEEP_1219 «main 곱» 기대는 은퇴)
 //   종료 코드 0 = 통과 · 1 = 실패 · 2 = 재지 못함   BP_CON = 깨 보기용 다른 판
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -55,12 +55,12 @@ try {
   { const p4 = await open(); await click(p4, 'bMute'); await p4.waitForTimeout(200); await click(p4, 'emgBtn'); await p4.waitForTimeout(2500);
     const v = []; for (let i = 0; i < 10; i++) { v.push(await p4.evaluate(() => window.__rms())); await p4.waitForTimeout(100); } v.sort((x, y) => x - y); const med = v[5];
     ok('S1 실제 출력 — 멈춤 켠 채 비상 곡이 스피커 앞에서 들린다(중앙값 > −60 dB) [EMG_REAL_DB_1219]', med > -60, { med: Math.round(med * 10) / 10 }); await p4.close(); }
-  /* EMG_LEVEL_KEEP_1219 — 크기 = main 길의 곱(gSong 1 과 곡 보정 켜짐 두 자리) */
+  /* EMG_LEVEL_HEARD_1219 — 크기 = duck × 곡 보정 × 디렉터 음량(gSong 1 과 곡 보정 켜짐 두 자리 모두 · gSong 안 곱함) */
   for (const sgOn of [false, true]) { const p3 = await open(); await click(p3, 'emgBtn'); await p3.waitForTimeout(300); await go(p3); await p3.waitForTimeout(300);   /* 소리 장치를 먼저 깨운다(gSong 이 생긴다) */
     await p3.evaluate((on) => window.__emgSg(on), sgOn); await p3.waitForTimeout(600);
     await click(p3, 'emgBtn'); await p3.waitForTimeout(2200); const z = await st(p3);
-    const mainG = z && z.want * z.gs * 0.7, prG = z && z.eg * z.em, dB = z && 20 * Math.log10(prG / mainG);
-    ok(`비상 곡 크기 = main 길과 같음(±0.5 dB · gSong ${sgOn ? '곡 보정 켜짐' : '1'}) [EMG_LEVEL_KEEP_1219]`, z && isFinite(dB) && Math.abs(dB) <= 0.5 && (!sgOn || z.gs > 1.5), { gs: z && z.gs, dB }); await p3.close(); }
+    const heardG = z && z.want * 0.7, prG = z && z.eg * z.em, dB = z && 20 * Math.log10(prG / heardG);
+    ok(`비상 곡 크기 = 들으신 크기(±0.5 dB · gSong ${sgOn ? '곡 보정 켜짐이어도 안 곱함' : '1'}) [EMG_LEVEL_HEARD_1219]`, z && isFinite(dB) && Math.abs(dB) <= 0.5 && (!sgOn || z.gs > 1.5), { gs: z && z.gs, dB }); await p3.close(); }
   /* [EMG_WAIT_PICK3_1219] 실제 판(대기 멘트 판 3 있음) — 멈춤 켠 채 눌러도 멘트가 먼저 · 앞 곡은 누르는 순간부터 내림 · 멘트가 끝나면 곡이 디렉터 음량으로 */
   { const pw2 = await open('/console-wait.html'); await click(pw2, 'bMute'); await pw2.waitForTimeout(200); await click(pw2, 'emgBtn'); await pw2.waitForTimeout(1800); const w0 = await st(pw2);
     await pw2.waitForTimeout(7000); const w1 = await st(pw2);

@@ -615,6 +615,55 @@ body.guest .now .hint{font-size:12.5px}
 #pck .go:disabled{opacity:.38;cursor:default}
 #pck .pskip{background:transparent;border:0;color:var(--sub);font-weight:400;text-decoration:underline;text-underline-offset:3px;align-self:center}
 @media (max-width:420px){ #pck .prow{grid-template-columns:28px minmax(0,1fr)} #pck .pact{grid-column:2 / -1;margin-top:6px} #pck .pact:empty,#pck .pact:not(:has(button:not([hidden]))){display:none} }   /* 폰 — 상태 · 글은 한 줄 · 단추는 그 아래 오른쪽(단추가 없으면 칸도 없음) */
+/* ★★[DAY_FIRST_1219 콘솔 급함 A1 · A2 · A3 · CEO 21:24 «진행» · 2-0 시안 Main · StartMust · Prep] 당일 첫 화면 한 장 — 관리 화면 «당일 콘솔»(rf)로 연 날만 · ?day=0 이면 종전 설정 화면 · 콘솔 색 그대로(새 색 없음) · 글은 모두 textContent */
+#day{position:fixed;inset:0;z-index:59;background:var(--bg);overflow-y:auto;display:flex;flex-direction:column;word-break:keep-all}
+#day .dhd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);min-height:64px;flex-shrink:0}
+#day .dmeta{font-size:14px;color:var(--sub);line-height:1.45;margin:0}
+#day .dmeta b{color:var(--text);font-weight:600}
+#day .dpin{flex:1 0 auto;width:100%;max-width:820px;margin:0 auto;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+#day .dname{font-family:var(--serif-ko);font-size:26px;font-weight:600;line-height:1.25;margin:0;letter-spacing:-.01em}
+#day .dwhen{margin:6px 0 0;font-size:15px;color:var(--sub)}
+#day .dcard{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+#day .dgrp{font-size:13px;color:var(--sub);font-weight:600;margin:0 0 4px}
+#day .dln{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 0;border-bottom:1px solid var(--bg3);font-size:15px;line-height:1.4}
+#day .dln:last-child{border-bottom:none}
+#day .dcard .dln{border-bottom:none;min-height:36px;padding:2px 0}
+#day .dln .k{flex:1;min-width:0}
+#day .dln .v{font-size:14px;color:var(--sub);text-align:right}
+#day .dln button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg3);color:var(--text);font-size:14px;font-weight:600;flex-shrink:0}
+#day .dst{width:24px;height:24px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--bg3);color:var(--sub)}
+#day .dln[data-st="ok"] .dst{background:var(--live);color:var(--text)}
+#day .dln[data-st="no"] .dst{background:var(--seal);color:var(--text)}
+#day .dln[data-st="soso"] .dst{background:transparent;border:1.5px solid var(--gold-text);color:var(--gold-text)}
+#day .dln[data-st="soso"] .k{color:var(--gold-text)}
+#day .dq{margin:0;font-size:16px;font-weight:600}
+#day .dbtn2{min-height:48px;width:100%;border-radius:12px;background:var(--bg3);border:1px solid #4A433C;color:var(--text);font-size:16px;font-weight:600;padding:0 16px}
+#day .dbtn2:disabled{opacity:.45;cursor:default}
+#day .dsec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#day .dsb{min-height:52px;border-radius:12px;background:var(--bg2);border:1px solid #3A342E;color:var(--text);font-size:16px;font-weight:600}
+#day .dsb[aria-pressed="true"]{border:1.5px solid var(--gold-text);background:var(--bg3)}
+#day .dnote{margin:0;font-size:13px;color:var(--sub);line-height:1.55}
+#day .dspk[data-st="no"] .dnote{color:var(--gold-text)}
+#day .dstrip{background:var(--seal);color:var(--text);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5;margin:0}
+#day .dstrip b{display:block;font-weight:700}
+#day .dsp{flex:1}
+#day .dgo{margin:0;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex-shrink:0}
+#day .dgo .t1{font-size:22px;font-weight:700;line-height:1.25}
+#day .dgo .t2{font-size:14px;font-weight:400;opacity:.92}
+#day .dfoot{position:sticky;bottom:0;margin:0 -16px calc(-16px - env(safe-area-inset-bottom));padding:10px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg);display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line)}
+#day .dlow{display:flex;justify-content:space-between;align-items:center}
+#day .dbtn3{min-height:44px;border:none;background:transparent;font-size:15px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;padding:0 8px}
+#day .dchg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid var(--gold);border-radius:12px;color:var(--gold-text);font-size:15px}
+#day .dchg button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold-text);font-size:15px;font-weight:600}
+#day .ddim{position:fixed;inset:0;background:rgba(10,9,8,.72);z-index:1}
+#day .dsheet{position:fixed;left:0;right:0;bottom:0;z-index:2;max-width:820px;margin:0 auto;background:var(--bg2);border-top:1px solid #4A433C;border-radius:20px 20px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+#day .dsh{margin:0;font-size:20px;font-weight:700}
+#day .dsht{margin:0;font-size:15px;color:var(--sub);line-height:1.6}
+#day .dsheet .go{margin:0;min-height:72px;font-size:20px}
+@media (min-width:700px){ #day .dname{font-size:36px} #day .dwhen{font-size:17px} #day .dgo{min-height:128px} #day .dgo .t1{font-size:26px} #day .dpin{gap:22px;padding-top:30px} }
+#day[hidden],#day [hidden]{display:none}   /* 맨 뒤 — 위 display 가 hidden 을 덮지 않게 */
+#dayBack{position:sticky;top:0;z-index:5;display:block;width:100%;min-height:48px;margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--text);font-size:15px;font-weight:600}
+#dayBack[hidden]{display:none}
 html{caret-color:transparent}
 input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-color:auto}
 </style>
@@ -748,6 +797,38 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]){caret-col
     <div class="prow" id="pckPack" data-st="wait" hidden><span class="pst" aria-hidden="true">…</span><div class="ptx"><b>예식 팩</b><span class="pv"></span></div><div class="pact"><button type="button" id="pckPackGet" hidden>예식 팩 받기</button><button type="button" class="y" id="pckPackOk">맞아요</button></div></div>
     <button type="button" class="go" id="pckGo" disabled>점검 끝 · 진행 화면으로</button>
     <button type="button" class="pskip" id="pckSkip">점검 건너뛰기(기록 남음)</button>
+  </div>
+</section>
+
+<!-- ★★[DAY_FIRST_1219 콘솔 급함 A1 · A2 · A3] 당일 첫 화면 한 장 — 관리 화면 «당일 콘솔»(rf)로 연 날만 · ?day=0 이면 종전 설정 화면 · 설정은 «식순 고치기» 안으로 · 글은 모두 textContent -->
+<section id="day" hidden aria-labelledby="dayH">
+  <div class="dhd"><p class="dmeta"><b id="dayKind">오늘 예식</b><br><span id="dayVer"></span></p></div>
+  <div class="dpin">
+    <div class="dchg" id="dayChg" hidden><span>식순 바뀜</span><button type="button" id="dayUndo">되돌리기</button></div>
+    <div><h1 class="dname" id="dayH"></h1><p class="dwhen" id="dayWhen"></p></div>
+    <div class="dcard" id="dayStamp"></div>
+    <div><p class="dgrp">꼭 필요한 것</p><div id="dayMust"></div></div>
+    <div class="dcard dspk" id="daySpk">
+      <p class="dq">앰프에서 소리가 나나요?</p>
+      <button type="button" class="dbtn2" id="dayTone">시험 소리 내기</button>
+      <div class="dsec"><button type="button" class="dsb" id="dayHeard" aria-pressed="false">들렸어요</button><button type="button" class="dsb" id="dayNot" aria-pressed="false">안 들려요</button></div>
+      <p class="dnote">TV에서 들리면 맥 위쪽 소리 표시 → 출력을 앰프로</p>
+    </div>
+    <div id="dayNiceBox"><p class="dgrp">있으면 좋은 것 · 빠져도 시작은 돼요</p><div id="dayNice"></div></div>
+    <div class="dsp"></div>
+    <button type="button" class="dbtn2" id="daySave" hidden>준비 끝 저장</button>
+    <div class="dfoot"><!-- «시작»은 늘 화면 안(아래 붙음 · 폰에서 줄이 길어도) -->
+      <p class="dstrip" id="dayStrip" role="status" hidden></p>
+      <button type="button" class="go dgo" id="dayGo"><span class="t1" id="dayGo1">시작</span><span class="t2" id="dayGo2">첫 순서부터</span></button>
+      <div class="dlow"><button type="button" class="dbtn3" id="dayEdit">식순 고치기</button></div>
+    </div>
+  </div>
+  <div class="ddim" id="dayDim" hidden></div>
+  <div class="dsheet" id="daySheet" role="dialog" aria-modal="true" aria-labelledby="daySheetH" hidden>
+    <p class="dsh" id="daySheetH"></p>
+    <p class="dsht" id="daySheetT"></p>
+    <button type="button" class="go" id="daySheetY"></button>
+    <button type="button" class="dbtn2" id="daySheetN">닫기</button>
   </div>
 </section>
 
@@ -2124,7 +2205,7 @@ function emgPlay(){ if (!emgReady() || EMG.st) return; audioOn(); var tk = ++EMG
   var song = function(){ if (EMG.tk !== tk) return; EMG.st = 'song'; var L = ((typeof EMG_SONGS !== 'undefined' && EMG_SONGS) || [EMG_SONG]).filter(Boolean), li = 0; if (!L.length) L = [EMG_SONG];
     var a = new Audio(L[0]); a.loop = L.length < 2; a.preload = 'auto'; EMG.el = a;
     a.onended = function(){ if (EMG.tk !== tk || EMG.el !== a) return; li = (li + 1) % L.length; a.src = L[li]; a.play().catch(function(){}); };   /* ★[EMG_CHOPIN_1214] 한 재생기에서 주소만 바꿔 다음 곡(크기 마디 gSong 그대로) · 멈춘 뒤엔 넘기지 않는다 */
-    try { if (wired && AC) { var sn = AC.createMediaElementSource(a); EMG.g = AC.createGain(); EMG.g.gain.value = 0.0001; sn.connect(EMG.g); EMG.m = AC.createGain(); EMG.m.gain.value = emgWant(); EMG.g.connect(EMG.m); EMG.m.connect(gLim || AC.destination);   /* ★[EMG_MUTE_FIX_1219 S1] 마스터 밖 · 끝 리미터(gSong 몫은 EMG.g 목표에 곱함 · EMG_LEVEL_KEEP_1219) */ EMG.g.gain.setTargetAtTime(dbGain(PARAM.duckMusic) * Math.pow(10, (+PARAM.songGain || 0) / 20) * (gSong ? Math.max(0.0001, gSong.gain.value) : 1), AC.currentTime, 0.4);   /* ★[EMG_LEVEL_KEEP_1219 COO 19:07 · 0-D] 크기는 main 그대로 — 종전 길(EMG.g → gSong)이 곡 보정을 한 번 더 받던 만큼(gSong 지금 값)을 곱한다 · 대표님이 들은 판 기준 */ } else a.volume = Math.min(1, dbGain(PARAM.duckMusic) * emgWant()); } catch (e) { a.volume = Math.min(1, dbGain(PARAM.duckMusic) * emgWant()); }
+    try { if (wired && AC) { var sn = AC.createMediaElementSource(a); EMG.g = AC.createGain(); EMG.g.gain.value = 0.0001; sn.connect(EMG.g); EMG.m = AC.createGain(); EMG.m.gain.value = emgWant(); EMG.g.connect(EMG.m); EMG.m.connect(gLim || AC.destination);   /* ★[EMG_MUTE_FIX_1219 S1] 마스터 밖 · 끝 리미터· ★[EMG_LEVEL_HEARD_1219 COO 21:30 · 6-0 · 0-D 바로잡음] gSong 은 곱하지 않는다 = 대표님이 들으신 크기(곡 보정 +7 한 번 고정 · 바닥 곡이 돌든 안 돌든 같음 · 옛 EMG_LEVEL_KEEP_1219 은퇴) */ EMG.g.gain.setTargetAtTime(dbGain(PARAM.duckMusic) * Math.pow(10, (+PARAM.songGain || 0) / 20), AC.currentTime, 0.4);   /* 옛 EMG_LEVEL_KEEP_1219(gSong 을 한 번 더 곱해 main 크기 유지)는 은퇴 — 바닥 곡이 돌 때 7 dB 컸다(0-D 21:2x 실측 −11.6 → 들으신 −18.6) */ } else a.volume = Math.min(1, dbGain(PARAM.duckMusic) * emgWant()); } catch (e) { a.volume = Math.min(1, dbGain(PARAM.duckMusic) * emgWant()); }
     a.play().catch(function(){ if (EMG.tk === tk) { EMG.st = ''; toast('비상 곡을 틀지 못했어요 (코드 M7)'); try { render(); } catch (e) {} } }); try { render(); } catch (e) {} };
   if (EMG_WAIT) { var w = new Audio(EMG_WAIT); EMG.w = w; w.onended = song; w.onerror = song; w.play().catch(song); } else song();
   try { render(); } catch (e) {} }
@@ -3546,10 +3627,7 @@ function pckLog(skip){ try { var L = JSON.parse(localStorage.getItem('me_con_pck
 function pckClose(skip){ pckLog(skip); PCK.done = true; PCK.open = false; clearInterval(PCK.iv); $('#pck').hidden = true; $('#go').click(); }
 function pckGate(){ if (!PCK_ON || PCK.done) return false; if (PCK.open) return true; PCK.open = true; $('#pck').hidden = false; pckPaint(); clearInterval(PCK.iv); PCK.iv = setInterval(pckPaint, 700); try { $('#pckGo').focus(); } catch (e) {} return true; }
 /* 시험 소리 — 말이 나가는 길(AC.destination · 음악 마스터 · 음악만 멈춤 · 서서히 줄이기와 무관) · 두 음 1초 · 소리 장치가 없으면 «!» */
-function pckTone(){ try { audioOn(); } catch (e) {} if (!AC) { PCK.spk = 'no'; toast('소리를 열지 못했어요 (코드 M6)'); pckPaint(); return; }
-  try { if (AC.state === 'suspended') AC.resume(); var t = AC.currentTime + 0.05, gn = AC.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.connect(AC.destination);
-    [[660, 0], [880, 0.45]].forEach(function(f){ var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f[0]; o.connect(gn); o.start(t + f[1]); o.stop(t + f[1] + 0.42); });
-    gn.gain.exponentialRampToValueAtTime(0.35, t + 0.04); gn.gain.setValueAtTime(0.35, t + 0.8); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); PCK.tones = (PCK.tones || 0) + 1; } catch (e) { PCK.spk = 'no'; pckPaint(); return; }
+function pckTone(){ if (!toneBeep()) { PCK.spk = 'no'; if (!AC) toast('소리를 열지 못했어요 (코드 M6)'); pckPaint(); return; } PCK.tones = (PCK.tones || 0) + 1;   // [DAY_FIRST_1219] 시험음은 toneBeep 한 곳(첫 화면과 같이)
   PCK.spk = 'ask'; pckPaint(); }
 if (PCK_ON) {
   $('#pckTone').onclick = pckTone;
@@ -3562,6 +3640,114 @@ if (PCK_ON) {
   $('#pckSkip').onclick = function(){ pckClose(true); };
 }
 window.__pck = function(){ return { on: PCK_ON, open: PCK.open, done: PCK.done, spk: PCK.spk, pack: PCK.pack, tones: PCK.tones || 0, snd: PCK.snd, log: (function(){ try { return JSON.parse(localStorage.getItem('me_con_pck') || '[]'); } catch (e) { return []; } })() }; };   // 읽기 전용 · 검사(con-prep)가 본다
+/* ★★[DAY_FIRST_1219 콘솔 급함 A1 · A2 · A3 · CEO 12/19 21:24 «콘솔 개선 = 좋음 · 진행» · 6-0 배정 · 합본 docs c3cacbd · 2-0 시안 Main · StartMust · Prep]
+     A1 관리 화면 «당일 콘솔»(rf)로 연 날은 첫 화면 한 장: 두 분 이름 · 날짜 · 개식 시각 · 준비 끝 기록 · 큰 «시작» · 설정은 «식순 고치기» 안(예식 날이면 한 번 묻는다 · 바꾸면 «식순 바뀜 · 되돌리기»)
+     A2 «준비 끝 ✓» 줄: 꼭(식순 판 · 예식 팩 · 두 분 목소리 · 입장 곡) / 있으면 좋음(배경 음악 · 화면 담김 · 개식 시각 · 충전기) · ★0-E ① «시작»은 늘 둔다 · ✗면 «시작» 위 빨간 한 줄 · 꼭 ✗일 때만 «그래도 시작» 한 번 더
+       ★0-E ② 예식 날 열면 같은 검사를 다시 → «어제 21:40 준비 끝 · 오늘 12:10 다시 확인» 두 줄 · 기록 = 이 기기(localStorage me_con_ready_<rf>)
+     A3 «시험 소리 내기 → 들렸어요 / 안 들려요» 늘 · 맥 출력 한 줄 · 시험음은 점검 한 장(CON_PRECHECK)과 같은 함수(toneBeep)
+     «시작»은 종전 #go 를 그대로 누른다(새 식순 · 소리 받기 · 점검 한 장 길은 그대로) · 진행 화면이 서면 닫히고, 설정 화면에서 물을 것이 있으면 그 자리를 보여 준다 · ?day=0 이면 이 화면 없음(되돌리기 = 이 한 줄) */
+var DAY_ON = !GUEST && MODE === 'console' && !!QS.get('rf') && QS.get('day') !== '0';
+var DAY = { open: false, spk: '', iv: null, snap: null, chg: false, asked: false, rows: [], chkAt: 0, bat: null, wt: null, sheet: null };
+function dayKey(){ return 'me_con_ready_' + String(QS.get('rf') || '').slice(0, 40); }
+function dayYmd(d){ d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function dayHm(t){ var d = new Date(+t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function dayWhenLab(t){ var d = new Date(+t), n = new Date(), y = dayYmd(d); return (y === dayYmd(n) ? '오늘 ' : y === dayYmd(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1)) ? '어제 ' : (d.getMonth() + 1) + '/' + d.getDate() + ' ') + dayHm(t); }
+function dayIsToday(){ return /^\d{4}-\d{2}-\d{2}$/.test(RF_WED) && RF_WED === dayYmd(); }
+function daySh(){ try { return MODE + '|' + (window.RitePack ? RitePack.sHash(S) : JSON.stringify(S).length); } catch (e) { return MODE; } }
+function dayStampGet(){ try { var o = JSON.parse(localStorage.getItem(dayKey()) || 'null'); return o && +o.at ? o : null; } catch (e) { return null; } }
+/* 줄 = { k, lab, ok(true · false · null=기다림), must, n(오른쪽 값), hint, act } — 6-4 RitePack.readyRows(ctx) 와 같은 꼴(오면 팩 줄은 그쪽으로) */
+function dayRows(h){ var L = [];
+  var newRit = !!CON_RIT;
+  L.push({ k: 'rit', lab: '식순 판', must: true, ok: !S_BAD && !newRit, n: newRit ? '새 식순이 있어요' : S_BAD ? '주소가 잘렸어요' : '받음', hint: newRit ? '«식순 고치기»에서 다시 불러오기' : S_BAD ? '관리 화면에서 다시 열어 주세요' : '' });
+  if (RPK_ON) { var need = rpkNeedN() || [], have = need.filter(function(it){ return h && h[it.key]; }).length, m = RPK.m, stale = !!(m && m.sHash && window.RitePack && m.sHash !== RitePack.sHash(S)), gotIt = !!(m && m.at);
+    L.push({ k: 'pack', lab: '예식 팩', must: true, ok: RPK.busy ? null : gotIt && !stale && have >= need.length, n: RPK.busy ? '받는 중' : !gotIt ? '아직 안 받음' : stale ? '식순이 바뀌었어요' : have + ' / ' + need.length, act: RPK.busy ? '' : (!gotIt || stale || have < need.length) ? 'pack' : '' }); }
+  var o = pckSndOf(null), nm = [];
+  if (rfKeys().length) nm.push('두 분 목소리'); if (esdWant()) nm.push('입장 곡');
+  if (o.tot) L.push({ k: 'own', lab: nm.join(' · ') || '두 분 소리', must: true, ok: o.bad ? false : o.wait ? null : true, n: o.bad ? o.bad + '개 못 받음' : o.wait ? '받는 중 ' + o.ok + ' / ' + o.tot : '이 기기에 있음', act: o.bad ? 'own' : '' });
+  if (BP && BP.SEGS) { var sg = BP.SEGS.filter(function(d){ try { return d.id !== 'M3' && segOnC(d.id); } catch (e) { return false; } }), sn = sg.filter(function(d){ try { return !!segPlan(d.id); } catch (e) { return false; } }).length;
+    if (sg.length) L.push({ k: 'bgm', lab: '배경 음악', must: false, ok: sn >= sg.length, n: sn + ' / ' + sg.length, hint: sn >= sg.length ? '' : '빈 칸은 앞 곡이 이어져요' }); }
+  if (RPK_ON) { var sw = RPK.sw; L.push({ k: 'sw', lab: '인터넷 없이 열림', must: false, ok: !sw ? null : !!(sw.on && !sw.why), n: !sw ? '확인 중' : sw.on && !sw.why ? '확인됨' : '확인 못 함' }); }
+  var tv = ($('#tStart') || {}).value || '';
+  L.push({ k: 'tstart', lab: tv ? '개식 시각 ' + tv : '개식 시각이 비어 있어요', must: false, ok: !!tv, n: tv ? '안내 저절로' : '안내는 손으로' });
+  if (DAY.bat) L.push({ k: 'bat', lab: DAY.bat.charging ? '충전 중' : '충전기가 꽂혀 있지 않아요', must: false, ok: !!DAY.bat.charging, n: Math.round((DAY.bat.level || 0) * 100) + '%' });
+  return L; }
+function dayLn(r, stamp){ var d = document.createElement('div'); d.className = 'dln'; var st = r.ok === true ? 'ok' : r.ok === null ? 'wait' : (r.must || stamp) ? 'no' : 'soso'; d.setAttribute('data-st', st);
+  var m = document.createElement('span'); m.className = 'dst'; m.setAttribute('aria-hidden', 'true'); m.textContent = st === 'ok' ? '✓' : st === 'no' ? '✕' : st === 'soso' ? '!' : '…'; d.appendChild(m);
+  var k = document.createElement('span'); k.className = 'k'; k.textContent = r.lab; d.appendChild(k);
+  if (r.n) { var v = document.createElement('span'); v.className = 'v'; v.textContent = r.n; d.appendChild(v); }
+  if (r.act) { var b = document.createElement('button'); b.type = 'button'; b.textContent = r.act === 'pack' ? '예식 팩 받기' : '다시 받기'; b.onclick = function(){ try { if (r.act === 'pack') rpkGet(); else rfAgainRun(); } catch (e) {} setTimeout(dayPaint, 300); }; d.appendChild(b); }
+  return d; }
+function dayFill(id, L, stamp){ var box = $(id); if (!box) return; box.textContent = ''; L.forEach(function(r){ box.appendChild(dayLn(r, stamp)); }); }
+function dayPaint(){ if (!DAY.open) return;
+  var p = RPK_ON ? rpkHave() : Promise.resolve(null);
+  p.then(function(h){ if (!DAY.open) return; var L = dayRows(h); DAY.rows = L;
+    var must = L.filter(function(r){ return r.must; }), nice = L.filter(function(r){ return !r.must; }), mBad = must.filter(function(r){ return r.ok === false; }), mWait = must.some(function(r){ return r.ok === null; });
+    var nm = (S && S.names) || {}, cl = function(x){ return String(x || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20); }, g = cl(nm.groom), b = cl(nm.bride), tv = ($('#tStart') || {}).value || '', today = dayIsToday();
+    $('#dayKind').textContent = today ? '오늘 예식' : '전날 세팅';
+    var m = RPK.m, verT = (m && m.at && window.RitePack && m.sHash === RitePack.sHash(S)) ? (new Date(+m.at).getMonth() + 1) + '/' + new Date(+m.at).getDate() + ' ' + dayHm(m.at) : (window.RitePack ? RitePack.sHash(S) : '');
+    $('#dayVer').textContent = '식순 판 ' + (verT || '-');
+    $('#dayH').textContent = (g || b) ? (g || '신랑') + ' · ' + (b || '신부') + ' 님' : '오늘 예식';
+    $('#dayWhen').textContent = [pckDay(RF_WED), tv ? '개식 ' + tv : ''].filter(Boolean).join(' · ');
+    dayFill('#dayMust', must); dayFill('#dayNice', nice); $('#dayNiceBox').hidden = !nice.length;
+    /* 준비 끝 기록 두 줄 [0-E ②] */
+    var stp = dayStampGet(), sh = daySh(), SL = [];
+    if (stp) SL.push({ lab: dayWhenLab(stp.at) + ' 준비 끝', ok: stp.sh === sh ? true : false, n: stp.sh === sh ? '' : '그 뒤 식순 바뀜' });
+    else SL.push({ lab: '준비 끝 기록 없음', ok: false, n: today ? '' : '아래에서 저장' });
+    if (today) { if (!mWait && !DAY.chkAt) DAY.chkAt = Date.now(); SL.push({ lab: mWait ? '오늘 다시 확인 중' : '오늘 ' + dayHm(DAY.chkAt) + ' 다시 확인', ok: mWait ? null : !mBad.length, n: mWait ? '' : mBad.length ? mBad[0].lab + ' · ' + mBad[0].n : '방금 저절로' }); }
+    dayFill('#dayStamp', SL, true);
+    /* 시험 소리 [A3] */
+    var sp = $('#daySpk'); sp.setAttribute('data-st', DAY.spk === 'yes' ? 'ok' : DAY.spk === 'no' ? 'no' : '');
+    $('#dayTone').textContent = DAY.spk ? '다시 시험' : '시험 소리 내기';
+    $('#dayHeard').setAttribute('aria-pressed', String(DAY.spk === 'yes')); $('#dayNot').setAttribute('aria-pressed', String(DAY.spk === 'no'));
+    /* 저장(전날) · 빨간 한 줄 · 시작 [0-E ①] */
+    var sv = $('#daySave'); sv.hidden = today; sv.disabled = !!(mBad.length || mWait); sv.textContent = mBad.length || mWait ? '꼭 필요한 것부터 ✓' : '준비 끝 저장';
+    var bad = mBad.length ? mBad : [], stx = '';
+    if (bad.length) stx = '꼭 필요한 것 ' + bad.length + '개가 안 됐어요|' + bad.map(function(r){ return r.lab + ' · ' + r.n; }).join(' / ');
+    else if (DAY.spk === 'no') stx = '앰프에서 안 들렸어요|볼륨 · 선 연결 · 맥 출력을 확인해 주세요';
+    var sr = $('#dayStrip'); sr.textContent = ''; sr.hidden = !stx;
+    if (stx) { var p1 = stx.split('|'), bb = document.createElement('b'); bb.textContent = p1[0]; sr.appendChild(bb); sr.appendChild(document.createTextNode(p1[1] || '')); }
+    $('#dayGo2').textContent = DAY.wt ? '확인 중…' : bad.length ? '누르면 한 번 더 물어요' : '첫 순서부터';
+    $('#dayChg').hidden = !DAY.chg; }); }
+function daySheet(h, t, y, fn){ DAY.sheet = fn; $('#daySheetH').textContent = h; $('#daySheetT').textContent = t; $('#daySheetY').textContent = y; $('#dayDim').hidden = $('#daySheet').hidden = false; try { $('#daySheetY').focus(); } catch (e) {} }
+function daySheetOff(){ DAY.sheet = null; $('#dayDim').hidden = $('#daySheet').hidden = true; }
+function dayOpen(){ if (!DAY_ON) return; DAY.open = true; $('#day').hidden = false; $('#dayBack').hidden = true; document.documentElement.style.overflow = 'hidden'; dayPaint(); clearInterval(DAY.iv); DAY.iv = setInterval(dayPaint, 1000); }
+function dayHide(){ DAY.open = false; clearInterval(DAY.iv); $('#day').hidden = true; daySheetOff(); document.documentElement.style.overflow = ''; }
+function daySnapOf(){ return JSON.stringify({ s: S, m: MODE, t: ($('#tStart') || {}).value || '' }); }
+function dayEditOpen(){ if (!DAY.snap) DAY.snap = daySnapOf(); dayHide(); $('#dayBack').hidden = false; try { scrollTo(0, 0); } catch (e) {} }
+function dayUndo(){ if (!DAY.snap) return; try { var o = JSON.parse(DAY.snap), _rs = typeof rfSelSig === 'function' ? rfSelSig() : '';
+  Object.keys(S).forEach(function(k){ delete S[k]; }); Object.assign(S, o.s); MODE = o.m;
+  var wi = document.querySelector('#rWho input'); if (wi) wi.value = S.declareWho || '';
+  var te = $('#tStart'); if (te && te.value !== o.t) { te.value = o.t; try { te.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
+  paint(); if (typeof rfSelRefetch === 'function' && rfSelSig() !== _rs) rfSelRefetch(); } catch (e) {}
+  DAY.chg = false; DAY.snap = null; try { toast('식순을 되돌렸어요'); } catch (e) {} dayPaint(); }
+function dayStart(){ var go = $('#go'), t0 = Date.now(); daySheetOff(); DAY.wt = true; dayPaint(); go.click();
+  clearInterval(DAY.wtv); DAY.wtv = setInterval(function(){
+    if ($('#run').classList.contains('on')) { clearInterval(DAY.wtv); DAY.wt = null; dayHide(); return; }
+    var waiting = go.dataset.look || go.dataset.fresh || (typeof PCK !== 'undefined' && PCK.open);
+    if ((!waiting && Date.now() - t0 > 600) || Date.now() - t0 > 150000) { clearInterval(DAY.wtv); DAY.wt = null; if (!(typeof PCK !== 'undefined' && PCK.open)) { dayEditOpen(); try { ($('#conRit').hidden ? $('#go') : $('#conRit')).scrollIntoView({ block: 'center' }); } catch (e) {} } }
+  }, 300); }
+function toneBeep(){ try { audioOn(); } catch (e) {} if (!AC) return false;   // [CON_PRECHECK_1205] 점검 한 장 · [DAY_FIRST_1219] 첫 화면이 같이 쓴다 — 말이 나가는 길(나레이션과 같은 출력)
+  try { if (AC.state === 'suspended') AC.resume(); var t = AC.currentTime + 0.05, gn = AC.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.connect(AC.destination);
+    [[660, 0], [880, 0.45]].forEach(function(f){ var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f[0]; o.connect(gn); o.start(t + f[1]); o.stop(t + f[1] + 0.42); });
+    gn.gain.exponentialRampToValueAtTime(0.35, t + 0.04); gn.gain.setValueAtTime(0.35, t + 0.8); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); return true; } catch (e) { return false; } }
+if (DAY_ON) {
+  var _db = document.createElement('button'); _db.type = 'button'; _db.id = 'dayBack'; _db.hidden = true; _db.textContent = '← 첫 화면으로'; var _st = $('#setup'); if (_st) _st.insertBefore(_db, _st.firstChild);
+  _db.onclick = function(){ DAY.chg = !!DAY.snap && daySnapOf() !== DAY.snap; if (!DAY.chg) DAY.snap = null; dayOpen(); };
+  $('#dayTone').onclick = function(){ DAY.tones = (DAY.tones || 0) + 1; if (!toneBeep()) { DAY.spk = 'no'; try { toast('소리를 열지 못했어요 (코드 M6)'); } catch (e) {} } else if (DAY.spk !== 'yes') DAY.spk = 'ask'; dayPaint(); };
+  $('#dayHeard').onclick = function(){ DAY.spk = 'yes'; dayPaint(); };
+  $('#dayNot').onclick = function(){ DAY.spk = 'no'; dayPaint(); };
+  $('#daySave').onclick = function(){ if (this.disabled) return; try { localStorage.setItem(dayKey(), JSON.stringify({ at: Date.now(), sh: daySh(), spk: DAY.spk || '' })); } catch (e) {} try { toast('준비 끝 저장'); } catch (e) {} dayPaint(); };
+  $('#dayGo').onclick = function(){ if (DAY.wt) return; var bad = DAY.rows.filter(function(r){ return r.must && r.ok === false; });
+    if (!bad.length) { dayStart(); return; }
+    daySheet('그래도 시작할까요?', '빠진 것 · ' + bad.map(function(r){ return r.lab; }).join(' · ') + '. 소리가 없는 자리는 문안 카드가 크게 떠요. 디렉터가 읽어 주세요.', '그래도 시작', dayStart); };
+  $('#dayEdit').onclick = function(){ if (dayIsToday() && !DAY.asked) { daySheet('예식 중엔 바꾸지 마세요', '바꾸면 첫 화면에 «식순 바뀜 · 되돌리기»가 떠요.', '그래도 열기', function(){ DAY.asked = true; daySheetOff(); dayEditOpen(); }); return; } dayEditOpen(); };
+  $('#dayUndo').onclick = dayUndo;
+  $('#daySheetY').onclick = function(){ var f = DAY.sheet; if (f) f(); };
+  $('#daySheetN').onclick = daySheetOff; $('#dayDim').onclick = daySheetOff;
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && DAY.sheet) daySheetOff(); });
+  try { if (navigator.getBattery) navigator.getBattery().then(function(b){ var up = function(){ DAY.bat = { charging: !!b.charging, level: +b.level || 0 }; }; up(); b.addEventListener('chargingchange', up); b.addEventListener('levelchange', up); }, function(){}); } catch (e) {}
+  dayOpen(); }
+window.__day = function(){ return { on: DAY_ON, open: DAY.open, spk: DAY.spk, tones: DAY.tones || 0, chg: DAY.chg, asked: DAY.asked, today: dayIsToday(), stamp: dayStampGet(), rows: DAY.rows.map(function(r){ return { k: r.k, ok: r.ok, must: !!r.must, n: r.n }; }) }; };   // 읽기 전용 · 검사(con-day-first)가 본다
 paint();
 try { mcPaint(); } catch (e) {}   // [MC_LINE_1205]
 try { rehPaint(); } catch (e) {}   // [REHEARSAL]
@@ -3583,7 +3769,7 @@ window.__esd = { s: function(){ var r = ESD.run; return { st: ESD.st, why: ESD.w
   panic: function(){ panic(); }, hand: function(){ return !!(ESD.fadeRun && !ESD.run); }, frHold: function(){ var r = ESD.fadeRun; window.__fr = r; return r && r.dk ? r.dk.gain.value : null; }, frNow: function(){ var r = window.__fr; return r && r.dk ? r.dk.gain.value : null; } };   /* [ENTRY_FIVE_1115] 점검 창구 — 전체 정지 · 인계 중 잦아드는 입장 곡 */
 /* [BGM_CONSOLE2_1023] 점검용 · 읽기 전용 — bgm-console2 가 본다(지금 순서 · 단계 · 청한 음악 크기 · 축배 오름 · 큰 단추 글) */
 window.__emgSt = function(){ return { st: EMG.st, muted: muted, by: MUTE_BY, gm: gMaster ? gMaster.gain.value : null, em: EMG.m ? EMG.m.gain.value : null, eg: EMG.g ? EMG.g.gain.value : null, gs: gSong ? gSong.gain.value : null, want: dbGain(PARAM.duckMusic) * Math.pow(10, (+PARAM.songGain || 0) / 20), el: EMG.el ? { paused: EMG.el.paused, src: String(EMG.el.src || '').split('/').pop() } : null, pressed: ($('#bMute') || {}).getAttribute ? $('#bMute').getAttribute('aria-pressed') : null }; };   // ★[EMG_MUTE_FIX_1219] 점검용 · 읽기 전용
-window.__emgSg = function(on){ songGainSet(!!on); };   // ★[EMG_LEVEL_KEEP_1219] 점검용 — 구간 곡 곡 보정(gSong) 켜진 자리를 흉내
+window.__emgSg = function(on){ songGainSet(!!on); };   // ★[EMG_LEVEL_HEARD_1219] 점검용 — 구간 곡 곡 보정(gSong) 켜진 자리를 흉내(그래도 비상 곡 크기는 같아야)
 window.__bgmSt = function(){ var c = cur >= 0 ? cueAt(cur) : null, m = $('#mBtn'); return { cur: cur, slug: c ? c.slug : null, phase: phase, want: duckWant, now: duckNow, cheerAt: cheerAt, main: m ? m.textContent : '' }; };
 window.__bgmR = function(){ return ((R && R.cues) || []).map(function(c){ return { k: c.k, slug: c.slug, actId: c.actId || '', fire: c.fire, duck: c.duck, live: !!c.live, goLeadMs: c.goLeadMs || 0, leadDb: c.leadDb }; }); };   /* [MEANING_R1_1102 12] 검사가 머무름(goLeadMs · leadDb)을 읽는다 */   // [CLOSING_LINE_1031] actId = 소리 없는 동작 큐
 window.__seg = { st: function(){ var g = function(k){ return BED.xg[k] ? Math.round(BED.xg[k].gain.value * 1000) / 1000 : null; }; return { seg: BED.seg, id: BED.id, on: BED.on, mode: BED.mode, short: !!ESD.short, src: BED.el.map(function(e){ return String(e.getAttribute('src') || ''); }), paused: BED.el.map(function(e){ return e.paused; }), xg: [g(0), g(1), g(2)], files: Object.keys(SEGF).length, sel: SEGST.sel, plays: BED.plays || 0, list: BED.list.slice(), li: BED.li, res: BED.res ? BED.res.id : '', t: BED.el[BED.on].currentTime, err: BED.err || '', bad: Object.keys(BED.bad || {}),   /* [BED_BAD_RESET_1114] 점검용 */ opening: BED.opening ? BED.opening.sid : '', later: BED.later ? BED.later[0] : '', ck: SEGST.ck, mine: segMine(), vol: BED.el.map(function(e){ return Math.round(e.volume * 1000) / 1000; }), esd: !!ESD.run }; },   /* [DETAIL_R3_1101] · [DETAIL_R4_1101 ③] */

@@ -49,7 +49,7 @@ async function open(S0) {
     return rt.fulfill({ status: 200, body: '' }); });
   await pg.goto(`${BASE}/console.html`); await pg.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); });
   hits.length = 0;
-  await pg.goto(`${BASE}/console.html?S=${encodeURIComponent(Buffer.from(J(S0)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(600);
+  await pg.goto(`${BASE}/console.html?day=0&S=${encodeURIComponent(Buffer.from(J(S0)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(600);
   return { ctx, pg, errs, gets };
 }
 const st = (pg) => pg.evaluate(() => window.__esd.s());

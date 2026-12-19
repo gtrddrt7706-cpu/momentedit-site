@@ -20006,8 +20006,9 @@ chk 'if (muted) muteSet(false, true);' console.html 1   # S1 비상 곡이 «음
 chk '_g.linearRampToValueAtTime(0.0001, _n + EMG_DUCK_S);' console.html 1   # S2 앞 곡 1.5초 내림 [EMG_MUTE_FIX_1219]
 chk "if (muted && MUTE_BY === 'fade') muteSet(false, true);" console.html 1   # S3 줄이기 멈춤은 다음 GO 에 풀림 [EMG_MUTE_FIX_1219]
 chk 'EMG_MUTE_FIX_1219' scripts/audit/emg-mute-fix.mjs 1   # 검사 [EMG_MUTE_FIX_1219]
-chk 'EMG_LEVEL_KEEP_1219' console.html 1   # 비상 곡 크기는 main 그대로(gSong 몫을 EMG.g 목표에) [EMG_LEVEL_KEEP_1219] COO 19:07
-chk 'EMG_LEVEL_KEEP_1219' scripts/audit/emg-mute-fix.mjs 2   # 검사 · 곡 보정 켜짐 자리 [EMG_LEVEL_KEEP_1219]
+chk 'EMG_LEVEL_HEARD_1219' console.html 2   # 비상 곡 크기 = 들으신 크기(gSong 안 곱함 · +7 한 번) [EMG_LEVEL_HEARD_1219] COO 21:30 · 옛 EMG_LEVEL_KEEP_1219 은퇴
+chk 'EMG_LEVEL_HEARD_1219' scripts/audit/emg-mute-fix.mjs 3   # 검사 · 곡 보정 켜짐 자리 [EMG_LEVEL_HEARD_1219]
+nochk 'gSong ? Math.max(0.0001, gSong.gain.value) : 1), AC.currentTime, 0.4)' console.html 0   # EMG.g 목표에 gSong 곱하기 되살리기 금지 [EMG_LEVEL_HEARD_1219]
 chk 'EMG_REAL_DB_1219' scripts/audit/emg-mute-fix.mjs 2   # 실제 출력 RMS 칸(이득 값만 재면 길을 되돌려도 초록) [EMG_REAL_DB_1219] 3-1 권함 ①
 # ★[NOTE_NO_DASH_1219 6-0 12/18 · 0-D 12/19] 콘솔 디렉터 메모(엔진 note)에 줄표(—) 없음 · « · » 로 (성혼 선언 시작 큐 등 7곳 · 되돌리면 7개)
 nochk "note: '[^']*—" assets/ritual-cue.js 0   # [NOTE_NO_DASH_1219]
@@ -26777,3 +26778,17 @@ chk 'VENUE_TBD_1218' shared/venue.js 1
 # ★[KB_FOOD_1219 2026-12-19 COO 편지 회의] 상담 KB 포함 항목에 핑거 푸드 · 음료(계약 3조⑥) · «웰컴» 아님 [FOOD_NO_WELCOME] · 식사 아님
 chk 'KB_FOOD_1219' api/_kb.js 1
 nochk '웰컴 핑거' api/_kb.js
+# ★★[DAY_FIRST_1219 2026-12-19 CEO 21:24 «콘솔 개선 진행» · 6-0 배정 · 합본 A1 · A2 · A3] 당일 콘솔 첫 화면 한 장 — rf 로 연 날만 · «시작»은 늘(꼭 ✗ = 빨간 한 줄 + «그래도 시작») · 예식 날 다시 확인 두 줄 · 시험 소리 · «식순 고치기» 되돌리기
+#   동작은 con-day-first 가 잰다(브라우저 · CI 칸 i · 깨 보기 빨강 확인) · 옛 rf 검사 19개는 ?day=0(종전 설정 화면 길)로 잰다
+chk 'DAY_FIRST_1219' console.html 5
+chk "var DAY_ON = !GUEST && MODE === 'console' && !!QS.get('rf') && QS.get('day') !== '0';" console.html 1
+chk '<button type="button" class="go dgo" id="dayGo">' console.html 1
+chk "if (!bad.length) { dayStart(); return; }" console.html 1
+chk "daySheet('그래도 시작할까요?'" console.html 1
+chk "daySheet('예식 중엔 바꾸지 마세요'" console.html 1
+chk 'TV에서 들리면 맥 위쪽 소리 표시 → 출력을 앰프로' console.html 1
+chk "function pckTone(){ if (!toneBeep())" console.html 1
+nochk "id=\"dayGo\"[^>]*disabled" console.html 0
+chk 'DAY_FIRST_1219' scripts/audit/con-day-first.mjs 1
+chk "{ name: i, tests: '[^']*con-day-first" .github/workflows/merge-guard.yml 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/con-day-first.mjs >/dev/null 2>&1; _cd=$?; if [ "$_cd" = 1 ]; then echo 'FAIL con-day-first: 당일 콘솔 첫 화면 한 장(시작 늘 · 그래도 시작 · 다시 확인 두 줄 · 시험 소리 · 되돌리기)이 깨졌습니다 — node scripts/audit/con-day-first.mjs [DAY_FIRST_1219]'; fail=1; fi; fi
