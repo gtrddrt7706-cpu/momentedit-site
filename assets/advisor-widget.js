@@ -260,7 +260,6 @@
      429 몰림 1 · 업체 401·402·403 → 2 · 503 꺼짐(키 없음) 3 · 502 업체 실패 4(업체 HTTP 번호를 함께) · 500 서버 9 · 400 질문 0 ·
      기다리다 멈춤 5 · 연결 끊김 6 · 답이 JSON 이 아님(베르셀 504 · 함수 오류 화면) 7. index.html 위젯 · schedule.html 날짜 확인과 같은 표다 */
   function aiN(e) { return (e && e.name === 'AbortError') ? 5 : (e && e.name === 'SyntaxError') ? 7 : (e && e.name === 'TypeError' && /Failed to fetch|Load failed|Network ?Error|network connection|Internet connection/i.test(String(e.message || ''))) ? 6 : 0; }   // [ERR_N_HONEST] 6 은 fetch 가 연결을 못 한 글일 때만 · 그 밖의 스크립트 예외는 0
-  var AI_SCREEN = '화면 오류예요 · 새로 고쳐 주세요';   // [ERR_N_HONEST] 0 은 서버 400(«질문을 읽지 못했어요»)과 말이 다르다 — 화면 쪽 예외
   function aiCode(st, j, e) {
     if (e) return 'A' + aiN(e);
     if (!j) return 'A7' + (st && st !== 200 ? ' · ' + st : '');
@@ -273,6 +272,8 @@
     return ({ '0': '질문을 읽지 못했어요', '1': '질문이 잠깐 많았어요', '2': 'AI 상담이 잠시 멈췄어요', '3': 'AI 상담이 꺼져 있어요', '4': 'AI가 답을 만들지 못했어요',
       '5': '답이 너무 늦어요', '6': off ? '인터넷이 끊겼어요' : '연결이 끊겼어요', '7': '서버가 잠깐 멈췄어요', '9': '서버에서 오류가 났어요' })[n] || '지금은 답하지 못했어요'; }
   /* 응답을 글로 받아 JSON 을 직접 푼다 — r.json() 이 깨진 답(HTML)에 던지는 것과 상태 번호를 함께 쥐려고 */
+  var AI_RETRY_MSG = '잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?';   // ★[ADVISOR_RETRY_1218] 홈 인라인 사본과 같은 글
+  function aiRetry(st, j, e) { if (e) return aiN(e) >= 5; if (!j) return true; if (st === 200) return !!j.retryable || !j.reply; var u = +(j.upstream || 0); return (st === 502 && u !== 401 && u !== 402 && u !== 403) || st === 500 || st === 504; }   // [ADVISOR_RETRY_1218] 다시 물어도 소용없는 것(400 · 429 · 503 · 키)은 다시 묻지 않는다
   function aiFetch(url, body, ms) {
     var ac = (typeof AbortController !== 'undefined') ? new AbortController() : null, tm = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, ms) : null;
     return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ac ? ac.signal : undefined })
@@ -283,7 +284,7 @@
   // ── 에스컬레이션: 답 못 푸는 경우 중간 버튼 없이 바로 카톡 상담 연결(showEscalation)을 띄운다(2026-07-05 사용자 지시) ──
   /* ★★[ERR_CODE_PAGES · HANDOFF_TRUTH 2026-10-07] 종전엔 /api/handoff 를 던져 두기만 하고 답을 안 기다린 채 «디렉터에게 바로 전달했어요»라 했다 —
      몰림(429) · 꺼짐(503) · 업체 실패(502) · 연결 끊김 · 서버의 delivered:false(관리자 시트에 못 넣음)에도 같은 말이었다.
-     이제 답을 기다려 전달됐을 때만 «전달했어요» · 아니면 «자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요 (코드 A#)».
+     이제 답을 기다려 전달됐을 때만 «전달했어요» · 아니면 «자동 전달이 안 됐어요 · 카카오톡으로 남겨 주세요»(코드는 콘솔 · HANDOFF_NO_CODE_1219).
      답을 못 받은 것(5 늦음 · 7 깨짐)은 «결과 모름»이라 «전달됐는지 확인하지 못했어요»로 말한다(서버는 이미 넣었을 수 있다) */
   var handoffP = null;
   function doHandoff() {
@@ -343,7 +344,9 @@
           : '디렉터에게 바로 전달했어요. 카카오톡으로 이어서 상담하실 수 있어요.');
         return;
       }
-      t.innerHTML = codeHtml((r.unsure ? '전달됐는지 확인하지 못했어요' : '자동 전달이 안 됐어요') + ' · ' + (ki.mail ? '이메일로' : '카카오톡으로') + ' 남겨 주세요 (코드 ' + r.code + ')');   // [ERR_CODE_GLUE]
+      /* ★[HANDOFF_NO_CODE_1219 CEO 00:58 «넘김 폼도 ㋮ 기준»] 손님 글에 코드 없음 · 까닭은 콘솔(SCHED_FAIL_ONE_1219 · ADVISOR_RETRY_1218 과 같은 길) */
+      try { console.warn('[advisor] handoff fail', r.code); } catch (e) {}
+      t.textContent = (r.unsure ? '전달됐는지 확인하지 못했어요' : '자동 전달이 안 됐어요') + ' · ' + (ki.mail ? '이메일로' : '카카오톡으로') + ' 남겨 주세요';
     });
     });
     box.appendChild(t);
@@ -436,58 +439,83 @@
     var typing = addTyping();
     if (useSched) {
       // 컨텍스트 연속성: 통합 transcript를 넘겨, 앞서 말한 날짜가 다른 엔진을 거쳤어도 유지되게 한다.
-      /* [ERR_CODE_PAGES] 종전엔 r.ok 를 안 보고 «지금은 일정 확인이 어려워요» 한 줄 — 몰림 · 꺼짐 · 업체 실패 · 서버 오류 · 시간 · 연결 · 베르셀 504 가 같았다.
-         서버가 점유 맵을 못 받아 «연결이 원활하지 않다»고 답한 것(avail:'unknown')도 코드를 단다(A4 조회 실패 · A3 설정 없음) */
-      aiFetch('/api/schedule-advisor', { messages: transcript.slice(-12), today: todayYmd(), page: PAGE }, 30000)
-        .then(function (res) {
-          if (g !== advGen) return;   // [C2_ADV_RESET]
-          typing.remove();
-          var j = res.j;
-          if (res.ok && j && j.reply) {
-            addMsg(j.avail === 'unknown' ? String(j.reply).replace(/[\s.]+$/, '') + ' (코드 ' + (j.availWhy === 'unset' ? 'A3' : 'A4') + ')' : j.reply, 'bot');   // [ERR_NO_DOT_PAGE] 코드 앞 끝 마침표는 걷는다(«…않아요. (코드» 금지)
-            transcript.push({ role: 'assistant', content: j.reply });
-            return;
-          }
-          var c = aiCode(res.status, j, null); keepQ(q);   // [B3_Q26] 실패 때 쓴 글을 남긴다
-          addMsg(aiWord(c) + ' · ' + (c === 'A0' ? '다시 적어 주세요' : '잠시 뒤 다시 물어봐 주세요') + ' (코드 ' + c + ')', 'bot');
-        })
-        .catch(function (e) { if (g !== advGen) return; typing.remove(); keepQ(q); var c = aiCode(0, null, e); addMsg((aiN(e) ? aiWord(c) + ' · 잠시 뒤 다시 물어봐 주세요' : AI_SCREEN) + ' (코드 ' + c + ')', 'bot'); })   // [ERR_N_HONEST] · [C2_ADV_RESET]
-        .then(function () { if (g !== advGen) return; sending = false; sendBtn.disabled = false; });
+      /* [ERR_CODE_PAGES] 종전엔 r.ok 를 안 보고 «지금은 일정 확인이 어려워요» 한 줄 — 까닭(코드)은 이제 콘솔에만 남긴다(아래 SCHED_FAIL_ONE_1219) */
+      /* ★[ADVISOR_RETRY_1218 · SCHED_FAIL_ONE_1219 COO 00:38 · CEO 23:56] 일정 질문 길도 일반 길과 같다 — 기술 실패는 손님 모르게 한 번 더(두 번째 15초) ·
+         그래도 실패면 «잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?» 글자 그대로 · 코드는 콘솔만 · 카드 0 · 대화 기록 0 ·
+         점유 맵을 못 받은 답(avail:'unknown')도 서버 글만(옛 «(코드 A3/A4)» 꼬리 걷음 · 까닭은 콘솔) */
+      var sTries = 0;
+      var sFail = function (c) {
+        typing.remove(); keepQ(q);   // [B3_Q26] 실패 때 쓴 글을 남긴다
+        try { console.warn('schedule-advisor fail code', c); } catch (e) {}
+        addMsg(AI_RETRY_MSG, 'bot');
+        sending = false; sendBtn.disabled = false;
+      };
+      var sGo = function () {
+        sTries++;
+        aiFetch('/api/schedule-advisor', { messages: transcript.slice(-12), today: todayYmd(), page: PAGE }, sTries < 2 ? 30000 : 15000)   // [ERR_CODE_PAGES] 첫 30초 · 두 번째 15초
+          .then(function (res) {
+            if (g !== advGen) return;   // [C2_ADV_RESET]
+            var j = res.j || {};
+            if (res.ok && j.reply && !j.retryable) {
+              typing.remove();
+              if (j.avail === 'unknown') { try { console.warn('schedule-advisor avail unknown', j.availWhy === 'unset' ? 'A3' : 'A4'); } catch (e) {} }
+              addMsg(j.reply, 'bot');
+              transcript.push({ role: 'assistant', content: j.reply });
+              sending = false; sendBtn.disabled = false;
+              return;
+            }
+            if (sTries < 2 && aiRetry(res.status, res.j, null)) return sGo();   // [ADVISOR_RETRY_1218] 손님 모르게 한 번 더
+            sFail(aiCode(res.status, res.j, null));   // [ERR_CODE_PAGES] 코드 판정은 그대로 · 손님 화면 대신 콘솔
+          })
+          .catch(function (e) {
+            if (g !== advGen) return;   // [C2_ADV_RESET]
+            if (sTries < 2 && aiRetry(0, null, e)) return sGo();
+            sFail(aiCode(0, null, e));   // [ERR_N_HONEST] 화면 쪽 예외 A0 도 콘솔만
+          });
+      };
+      sGo();
       return;
     }
     var advBody = { messages: transcript.slice(-14), page: PAGE };
     // (마이·식순) 로그인 고객의 실시간 상태를 함께 전송 → AI가 개인 질문에 실데이터로 답(전송 시점에 최신값으로 읽음)
     try { if (typeof CFG.state === 'function') { var _s = CFG.state(); if (_s) advBody.state = String(_s).slice(0, CFG.stateMax || 1800); } } catch (e) {}
     try { if (typeof CFG.advExtra === 'function') { var _x = CFG.advExtra(); if (_x) { for (var _k in _x) advBody[_k] = _x[_k]; } } } catch (e) {}   // 식순: embed·customer 등 판별 필드
-    aiFetch(CFG.endpoint || '/api/advisor', advBody, 30000)   // [ERR_CODE_PAGES] 30초 제한 · 깨진 답(HTML)도 상태 번호와 함께 받는다
-      .then(function (res) {
-        if (g !== advGen) return;   // [C2_ADV_RESET]
-        typing.remove();
-        var j = res.j || {};
-        if (res.ok && j.reply) {
-          lastNight = !!j.night; lastReplyAt = (typeof j.replyAt === 'string') ? j.replyAt.slice(0, 20) : '';   // [B3_Q15]
-          addMsg(j.reply, 'bot');
-          transcript.push({ role: 'assistant', content: j.reply });
-          if (j.escalate) showEscalation();   // 답 못 푸는 경우 바로 카톡 연결 노출(중간 버튼 생략)
-          if (j.toBooking) showBooking();     // (식순 독립 모드 등) 인계 대신 상담 예약 유도
-        } else {
+    /* ★[ADVISOR_RETRY_1218 대표님 23:36 ㋮ · CEO 23:37] 기술 실패(빈 답 · 오류 · 끊김)는 손님 모르게 한 번 더 묻고, 그래도 실패면
+       «잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?» 글자 그대로(CEO 23:56 · 코드는 콘솔 · 서버 기록만 · 카드 X) · 홈 인라인 사본과 같은 판정 · 같은 글(ADV_TWO_COPIES) */
+    var tries = 0;
+    var failOut = function (c) {   // ★[ADVISOR_RETRY_1218 CEO 23:56] 대표님 ㋮ 글 그대로 한 줄 · 코드는 손님 화면 X(콘솔 · 서버 기록만) · 카드 X
+      typing.remove(); keepQ(q);   // [B3_Q26]
+      try { console.warn('advisor fail code', c); } catch (e) {}
+      addMsg(AI_RETRY_MSG, 'bot');
+      sending = false; sendBtn.disabled = false;
+    };
+    var go = function () {
+      tries++;
+      aiFetch(CFG.endpoint || '/api/advisor', advBody, tries < 2 ? 30000 : 15000)   // [ERR_CODE_PAGES] 30초 제한 · 깨진 답(HTML)도 상태 번호와 함께 받는다 · ★[ADVISOR_RETRY_1218 CEO 00:01] 두 번째는 15초(최악 45초) · 점 세 개는 그대로
+        .then(function (res) {
+          if (g !== advGen) return;   // [C2_ADV_RESET]
+          var j = res.j || {};
+          if (res.ok && j.reply && !j.retryable) {   // ★[ADVISOR_RETRY_1218 3-1 00:18] retryable(빈 답)은 몇 번째든 성공 길 아님 — 카드 · transcript 에 실패 글 없음
+            typing.remove();
+            lastNight = !!j.night; lastReplyAt = (typeof j.replyAt === 'string') ? j.replyAt.slice(0, 20) : '';   // [B3_Q15]
+            addMsg(j.reply, 'bot');
+            transcript.push({ role: 'assistant', content: j.reply });
+            if (j.escalate && !CFG.noEscCard) showEscalation();   // 답 못 푸는 경우 카톡 연결 노출 · ★[ADVISOR_HANDOFF_LIST_1218 CEO 22:40 C1] noEscCard 페이지(inquiry)는 답 끝 카드 없음 · ★[ADVISOR_KAKAO_VAGUE_1218 COO 23:59 (가)] 계약 손님 쪽(mypage · parents · schedule) 답 끝 카드는 C1 «지금대로» · 홈 · inquiry 만 카드 0
+            if (j.toBooking) showBooking();     // (식순 독립 모드 등) 인계 대신 상담 예약 유도
+            sending = false; sendBtn.disabled = false;
+            return;
+          }
+          if (tries < 2 && aiRetry(res.status, res.j, null)) return go();   // [ADVISOR_RETRY_1218] 손님 모르게 한 번 더
           try { console.warn('advisor fallback', (res.status || '?'), (j && j.error) || ''); } catch (e) {}
-          // 오류 시엔 응답의 escalate/toBooking 플래그(코드마다 제각각)를 믿지 않고 클라 모드로만 판정 —
-          //   익명이면 인계 금지·예약 유도, 임베드면 인계(기획 v3 §6 · 익명 dead-end 인계 원천 차단).
-          keepQ(q);   // [B3_Q26]
-          var anon = isAnonMode(), c = aiCode(res.status, res.j, null);   // [ERR_CODE_PAGES] 종전 «지금은 자동 답변을 불러오지 못했어요» 한 줄 → 까닭 + 코드
-          addMsg(aiWord(c) + ' · ' + (anon ? '상담 예약 페이지에서 이어서 확인해 주세요' : '아래에서 디렉터와 이어서 상담하실 수 있어요') + ' (코드 ' + c + ')', 'bot');   /* [HANDOFF_TRUTH] 아래 카드(카톡 단추)는 늘 나온다 — 전달 실패에도 약속하던 «디렉터가 직접 안내해 드릴게요»는 걷었다 */
-          escalateOrBook();
-        }
-      })
-      .catch(function (e) {
-        if (g !== advGen) return;   // [C2_ADV_RESET]
-        typing.remove();
-        keepQ(q); var c = aiCode(0, null, e);   // [ERR_CODE_PAGES] 종전 «연결이 잠시 불안정해요» — 시간 A5 · 연결 A6 · 깨진 답 A7 · [ERR_N_HONEST] 화면 쪽 예외 A0
-        addMsg((aiN(e) ? aiWord(c) + ' · ' + (isAnonMode() ? '상담 예약 페이지에서 이어서 확인해 주세요' : '아래에서 디렉터와 이어서 상담하실 수 있어요') : AI_SCREEN) + ' (코드 ' + c + ')', 'bot');   /* [HANDOFF_TRUTH] 아래 카드(카톡 단추)는 늘 나온다 — 전달 실패에도 약속하던 «디렉터가 직접 안내해 드릴게요»는 걷었다 */
-        escalateOrBook();
-      })
-      .then(function () { if (g !== advGen) return; sending = false; sendBtn.disabled = false; });
+          failOut(aiCode(res.status, res.j, null));   // [ERR_CODE_PAGES] 코드 판정은 그대로 · 손님 화면 대신 콘솔(CEO 23:56)
+        })
+        .catch(function (e) {
+          if (g !== advGen) return;   // [C2_ADV_RESET]
+          if (tries < 2 && aiRetry(0, null, e)) return go();   // [ADVISOR_RETRY_1218]
+          failOut(aiCode(0, null, e));   // [ERR_CODE_PAGES] 시간 A5 · 연결 A6 · 깨진 답 A7 · [ERR_N_HONEST] 화면 쪽 예외 A0 — 콘솔에만(CEO 23:56)
+        });
+    };
+    go();
   }
 
   var _chipLab = null, _chipBox = null;

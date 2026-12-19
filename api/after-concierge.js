@@ -15,7 +15,7 @@
 const MODEL = 'claude-sonnet-5';   // 마이페이지 예식 후 식사 컨시어지(계약 고객): 현재 Sonnet 5 (그라운딩 후 Opus 재격상 검토)   // [MODEL_GEN5 2026-08-03] Sonnet 4.6 → Sonnet 5 세대 이전. 되돌리려면 git revert 1커밋.
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const KAKAO_URL = 'https://dapi.kakao.com/v2/local/search/keyword.json';
-const STUDIO = { x: '126.8929', y: '37.6079' };   // 향동 스튜디오(index.html 지도와 동일 좌표)
+const STUDIO = { x: '126.8929', y: '37.6079' };   // ★[VENUE_TBD_1218 대표님 12/18 23:34 «장소는 계약을 안 했어»] 계약 전 후보 지역(향동) 좌표 · 화면에 보이지 않고 계약 고객의 예식 후 식사 검색 중심으로만 쓴다 · 장소가 정해지면 이 좌표와 식당 목록(assets/dining-data.js · 결정 B)을 함께 바꾼다 · 홈 지도는 걷었다
 const RADIUS = 7000;                               // 차 10~15분 생활권
 const MAX_MSG_LEN = 400, MAX_TURNS = 10, MAX_TOKENS = 500;
 const FOODS = ['한정식', '한우·갈비', '곰탕·국밥', '샤브·전골', '면·만두', '족발·보쌈', '오리·백숙', '중식', '해물·생선', '뷔페', '카페'];
