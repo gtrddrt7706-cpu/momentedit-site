@@ -26843,7 +26843,7 @@ chk "b.onclick = function(){ \$('#sheet').classList.remove('on'); conGoto(i); };
 nochk "b.onclick = function(){ \$('#sheet').classList.remove('on'); fire(i); };" console.html 0
 chk "id=\"shNo\" type=\"number\" inputmode=\"numeric\"" console.html 1
 chk "  if (!GUEST && n1 && ARRIVE >= 0 && ARRIVE === cur + 1 && phase === 'done') {   // ★\[BACK_HOLD_1219 · SHEET_SILENT_1219\]" console.html 1
-chk "    else { progS = null; if (GUEST || MODE === 'preview') advance(); }   // ★\[EMG_MENU_1219\]" console.html 1
+chk "    else { progS = null; if (GUEST || MODE === 'preview') advance(); else _stood = true; }   // ★\[EMG_MENU_1219\]" console.html 1   # [UNPAUSE_GO_TOAST_1219] 진행자 쪽 갈래에 _stood 표시가 붙음(검사 은퇴 길)
 chk "phase === 'end' || (typeof PAUSED !== 'undefined' \&\& PAUSED)) return;   // \[B2_NA_02\] 손 대기 · 끝난 판 · \[EMG_MENU_1219\]" console.html 1
 chk "if (!m || m.d !== dayYmd() || m.h !== conSh() || !(Date.now() - (+m.at || 0) < 43200000) || !(m.i >= 0)) return null;" console.html 1
 chk 'function conMark(i){ if (GUEST) return; conPosPut(i);' console.html 1
