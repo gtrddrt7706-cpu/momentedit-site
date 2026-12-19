@@ -26792,3 +26792,13 @@ nochk "id=\"dayGo\"[^>]*disabled" console.html 0
 chk 'DAY_FIRST_1219' scripts/audit/con-day-first.mjs 1
 chk "{ name: i, tests: '[^']*con-day-first" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/con-day-first.mjs >/dev/null 2>&1; _cd=$?; if [ "$_cd" = 1 ]; then echo 'FAIL con-day-first: 당일 콘솔 첫 화면 한 장(시작 늘 · 그래도 시작 · 다시 확인 두 줄 · 시험 소리 · 되돌리기)이 깨졌습니다 — node scripts/audit/con-day-first.mjs [DAY_FIRST_1219]'; fail=1; fi; fi
+# ★[DAY_READY_1219 · DAY_POLISH_1219 · DAY_WAIT_BIG_1219 2026-12-19 6-4 #2125 · 3-1 권함 · 6-0 22:12] 첫 화면 후속 — 팩 켜진 판은 RitePack.ready 한 곳(받는 중 = ✗ 아님) · 빨간 줄 테두리형 · «예식 준비» · 기계 코드 없음 · 받는 중 큰 글 · 다시 눌러도 한 번
+chk 'DAY_READY_1219' console.html 2
+chk "return RitePack.ready(ctx).then(function(res){" console.html 1
+chk 'rite-pack.js?v=1219rd' console.html 1
+chk 'DAY_POLISH_1219' console.html 3
+chk "#day .dstrip{background:var(--bg2);border:1.5px solid var(--seal);" console.html 1
+chk "DAY.wt ? '소리 받는 중 · 곧 시작해요' : '시작'" console.html 1
+chk "\$('#dayGo').onclick = function(){ if (DAY.wt) return;" console.html 1
+chk 'DAY_READY_1219' scripts/audit/con-day-first.mjs 1
+chk 'DAY_WAIT_BIG_1219' scripts/audit/con-day-first.mjs 1

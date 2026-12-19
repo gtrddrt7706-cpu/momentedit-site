@@ -17,7 +17,7 @@ if (!pw) { console.log('못 쟀다 — playwright 없음'); process.exit(2); }
 let fail = 0; const ok = (m, c, d) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${c || d === undefined ? '' : ' → ' + JSON.stringify(d).slice(0, 700)}`); if (!c) fail++; };
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
-  if (/\.(mp3|m4a|wav)$/.test(u)) { r.writeHead(404); r.end(); return; }
+  if (/\.(mp3|m4a|wav)$/.test(u)) { setTimeout(() => { r.writeHead(404); r.end(); }, 1500); return; }   /* 늦게 «없음» — 팩 받기가 잠시 «받는 중»에 머문다(⑦) */
   const p = (CON && u === '/console.html') ? CON : path.join(ROOT, u);
   if (!p.startsWith(ROOT) && p !== CON) { r.writeHead(403); r.end(); return; }
   fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
@@ -32,7 +32,7 @@ async function open(w, qs, o = {}) {
   const mob = w <= 430; const ctx = o.ctx || await br.newContext(mob ? { viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: SHOT ? 2 : 1 } : { viewport: { width: w, height: w >= 1200 ? 800 : 1180 }, deviceScaleFactor: SHOT ? 2 : 1 });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const wed = o.wed || '';
-  await p.route(/script\.google\.com/, (rt) => rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: JSON.stringify({ result: { ok: true, wedding: wed, okMap: {} } }) }));
+  await p.route(/script\.google\.com/, async (rt) => { if (o.gasMs) await new Promise((r) => setTimeout(r, o.gasMs)); return rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: JSON.stringify({ result: { ok: true, wedding: wed, okMap: {} } }) }).catch(() => {}); });
   if (!o.ctx || o.tok) await ctx.addInitScript((t) => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; try { if (t) localStorage.setItem('me_admin_token', t); } catch (e) {} }, o.tok ? 'TEST' : '');
   const sq = o.rawS != null ? o.rawS : SQ(o.S || S0);
   await p.goto(`${BASE}/console.html?${qs}&S=${sq}`, { waitUntil: 'load' }); await p.waitForTimeout(o.wait || 1400);
@@ -41,7 +41,7 @@ async function open(w, qs, o = {}) {
 const shot = async (p, n) => { if (!SHOT) return; fs.mkdirSync(SHOT, { recursive: true }); await p.screenshot({ path: path.join(SHOT, n + '.png') }).catch(() => {}); };
 const st = (p) => p.evaluate(() => { const d = document.querySelector('#day'), g = document.querySelector('#dayGo'), r = g ? g.getBoundingClientRect() : null, sr = document.querySelector('#dayStrip'), sh = document.querySelector('#daySheet');
   return { day: !!d && !d.hidden, x: window.__day ? window.__day() : null, h1: (document.querySelector('#dayH') || {}).textContent, kind: (document.querySelector('#dayKind') || {}).textContent, goH: r ? Math.round(r.height) : 0, goVis: !!(r && r.height && r.bottom <= innerHeight + 1),
-    strip: sr && !sr.hidden ? sr.textContent : '', sheet: sh && !sh.hidden ? (document.querySelector('#daySheetH').textContent) : '', run: document.querySelector('#run').classList.contains('on'), stamp: [].map.call(document.querySelectorAll('#dayStamp .dln'), (e) => e.getAttribute('data-st') + ':' + e.textContent), back: !!document.querySelector('#dayBack') && !document.querySelector('#dayBack').hidden,
+    strip: sr && !sr.hidden ? sr.textContent : '', ver: (document.querySelector('#dayVer') || {}).textContent, go1: (document.querySelector('#dayGo1') || {}).textContent, stripBg: sr ? getComputedStyle(sr).backgroundColor : '', goBg: g ? getComputedStyle(g).backgroundColor : '', sheet: sh && !sh.hidden ? (document.querySelector('#daySheetH').textContent) : '', run: document.querySelector('#run').classList.contains('on'), stamp: [].map.call(document.querySelectorAll('#dayStamp .dln'), (e) => e.getAttribute('data-st') + ':' + e.textContent), back: !!document.querySelector('#dayBack') && !document.querySelector('#dayBack').hidden,
     chg: !document.querySelector('#dayChg') || !document.querySelector('#dayChg').hidden, note: [].some.call(document.querySelectorAll('#day .dnote'), (e) => /맥 위쪽 소리 표시/.test(e.textContent) && e.offsetParent), small: [].filter.call(document.querySelectorAll('#day button:not([hidden])'), (b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.id || b.textContent) }; });
 
 try {
@@ -63,6 +63,7 @@ try {
   /* ② 꼭 ✗ → 빨간 줄 · 그래도 시작 */
   { const c = await open(390, 'mode=console&rf=TD3&rpk=0', { rawS: '%25%25bad' }); let s = await st(c.p);
     ok('② 꼭 필요한 것 ✗(식순 판) — «시작» 위 빨간 한 줄 · «시작»은 늘 있음', s.day && /꼭 필요한 것 1개가 안 됐어요/.test(s.strip) && s.goH >= 104 && s.x.rows.some((r) => r.k === 'rit' && r.ok === false), s);
+    ok('② [DAY_POLISH_1219] 빨간 줄은 테두리형(«시작»과 다른 바탕) · 이름 없고 예식 날 아니면 큰 제목 «예식 준비» · 머리에 기계 코드 없음', s.stripBg !== s.goBg && s.h1 === '예식 준비' && !/식순 판 [a-z0-9]{4}$/.test(s.ver || ''), { bg: [s.stripBg, s.goBg], h1: s.h1, ver: s.ver });
     await shot(c.p, 'day_must_390');
     await c.p.click('#dayGo'); await c.p.waitForTimeout(200); s = await st(c.p); ok('② 누르면 «그래도 시작할까요?» 한 번 더 · 아직 진행 화면 아님', s.sheet === '그래도 시작할까요?' && !s.run, s);
     await shot(c.p, 'day_sheet_390');
@@ -91,6 +92,27 @@ try {
     ok('⑥ 되돌리기 → 원래 코스 · 줄 사라짐', !s.chg && before && after === before, { before, after, s });
     await c.p.click('#dayEdit'); await c.p.waitForTimeout(200); s = await st(c.p); ok('⑥ 두 번째 «식순 고치기»는 묻지 않음', !s.sheet && !s.day && s.back, s);
     ok('⑤ ⑥ 화면 오류 0', !c.errs.length, c.errs.slice(0, 3)); await ctx.close(); }
+  /* ⑦ [DAY_READY_1219] 예식 팩이 켜진 판 — 줄은 RitePack.ready 한 곳(팩 · 인터넷 없이 열리는지 = 꼭) */
+  { const c = await open(390, 'mode=console&rf=TD7&rpk=1', { wait: 2500 }); const s = await st(c.p); const ks = s.x ? s.x.rows.map((r) => r.k + (r.must ? '!' : '')) : [];
+    ok('⑦ 팩 켜짐 — RitePack.ready 줄: 식순 판 · 예식 팩 · 인터넷 없이 열리는지(꼭) · 비상 곡(있으면 좋음) · 팩 안 받음 = 빨간 줄 + «예식 팩 받기» 단추', s.x && s.x.ready && ks[0] === 'rit!' && ks.includes('pack!') && ks.includes('shell!') && ks.includes('emg') && s.x.rows.some((r) => r.k === 'pack' && r.ok === false) && /꼭 필요한 것/.test(s.strip) && await c.p.evaluate(() => [].some.call(document.querySelectorAll('#dayMust button'), (b) => b.textContent === '예식 팩 받기')), { ks, strip: s.strip });
+    await shot(c.p, 'day_rpk_390');
+    await c.p.evaluate(() => { const b = [].find.call(document.querySelectorAll('#dayMust button'), (x) => x.textContent === '예식 팩 받기'); b.click(); }); await c.p.waitForTimeout(500);
+    const s2 = await st(c.p); const pk = s2.x.rows.find((r) => r.k === 'pack');
+    ok('⑦ 팩 받는 중 — 예식 팩 줄은 ✗ 가 아니라 «받는 중»(기다림) · 그 줄 때문에 «그래도 시작»을 묻지 않음', pk && pk.ok === null && pk.n === '받는 중' && !/예식 팩/.test(s2.strip), { pk, strip: s2.strip });
+    ok('⑦ 화면 오류 0', !c.errs.length, c.errs.slice(0, 3)); await c.ctx.close(); }
+  /* ⑧ [DAY_WAIT_BIG_1219] 소리 받는 중 — 큰 글 «소리 받는 중 · 곧 시작해요» · 다시 눌러도 한 번만 시작 */
+  { const S8 = JSON.parse(JSON.stringify(S0)); S8.guestVoice = 'couple';
+    const c = await open(390, 'mode=console&rf=TD8&rpk=0', { S: S8, tok: 1, gasMs: 4000, wait: 600 });
+    await c.p.evaluate(() => { window.__goN = 0; document.querySelector('#go').addEventListener('click', () => { window.__goN++; }, true); window.__runN = 0; new MutationObserver(() => { if (document.querySelector('#run').classList.contains('on')) window.__runN = 1; }).observe(document.querySelector('#run'), { attributes: true }); });
+    await c.p.click('#dayGo'); await c.p.waitForTimeout(250); let s = await st(c.p);
+    ok('⑧ 받는 중에 «시작» — 물음 없음 · 단추 큰 글 «소리 받는 중 · 곧 시작해요»', s.x.wt && !s.sheet && s.go1 === '소리 받는 중 · 곧 시작해요' && !s.run, s);
+    await shot(c.p, 'day_wait_390');
+    await c.p.click('#dayGo'); await c.p.click('#dayGo'); await c.p.waitForTimeout(200);
+    const n1 = await c.p.evaluate(() => window.__goN);
+    for (let i = 0; i < 60; i++) { const z = await st(c.p); if (z.run && !z.day) break; await c.p.waitForTimeout(250); } s = await st(c.p);
+    const n2 = await c.p.evaluate(() => window.__goN);
+    ok('⑧ 기다리는 중 두 번 더 눌러도 #go 는 한 번 · 받은 뒤 진행 화면 한 번', n1 === 1 && s.run && !s.day && n2 === 1, { n1, n2, run: s.run, day: s.day });
+    ok('⑧ 화면 오류 0', !c.errs.length, c.errs.slice(0, 3)); await c.ctx.close(); }
 } catch (e) { ok('실행 ' + e.message, false); }
 await br.close(); srv.close();
 console.log(fail ? `빨강 ${fail}` : '모두 초록'); process.exit(fail ? 1 : 0);
