@@ -3231,7 +3231,7 @@ function pjvPaint(){ var sec = $('#pjvSec'), box = $('#pjvChk'), ks = pjvKinds()
       row.querySelector('.pjv-pick').addEventListener('click', function(e){ if (!pjvHOn()) return; e.preventDefault(); pjvPickH(k); });   // [PJV_HANDLE_1219] 크롬이면 파일 자리를 기억하는 창으로
       var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'pjv-pick'; rb.id = 'pjvR-' + k; rb.hidden = true; rb.addEventListener('click', function(){ pjvResume(k); }); row.insertBefore(rb, row.querySelector('label.pjv-pick')); }
     var f = PJV.f[k], hp = PJV.hp[k], v = document.getElementById('pjvV-' + k), lb = document.getElementById('pjvL-' + k), rbt = document.getElementById('pjvR-' + k); if (lb) lb.textContent = f ? '다시 고르기' : '파일 고르기';
-    if (rbt) { rbt.hidden = !(hp && !f); rbt.textContent = '이어 쓰기'; }
+    if (rbt) { rbt.hidden = !(hp && !f && !hp.lost); rbt.textContent = '이어 쓰기'; }   // 잃은 파일은 [파일 고르기] 하나로(3-0 03:14 ①)
     v.textContent = !f ? (hp ? (hp.lost ? hp.name + ' · 파일을 못 찾았어요 · 다시 골라 주세요' : '전날 고른 ' + hp.name) : '아직 안 고름 · 안 고르면 디렉터가 따로 틀어요') : f.st === 'busy' ? f.name + ' · 크기 재는 중…' : '✓ ' + f.name + ' · ' + fmt(f.dur) + ((f.lu == null || f.g >= 0.999) ? ' · 크기는 원본 그대로' : ''); });
   var ob = $('#pjvOpen'); if (ob) ob.textContent = PJV.alive ? '영상 창 열림 · 다시 열기' : '영상 창 열기'; }
 /* 파일 고르기 — 길이 · 소리 크기를 재고 blob 주소를 둔다(창에는 틀 때 보낸다) */
@@ -3246,9 +3246,9 @@ function pjvPick(k, file){ if (!file) return; var old = PJV.f[k]; if (old && old
      크롬이 아니거나(사파리) 당일 콘솔 주소(rf)가 없으면 종전 파일 고르기 그대로 · 첫 화면 «영상 ✓» 줄은 6-3 몫(pjvState) */
 function pjvHOn(){ return !!(window.showOpenFilePicker && window.RitePack && RitePack.putVid && QS.get('rf')); }
 function pjvPickH(k){ var rf = QS.get('rf'); window.showOpenFilePicker({ types: [{ description: '영상', accept: { 'video/*': ['.mp4', '.mov', '.m4v', '.webm'] } }], multiple: false })
-  .then(function(a){ var h = a && a[0]; if (!h) return; return h.getFile().then(function(file){ delete PJV.hp[k]; pjvPick(k, file); PJV.f[k].kept = 1; return RitePack.putVid(rf, k, h, file.name, RF_WED); }); })
+  .then(function(a){ var h = a && a[0]; if (!h) return; return h.getFile().then(function(file){ delete PJV.hp[k]; pjvPick(k, file); if (PJV.f[k]) PJV.f[k].kept = 1; return RitePack.putVid(rf, k, h, file.name, RF_WED); }); })
   .catch(function(e){ if (e && e.name === 'AbortError') return; toast('파일을 열지 못했어요 (코드 M4)'); }); }
-function pjvLoadH(k, rec){ return rec.handle.getFile().then(function(file){ delete PJV.hp[k]; pjvPick(k, file); PJV.f[k].kept = 1; return true; }, function(){ PJV.hp[k] = { name: rec.name, rec: rec, lost: true }; pjvPaint(); return false; }); }
+function pjvLoadH(k, rec){ return rec.handle.getFile().then(function(file){ delete PJV.hp[k]; pjvPick(k, file); if (PJV.f[k]) PJV.f[k].kept = 1; return true; }, function(){ PJV.hp[k] = { name: rec.name, rec: rec, lost: true }; pjvPaint(); return false; }); }
 function pjvResume(k){ var hp = PJV.hp[k]; if (!hp || !hp.rec) return; if (hp.lost) { if (pjvHOn()) pjvPickH(k); return; }
   var h = hp.rec.handle; (h.requestPermission ? h.requestPermission({ mode: 'read' }) : Promise.resolve('granted')).then(function(p){ if (p === 'granted') return pjvLoadH(k, hp.rec); toast('허락이 있어야 이어 써요 · 다시 골라도 돼요'); }, function(){ toast('허락이 있어야 이어 써요 · 다시 골라도 돼요'); }); }
 function pjvRestore(){ var rf = QS.get('rf'); if (!PJV_ON || GUEST || !rf || !window.RitePack || !RitePack.getVid) return Promise.resolve(0);

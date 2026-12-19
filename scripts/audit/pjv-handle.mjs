@@ -57,7 +57,7 @@ try {
     ok(`⑥ ${W} 가로 넘침 없음(${a.sw}/${a.vw})`, a.sw <= a.vw, a);
     await p.evaluate(async () => { localStorage.removeItem('__qp'); const d = await navigator.storage.getDirectory(); for await (const [n] of d.entries()) await d.removeEntry(n); });
     await p.reload(); await p.waitForTimeout(600); await settle(p, ['lost']); a = await st(p);
-    ok(`④ ${W} 파일을 옮겼으면 → «${a.pre}»`, stOf(a, 'pre') === 'lost' && /^v-\d\.webm · 파일을 못 찾았어요 · 다시 골라 주세요$/.test(a.pre), a);
+    ok(`④ ${W} 파일을 옮겼으면 → «${a.pre}» · [이어 쓰기] 숨고 [파일 고르기] 하나`, stOf(a, 'pre') === 'lost' && /^v-\d\.webm · 파일을 못 찾았어요 · 다시 골라 주세요$/.test(a.pre) && a.rb && a.rb.hid, a);
     const [fc] = await Promise.all([p.waitForEvent('filechooser', { timeout: 3000 }).catch(() => null), p.goto(`${BASE}/console.html?S=${SQ}&pjv=1&day=0`).then(() => p.waitForTimeout(600)).then(() => p.click('#pjvRow-pre label.pjv-pick'))]);
     a = await st(p);
     ok(`⑤ ${W} 당일 콘솔 주소(rf) 없으면 종전 파일 고르기(크롬 창 ${a.pick}번 · 파일 선택 ${fc ? '뜸' : '안 뜸'}) · 기억 없음(${stOf(a, 'pre')})`, a.pick === 0 && !!fc && stOf(a, 'pre') === 'none', a);
