@@ -26006,7 +26006,7 @@ chk "\$('#pckCnt').textContent = vis.length + '개 중 ' + okN + '개 끝';" con
 chk "if (phase === 'live' && c && c.live && !(progS && progS.done)) { var e = +c.live.est || 0; t.textContent = e > 0 ? '사람 순서 · 약 '" console.html 1   # 사람 순서는 어림만
 chk '<button id="bFade" type="button">서서히 줄이기<small>3초 · 음악만</small></button>' console.html 1
 chk "g.linearRampToValueAtTime(0.0001, n + FADE_S);" console.html 1   # 음악 마스터만 3초에
-chk "if (FADE.u >= 1) { clearInterval(FADE.iv); FADE.on = false; FADE.u = 0; muted = false; \$('#bMute').onclick(); }" console.html 1   # 끝나면 «음악만 멈춤» 켜짐
+chk "if (FADE.u >= 1) { clearInterval(FADE.iv); FADE.on = false; FADE.u = 0; muted = false; \$('#bMute').onclick(); MUTE_BY = 'fade'; }" console.html 1   # 끝나면 «음악만 멈춤» 켜짐 · [EMG_MUTE_FIX_1219] 줄이기가 켠 멈춤 표시(다음 GO 에 풀림)
 chk "  if (FADE.on) { fadeStop(); muted = false; }   // \[CON_FADE_BTN_1205\]" console.html 1   # 줄이는 중 «음악만 멈춤» = 바로 멈춤
 chk "var PCK_ON = !GUEST && MODE === 'console' && QS.get('pck') === '1';" console.html 1   # 현장 판 · 스위치 꺼진 채
 chk "  if (pckGate()) return;   // \[CON_PRECHECK_1205\]" console.html 1
