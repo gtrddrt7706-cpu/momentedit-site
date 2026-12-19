@@ -8370,6 +8370,9 @@ chk 'GW10M_MEAL_1205' assets/ritual-cue.js 3   # ★346 · 347 · 348 10분 전 
 chk 'GW10M_MEAL_1205' scripts/audit/narr-words.mjs 1   # 346 ~ 348 W2 «자리에 앉아» 허용 한 줄
 chk 'GW10M_MEAL_1205' scripts/audit/open-course.mjs 1
 chk 'GW10M_MEAL_1205' scripts/audit/pv-lead-k3.mjs 2
+chk 'NARR_ENG8_1218' scripts/audit/pv-lead-k3.mjs 1   # ★[NARR_ENG8_1218] CEO 12/15 19:49 ③ 엔진 고른 판 — 299 · 304 · 345 · 349 머리 «잠시 안내 말씀드립니다.» · 316 새 글 · 되돌리면 빨강
+chk 'notice: gw(.잠시 안내 말씀드립니다..)' assets/ritual-cue.js 1
+chk 'NARR_ENG8_1218' assets/ritual-cue.js 3
 # ★[J177_268_NEW_1201] 268 신부 아버님 기본 말투만 새 글(3안) · 다른 갈래 틀 그대로
 chk 'J177_268_NEW_1201' assets/ritual-cue.js 1
 chk "narr-declare-in-friend-bdad'\] = '다음은 성혼선언입니다. 두 사람이 부부가 되었음을, 오늘은 신부 아버님의 목소리로 선언해 주시겠습니다.';" assets/ritual-cue.js 1
@@ -24925,6 +24928,8 @@ nochk "if (_openC && S.digital) cues.push(cue({" assets/ritual-cue.js 0   # ★[
 chk 'CLOSE_C_GO_1122' scripts/splice-close-c-1122.py 1
 chk 'CLOSE_C_GO_1122' docs/rules/나레이션.md 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/close-c-go-1122.mjs >/dev/null 2>&1; _cc=$?; if [ "$_cc" != 0 ]; then echo 'FAIL close-c-go-1122: 온라인 날 폐식 인사(386 ~ 389 · 62 없음 · 송출 종료 자리)가 대표님 11/22 결정과 다릅니다 — node scripts/audit/close-c-go-1122.mjs'; fail=1; else echo 'ok close-c-go-1122'; fi; fi
+chk 'GUHO_SPLICE_1215' scripts/audit/close-c-go-1122.mjs 1   # ★[GUHO_SPLICE_1215] CEO 12/15 20:58 ①: 388 · 389 = 대표님 11/30 고른 4차 판 본문 + 구호 창고 한 판(186#3) · ③ 예외 · 되돌리면 빨강
+chk 'GUHO_SPLICE_1215' assets/audio/narration/_recorded.json 2
 # ★[CLOSE_C_GO_1122 화면 몫 · 2026-11-22 대표님 «추천대로»] 폐식 카메라 인사 2분 걷음 — 40분 셈 몫 0 · 미리보기 글 · AI 상담 지식
 chk 'online: 0 };' assets/ritual-open.js 1
 nochk '온라인 인사까지' order-preview.html 0
