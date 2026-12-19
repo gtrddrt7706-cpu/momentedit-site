@@ -301,8 +301,19 @@ if (process.argv.includes('--state')) {
     await ctx.setOffline(false);
     await pg.evaluate(() => sessionStorage.setItem('me_rpk_reget', '1')); await pg.goto(url(S2)); await pg.waitForTimeout(2500); a = await idle(60000);
     ok(`⑬ ④ 표 두고 새 식순으로 열기 → 저절로 받음(${a.reget}) · ${JSON.stringify(a.s)} · 표 지움`, a.reget === 'get' && !!a.s && a.s.pack === 'ok' && a.mark === null, a);
+    /* ⑥ [RPK_REGET_PART_1220] 같은 식순이어도 팩이 일부만이면 표 두고 열 때 다시 받는다 */
+    await pg.evaluate(() => new Promise((ok) => { const r = indexedDB.open('me_rite_pack'); r.onsuccess = () => { const st = r.result.transaction('f', 'readwrite').objectStore('f'); const q = st.getAllKeys(); q.onsuccess = () => { q.result.filter((k) => /^n\|/.test(k)).slice(0, 3).forEach((k) => st.delete(k)); st.transaction.oncomplete = () => ok(1); }; }; }));
+    await pg.evaluate(() => sessionStorage.setItem('me_rpk_reget', '1')); await pg.goto(url(S2)); await pg.waitForTimeout(2500); a = await idle(60000);
+    ok(`⑬ ⑥ 같은 식순 · 팩 일부(3개 지움) · 표 두고 열기 → 다시 받음(${a.reget}) · ${JSON.stringify(a.s)} [RPK_REGET_PART_1220]`, a.reget === 'part' && !!a.s && a.s.pack === 'ok' && a.s.have === a.s.n, a);
+    await pg.evaluate(() => sessionStorage.setItem('me_rpk_reget', '1')); await pg.goto(url(S2)); await pg.waitForTimeout(2500); a = await idle();
+    ok(`⑬ ⑥ 다 있으면 표 두고 열어도 안 받음(${a.reget})`, a.reget === 'same', a);
     await pg.goto(url(S3)); await pg.waitForTimeout(2500); a = await idle();
     ok(`⑬ ⑤ 표 없이 새 식순 → 안 받음 · ${JSON.stringify(a.s)}`, a.reget === '' && !!a.s && a.s.pack === 'stale' && a.s.warn === true && a.s.line === '팩이 옛 식순', a);
+    /* ⑦ [RPK_SKIP_MISS_1220] 아예 받지 않은 판(관리자 로그인 없음 · RF_SKIP notok) — 팩 칸 «빠짐 ·»에 두 분 목소리 자리마다 «무엇 · 대신 무엇» · 첫 화면 줄(gap)은 그대로 비어 겹침 없음 */
+    const SV = Object.assign(JSON.parse(JSON.stringify(S1)), { guestVoice: 'couple', up: { g0: { id: 'V0' }, g1: { id: 'V1' }, g3: { id: 'V3' } } });
+    await pg.goto(url(SV)); await pg.waitForTimeout(4000); const sk = await pg.evaluate(() => { const r = window.__rpk(); return { miss: r.miss || [], gap: r.gap || [] }; });
+    const want = ['두 분 목소리 · 하객 입장 때 · 나레이션으로 나가요', '두 분 목소리 · 시작 10분 전 · 나레이션으로 나가요', '두 분 목소리 · 시작 1분 전 · 나레이션으로 나가요'];
+    ok(`⑬ ⑦ 받지 않은 판 → 팩 칸 «빠짐 ·» 세 자리 · 첫 화면 gap 줄 0(겹침 없음) — ${sk.miss.filter((t) => /두 분/.test(t)).join(' / ')} [RPK_SKIP_MISS_1220]`, want.every((w) => sk.miss.indexOf(w) > -1) && sk.gap.length === 0, sk);
     ok('⑬ 화면 오류 0', !errs.length, errs.slice(0, 3));
   } finally { await br.close(); srv.close(); }
 }
