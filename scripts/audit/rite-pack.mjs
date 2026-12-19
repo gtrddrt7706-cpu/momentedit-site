@@ -203,8 +203,11 @@ if (process.argv.includes('--ready')) {
 /* ⑪ --day: ★[RPK_DAY_OWN_1219 6-0 23:17] 당일 첫 화면 «꼭» 셋째 줄 «두 분 목소리(· 입장 곡)» — 브라우저로 잰다(흉내 · 관리자 토큰 흉내 · 관리 서버 답 흉내 · 시험 소리)
      ① 두 분 목소리 셋(g0 · g1 · g3) → 셋째 줄 «두 분 목소리» · 받는 동안 «받는 중 n / 3» → 다 받으면 ✓ «이 기기에 있음»(개수 표시는 지금대로 · 6-0 23:17) · 폰 390 · 태블릿 820
      ② 입장 곡(두 분이 올린 곡)도 있으면 이름 «두 분 목소리 · 입장 곡» · ✓ · 폰 390
-     깨 보기: RP_CON=<console.html 사본> 으로 콘솔을 바꿔 띄운다(셋째 줄을 뺀 사본이면 빨강) */
-if (process.argv.includes('--day')) {
+     깨 보기: RP_CON=<console.html 사본> 으로 콘솔을 바꿔 띄운다(셋째 줄을 뺀 사본이면 빨강)
+   ⑫ --gap: ★[RPK_GAP_ROWS_1219 A5] 두 분 목소리 하나(g1 · 시작 10분 전)를 못 받은 판 — rpkGapRows() 가 «두 분 목소리 · 시작 10분 전 · 나레이션으로 나가요» 한 줄을 내고
+     팩 칸 «빠짐 ·» 목록에도 같은 말 · 첫 화면 «시작» → 진행 화면 뒤 «빠진 소리» 알림 없음 · 폰 390 · 태블릿 820 (같은 흉내 · RP_CON 깨 보기 같음) */
+if (process.argv.includes('--day') || process.argv.includes('--gap')) {
+  const GAP = process.argv.includes('--gap');
   const pw = require('playwright');
   const CON = process.env.RP_CON ? path.resolve(process.env.RP_CON) : '';
   const wav = (sec, f, sr = 16000) => { const n = Math.round(sr * sec), b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(6000 * Math.sin(2 * Math.PI * f * i / sr)), 44 + i * 2); return b; };
@@ -216,36 +219,53 @@ if (process.argv.includes('--day')) {
     fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(u)] || 'application/octet-stream' }); r.end(b); }); });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}`;
   const wed = P.addDays(P.today(), 1), VOICE = [{ id: 'V0', key: 'g0', name: 'g0.wav' }, { id: 'V1', key: 'g1', name: 'g1.wav' }, { id: 'V3', key: 'g3', name: 'g3.wav' }];
-  const gasAns = (q, song) => { if (q.fn === 'adminRitualFiles') return { ok: true, wedding: wed, okMap: {}, sup: {}, files: VOICE.concat(song ? [{ key: 'mu', id: FID, name: '입장 음악 · day.wav' }] : []) };
+  const gasAns = (q, song, fail) => { if (fail && q.fn === 'adminRitualFileGet' && (q.args || [])[1] === fail) return { ok: false, error: '시험' };
+    if (q.fn === 'adminRitualFiles') return { ok: true, wedding: wed, okMap: {}, sup: {}, files: VOICE.concat(song ? [{ key: 'mu', id: FID, name: '입장 음악 · day.wav' }] : []) };
     if (q.fn === 'adminRitualFileGet') return { ok: true, id: (q.args || [])[1], mime: 'audio/wav', data: ((q.args || [])[1] === FID ? SONG : VW).toString('base64') }; return { ok: false, error: '시험' }; };
   const S0 = sOf('standard'); S0.names = { groom: '시험신랑', bride: '시험신부' };
   const SV = Object.assign(JSON.parse(JSON.stringify(S0)), { guestVoice: 'couple', up: { g0: { id: 'V0' }, g1: { id: 'V1' }, g3: { id: 'V3' } } });
   const SE = Object.assign(JSON.parse(JSON.stringify(SV)), { entry: 'A', entryVoice: 'nar', mu: { src: 'up', name: 'day', t: '시험 곡', a: '', dur: 60, hook: 40, typed: null, sid: 'x9', fid: FID } });
   const b64 = (S) => encodeURIComponent(Buffer.from(unescape(encodeURIComponent(JSON.stringify(S))), 'binary').toString('base64'));
   const br = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const look = async (W, H, S, song) => {
+  const look = async (W, H, S, song, fail) => {
     const ctx = await br.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true });
     await ctx.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; try { localStorage.setItem('me_admin_token', 'test'); } catch (e) {} });
-    await ctx.route(/script\.google\.com/, (rt) => { const b = JSON.parse(rt.request().postData() || '{}'); setTimeout(() => rt.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ result: gasAns(b, song) }) }).catch(() => {}), b.fn === 'adminRitualFileGet' ? 900 : 0); });   // 파일 받기는 0.9초 — «받는 중»을 볼 틈
+    await ctx.route(/script\.google\.com/, (rt) => { const b = JSON.parse(rt.request().postData() || '{}'); setTimeout(() => rt.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ result: gasAns(b, song, fail) }) }).catch(() => {}), b.fn === 'adminRitualFileGet' ? 900 : 0); });   // 파일 받기는 0.9초 — «받는 중»을 볼 틈
     const pg = await ctx.newPage(), errs = []; pg.on('pageerror', (e) => errs.push(e.message));
     await pg.goto(`${base}/console.html?mode=console&rf=TDAY&S=${b64(S)}`);
     let rows = [], seen = [];
     for (let z = 0; z < 120; z++) { await pg.waitForTimeout(250);
       rows = await pg.evaluate(() => [].map.call(document.querySelectorAll('#dayMust .dln'), (d) => d.getAttribute('data-st') + '|' + d.querySelector('.k').textContent + '|' + ((d.querySelector('.v') || {}).textContent || '')));
-      const o = rows.find((x) => /두 분/.test(x)); if (o && seen[seen.length - 1] !== o) seen.push(o); if (o && /^ok\|/.test(o)) break; }
+      const o = rows.find((x) => /두 분/.test(x)); if (o && seen[seen.length - 1] !== o) seen.push(o); if (o && (/^ok\|/.test(o) || (fail && /^no\|/.test(o)))) break; }
+    let gap = null;
+    if (fail) { await pg.waitForTimeout(1800);   // 팩 칸은 1.5초마다 다시 센다
+      gap = await pg.evaluate(() => ({ rows: window.__rpk().gap || null, miss: window.__rpk().miss || [] }));
+      const toasts = []; await pg.exposeFunction('__gapT', (t) => toasts.push(t));
+      await pg.evaluate(() => { const t = document.getElementById('toast'); if (t) new MutationObserver(() => window.__gapT(t.textContent || '')).observe(t, { childList: true, characterData: true, subtree: true }); });
+      await pg.tap('#dayGo'); await pg.waitForTimeout(500);
+      if (await pg.evaluate(() => { const s = document.getElementById('daySheet'); return !!s && !s.hidden; })) { await pg.tap('#daySheetY'); }
+      await pg.waitForTimeout(2500);
+      gap.run = await pg.evaluate(() => { const r = document.getElementById('run'); return !!r && r.classList.contains('on'); }); gap.toasts = toasts; }
     if (process.env.RP_SHOT) { fs.mkdirSync(path.join(ROOT, 'docs/handoff/shots-rite-pack'), { recursive: true }); await pg.screenshot({ path: path.join(ROOT, 'docs/handoff/shots-rite-pack', `day-own-${song ? 'song-' : ''}${W}.png`) }); }
-    await ctx.close(); return { rows, seen, errs };
+    await ctx.close(); return { rows, seen, errs, gap };
   };
   try {
-    for (const [W, H] of [[390, 844], [820, 1180]]) {
+    if (GAP) for (const [W, H] of [[390, 844], [820, 1180]]) {
+      const g = await look(W, H, SV, false, 'V1'), G = (g.gap && g.gap.rows) || [], want = '두 분 목소리 · 시작 10분 전 · 나레이션으로 나가요';
+      ok(`⑫ ${W} g1 못 받음 → rpkGapRows() 한 줄 «무엇 · 대신 무엇» — ${G.map((r) => r.lab + ' · ' + r.n).join(' / ')}`, G.length === 1 && G[0].k === 'gap-g1' && G[0].lab === '두 분 목소리 · 시작 10분 전' && G[0].n === '나레이션으로 나가요' && G[0].must === false && G[0].ok === false, G);
+      ok(`⑫ ${W} 팩 칸 «빠짐 ·» 목록에도 같은 말`, g.gap.miss.indexOf(want) > -1, g.gap.miss);
+      ok(`⑫ ${W} «시작» → 진행 화면 · 시작 뒤 «빠진 소리» 알림 없음 — 알림 ${JSON.stringify(g.gap.toasts)}`, g.gap.run && !g.gap.toasts.some((t) => /빠진 소리/.test(t)), g.gap);
+      ok(`⑫ ${W} 화면 오류 0`, !g.errs.length, g.errs.slice(0, 3));
+    }
+    if (!GAP) for (const [W, H] of [[390, 844], [820, 1180]]) {
       const v = await look(W, H, SV, false), i = v.rows.findIndex((x) => /두 분/.test(x));
       ok(`⑪ ${W} 두 분 목소리 셋 → «꼭» 셋째 줄 «두 분 목소리» — ${v.rows.join(' / ')}`, i === 2 && /^[a-z]+\|두 분 목소리\|/.test(v.rows[2]) && /^ok\|식순 판\|/.test(v.rows[0]) && /\|예식 팩\|/.test(v.rows[1]), v.rows);
       ok(`⑪ ${W} 받는 동안 «받는 중 n / 3» → 다 받으면 ✓ «이 기기에 있음» — ${v.seen.join(' → ')}`, /^ok\|두 분 목소리\|이 기기에 있음$/.test(v.rows[2] || '') && v.seen.some((x) => /^wait\|두 분 목소리\|받는 중 \d \/ 3$/.test(x)), v.seen);
       ok(`⑪ ${W} 화면 오류 0`, !v.errs.length, v.errs.slice(0, 3));
     }
-    const e = await look(390, 844, SE, true), j = e.rows.findIndex((x) => /두 분/.test(x));
+    if (!GAP) { const e = await look(390, 844, SE, true), j = e.rows.findIndex((x) => /두 분/.test(x));
     ok(`⑪ 390 입장 곡도 있으면 셋째 줄 «두 분 목소리 · 입장 곡» ✓ — ${e.rows.join(' / ')}`, j === 2 && /^ok\|두 분 목소리 · 입장 곡\|이 기기에 있음$/.test(e.rows[2]), { rows: e.rows, seen: e.seen });
-    ok('⑪ 390 입장 곡 판 화면 오류 0', !e.errs.length, e.errs.slice(0, 3));
+    ok('⑪ 390 입장 곡 판 화면 오류 0', !e.errs.length, e.errs.slice(0, 3)); }
   } finally { await br.close(); srv.close(); }
 }
 /* ⑦ --console: 콘솔(스위치 ?rpk=1)에서 네 코스 — 전날 받기 → 다음 날 열자마자 GAS 끊김 → 인터넷 끊김 → «다음»으로 끝까지
@@ -289,7 +309,7 @@ if (process.argv.includes('--console')) {
       await pg.evaluate(() => { window.__stalls = []; window.__srcs = new Set(); });
       const d2 = await pg.evaluate(() => Object.assign(window.__rpk(), { line: document.getElementById('rpkLine').textContent }));
       if (k === 'standard') { await pg.evaluate(() => { const e = document.getElementById('rpkSec'); e.scrollIntoView({ block: 'center' }); }); await pg.waitForTimeout(1700); await pg.screenshot({ path: path.join(SHOT, `pack-offline-before-start-${W}.png`) }); }
-      const shownBefore = await pg.evaluate(() => window.__rpk().miss.length); await pg.click('#go'); await pg.waitForTimeout(900); const g1 = await pg.evaluate(() => ({ started: !document.getElementById('go').offsetParent, shown: window.__rpk().miss.length, toast: (document.getElementById('toast') || {}).textContent || '' })); g1.before = shownBefore;   /* [RPK_ON_1212] «시작» 한 번에 바로 · 빠진 것은 알림 한 줄 */
+      const shownBefore = await pg.evaluate(() => window.__rpk().miss.length); await pg.click('#go'); await pg.waitForTimeout(900); const g1 = await pg.evaluate(() => ({ started: !document.getElementById('go').offsetParent, shown: window.__rpk().miss.length, toast: (document.getElementById('toast') || {}).textContent || '' })); g1.before = shownBefore;   /* [RPK_ON_1212] «시작» 한 번에 바로 · ★[RPK_GAP_ROWS_1219] 빠진 것은 시작 전 줄이 말하고 시작 뒤 알림은 없다(옛 «빠진 소리 N곳» 기대 은퇴) */
       if (!g1.started) { await pg.click('#go'); }
       let last = '', same = 0, end = null; const t0 = Date.now();
       while (Date.now() - t0 < 240000) { await pg.waitForTimeout(200);
@@ -305,7 +325,7 @@ if (process.argv.includes('--console')) {
         ok(`⑦ standard ${W} 비상 곡(사티 · 쇼팽) — 팩에 담겨 끊긴 채 blob 으로 물림 · 첫 곡 열림(${Math.round(e2.dur)}초) [RPK_EMG_1215]`, e2.xs >= 2 && e2.xok >= 2 && e2.songs.length >= 2 && e2.songs.every((x) => x === 'blob:') && e2.dur > 60, JSON.stringify(e2));
         ok(`⑦ standard ${W} 비상 대기 멘트(판 3)도 팩에 담겨 끊긴 채 blob 으로 물림 [EMG_WAIT_PICK3_1219]`, e2.xs >= 3 && e2.xok >= 3 && e2.wait === 'blob:', JSON.stringify({ xs: e2.xs, xok: e2.xok, wait: e2.wait })); }
       if (k === 'family') ok('⑦ family 축가 반주 — 전날 받아 이 기기에 둠 · 다음 날 GAS 가 끊겨도 받아 둠(ok)', d1.saved.indexOf('MR1') > -1 && d2.smr === 'ok', JSON.stringify({ d1: d1.saved, smr2: d2.smr }));
-      ok(`⑦ ${k} ${W} 빠진 목록은 시작 전 팩 칸에 보이고 · «시작» 한 번에 바로 시작(붙잡지 않음) · 알림 «빠진 소리 N곳»`, g1.before > 0 && g1.started && /빠진 소리 \d+곳/.test(g1.toast) && (end || d3.st.cur >= 0), JSON.stringify(g1));
+      ok(`⑦ ${k} ${W} 빠진 목록은 시작 전 팩 칸에 보이고 · «시작» 한 번에 바로 시작(붙잡지 않음) · 시작 뒤 «빠진 소리» 알림 없음 [RPK_GAP_ROWS_1219]`, g1.before > 0 && g1.started && !/빠진 소리/.test(g1.toast) && (end || d3.st.cur >= 0), JSON.stringify(g1));
       ok(`⑦ ${k} ${W} 인터넷 끊긴 채 끝까지 — 소리 멈춤 0 · 나레이션은 모두 blob · 서버 나레이션 받기(GET) 0(판 맞추기 HEAD 는 ⑧⑤ 가 시작 지연 0 으로 잰다)`, !!end && d3.stalls.length === 0 && d3.srcs.every((x) => x === 'blob:') && narrHits === n0, JSON.stringify({ end: !!end, d3, hits: narrHits - n0 }));
       ok(`⑦ ${k} ${W} 페이지 오류 0`, errs.length === 0, errs.slice(0, 3).join(' | '));
       await ctx.setOffline(false); await ctx.close(); }
