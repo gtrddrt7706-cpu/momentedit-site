@@ -26929,7 +26929,7 @@ chk "sr.appendChild(bb); var sp = document.createElement('span'); dayTx(sp, p1\[
 nochk "sr.appendChild(document.createTextNode(p1\[1\] || ''))" console.html 0
 chk 'GAP_SKIP_NAME_1220' scripts/audit/con-gap-day.mjs 2
 # [DAY_DOT_END_1220 · GAP_ENTRY_ONCE_1220 0-D · 6-0 03:12] «·»는 앞 덩이 끝에(줄 첫 글자 «·» 막기) · 입장 곡은 줄 이름에만(con-gap-day ① ④)
-chk 'var P = s.split(/ (·|\\/) /);' console.html 1
+chk 'var P = s.split(/ (·|\\/(?= \\D)) /);' console.html 1
 chk "w.textContent = P\[i\] + (i + 1 < P.length ? ' ' + P\[i + 1\] : '');" console.html 1
 nochk "if (i) el.appendChild(document.createTextNode(' · '));" console.html 0
 chk "_gAdd(r.k === 'gap-entry' ? '' : String(r.lab || '')" console.html 1

@@ -52,7 +52,7 @@ const look = async (W, H, fail, rpk, S, noTok) => {
     const DS = []; [].forEach.call(document.querySelectorAll('#day .dln .k, #day .dln .v, #dayStrip'), (el) => { if (!el.offsetParent) return; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), ch = []; let n; while ((n = tw.nextNode())) for (let i = 0; i < n.data.length; i++) { if (/\s/.test(n.data[i])) continue; const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1); const r = rg.getBoundingClientRect(); if (r.width || r.height) ch.push({ c: n.data[i], t: Math.round(r.top) }); }
       ch.forEach((x, i) => { if ((x.c === '·' || x.c === '/') && i && ch[i - 1].t < x.t - 4) DS.push(el.textContent); }); });   // [DAY_DOT_END_1220] 줄 첫 글자가 «·»인 칸
     const SW = [].filter.call(document.querySelectorAll('#dayStrip .dkw'), (w) => w.offsetParent && w.getClientRects().length > 1).map((w) => w.textContent), st = document.querySelector('#dayStrip');
-    return { must: f('#dayMust'), nice: f('#dayNice'), wrap: W, dkw: document.querySelectorAll('#day .dln .dkw').length, strip: st && !st.hidden ? st.textContent : '', swrap: SW, sdkw: document.querySelectorAll('#dayStrip .dkw').length, dotStart: DS, out: [].filter.call(document.querySelectorAll('#day .dln, #day .dln *'), (x) => x.offsetParent && x.getBoundingClientRect().right > document.documentElement.clientWidth + 1).map((x) => x.className + ':' + (x.textContent || '').slice(0, 20)) }; });
+    return { must: f('#dayMust'), nice: f('#dayNice'), wrap: W, dkw: document.querySelectorAll('#day .dln .dkw').length, strip: st && !st.hidden ? st.textContent : '', swrap: SW, sdkw: document.querySelectorAll('#dayStrip .dkw').length, dotStart: DS, numCut: [].filter.call(document.querySelectorAll('#day .dkw'), (w) => /\d \/$/.test(w.textContent)).map((w) => w.textContent), numRow: [].filter.call(document.querySelectorAll('#day .dln .v, #dayStrip'), (v) => /\d \/ \d/.test(v.textContent)).length, out: [].filter.call(document.querySelectorAll('#day .dln, #day .dln *'), (x) => x.offsetParent && x.getBoundingClientRect().right > document.documentElement.clientWidth + 1).map((x) => x.className + ':' + (x.textContent || '').slice(0, 20)) }; });
   let s = { must: [], nice: [] };
   for (let z = 0; z < 60; z++) { await pg.waitForTimeout(250); s = await rd(); const o = s.must.find((x) => /두 분/.test(x.k)); if (o && (o.st === 'ok' || o.st === 'no')) break; }
   await pg.waitForTimeout(1800); s = await rd();   // 팩 칸 · 첫 화면은 1.5초마다 다시 센다
@@ -67,6 +67,7 @@ try {
     ok(`① ${W} 있으면 좋음 칸엔 같은 일 줄 없음(같은 설명 두 곳 금지)`, !a.s.nice.some((x) => /두 분 목소리|나레이션으로/.test(x.k + x.v)), a.s.nice);
     if (W === 390) ok('① 390 «·» 덩이 안에서 줄이 갈리지 않음 [DAY_DOT_WRAP_1219]', a.s.dkw >= 3 && !a.s.wrap.length, { wrap: a.s.wrap, dkw: a.s.dkw });
     ok(`① ${W} 줄 첫 글자가 «·»인 칸 없음 [DAY_DOT_END_1220]`, !a.s.dotStart.length, a.s.dotStart);
+    ok(`① ${W} 숫자 사이 « / »(배경 음악 n / m 등)는 덩이를 가르지 않음 [3-0 04:05] — 숫자 줄 ${a.s.numRow}개`, a.s.numRow >= 1 && !a.s.numCut.length, { numRow: a.s.numRow, numCut: a.s.numCut });
     ok(`① ${W} 이름 «두 분 목소리» 한 줄 · 줄 높이 120px 안 [DAY_K_MIN_1219]`, !!o && o.kh <= 24 && o.rh <= 120, o);
     { const pk = a.s.must.find((x) => /^예식 팩/.test(x.k)); ok(`① ${W} 이웃 줄 «예식 팩 · 아직 받지 않았어요» 값 한 줄 그대로`, !!pk && pk.vh <= 24 && pk.kh <= 24, pk); }
     ok(`① ${W} 화면 오류 0`, !a.errs.length, a.errs.slice(0, 3));
