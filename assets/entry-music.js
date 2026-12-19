@@ -305,6 +305,8 @@
   function mrSoft(u){ var w=mrWin(u), k=mrSig(St().mu)+'|'+(u.Sg.o||0)+'|'+w.a.toFixed(2)+'|'+w.b.toFixed(2), c=MSOFT[k]; if(c) return c;
     MSOFT={}; c=MSOFT[k]=seg44(u.Sg.buf,u.Sg.o||0,w.a,w.b).then(function(x){ return mrRun('center',x.L,x.R); }).then(function(r){ return {buf:mrBuf(r.L,r.R),o:w.a}; }); c.catch(function(){ delete MSOFT[k]; }); return c; }
   function mrRec(u,kind){ var id=u.k+'-'+kind, c=MREC[id]; if(c) return c; c=MREC[id]=recFetch(id).then(function(b){ return b.arrayBuffer?b.arrayBuffer():b; }).then(decode).then(function(buf){ return {buf:buf,o:0}; }); c.catch(function(){ setTimeout(function(){ if(MREC[id]===c) delete MREC[id]; },60000); }); return c; }
+  /* ★[MR_LATE_SAME_1218] 장면을 누른 그 순간 추천 곡 반주 받기를 곡과 나란히 건다(MREC 에 담아 두면 아래 mrFor 가 같은 약속을 쓴다) · 실패해도 장면은 기다리지 않는다(mrFor 가 모노 · 원곡으로) */
+  function mrPre(u){ try{ var mu=St().mu, v=mrEff(mu); if(!MR_ON||!mu||mu.src!=='rec'||!v||v==='orig'||(u&&!u.rec)) return null; return mrRec({k:mu.k},v).then(function(){ return null; },function(){ return null; }); }catch(x){ return null; } }
   /* 장면(이 순간 전체 듣기)이 쓸 반주 — 없으면 null(원곡 그대로) */
   function mrFor(u){ var mu=St().mu, v=mrEff(mu);   /* [MR_DEF_AI_1214] 안 고르면 기본(추천 곡 반주만 · 올린 곡 모노) */ if(!MR_ON||!u||!u.Sg||!v||v==='orig') return Promise.resolve(null);
     var soft=function(){ return mrSoft(u); };
@@ -704,9 +706,10 @@
   function resumeX(){ var x=PAUSE?PAUSE.x:0, R=LASTRUN; if(PAUSE&&PAUSE.fresh) return x;   /* [IOS_GESTURE_1107] 소리 문이 닫혀 시작 전에 세워 둔 장면은 그 자리(0초 · 음악 먼저)부터 */ if(PAUSE&&R&&R.PL&&R.V0&&R.V0.pieces&&R.V0.pieces.length&&x<R.PL.tv) x=R.PL.tv; return x; }
   function scReset(){ var had=!!(RUN||PEND||PAUSE||ENDED||LASTRUN); scStop(); PAUSE=null; ENDED=false; LASTRUN=null; if(had) scPaint(); }   /* 곡 · 자리 · 목소리가 바뀌면 멈춘 자리도 걷는다 */
   function scPlay(from,whole){ var st=vNow(), u=scSong(); if(!st||!st.src||!(u||recOn())) return; hush(); quietOthers(); scStop(); PAUSE=null; ENDED=false; LASTRUN=null; var id=++RID, key=st.key, txt=st.txt; wake(); PEND=true; pendOn(); scPaint();   /* [ONE_PLAY_1013] whole = 장면이 끝나면 그 순간 다음 줄까지(알약 · 그래프) · 크게 보기는 장면만 */
-    Promise.all([vPrep(st),acReady(),u?u:recSong(St().mu.k)]).then(function(rr){ var s2=rr[2]; return (s2&&s2.rec&&!scCovers(s2,rr[0]))?recSong(s2.k,true).then(function(f){ rr[2]=f; return rr; }):rr; })   /* [REC_CLIP_1013] 짧은 판이 이 장면을 다 못 담으면 곡 전체 */
-    .then(function(rr){ if(id!==RID) return rr; return ctxRun(AC).then(function(){ return rr; }); })
-    .then(function(rr){ if(id!==RID||!rr) return rr; return mrFor(rr[2]).then(function(m){ rr.mr=m; return rr; },function(){ return rr; }); })   /* ★[MR_CHIPS_1129] 멘트 아래 반주(가사 빼고 · 잔잔하게) — 못 구하면 원곡 그대로 */   /* [IOS_GESTURE_1107 ③] 다 오면 그때 소리 엔진을 다시 깨워 본다(잠깐) */
+    var mrP=mrPre(u);   /* ★[MR_LATE_SAME_1218 COO 12/18 21:28 «반주 늦음 = 곡 늦음과 같은 길»] 추천 곡 반주(<곡>-ai · -soft)를 곡과 함께(나란히) 받기 시작한다 — 종전은 곡이 온 뒤에야 반주를 받기 시작해 늦음이 두 번 겹쳤다 */
+    Promise.all([vPrep(st),acReady(),u?u:recSong(St().mu.k),mrP]).then(function(rr){ var s2=rr[2]; return (s2&&s2.rec&&!scCovers(s2,rr[0]))?recSong(s2.k,true).then(function(f){ rr[2]=f; return rr; }):rr; })   /* [REC_CLIP_1013] 짧은 판이 이 장면을 다 못 담으면 곡 전체 */
+    .then(function(rr){ if(id!==RID||!rr) return rr; return mrFor(rr[2]).then(function(m){ rr.mr=m; return rr; },function(){ return rr; }); })
+    .then(function(rr){ if(id!==RID) return rr; return ctxRun(AC).then(function(){ return rr; }); })   /* ★[MR_LATE_SAME_1218] 소리 엔진 깨우기는 반주까지 다 온 뒤(마지막 도착) — 반주가 늦어도 곡이 늦을 때와 같이 «다 오면 깨워 보고 · 안 깨면 한 번 더 누르면» */   /* ★[MR_CHIPS_1129] 멘트 아래 반주(가사 빼고 · 잔잔하게) — 못 구하면 원곡 그대로 */   /* [IOS_GESTURE_1107 ③] 다 오면 그때 소리 엔진을 다시 깨워 본다(잠깐) */
     .then(function(rr){ if(id!==RID) return; var V0=rr[0], a=AC, so=rr[2], Sg=so.Sg, H=hookNow(so), PL=plan(V0,Sg,H,so); from=clamp(from||0,0,Math.max(0,PL.tend-0.2)); PEND=false; pendOff();
       if(a.state!=='running'){ LASTRUN={V0:V0,PL:PL,key:key,txt:txt,Sg:Sg,hk:H}; PAUSE={x:from,whole:!!whole,fresh:true}; ENDED=false; scPaint(); toast('한 번 더 누르면 들려요'); return; }   /* ★[IOS_GESTURE_1107] 시계가 선 채로 «멈춤»을 띄우지 않는다 — 시작 전 자리에 세워 «이어 듣기» · 다음 탭이 그 자리에서 깨운다 */   /* [REC_SONG_1012] 추천 곡이 아직이면 받으면서 준비한다(준비하는 중) */
       var t0=a.currentTime+ES.PRE_ROLL, R={id:id,V0:V0,PL:PL,from:from,t0:t0,nodes:[],gains:[],key:key,txt:txt,Sg:Sg,hk:H,whole:!!whole}, out=outNode();   /* [PRE_ROLL_1013] 누르고 0.3초 뒤(종전 0.15초 · 씹힘 방지) */
