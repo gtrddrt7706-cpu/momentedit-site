@@ -26866,3 +26866,15 @@ chk "toast('이어서 · 다음은 GO 로');" console.html 1
 # [STALL_TXT_HOLD_1219 3-0 · 0-E 23:22] 멈춘 줄 안내 — 뒤로가 2초 길게 누르기가 되어 «[뒤로]를 길게 누른 뒤»
 chk '연결을 확인하고 \[뒤로\]를 길게 누른 뒤 다시 누르면 이 줄을 처음부터 내보내요' console.html 1
 nochk '연결을 확인하고 \[뒤로\] 뒤 다시 누르면' console.html 0
+# [BIG_NAME_1219 C1 · 2-0 #3 · 6-3 #7 · 6-0 2-1] 진행자 큰 단추 — 첫 줄 = 나갈 장면 이름 20px · 파랑 = «기다리는 중 · m:ss 뒤 저절로» + «급하면 눌러 지금 내보내기» · 높이 종전 그대로 (실행 검사 con-big-name)
+chk '^function mainSet(main, verb, name, note, wait, n1)' console.html 1
+chk ".main.nm .mn{order:-1;display:block;font-size:20px;" console.html 1
+chk "mainSet(main, waitTxt(n1), n1.name, '급하면 눌러 지금 내보내기', true, n1);" console.html 2
+chk "  mainCd();   // \[BIG_NAME_1219\]" console.html 1
+chk "n1.fire === 'chain' && progS && progT && " console.html 1
+nochk "main.innerHTML = '지금 바로 → <small>'" console.html 0
+# [VOL_LOCK_1219 C2 · 6-3 #3 · 2-0 #5 · 0-D S8] 음악 밀대 — 펼칠 때만(8초 뒤 닫힘) · dB 눈금 · «기본» 눈금 · 이 기기 12시간 값 유지 (실행 검사 con-vol-lock)
+chk '<div id="volBox" hidden>' console.html 1
+chk "el.value = String(sv != null ? sv : v);" console.html 1
+chk "VOLT = setTimeout(function(){ volOpen(false); }, 8000);" console.html 1
+chk "return (!GUEST && MODE === 'console' && rf) ? 'me_con_vol_' + rf : '';" console.html 1
