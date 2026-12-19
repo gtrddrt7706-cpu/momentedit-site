@@ -1,6 +1,6 @@
 # [PR_FIVE_CHECK_1214] 병합 창구가 PR 마다 손으로 보던 «다섯 점검»을 예약 실행으로 (총회 3번 · CEO 12/14 13:40 ⑤ · 4-1)
 #   ① 충돌  ② guard(머리 커밋)  ③ main 보다 뒤처진 커밋 수  ④ 지운 파일 · 바뀐 파일 수  ⑤ 나레이션 PR 이면 «0-D 확인:» 줄 · 옛 판(past/) 수
-#   + 멈춤 표시(제목 «[멈춤 …]» 대괄호 · hold 라벨 · [PR_FIVE_HOLD_TAG_1219]) · ready 라벨(3-0 12/14 정리 [PR_LABEL_RULE_1214] · 머리 바뀐 뒤 남은 ready 도 짚음)을 판단 보조에 쓴다.
+#   + 멈춤 표시(제목 «[멈춤 · 보류 · hold …]» 대괄호 · hold 라벨 · [PR_FIVE_HOLD_TAG_1219]) · ready 라벨(3-0 12/14 정리 [PR_LABEL_RULE_1214] · 머리 바뀐 뒤 남은 ready 도 짚음)을 판단 보조에 쓴다.
 #   결과는 PR 머리 커밋의 상태(«PR 다섯 점검» 한 줄 · 메일 안 감)와 실행 요약 표에 남긴다 — [PR_FIVE_QUIET_1215] 댓글은 쓰지 않는다(CEO 12/15 21:28 «댓글 끄기» · 대표님 메일)
 #   — 병합 · 라벨 바꾸기 · 닫기는 하지 않는다(판단은 사람 · 병합 창구).
 #   3-1 · 0-D «통과»는 사람 검토라 여기서 대신 판정하지 않는다(⑤는 «줄이 있나»만 본다).
@@ -65,7 +65,7 @@ jobs:
               const head = full.head.sha;
               const labels = (full.labels || []).map(l => l.name);
               const labelKey = labels.filter(l => l === 'hold' || l === 'ready').sort().join(',');
-              const hold = /\[\s*멈춤/.test(full.title) || labels.includes('hold');   // [PR_FIVE_HOLD_TAG_1219] 제목의 «[멈춤 …]» 대괄호 표시만 · 기능 이름 속 «멈춤»(#2121 «음악만 멈춤»)은 멈춤 아님(4-2 19:39 · COO 21:07) · 검사 scripts/audit/pr-five-hold.mjs
+              const hold = /\[\s*(멈춤|보류|hold)/i.test(full.title) || labels.includes('hold');   // [PR_FIVE_HOLD_TAG_1219] 제목의 «[멈춤 …]» · «[보류 …]» · «[hold …]» 대괄호 표시만(3-1 12/19 21:15 권함 · #2112 «[hold]» 라벨 없음) · 기능 이름 속 «멈춤»(#2121 «음악만 멈춤»)은 멈춤 아님(4-2 19:39 · COO 21:07) · 검사 scripts/audit/pr-five-hold.mjs
               // [PR_FIVE_QUIET_1215] 지난 값은 머리 커밋의 «PR 다섯 점검» 상태 설명에서 읽는다(댓글 없음)
               let meta = null;
               try {
