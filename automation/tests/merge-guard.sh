@@ -1403,7 +1403,7 @@ chk 'OPEN_TIMING' index.html 1
 chk '2027년 하반기 오픈을 예상하며(오픈일 미정)' index.html 2   # [J48_OPEN_TBD_1129 대표님 11/29 «오픈일 미정 · 내년 하반기 정도»] 옛 [H4_02 · B3_Q01 2026-11-06] 오픈 시점 = 사장님 지시 «2027년 4월»(종전 «하반기» · 홈 · 일반 KB · 즉답 함께) · 소개 섹션 한 줄은 그대로 지킨다
 nochk '2027년 하반기 정식 오픈' api/_kb.js
 nochk '2027년 하반기 정식 오픈' assets/advisor-kb.js
-chk '도로명 주소는 확정되면 안내드립니다' index.html 1
+nochk '도로명 주소는 확정되면 안내드립니다' index.html   # [VENUE_TBD_1218] 은퇴 · 대표님 12/18 23:34 «장소는 계약을 안 했어»
 # ★[HONOR_BASIS 2026-09-06 사용자 답변 "계약기준"] 「2027 상반기 한정」이 「2027년 하반기 오픈」과
 #   어긋나 보였다(하반기에 여는데 상반기 한정이면 예식을 못 한다). 기준이 «계약»임을 한 단어로 밝힌다.
 #   ★「계약」을 빼면 예식일 기준으로 읽혀 다시 모순이 된다.
@@ -8370,6 +8370,9 @@ chk 'GW10M_MEAL_1205' assets/ritual-cue.js 3   # ★346 · 347 · 348 10분 전 
 chk 'GW10M_MEAL_1205' scripts/audit/narr-words.mjs 1   # 346 ~ 348 W2 «자리에 앉아» 허용 한 줄
 chk 'GW10M_MEAL_1205' scripts/audit/open-course.mjs 1
 chk 'GW10M_MEAL_1205' scripts/audit/pv-lead-k3.mjs 2
+chk 'NARR_ENG8_1218' scripts/audit/pv-lead-k3.mjs 1   # ★[NARR_ENG8_1218] CEO 12/15 19:49 ③ 엔진 고른 판 — 299 · 304 · 345 · 349 머리 «잠시 안내 말씀드립니다.» · 316 새 글 · 되돌리면 빨강
+chk 'notice: gw(.잠시 안내 말씀드립니다..)' assets/ritual-cue.js 1
+chk 'NARR_ENG8_1218' assets/ritual-cue.js 3
 # ★[J177_268_NEW_1201] 268 신부 아버님 기본 말투만 새 글(3안) · 다른 갈래 틀 그대로
 chk 'J177_268_NEW_1201' assets/ritual-cue.js 1
 chk "narr-declare-in-friend-bdad'\] = '다음은 성혼선언입니다. 두 사람이 부부가 되었음을, 오늘은 신부 아버님의 목소리로 선언해 주시겠습니다.';" assets/ritual-cue.js 1
@@ -12580,9 +12583,11 @@ chk 'FORM_ONE' form.html 1
 #   ★그런데 AI 지식 2곳만 그 결정을 못 따라갔다 — 「가격대는 상담에서」로 답하고 사람에게 넘겼다(escalate).
 #   고객은 FAQ 에서 숫자를 읽은 직후 챗봇에서 「모른다」를 들었다. 그래서 같은 헤지로 맞췄다.
 #   ★'식대'는 여전히 없는 개념이다 — 금액을 붙이면 안 된다(ai-live-sim-ci N6 의 forbid 가 잰다).
-chk '2.5~4만' api/_kb.js 1
-chk '2.5~4만' assets/advisor-kb.js 1
-chk '2.5~4만' index.html 5   # FAQ 02 박스·FAQ 08 본문·JSON-LD 2곳·FAQ_DINE_BAND 주석 — 하나라도 빠지면 화면끼리 어긋난다
+# ★은퇴 [DINE_TBD_1219 2026-12-19 CEO 23:36 · COO 01:10] 장소 계약 전이라 인근 식당 밴드는 근거가 없다 — 화면 · JSON-LD · 칩 · KB 에서 숫자를 걷었다(장소 확정 뒤 새 식당으로 다시 잰다)
+nochk '35명이면 약 90~140만' api/_kb.js
+nochk '1인 2.5~4만 원대가 가장 많아' assets/advisor-kb.js
+nochk '하객 35명 기준 약 90~140만' index.html
+nochk '인근 식당 기준 35명 약 90~140만' index.html
 nochk '가격대·메뉴는 식당마다 달라 단정하지 않는다' api/_kb.js
 nochk '구체적인 메뉴와 가격대는 상담에서 함께 정리해 드립니다' assets/advisor-kb.js
 chk 'function guideToken' guide.html 1
@@ -12606,7 +12611,7 @@ if command -v node >/dev/null 2>&1; then
 #   요일 교정·이메일 제거) · 에스컬레이션. fetch 만 가짜로 두면 그 전부를 브라우저 없이 잴 수 있다.
 #   ★모델이 «실제로 무슨 말을 하는지»는 여기서 안 잰다 — 그건 ai-live-sim-ci.js 몫이다(운영 서버 필요).
 chk 'ADVISOR_SIM' scripts/audit/advisor-sim.mjs 1
-chk 'FAQ_DINE_BAND' scripts/audit/advisor-sim.mjs 1   # 화면이 공개한 식사 가격대가 «실제로 모델에 가는가»를 잰다
+chk 'DINE_TBD_1219' scripts/audit/advisor-sim.mjs 1   # [DINE_TBD_1219] 옛 FAQ_DINE_BAND «가격대가 모델에 간다»를 «인근 식당 숫자가 모델에 안 간다»로 바꿈
 if command -v node >/dev/null 2>&1; then
   node scripts/audit/advisor-sim.mjs >/dev/null 2>&1; _adv=$?
   if [ "$_adv" != "0" ]; then echo "FAIL advisor-sim(exit $_adv): 챗봇 가드레일·후처리 — node scripts/audit/advisor-sim.mjs"; fail=1
@@ -13958,7 +13963,7 @@ chk 'HOLD_DATE_KEEP' mypage.html 1
 chk "white-space:nowrap\">'+escapeHtml(_dw\[2\])+' · '+escapeHtml(slotTxt)" mypage.html 1
 chk 'PLACE_NO_DOT' mypage.html 3
 nochk '전용 주차 가능 · 정확한 위치는' mypage.html
-chk 'white-space:nowrap">약 15분 · 전용 주차 가능</span> <span class="ln-bal">정확한 위치는' mypage.html 2
+nochk 'white-space:nowrap">약 15분 · 전용 주차 가능</span> <span class="ln-bal">정확한 위치는' mypage.html   # [VENUE_TBD_1218] 은퇴 · 대표님 12/18 23:34 «장소는 계약을 안 했어»
 chk 'SNAP_TRUST_FLOW' mypage.html 1
 chk '정식 계약은 <b>촬영 전</b> 마이페이지로 보내드리는' mypage.html 1
 chk 'CANCEL_PANEL_NEAR' mypage.html 2
@@ -16059,6 +16064,13 @@ chk "    'bridge-b11-song-light': 1 };" assets/ritual-cue.js 1   # RETIRED — �
 nochk "_more.push('bridge-b11-song-light')" assets/ritual-cue.js
 nochk "\['N21-i', '이음말 · 엄숙한 순간 → 축가'" scripts/build-dubbing-script.mjs
 chk "if (slugB === 'bridge-b3-clap-thanks' && !_declStay && !declNarr(S)) { _more.push('bridge-b9-declare-seat-end');" assets/ritual-cue.js 1   # [DECL_ENGINE_1205] 나레이션 판은 자리로 없음 · ★[DECL_TITLE_1031] 글자 추측(아버 · 어머) 대신 «첫 덕담도 이어서» 답 · 안 고름은 자리로 + GO   # [COMBO_171_1030 C02] 다음이 덕담이어도 다른 분이 선언했으면 255
+chk 'B3_OFF_1219' assets/ritual-cue.js 2   # [B3_OFF_1219] 대표님 12/19 «111 정말 고맙습니다 = 빼기» · 선언 박수 뒤 111 을 식순에서 뺐다(RETIRED · 소리 파일 그대로) · 되살리지 말 것
+chk "if (slugB \&\& slugB !== 'bridge-b3-clap-thanks') _bl.push" assets/ritual-cue.js 1   # [B3_OFF_1219]
+chk 'B3_OFF_1219' scripts/audit/open-course.mjs 3
+chk 'B3_OFF_1219' scripts/audit/combo-171.mjs 1
+chk 'B3_OFF_1219' scripts/audit/decl-title.mjs 1
+chk 'B3_OFF_1219' scripts/audit/meaning-r1.mjs 1
+chk 'B3_OFF_1219' scripts/audit/narr-go-1122.mjs 1
 chk "=== 'narr-welcome-in-ex2')) _more.push('bridge-b8-face-guests');" assets/ritual-cue.js 1   # ★[REVIEW26_1023 검토 150] «향해 서» 있으면 244 빼기 · [SEAM_WORD_1107 b] 208 도 뺀다
 chk "if (bc.k === 'song' && bn.k === 'tribute' && !BRIDGE_OPEN.test(_nxT) && !(O.narExCue && bn.slug && O.narExCue(S, bn.slug) === 'narr-tribute-name-ex6')) _more.push('bridge-b12-tribute-calm');" assets/ritual-cue.js 1   # ★[REVIEW26_1023 검토 150] 옛 핀 «!BRIDGE_OPEN.test(_nxT)) _more.push('bri»
 chk "&& (bn.k === 'song' || !CLAP_ASK.test(_nxT))) _more.push('bridge-b10-speech-clap');" assets/ritual-cue.js 1   # [B2_FIX_NA_35 2026-11-06] 축사 → 축가는 여는 말이 박수를 청해도 246 · 그 밖은 종전 ⑤
@@ -18244,8 +18256,8 @@ if command -v node >/dev/null 2>&1; then node scripts/audit/err-pages.mjs >/dev/
 #   카톡 단추 카드는 늘 나오므로 «아래에서 디렉터와 이어서 상담하실 수 있어요»(늘 참)로
 nochk "'디렉터가 직접 안내해 드릴게요') + ' (코드 '" assets/advisor-widget.js
 nochk "' · 디렉터가 직접 안내해 드릴게요 (코드 '" index.html
-chk '아래에서 디렉터와 이어서 상담하실 수 있어요' assets/advisor-widget.js 2
-chk '아래에서 디렉터와 이어서 상담하실 수 있어요' index.html 2
+nochk '아래에서 디렉터와 이어서 상담하실 수 있어요' assets/advisor-widget.js   # [ADVISOR_RETRY_1218] 은퇴 · 대표님 23:36 ㋮ 실패 글 «잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?»
+nochk '아래에서 디렉터와 이어서 상담하실 수 있어요' index.html   # [ADVISOR_RETRY_1218] 은퇴
 # ★★[ERR_CODE_MYPAGE 2026-10-07 사장님 «다른 부분들도 스크린샷으로 혹은 고객이 오류 코드 등을 알려 주면 관리자가 어떤 문제인지 알 수 있게 · 전부 개선»]
 #   마이페이지 실패 문구 = 원인 한 줄 + «(코드 X#)»(글자 = 자리 · 숫자 = 무슨 일 · assets/err-codes.js 와 같은 뜻) · 보내기 한 벌(_post)이 늦음 5 · 끊김 6 · 깨진 답 7 을 가른다
 #   F1 까닭 없는 getMyState 실패에 로그아웃 · 초안 삭제하던 결함 · F5 저장 실패 판 · F6 거짓 «다른 기기에서 먼저 저장됐어요» · F7 빌더 중계 까닭 · F10 다이닝 AI 영문 기술어 · F11 카드 승인 확인
@@ -18599,13 +18611,13 @@ chk 'SHARE_COPY_FAIL' index.html 1
 chk 'TOAST_WIDTH' index.html 1
 chk 'width: max-content;' index.html 1
 chk 'function codeHtml(t)' index.html 1
-chk 'ERR_N_HONEST' index.html 3
+chk 'ERR_N_HONEST' index.html 2   # [AI_SCREEN_OFF_1219] 쓰는 곳 0 이던 AI_SCREEN 정의(이 표식 한 자리)를 걷어 3→2
 chk 'SHARE_COPY_FAIL' assets/advisor-widget.js 2
 chk 'var shareFail = function ()' assets/advisor-widget.js 1
 nochk 'navigator.clipboard.writeText(data.url).then(shareCopied).catch(function () {});' assets/advisor-widget.js
 chk 'function codeHtml(t)' assets/advisor-widget.js 1
 chk 'HANDOFF_ECODE' assets/advisor-widget.js 1
-chk 'ERR_N_HONEST' assets/advisor-widget.js 4
+chk 'ERR_N_HONEST' assets/advisor-widget.js 3   # [AI_SCREEN_OFF_1219] 같은 까닭 4→3
 chk 'ERR_N_HONEST' shared/hydrate.js 1
 chk 'ERR_CODE_GLUE' shared/hydrate.js 1
 chk 'PV_IMG_CODE' preview.html 1
@@ -19604,7 +19616,7 @@ chk '}catch(e){} _mpAcctSweep(); return _kp>0; }' mypage.html 1   # [RELOGIN_KEE
 chk "window.MEAdvisor.reset();" mypage.html 1
 chk 'C2_ADV_RESET' assets/advisor-widget.js 8
 chk 'reset: reset,' assets/advisor-widget.js 1
-chk 'if (g !== advGen) return;' assets/advisor-widget.js 6
+chk 'if (g !== advGen) return;' assets/advisor-widget.js 4   # [SCHED_FAIL_ONE_1219] 일정 길도 then · catch 두 자리(마지막 .then 빠짐) · [ADVISOR_RETRY_1218] 상담 길의 마지막 .then 이 빠지고 then · catch 두 자리에서 세대를 본다(sending 풀기는 그 안에서)
 chk 'C2_LOADBAR_SWEEP' mypage.html 3
 chk "if(viewId==='loginView'||viewId==='forgotView'||viewId==='resetView') _mpBarsSweep();" mypage.html 1
 # [C2_LAYER_INERT] C2-5 겹창 · 판 · 서명판 · 내 내역 · 가족·친구 스냅이 떠 있는 동안 뒤 페이지 inert(스냅 기획 keep 규칙) — 본문(main)을 통째로 막지 않는다(그 안의 확인 판이 눌리지 않았다)
@@ -23356,7 +23368,7 @@ nochk '그 첫 장면에도' index.html
 chk 'B2_HOME_12' index.html 1
 nochk '캡처가 아니라 실제로 움직이는 도구' index.html
 chk 'B2_HOME_20' index.html 1
-chk 'B2_HOME_20' assets/advisor-kb.js 1
+nochk '메뉴는 마이페이지의 예식 후 식사에서 식당별로' assets/advisor-kb.js   # [DINE_TBD_1219 · 3-1 01:08] B2_HOME_20 이 지키던 칩 메뉴 꼬리를 걷어 은퇴(장소 확정 뒤 되살릴 때 다시 건다)
 nochk '다이닝 찾기에서' index.html
 nochk '다이닝 찾기에서' assets/advisor-kb.js
 nochk '마이페이지 다이닝 단계' api/_kb.js
@@ -23933,7 +23945,7 @@ nochk 'hydrate.js?v=20261106a' i-family/family-06.html    # [검토 C] 새 토�
 nochk 'hydrate.js?v=20261106a' i-family/family-07.html    # [검토 C] 새 토큰(ENTRY_TIME_1106)을 아는 hydrate 판을 받게
 nochk 'hydrate.js?v=20261106a' i-family/family-08.html    # [검토 C] 새 토큰(ENTRY_TIME_1106)을 아는 hydrate 판을 받게
 # ★★[H4_HOME 2026-11-06 홈 4차 H02 ~ H22 · 대본 판정] 홈 · FAQ · 즉답 · AI 지식을 같은 말로 — 되돌리면 빨강
-chk '2027년 하반기 오픈 예상 · 도로명 주소는 확정되면 안내드립니다' index.html 1   # [H4_02 · J48_OPEN_TBD_1129] 주소 괄호(보이는 글 · aria 같은 줄)
+nochk '2027년 하반기 오픈 예상 · 도로명 주소는 확정되면 안내드립니다' index.html   # [VENUE_TBD_1218] 은퇴 · 대표님 12/18 23:34 «장소는 계약을 안 했어»
 nochk '정식 오픈을 앞두고' index.html                                             # [H4_02] 날짜 확정처럼 읽힌다
 chk '준비부터 촬영·예식·정리까지 140분입니다. 본식과 단체 사진은 합쳐 40분입니다.' index.html 1   # [H4_03] 표 리드
 chk '촬영 55분(두 공간·이동 포함)과 입장 준비 5분입니다.' index.html 1         # [H4_03 · H4_SNAP] 단독 스냅
@@ -24922,6 +24934,8 @@ nochk "if (_openC && S.digital) cues.push(cue({" assets/ritual-cue.js 0   # ★[
 chk 'CLOSE_C_GO_1122' scripts/splice-close-c-1122.py 1
 chk 'CLOSE_C_GO_1122' docs/rules/나레이션.md 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/close-c-go-1122.mjs >/dev/null 2>&1; _cc=$?; if [ "$_cc" != 0 ]; then echo 'FAIL close-c-go-1122: 온라인 날 폐식 인사(386 ~ 389 · 62 없음 · 송출 종료 자리)가 대표님 11/22 결정과 다릅니다 — node scripts/audit/close-c-go-1122.mjs'; fail=1; else echo 'ok close-c-go-1122'; fi; fi
+chk 'GUHO_SPLICE_1215' scripts/audit/close-c-go-1122.mjs 1   # ★[GUHO_SPLICE_1215] CEO 12/15 20:58 ①: 388 · 389 = 대표님 11/30 고른 4차 판 본문 + 구호 창고 한 판(186#3) · ③ 예외 · 되돌리면 빨강
+chk 'GUHO_SPLICE_1215' assets/audio/narration/_recorded.json 2
 # ★[CLOSE_C_GO_1122 화면 몫 · 2026-11-22 대표님 «추천대로»] 폐식 카메라 인사 2분 걷음 — 40분 셈 몫 0 · 미리보기 글 · AI 상담 지식
 chk 'online: 0 };' assets/ritual-open.js 1
 nochk '온라인 인사까지' order-preview.html 0
@@ -25572,7 +25586,7 @@ nochk '<p>AI 성우 나레이션과 대본 가이드로' index.html
 chk '.terms-value a\[href\*="pf.kakao.com"\]::before' index.html 1          # R1-07 누름 44(보이지 않는 영역 · 줄 높이 그대로)
 chk '착용&nbsp;1벌&nbsp;포함' index.html 1                                      # R1-10 외톨이 낱말 · 줄 앞 «·» 셋
 chk '평일 150,000원)&nbsp;· <strong>중도금 40%' index.html 1
-chk '식당&#8288;·&#8288;인원에 따라' index.html 1
+nochk '하객 35명 기준 약 90~140만 원</strong>, 가벼운 곳은' index.html   # [DINE_TBD_1219] 옛 R1 «식당&#8288;·&#8288;인원에 따라» 줄이 든 가격 문장을 걷어 은퇴
 chk '원&#8288;·주말&nbsp;330만' index.html 1
 # ★★[SONG_MR_1130 2026-11-30 6-0 명세 J-1129-126 ③-2a · 1-0 값] 당일 콘솔 축가 반주(MR) — 스위치 ?smr=1 로만(꺼짐 = 지금 화면 · 소리) · 목록 key 'mr'(스튜디오 확인 ✓ 먼저 → 가장 새 파일) · −16 LUFS · 정점 −1 dBFS 이득만(자르기 · 페이드 · 다듬기 없음) ·
 #   축가 사람 구간 첫 GO = MR 시작(저절로 틀지 않음) · 틀고 있으면 멈춤 · «MR 처음부터» · 끝 · 멈춘 뒤 GO = 축가 마무리 · 파일 없음 «MR 없음 · 넘기기» · 전체 정지 · 뒤로 = 거둠 · 음악만 멈춤 = 마스터 아래 — 동작은 console-smr-1130 이 잰다(브라우저 · CI 칸 i)
@@ -25931,7 +25945,7 @@ nochk "'계약완료':'계약서 서명'," mypage.html
 # [PLACE_SUB_BLOCK_1205] 상담 장소 덧줄(교통 · 위치)은 주소 아래 줄 — 1280 에서 주소 옆에 붙지 않게
 chk 'PLACE_SUB_BLOCK_1205' mypage.html 2
 chk '.vg-sub-line{display:block}' mypage.html 1
-chk 'var PLACE_SUB = .<span class="vg-sub vg-sub-line">' mypage.html 1
+nochk 'var PLACE_SUB = .<span class="vg-sub vg-sub-line">' mypage.html   # [VENUE_TBD_1218] 은퇴 · 대표님 12/18 23:34 «장소는 계약을 안 했어»
 # [DEP_ACCT_PICKED_1205] 시간선택완료 · 입금 확인 전 상담 카드 = 입금 계좌 칸(계약금 카드와 같은 _acctBox) · 계좌는 서버(일정 화면과 같은 CONFIG.ACCOUNT)
 chk 'DEP_ACCT_PICKED_1205' mypage.html 1
 chk "_dep.account) ? _acctBox(_dep.account, _dep.holder, '입금 계좌', '') : '');" mypage.html 1
@@ -26608,8 +26622,59 @@ chk 'ADVISOR_HANDOFF_LIST_1218' assets/advisor-kb.js 1
 chk 'ADVISOR_HANDOFF_LIST_1218' inquiry.html 1
 chk 'ADVISOR_HANDOFF_LIST_1218' assets/advisor-widget.js 1
 chk 'ADVISOR_HANDOFF_LIST_1218' scripts/audit/kb-cross-truth.mjs 4
-chk '도로명 주소는 아직 정해지지 않았어요. 정해지면 사이트에 안내드려요. 주차는 전용 주차 2대 · 인근 공영주차장 5분 거리예요.' assets/advisor-kb.js 1   # [ADVISOR_A3_HOME_1218] CEO 22:50
-chk "text = '잠시 후 다시 물어봐 주세요.';" api/advisor.js 1
+nochk '도로명 주소는 아직 정해지지 않았어요. 정해지면 사이트에 안내드려요. 주차는 전용 주차 2대 · 인근 공영주차장 5분 거리예요.' assets/advisor-kb.js   # [VENUE_TBD_1218] 은퇴 · 대표님 12/18 23:34 «장소는 계약을 안 했어»
+nochk "text = '잠시 후 다시 물어봐 주세요.';" api/advisor.js   # [ADVISOR_RETRY_1218] 은퇴 · 빈 답 = 기술 실패 글
+# ★[ADVISOR_RETRY_1218 대표님 23:36 ㋮ · CEO 23:37] 기술 실패(빈 답 · 오류 · 끊김) = 손님 모르게 한 번 더 → 그래도 실패면 한 글(카톡 줄 없음 · 코드는 끝에 [ERR_CODES])
+chk "text = '잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?';" api/advisor.js 1
+chk "var AI_RETRY_MSG='잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?';" index.html 1
+chk "var AI_RETRY_MSG = '잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?';" assets/advisor-widget.js 1
+chk 'if(tries<2 && aiRetry(' index.html 2
+chk 'if (tries < 2 && aiRetry(' assets/advisor-widget.js 2
+# CEO 23:56 마지막 실패 = ㋮ 글 그대로 · 코드는 콘솔 · 서버 기록만 · 카드 X
+chk "addMsg(AI_RETRY_MSG,'bot');" index.html 1
+chk 'tries<2?30000:15000' index.html 1   # CEO 00:01 두 번째 시도 15초
+chk 'if(res.ok && j.reply && !j.retryable){' index.html 1   # 3-1 00:18 빈 답(retryable)은 몇 번째든 성공 길 아님 · 카드 · 대화 기록에 실패 글 없음
+chk 'if (res.ok && j.reply && !j.retryable) {' assets/advisor-widget.js 2   # [SCHED_FAIL_ONE_1219] 일정 길도 같은 성공 조건
+# ★[SCHED_FAIL_ONE_1219 COO 00:38 · CEO 23:56] 위젯 일정 질문 길도 실패 = ㋮ 글 그대로 · 코드 콘솔만 · 카드 0 · 한 번 더(두 번째 15초) · 점유 모름은 서버 글만
+chk "addMsg(AI_RETRY_MSG, 'bot');" assets/advisor-widget.js 2
+chk 'sTries < 2 ? 30000 : 15000' assets/advisor-widget.js 1
+chk 'if (sTries < 2 && aiRetry(' assets/advisor-widget.js 2
+nochk "'잠시 뒤 다시 물어봐 주세요') + ' (코드 '" assets/advisor-widget.js
+nochk "(j.availWhy === 'unset' ? 'A3' : 'A4') + ')'" assets/advisor-widget.js
+chk 'SCHED_FAIL_ONE_1219' scripts/audit/err-pages.mjs 2
+# ★[SERVICE_UNKNOWN_1219 CEO 00:40] 지식에 없는 서비스(드론 촬영 등 · 대리운전은 12/19 OUTSIDE_DECLINE 거절 한 줄로 옮김)는 해 드린다 · 안 해 드린다 단정 금지 · 아는 것만 + 애매 줄
+chk 'SERVICE_UNKNOWN_1219' api/advisor.js 1
+chk 'SERVICE_UNKNOWN_1219' scripts/audit/kb-cross-truth.mjs 1
+# ★[OUTSIDE_DECLINE_1219 대표님 09:46 · CEO 09:47] 대리운전 · 택시 · 식당 예약 대행 = 정중히 거절 한 줄 · 애매 줄 없음 · KB 사실 한 줄
+chk 'OUTSIDE_DECLINE_1219' api/advisor.js 1
+chk 'OUTSIDE_DECLINE_1219' api/_kb.js 1
+chk 'OUTSIDE_DECLINE_1219' scripts/audit/kb-cross-truth.mjs 4
+# ★[REC_13_1219 CEO 16:06 ②] 녹화본 · 끊김 = «계약서 제13조에 정리돼 있어요.»만(계약서 13조⑤ ↔ KB 다름 · 장소 계약 때 한꺼번에 정함)
+chk 'REC_13_1219' api/advisor.js 1
+chk 'REC_13_1219' api/_kb.js 1
+chk 'REC_13_1219' assets/advisor-kb.js 1
+chk 'REC_13_1219' scripts/audit/kb-cross-truth.mjs 4
+nochk '녹화본은 따로 제공하지 않고' assets/advisor-kb.js
+# ★[ADV_NO_INNER_1219 · DINE_TBD_1219 · HANDOFF_NO_CODE_1219 CEO 00:58] 안쪽 이름 손님 글 금지(규칙 + 출력 거르기) · 식사 장소 말 빼기 · 상담원 연결 실패 글 코드 없음
+chk '    text = innerClean(text);' api/advisor.js 1
+chk 'ADV_NO_INNER_1219' scripts/audit/kb-cross-truth.mjs 3
+chk 'DINE_TBD_1219' api/advisor.js 1
+chk 'DINE_TBD_1219' api/_kb.js 6
+chk 'DINE_TBD_1219' assets/advisor-kb.js 4
+chk 'DINE_TBD_1219' index.html 3
+chk 'HANDOFF_NO_CODE_1219' assets/advisor-widget.js 2
+chk 'HANDOFF_NO_CODE_1219' scripts/audit/err-pages.mjs 3
+nochk "남겨 주세요 (코드 ' + r.code" assets/advisor-widget.js
+nochk 'j.retryable && tries<2' index.html
+nochk 'j.retryable && tries < 2' assets/advisor-widget.js
+chk 'tries < 2 ? 30000 : 15000' assets/advisor-widget.js 1
+nochk "AI_RETRY_MSG+' (코드" index.html
+nochk "AI_RETRY_MSG) + ' (코드" assets/advisor-widget.js
+chk 'ADVISOR_RETRY_1218' scripts/audit/kb-cross-truth.mjs 5
+# ★[ADVISOR_KAKAO_VAGUE_1218 대표님 23:35 «만약 정말 애매하다면 카카오톡 문의하기 알려 줘야지» · CEO 23:37] 애매할 때만 답 끝 카톡 한 줄 · 말로만(버튼 · 카드 없음) · 돈 · 확정은 «계약서 n조»
+chk '«이 부분은 정확히 안내드리기 어려워요. 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주시면 확인해 드릴게요.»' api/advisor.js 1
+chk 'if (j.escalate && !CFG.noEscCard) showEscalation();' assets/advisor-widget.js 1   # COO 23:59 (가) 계약 손님 쪽 카드 C1 지금대로
+chk 'ADVISOR_KAKAO_VAGUE_1218' scripts/audit/kb-cross-truth.mjs 5
 chk '«사람과 직접 이야기하고 싶으시면 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주세요.»' api/advisor.js 1
 chk '«자세한 건 계약서 n조에 적혀 있어요.»로만 답하고 끝에' api/_kb.js 1
 nochk '두 분 경우는 그 기준으로 정해지면 안내드려요' api/_kb.js   # CEO 22:48 (ㄴ) 빈 약속 걷음
@@ -26633,10 +26698,10 @@ chk 'ADVISOR_ART_TOPIC_1218' scripts/audit/kb-cross-truth.mjs 2
 chk '날짜 변경 수수료는 «계약서 제8조 기준으로»' api/advisor.js 1
 nochk '함께 확인해 안내드릴게요' assets/advisor-kb.js
 # ★[ADVISOR_A3_HOME_1218 CEO 22:50 «추천대로»] 주차 · 대중교통 = 홈 «오시는 길» 글 그대로 · «정해지면 사이트에 안내» = 도로명 주소만 · 휠체어 · 유아 · 참석 코드 = «아직 정해지지 않았어요.»만
-chk 'ADVISOR_A3_HOME_1218' api/advisor.js 1
+nochk 'ADVISOR_A3_HOME_1218' api/advisor.js   # [VENUE_TBD_1218] 은퇴(«오시는 길 그대로»는 근거 없는 정보)
 chk 'ADVISOR_A3_HOME_1218' api/_kb.js 3
-chk 'ADVISOR_A3_HOME_1218' assets/advisor-kb.js 1
-chk 'ADVISOR_A3_HOME_1218' scripts/audit/kb-cross-truth.mjs 2
+nochk 'ADVISOR_A3_HOME_1218' assets/advisor-kb.js   # [VENUE_TBD_1218] 은퇴
+chk 'ADVISOR_A3_HOME_1218' scripts/audit/kb-cross-truth.mjs 1   # [VENUE_TBD_1218] 은퇴 표기만 남음
 nochk '주차는 아직 정해지지' assets/advisor-kb.js
 # ★[ADVISOR_FIX3_1218 CEO 23:04 «추천대로» · #2107 뒤 ⚠ 셋] ① 휠체어 시설 미정 글을 맨 앞(단정 X) ② 취소 · 환불 금액 = 제7조 · 제9조(위약금만 제9조) ③ 칩 «정확한 금액은 상담에서» 걷음
 chk 'ADVISOR_FIX3_1218' api/advisor.js 1
@@ -26645,3 +26710,32 @@ chk 'ADVISOR_FIX3_1218' assets/advisor-kb.js 2
 chk 'ADVISOR_FIX3_1218' scripts/audit/kb-cross-truth.mjs 1
 chk "answer: '휠체어·엘리베이터 같은 시설 세부 사항은 아직 정해지지 않았어요. 양가 어르신을" assets/advisor-kb.js 1
 chk '질문에 «위약금»이라는 말이 있을 때만 «계약서 제9조 기준으로»' api/advisor.js 1
+# ★[VENUE_TBD_1218 대표님 12/18 23:34 «아직 미정이야, 장소는 계약을 안 했어» · CEO 23:36 · 2-0 23:37 목록 1 ~ 7] 장소 · 주소 · 주차 · 교통 · 지도 = 통일 글 «장소는 확정되면 주소·주차·오시는 길을 안내드려요.»
+chk '<span class="access-value">장소는 확정되면 <span style="white-space:nowrap">주소·주차·오시는</span> 길을 안내드려요.</span>' index.html 1   # 가운뎃점 줄 머리 금지(390)
+nochk 'GeoCoordinates' index.html
+nochk 'google.com/maps/embed' index.html
+nochk 'map.naver.com/v5/search/경기도' index.html
+nochk '3호선 원당역' schedule.html
+nochk '3호선 원당역' automation/consultation/ScreenB_schedule.html
+nochk '원당역에서 버스' mypage.html
+nochk '전용 주차 2대' api/_kb.js
+nochk '전용 주차 2대' assets/advisor-kb.js
+chk "answer: '장소는 확정되면 주소·주차·오시는 길을 안내드려요.'" assets/advisor-kb.js 3
+chk '«장소는 확정되면 주소·주차·오시는 길을 안내드려요.»' api/advisor.js 1
+chk 'VENUE_TBD_1218' index.html 1
+chk 'VENUE_TBD_1218' mypage.html 5
+chk 'VENUE_TBD_1218' schedule.html 1
+chk 'VENUE_TBD_1218' api/after-concierge.js 1
+chk 'VENUE_TBD_1218' scripts/audit/kb-cross-truth.mjs 13
+# ★[VENUE_TBD_1218 CEO 23:40 A · B] A 동네 이름(향동) 걷음 · «경기 고양»까지만 · B 예식 후 식사 추천 닫힘(DINE_OPEN 한 줄로 다시 연다 · 식당 목록은 보관)
+chk '"addressLocality": "고양시",' index.html 1
+chk '"addressLocality": "고양시",' inquiry.html 1
+chk '"addressLocality": "고양시",' automation/consultation/ScreenA_apply.html 1
+nochk '고양 향동 스튜디오' mypage.html
+nochk '경기 고양 향동 프라이빗' index.html
+nochk "덕양구 향동동 (정확한 주소는 본계약 후" shared/venue.js
+chk "address:   '장소는 확정되면 주소·주차·오시는 길을 안내드려요.'," shared/venue.js 1
+chk '^var DINE_OPEN = false;' mypage.html 1
+chk "if(!DINE_OPEN){ _miniToast('장소가 확정되면 열려요'); return; }" mypage.html 1
+chk "!DINE_OPEN?'장소가 확정되면 열려요':" mypage.html 1
+chk 'VENUE_TBD_1218' shared/venue.js 1

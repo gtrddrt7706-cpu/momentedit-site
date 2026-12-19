@@ -129,20 +129,83 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
       const home = read('index.html');
       if (/if\(node\.escalate\)\{ ?showEscalation|else if\(j\.escalate\) ?showEscalation/.test(home)) return '홈이 답 끝 상담원 연결 카드를 다시 띄운다 [ADVISOR_NO_HANDOFF_1218]';
       /* ★[ADVISOR_HANDOFF_LIST_1218 CEO 22:40 · COO 추천대로] 넘김 목록 결정: A3 미정 글 · A4(d) 카톡 채널 한 줄 · A4(e) 토큰 없이 다른 말로 · A7 빈 답 · B 칩 escalate 0 · C1 inquiry 카드 없음 */
-      const A3 = '아직 정해지지 않았어요. 정해지면 사이트에 안내드려요.', kb = read('api/_kb.js'), chipsJs = read('assets/advisor-kb.js');
+      const A3 = '아직 정해지지 않았어요.', kb = read('api/_kb.js'), chipsJs = read('assets/advisor-kb.js');
       if (!adv.includes(`«${A3}»`) || !kb.includes(`«${A3}»`)) return 'A3 미정 글이 advisor.js · _kb.js 에 없다 [ADVISOR_HANDOFF_LIST_1218]';
-      { /* ★[ADVISOR_A3_HOME_1218 CEO 22:50] 주차 · 대중교통은 홈 «오시는 길» 글 그대로 · «정해지면 사이트에 안내»는 도로명 주소에만 · 휠체어 · 유아 · 참석 코드는 «아직 정해지지 않았어요.»만 */
-        const homeTxt = read('index.html').replace(/<[^>]+>/g, '');
-        const park = (homeTxt.match(/Parking\s*([^\n]+?)\s*\n/) || [])[1]?.trim(), trans = (homeTxt.match(/Transit\s*([^\n]+?)\s*\n/) || [])[1]?.replace(/\s+/g, ' ').trim();
-        if (!park || !trans) return '홈 «오시는 길»의 Parking · Transit 글을 못 찾았다';
-        for (const [nm, t] of [['주차', park], ['대중교통', trans]]) if (!kb.includes(t) || !chipsJs.includes(t)) return `${nm} 글이 홈 «오시는 길»(${t})과 다르다 · 홈부터 고치고 지식 · 칩을 맞출 것 [ADVISOR_A3_HOME_1218]`;
-        if ((kb.match(/정해지면 사이트에 안내드려요/g) || []).length !== 3 || /주차는 아직|주차 · 휠체어 · 유아\(수유실 등\): «아직 정해지지 않았어요\. 정해지면/.test(kb + chipsJs)) return '«정해지면 사이트에 안내»가 도로명 주소 밖으로 번졌거나 주차를 미정이라 한다';
+      { /* ★[VENUE_TBD_1218 대표님 12/18 23:34 «아직 미정이야, 장소는 계약을 안 했어» · CEO 23:36 · 2-0 23:37 목록] 옛 ADVISOR_A3_HOME_1218(«오시는 길 그대로»)은 근거 없는 정보라 은퇴 ·
+           장소 · 주소 · 주차 · 교통 질문은 AI · 칩 · 홈 · 마이페이지 · 일정 화면 모두 한 글 · 원당 · 3호선 · 공영주차 · 전용 주차 · 환승 · GeoCoordinates · 지도 0 */
+        const V = '장소는 확정되면 주소·주차·오시는 길을 안내드려요.';
+        if (!adv.includes(`«${V}»`) || !kb.includes(`«${V}»`)) return `장소 통일 글 «${V}» 가 advisor.js · _kb.js 에 없다 [VENUE_TBD_1218]`;
+        for (const id of ['loc-where', 'loc-transport', 'loc-detail']) if (!chipsJs.includes(`id: '${id}'`) || !new RegExp(`id: '${id}'[^\\n]*?answer: '${V.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'`).test(chipsJs)) return `칩 ${id} 답이 장소 통일 글이 아니다 [VENUE_TBD_1218]`;
+        const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '');
+        const bad = /원당|3호선|공영주차|전용 주차|환승|GeoCoordinates|maps\/embed/;   // 식당 지도 링크(마이페이지 예식 후 식사 · 결정 B)는 장소가 아니라 따로 둔다
+        for (const f of ['api/_kb.js', 'api/advisor.js', 'assets/advisor-kb.js', 'index.html', 'inquiry.html', 'mypage.html', 'schedule.html', 'parents.html', 'privacy.html'])
+          { const m = strip(read(f)).match(bad); if (m) return `${f} 에 장소 구체 정보 «${m[0]}» 가 남았다(장소 계약 전) [VENUE_TBD_1218]`; }
+        if (/향동/.test(strip(kb).replace(/고양지원/g, '')) || /향동/.test(strip(chipsJs))) return 'AI 지식 · 칩에 동네 이름(향동)이 남았다 · 장소 질문은 통일 글만 [VENUE_TBD_1218]';
+        if (/map\.naver|google\.com\/maps/.test(strip(read('index.html')))) return '홈에 스튜디오 지도 링크가 남았다 [VENUE_TBD_1218]';
+        if (!strip(read('index.html')).includes(`<span class="access-value">${V.replace('주소·주차·오시는', '<span style="white-space:nowrap">주소·주차·오시는</span>')}</span>`)) return `홈 «오시는 길» 칸이 통일 글 한 줄이 아니다 [VENUE_TBD_1218]`;   // 가운뎃점이 줄 머리에 서지 않게 묶음(390 실측)
+        /* ★[VENUE_TBD_1218 CEO 23:40 A] 고객 화면에 동네 이름(향동) 0 · 바닥글 사업자 칸 · 계약서 · 식당 목록(dining-data · 결정 B 보관)은 뺀다 */
+        for (const f of ['index.html', 'inquiry.html', 'mypage.html', 'schedule.html', 'parents.html', 'privacy.html', 'guide.html', 'shared/venue.js', 'automation/consultation/ScreenA_apply.html'])
+          { const t = strip(read(f)).split('\n').filter((l) => !/class="f-copy"/.test(l)).join('\n'); const m = t.match(/.{0,20}향동.{0,20}/); if (m) return `${f} 고객 화면에 동네 이름 «${m[0].trim()}» 가 남았다 [VENUE_TBD_1218 A]`; }
+        /* ★[VENUE_TBD_1218 CEO 23:40 B] 예식 후 식사 추천은 장소 확정까지 닫힘 · 스위치 한 줄(DINE_OPEN) */
+        { const mp = read('mypage.html');
+          if (!/^var DINE_OPEN = false;/m.test(mp)) return '마이페이지 DINE_OPEN 스위치가 false 가 아니다(장소 확정 전) [VENUE_TBD_1218 B]';
+          if (!mp.includes("if(!DINE_OPEN){ _miniToast('장소가 확정되면 열려요'); return; }") || !mp.includes("!DINE_OPEN?'장소가 확정되면 열려요':")) return '예식 후 식사 진입점(줄 · 하객 안내 칩)이 닫혀 있지 않다 [VENUE_TBD_1218 B]';
+          if (!read('assets/dining-data.js')) return '식당 목록(dining-data.js)은 지우지 않고 보관한다 [VENUE_TBD_1218 B]'; }
         if (!/휠체어 · 유아\(수유실 등\): «아직 정해지지 않았어요\.» /.test(kb) || !kb.includes('참석 코드는 «아직 정해지지 않았어요.»')) return '휠체어 · 유아 · 참석 코드 글이 «아직 정해지지 않았어요.»만이 아니다';
       }
       if (/상담 때 안내해 드려요\.» \[H4_ADDR|주차 · 휠체어 · 유아\(수유실 등\): «상담 때/.test(kb)) return '미정 항목에 옛 «상담 때 안내해 드려요»가 남았다(A3)';
       if (!adv.includes('«사람과 직접 이야기하고 싶으시면 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주세요.»')) return 'A4(d) 카톡 채널 한 줄이 없다';
       if (/\(e\) \[ESC_STUCK/.test(adv) || !/토큰을 붙이지 말고, 같은 설명을 되풀이하지 않고 다른 말/.test(adv)) return 'A4(e) 가 아직 토큰(넘김)이다';
-      if (!adv.includes("text = '잠시 후 다시 물어봐 주세요.';") || adv.includes('정확한 안내를 위해 상담사 연결을 도와드릴게요')) return 'A7 빈 답 글이 «잠시 후 다시 물어봐 주세요.» 가 아니다';
+      if (!adv.includes("text = '잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?';") || adv.includes('정확한 안내를 위해 상담사 연결을 도와드릴게요')) return 'A7 빈 답 글이 «잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?» 가 아니다 [ADVISOR_RETRY_1218]';
+      /* ★[ADVISOR_KAKAO_VAGUE_1218 대표님 23:35 · CEO 23:37] 정말 애매할 때(지식에 없는 새 사실 · 수치 불확실 · 서비스 밖)만 답 끝 카톡 한 줄 · 돈 · 확정은 «계약서 n조» 그대로 · 버튼 · 카드 없음 */
+      { const KV = '«이 부분은 정확히 안내드리기 어려워요. 카카오톡에서 ‘모먼트에디트’ 채널로 남겨 주시면 확인해 드릴게요.»';
+        if (!adv.includes(KV)) return '애매할 때 카톡 한 줄이 프롬프트에 없다 [ADVISOR_KAKAO_VAGUE_1218]';
+        if (!/SERVICE_UNKNOWN_1219[^\n]*«해 드려요» · «안 해 드려요»로 단정하지 않습니다[^\n]*«정말 애매할 때» 카카오톡 한 줄/.test(adv)) return '지식에 없는 서비스 여부를 단정하지 않는다는 줄이 없다 [SERVICE_UNKNOWN_1219]';
+        /* ★[ADV_NO_INNER_1219 CEO 00:58 · COO 실측 «저희 <지식>에 없는 부분이라»] 안쪽 이름은 손님 글에 없다 — 규칙 + 출력 거르기(실제로 돌려 잰다) */
+        if (!/SERVICE_UNKNOWN_1219[^\n]*«○○는 저희가 아직 안내해 드릴 수 없는 부분이에요\.» 꼴/.test(adv) || !/★안쪽 이름 금지\(\[ADV_NO_INNER_1219\]/.test(adv)) return '안쪽 이름 금지 규칙 · «저희가 아직 안내해 드릴 수 없는 부분» 꼴이 없다 [ADV_NO_INNER_1219]';
+        { const fn = (adv.match(/function innerClean\(t\) \{[\s\S]*?\n\}\n/) || [''])[0];
+          if (!fn || !/\n    text = innerClean\(text\);/.test(adv)) return '출력 거르기 innerClean 이 답에 걸려 있지 않다 [ADV_NO_INNER_1219]';
+          const innerClean = new Function(fn + '; return innerClean;')();
+          const o = innerClean('대리운전은 저희 <지식>에 없는 부분이라 [SERVICE_UNKNOWN_1219] H4_REFUND 원칙(규칙 9 참고) ★계산 금지. [[ESCALATE]]');
+          if (/<|지식>|_1219|H4_REFUND|규칙 9|★/.test(o) || !o.includes('[[ESCALATE]]')) return `출력 거르기가 안쪽 이름을 남기거나 토큰을 지웠다: ${o} [ADV_NO_INNER_1219]`;
+          { const n2 = innerClean('답이에요(규칙 9 (a)).'); if (n2 !== '답이에요.') return `출력 거르기가 괄호 안 괄호를 못 거른다: ${n2} [ADV_NO_INNER_1219 · 3-1 01:13]`; }
+          for (const keep of ['드레스코드(규칙은 따로 없어요)는 자유예요.', '하객은 35명까지(규칙상 최대) 가능해요.', 'D-149 · 4K · 1:1 · A/B · 330만 원'])   // 3-1 01:08 손님 글은 그대로
+            if (innerClean(keep) !== keep) return `출력 거르기가 손님 글을 줄였다: ${keep} → ${innerClean(keep)} [ADV_NO_INNER_1219]`; }
+        /* ★[DINE_TBD_1219 CEO 00:58] 식사 장소 말 빼기 — 마이페이지 «예식 후 식사» 닫힘(VENUE_TBD_1218 B)과 같은 말 */
+        if (!/★식사 장소 말하지 않음\(\[DINE_TBD_1219\][^\n]*«장소가 확정되면 인근 식당을 안내해 드려요\.» 한 줄/.test(adv)) return '식당 · 식사 장소 질문 한 줄 규칙이 없다 [DINE_TBD_1219]';
+        if (/하객용 화면\(식사 장소 확인/.test(kb) || !/★\[DINE_TBD_1219 CEO 00:58\] 지금은 장소 계약 전이라 «예식 후 식사»가 닫혀 있다/.test(kb)) return 'KB 가 아직 하객 화면에서 식사 장소를 확인한다고 말한다 [DINE_TBD_1219]';
+        /* ★[REC_13_1219 CEO 16:06 ②] 녹화본 · 끊김 = «계약서 제13조에 정리돼 있어요.»만 · 서버 규칙 · 칩 · KB 셋 다 단정 없음 */
+        { const m = chipsJs.match(/id: 'digital-record'[^\n]*?answer: '([^']*)'/);
+          if (!m || m[1] !== '계약서 제13조에 정리돼 있어요.') return `칩 digital-record 가 13조 한 줄이 아니다 [REC_13_1219]: ${m && m[1]}`;
+          if (!/★녹화본 · 끊김\(\[REC_13_1219\][^\n]*«계약서 제13조에 정리돼 있어요\.» 한 줄로만/.test(adv)) return '서버 규칙에 녹화본 13조 한 줄이 없다 [REC_13_1219]';
+          if (/녹화본은 제공하지 않|녹화본[^.\n]{0,10}따로 (제공하지 않|없)/.test(kb + chipsJs)) return 'KB · 칩에 녹화본 단정(안 줌)이 남았다 [REC_13_1219]'; }
+        /* ★[OUTSIDE_DECLINE_1219 대표님 09:46 · CEO 09:47] 예식 밖 수배(대리운전 · 택시 · 식당 예약 대행)는 정해진 거절 한 줄 · 애매 줄 · 넘김 없음 · KB 사실 한 줄 */
+        if (!/★예식 밖 수배는 정중히 거절\(\[OUTSIDE_DECLINE_1219\][^\n]*«대리운전·식당 예약 같은 예식 밖 수배는 저희가 도와드리지 않는 부분이에요\. 양해 부탁드려요\.»[^\n]*카카오톡 한 줄 · \[\[ESCALATE\]\] 를 붙이지 않고/.test(adv)) return '예식 밖 수배 거절 한 줄 규칙이 없다 [OUTSIDE_DECLINE_1219]';
+        if (/SERVICE_UNKNOWN_1219[^\n]*\(예: 대리운전/.test(adv)) return 'SERVICE_UNKNOWN 예시에 대리운전이 남아 애매 줄로 간다 [OUTSIDE_DECLINE_1219]';
+        if (!/★\[OUTSIDE_DECLINE_1219[^\n]*예식 후 식당은 스튜디오 밖\(외부\)이다\. 대리운전 · 택시 · 식당 예약 대행/.test(kb)) return 'KB 에 «식당은 외부 · 밖 수배 안 함» 사실이 없다 [OUTSIDE_DECLINE_1219]';
+        /* ★[DINE_TBD_1219 · 3-1 01:08 ①] 서버 = 칩 — 칩(assets/advisor-kb.js)도 식당 안내 말 0 · 식사 칩 넷은 «장소가 확정되면 인근 식당을 안내해 드려요.» */
+        for (const id of ['extra-dining', 'dining-how', 'dining-menu', 'dining-allergy']) {
+          const m = chipsJs.match(new RegExp("id: '" + id + "'[^\\n]*?answer: '([^']*)'"));
+          if (!m || !m[1].includes('장소가 확정되면 인근 식당을 안내해 드려요.')) return `칩 ${id} 에 장소 확정 한 줄이 없다 [DINE_TBD_1219]`; }
+        if (/후보를 안내해 드립니다|마이페이지에서 마음에 드는 곳|식당 제안과 예약 안내|식당별로 볼 수|식당 선정 시/.test(chipsJs)) return '칩이 아직 식당을 안내한다 [DINE_TBD_1219]';
+        { const home = read('index.html').replace(/<!--[\s\S]*?-->/g, '');   // [DINE_TBD_1219 · COO 01:09 ③] 홈 카드 · FAQ · JSON-LD 도 같은 말(주석 빼고 잰다)
+          if ([home, chipsJs, kb].some((t) => /2\.5~4만|90~140만|50~70만|1인 [0-9.~]+만 원대/.test(t))) return '인근 식당 가격 숫자가 홈 · 칩 · KB 에 남았다 [DINE_TBD_1219 CEO 23:36 · COO 01:10]';
+          if (/식당·카페 후보|마이페이지에서 인근 식당|총 예상 비용/.test(home) || (home.match(/장소가 확정되면 인근 식당을 안내해 드려요\./g) || []).length < 3) return '홈이 아직 식당을 안내한다(카드 · FAQ · JSON-LD) [DINE_TBD_1219]'; }
+        /* ★[HANDOFF_NO_CODE_1219 CEO 00:58 «넘김 폼도 ㋮ 기준»] 상담원 연결 실패 글에 코드 없음 · 코드는 콘솔 */
+        { const w2 = read('assets/advisor-widget.js');
+          if (/남겨 주세요 \(코드|'남겨 주세요 \(코드 ' \+ r\.code/.test(w2) || !w2.includes("console.warn('[advisor] handoff fail', r.code)")) return '상담원 연결 실패 글에 코드가 남았다 [HANDOFF_NO_CODE_1219]'; }
+        if (!/돈 · 확정 질문[^\n]*«계약서 n조» 글만 쓰고 이 줄을 붙이지 않습니다/.test(adv)) return '돈 · 확정 질문에 카톡 줄을 붙이지 않는다는 줄이 없다 [ADVISOR_KAKAO_VAGUE_1218]';
+        if (!/^2\..*★정말 애매할 때의 카카오톡 한 줄/m.test(adv) || !/^6\..*★정말 애매할 때의 카카오톡 한 줄/m.test(adv)) return '규칙 2 · 6 이 애매할 때 카톡 한 줄로 이어지지 않는다 [ADVISOR_KAKAO_VAGUE_1218]';
+        const wid = read('assets/advisor-widget.js');   // COO 23:59 (가) 계약 손님 쪽 답 끝 카드는 C1 지금대로 · inquiry 만 noEscCard
+        if (!wid.includes('if (j.escalate && !CFG.noEscCard) showEscalation();') || !/noEscCard:\s*true/.test(read('inquiry.html'))) return '답 끝 카드 갈래가 C1 과 다르다 [ADVISOR_KAKAO_VAGUE_1218]'; }
+      /* ★[ADVISOR_RETRY_1218 대표님 23:36 ㋮ · CEO 23:37] 기술 실패는 손님 모르게 한 번 더 · 그래도 실패면 한 글(카톡 줄 없음) · 홈 인라인 · 파일판 같은 글 */
+      { const RM = "'잠깐 연결이 원활하지 않았어요. 한 번 더 물어봐 주시겠어요?'";
+        for (const f of ['index.html', 'assets/advisor-widget.js']) { const t = read(f);
+          if (!t.includes(RM)) return `${f} 기술 실패 글이 없다 [ADVISOR_RETRY_1218]`;
+          if (!/tries\s*<\s*2\s*&&\s*aiRetry\(res\.status/.test(t) || !/tries\s*<\s*2\s*&&\s*aiRetry\(0/.test(t)) return `${f} 자동 재시도 한 번이 없다 [ADVISOR_RETRY_1218]`;
+          { const fo = (t.match(/var failOut\s*=\s*function[\s\S]*?\n\s*};/) || [''])[0];   // CEO 23:56 손님 화면은 ㋮ 글 그대로 · 코드 X · 카드 X
+            if (!fo || /\(코드|showEscalation|escalateOrBook|showBooking/.test(fo) || !/addMsg\(AI_RETRY_MSG,\s*'bot'\)/.test(fo)) return `${f} 마지막 실패가 ㋮ 글 한 줄이 아니다(코드 · 카드) [ADVISOR_RETRY_1218]`; }
+          if (/아래에서 디렉터와 이어서 상담하실 수 있어요/.test(t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''))) return `${f} 옛 실패 글 «아래에서 디렉터와 이어서 상담하실 수 있어요» 가 남았다 [ADVISOR_RETRY_1218]`; } }
       if (/escalate:\s*true/.test(chipsJs)) return '칩 답에 escalate 가 남았다(B4)';
       for (const id of ['video-style', 'video-length', 'result-other', 'special-pet', 'dining-allergy', 'special-pregnant', 'time-late', 'time-arrive', 'attire-outside', 'loc-where', 'loc-transport', 'loc-detail', 'guest-elder', 'special-foreign']) {
         const m = chipsJs.match(new RegExp("id: '" + id + "'[^\\n]*?answer: '([^']*)'"));
