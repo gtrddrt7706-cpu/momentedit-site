@@ -20006,8 +20006,9 @@ chk 'if (muted) muteSet(false, true);' console.html 1   # S1 비상 곡이 «음
 chk '_g.linearRampToValueAtTime(0.0001, _n + EMG_DUCK_S);' console.html 1   # S2 앞 곡 1.5초 내림 [EMG_MUTE_FIX_1219]
 chk "if (muted && MUTE_BY === 'fade') muteSet(false, true);" console.html 1   # S3 줄이기 멈춤은 다음 GO 에 풀림 [EMG_MUTE_FIX_1219]
 chk 'EMG_MUTE_FIX_1219' scripts/audit/emg-mute-fix.mjs 1   # 검사 [EMG_MUTE_FIX_1219]
-chk 'EMG_LEVEL_KEEP_1219' console.html 1   # 비상 곡 크기는 main 그대로(gSong 몫을 EMG.g 목표에) [EMG_LEVEL_KEEP_1219] COO 19:07
-chk 'EMG_LEVEL_KEEP_1219' scripts/audit/emg-mute-fix.mjs 2   # 검사 · 곡 보정 켜짐 자리 [EMG_LEVEL_KEEP_1219]
+chk 'EMG_LEVEL_HEARD_1219' console.html 2   # 비상 곡 크기 = 들으신 크기(gSong 안 곱함 · +7 한 번) [EMG_LEVEL_HEARD_1219] COO 21:30 · 옛 EMG_LEVEL_KEEP_1219 은퇴
+chk 'EMG_LEVEL_HEARD_1219' scripts/audit/emg-mute-fix.mjs 3   # 검사 · 곡 보정 켜짐 자리 [EMG_LEVEL_HEARD_1219]
+nochk 'gSong ? Math.max(0.0001, gSong.gain.value) : 1), AC.currentTime, 0.4)' console.html 0   # EMG.g 목표에 gSong 곱하기 되살리기 금지 [EMG_LEVEL_HEARD_1219]
 chk 'EMG_REAL_DB_1219' scripts/audit/emg-mute-fix.mjs 2   # 실제 출력 RMS 칸(이득 값만 재면 길을 되돌려도 초록) [EMG_REAL_DB_1219] 3-1 권함 ①
 # ★[NOTE_NO_DASH_1219 6-0 12/18 · 0-D 12/19] 콘솔 디렉터 메모(엔진 note)에 줄표(—) 없음 · « · » 로 (성혼 선언 시작 큐 등 7곳 · 되돌리면 7개)
 nochk "note: '[^']*—" assets/ritual-cue.js 0   # [NOTE_NO_DASH_1219]
