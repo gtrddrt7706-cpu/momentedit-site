@@ -5115,6 +5115,12 @@
    "fn": "_errArea",
    "mark": "MC_FRIEND_1205",
    "why": "mcScriptLink = L · mcScriptView = G · 옛것이면 실패 코드가 X"
+  },
+  {
+   "file": "96_ai_cost",
+   "fn": "aiMorningReport",
+   "mark": "AI_PRICE_1219",
+   "why": "Sonnet 5 단가를 공식 $2/$10 로 · 월 예산 경보는 여유 1.5배(ALERT_PAD)로 일찍 — 옛 판이면 비용이 1.5배로 보이고 «가까움» 줄이 없다"
   }
  ],
  "fns": {
@@ -6506,7 +6512,7 @@
    "bytes": 7442
   }
  ],
- "_생성": "2026-12-19 18:35 · 5f7cf7f6",
+ "_생성": "2026-12-19 22:43 · de43e65c8",
  "props": [
   {
    "key": "ADMIN_ALERT_EMAIL",
@@ -7266,5 +7272,5 @@
    "why": "Archive Opening Honor 는 「2027 상반기 «계약» 한정」이다(2026-09-06 대표 답변 \"계약기준\"). 「계약」을 빼면 예식일 기준으로 읽혀 「2027년 하반기 오픈」과 모순이 된다 — 그 옛 문구가 되살아나면 붉게 한다."
   }
  ],
- "_표식서명": "13dfe8e1e4b5"
+ "_표식서명": "657baabe7ff2"
 }
