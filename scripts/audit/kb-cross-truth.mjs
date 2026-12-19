@@ -178,6 +178,7 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
         { const home = read('index.html').replace(/<!--[\s\S]*?-->/g, ''), mp = read('mypage.html');
           if (/상담에서 자세히 안내드려요|미리 나눠 안내드릴게요/.test(kb + chipsJs)) return 'KB · 칩에 빈 약속(상담에서 자세히 · 미리 나눠 안내)이 남았다 [TIDY_1219]';
           if (/식당·카페 후보를 안내해 드립니다/.test(kb)) return 'KB 에 닫힌 식당 후보 안내 줄이 남았다 [TIDY_1219 · DINE_TBD_1219]';
+          if (/예식 후 식사 안내/.test(home)) return '홈(JSON-LD · 가격 칸 포함)에 «예식 후 식사 안내»가 남았다 [TIDY2_1219 · 3-0 19:02]';
           if (/예식 후 식사 안내(까지|를 하나로)/.test(kb + chipsJs + home)) return '«예식 후 식사 안내까지 포함»이 남았다(식사 닫힘과 어긋남) [TIDY_1219]';
           if (/10% 변경 수수료/.test(kb)) return 'KB 에 변경 수수료 요율 숫자가 남았다(★계산 금지와 어긋남) [TIDY_1219]';
           if (!mp.includes("tail:(DINE_OPEN?'':'장소가 확정되면 열려요')")) return '마이페이지 준비 목록 «예식 후 식사» 꼬리가 닫힘 글이 아니다 [TIDY_1219]';
