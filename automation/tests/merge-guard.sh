@@ -20008,6 +20008,7 @@ chk "if (muted && MUTE_BY === 'fade') muteSet(false, true);" console.html 1   # 
 chk 'EMG_MUTE_FIX_1219' scripts/audit/emg-mute-fix.mjs 1   # 검사 [EMG_MUTE_FIX_1219]
 chk 'EMG_LEVEL_KEEP_1219' console.html 1   # 비상 곡 크기는 main 그대로(gSong 몫을 EMG.g 목표에) [EMG_LEVEL_KEEP_1219] COO 19:07
 chk 'EMG_LEVEL_KEEP_1219' scripts/audit/emg-mute-fix.mjs 2   # 검사 · 곡 보정 켜짐 자리 [EMG_LEVEL_KEEP_1219]
+chk 'EMG_REAL_DB_1219' scripts/audit/emg-mute-fix.mjs 2   # 실제 출력 RMS 칸(이득 값만 재면 길을 되돌려도 초록) [EMG_REAL_DB_1219] 3-1 권함 ①
 if command -v node >/dev/null 2>&1; then node scripts/audit/emg-mute-fix.mjs >/dev/null 2>&1; _emf=$?; if [ "$_emf" = 1 ]; then echo 'FAIL emg-mute-fix: 비상 곡 · 음악만 멈춤 · 서서히 줄이기가 서로 소리를 죽인다 — node scripts/audit/emg-mute-fix.mjs [EMG_MUTE_FIX_1219]'; fail=1; else echo 'ok emg-mute-fix [EMG_MUTE_FIX_1219]'; fi; fi
 # ★[EMG_CHOPIN_1214 COO 10:01 비상 곡 ② 쇼팽 녹턴] 두 곡 차례 되풀이 · 멈춘 뒤 안 넘김
 chk "var EMG_SONGS = \[EMG_SONG, 'assets/audio/console/emg-chopin-nocturne-op9no2.mp3'\];" console.html 1

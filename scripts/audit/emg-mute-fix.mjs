@@ -21,7 +21,10 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
 await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const port = srv.address().port;
 let br; try { br = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); } catch (e) { console.log('못 쟀다 — 브라우저 ' + e.message); srv.close(); process.exit(2); }
 const open = async () => { const pg = await br.newPage({ viewport: { width: 1280, height: 900 } }), er = []; pg.on('pageerror', (e) => er.push(e.message));
-  await pg.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; });
+  await pg.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true;
+    /* ★[EMG_REAL_DB_1219 3-1 권함 ①] 이득 값만이 아니라 실제로 나가는 소리 — 스피커(AudioDestination) 앞에 AnalyserNode · RMS dB(0-D emg-repro 와 같은 꼴) */
+    const oc = AudioNode.prototype.connect; AudioNode.prototype.connect = function (d, ...r) { const x = oc.call(this, d, ...r); try { if (d instanceof AudioDestinationNode) { const c = this.context; if (!c.__an) { c.__an = c.createAnalyser(); c.__an.fftSize = 2048; window.__ctx = c; } oc.call(this, c.__an); } } catch (e) {} return x; };
+    window.__rms = () => { const c = window.__ctx; if (!c || !c.__an) return -200; const a = new Float32Array(2048); c.__an.getFloatTimeDomainData(a); let s = 0; for (const v of a) s += v * v; return 10 * Math.log10(s / a.length + 1e-20); }; });
   await pg.route('**/*', (rt) => (rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: '{"ok":true}' })));
   await pg.goto(`http://127.0.0.1:${port}/console.html?emgTest=1&S=${encodeURIComponent(Buffer.from(JSON.stringify(S0)).toString('base64'))}`); await pg.waitForTimeout(900);
   pg.er = er; return pg; };
@@ -46,6 +49,10 @@ try {
   await click(pg, 'bMute'); await pg.waitForTimeout(2200); const a3 = await st(pg);
   ok('다시 누르면 비상 곡만 오른다 · 앞 곡은 낮은 그대로', a3 && !a3.muted && near(a3.em, 0.7) && a3.gm < 0.01, a3);
   ok('S1 쪽 오류 0', !pg.er.length, pg.er); await pg.close();
+  /* EMG_REAL_DB_1219 — «음악만 멈춤» 켠 채 비상 곡 · 실제 출력 RMS(10번 · 중앙값)가 들리는 크기(−60 dB 위) · 종전 −108 dB */
+  { const p4 = await open(); await click(p4, 'bMute'); await p4.waitForTimeout(200); await click(p4, 'emgBtn'); await p4.waitForTimeout(2500);
+    const v = []; for (let i = 0; i < 10; i++) { v.push(await p4.evaluate(() => window.__rms())); await p4.waitForTimeout(100); } v.sort((x, y) => x - y); const med = v[5];
+    ok('S1 실제 출력 — 멈춤 켠 채 비상 곡이 스피커 앞에서 들린다(중앙값 > −60 dB) [EMG_REAL_DB_1219]', med > -60, { med: Math.round(med * 10) / 10 }); await p4.close(); }
   /* EMG_LEVEL_KEEP_1219 — 크기 = main 길의 곱(gSong 1 과 곡 보정 켜짐 두 자리) */
   for (const sgOn of [false, true]) { const p3 = await open(); await click(p3, 'emgBtn'); await p3.waitForTimeout(300); await go(p3); await p3.waitForTimeout(300);   /* 소리 장치를 먼저 깨운다(gSong 이 생긴다) */
     await p3.evaluate((on) => window.__emgSg(on), sgOn); await p3.waitForTimeout(600);
