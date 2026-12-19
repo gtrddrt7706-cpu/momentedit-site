@@ -23227,7 +23227,7 @@ chk '초에 불을 밝혀 주세요.' order-preview.html 1
 chk 'function _narExLen(ek,n)' order-preview.html 1   # [B2_NA_34]
 chk 'B2_NA_36' order-preview.html 1   # 확인창이 열리면 포커스는 창 안
 chk 'MAN_HOLD = true;' console.html 2   # [B2_NA_02] 전체 정지 · 뒤로 = 손 대기 — 시각 안내도 멈춤
-chk "if ((typeof MAN_HOLD !== 'undefined' && MAN_HOLD) || phase === 'end') return;" console.html 1
+chk "if ((typeof MAN_HOLD !== 'undefined' && MAN_HOLD) || phase === 'end' || (typeof PAUSED !== 'undefined' && PAUSED)) return;" console.html 1   # [EMG_MENU_1219] 잠시 멈춤 칸이 덧붙음(검사 은퇴 길)
 chk 'B2-K09' console.html 2   # 늦은 날 1분 전 안내와 개식이 겹치면 개식이 먼저(1분 전 건너뜀)
 chk "fire(i, { clock: true }); break; }" console.html 1
 nochk '전체 정지 — 다음 큐는 손으로 눌러야 나갑니다' console.html
@@ -26812,7 +26812,7 @@ chk "return RitePack.ready(ctx).then(function(res){" console.html 1
 chk 'rite-pack.js?v=1219sn' console.html 1
 chk 'DAY_POLISH_1219' console.html 3
 chk "#day .dstrip{background:var(--bg2);border:1.5px solid var(--seal);" console.html 1
-chk "DAY.wt ? '소리 받는 중 · 곧 시작해요' : '시작'" console.html 1
+chk "DAY.wt ? '소리 받는 중 · 곧 시작해요' : (DAY.resM ? '처음부터 시작' : '시작')" console.html 1   # [RESUME_DAY_1219] 이어서 칸이 서면 «처음부터 시작»(검사 은퇴 길)
 chk "\$('#dayGo').onclick = function(){ if (DAY.wt) return;" console.html 1
 chk 'DAY_READY_1219' scripts/audit/con-day-first.mjs 1
 chk 'DAY_WAIT_BIG_1219' scripts/audit/con-day-first.mjs 1
