@@ -174,6 +174,11 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
         /* ★[DINE_TBD_1219 CEO 00:58] 식사 장소 말 빼기 — 마이페이지 «예식 후 식사» 닫힘(VENUE_TBD_1218 B)과 같은 말 */
         if (!/★식사 장소 말하지 않음\(\[DINE_TBD_1219\][^\n]*«장소가 확정되면 인근 식당을 안내해 드려요\.» 한 줄/.test(adv)) return '식당 · 식사 장소 질문 한 줄 규칙이 없다 [DINE_TBD_1219]';
         if (/하객용 화면\(식사 장소 확인/.test(kb) || !/★\[DINE_TBD_1219 CEO 00:58\] 지금은 장소 계약 전이라 «예식 후 식사»가 닫혀 있다/.test(kb)) return 'KB 가 아직 하객 화면에서 식사 장소를 확인한다고 말한다 [DINE_TBD_1219]';
+        /* ★[REC_12_1219 CEO 16:06 ②] 녹화본 · 끊김 = «계약서 제12조에 정리돼 있어요.»만 · 서버 규칙 · 칩 · KB 셋 다 단정 없음 */
+        { const m = chipsJs.match(/id: 'digital-record'[^\n]*?answer: '([^']*)'/);
+          if (!m || m[1] !== '계약서 제12조에 정리돼 있어요.') return `칩 digital-record 가 12조 한 줄이 아니다 [REC_12_1219]: ${m && m[1]}`;
+          if (!/★녹화본 · 끊김\(\[REC_12_1219\][^\n]*«계약서 제12조에 정리돼 있어요\.» 한 줄로만/.test(adv)) return '서버 규칙에 녹화본 12조 한 줄이 없다 [REC_12_1219]';
+          if (/녹화본은 제공하지 않|녹화본[^.\n]{0,10}따로 (제공하지 않|없)/.test(kb + chipsJs)) return 'KB · 칩에 녹화본 단정(안 줌)이 남았다 [REC_12_1219]'; }
         /* ★[OUTSIDE_DECLINE_1219 대표님 09:46 · CEO 09:47] 예식 밖 수배(대리운전 · 택시 · 식당 예약 대행)는 정해진 거절 한 줄 · 애매 줄 · 넘김 없음 · KB 사실 한 줄 */
         if (!/★예식 밖 수배는 정중히 거절\(\[OUTSIDE_DECLINE_1219\][^\n]*«대리운전·식당 예약 같은 예식 밖 수배는 저희가 도와드리지 않는 부분이에요\. 양해 부탁드려요\.»[^\n]*카카오톡 한 줄 · \[\[ESCALATE\]\] 를 붙이지 않고/.test(adv)) return '예식 밖 수배 거절 한 줄 규칙이 없다 [OUTSIDE_DECLINE_1219]';
         if (/SERVICE_UNKNOWN_1219[^\n]*\(예: 대리운전/.test(adv)) return 'SERVICE_UNKNOWN 예시에 대리운전이 남아 애매 줄로 간다 [OUTSIDE_DECLINE_1219]';
