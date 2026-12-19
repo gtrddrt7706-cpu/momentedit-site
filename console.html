@@ -3670,7 +3670,7 @@ function dayRows(h){ var L = [];
   L.push({ k: 'tstart', lab: tv ? '개식 시각 ' + tv : '개식 시각이 비어 있어요', must: false, ok: !!tv, n: tv ? '안내 저절로' : '안내는 손으로' });
   if (DAY.bat) L.push({ k: 'bat', lab: DAY.bat.charging ? '충전 중' : '충전기가 꽂혀 있지 않아요', must: false, ok: !!DAY.bat.charging, n: Math.round((DAY.bat.level || 0) * 100) + '%' });
   return L; }
-/* ★[DAY_READY_1219 6-4 #2125 beed478] 예식 팩이 켜진 판은 RitePack.ready(ctx) 한 곳에서 줄을 받는다(팩 · 인터넷 없이 열리는지 = 꼭 · 비상 곡 = 있으면 좋음 · 준비 끝 기록 = 팩 저장소 r|<rf>)
+/* ★[DAY_READY_1219 6-4 #2125 beed478] 예식 팩이 켜진 판은 RitePack.ready(ctx) 한 곳에서 줄을 받는다(팩 = 꼭 · 비상 곡 · 인터넷 없이 열리는지 = 있으면 좋음 [SHELL_NICE_1219] · 준비 끝 기록 = 팩 저장소 r|<rf>)
      콘솔이 아는 줄(식순 판 · 두 분 목소리 · 배경 음악 · 개식 · 충전기)은 ctx.must / ctx.nice 로 넘긴다 · ready 는 ok 를 참/거짓으로만 주므로 «받는 중»(null)은 여기서 되돌린다(받는 중 = ✗ 아님 · 6-0 22:12) · 팩이 꺼진 판(?rpk=0)은 종전 dayRows + 이 기기 기록 */
 function dayShell(){ var now = Date.now(); if (DAY.shT && now - DAY.shT < 10000) return; DAY.shT = now; try { RitePack.shellCheck().then(function(v){ DAY.shell = v; }, function(){}); } catch (e) {} }
 function dayReadyOn(){ return !!(RPK_ON && window.RitePack && RitePack.ready && RitePack.readyRows); }

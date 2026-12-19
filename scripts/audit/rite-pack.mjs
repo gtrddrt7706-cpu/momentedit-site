@@ -141,12 +141,13 @@ if (process.argv.includes('--live')) {
 }
 /* ⑩ --ready: ★[RPK_READY_1219 A2] «준비 끝 ✓» 검사 줄 · ★[RPK_REATTACH_1219 A4] 다시 받은 팩이 열린 탭에 바로 물림 — 브라우저 IndexedDB 로 잰다(시험 판 바이트 · 서버 소리 없음) */
 if (process.argv.includes('--ready')) {
-  const pw = require('playwright');
+  let pw = null; try { pw = require('playwright'); } catch (e) {}   /* [SHELL_NICE_1219] 브라우저 없는 칸(CI guard)은 «못 쟀다» 2 — 게이트는 1 만 빨강 */
+  if (!pw) { console.log('못 쟀다 — playwright 없음'); FIN = true; process.exit(2); }
   const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
     if (u === '/__rp.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end('<!doctype html><meta charset="utf-8"><title>rp</title><body></body>'); return; }
     fs.readFile(path.join(ROOT, u), (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': 'text/javascript' }); r.end(b); }); });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}`;
-  const br = await pw.chromium.launch();
+  let br; try { br = await pw.chromium.launch(); } catch (e) { console.log('못 쟀다 — 브라우저 ' + String(e.message || e).slice(0, 120)); srv.close(); FIN = true; process.exit(2); }
   try {
     const pg = await br.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
     await pg.goto(base + '/__rp.html'); await pg.addScriptTag({ url: base + '/assets/rite-pack.js' });
