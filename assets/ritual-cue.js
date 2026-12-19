@@ -1339,7 +1339,7 @@
       return [cue({
         k: 'ringwarm', blockN: '링 워밍', slug: 'ringwarm-' + S.ringwarm, name: '링 워밍', text: r.nar,
         pick: r.d,
-        live: { t: '반지 주머니가 손에서 손으로 · 마지막 분이 디렉터에게', est: (S.ringwarm === 'all' ? 240 : 120), self: true, doing: 'move', note: '지연 원인 1위 — 음악을 버퍼로 깔아 둔다' }
+        live: { t: '반지 주머니가 손에서 손으로 · 마지막 분이 디렉터에게', est: (S.ringwarm === 'all' ? 240 : 120), self: true, doing: 'move', note: '지연 원인 1위 · 음악을 버퍼로 깔아 둔다' }
       }), cue({
         k: 'ringwarm', blockN: '링 워밍', slug: 'narr-ringwarm-out', name: '링 워밍 마무리',
         text: D.NARR.ringwarmOut
@@ -1352,7 +1352,7 @@
       return [
         cue({
           k: 'ring', blockN: '반지 교환', slug: 'narr-ring-in', name: '반지 교환 시작', text: n.nar,
-          note: '하객 쪽 시야 확인 — 꽃 · 장식 · 서는 자리가 두 분 손을 가리지 않게',   // ★[RING_SIGHT_1019 검토 133-6] 후기: 화병에 가려 가족이 반지 끼우는 걸 못 봤다 · 2층 하객은 식이 안 보였다
+          note: '하객 쪽 시야 확인 · 꽃 · 장식 · 서는 자리가 두 분 손을 가리지 않게',   // ★[RING_SIGHT_1019 검토 133-6] 후기: 화병에 가려 가족이 반지 끼우는 걸 못 봤다 · 2층 하객은 식이 안 보였다
           live: { t: '신랑 먼저, 신부 다음으로 반지 끼우기', est: 30, self: true, doing: 'move', duck: -12 }   /* ★[BGM_TIMING_1101] 말없는 동작 −16 → −12(−8 은 «피아노가 아주 작게» 약속보다 크다) */
         }),
         cue({
@@ -1402,7 +1402,7 @@
       return [cue({
         k: 'declare', blockN: '성혼 선언', slug: slug, name: '성혼 선언 시작',
         text: EXTRA[slug], pick: '읽는 분 · ' + (w || '아직 안 정함'), duck: PARAM.duckOff,   /* ★[BGM_FIX_1030] 선언은 음악 없이 — 여는 말 · 낭독 · 맺는 말까지 −90(반지 뒤 정적을 잇는다) · 박수(GO 앞 사람 순간)와 함께 피아노가 1.5초에 −8 */   // 화촉 «서는 분 · 양가 어머님»과 같은 꼴 — 대본 «나레이션(읽는 분 · 신랑 아버님)»이 «나레이션이 낭독»으로 읽히지 않게
-        note: '선언문은 나레이션이 대신 읽지 않는다 — 막히면 디렉터가 큰 글씨 카드의 다음 줄을 짚어 드림',
+        note: '선언문은 나레이션이 대신 읽지 않는다 · 막히면 디렉터가 큰 글씨 카드의 다음 줄을 짚어 드림'   /* ★[NOTE_NO_DASH_1219 6-0 12/18 · 0-D] 콘솔 디렉터 메모 줄표(—) → « · » · 같은 꼴 note 7곳 함께(COURSE_WIDE) */,
         live: { t: '선언하실 분이 큰 글씨 선언문 낭독 (디렉터가 마이크 · 카드 전달)', tv: who + (O.declParent && O.declParent(S) ? '께서' : O.josaOf(who, '이', '가')) + ' 큰 글씨 선언문 낭독 (디렉터가 마이크 · 카드 전달)', who: who,   /* [DECL_TITLE_1031] 부모님은 «께서» */
           est: 45, self: true, doing: 'say', duck: PARAM.duckOff, fallback: '말이 막히면 디렉터가 큰 글씨 카드의 다음 줄을 짚어 드림 · 나레이션은 선언문을 대신 읽지 않음' }
       }), cue({
@@ -1521,7 +1521,7 @@
       return [cue({
         k: 'free', blockN: '자유 한 칸', slug: 'narr-free-in', name: '자유 한 칸 시작',
         text: D.NARR.freeIn, duck: PARAM.duckMusic, pick: '두 분이 정한 순서',
-        live: { t: '두 분이 준비한 것 (디렉터는 필요한 것만 건넨다)', est: 120, showT: '두 분이 정한 만큼', duck: PARAM.duckOff,   /* [EST_TRUE_1031] 숫자 대신 글 · 본식 합은 120 임시값 그대로 */ self: true, doing: 'move', note: '무엇이 올지 모른다 — 음악·마이크·화면 필요 여부를 예식 전에 미리 물어 둔다(별도 리허설은 없다 [NO_REHEARSAL_1013])' }
+        live: { t: '두 분이 준비한 것 (디렉터는 필요한 것만 건넨다)', est: 120, showT: '두 분이 정한 만큼', duck: PARAM.duckOff,   /* [EST_TRUE_1031] 숫자 대신 글 · 본식 합은 120 임시값 그대로 */ self: true, doing: 'move', note: '무엇이 올지 모른다 · 음악·마이크·화면 필요 여부를 예식 전에 미리 물어 둔다(별도 리허설은 없다 [NO_REHEARSAL_1013])' }
       }), cue({
         k: 'free', blockN: '자유 한 칸', slug: 'narr-free-out', name: '자유 한 칸 마무리',
         text: D.NARR.freeOut, duck: PARAM.duckMusic
@@ -1579,7 +1579,7 @@
       var seq = (_old ? [cue({
         k: 'toast', blockN: '축배', slug: 'narr-toast-none', name: '축사 없음 안내',
         text: EXTRA['narr-toast-none'], duck: -12,
-        note: '★없는 순서를 말없이 건너뛰지 않는다 — 기다리던 하객이 「축사는?」 하고 남는다(옛 코스만 · 새 코스는 [TOAST_NONE_OFF_1012])'
+        note: '★없는 순서를 말없이 건너뛰지 않는다 · 기다리던 하객이 「축사는?」 하고 남는다(옛 코스만 · 새 코스는 [TOAST_NONE_OFF_1012])'
       })] : []).concat([cue({
         k: 'toast', blockN: '축배', slug: 'toast-' + S.toast, name: '축배', text: t.nar,   // [CAKE_OLD_OFF_1017] 옛 코스 판도 케이크가 없다 — 블록 · 큐 이름 «축배»
         duck: PARAM.duckMusic, pick: t.d, note: t.note,
@@ -2048,7 +2048,7 @@
     var _ppre = closingOf(S);
     if (_openC && _ppre) cues.push(cue({   /* [CLOSING_NO_CREW_1031] 문장이 없는 판('')은 큐 없음 */
       k: '_close', blockN: '폐식·단체촬영', slug: _ppre, name: '마무리 멘트', text: EXTRA[_ppre],
-      duck: PARAM.duckSpeech, note: '감사 · (식사 안내) · (사진 올리기) — 사진 구간은 작가님이 자연스럽게 이끈다(나레이션 없음 · 넘김 말 44 없음 · CLOSING_LINE_1031 · CLOSING_NO_CREW_1031)',
+      duck: PARAM.duckSpeech, note: '감사 · (식사 안내) · (사진 올리기) · 사진 구간은 작가님이 자연스럽게 이끈다(나레이션 없음 · 넘김 말 44 없음 · CLOSING_LINE_1031 · CLOSING_NO_CREW_1031)',
       goLeadMs: 0,   /* ★[CLOSE_C_GO_1122] 옛 PHOTO_PRE_GAP_1030(온라인 인사 끝 뒤 2초)은 62 와 함께 걷음 — 온라인 날도 닫는 인사 박수 뒤 GO 에 바로 */
       liveEnd: !!S.digital,   /* ★[CLOSE_C_GO_1122] 온라인 날 송출 종료 = 이 마무리 멘트가 끝난 뒤(콘솔 · 화면은 영상 방 CLOSE_ONE_BOW_SCREEN 이 이 값을 읽는다) */
       post: [{ music: 'to', v: PARAM.duckMusic, ms: 2000 }]
@@ -2164,7 +2164,7 @@
       if (!_photoOpen) cues.push(cue({
         k: '_photo', blockN: '단체 사진', slug: 'narr-photo-split', name: '나눠 담기 · 대기 안내', text: D.NARR.photoSplit, duck: -14,
         hint: '전체컷을 담고 나면',
-        note: '★뒤 문장이 대기를 「알려진 대기」로 바꾼다 — 순번을 알려 주면 이탈이 준다(하버드)',
+        note: '★뒤 문장이 대기를 「알려진 대기」로 바꾼다 · 순번을 알려 주면 이탈이 준다(하버드)',
         live: { t: '가족 구도 · 불러 모아 주실 분과 함께(호명은 골라 트는 판)', est: _go['narr-photo-split'], self: true, doing: 'move' }
       }));
       if (!_photoOpen && S.digital) cues.push(cue({   // [END_FLOW_1030] 새 코스는 닫는 인사 바로 뒤(위)
