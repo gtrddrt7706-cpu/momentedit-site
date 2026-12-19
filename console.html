@@ -3210,7 +3210,7 @@ window.__smr = function(){ var el = SMR.el; return { on: SMR_ON, st: SMR.st, id:
          끝나면 검은 화면으로 페이드 · 큰 단추 = 다음(«영상이 끝나면» 큐) · 파일이 없으면 «영상 없음 · 넘기기»(그때는 지금처럼 디렉터가 따로 · [재생 안 됨]도 그대로)
    거두기: 순서가 바뀌거나 사람 구간을 벗어나면(전체 정지 · 뒤로 · 재생 안 됨) 창에 stop(검은 화면) · 배경음은 엔진대로(영상 사람 구간 = 완전히 끔)
    검사 scripts/audit/console-screen-1130.mjs */
-var PJV = { f: {}, win: null, alive: false, placed: false, i: -1, ph: '', kind: '' };
+var PJV = { f: {}, hp: {}, win: null, alive: false, placed: false, i: -1, ph: '', kind: '' };   // hp[칸] = 전날 고른 파일 자리(이어 쓰기 기다림 · [PJV_HANDLE_1219])
 var PJV_CH = (PJV_ON && 'BroadcastChannel' in window) ? new BroadcastChannel('me-screen') : null;
 var PJV_LAB = { pre: '식전 영상', mid: '식중 영상' };
 var PJV_MEASURE_MAX = 300 * 1048576;   // [PJV_BIG_FILE] 소리 크기를 재는 파일 크기 상한(넘으면 원본 그대로)
@@ -3227,9 +3227,12 @@ function pjvPaint(){ var sec = $('#pjvSec'), box = $('#pjvChk'), ks = pjvKinds()
   ks.forEach(function(k){ var row = document.getElementById('pjvRow-' + k);
     if (!row) { row = document.createElement('div'); row.className = 'kv'; row.id = 'pjvRow-' + k;
       row.innerHTML = '<span class="k">' + PJV_LAB[k] + '</span><span class="v" id="pjvV-' + k + '"></span><label class="pjv-pick"><span id="pjvL-' + k + '">파일 고르기</span><input type="file" accept="video/*" id="pjvF-' + k + '" aria-label="' + PJV_LAB[k] + ' 파일 고르기"></label>';
-      box.appendChild(row); row.querySelector('input').addEventListener('change', function(){ pjvPick(k, this.files && this.files[0]); }); }
-    var f = PJV.f[k], v = document.getElementById('pjvV-' + k), lb = document.getElementById('pjvL-' + k); if (lb) lb.textContent = f ? '다시 고르기' : '파일 고르기';
-    v.textContent = !f ? '아직 안 고름 · 안 고르면 디렉터가 따로 틀어요' : f.st === 'busy' ? f.name + ' · 크기 재는 중…' : '✓ ' + f.name + ' · ' + fmt(f.dur) + ((f.lu == null || f.g >= 0.999) ? ' · 크기는 원본 그대로' : ''); });
+      box.appendChild(row); row.querySelector('input').addEventListener('change', function(){ pjvPick(k, this.files && this.files[0]); });
+      row.querySelector('.pjv-pick').addEventListener('click', function(e){ if (!pjvHOn()) return; e.preventDefault(); pjvPickH(k); });   // [PJV_HANDLE_1219] 크롬이면 파일 자리를 기억하는 창으로
+      var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'pjv-pick'; rb.id = 'pjvR-' + k; rb.hidden = true; rb.addEventListener('click', function(){ pjvResume(k); }); row.insertBefore(rb, row.querySelector('label.pjv-pick')); }
+    var f = PJV.f[k], hp = PJV.hp[k], v = document.getElementById('pjvV-' + k), lb = document.getElementById('pjvL-' + k), rbt = document.getElementById('pjvR-' + k); if (lb) lb.textContent = f ? '다시 고르기' : '파일 고르기';
+    if (rbt) { rbt.hidden = !(hp && !f && !hp.lost); rbt.textContent = '이어 쓰기'; }   // 잃은 파일은 [파일 고르기] 하나로(3-0 03:14 ①)
+    v.textContent = !f ? (hp ? (hp.lost ? hp.name + ' · 파일을 못 찾았어요 · 다시 골라 주세요' : '전날 고른 ' + hp.name) : '아직 안 고름 · 안 고르면 디렉터가 따로 틀어요') : f.st === 'busy' ? f.name + ' · 크기 재는 중…' : '✓ ' + f.name + ' · ' + fmt(f.dur) + ((f.lu == null || f.g >= 0.999) ? ' · 크기는 원본 그대로' : ''); });
   var ob = $('#pjvOpen'); if (ob) ob.textContent = PJV.alive ? '영상 창 열림 · 다시 열기' : '영상 창 열기'; }
 /* 파일 고르기 — 길이 · 소리 크기를 재고 blob 주소를 둔다(창에는 틀 때 보낸다) */
 function pjvPick(k, file){ if (!file) return; var old = PJV.f[k]; if (old && old.url) { try { URL.revokeObjectURL(old.url); } catch (e) {} }
@@ -3238,6 +3241,24 @@ function pjvPick(k, file){ if (!file) return; var old = PJV.f[k]; if (old && old
   if (file.size > PJV_MEASURE_MAX) { f.m = 'skip'; f.st = 'ok'; pjvPaint(); try { render(); } catch (e) {} return; }   /* ★[PJV_BIG_FILE 2026-11-30 6-0 #1917 검토 B] 300MB 넘는 영상은 통째로 읽어 재지 않는다(맥북 크롬 탭이 죽을 수 있다) — 이득 1 · «크기는 원본 그대로» */
   file.arrayBuffer().then(function(ab){ return smrDecode(ab); }).then(function(b){ if (PJV.f[k] !== f) return; var m = smrGain(b); f.g = m.g; f.lu = m.lu; f.m = 'ok'; if (!f.dur) f.dur = b.duration; })
     .catch(function(){ f.m = 'fail'; }).then(function(){ if (PJV.f[k] !== f) return; f.st = 'ok'; pjvPaint(); try { render(); } catch (e) {} }); }
+/* ★[PJV_HANDLE_1219 콘솔 회의 A8 · 6-4 #14] 영상은 전날 한 번 고르면 기억 — 크롬 파일 창(showOpenFilePicker)으로 고르면 파일 «자리»를 예식 팩 저장소에 둔다(영상 바이트 · 서버 전송 없음)
+     다음에 열면: 읽기 허락이 살아 있으면 저절로 다시 물림 · 아니면 «전날 고른 ○○» + [이어 쓰기] 한 번(허락은 누름이 있어야 묻는다 · 단추가 할 일을 말하니 글은 이름만) · 파일을 옮겼으면 «다시 골라 주세요»
+     크롬이 아니거나(사파리) 당일 콘솔 주소(rf)가 없으면 종전 파일 고르기 그대로 · 첫 화면 «영상 ✓» 줄은 6-3 몫(pjvState) */
+function pjvHOn(){ return !!(window.showOpenFilePicker && window.RitePack && RitePack.putVid && QS.get('rf')); }
+function pjvPickH(k){ var rf = QS.get('rf'); window.showOpenFilePicker({ types: [{ description: '영상', accept: { 'video/*': ['.mp4', '.mov', '.m4v', '.webm'] } }], multiple: false })
+  .then(function(a){ var h = a && a[0]; if (!h) return; return h.getFile().then(function(file){ delete PJV.hp[k]; pjvPick(k, file); if (PJV.f[k]) PJV.f[k].kept = 1; return RitePack.putVid(rf, k, h, file.name, RF_WED); }); })
+  .catch(function(e){ if (e && e.name === 'AbortError') return; toast('파일을 열지 못했어요 (코드 M4)'); }); }
+function pjvLoadH(k, rec){ return rec.handle.getFile().then(function(file){ delete PJV.hp[k]; pjvPick(k, file); if (PJV.f[k]) PJV.f[k].kept = 1; return true; }, function(){ PJV.hp[k] = { name: rec.name, rec: rec, lost: true }; pjvPaint(); return false; }); }
+function pjvResume(k){ var hp = PJV.hp[k]; if (!hp || !hp.rec) return; if (hp.lost) { if (pjvHOn()) pjvPickH(k); return; }
+  var h = hp.rec.handle; (h.requestPermission ? h.requestPermission({ mode: 'read' }) : Promise.resolve('granted')).then(function(p){ if (p === 'granted') return pjvLoadH(k, hp.rec); toast('허락이 있어야 이어 써요 · 다시 골라도 돼요'); }, function(){ toast('허락이 있어야 이어 써요 · 다시 골라도 돼요'); }); }
+function pjvRestore(){ var rf = QS.get('rf'); if (!PJV_ON || GUEST || !rf || !window.RitePack || !RitePack.getVid) return Promise.resolve(0);
+  return Promise.all(pjvKinds().map(function(k){ if (PJV.f[k]) return 0; return RitePack.getVid(rf, k).then(function(rec){ if (!rec || PJV.f[k]) return 0; var h = rec.handle;
+    return (h.queryPermission ? h.queryPermission({ mode: 'read' }) : Promise.resolve('prompt')).then(function(p){ if (p === 'granted') return pjvLoadH(k, rec).then(function(ok){ return ok ? 1 : 0; });
+      PJV.hp[k] = { name: rec.name, rec: rec }; return 0; }, function(){ PJV.hp[k] = { name: rec.name, rec: rec }; return 0; }); }, function(){ return 0; }); }))
+    .then(function(a){ pjvPaint(); return a.reduce(function(x, y){ return x + y; }, 0); }); }
+/* 칸마다 상태 한 줄 — ok(물림) · busy(재는 중) · wait(이어 쓰기 한 번 · 또는 파일 잃음 lost) · none(안 고름) */
+function pjvState(){ return pjvKinds().map(function(k){ var f = PJV.f[k], hp = PJV.hp[k];
+  return { k: k, lab: PJV_LAB[k], st: f ? (f.st === 'busy' ? 'busy' : 'ok') : hp ? (hp.lost ? 'lost' : 'wait') : 'none', name: f ? f.name : hp ? hp.name : '', kept: !!(f && f.kept) }; }); }
 /* 창 열기 — 창 관리 권한이면 외부 화면에 · 아니면 두 번째 창 */
 function pjvOpen(){ var url = '/console-screen.html', done = function(w, placed){ PJV.win = w || null; PJV.placed = !!placed;
     toast(!w ? '창이 막혔어요 · 팝업을 허용해 주세요' : placed ? '외부 화면에 열었어요 · 한 번 눌러 전체 화면' : '영상 창을 외부 화면으로 끌어 주세요'); pjvPaint(); };
@@ -3269,7 +3290,8 @@ $('#bPjStop').addEventListener('click', function(){ if (!pjvHere() || PJV.ph !==
 $('#bPjRe').addEventListener('click', function(){ var k = pjvHere(), f = k && PJV.f[k]; if (!f || f.st !== 'ok') return; PJV.i = cur; pjvSend({ cmd: 'load', url: f.url, gain: f.g, kind: k }); pjvSend({ cmd: 'play' }); PJV.ph = 'play'; toast('영상을 처음부터 틀어요'); render(); });
 if (PJV_CH) pjvSend({ cmd: 'ping' });   // 이미 열린 창이 있으면 답한다(콘솔을 다시 열었을 때)
 try { pjvPaint(); } catch (e) {}
-window.__pjv = function(){ var o = {}; Object.keys(PJV.f).forEach(function(k){ var f = PJV.f[k]; o[k] = { name: f.name, st: f.st, m: f.m || '', dur: Math.round(f.dur * 100) / 100, g: Math.round(f.g * 1e4) / 1e4, lu: f.lu == null ? null : Math.round(f.lu * 100) / 100 }; }); return { on: PJV_ON, alive: PJV.alive, placed: PJV.placed, i: PJV.i, ph: PJV.ph, kind: PJV.kind, f: o }; };   // 읽기 전용 · 검사가 본다
+try { pjvRestore(); } catch (e) {}   // [PJV_HANDLE_1219] 전날 고른 영상 자리 다시 물리기
+window.__pjv = function(){ var o = {}; Object.keys(PJV.f).forEach(function(k){ var f = PJV.f[k]; o[k] = { name: f.name, st: f.st, m: f.m || '', dur: Math.round(f.dur * 100) / 100, g: Math.round(f.g * 1e4) / 1e4, lu: f.lu == null ? null : Math.round(f.lu * 100) / 100 }; }); return { on: PJV_ON, alive: PJV.alive, placed: PJV.placed, i: PJV.i, ph: PJV.ph, kind: PJV.kind, f: o, st: pjvState() }; };   // 읽기 전용 · 검사가 본다
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]; }); }
 /* ★[CODE_NOWRAP 2026-10-07 1라운드 점검] «(코드 L9 · 7KQ2)»가 괄호 안에서 줄이 갈리지 않게 한 덩어리(.ec-nw · white-space:nowrap)로 — 마이페이지 _errHtml · 식순 화면 _ecNw 와 같은 모양.
    h 는 이미 이스케이프한 HTML(코드 글자에는 &<>" 가 없다) · 글 자체는 그대로 */
@@ -3739,14 +3761,30 @@ function rpkGet(){ if (!RPK_ON || RPK.busy) return; RPK.busy = true; RPK.why = '
       return RitePack.putManifest(ck, m).then(function(){ RPK.m = m; }); }); })
     .then(function(){ try { if (QS.get('rf') && rfKeys().length + (esdWant() ? 1 : 0) > 0 || (typeof SMR_ON !== 'undefined' && SMR_ON)) rfAgainRun(); } catch (e) {} return rpkAttach().then(rpkXAttach); })   /* [RPK_EMG_1215] */
     .then(function(){ RPK.busy = false; RPK.dirty = true; rpkPaint(); toast('예식 팩을 받았어요'); try { if (QS.get('sw') !== '0') RitePack.swSetup(false).then(function(v){ RPK.sw = v; }); } catch (e) {} /* [RPK_SW_1215] 받기 때 화면 파일도 새로 담는다 */ }, function(){ RPK.busy = false; RPK.dirty = true; RPK.why = '받지 못했어요 (코드 ' + (navigator.onLine === false ? 'L6' : 'M4') + ')'; rpkPaint(); }); }   // ★[RPK_CODE_1130] 연결 끊김 L6 · 그 밖은 이 기기 저장(M4) — 9 는 사고번호 몫
+/* ★[RPK_RIT_REGET_1219 A6 · 6-4 #8 · 6-0 3-10] «새 식순이 있어요 · 다시 불러오기» 한 번에 팩도 같이 — 6-3 conRitGo 가 rpkRegetMark() 를 부르고 다시 연다 ·
+     열린 뒤 한 번만 · 인터넷이 될 때 · 시작 전 · 받은 팩이 이미 이 식순 판이면 안 받음(표는 이 탭 sessionStorage 하나 · 다른 탭 · 새로 연 창에는 안 번진다) */
+function rpkRegetMark(){ try { sessionStorage.setItem('me_rpk_reget', '1'); } catch (e) {} }
+function rpkReget(){ var w = false; try { w = sessionStorage.getItem('me_rpk_reget') === '1'; sessionStorage.removeItem('me_rpk_reget'); } catch (e) {} RPK.reget = '';
+  if (!w || !RPK_ON) return; if (navigator.onLine === false) { RPK.reget = 'offline'; return; } if (cur >= 0 || RPK.busy) { RPK.reget = 'busy'; return; }
+  if (RPK.m && RPK.m.sHash === RitePack.sHash(S)) { RPK.reget = 'same'; return; } RPK.reget = 'get'; rpkGet(); }
+/* ★[RPK_STATE_1219 B9 · 6-3 W4 · 6-4 #4 · 6-0 2-13] 팩 상태 한 곳 — 6-3 «시작» 위 경고 · 진행 중 위 막대가 읽는다(그리는 자리는 6-3)
+     pack: off(팩 꺼짐) · busy(받는 중) · none(안 받음) · stale(식순이 바뀜) · part(일부만) · ok / online · fromPack(지금 나는 나레이션이 팩 blob) /
+     warn: «시작» 위에 크게 알릴 때 참 / line: 위 막대 한 줄(«팩 ✓» · «끊김 · 팩으로» · «팩 없음» · «끊김 · 팩 없음» · «팩 n / N» · «팩 받는 중») */
+function rpkState(){ var N = [], h = RPK.hv || {}, m = RPK.m, on = navigator.onLine !== false, pk, have = 0;
+  try { N = rpkNeedN() || []; } catch (e) {} have = N.filter(function(it){ return h[it.key]; }).length;
+  var stale = !!(m && m.sHash && window.RitePack && m.sHash !== RitePack.sHash(S));
+  pk = !RPK_ON ? 'off' : RPK.busy ? 'busy' : !m ? 'none' : stale ? 'stale' : have < N.length ? 'part' : 'ok';
+  var fromPack = false; try { fromPack = /^blob:/.test(String(aNarr.currentSrc || '')); } catch (e) {}
+  var line = pk === 'off' ? '' : pk === 'busy' ? '팩 받는 중' : pk === 'ok' ? (on ? '팩 ✓' : '끊김 · 팩으로') : pk === 'part' ? (on ? '' : '끊김 · ') + '팩 ' + have + ' / ' + N.length : (on ? '' : '끊김 · ') + (pk === 'stale' ? '팩이 옛 식순' : '팩 없음');
+  return { pack: pk, have: have, n: N.length, online: on, fromPack: fromPack, warn: pk === 'none' || pk === 'stale' || pk === 'part', line: line }; }
 /* ★[RPK_GAP_ROWS_1219] «시작» 뒤 알림 «빠진 소리 n곳 · 대신 길로» 되살리기 금지 — 2026-12-19 콘솔 개선 A5(CEO 21:24 «진행»)로 삭제 · 무엇이 빠졌는지 알 수 없었고 폰에서 음악 막대를 덮었다.
      빠진 것은 시작 전 첫 화면 줄(rpkGapRows · 팩 · 두 분 목소리 줄)과 팩 칸 «빠짐 ·» 목록이 말한다 · «시작»은 종전대로 붙잡지 않는다(6-0 결정 2 «막지 않음») */
 if (RPK_ON) { try { rpkWrap(); } catch (e) {}
   try { RitePack.swSetup(QS.get('sw') === '0').then(function(v){ RPK.sw = v; }); } catch (e) {}   // ★[RPK_SW_1215] 콘솔 화면 지키기(끊긴 채 새로 고침 · 새 탭 · 크롬 재시작에도 열림) · ?sw=0 이면 풀고 지움
   $('#rpkGet').onclick = rpkGet;
-  RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach().then(rpkXAttach); })   /* [RPK_EMG_1215] */.then(function(){ rpkPaint(); return rpkFresh(); }).then(function(){ rpkPaint(); }, function(){});
+  RitePack.sweep().then(function(){ return RitePack.getManifest(rpkCk()); }).then(function(m){ RPK.m = m || null; return rpkAttach().then(rpkXAttach); })   /* [RPK_EMG_1215] */.then(function(){ rpkPaint(); return rpkFresh(); }).then(function(){ rpkPaint(); rpkReget(); }, function(){ rpkReget(); });   /* [RPK_RIT_REGET_1219] */
   setInterval(function(){ if (cur >= 0 || RPK.busy) return; var sg = ''; try { sg = MODE + '|' + RitePack.sHash(S) + '|' + JSON.stringify(RF_ST) + '|' + ESD.st + '|' + (ESD.mr ? ESD.mr.st : '') + '|' + (typeof SMR !== 'undefined' && SMR ? SMR.st : '') + '|' + Object.keys(SEGF).length; } catch (e) {} if (sg === RPK.sig) return; RPK.sig = sg; rpkPaint(); }, 1500); }   // [RPK_LIGHT_1130] 바뀐 것이 있을 때만 다시 그린다   // 시작 전에만 다시 센다(받는 줄의 상태가 바뀌면 따라가게)
-window.__rpk = function(){ return { emg: { songs: ((typeof EMG_SONGS !== 'undefined' && EMG_SONGS) || []).map(function(x){ return String(x).slice(0, 5); }), xs: RPK_XS.length, xok: RPK.xok || 0, wait: (typeof EMG_WAIT !== 'undefined' ? String(EMG_WAIT).slice(0, 5) : ''),   /* [EMG_WAIT_PICK3_1219] 대기 멘트도 팩 blob 으로 물렸나 */ url0: (typeof EMG_SONGS !== 'undefined' && EMG_SONGS && EMG_SONGS[0]) || '' }, sw: RPK.sw || null, on: RPK_ON, m: RPK.m, miss: RPK.miss || [], gap: rpkGapRows(), busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
+window.__rpk = function(){ return { emg: { songs: ((typeof EMG_SONGS !== 'undefined' && EMG_SONGS) || []).map(function(x){ return String(x).slice(0, 5); }), xs: RPK_XS.length, xok: RPK.xok || 0, wait: (typeof EMG_WAIT !== 'undefined' ? String(EMG_WAIT).slice(0, 5) : ''),   /* [EMG_WAIT_PICK3_1219] 대기 멘트도 팩 blob 으로 물렸나 */ url0: (typeof EMG_SONGS !== 'undefined' && EMG_SONGS && EMG_SONGS[0]) || '' }, sw: RPK.sw || null, on: RPK_ON, m: RPK.m, miss: RPK.miss || [], gap: rpkGapRows(), state: rpkState(), reget: RPK.reget || '', busy: RPK.busy, saved: Object.keys(RPK.saved), asked: Object.keys(RPK.asked), why: RPK.why, fresh: RPK.fresh, own: Object.keys(RF_OWN).filter(function(sl){ return RF_OWN[sl]; }).map(function(sl){ return [sl, !!CLIPS[sl] && CLIPS[sl] !== RF_ORIG[sl], /^blob:/.test(String(RF_ORIG[sl] || ''))]; }), smr: (typeof SMR !== 'undefined' && SMR) ? SMR.st : '', stall: STALL, stallWhy: STALL_WHY, src: String(aNarr.currentSrc || '').slice(0, 5) }; };   // 읽기 전용 · 검사(rite-pack)가 본다
 /* ★[CON_TSTART_AUTO_1215 CEO 12/15 18:57 «콘솔 자동 연동 ①»] 개식 시각을 관리 정보의 예식 시간으로 자동 채운다 — 종전엔 디렉터가 손으로 넣었다(비우면 손으로 내보냄).
      원천: adminDetail 의 계약정보 예식 시간(contractReq.weddingTime) → 없으면 임시고정 자리(hold.slot) · 관리 화면 «당일 콘솔»(rf + 관리자 로그인)일 때만 ·
      칸이 비어 있을 때만 채운다(디렉터가 넣은 값 · «비우기»를 누른 뒤는 덮지 않음) · 이 기기에 rf 별로 적어 두어 끊긴 채 다시 열어도 같은 시각 · 고객 미리 듣기(GUEST)는 안 함 */
