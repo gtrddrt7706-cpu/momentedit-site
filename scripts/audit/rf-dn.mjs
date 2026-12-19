@@ -58,7 +58,7 @@ async function open(o) {
     return rt.fulfill({ status: 200, headers: H, body: '{"ok":true}' }); });
   await p.goto(`${BASE}/console.html`); await p.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); });
   const S = Object.assign({}, S0, { declHow: o.how == null ? 'narr' : o.how, declPick: 'B' });
-  await p.goto(`${BASE}/console.html?S=${enc(S)}&rf=ME0001${o.qs || ''}`); await p.waitForTimeout(o.wait || 1500);
+  await p.goto(`${BASE}/console.html?day=0&S=${enc(S)}&rf=ME0001${o.qs || ''}`); await p.waitForTimeout(o.wait || 1500);
   return { cx, p, er, asked, W };
 }
 /* 설정 화면 «소리 파일 확인» 칸의 줄 — { 이름: 뒤 글 } · 칸이 숨었는가 */

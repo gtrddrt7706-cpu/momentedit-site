@@ -553,12 +553,12 @@ await run('③ seat', async () => {
 
 await run('③ 콘솔', async () => {
   const S0 = Buffer.from(JSON.stringify({ course: 'family', guestVoice: 'couple', up: { g0: { id: 'F-g0' } } })).toString('base64');
-  const { ctx, pg } = await open(`/console.html?S=${encodeURIComponent(S0)}&rf=ME0001`, `return { body: { ok: false, error: '로그인이 필요합니다. (관리자 전용)' } };`, { w: 1280, seed: { ls: { me_admin_token: 'TOK' } } });
+  const { ctx, pg } = await open(`/console.html?day=0&S=${encodeURIComponent(S0)}&rf=ME0001`, `return { body: { ok: false, error: '로그인이 필요합니다. (관리자 전용)' } };`, { w: 1280, seed: { ls: { me_admin_token: 'TOK' } } });
   await until(pg, () => { const t = (document.getElementById('rfChk') || {}).textContent || ''; return /코드 L8/.test(t) && !/받는 중/.test(t); }, null, 6000);
   const t = await txt(pg, '#rfChk');
   ok('③ 콘솔(F12) — 로그인 풀림이 «받지 못함»에 까닭(관리자 로그인이 풀렸어요 · L8)으로 · 목록을 못 받은 줄은 «파일 없음»이라 하지 않는다', /하객 입장 때\s*받지 못함 · 나레이션으로 나감 · 관리자 로그인이 풀렸어요.*\(코드 L8\)/.test(t) && /목록을 못 받았어요/.test(t) && !/파일 없음/.test(t), t);
   await ctx.close();
-  const b = await open(`/console.html?S=${encodeURIComponent(S0)}`, `return { body: { ok: true } };`, { w: 1280, seed: { ls: { me_admin_token: 'TOK' } } });
+  const b = await open(`/console.html?day=0&S=${encodeURIComponent(S0)}`, `return { body: { ok: true } };`, { w: 1280, seed: { ls: { me_admin_token: 'TOK' } } });
   await b.pg.waitForTimeout(500);
   const t2 = await txt(b.pg, '#rfChk');
   ok('③ 콘솔(F12) — rf 코드 없이 열면 «파일 없음»이 아니라 «받지 않음 · … «당일 콘솔» 단추로 열어야 받아요»', /받지 않음 · 나레이션으로 나감 · 관리 화면 «당일 콘솔» 단추로 열어야 받아요/.test(t2) && !/파일 없음/.test(t2), t2);

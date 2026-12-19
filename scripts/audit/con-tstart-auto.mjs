@@ -17,7 +17,7 @@ const S = O.applyExample({ course: 'open' }, 'standard'); S.course = 'open';
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}`;
-const url = (q) => `${base}/console.html?${q || ''}rpk=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`;
+const url = (q) => `${base}/console.html?day=0&${q || ''}rpk=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`;
 const br = await pw.chromium.launch();
 const SHOT = process.env.RP_SHOT ? path.join(ROOT, 'docs/handoff/shots-tstart') : null; if (SHOT) fs.mkdirSync(SHOT, { recursive: true });
 const open = async (W, q, gas, tok, init) => { const ctx = await br.newContext({ viewport: { width: W, height: 900 } }), log = [], errs = [];

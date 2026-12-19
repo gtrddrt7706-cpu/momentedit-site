@@ -50,7 +50,7 @@ async function open(o) {
         return rt.fulfill({ status: 200, headers: H, body: JSON.stringify(d ? { ok: true, id, mime: 'audio/wav', data: d } : { ok: false, ecode: 'L3', error: '파일을 찾을 수 없어요.' }) }); } }
     return rt.fulfill({ status: 200, headers: H, body: '{"ok":true}' }); });
   await p.goto(`${BASE}/console.html`); await p.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); });
-  await p.goto(`${BASE}/console.html?S=${SQ}&rf=ME0001${o.qs == null ? '&smr=1' : o.qs}`); await p.waitForTimeout(700);
+  await p.goto(`${BASE}/console.html?day=0&S=${SQ}&rf=ME0001${o.qs == null ? '&smr=1' : o.qs}`); await p.waitForTimeout(700);
   const st = () => p.evaluate(() => (window.__smr ? window.__smr() : null));
   await p.waitForFunction(() => !window.__smr || (window.__smr().st && window.__smr().st !== 'busy') || !window.__smr().on, null, { timeout: 20000 }).catch(() => {});
   const chk = await p.evaluate(() => { const s = document.querySelector('#smrSec'); return { shown: !!(s && !s.hidden), txt: s ? s.textContent : '' }; });
@@ -147,7 +147,7 @@ try {
     ok('⑥ 스위치 꺼짐 — 첫 GO 는 지금처럼 다음 순서로', (await pos(c.p)).startsWith((g.i + 2) + ' /'), await pos(c.p));
     await c.cx.close(); }
   { const cx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await cx.newPage(), er = []; p.on('pageerror', (e) => er.push(e.message));
-    await p.goto(`${BASE}/console.html?mode=preview&embed=1&smr=1&S=${SQ}`); await p.waitForTimeout(600);
+    await p.goto(`${BASE}/console.html?day=0&mode=preview&embed=1&smr=1&S=${SQ}`); await p.waitForTimeout(600);
     const g = await p.evaluate(() => ({ on: window.__smr().on, sec: !document.querySelector('#smrSec').hidden }));
     ok('⑦ 고객 화면(embed=1)에는 켜지지 않는다', g.on === false && !g.sec && er.length === 0, { g, er });
     await cx.close(); }

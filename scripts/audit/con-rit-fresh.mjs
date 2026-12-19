@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ★[CON_RIT_FRESH_1215 CEO 12/15 18:57 «콘솔 자동 연동» ②] 당일 콘솔 «시작» 때 식순 최신 확인 + «새 식순이 있어요 · 다시 불러오기» — 실제 콘솔 · 관리 서버(GAS) 답은 흉내.
-   길: 관리 화면 «당일 콘솔» 주소(/console.html?S=…&rf=고객코드 · 이 기기 관리자 로그인) → «시작» → adminDetail 의 최신 저장본(ritualDraft.S)을 엔진에 넣어 큐가 다르면 멈춘다.
+   길: 관리 화면 «당일 콘솔» 주소(/console.html?day=0&S=…&rf=고객코드 · 이 기기 관리자 로그인) → «시작» → adminDetail 의 최신 저장본(ritualDraft.S)을 엔진에 넣어 큐가 다르면 멈춘다.
    ① 같은 식순 → 묻지 않고 바로 시작 ② 순서를 바꿔 저장 → 시작 안 함 · «새 식순이 있어요» 줄 · 다시 불러오기 → 새 식순 주소로 다시 열림(큐 수가 바뀜 · 다른 주소 값 rf 등 그대로 · 관리 화면이 덧붙인 값은 옮김)
       → 다시 열린 창은 묻지 않고 시작 ③ 시작 한 번 더 → 이 식순 그대로 시작 ④ 저장 시각 같은 잔 값만 다름 → 묻지 않음 ⑤ 디렉터가 칩으로 바꾼 것은 «새 식순» 아님
    ⑥ 고객 화면(embed=1)은 묻지도 보이지도 않음 · 고객 화면 글 변화 0 ⑦ 390 · 1280 에서 줄이 화면 안(가로 넘침 0)
@@ -42,7 +42,7 @@ async function open({ saved, extraQ = '', W = 1280, H = 800, guest = false, gas 
       return rt.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ result: res }) }); }
     return rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: '{}' }); });
   const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message)); pg.on('dialog', (d) => d.accept().catch(() => {}));
-  await pg.goto(`${base}/console.html?S=${encodeURIComponent(b64(URL_S))}&rf=T1215${extraQ}${guest ? '&embed=1' : ''}`); await pg.waitForTimeout(1500);
+  await pg.goto(`${base}/console.html?day=0&S=${encodeURIComponent(b64(URL_S))}&rf=T1215${extraQ}${guest ? '&embed=1' : ''}`); await pg.waitForTimeout(1500);
   return { ctx, pg, errs, calls };
 }
 /* «시작됨» = 큐 목록이 만들어짐(R 은 시작 때 만든다 · 첫 큐는 GO 로 나간다) */

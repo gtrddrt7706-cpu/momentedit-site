@@ -75,7 +75,7 @@ const open = async (mu, files, get) => { const asked = [];
         return rt.fulfill({ status: 200, headers: H, body: JSON.stringify(d ? { ok: true, id, mime: 'audio/wav', data: d } : { ok: false, ecode: 'L3', error: '곡 파일을 찾을 수 없어요.' }) }); } }
     return rt.fulfill({ status: 200, headers: H, body: '{"ok":true}' }); });
   await pg.goto(`http://127.0.0.1:${port}/console.html`); await pg.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); });
-  await pg.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(900);
+  await pg.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(900);
   for (const [sg, hz] of [['M1', 220], ['M2', 262], ['M4', 330]]) { const f = path.join(fs.mkdtempSync(path.join(TMP, 'f')), sg + '.wav'); fs.writeFileSync(f, wav(60, hz)); try { await pg.setInputFiles(`.sg[data-seg="${sg}"] .sg-song:nth-of-type(1) [data-seg-file]`, f, { timeout: 4000 }); } catch {} }
   await pg.waitForTimeout(800);
   const ready = await pg.waitForFunction(() => { const s = window.__esd && window.__esd.s(); return s && s.st === 'ok' && s.v0 && s.mr.st !== 'busy'; }, null, { timeout: 60000 }).then(() => true, () => false);

@@ -175,7 +175,7 @@ for (const w of [360, 1280]) {
     await p0.route('**/*', (rt) => { const u = rt.request().url(); if (u.startsWith('http://127.0.0.1:' + port)) return rt.continue(); if (/script\.google\.com/.test(u)) hit++; return rt.fulfill({ status: 200, body: '{}' }); });
     await p0.goto(`http://127.0.0.1:${port}/console.html`); await p0.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); });
     const q0 = Buffer.from(JSON.stringify({ course: 'family', guestVoice: 'couple', up: { g0: { id: 'F-g0' } } })).toString('base64');
-    await p0.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(q0)}&rf=ME0001`); await p0.waitForTimeout(1200);
+    await p0.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(q0)}&rf=ME0001`); await p0.waitForTimeout(1200);
     const g0 = await p0.evaluate(() => ({ st: window.__rfState().st, blocked: (window.ME_PREVIEW_GUARD || {}).blocked || 0 }));
     ok('콘솔 — 운영 주소가 아니면 미리보기 안전장치가 GAS 호출을 막는다(받지 못함 · 나레이션으로) [PREVIEW_GUARD · REC_ADMIN]', hit === 0 && g0.blocked >= 1 && /"g0":"fail"/.test(g0.st), JSON.stringify({ hit, g0 }));
     await c0.close();
@@ -192,7 +192,7 @@ for (const w of [360, 1280]) {
   await pg.goto(`http://127.0.0.1:${port}/console.html`); await pg.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); });
   const S0 = { course: 'family', guestVoice: 'couple', entryVoice: 'nar', up: { g0: { id: 'F-g0', n: '녹음' }, g1: { id: 'F-g1', n: '녹음' } } };
   const q = Buffer.from(JSON.stringify(S0)).toString('base64');
-  await pg.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(q)}&rf=ME0001`); await pg.waitForTimeout(1500);
+  await pg.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(q)}&rf=ME0001`); await pg.waitForTimeout(1500);
   const r = await pg.evaluate(() => ({ st: window.__rfState().st, clip: window.__rfState().clip, sec: !document.getElementById('rfSec').hidden, t: document.getElementById('rfChk').textContent }));
   ok('콘솔 — rf=코드 + 관리자 토큰 → 시작 전에 받아 둠(g0 ✓) · 스튜디오가 대신 올린 줄(g3)도 받아 둠 · 못 받은 줄(g1)은 «나레이션으로» · 5분 전 줄 없음(GUEST_5MIN_OFF_1023) [REC_ADMIN · RF_STUDIO_UP]', /"g0":"ok"/.test(r.st) && /"g1":"fail"/.test(r.st) && r.clip === 'blob:' && r.sec && /하객 입장 때✓ 두 분 녹음 · 받아 둠/.test(r.t) && /시작 10분 전받지 못함 · 나레이션으로 나감/.test(r.t) && /시작 1분 전✓ 두 분 녹음 · 받아 둠/.test(r.t) && !/시작 5분 전/.test(r.t) && calls.filter((c) => !/^adminRitualFiles:/.test(c) && !/^adminDetail:/.test(c) /* [LP_STALE_1204] VC_DEC_1030_9 디렉터 글 카드가 adminDetail 로 두 분 글을 받는다 */).every((c) => /^adminRitualFileGet:ME0001,F-(g[01]|st2)$/.test(c)) && /"g3":"ok"/.test(r.st), JSON.stringify({ r, calls }));
   ok('콘솔 pageerror 0', !errs.length, errs.join(' | '));

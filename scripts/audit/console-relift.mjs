@@ -67,7 +67,7 @@ try {
   const ctx = await br.newContext({ viewport: { width: 1280, height: 900 } }); await ctx.addInitScript(PROBE); await ctx.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; });
   const pg = await ctx.newPage(), errs = []; pg.on('pageerror', (e) => errs.push(e.message));
   await pg.route('**/*', (rt) => (rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: '{"ok":true}' })));
-  await pg.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`); await pg.waitForTimeout(900);
+  await pg.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`); await pg.waitForTimeout(900);
   let put = 0; for (const [sg, hz] of FILES) { const p = path.join(TMP, sg + '.wav'); fs.writeFileSync(p, wav(30, hz)); try { await pg.setInputFiles(`.sg[data-seg="${sg}"] .sg-song:nth-of-type(1) [data-seg-file]`, p, { timeout: 4000 }); put++; } catch {} }
   await pg.waitForTimeout(1200); await pg.click('#go'); await pg.waitForTimeout(500);
   const hook = await pg.evaluate(() => typeof window.__bgmSt === 'function' && typeof window.__bgmR === 'function' && !!window.__bgmGo && !!window.__rl);
@@ -110,7 +110,7 @@ try {
   const ctx5 = await br.newContext({ viewport: { width: 1280, height: 900 } }); await ctx5.addInitScript(PROBE); await ctx5.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; window.__hang = 'M2'; });
   const p5 = await ctx5.newPage(), e5 = []; p5.on('pageerror', (e) => e5.push(e.message));
   await p5.route('**/*', (rt) => (rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: '{"ok":true}' })));
-  await p5.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`); await p5.waitForTimeout(900);
+  await p5.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`); await p5.waitForTimeout(900);
   let put5 = 0; for (const [sg, hz] of FILES.slice(0, 2)) { const p = path.join(TMP, sg + '.wav'); try { await p5.setInputFiles(`.sg[data-seg="${sg}"] .sg-song:nth-of-type(1) [data-seg-file]`, p, { timeout: 4000 }); put5++; } catch {} }
   await p5.waitForTimeout(1200); await p5.click('#go'); await p5.waitForTimeout(500); await p5.evaluate(() => { window.__rl.on = true; });
   const fire5 = (i) => p5.evaluate((i) => { window.__bgmGo.fire(i); return performance.now(); }, i);
@@ -140,7 +140,7 @@ try {
     const pg = await cx.newPage(), er = []; pg.on('pageerror', (e) => er.push(e.message));
     await pg.route('**/*', (rt) => { const u = rt.request().url(); if (u.startsWith('http://127.0.0.1:' + port)) return rt.continue(); if (gas) { const g = gas(rt); if (g) return g; } return rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: '{"ok":true}' }); });
     if (rf) { await pg.goto(`http://127.0.0.1:${port}/console.html`); await pg.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); }); }
-    await pg.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S1 || S)).toString('base64'))}${rf ? '&rf=' + rf : ''}`); await pg.waitForTimeout(900);
+    await pg.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S1 || S)).toString('base64'))}${rf ? '&rf=' + rf : ''}`); await pg.waitForTimeout(900);
     let n = 0; for (const [sg, hz, sec, nth] of files) { const nm = sg + (nth > 1 ? 'b' : ''), q = fs.mkdtempSync(path.join(TMP, 'f')), f = path.join(q, nm + '.wav'); fs.writeFileSync(f, wav(sec, hz));   /* 곡 이름 = 파일 이름(탐침이 이 이름으로 적는다) */
       try { await pg.setInputFiles(`.sg[data-seg="${sg}"] .sg-song:nth-of-type(${nth || 1}) [data-seg-file]`, f, { timeout: 4000 }); n++; } catch {} }
     await pg.waitForTimeout(1200);

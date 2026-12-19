@@ -82,7 +82,7 @@ const S0of = (on, entry) => { const S = O.applyExample({ course: 'open' }, 'stan
 const con = async (S, files) => { const ctx = await br.newContext({ viewport: { width: 1280, height: 900 } }), errs = [], pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
   await pg.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; window.__bgmLog = []; });
   await pg.route('**/*', (rt) => (rt.request().url().startsWith('http://127.0.0.1:' + port) ? rt.continue() : rt.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: '{"ok":true}' })));
-  await pg.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`); await pg.waitForTimeout(900);
+  await pg.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S)).toString('base64'))}`); await pg.waitForTimeout(900);
   if (files && files.length) { const TMP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'seambg-')); for (const [sg, hz, sec] of files) { const p = path.join(TMP, sg + '.wav'); fs.writeFileSync(p, wav(sec || 40, hz)); await pg.setInputFiles(`.sg[data-seg="${sg}"] .sg-song:nth-of-type(1) [data-seg-file]`, p, { timeout: 4000 }); } await pg.waitForTimeout(1200); }
   await pg.click('#go'); await pg.waitForTimeout(700);
   const Rq = await pg.evaluate(() => window.__bgmR()); return { ctx, pg, errs, Rq,
@@ -101,7 +101,7 @@ const entryCon = async ({ sec, hook, need, m4 }) => {
       if (b.fn === 'adminRitualFileGet') return rt.fulfill({ status: 200, headers: H, body: JSON.stringify({ ok: true, id: FID, mime: 'audio/wav', data: SONG }) }); }
     return rt.fulfill({ status: 200, headers: H, body: '{"ok":true}' }); });
   await pg.goto(`http://127.0.0.1:${port}/console.html`); await pg.evaluate(() => { localStorage.setItem('me_admin_token', 'T0K'); });
-  await pg.goto(`http://127.0.0.1:${port}/console.html?S=${encodeURIComponent(Buffer.from(JSON.stringify(S1)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(800);
+  await pg.goto(`http://127.0.0.1:${port}/console.html?day=0&S=${encodeURIComponent(Buffer.from(JSON.stringify(S1)).toString('base64'))}&rf=ME0001`); await pg.waitForTimeout(800);
   if (m4) { const TMP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'eard-')), p = path.join(TMP, 'M4.wav'); fs.writeFileSync(p, mk(90, 330)); await pg.setInputFiles('.sg[data-seg="M4"] .sg-song:nth-of-type(1) [data-seg-file]', p, { timeout: 8000 }); await pg.waitForTimeout(1200); }
   await pg.waitForFunction(() => window.__esd.s().st === 'ok', null, { timeout: 60000 }).catch(() => {}); await pg.click('#go'); await pg.waitForFunction(() => window.__esd.s().v0 && window.__esd.idx().e >= 0, null, { timeout: 60000 }).catch(() => {});
   if (need != null) await pg.evaluate((n) => window.__esdT.need(n), need); const I = await pg.evaluate(() => window.__esd.idx()); await pg.evaluate((j) => window.__esd.fire(j), I.e); await pg.waitForTimeout(500);
