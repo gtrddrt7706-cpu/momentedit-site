@@ -26888,3 +26888,8 @@ chk '^.vol{margin-top:12px;position:relative}' console.html 1
 chk "if (_sv != null && _sv !== _vd) L.push({ k: 'vol', lab: '음악 크기가 기본이 아니에요', must: false, ok: false, n: volDb(_sv), act: 'vol' });" console.html 1
 chk "m.d === dayYmd() && Date.now() - (+m.at || 0) < 43200000" console.html 1
 chk "else if (r.act === 'vol') volBack();" console.html 1
+# [GAP_DAY_1219 6-4 #2136 A5 · 6-3 연결] 첫 화면 «빠진 소리 · 대신 무엇» 있으면 좋음 줄(두 분 소리 줄 바로 뒤 · 팩 꺼짐이면 없음 · 실행 검사 con-gap-day)
+chk "try { if (RPK_ON && typeof rpkGapRows === 'function') rpkGapRows().forEach(function(r){ L.push(r); }); } catch (e) {}" console.html 1
+# [DAY_DOT_WRAP_1219] 첫 화면 줄 글은 «·» 덩이째 줄 바꿈(390 «시작 10분 / 전» 갈림 막기 · 실행 검사 con-gap-day ①)
+chk '^#day .dln .dkw{white-space:nowrap}' console.html 1
+chk "var k = document.createElement('span'); k.className = 'k'; dayTx(k, r.lab);" console.html 1

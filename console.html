@@ -650,6 +650,7 @@ body.guest .now .hint{font-size:12.5px}
 #day .dcard .dln{border-bottom:none;min-height:36px;padding:2px 0}
 #day .dln .k{flex:1;min-width:0}
 #day .dln .v{font-size:14px;color:var(--sub);text-align:right}
+#day .dln .dkw{white-space:nowrap}   /* ★[DAY_DOT_WRAP_1219] 첫 화면 줄 글은 «·» 덩이째 줄을 바꾼다(390 «시작 10분 / 전» 갈림 막기) */
 #day .dln button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg3);color:var(--text);font-size:14px;font-weight:600;flex-shrink:0}
 #day .dst{width:24px;height:24px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--bg3);color:var(--sub)}
 #day .dln[data-st="ok"] .dst{background:var(--live);color:var(--text)}
@@ -3832,6 +3833,8 @@ function dayRows(h){ var L = [];
   var o = pckSndOf(null), nm = [];
   if (rfKeys().length) nm.push('두 분 목소리'); if (esdWant()) nm.push('입장 곡');
   if (o.tot) L.push({ k: 'own', lab: nm.join(' · ') || '두 분 소리', must: true, ok: o.bad ? false : o.wait ? null : true, n: o.bad ? o.bad + '개 못 받음' : o.wait ? '받는 중 ' + o.ok + ' / ' + o.tot : '이 기기에 있음', act: o.bad ? 'own' : '' });
+  /* ★[GAP_DAY_1219 6-4 #2136 A5 · 6-3 연결] 빠진 소리마다 «무엇 · 대신 무엇» 있으면 좋음 줄 — 두 분 소리 줄(꼭) 바로 뒤 · «시작» 안 막음 · rpkGapRows 가 없는 판(#2136 전)이나 팩 꺼짐이면 없음 */
+  try { if (RPK_ON && typeof rpkGapRows === 'function') rpkGapRows().forEach(function(r){ L.push(r); }); } catch (e) {}
   if (BP && BP.SEGS) { var sg = BP.SEGS.filter(function(d){ try { return d.id !== 'M3' && segOnC(d.id); } catch (e) { return false; } }), sn = sg.filter(function(d){ try { return !!segPlan(d.id); } catch (e) { return false; } }).length;
     if (sg.length) L.push({ k: 'bgm', lab: '배경 음악', must: false, ok: sn >= sg.length, n: sn + ' / ' + sg.length, hint: sn >= sg.length ? '' : '빈 칸은 앞 곡이 이어져요' }); }
   var tv = ($('#tStart') || {}).value || '';
@@ -3854,10 +3857,11 @@ function dayReady(h){ var loc = dayRows(h);
     var L = RitePack.readyRows(res).map(function(r){ if (wait[r.k]) { r.ok = null; r.n = wait[r.k].n || r.n; r.hint = ''; } if (r.ok === false && (r.k === 'pack' || r.k === 'own' || r.k === 'vol')) r.act = r.k; if (r.ok === false && r.hint && r.k !== 'rit') r.n = r.hint; return r; });
     L = L.filter(function(r){ return r.must; }).sort(function(a, b){ return (ord[a.k] != null ? ord[a.k] : 9) - (ord[b.k] != null ? ord[b.k] : 9); }).concat(L.filter(function(r){ return !r.must; }));
     return { L: L, res: res }; }, function(){ return { L: loc, res: null }; }); }
+function dayTx(el, s){ s = String(s == null ? '' : s); var P = s.split(' · '); if (P.length < 2) { el.textContent = s; return; } P.forEach(function(x, i){ if (i) el.appendChild(document.createTextNode(' · ')); var w = document.createElement('span'); w.className = 'dkw'; w.textContent = x; el.appendChild(w); }); }   // [DAY_DOT_WRAP_1219] 글자는 그대로 · «·» 덩이만 한 줄로
 function dayLn(r, stamp){ var d = document.createElement('div'); d.className = 'dln'; var st = r.ok === true ? 'ok' : r.ok === null ? 'wait' : (r.must || stamp) ? 'no' : 'soso'; d.setAttribute('data-st', st);
   var m = document.createElement('span'); m.className = 'dst'; m.setAttribute('aria-hidden', 'true'); m.textContent = st === 'ok' ? '✓' : st === 'no' ? '✕' : st === 'soso' ? '!' : '…'; d.appendChild(m);
-  var k = document.createElement('span'); k.className = 'k'; k.textContent = r.lab; d.appendChild(k);
-  if (r.n) { var v = document.createElement('span'); v.className = 'v'; v.textContent = r.n; d.appendChild(v); }
+  var k = document.createElement('span'); k.className = 'k'; dayTx(k, r.lab); d.appendChild(k);
+  if (r.n) { var v = document.createElement('span'); v.className = 'v'; dayTx(v, r.n); d.appendChild(v); }
   if (r.act) { var b = document.createElement('button'); b.type = 'button'; b.textContent = r.act === 'pack' ? '예식 팩 받기' : r.act === 'vol' ? '기본으로' : '다시 받기'; b.onclick = function(){ try { if (r.act === 'pack') rpkGet(); else if (r.act === 'vol') volBack(); else rfAgainRun(); } catch (e) {} setTimeout(dayPaint, 300); }; d.appendChild(b); }   // [VOL_NOT_DEF_1219]
   return d; }
 function dayFill(id, L, stamp){ var box = $(id); if (!box) return; box.textContent = ''; L.forEach(function(r){ box.appendChild(dayLn(r, stamp)); }); }
