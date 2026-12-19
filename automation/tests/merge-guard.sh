@@ -26733,3 +26733,6 @@ chk '^var DINE_OPEN = false;' mypage.html 1
 chk "if(!DINE_OPEN){ _miniToast('장소가 확정되면 열려요'); return; }" mypage.html 1
 chk "!DINE_OPEN?'장소가 확정되면 열려요':" mypage.html 1
 chk 'VENUE_TBD_1218' shared/venue.js 1
+# ★[KB_FOOD_1219 2026-12-19 COO 편지 회의] 상담 KB 포함 항목에 핑거 푸드 · 음료(계약 3조⑥) · «웰컴» 아님 [FOOD_NO_WELCOME] · 식사 아님
+chk 'KB_FOOD_1219' api/_kb.js 1
+nochk '웰컴 핑거' api/_kb.js
