@@ -25673,6 +25673,13 @@ chk 'function rpkGapRows()' console.html 1
 nochk "toast('빠진 소리 " console.html 0
 nochk 'rpkGoGuard' console.html 0
 chk 'RPK_GAP_ROWS_1219' scripts/audit/rite-pack.mjs 2
+# ★[RPK_RIT_REGET_1219 콘솔 회의 A6] «다시 불러오기» 뒤 팩 같이 받기(표 me_rpk_reget · 한 번만 · 인터넷 될 때 · 시작 전) · [RPK_STATE_1219 B9] 팩 상태 한 곳 rpkState() — rite-pack.mjs --state
+chk 'RPK_RIT_REGET_1219' console.html 2
+chk 'function rpkRegetMark()' console.html 1
+chk 'rpkPaint(); rpkReget(); }, function(){ rpkReget(); });' console.html 1
+chk 'RPK_STATE_1219' console.html 1
+chk 'state: rpkState()' console.html 1
+chk 'RPK_STATE_1219' scripts/audit/rite-pack.mjs 1
 # ★[CON_TSTART_AUTO_1215 2026-12-15 CEO 18:57 «콘솔 자동 연동 ①»] 개식 시각을 관리 정보 예식 시간(계약정보 weddingTime → 임시고정 자리)으로 자동 채움 · 칸이 비었을 때만 · «비우기» 뒤 안 덮음 · 고객 미리 듣기 안 함
 chk 'CON_TSTART_AUTO_1215' console.html 1
 chk 'if (GUEST || MODE === .preview. || !code) return;' console.html 1

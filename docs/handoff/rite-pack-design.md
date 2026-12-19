@@ -165,3 +165,9 @@
   - 팩 · 나레이션 · 비상 곡 · 배경 음악은 첫 화면에 제 줄이 이미 있어 넣지 않는다 · 팩 칸 «빠짐 ·» 목록(rpkMissing)도 같은 말을 쓴다(한 원천).
   - 첫 화면 «있으면 좋음»에 붙이는 한 줄은 6-3 몫(dayRows) · 읽기 전용 `window.__rpk().gap`.
 - 검사 `rite-pack.mjs --gap`(흉내 · g1 받기 실패 · 폰 390 · 태블릿 820 · 시작 뒤 알림 지켜봄) · 깨 보기 `RP_CON=<옛 main 사본>` 이면 빨강 4칸 · `--console` ⑦의 옛 기대(«빠진 소리 N곳» 알림)는 «알림 없음»으로 바꿈(검사 은퇴 길).
+
+## 16. 새 식순 다시 불러오기 = 팩도 같이(A6) · 팩 상태 한 곳(B9) — 2026-12-19 콘솔 회의 · CEO 21:24 «진행»
+
+- ★[RPK_RIT_REGET_1219 A6] 6-3 «새 식순이 있어요 · 다시 불러오기(팩도 같이 받음)» 단추가 `rpkRegetMark()` 를 부르고 다시 연다 → 열린 뒤 `rpkReget()` 가 한 번만 팩을 받는다(인터넷 될 때 · 시작 전 · 이미 이 식순 판이면 안 받음 · 표는 이 탭 sessionStorage `me_rpk_reget` 하나라 다른 탭으로 안 번짐). 결과는 `window.__rpk().reget`(get · same · offline · busy · '').
+- ★[RPK_STATE_1219 B9] `rpkState()` → `{ pack: off|busy|none|stale|part|ok, have, n, online, fromPack, warn, line }` · 6-3 이 «시작» 위 경고(warn)와 진행 중 위 막대(line: «팩 ✓» · «끊김 · 팩으로» · «팩 없음» · «끊김 · 팩 없음» · «팩이 옛 식순» · «팩 n / N» · «팩 받는 중»)를 그린다 · 읽기 전용 `window.__rpk().state`.
+- 검사 `rite-pack.mjs --state`(흉내 · 390 · 안 받음 → 받기 → 끊김 → 표 두고 새 식순 → 표 없이 새 식순) · 깨 보기 rpkReget 빼면 빨강 1 · #2136 판이면 빨강 5.

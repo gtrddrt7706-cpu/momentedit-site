@@ -268,6 +268,44 @@ if (process.argv.includes('--day') || process.argv.includes('--gap')) {
     ok('⑪ 390 입장 곡 판 화면 오류 0', !e.errs.length, e.errs.slice(0, 3)); }
   } finally { await br.close(); srv.close(); }
 }
+/* ⑬ --state: ★[RPK_STATE_1219 B9 · RPK_RIT_REGET_1219 A6] 팩 상태 한 곳 rpkState() · «다시 불러오기» 뒤 팩 같이 받기 — 브라우저(흉내 · 로그인 없음 · 시험 소리)
+     ① 안 받음 → none · warn · «팩 없음» ② 받기 → ok · «팩 ✓» ③ 인터넷 끊김 → «끊김 · 팩으로» ④ 표(me_rpk_reget) 두고 새 식순으로 열면 저절로 받아 ok · 표는 지움
+     ⑤ 표 없이 새 식순 → stale · warn · 안 받음 · 폰 390 · 깨 보기 RP_CON=<사본> */
+if (process.argv.includes('--state')) {
+  const pw = require('playwright');
+  const CON = process.env.RP_CON ? path.resolve(process.env.RP_CON) : '';
+  const wav = (sec, f, sr = 16000) => { const n = Math.round(sr * sec), b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(6000 * Math.sin(2 * Math.PI * f * i / sr)), 44 + i * 2); return b; };
+  const CLIP = wav(0.6, 330), T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
+  const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
+    if (/\.mp3$/.test(u)) { r.writeHead(200, { 'Content-Type': 'audio/wav', ETag: '"t1"', 'Content-Length': CLIP.length }); r.end(q.method === 'HEAD' ? undefined : CLIP); return; }
+    const p = (CON && u === '/console.html') ? CON : path.join(ROOT, u);
+    fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(u)] || 'application/octet-stream' }); r.end(b); }); });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}`;
+  const b64 = (S) => encodeURIComponent(Buffer.from(unescape(encodeURIComponent(JSON.stringify(S))), 'binary').toString('base64'));
+  const S1 = sOf('standard'), S2 = sOf('family'), S3 = Object.assign(JSON.parse(JSON.stringify(S1)), { names: { groom: '셋째신랑', bride: '셋째신부' } });
+  const br = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await ctx.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; });
+  await ctx.route(/script\.google\.com/, (rt) => rt.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: '{"result":{"ok":false,"error":"시험"}}' }));
+  const pg = await ctx.newPage(), errs = []; pg.on('pageerror', (e) => errs.push(e.message));
+  const st = () => pg.evaluate(() => { const r = window.__rpk(); return { s: r.state || null, reget: r.reget, busy: r.busy, m: !!r.m, mark: (() => { try { return sessionStorage.getItem('me_rpk_reget'); } catch (e) { return 'x'; } })() }; });
+  const idle = async (ms = 30000) => { const t0 = Date.now(); let x; while (Date.now() - t0 < ms) { await pg.waitForTimeout(300); x = await st(); if (x.s && !x.busy && x.s.pack !== 'busy') return x; } return x; };
+  const url = (S) => `${base}/console.html?mode=console&rf=TST&S=${b64(S)}`;
+  try {
+    await pg.goto(url(S1)); await pg.waitForTimeout(2500); let a = await idle();
+    ok(`⑬ ① 안 받음 → ${JSON.stringify(a.s)}`, !!a.s && a.s.pack === 'none' && a.s.warn === true && a.s.line === '팩 없음', a);
+    await pg.evaluate(() => document.getElementById('rpkGet').click()); await pg.waitForTimeout(800); a = await idle(60000);
+    ok(`⑬ ② 받기 → ${JSON.stringify(a.s)}`, !!a.s && a.s.pack === 'ok' && !a.s.warn && a.s.line === '팩 ✓' && a.s.have === a.s.n && a.s.n > 0, a);
+    await ctx.setOffline(true); await pg.waitForTimeout(300); a = await st();
+    ok(`⑬ ③ 인터넷 끊김 → «${a.s && a.s.line}»`, !!a.s && a.s.online === false && a.s.line === '끊김 · 팩으로', a);
+    await ctx.setOffline(false);
+    await pg.evaluate(() => sessionStorage.setItem('me_rpk_reget', '1')); await pg.goto(url(S2)); await pg.waitForTimeout(2500); a = await idle(60000);
+    ok(`⑬ ④ 표 두고 새 식순으로 열기 → 저절로 받음(${a.reget}) · ${JSON.stringify(a.s)} · 표 지움`, a.reget === 'get' && !!a.s && a.s.pack === 'ok' && a.mark === null, a);
+    await pg.goto(url(S3)); await pg.waitForTimeout(2500); a = await idle();
+    ok(`⑬ ⑤ 표 없이 새 식순 → 안 받음 · ${JSON.stringify(a.s)}`, a.reget === '' && !!a.s && a.s.pack === 'stale' && a.s.warn === true && a.s.line === '팩이 옛 식순', a);
+    ok('⑬ 화면 오류 0', !errs.length, errs.slice(0, 3));
+  } finally { await br.close(); srv.close(); }
+}
 /* ⑦ --console: 콘솔(스위치 ?rpk=1)에서 네 코스 — 전날 받기 → 다음 날 열자마자 GAS 끊김 → 인터넷 끊김 → «다음»으로 끝까지
      시험 판 소리만(나레이션 = 0.6초 wav · 두 분 목록 파일 = 같은 wav) · 실제 고객 파일 · 로그인 없음 · GAS 는 흉내 낸 답 */
 if (process.argv.includes('--console')) {
