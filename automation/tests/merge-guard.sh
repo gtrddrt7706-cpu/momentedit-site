@@ -25636,6 +25636,14 @@ chk "RitePack.swSetup(QS.get('sw') === '0')" console.html 1   # 끄는 길 ?sw=0
 chk 'RPK_SW_1215' scripts/audit/rite-pack.mjs 2   # --sw: 서버 꺼진 채 새로 고침 · 새 탭 · 크롬 재시작 → 끝까지 · 깨 보기
 chk 'RPK_EMG_1215' console.html 4   # 비상 곡(사티 · 쇼팽 · EMG_WAIT)도 팩에 · 끊긴 채 blob 으로(COO 12/14 22:48)
 chk 'RPK_EMG_1215' scripts/audit/rite-pack.mjs 1
+# ★[RPK_READY_1219 콘솔 회의 12/19 A2 · CEO 21:24 «진행»] «준비 끝 ✓» 검사 줄 — RitePack.ready · saveReady(꼭 / 있으면 좋음 · 당일 다시 확인 두 줄) · 검사 --ready
+chk 'RPK_READY_1219' assets/rite-pack.js 1
+chk 'ready: ready, saveReady: saveReady, getReady: getReady' assets/rite-pack.js 1
+chk 'RPK_READY_1219' scripts/audit/rite-pack.mjs 1
+# ★[RPK_REATTACH_1219 A4] 다시 받은 팩이 열린 탭에 바로 물림 — 팩이 물린 자리만 · 파일이 바뀌었을 때만
+chk 'RPK_REATTACH_1219' assets/rite-pack.js 2
+chk 'if (fresh && CLIPS' assets/rite-pack.js 1
+chk 'RPK_REATTACH_1219' scripts/audit/rite-pack.mjs 1
 # ★[CON_TSTART_AUTO_1215 2026-12-15 CEO 18:57 «콘솔 자동 연동 ①»] 개식 시각을 관리 정보 예식 시간(계약정보 weddingTime → 임시고정 자리)으로 자동 채움 · 칸이 비었을 때만 · «비우기» 뒤 안 덮음 · 고객 미리 듣기 안 함
 chk 'CON_TSTART_AUTO_1215' console.html 1
 chk 'if (GUEST || MODE === .preview. || !code) return;' console.html 1

@@ -162,17 +162,29 @@
   /* ── 콘솔에 물리기 — #fClips 와 같은 규칙 [CON_OWN_FIRST] ──
      · 두 분 소리가 물린 자리(RF_OWN)는 덮지 않고 나레이션 대신(RF_ORIG)으로
      · 이미 물린 것(디렉터가 고른 클립 폴더 · 앞서 물린 팩)은 덮지 않는다(손으로 고른 것이 이긴다) */
+  /* ★[RPK_REATTACH_1219 A4 · 콘솔 회의 12/19 6-4 #5] 다시 받은 팩이 열린 탭에 바로 물린다 — 종전엔 이미 물린 자리(CLIPS[슬러그])를 덮지 않아
+       1시간 전 «다시 받기»로 새 판을 받아도 탭을 한 번 더 열어야 새 소리가 났다 ·
+       팩이 물린 자리(track[슬러그] 와 지금 주소가 같은 곳)만, 받은 파일이 바뀌었을 때(열쇠 · 판 · 크기)만 새 주소로 바꿔 끼운다 ·
+       손으로 고른 클립 · 두 분 소리가 물린 자리는 그대로 · 옛 주소는 지우지 않는다(지금 나고 있는 소리를 끊지 않게) */
+  var _sig = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+  function recSig(key, r) { return key + ':' + (r.tag || '') + ':' + (r.bytes || (r.blob && r.blob.size) || 0) + ':' + (r.at || ''); }
   function attach(items, CLIPS, RF_OWN, RF_ORIG, mkUrl, track) {   // track[슬러그] = 팩이 물린 주소([RITE_PACK_FRESH] 새 판으로 바꿀 때 팩이 물린 자리만 바꾼다)
     mkUrl = mkUrl || function (b) { return URL.createObjectURL(b); };
     var L = (items || []).filter(function (it) { return it.kind === 'n'; }), n = 0;
+    var sig = track && _sig ? (_sig.get(track) || (_sig.set(track, {}), _sig.get(track))) : null;
     return Promise.all(L.map(function (it) {
       return get(it.key).then(function (r) {
         if (!r || !r.blob || dead(r)) return;
-        var sls = (r.slugs && r.slugs.length) ? r.slugs : (it.slugs || [it.slug]), u = null;   // [RITE_PACK_SLUG] 받을 때 적은 큐 슬러그
+        var sls = (r.slugs && r.slugs.length) ? r.slugs : (it.slugs || [it.slug]), u = null, sg = recSig(it.key, r);   // [RITE_PACK_SLUG] 받을 때 적은 큐 슬러그
         sls.filter(Boolean).forEach(function (sl) {
-          if (RF_OWN && RF_OWN[sl]) { if (RF_ORIG && !RF_ORIG[sl]) { RF_ORIG[sl] = u = u || mkUrl(r.blob); if (track) track[sl] = u; n++; } return; }
-          if (CLIPS[sl]) return;
-          CLIPS[sl] = u = u || mkUrl(r.blob); if (track) track[sl] = u; n++;
+          var mine = !!(track && track[sl]), fresh = mine && sig && sig[sl] !== sg;   // [RPK_REATTACH_1219] 팩이 물린 자리 · 파일이 바뀜
+          if (RF_OWN && RF_OWN[sl]) {
+            if (RF_ORIG && !RF_ORIG[sl]) { RF_ORIG[sl] = u = u || mkUrl(r.blob); if (track) track[sl] = u; if (sig) sig[sl] = sg; n++; }
+            else if (RF_ORIG && fresh && RF_ORIG[sl] === track[sl]) { RF_ORIG[sl] = u = u || mkUrl(r.blob); track[sl] = u; sig[sl] = sg; n++; }
+            return;
+          }
+          if (CLIPS[sl]) { if (fresh && CLIPS[sl] === track[sl]) { CLIPS[sl] = u = u || mkUrl(r.blob); track[sl] = u; sig[sl] = sg; n++; } return; }
+          CLIPS[sl] = u = u || mkUrl(r.blob); if (track) track[sl] = u; if (sig) sig[sl] = sg; n++;
         });
       });
     })).then(function () { return n; });
@@ -201,6 +213,55 @@
     } catch (e) { return Promise.resolve({ on: false, why: 'fail' }); }
   }
 
+  /* ★[RPK_READY_1219 A2 · 콘솔 회의 12/19 합본 · CEO 21:24 «진행»] «준비 끝 ✓» 한 화면에 쓸 검사 줄 — 콘솔(6-3)이 화면을 그리고, 무엇이 됐나는 여기서 센다
+       ready(ctx) → Promise<{ at, day, hm, ok, must:[줄], nice:[줄], miss:[글], strip, prev, again, changed, lines:[두 줄], sw }>
+       줄 = { id, label, ok, v, miss:[글], why } · ok 는 «꼭 필요한 것» 줄이 모두 됐을 때만 참(★0-E ① «시작»은 늘 둔다 · 막는 데 쓰지 않는다)
+       ctx = { ck(식순 열쇠 segCk), sHash, items(need() 나레이션 · rpkNeedN), own(ownNeed() 두 분 파일), xs(비상 곡 열쇠 x|…),
+               must:[콘솔이 더하는 꼭 줄 {id,label,ok,v,miss}], nice:[콘솔이 더하는 있으면 좋음 줄], key(준비 끝 저장 열쇠 · 없으면 ck), now }
+       ★0-E ② «준비 끝 ✓ 어제»는 당일 열 때 다시 확인 두 줄 — prev(저장한 준비 끝) · again(저장한 날이 오늘보다 앞) · lines = [«어제 21:40 준비 끝», «오늘 12:10 다시 확인»] */
+  var SHELL = 'me-console-shell-v1';
+  function hm(t) { var d = new Date(+t + 9 * 3600e3); return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()); }
+  function shellCheck() {   // 인터넷 없이 열리는지 — 서비스 워커가 이 탭을 맡았고 화면 파일이 캐시에 다 있나
+    try {
+      if (typeof navigator === 'undefined' || !navigator.serviceWorker || typeof caches === 'undefined') return Promise.resolve({ on: false, n: 0, of: 0 });
+      var on = !!navigator.serviceWorker.controller, urls = shellList(document, location);
+      return caches.open(SHELL).then(function (c) { return Promise.all(urls.map(function (u) { return c.match(u).then(function (h) { return h ? 1 : 0; }, function () { return 0; }); })); })
+        .then(function (a) { var n = a.reduce(function (x, y) { return x + y; }, 0); return { on: on, n: n, of: urls.length }; }, function () { return { on: on, n: 0, of: urls.length }; });
+    } catch (e) { return Promise.resolve({ on: false, n: 0, of: 0 }); }
+  }
+  function row(id, label, ok, v, miss, why) { return { id: id, label: label, ok: !!ok, v: v || '', miss: miss || [], why: why || '' }; }
+  function readyKey(k) { return 'r|' + String(k || ''); }
+  function getReady(k) { return get(readyKey(k)).then(function (r) { return (r && !dead(r)) ? r : null; }); }
+  function saveReady(k, res, wed, now) {   // «준비 끝 저장» — 지울 날 = 예식일(모르면 +7일)
+    var t = now != null ? now : Date.now();
+    return put(readyKey(k), { at: t, day: today(t), ok: !!(res && res.ok), sHash: (res && res.sHash) || '', exp: isYmd(wed) ? wed : addDays(today(t), NARR_DAYS) });
+  }
+  function ready(ctx) {
+    ctx = ctx || {}; var t = ctx.now != null ? ctx.now : Date.now(), day = today(t);
+    return Promise.all([keys(), ctx.ck != null ? getManifest(ctx.ck) : Promise.resolve(null), getReady(ctx.key || ctx.ck), ctx.shell ? Promise.resolve(ctx.shell) : shellCheck()]).then(function (A) {
+      var h = {}; (A[0] || []).forEach(function (k) { h[k] = 1; });
+      var m = A[1], prev = A[2], sw = A[3], must = [], nice = [];
+      var N = (ctx.items || []).filter(function (it) { return it && it.kind === 'n'; }), nm = N.filter(function (it) { return !h[it.key]; });
+      var changed = !!(m && m.sHash && ctx.sHash && m.sHash !== ctx.sHash);
+      must.push(row('pack', '예식 팩', !!m && !nm.length && !changed, (N.length - nm.length) + ' / ' + N.length,
+        nm.map(function (it) { return it.slug || it.file; }), !m ? '아직 받지 않았어요' : changed ? '식순이 바뀌었어요 · 다시 받기' : nm.length ? nm.length + '곳 팩에 없음' : ''));
+      var O = ctx.own || [], om = O.filter(function (o) { return !h[o.key]; });
+      if (O.length) must.push(row('own', '두 분 목소리 · 입장 곡', !om.length, om.length ? (O.length - om.length) + ' / ' + O.length : '이 기기에 있음', om.map(function (o) { return o.label; })));
+      must.push(row('shell', '인터넷 없이 열리는지', sw.on && sw.of > 0 && sw.n === sw.of, sw.on ? (sw.n === sw.of ? '확인됨' : sw.n + ' / ' + sw.of) : '아직 안 담김', [], sw.on ? '' : '인터넷 될 때 한 번 열어 두기'));
+      (ctx.must || []).forEach(function (r) { if (r && r.label) must.push(row(r.id || '', r.label, r.ok, r.v, r.miss, r.why)); });
+      var X = ctx.xs || [], xm = X.filter(function (k) { return !h[k]; });
+      if (X.length) nice.push(row('emg', '비상 곡', !xm.length, (X.length - xm.length) + ' / ' + X.length));
+      (ctx.nice || []).forEach(function (r) { if (r && r.label) nice.push(row(r.id || '', r.label, r.ok, r.v, r.miss, r.why)); });
+      var bad = must.filter(function (r) { return !r.ok; }), ok = !bad.length;
+      var miss = must.concat(nice).filter(function (r) { return !r.ok; }).map(function (r) { return r.label + (r.why ? ' · ' + r.why : r.v ? ' · ' + r.v : ''); });
+      var again = !!(prev && prev.day && prev.day < day), lines = [];
+      if (prev) lines.push((prev.day === addDays(day, -1) ? '어제 ' : prev.day === day ? '오늘 ' : whenOf(prev.at).split(' ')[0] + ' ') + hm(prev.at) + ' 준비 끝' + (prev.sHash && ctx.sHash && prev.sHash !== ctx.sHash ? ' · 그 뒤 식순이 바뀜' : ''));
+      if (again || !prev) lines.push('오늘 ' + hm(t) + ' 다시 확인' + (ok ? '' : ' · ' + bad[0].label + (bad[0].why ? ' ' + bad[0].why : '')));
+      return { at: t, day: day, hm: hm(t), ok: ok, must: must, nice: nice, miss: miss, strip: ok ? '' : '꼭 필요한 것 ' + bad.length + '개가 안 됐어요',
+        prev: prev, again: again, changed: changed, sHash: ctx.sHash || '', lines: lines, sw: sw };
+    });
+  }
+
   /* 저장을 오래 두도록 부탁 — 거절돼도 막지 않는다 */
   function persist() { try { return (navigator.storage && navigator.storage.persist) ? navigator.storage.persist().then(function (v) { return !!v; }, function () { return false; }) : Promise.resolve(false); } catch (e) { return Promise.resolve(false); } }
 
@@ -211,6 +272,7 @@
     open: open, put: put, get: get, keys: keys, del: del, sweep: sweep,
     fetchNarr: fetchNarr, checkNarr: checkNarr, ownKey: ownKey, putList: putList, getList: getList, putOwn: putOwn, getOwn: getOwn,
     narrVer: narrVer, putManifest: putManifest, getManifest: getManifest, line: line, whenOf: whenOf,
-    attach: attach, persist: persist, swSetup: swSetup, shellList: shellList
+    attach: attach, persist: persist, swSetup: swSetup, shellList: shellList,
+    ready: ready, saveReady: saveReady, getReady: getReady, shellCheck: shellCheck, hm: hm
   };
 });
