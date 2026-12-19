@@ -19,7 +19,7 @@ ok('① 스위치 끔 · 곡 자리 = 사티 짐노페디 1번 · 대기 멘트 
 function run(o) {
   const made = [], timers = [], toasts = []; let renders = 0;
   class FakeAudio { constructor(u) { this.src = u; this.loop = false; this.volume = 1; this.paused = true; this.onended = null; this.onerror = null; made.push(this); } play() { this.paused = false; return o.playFail ? Promise.reject(new Error('x')) : Promise.resolve(); } pause() { this.paused = true; } }
-  const sb = { Audio: FakeAudio, GUEST: !!o.guest, MODE: o.mode || 'live', PARAM: { duckMusic: -8, songGain: 7 }, wired: false, AC: null, gSong: null, RitualCue: {}, audioOn() {}, render() { renders++; }, toast(t) { toasts.push(t); },
+  const sb = { Audio: FakeAudio, GUEST: !!o.guest, MODE: o.mode || 'live', PARAM: { duckMusic: -8, songGain: 7 }, wired: false, AC: null, gSong: null, gMaster: null, gLim: null, muted: false, muteSet() {}, bedVolFb() {}, emgWant: () => 1,   /* [EMG_MUTE_FIX_1219] 비상 곡 마디 · 멈춤 풀기 이름 */ RitualCue: {}, audioOn() {}, render() { renders++; }, toast(t) { toasts.push(t); },
     dbGain: (db) => (db <= -89 ? 0.0001 : Math.pow(10, db / 20)), setTimeout: (f, ms) => { timers.push({ f, ms }); }, Math, Promise };
   vm.createContext(sb);
   vm.runInContext([varLine.replace(/^var /, 'var ').replace('EMG_ON = false', 'EMG_ON = ' + (o.on ? 'true' : 'false')).replace(/EMG_SONG = '[^']*'/, 'EMG_SONG = ' + JSON.stringify(o.song || '')).replace("EMG_WAIT = ''", 'EMG_WAIT = ' + JSON.stringify(o.wait || '')), (o.list ? 'var EMG_SONGS = ' + JSON.stringify(o.list) + ';' : ''), stLine, grab('emgReady'), grab('emgPlay'), grab('emgStop')].join('\n'), sb);
