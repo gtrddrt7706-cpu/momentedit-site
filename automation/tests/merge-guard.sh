@@ -25423,6 +25423,9 @@ chk 'R1_POLISH_1130 #1 SCENE_SHADE' order-preview.html 1
 chk "\.lv:not(\.none):not(\.art):not(\.mini)::after,\.pv-media:has(\.pv-still,video)::after,\.mk-vu-img:has(img)::after,\.pr-hm:has(img)::after,\.pk-media:has(img)::after{content:'';position:absolute" order-preview.html 1
 chk 'SCENE_ONE_LAYER_1130' scripts/audit/scene-one-layer-1130.mjs 1
 chk 'SCENE_BEFORE_STATE_1201' scripts/audit/scene-one-layer-1130.mjs 1   # 들어온 직후는 영상 상태(.rest)를 따라 한 벌 — CI 브라우저는 영상이 실제로 돌다 멈춘다(#1907 칸 h)
+chk 'REF_NUM_SHOWN_1214' order-preview.html 2   # 참고 예시 번호 = 보이는 차례(_refOrd 한 곳) — TONE_ORDER 로 세운 칩이 «예시 2 · 1 · 4 · 3»으로 섞여 보였다
+chk 'REF_NUM_SHOWN_1214' scripts/audit/listen-page.mjs 1
+chk 'function _refOrd(sets)' order-preview.html 1
 chk "{ name: h, tests: 'entry-mr-console scene-one-layer-1130 r1-polish-1130' }" .github/workflows/merge-guard.yml 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/scene-one-layer-1130.mjs >/dev/null 2>&1; _sl=$?; if [ "$_sl" = 1 ]; then echo 'FAIL scene-one-layer-1130: 장면 칸 밑 그림 · 영상 한 벌 · 그라데이션이 깨졌습니다 — node scripts/audit/scene-one-layer-1130.mjs'; fail=1; elif [ "$_sl" = 0 ]; then echo 'ok scene-one-layer-1130: 장면 칸 한 벌'; else echo 'skip scene-one-layer-1130: 브라우저가 없어 재지 못함(CI 칸 h 가 잰다)'; fi; fi
 # ★[J-1129-198 디자인 라운드 R1 2026-11-30 · 3-1 목록 docs #194 · 작음 A 묶음] 마이페이지 작은 것 — 되돌리면 R1 이 다시 잡는다
