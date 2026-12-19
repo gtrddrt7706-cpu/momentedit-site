@@ -6,6 +6,7 @@
    ④ 8초 손대지 않으면 닫힌다
    ⑤ «기본으로» → 프로필 자리로 · 저장 지움
    ⑥ 고객 미리 듣기에는 없다
+   ⑦ [VOL_NOT_DEF_1219 · VOL_DAY_1219] 당일 첫 화면 «음악 크기가 기본이 아니에요» 있으면 좋음 줄 · «기본으로» · 다른 날 값은 버림
    시험 식순만 · VL_CON=<console.html>(깨 보기) · VL_SHOT=<폴더> · 종료 0 통과 · 1 실패 · 2 재지 못함 */
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -67,6 +68,22 @@ try {
   { const d = await open(1280, 'mode=console&rf=TV2&rpk=0&day=0'); await start(d.p); const a0 = await V(d.p); await d.p.click('#volTg'); await d.p.waitForTimeout(150); const a1 = await V(d.p);
     ok('② 1280 펼쳐도 큰 단추 y 0px 이동 · 덮지 않음 · 가로 넘침 없음', a1.open && a1.mainY === a0.mainY && !a1.cover && a1.docW <= a1.vw, { a0: a0.mainY, a1 });
     if (SHOT) await d.p.screenshot({ path: path.join(SHOT, 'vol_1280.png') }); await d.ctx.close(); }
+  /* ⑦ [VOL_NOT_DEF_1219 · VOL_DAY_1219] 당일 첫 화면 «있으면 좋음» — 기본이 아니면 한 줄 + «기본으로» · 다른 날 저장 값은 버린다 */
+  { const DL = (p) => p.evaluate(() => { const d = document.querySelector('#day'); const L = d ? [...d.querySelectorAll('.dln')].filter((x) => x.offsetParent).map((x) => ({ t: x.textContent.replace(/\s+/g, ' ').trim(), st: x.getAttribute('data-st'), kh: Math.round(x.querySelector('.k').getBoundingClientRect().height) })) : []; const gb = document.querySelector('#dayGo');
+      return { on: !!d && !d.hidden && getComputedStyle(d).display !== 'none' && d.getBoundingClientRect().height > 0, L, go: !!gb && !gb.disabled, ls: Object.keys(localStorage).filter((k) => /^me_con_vol_/.test(k)).length }; });
+    const seed = async (ctx, dd) => { await ctx.addInitScript((dd) => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; if (sessionStorage.getItem('__vlseed')) return; sessionStorage.setItem('__vlseed', '1'); const n = new Date(), y = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2); localStorage.setItem('me_con_vol_TV3', JSON.stringify({ v: 50, at: Date.now(), d: dd || y })); }, dd); };
+    const x1 = await br.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: SHOT ? 2 : 1 }); await seed(x1, '');
+    const d1 = await open(390, 'mode=console&rf=TV3&rpk=0', { ctx: x1, wait: 2000 }); let q = await DL(d1.p); const row = q.L.find((r) => /음악 크기가 기본이 아니에요/.test(r.t));
+    ok('⑦ 첫 화면 — «음악 크기가 기본이 아니에요 · −6 dB» 있으면 좋음(!) · 390 글 두 줄 안 · «기본으로» 단추 · «시작» 안 막음', q.on && !!row && /아니에요−6 dB기본으로$/.test(row.t) && row.kh <= 46 && row.st === 'soso' && /기본으로/.test(row.t) && q.go, q);
+    await shot(d1.p, 'day_vol_390');
+    for (const b of await d1.p.$$('#day .dln button')) { if (/기본으로/.test(await b.textContent())) { await b.click(); break; } } await d1.p.waitForTimeout(900); q = await DL(d1.p);
+    ok('⑦ «기본으로» → 줄 사라짐 · 저장 지움', !q.L.some((r) => /음악 크기가 기본이 아니에요/.test(r.t)) && q.ls === 0 && q.on, q);
+    ok('⑦ 화면 오류 0', !d1.errs.length, d1.errs.slice(0, 3)); await x1.close();
+    const x2 = await br.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true }); await seed(x2, '2000-01-01');
+    const d2 = await open(390, 'mode=console&rf=TV3&rpk=0', { ctx: x2, wait: 2000 }); q = await DL(d2.p);
+    ok('⑦ 다른 날 저장 값은 버림 — 첫 화면 줄 없음 [VOL_DAY_1219]', q.on && !q.L.some((r) => /음악 크기가 기본이 아니에요/.test(r.t)), q);
+    await d2.p.click('#dayGo').catch(() => {}); await until(d2.p, () => document.querySelector('#run').classList.contains('on')); s = await V(d2.p);
+    ok('⑦ 다른 날 값 → 시작해도 밀대는 기본 자리', /^기본 · /.test(s.lab), s); await x2.close(); }
   const g = await open(390, 'mode=preview&embed=1'); s = await V(g.p); ok('⑥ 고객 미리 듣기 — 음악 크기 단추 없음', !s.tg && !s.volVis, s); await g.ctx.close();
 } catch (e) { ok('실행 ' + e.message, false); }
 await br.close(); srv.close();
