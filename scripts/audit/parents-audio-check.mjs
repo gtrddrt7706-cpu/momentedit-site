@@ -13,7 +13,7 @@ import { launchBrowser } from './_browser.mjs';
 
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '../..');
 const PORT = 8231;
-const AUDIO = '/assets/audio/parents-letter.mp3';
+const AUDIO = '/assets/audio/parents-letter-1219.mp3';   // [PAR_LETTER_NEW_1219] 페이지가 쓰는 파일
 
 const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'],
   { cwd: root, stdio: 'ignore' });
@@ -34,7 +34,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
   const audioHits = [];
   page.on('response', (res) => {
     const u = res.url();
-    if (u.includes('parents-letter.mp3')) audioHits.push(`${res.request().method()} ${res.status()}`);
+    if (u.includes('parents-letter-1219.mp3')) audioHits.push(`${res.request().method()} ${res.status()}`);
   });
 
   await page.goto(`http://localhost:${PORT}/parents.html`, { waitUntil: 'networkidle' });
