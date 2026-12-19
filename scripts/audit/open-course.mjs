@@ -505,7 +505,7 @@ ok('[GUEST_EX_NAR · GUEST_WELCOME_191] 새 코스 나레이션 판은 예시 �
   const full = { course: 'open', on: { welcome: 1, vow: 1, ring: 1, declare: 1, tribute: 1, free: 1, letter: 1, cake: 1, toast: 1 }, freeWhat: 'video' };
   const a = sl(full), at = (s) => a.indexOf(s);
   ok('[BRIDGE_LINK · CAKE_OLD_OFF_1017] 다 담은 판(옛 초안 케이크 포함) — 선언 뒤 B3 · 영상 뒤 B5 없음(B5_OFF_1023 · 디렉터 GO) · 인사 뒤는 닫는 인사라 B4 없음 · B6 없음 [HEART_ORDER_1012]',
-    (at('bridge-b9-declare-seat-end') === at('narr-declare-family-out') + 1 ? at('bridge-b3-clap-thanks') === at('bridge-b9-declare-seat-end') + 1 : at('bridge-b3-clap-thanks') === at('narr-declare-family-out') + 1) /* ★[NARR_GO_1122 ④] 자리로(255) → 정말 고맙습니다(111) */ && at('bridge-b4-breath') < 0   /* [DECLARE_BY_PERSON] 선언 박수는 맺는 말 57 뒤 */
+    at('bridge-b3-clap-thanks') < 0 && at('bridge-b9-declare-seat-end') === at('narr-declare-family-out') + 1 /* ★[B3_OFF_1219] 111 «정말 고맙습니다»는 식순에서 뺐다 — 선언 박수 뒤는 자리로(255)만 */ && at('bridge-b4-breath') < 0   /* [DECLARE_BY_PERSON] 선언 박수는 맺는 말 57 뒤 */
     && at('bridge-b5-video-out') < 0 && at(((O.MID_TONE || {}).plain || [])[0]) > -1 /* ★[SPEECH_SONG_1115 · NARR_ROLE_1115] 옛 영상 갈래 → 식중 영상 353(옛 기대 58) */ && at('bridge-b6-lighter') < 0, a.join(' '));   /* ★B5 «영상은 여기까지입니다» 금지 — 2026-10-23 검토 151-1 4) [B5_OFF_1023] */
   { const nt = sl(Object.assign({}, full, { on: Object.assign({}, full.on, { tribute: 0 }) }));   /* [HEART_ORDER_1012] 인사를 안 담으면 편지 바로 뒤가 (옛) 케이크 — 케이크가 안 돌아 B6 도 없다 */
     ok('[BRIDGE_LINK · CAKE_OLD_OFF_1017] 인사를 안 담고 케이크를 담아 둔 옛 초안도 편지 뒤 B6 없음 [HEART_ORDER_1012]', nt.indexOf('bridge-b6-lighter') < 0 && !nt.some((x) => /cake/.test(x)), nt.join(' ')); }
@@ -516,8 +516,8 @@ ok('[GUEST_EX_NAR · GUEST_WELCOME_191] 새 코스 나레이션 판은 예시 �
   const last = sl({ course: 'open', on: { declare: 1 } });
   ok('[BRIDGE_LINK] 뒤에 순간이 없으면(닫는 인사만) B3 없음', !last.includes('bridge-b3-clap-thanks'), last.join(' '));
   const pv = C.build(full, { mode: 'console' }).cues, b3 = pv.find((c) => c.slug === 'bridge-b3-clap-thanks');
-  { const i9 = pv.findIndex((c) => c.slug === 'bridge-b3-clap-thanks'), f1 = pv[i9 - 1] && /^bridge-b9-declare-seat/.test(pv[i9 - 1].slug) ? pv[i9 - 1] : b3;   /* ★[NARR_GO_1122 ④] 박수 뒤 첫 줄 = 255(있으면) */
-    ok('[BRIDGE_LINK] 박수 뒤 첫 줄은 디렉터 GO(CLAP_GO)', !!b3 && !!f1 && f1.fire === 'manual'); }
+  { const i9 = pv.findIndex((c) => c.slug === 'narr-declare-family-out'), f1 = pv[i9 + 1];   /* ★[B3_OFF_1219] 111 을 뺐다 — 박수 뒤 첫 줄 = 255(자리로) */
+    ok('[BRIDGE_LINK · B3_OFF_1219] 박수 뒤 첫 줄은 디렉터 GO(CLAP_GO) · 111 없음', !b3 && !!f1 && f1.fire === 'manual'); }
 }
 /* ★[CLOSE_BOW 2026-09-26] 108 은 옛 코스에도 나온다 — 26(narr-close) 글이 «본식을 마칩니다»를 108 로 넘겨서, 108 을 빼면 옛 코스가 끝맺음 없이 사진으로 간다.
    (사장님 결정 3-1 CLAP_FEW 도 옛 코스 줄(16 · 20 · 24)을 바꿨다 — Q1 ② «옛 코스 소리 그대로»는 사장님 결정 둘에 한해 물러난다) */

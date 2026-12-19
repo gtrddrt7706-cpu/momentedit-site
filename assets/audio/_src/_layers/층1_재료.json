@@ -29,6 +29,10 @@
   "349_guest-w-10m-n10-short-meal": {
    "dB": -0.78,
    "why": "[NARR_FIX_1115_1 가이드판 · 카드 6 «클립 전체는 지금 판 LUFS 에 맞춤»] 새 판 -15.26 LUFS · 지금 판 -16.04 LUFS(pyloudnorm) → loudnorm 뒤 -0.78 dB"
+  },
+  "127_narr-vow-in-b": {
+   "dB": -2.7,
+   "why": "[B3_OFF_1219 · CEO 12/19 11:16 «13 신부 먼저 크기만 −19 LUFS»] 지금 판 −16.3 LUFS → loudnorm 뒤 −2.7 dB = −19.0 LUFS · 꼭대기 −4.4 dBFS · 글 · 쉼 · 길이 그대로 · _src 조각에서 한 번(47-3 ⑦)"
   }
  },
  "slots": {
