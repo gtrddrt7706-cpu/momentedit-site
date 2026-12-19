@@ -59,7 +59,7 @@ const st = (p) => p.evaluate(() => { const g = (s) => document.querySelector(s);
     ord: getComputedStyle(g('#ord')).display, eta: g('#bEta').hidden ? '' : g('#bEta').textContent, nm: g('#u1 .nm').textContent, gap: Math.round(g('#u1Nx').getBoundingClientRect().top - g('#u1 .nm').getBoundingClientRect().bottom),
     rows: [...document.querySelectorAll('#ordL .ob')].map((e) => ({ t: e.querySelector('.t').textContent, c: e.className })), barH: Math.round(g('.bar').getBoundingClientRect().height),
     barRow: (() => { const K = [...g('.bar').children].filter((e) => e.offsetParent && e.getBoundingClientRect().width > 4), mid = K.map((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; });
-      return { spread: Math.round(Math.max(...mid) - Math.min(...mid)), tall: K.filter((e) => e.getClientRects().length && e.getBoundingClientRect().height > (e.tagName === 'BUTTON' ? 36 : 20)).map((e) => e.id || e.className) }; })() }; });
+      return { spread: Math.round(Math.max(...mid) - Math.min(...mid)), tall: K.filter((e) => e.getClientRects().length && (e.tagName === 'BUTTON' ? (() => { const rg = document.createRange(); rg.selectNodeContents(e); return new Set([...rg.getClientRects()].filter((x) => x.width > 1 && x.height > 6).map((x) => Math.round(x.top))).size > 1; })() : e.getBoundingClientRect().height > 20)).map((e) => e.id || e.className) }; })() }; });
 const hhmm = (t) => { const d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
 
 try {
@@ -131,7 +131,7 @@ try {
     await p.click('#go'); await p.waitForTimeout(500); await p.click('#mBtn'); await p.waitForTimeout(800);
     const s = await st(p);
     ok('④ 390 — 전체 순서는 숨는다(≡ 큐 목록 시트 그대로)', s.ord === 'none', s.ord);
-    ok('④ 390 — 머리 줄 한 줄(칸들이 같은 줄 · 글이 두 줄로 꺾인 칸 없음 · 끝 예상이 들어와도)', s.barRow.spread <= 4 && s.barRow.tall.length === 0, s.barRow);
+    ok('④ 390 — 머리 줄 한 줄(칸들이 같은 줄 · 글이 두 줄로 꺾인 칸 없음 · 끝 예상이 들어와도 · 단추는 높이(누름 자리 44 · 48)가 아니라 글 줄 수로 잰다 [BAR_TALL_44_1219 · 누름 높이는 #2132 EMG_MENU_1219])', s.barRow.spread <= 4 && s.barRow.tall.length === 0, s.barRow);
     ok('④ 390 — 다음 멘트 · 누를 때는 보인다', s.u1x !== 'none' && s.nx.length > 0, s);
     await p.close(); }
 

@@ -26843,7 +26843,7 @@ chk "b.onclick = function(){ \$('#sheet').classList.remove('on'); conGoto(i); };
 nochk "b.onclick = function(){ \$('#sheet').classList.remove('on'); fire(i); };" console.html 0
 chk "id=\"shNo\" type=\"number\" inputmode=\"numeric\"" console.html 1
 chk "  if (!GUEST && n1 && ARRIVE >= 0 && ARRIVE === cur + 1 && phase === 'done') {   // ★\[BACK_HOLD_1219 · SHEET_SILENT_1219\]" console.html 1
-chk "    else { progS = null; if (GUEST || MODE === 'preview') advance(); }   // ★\[EMG_MENU_1219\]" console.html 1
+chk "    else { progS = null; if (GUEST || MODE === 'preview') advance(); else _stood = true; }   // ★\[EMG_MENU_1219\]" console.html 1   # [UNPAUSE_GO_TOAST_1219] 진행자 쪽 갈래에 _stood 표시가 붙음(검사 은퇴 길)
 chk "phase === 'end' || (typeof PAUSED !== 'undefined' \&\& PAUSED)) return;   // \[B2_NA_02\] 손 대기 · 끝난 판 · \[EMG_MENU_1219\]" console.html 1
 chk "if (!m || m.d !== dayYmd() || m.h !== conSh() || !(Date.now() - (+m.at || 0) < 43200000) || !(m.i >= 0)) return null;" console.html 1
 chk 'function conMark(i){ if (GUEST) return; conPosPut(i);' console.html 1
@@ -26861,3 +26861,26 @@ chk '^var TONE_PK = 0.19;' console.html 1
 chk 'gn.gain.exponentialRampToValueAtTime(TONE_PK, t + 0.04); gn.gain.setValueAtTime(TONE_PK, t + 0.8);' console.html 1
 nochk 'gn.gain.exponentialRampToValueAtTime(0.35, t + 0.04)' console.html 0
 chk '<p class="dnote">이 크기가 말소리 크기예요 · 앰프는 이걸로 맞춰요</p>' console.html 1
+# [UNPAUSE_GO_TOAST_1219 6-0 23:24] 진행자 화면 · 멈춤을 풀어도 저절로 안 나가는 자리면 아래 알림 «이어서 · 다음은 GO 로» (실행 검사 con-emg-menu ⑦-2)
+chk "toast('이어서 · 다음은 GO 로');" console.html 1
+# [STALL_TXT_HOLD_1219 3-0 · 0-E 23:22] 멈춘 줄 안내 — 뒤로가 2초 길게 누르기가 되어 «[뒤로]를 길게 누른 뒤»
+chk '연결을 확인하고 \[뒤로\]를 길게 누른 뒤 다시 누르면 이 줄을 처음부터 내보내요' console.html 1
+nochk '연결을 확인하고 \[뒤로\] 뒤 다시 누르면' console.html 0
+# [BIG_NAME_1219 C1 · 2-0 #3 · 6-3 #7 · 6-0 2-1] 진행자 큰 단추 — 첫 줄 = 나갈 장면 이름 20px · 파랑 = «기다리는 중 · m:ss 뒤 저절로» + «급하면 눌러 지금 내보내기» · 높이 종전 그대로 (실행 검사 con-big-name)
+chk '^function mainSet(main, verb, name, note, wait, n1)' console.html 1
+chk ".main.nm .mn{order:-1;display:block;font-size:20px;" console.html 1
+chk "mainSet(main, waitTxt(n1), n1.name, '급하면 눌러 지금 내보내기', true, n1);" console.html 2
+chk "  if (typeof mainCd === 'function') mainCd();   // \[BIG_NAME_1219\]" console.html 1
+chk "n1.fire === 'chain' && progS && progT && " console.html 1
+nochk "main.innerHTML = '지금 바로 → <small>'" console.html 0
+# [VOL_LOCK_1219 C2 · 6-3 #3 · 2-0 #5 · 0-D S8] 음악 밀대 — 펼칠 때만(8초 뒤 닫힘) · dB 눈금 · «기본» 눈금 · 이 기기 12시간 값 유지 (실행 검사 con-vol-lock)
+chk '<div id="volBox" hidden>' console.html 1
+chk "el.value = String(sv != null ? sv : v);" console.html 1
+chk "VOLT = setTimeout(function(){ volOpen(false); }, 8000);" console.html 1
+chk "return (!GUEST && MODE === 'console' && rf) ? 'me_con_vol_' + rf : '';" console.html 1
+# [U1MORE_44_1219 6-4 · 6-0 23:57] 390 «다음 멘트 · 전체 보기» 누름 칸 44px(알약은 ::before · 실행 검사 con-big-name ⑤)
+chk 'body.nx .u1x .nxm{position:absolute;right:0;bottom:-12px;z-index:1;min-height:44px;min-width:64px;' console.html 1
+nochk 'border-radius:99px;padding:2px 10px;line-height:1.5}' console.html 0
+# [VOL_NO_SHIFT_1219 6-4 · 6-0 01:01] 펼친 음악 밀대는 위로 떠오르는 판 — 큰 단추 y 0px 이동 · 덮지 않음(실행 검사 con-vol-lock ② · 390 · 1280)
+chk '^.vol #volBox{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;' console.html 1
+chk '^.vol{margin-top:12px;position:relative}' console.html 1
