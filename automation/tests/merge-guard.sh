@@ -26914,15 +26914,23 @@ chk "var hasAudio = !_arr && aNarr.getAttribute('src')" console.html 1
 chk "if (!GUEST && MODE !== 'preview' && ARRIVE > -1) { hl = \[\]; hs = null; progS = null; }" console.html 1
 # [GAP_DAY_1219 6-4 #2136 A5 · 6-0 02:06] 첫 화면 «빠진 소리 · 대신 무엇» — 두 분 목소리 · 입장 곡은 두 분 소리 줄(꼭) 한 줄에 · 반주만 있으면 좋음(실행 검사 con-gap-day)
 chk "var _gp = \[\]; try { if (RPK_ON && typeof rpkGapRows === 'function') _gp = rpkGapRows() || \[\]; } catch (e) { _gp = \[\]; }" console.html 1
-chk "o.bad + '개 못 받음' + (_gOwn.length ? ' · ' + _gOwn.join(' · ') : '')" console.html 1
+chk "o.bad + '개 못 받음' + (_gOwn.length ? ' · ' + _gOwn.join(' / ') : '')" console.html 1
 # [DAY_DOT_WRAP_1219 · DAY_K_MIN_1219] 첫 화면 줄 글 «·» 덩이째 줄 바꿈 · 짧은 이름은 한 줄(390 «두 / 분 / 목 / 소 / 리» 막기 · con-gap-day ①)
 chk '^#day .dln .dkw,#dayStrip .dkw{white-space:nowrap}' console.html 1
 chk '^#day .dln .k.kn{white-space:nowrap}' console.html 1
 nochk '^#day .dln .k{flex:1;min-width:0}' console.html 0
 # [GAP_SKIP_NAME_1220 0-E #2138 ②] 아예 받지 않은 판(RF_SKIP)도 «무엇 · 대신 무엇» — 대신이 같으면 묶어 한 번(con-gap-day ⑤)
-chk "var _gSk = {}; try { if (RF_SKIP) rfKeys().forEach(function(k){ if (RF_ST\[k\]) return;" console.html 1
-chk "Object.keys(_gSk).forEach(function(d){ _gOwn.push(_gSk\[d\].join(' · ') + ' · ' + d); });" console.html 1
+chk "try { if (RF_SKIP) rfKeys().forEach(function(k){ if (RF_ST\[k\]) return; _gAdd(RF_LAB\[k\] || k," console.html 1
+# [GAP_GROUP_SLASH_1220 3-0 · 0-E #2140 나중 줄] 대신이 같은 자리는 한 묶음 · 묶음 사이 « / »(con-gap-day ⑥)
+chk "var _gOwn = _gG.map(function(d){ return _gD\[d\].concat(\[d\]).join(' · '); });" console.html 1
+nochk "_gOwn.join(' · ')" console.html 0
 # [DAY_STRIP_WRAP_1220] 아래 띠 글도 «·» 덩이째(dayTx · DAY_DOT_WRAP 과 같은 자 · con-gap-day ⑤)
-chk "String(p1\[1\] || '').split(' / ').forEach(function(x, i){ if (i) sr.appendChild(document.createTextNode(' / ')); var sp = document.createElement('span'); dayTx(sp, x); sr.appendChild(sp); });" console.html 1
+chk "sr.appendChild(bb); var sp = document.createElement('span'); dayTx(sp, p1\[1\] || ''); sr.appendChild(sp); }" console.html 1
 nochk "sr.appendChild(document.createTextNode(p1\[1\] || ''))" console.html 0
 chk 'GAP_SKIP_NAME_1220' scripts/audit/con-gap-day.mjs 2
+# [DAY_DOT_END_1220 · GAP_ENTRY_ONCE_1220 0-D · 6-0 03:12] «·»는 앞 덩이 끝에(줄 첫 글자 «·» 막기) · 입장 곡은 줄 이름에만(con-gap-day ① ④)
+chk 'var P = s.split(/ (·|\\/) /);' console.html 1
+chk "w.textContent = P\[i\] + (i + 1 < P.length ? ' ' + P\[i + 1\] : '');" console.html 1
+nochk "if (i) el.appendChild(document.createTextNode(' · '));" console.html 0
+chk "_gAdd(r.k === 'gap-entry' ? '' : String(r.lab || '')" console.html 1
+chk 'DAY_DOT_END_1220' scripts/audit/con-gap-day.mjs 3
