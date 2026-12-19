@@ -23,3 +23,10 @@
   - 5,995,963 bytes · sha256 `fec1bfae26be64b9d0fcd158fc97aaaf947c7e3eccd9b87ae050de52aef349d3`
 - 손본 것: 앞 0.9초 · 끝 1.5초 정적 잘라냄 · 크기만 −2.7 dB(−20.1 → −23.0 LUFS) · 압축 · 리미터 없음
 - 허락: 대표님 12/14 09:02 · COO 10:01 · 출처 캡처는 비공개 docs `operations/비상곡_출처_1214/`(docs #283 병합)
+
+## ③ 대기 멘트 (비상 곡 앞 한 줄)
+
+- 파일: `emg-wait.mp3` · mp3 192k 48kHz 모노 · 6.816초 · −19 LUFS(0-D 측정)
+  - md5 `f5b53de7b27f436205a4cc2195899f47` · sha256 `3bfadef304230cd4a78fadb66eb318b4877cdeb5dcc0a764fa551ee18820eadd`
+- 원본: 비공개 docs `tmp/picks-1205` ce9a637 `tmp/raw/EMG_WAIT_다시_1219/mp3_47-3/20261219_EMG_WAIT_3.mp3` · 다시 인코딩 없이 그대로 복사(원본은 그대로 둠)
+- 고름: 대표님 12/19 20:49 «판 3» [EMG_WAIT_PICK3_1219] · 재생 길: new Audio 직통(마스터 · 리미터 · 멈춤 밖) → 끝나면 비상 곡

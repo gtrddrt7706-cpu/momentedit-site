@@ -5,7 +5,7 @@
    ③ 다음 GO(fire 첫 줄 emgStop(EMG_FADE_MS)) = 4초에 걸쳐 빠짐 · 전체 정지(panic) = 바로 멈춤 · 흐르지 않으면 아무것도 안 함
    ④ 단추는 멈춘 줄(STALL)에서만 · 스위치 끔이면 숨김 · 고객 미리 듣기 · 식순 화면 미리 보기에서는 안 틂 · 점검 줄 «비상 곡»도 켰을 때만
    깨 보기: BP_CON=<console.html> · 종료 코드 0 통과 · 1 실패 */
-import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
+import fs from 'node:fs'; import { createHash } from 'node:crypto'; import path from 'node:path'; import vm from 'node:vm';
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const SRC = fs.readFileSync(process.env.BP_CON ? path.resolve(process.env.BP_CON) : path.join(ROOT, 'console.html'), 'utf8');
 let fail = 0; const ok = (m, c, d) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${c || d === undefined ? '' : ' → ' + JSON.stringify(d)}`); if (!c) fail++; };
@@ -13,7 +13,10 @@ const grab = (name) => { const i = SRC.indexOf('function ' + name + '('); if (i 
 const varLine = (SRC.match(/^var EMG_ON = [^\n]*$/m) || [''])[0], stLine = (SRC.match(/^var EMG = \{[^\n]*$/m) || [''])[0];
 const listLine = (SRC.match(/^var EMG_SONGS = [^\n]*$/m) || [''])[0];   // ★[EMG_CHOPIN_1214]
 const EMG_FILE = 'assets/audio/console/emg-satie-gymnopedie1.mp3';   // ★[EMG_SATIE_1214] 곡이 들어옴(사티 짐노페디 1번 · 퍼블릭 도메인 · 대표님 12/14 09:02) · 스위치는 아직 끔
-ok('① 스위치 끔 · 곡 자리 = 사티 짐노페디 1번 · 대기 멘트 빈 자리(원문 «var EMG_ON = false, EMG_SONG = \'' + EMG_FILE + '\', EMG_WAIT = \'\', EMG_FADE_MS = 4000;»)', varLine.startsWith("var EMG_ON = false, EMG_SONG = '" + EMG_FILE + "', EMG_WAIT = '', EMG_FADE_MS = 4000;"), varLine);
+const WAIT_FILE = 'assets/audio/console/emg-wait.mp3';   // ★[EMG_WAIT_PICK3_1219 대표님 12/19 20:49 «판 3»] 대기 멘트가 들어옴(종전 기대 «빈 자리»는 은퇴) · 스위치는 그대로 끔
+ok('① 스위치 끔 · 곡 자리 = 사티 짐노페디 1번 · 대기 멘트 = 판 3(원문 «var EMG_ON = false, EMG_SONG = \'' + EMG_FILE + '\', EMG_WAIT = \'' + WAIT_FILE + '\', EMG_FADE_MS = 4000;»)', varLine.startsWith("var EMG_ON = false, EMG_SONG = '" + EMG_FILE + "', EMG_WAIT = '" + WAIT_FILE + "', EMG_FADE_MS = 4000;"), varLine);
+{ const wp = path.join(ROOT, WAIT_FILE), b = fs.existsSync(wp) ? fs.readFileSync(wp) : Buffer.alloc(0);
+  ok('① 대기 멘트 파일 = 대표님이 고르신 판 3 그대로(md5 f5b53de7b27f436205a4cc2195899f47 · 다시 인코딩 없음) [EMG_WAIT_PICK3_1219]', createHash('md5').update(b).digest('hex') === 'f5b53de7b27f436205a4cc2195899f47', b.length); }
 { const fp = path.join(ROOT, EMG_FILE), md = path.join(ROOT, 'assets/audio/console/EMG_SONG.md'); const sz = fs.existsSync(fp) ? fs.statSync(fp).size : 0;
   ok('① 곡 파일이 있다(3 ~ 6MB mp3) · 출처 기록(EMG_SONG.md · 퍼블릭 도메인 · sha256)이 곁에 있다', sz > 3e6 && sz < 6e6 && fs.readFileSync(fp).slice(0, 3).toString('hex').match(/^(fffb|fff3|fffa|494433)/) && fs.existsSync(md) && /퍼블릭 도메인/.test(fs.readFileSync(md, 'utf8')) && /30f9659e5a4778c9/.test(fs.readFileSync(md, 'utf8')), sz); }
 function run(o) {
@@ -22,7 +25,7 @@ function run(o) {
   const sb = { Audio: FakeAudio, GUEST: !!o.guest, MODE: o.mode || 'live', PARAM: { duckMusic: -8, songGain: 7 }, wired: false, AC: null, gSong: null, gMaster: null, gLim: null, muted: false, muteSet() {}, bedVolFb() {}, emgWant: () => 1,   /* [EMG_MUTE_FIX_1219] 비상 곡 마디 · 멈춤 풀기 이름 */ RitualCue: {}, audioOn() {}, render() { renders++; }, toast(t) { toasts.push(t); },
     dbGain: (db) => (db <= -89 ? 0.0001 : Math.pow(10, db / 20)), setTimeout: (f, ms) => { timers.push({ f, ms }); }, Math, Promise };
   vm.createContext(sb);
-  vm.runInContext([varLine.replace(/^var /, 'var ').replace('EMG_ON = false', 'EMG_ON = ' + (o.on ? 'true' : 'false')).replace(/EMG_SONG = '[^']*'/, 'EMG_SONG = ' + JSON.stringify(o.song || '')).replace("EMG_WAIT = ''", 'EMG_WAIT = ' + JSON.stringify(o.wait || '')), (o.list ? 'var EMG_SONGS = ' + JSON.stringify(o.list) + ';' : ''), stLine, grab('emgReady'), grab('emgPlay'), grab('emgStop')].join('\n'), sb);
+  vm.runInContext([varLine.replace(/^var /, 'var ').replace('EMG_ON = false', 'EMG_ON = ' + (o.on ? 'true' : 'false')).replace(/EMG_SONG = '[^']*'/, 'EMG_SONG = ' + JSON.stringify(o.song || '')).replace(/EMG_WAIT = '[^']*'/, 'EMG_WAIT = ' + JSON.stringify(o.wait || '')), (o.list ? 'var EMG_SONGS = ' + JSON.stringify(o.list) + ';' : ''), stLine, grab('emgReady'), grab('emgPlay'), grab('emgStop')].join('\n'), sb);
   return { sb, made, timers, toasts, get renders() { return renders; } };
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
