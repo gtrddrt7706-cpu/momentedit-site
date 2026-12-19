@@ -1418,8 +1418,8 @@ chk '드레스 시착 +1벌 · 보정 셀렉트 +10장, 오픈 뒤' assets/advis
 nochk '보정 셀렉트 +10장(약 35만 원 상당)' assets/advisor-kb.js
 # DAYWEAR_HOLD_1205 (CEO 15:59 · 대표님 정하기 전 임시): AI 상담은 당일 드레스 벌 수 · 추가 비용을 숫자로 말하지 않는다 · 시착과 섞지 않는다
 chk 'DAYWEAR_HOLD_1205' api/_kb.js 1
-chk '물으면 «시그니처 예식 당일 드레스는 1벌이에요. 더 입으시는 건 상담에서 자세히 안내드려요.»' api/_kb.js 1   # [NO_PART2_1212] 당일 드레스 1벌
-chk '시그니처 예식 당일 드레스는 1벌이고, 더 입으시는 건 상담에서 자세히 안내드려요. 웨딩스냅은 착용 1벌이 포함되고, 추가 착용은 1벌당 50,000원(최대 2벌)이에요.' assets/advisor-kb.js 1   # [NO_PART2_1212]
+chk '물으면 «시그니처 예식 당일 드레스는 1벌이에요. 더 입으시는 건 아직 정해지지 않았어요.»' api/_kb.js 1   # [NO_PART2_1212] 당일 드레스 1벌
+chk '시그니처 예식 당일 드레스는 1벌이고, 더 입으시는 건 아직 정해지지 않았어요. 웨딩스냅은 착용 1벌이 포함되고, 추가 착용은 1벌당 50,000원(최대 2벌)이에요.' assets/advisor-kb.js 1   # [NO_PART2_1212]
 chk 'HOME_TAP40' index.html 1                   # 텍스트 링크 히트영역 ::before (규칙 블록)
 # ★★[FOLD_319 2026-09-06 사용자 "추천대로"] 320px 미만에서만 도는 블록.
 #   280px 에서 가로로 12px, 300px 에서 2px 이 샜다(갤럭시 폴드 커버 화면 정도).
@@ -5127,7 +5127,7 @@ chk "_pmDoneOpen, '끝난 일 '+_pmDone.length+'개 보기', '끝난 일 접기'
 chk 'PREP_MAP_LINE_1214' mypage.html 8
 chk 'PREP_MAP_LINE_1214' scripts/audit/prep-map.mjs 3
 chk "function _pmNmH(nm){ return '<span class=\"pm-nm\" data-nm=\"'+escapeHtml(nm)+'\">'+escapeHtml(nm)+'</span>'; }" mypage.html 1
-chk "var PM_TL=\['순서 마감','글 마감','순서 지남','반주 음원','영상 없음','확인 필요','다시 확정','지남'\];" mypage.html 1   # 3-1 01:47 · 3-0 (가) 손님 할 일 신호 둘
+chk "var PM_TL=\['순서 마감','글 마감','순서 지남','반주 음원','영상 없음','확인 필요','다시 확정','지남','장소가 확정되면 열려요'\];" mypage.html 1   # 3-1 01:47 · 3-0 (가) 손님 할 일 신호 둘
 chk "var _prepHtml=_pmVis.map(_pmH).join('')+(_pmCfStale?_pmCfRowH:'')" mypage.html 1   # 다시 확정이면 확인서 줄은 보이는 줄
 chk "else if(r.late || r.vis || (l!=null && l<=7)) _pmVis.push(r);" mypage.html 1   # 영상 확인 필요면 보이는 줄
 chk '.pm-tl-do{color:var(--text)}' mypage.html 1
@@ -8652,6 +8652,11 @@ chk 'CANDLE_CALL_HOLD_1016' scripts/build-typecast-import.mjs 1
 chk "'narr-candle-bow-fathers', 'narr-candle-bow-others'" assets/ritual-cue.js 1   # FILES 146 · 147 (뒤에만 붙인다 · 번호가 밀리면 녹음이 어긋난다)
 chk '이제 그간의 노고와 앞으로의 존경을 담아, 서로 인사하시겠습니다. 양가 어머님, 맞절.' assets/ritual-open.js 1   # [NARR_138_1206] 대표님 11/30 XLmS 고른 판 녹음 대본 · 옛 핀 «양가 어머님, 맞절. 양가 어머님 하객분들께 인사!»(자료 FF 1-2 · RETAKE_168_1030)
 chk 'NARR_138_1206' assets/ritual-open.js 1
+chk 'OPEN_148_NOCLAP_1206' assets/ritual-cue.js 1   # [OPEN_148_NOCLAP_1206 CEO 12/06 07:52 ⑦] 148 개식 박수 자리 없이 바로 이어 감(CLAP_FEW 가 더 나중)
+chk "var OPEN_NOCLAP = { 'narr-open-ex2': 1 };" assets/ritual-cue.js 1
+chk 'TEXT_DOEYO_1206' assets/ritual-open.js 1
+chk 'OPEN_148_NOCLAP_1206' scripts/audit/open-course.mjs 2
+chk 'OPEN_148_NOCLAP_1206' scripts/audit/pv-lead-k3.mjs 1
 # ★[VOW_OUT_GAP_1016] 서약 맺는 말(자료 «두 사람의 서약이었습니다») 뒤 박수가 잦아들 4.5초 · [CHORUS_MUTED_1016] 소리를 끈 배역 합창은 글 · 소리 대조에서 뺀다
 chk 'VOW_OUT_GAP_1016' assets/ritual-cue.js 2
 chk 'CHORUS_MUTED_1016' scripts/check-text-audio.mjs 1
@@ -19975,7 +19980,7 @@ nochk '쉼 조각이 선 판' scripts/audit/entry-bgm.mjs
 # ── 2026-12-14 [EMG_SONG_1214] CEO 12/13 22:39 D2 하객용 비상 곡 — 멈춘 줄 «비상 곡 틀기» → 대기 멘트 → 곡 되풀이(duckMusic) → 다음 GO 4초 빠짐 · ★스위치 끔 · 곡 빈 자리(권리 증빙 · 대표님 허락 전)
 chk 'EMG_SONG_1214' console.html 6
 # ★[EMG_SATIE_1214 대표님 12/14 09:02 «물어보지 말고 받아»] 곡 자리 = 사티 짐노페디 1번(퍼블릭 도메인 · −23 LUFS) · 스위치는 아직 끔
-chk "var EMG_ON = false, EMG_SONG = 'assets/audio/console/emg-satie-gymnopedie1.mp3', EMG_WAIT = '', EMG_FADE_MS = 4000;" console.html 1
+chk "var EMG_ON = false, EMG_SONG = 'assets/audio/console/emg-satie-gymnopedie1.mp3', EMG_WAIT = 'assets/audio/console/emg-wait.mp3', EMG_FADE_MS = 4000;" console.html 1   # [EMG_WAIT_PICK3_1219] 대기 멘트 빈 자리 → 판 3(검사 은퇴 길) · 스위치 끔 · 사티 · 4초 그대로
 chk 'EMG_SATIE_1214' scripts/audit/emg-song.mjs 1
 # ★[EMG_BTN_BIND_1214 0-D 12/14 10:14] 비상 곡 단추는 스크립트 안에서 묶는다(인라인 onclick 은 ReferenceError) · 실제 콘솔 쪽 검사 emg-btn
 nochk 'onclick="emgPlay' console.html
@@ -20001,6 +20006,25 @@ chk 'CON_FRESH_NOSTICK_1215' console.html 1   # 답 처리 오류도 «답 없�
 chk 'CON_FRESH_NOSTICK_1215' scripts/audit/con-rit-fresh.mjs 1   # 관리 서버 실패 · 늦음 → 그대로 시작 [CON_FRESH_NOSTICK_1215]
 if command -v node >/dev/null 2>&1; then node scripts/audit/con-rit-fresh.mjs >/dev/null 2>&1; _crf=$?; if [ "$_crf" = 1 ]; then echo 'FAIL con-rit-fresh: 시작 때 식순 최신 확인이 어긋났다 — node scripts/audit/con-rit-fresh.mjs [CON_RIT_FRESH_1215]'; fail=1; else echo 'ok con-rit-fresh [CON_RIT_FRESH_1215]'; fi; fi
 if command -v node >/dev/null 2>&1; then node scripts/audit/emg-btn.mjs >/dev/null 2>&1; _emb=$?; if [ "$_emb" = 1 ]; then echo 'FAIL emg-btn: 비상 곡 단추가 emgPlay 를 못 부른다(켜고 누르면 오류) — node scripts/audit/emg-btn.mjs'; fail=1; fi; fi
+# ★★[EMG_MUTE_FIX_1219 0-D 12/19 S1 · S2 · S3 · CEO 18:47] 비상 곡은 음악 마스터 밖(멈춤에 안 죽음) · 앞 곡은 1.5초에 내림 · 줄이기 멈춤은 다음 GO 에 풀림 — 실제 콘솔 단추로 잰다(emg-mute-fix)
+chk 'EMG.m.connect(gLim || AC.destination)' console.html 1   # S1 비상 곡 마디는 마스터 밖 [EMG_MUTE_FIX_1219]
+chk 'if (muted) muteSet(false, true);' console.html 1   # S1 비상 곡이 «음악만 멈춤»을 푼다 [EMG_MUTE_FIX_1219]
+chk '_g.linearRampToValueAtTime(0.0001, _n + EMG_DUCK_S);' console.html 1   # S2 앞 곡 1.5초 내림 [EMG_MUTE_FIX_1219]
+chk "if (muted && MUTE_BY === 'fade') muteSet(false, true);" console.html 1   # S3 줄이기 멈춤은 다음 GO 에 풀림 [EMG_MUTE_FIX_1219]
+chk 'EMG_MUTE_FIX_1219' scripts/audit/emg-mute-fix.mjs 1   # 검사 [EMG_MUTE_FIX_1219]
+chk 'EMG_LEVEL_KEEP_1219' console.html 1   # 비상 곡 크기는 main 그대로(gSong 몫을 EMG.g 목표에) [EMG_LEVEL_KEEP_1219] COO 19:07
+chk 'EMG_LEVEL_KEEP_1219' scripts/audit/emg-mute-fix.mjs 2   # 검사 · 곡 보정 켜짐 자리 [EMG_LEVEL_KEEP_1219]
+chk 'EMG_REAL_DB_1219' scripts/audit/emg-mute-fix.mjs 2   # 실제 출력 RMS 칸(이득 값만 재면 길을 되돌려도 초록) [EMG_REAL_DB_1219] 3-1 권함 ①
+# ★[NOTE_NO_DASH_1219 6-0 12/18 · 0-D 12/19] 콘솔 디렉터 메모(엔진 note)에 줄표(—) 없음 · « · » 로 (성혼 선언 시작 큐 등 7곳 · 되돌리면 7개)
+nochk "note: '[^']*—" assets/ritual-cue.js 0   # [NOTE_NO_DASH_1219]
+# ★[EMG_WAIT_PICK3_1219 대표님 12/19 20:49 «판 3» · 6-0] 비상 대기 멘트 = 판 3(다시 인코딩 없음 · md5 emg-song 이 잰다) · 팩에도(rite-pack ⑦) · 스위치는 그대로 끔
+chk "EMG_WAIT = 'assets/audio/console/emg-wait.mp3'" console.html 1   # [EMG_WAIT_PICK3_1219]
+chk 'var EMG_ON = false,' console.html 1   # 켜기는 새 리허설에서 대표님 귀로 [EMG_WAIT_PICK3_1219]
+chk 'EMG_WAIT_PICK3_1219' scripts/audit/emg-song.mjs 2   # [EMG_WAIT_PICK3_1219]
+chk 'EMG_WAIT_PICK3_1219' scripts/audit/rite-pack.mjs 1   # [EMG_WAIT_PICK3_1219]
+chk 'EMG_WAIT_PICK3_1219' assets/audio/console/EMG_SONG.md 1   # 출처 · md5 [EMG_WAIT_PICK3_1219]
+chk 'NOTE_NO_DASH_1219' assets/ritual-cue.js 1   # [NOTE_NO_DASH_1219]
+if command -v node >/dev/null 2>&1; then node scripts/audit/emg-mute-fix.mjs >/dev/null 2>&1; _emf=$?; if [ "$_emf" = 1 ]; then echo 'FAIL emg-mute-fix: 비상 곡 · 음악만 멈춤 · 서서히 줄이기가 서로 소리를 죽인다 — node scripts/audit/emg-mute-fix.mjs [EMG_MUTE_FIX_1219]'; fail=1; else echo 'ok emg-mute-fix [EMG_MUTE_FIX_1219]'; fi; fi
 # ★[EMG_CHOPIN_1214 COO 10:01 비상 곡 ② 쇼팽 녹턴] 두 곡 차례 되풀이 · 멈춘 뒤 안 넘김
 chk "var EMG_SONGS = \[EMG_SONG, 'assets/audio/console/emg-chopin-nocturne-op9no2.mp3'\];" console.html 1
 chk 'EMG_CHOPIN_1214' console.html 2
@@ -21382,7 +21406,7 @@ nochk "'g0','g1','g2','g3'" admin.html
 # ── 2026-10-24 [YUKWAE_MODERN_1024 · QUALITY_REVIEW_1024 검토 160 고침판] 사장님 «자료에 있다고 무조건 붙이지 말고 좋은 글인지 검토 · 유쾌는 너무 올드해» — 옛 사회자 말투 · 청첩장 상투구는 고르지 않는다 · 검사 open-course «YUKWAE_MODERN_1024»
 chk 'YUKWAE_MODERN_1024 · QUALITY_REVIEW_1024 사장님 2026-10-24' assets/ritual-open.js 1
 chk '십 분 뒤 예식이 시작됩니다. 오늘은 자연스러운 모습을 사진으로 남기니, 여러분도 곁에서 마음껏 담아 주세요.' assets/ritual-open.js 1   # ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15 «핀을 새 글로»] 대표님 FINAL2 11/14 확정 문정 글 — 옛 «십 분 뒤 예식이 시작됩니다. 오늘은 자연스러운 모습을 사진으로 남기니,…»
-chk '잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.' assets/ritual-open.js 2   # [RETAKE_168_1030]   # ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15 «핀을 새 글로»] 대표님 FINAL2 11/14 확정 문정 글 — 옛 «잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔…»
+chk '잠시 후 예식이 시작돼요. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔 주세요.' assets/ritual-open.js 2   # [TEXT_DOEYO_1206 CEO 07:52 ④] 89 · 122 글 = 녹음 «시작돼요»(7-0 c617486 · 35e9db0 받아쓰기 두 번)   # [RETAKE_168_1030]   # ★[FINAL_APPLY_1115 묶음 3 · 대본 11/15 «핀을 새 글로»] 대표님 FINAL2 11/14 확정 문정 글 — 옛 «잠시 후 예식이 시작됩니다. 자리에 앉아 주시고, 휴대폰은 무음으로 바꿔…»
 chk '찍어 주신 사진은 하객 안내의 사진 올리기로 공유해 주세요.' assets/ritual-cue.js 1
 nochk '간혹 식 중에 전화벨이 울리기도 하는데' assets/ritual-open.js
 nochk '너무나도 좋을 것 같습니다' assets/ritual-cue.js
@@ -25624,6 +25648,14 @@ chk "RitePack.swSetup(QS.get('sw') === '0')" console.html 1   # 끄는 길 ?sw=0
 chk 'RPK_SW_1215' scripts/audit/rite-pack.mjs 2   # --sw: 서버 꺼진 채 새로 고침 · 새 탭 · 크롬 재시작 → 끝까지 · 깨 보기
 chk 'RPK_EMG_1215' console.html 4   # 비상 곡(사티 · 쇼팽 · EMG_WAIT)도 팩에 · 끊긴 채 blob 으로(COO 12/14 22:48)
 chk 'RPK_EMG_1215' scripts/audit/rite-pack.mjs 1
+# ★[RPK_READY_1219 콘솔 회의 12/19 A2 · CEO 21:24 «진행»] «준비 끝 ✓» 검사 줄 — RitePack.ready · saveReady(꼭 / 있으면 좋음 · 당일 다시 확인 두 줄) · 검사 --ready
+chk 'RPK_READY_1219' assets/rite-pack.js 1
+chk 'ready: ready, saveReady: saveReady, getReady: getReady, readyRows' assets/rite-pack.js 1
+chk 'RPK_READY_1219' scripts/audit/rite-pack.mjs 1
+# ★[RPK_REATTACH_1219 A4] 다시 받은 팩이 열린 탭에 바로 물림 — 팩이 물린 자리만 · 파일이 바뀌었을 때만
+chk 'RPK_REATTACH_1219' assets/rite-pack.js 2
+chk 'if (fresh && CLIPS' assets/rite-pack.js 1
+chk 'RPK_REATTACH_1219' scripts/audit/rite-pack.mjs 1
 # ★[CON_TSTART_AUTO_1215 2026-12-15 CEO 18:57 «콘솔 자동 연동 ①»] 개식 시각을 관리 정보 예식 시간(계약정보 weddingTime → 임시고정 자리)으로 자동 채움 · 칸이 비었을 때만 · «비우기» 뒤 안 덮음 · 고객 미리 듣기 안 함
 chk 'CON_TSTART_AUTO_1215' console.html 1
 chk 'if (GUEST || MODE === .preview. || !code) return;' console.html 1
@@ -26000,7 +26032,7 @@ chk "\$('#pckCnt').textContent = vis.length + '개 중 ' + okN + '개 끝';" con
 chk "if (phase === 'live' && c && c.live && !(progS && progS.done)) { var e = +c.live.est || 0; t.textContent = e > 0 ? '사람 순서 · 약 '" console.html 1   # 사람 순서는 어림만
 chk '<button id="bFade" type="button">서서히 줄이기<small>3초 · 음악만</small></button>' console.html 1
 chk "g.linearRampToValueAtTime(0.0001, n + FADE_S);" console.html 1   # 음악 마스터만 3초에
-chk "if (FADE.u >= 1) { clearInterval(FADE.iv); FADE.on = false; FADE.u = 0; muted = false; \$('#bMute').onclick(); }" console.html 1   # 끝나면 «음악만 멈춤» 켜짐
+chk "if (FADE.u >= 1) { clearInterval(FADE.iv); FADE.on = false; FADE.u = 0; muted = false; \$('#bMute').onclick(); MUTE_BY = 'fade'; }" console.html 1   # 끝나면 «음악만 멈춤» 켜짐 · [EMG_MUTE_FIX_1219] 줄이기가 켠 멈춤 표시(다음 GO 에 풀림)
 chk "  if (FADE.on) { fadeStop(); muted = false; }   // \[CON_FADE_BTN_1205\]" console.html 1   # 줄이는 중 «음악만 멈춤» = 바로 멈춤
 chk "var PCK_ON = !GUEST && MODE === 'console' && QS.get('pck') === '1';" console.html 1   # 현장 판 · 스위치 꺼진 채
 chk "  if (pckGate()) return;   // \[CON_PRECHECK_1205\]" console.html 1
@@ -26655,6 +26687,15 @@ chk 'REC_13_1219' api/_kb.js 1
 chk 'REC_13_1219' assets/advisor-kb.js 1
 chk 'REC_13_1219' scripts/audit/kb-cross-truth.mjs 4
 nochk '녹화본은 따로 제공하지 않고' assets/advisor-kb.js
+# ★[TIDY_1219 3-0 12/19] 빈 약속 · 닫힌 식사 안내 · 변경 수수료 숫자 · 준비 목록 꼬리 · 부케 소개는 거절 아님
+chk 'TIDY_1219' scripts/audit/kb-cross-truth.mjs 6
+chk 'TIDY_1219' mypage.html 1
+chk 'TIDY_1219' api/advisor.js 1
+nochk '상담에서 자세히 안내드려요' assets/advisor-kb.js
+nochk '모바일청첩장·예식 후 식사 안내까지' index.html
+# ★[TIDY2_1219 3-0 19:02] 홈 LocalBusiness 설명 · 가격 칸에 남은 «예식 후 식사 안내» 걷음
+chk 'TIDY2_1219' scripts/audit/kb-cross-truth.mjs 1
+nochk '청첩장·예식 후 식사 안내가 통합된' index.html
 # ★[ADV_NO_INNER_1219 · DINE_TBD_1219 · HANDOFF_NO_CODE_1219 CEO 00:58] 안쪽 이름 손님 글 금지(규칙 + 출력 거르기) · 식사 장소 말 빼기 · 상담원 연결 실패 글 코드 없음
 chk '    text = innerClean(text);' api/advisor.js 1
 chk 'ADV_NO_INNER_1219' scripts/audit/kb-cross-truth.mjs 3
@@ -26739,3 +26780,6 @@ chk '^var DINE_OPEN = false;' mypage.html 1
 chk "if(!DINE_OPEN){ _miniToast('장소가 확정되면 열려요'); return; }" mypage.html 1
 chk "!DINE_OPEN?'장소가 확정되면 열려요':" mypage.html 1
 chk 'VENUE_TBD_1218' shared/venue.js 1
+# ★[KB_FOOD_1219 2026-12-19 COO 편지 회의] 상담 KB 포함 항목에 핑거 푸드 · 음료(계약 3조⑥) · «웰컴» 아님 [FOOD_NO_WELCOME] · 식사 아님
+chk 'KB_FOOD_1219' api/_kb.js 1
+nochk '웰컴 핑거' api/_kb.js

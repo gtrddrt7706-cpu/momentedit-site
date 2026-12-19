@@ -174,6 +174,22 @@ RULES.push(['contract/v1-1.html', contract, '위약금 40% 감경',
         /* ★[DINE_TBD_1219 CEO 00:58] 식사 장소 말 빼기 — 마이페이지 «예식 후 식사» 닫힘(VENUE_TBD_1218 B)과 같은 말 */
         if (!/★식사 장소 말하지 않음\(\[DINE_TBD_1219\][^\n]*«장소가 확정되면 인근 식당을 안내해 드려요\.» 한 줄/.test(adv)) return '식당 · 식사 장소 질문 한 줄 규칙이 없다 [DINE_TBD_1219]';
         if (/하객용 화면\(식사 장소 확인/.test(kb) || !/★\[DINE_TBD_1219 CEO 00:58\] 지금은 장소 계약 전이라 «예식 후 식사»가 닫혀 있다/.test(kb)) return 'KB 가 아직 하객 화면에서 식사 장소를 확인한다고 말한다 [DINE_TBD_1219]';
+        /* ★[TIDY_1219 3-0 12/19 · 대표님 18:28 «일 미비된 거 전부»] 쌓인 정리 — 빈 약속 · 닫힌 식사 안내 · 계산 금지 숫자 · 부케 소개 */
+        { const home = read('index.html').replace(/<!--[\s\S]*?-->/g, ''), mp = read('mypage.html');
+          if (/상담에서 자세히 안내드려요|미리 나눠 안내드릴게요/.test(kb + chipsJs)) return 'KB · 칩에 빈 약속(상담에서 자세히 · 미리 나눠 안내)이 남았다 [TIDY_1219]';
+          if (/식당·카페 후보를 안내해 드립니다/.test(kb)) return 'KB 에 닫힌 식당 후보 안내 줄이 남았다 [TIDY_1219 · DINE_TBD_1219]';
+          if (/예식 후 식사 안내/.test(home)) return '홈(JSON-LD · 가격 칸 포함)에 «예식 후 식사 안내»가 남았다 [TIDY2_1219 · 3-0 19:02]';
+          if (/예식 후 식사 안내(까지|를 하나로)/.test(kb + chipsJs + home)) return '«예식 후 식사 안내까지 포함»이 남았다(식사 닫힘과 어긋남) [TIDY_1219]';
+          if (/10% 변경 수수료/.test(kb)) return 'KB 에 변경 수수료 요율 숫자가 남았다(★계산 금지와 어긋남) [TIDY_1219]';
+          if (!mp.includes("tail:(DINE_OPEN?'':'장소가 확정되면 열려요')")) return '마이페이지 준비 목록 «예식 후 식사» 꼬리가 닫힘 글이 아니다 [TIDY_1219]';
+          { /* 3-1 18:48 — 실제로 그려 본다: PM_TL 에 없으면 _pmRowH 가 꼬리를 비운다 */
+            const tl = (mp.match(/var PM_TL=\[[^\]]*\];/) || [''])[0], fn = (mp.match(/function _pmRowH\(o\)\{[^\n]*?\}(?=\s*\/\/)/) || [''])[0];
+            const row = (mp.match(/\{ id:'mp_diningStart'[^\n]*?\},/) || [''])[0].replace(/,\s*$/, '');
+            if (!tl || !fn || !row) return '준비 목록 그리기 코드를 못 찾았다 [TIDY_1219]';
+            const draw = (open) => new Function('DINE_OPEN', '_dDone', '_dSkip', '_pmMd', '_pmNmH', 'escapeHtml', tl + fn + '; return _pmRowH(' + row + ');')(open, false, false, (x) => x, (n) => n, (x) => String(x));
+            if (!/<span class="pm-tl">장소가 확정되면 열려요<\/span>/.test(draw(false))) return '닫힌 동안 준비 목록 줄에 «장소가 확정되면 열려요»가 안 보인다(PM_TL) [TIDY_1219]';
+            if (/장소가 확정되면 열려요/.test(draw(true))) return '열린 뒤에도 닫힘 꼬리가 보인다 [TIDY_1219]'; }
+          if (!/단 <지식>에 있는 소개\(예: 생화 부케는 협력 플로리스트 소개/.test(adv)) return '예식 밖 수배 거절이 지식에 있는 소개(부케)까지 막을 수 있다 [TIDY_1219]'; }
         /* ★[REC_13_1219 CEO 16:06 ②] 녹화본 · 끊김 = «계약서 제13조에 정리돼 있어요.»만 · 서버 규칙 · 칩 · KB 셋 다 단정 없음 */
         { const m = chipsJs.match(/id: 'digital-record'[^\n]*?answer: '([^']*)'/);
           if (!m || m[1] !== '계약서 제13조에 정리돼 있어요.') return `칩 digital-record 가 13조 한 줄이 아니다 [REC_13_1219]: ${m && m[1]}`;

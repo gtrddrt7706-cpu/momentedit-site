@@ -31,7 +31,11 @@ try {
   const r = await pg.evaluate(() => (window.__aud || []).map((a) => ({ src: a.src, tried: !!a.__tried })));
   const ref = errs.slice(e0).filter((m) => /emgPlay|is not defined/.test(m));
   ok('켜고 누르면 쪽 오류 0(ReferenceError 없음)', ref.length === 0, errs.slice(e0));
-  ok('누르면 비상 곡 주소로 재생기가 생기고 재생을 시도한다', r.some((a) => /emg-satie-gymnopedie1\.mp3$/.test(a.src) && a.tried), r);
+  const W = /EMG_WAIT = '([^']+)'/.exec(SRC);   // ★[EMG_WAIT_PICK3_1219] 대기 멘트가 있으면 멘트가 먼저 · 끝나면 곡
+  if (W) { ok('누르면 대기 멘트(판 3) 재생기가 먼저 생기고 재생을 시도한다 [EMG_WAIT_PICK3_1219]', r.some((a) => a.src.endsWith(W[1]) && a.tried), r);
+    await pg.waitForTimeout(7600); const r2 = await pg.evaluate(() => (window.__aud || []).map((a) => ({ src: a.src, tried: !!a.__tried })));
+    ok('멘트가 끝나면 비상 곡 주소로 재생기가 생기고 재생을 시도한다', r2.some((a) => /emg-satie-gymnopedie1\.mp3$/.test(a.src) && a.tried), r2); }
+  else ok('누르면 비상 곡 주소로 재생기가 생기고 재생을 시도한다', r.some((a) => /emg-satie-gymnopedie1\.mp3$/.test(a.src) && a.tried), r);
   /* ★[EMG_TEST_1215 CEO 12/14 22:30 책상 리허설] 원문(스위치 끔) — ?emgTest=1 이면 이 탭에서만 켜져 누르면 곡 · 주소 없이는 눌러도 안 틂 */
   const press = async (q) => { const p2 = await br.newPage(), er = []; p2.on('pageerror', (e) => er.push(e.message));
     await p2.addInitScript(() => { window.__ME_PREVIEW_GUARD_TEST_OFF = true; window.__aud = []; const A = window.Audio;

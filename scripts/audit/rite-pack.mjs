@@ -139,6 +139,66 @@ if (process.argv.includes('--live')) {
     await ctx.close();
   } finally { await br.close(); srv.close(); }
 }
+/* ⑩ --ready: ★[RPK_READY_1219 A2] «준비 끝 ✓» 검사 줄 · ★[RPK_REATTACH_1219 A4] 다시 받은 팩이 열린 탭에 바로 물림 — 브라우저 IndexedDB 로 잰다(시험 판 바이트 · 서버 소리 없음) */
+if (process.argv.includes('--ready')) {
+  const pw = require('playwright');
+  const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
+    if (u === '/__rp.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end('<!doctype html><meta charset="utf-8"><title>rp</title><body></body>'); return; }
+    fs.readFile(path.join(ROOT, u), (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': 'text/javascript' }); r.end(b); }); });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}`;
+  const br = await pw.chromium.launch();
+  try {
+    const pg = await br.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
+    await pg.goto(base + '/__rp.html'); await pg.addScriptTag({ url: base + '/assets/rite-pack.js' });
+    const R = await pg.evaluate(async () => {
+      const P = RitePack, out = {};
+      const D1 = Date.UTC(2026, 11, 19, 12, 40), D2 = Date.UTC(2026, 11, 20, 3, 10);   // 한국 12/19 21:40 · 12/20 12:10
+      const rec = (n, at) => ({ blob: new Blob([new Uint8Array(n)], { type: 'audio/wav' }), bytes: n, tag: '"' + n + '"', at, slugs: ['a'], url: '/a', exp: '2099-01-01' });
+      const items = [{ kind: 'n', key: 'n|a', slug: 'a', slugs: ['a'] }, { kind: 'n', key: 'n|b', slug: 'b', slugs: ['b'] }];
+      const own = [{ kind: 'mr', key: 'c|R1|F9', id: 'F9', label: '축가 반주' }], xs = ['x|/s1.mp3'];
+      const SH = { on: true, n: 4, of: 4 }, base = { ck: 'k1', sHash: 'aaaa', items, own, xs, key: 'R1', shell: SH };
+      out.empty = await P.ready(Object.assign({}, base, { now: D1 }));
+      await P.put('n|a', rec(3, 1)); await P.put('n|b', Object.assign(rec(3, 1), { slugs: ['b'] })); await P.put('c|R1|F9', { blob: new Blob([new Uint8Array(2)]), id: 'F9', exp: '2099-01-01' });
+      await P.putManifest('k1', { at: D1, sHash: 'aaaa', nVer: 'v', n: 2 });
+      out.full = await P.ready(Object.assign({}, base, { now: D1 }));   // 비상 곡은 없음 — 있으면 좋음이라 ok 는 참
+      out.chg = await P.ready(Object.assign({}, base, { sHash: 'bbbb', now: D1 }));
+      out.nosw = await P.ready(Object.assign({}, base, { shell: { on: false, n: 0, of: 4 }, now: D1 }));
+      out.extra = await P.ready(Object.assign({}, base, { must: [{ id: 'amp', label: '앰프에서 시험 소리', ok: false, why: '아직 안 해 봄' }], nice: [{ id: 'bgm', label: '배경 음악 · 영상', ok: true, v: '8 / 8 · 1' }], now: D1 }));
+      await P.saveReady('R1', out.full, '2026-12-20', D1);
+      out.rows = P.readyRows(out.extra);
+      out.day2 = await P.ready(Object.assign({}, base, { now: D2 }));
+      await P.del('n|b');
+      out.day2bad = await P.ready(Object.assign({}, base, { now: D2 }));
+      /* A4 — 열린 탭: 첫 물림 → 다시 받기(새 판) → 다시 물림 */
+      const CLIPS = { h: 'blob:hand' }, RF_OWN = { o: 1 }, RF_ORIG = {}, track = {};
+      await P.put('n|h', Object.assign(rec(3, 1), { slugs: ['h'] })); await P.put('n|o', Object.assign(rec(3, 1), { slugs: ['o'] }));
+      const L = [{ kind: 'n', key: 'n|a' }, { kind: 'n', key: 'n|h' }, { kind: 'n', key: 'n|o' }];
+      const n1 = await P.attach(L, CLIPS, RF_OWN, RF_ORIG, null, track), a1 = CLIPS.a, o1 = RF_ORIG.o;
+      const n2 = await P.attach(L, CLIPS, RF_OWN, RF_ORIG, null, track);   // 같은 판 — 바꾸지 않는다
+      await P.put('n|a', rec(5, 2)); await P.put('n|o', Object.assign(rec(5, 2), { slugs: ['o'] })); await P.put('n|h', Object.assign(rec(5, 2), { slugs: ['h'] }));
+      const n3 = await P.attach(L, CLIPS, RF_OWN, RF_ORIG, null, track);
+      const sz = await fetch(CLIPS.a).then((r) => r.blob()).then((b) => b.size);
+      out.a4 = { n1, n2, n3, aSame: CLIPS.a === a1, oSame: RF_ORIG.o === o1, hand: CLIPS.h, own: CLIPS.o || '', sz, track: track.a === CLIPS.a };
+      return JSON.parse(JSON.stringify(out));
+    });
+    const e = R.empty, f = R.full;
+    ok('⑩ A2 빈 팩 — ok 거짓 · 띠 «꼭 필요한 것 N개가 안 됐어요» · 예식 팩 0 / 2 «아직 받지 않았어요»', !e.ok && /^꼭 필요한 것 \d개가 안 됐어요$/.test(e.strip) && e.must[0].id === 'pack' && e.must[0].v === '0 / 2' && e.must[0].why === '아직 받지 않았어요' && e.must[0].miss.join() === 'a,b', JSON.stringify(e.must));
+    ok('⑩ A2 다 받음 — ok 참 · 꼭 = 예식 팩 2 / 2 · 두 분 «이 기기에 있음» · 인터넷 없이 «확인됨» · 비상 곡은 있으면 좋음(0 / 1 이어도 ok)', f.ok && f.strip === '' && f.must.map((r) => r.id + ':' + r.v).join() === 'pack:2 / 2,own:이 기기에 있음,shell:확인됨' && f.nice[0].id === 'emg' && !f.nice[0].ok && f.nice[0].v === '0 / 1', JSON.stringify([f.must, f.nice]));
+    ok('⑩ A2 처음 여는 날 두 줄 중 «오늘 HH:MM 다시 확인» 한 줄(저장한 준비 끝 없음)', f.lines.length === 1 && f.lines[0] === '오늘 21:40 다시 확인' && f.prev === null, JSON.stringify(f.lines));
+    ok('⑩ A2 식순이 바뀜 — 예식 팩 줄 거짓 «식순이 바뀌었어요 · 다시 받기» · changed', !R.chg.ok && R.chg.changed && R.chg.must[0].why === '식순이 바뀌었어요 · 다시 받기', JSON.stringify(R.chg.must[0]));
+    ok('⑩ A2 화면 안 담김 — «인터넷 없이 열리는지» 거짓 · «아직 안 담김»', !R.nosw.ok && R.nosw.must[2].v === '아직 안 담김', JSON.stringify(R.nosw.must[2]));
+    ok('⑩ A2 콘솔이 더한 꼭 줄(앰프) · 있으면 좋음 줄(배경 음악)이 붙고 꼭 줄만 ok 를 가른다', !R.extra.ok && R.extra.must[3].id === 'amp' && R.extra.nice[1].v === '8 / 8 · 1' && R.extra.miss.some((t) => t === '앰프에서 시험 소리 · 아직 안 해 봄'), JSON.stringify(R.extra.miss));
+    ok('⑩ A2 readyRows — 납작한 꼴 { k, lab, ok, must, hint, n } · 꼭 줄 먼저', R.rows.map((r) => r.k + (r.must ? '!' : '') + (r.ok ? '' : '✗')).join() === 'pack!,own!,shell!,amp!✗,emg✗,bgm' && R.rows[3].hint === '아직 안 해 봄' && R.rows[0].n === '2 / 2', JSON.stringify(R.rows));
+    const d2 = R.day2, d3 = R.day2bad;
+    ok('⑩ A2 ★0-E ② 다음 날 열면 두 줄 — «어제 21:40 준비 끝» · «오늘 12:10 다시 확인» · again', d2.ok && d2.again && d2.lines.join(' / ') === '어제 21:40 준비 끝 / 오늘 12:10 다시 확인', JSON.stringify(d2.lines));
+    ok('⑩ A2 다음 날 팩 하나가 지워짐 — 두 번째 줄에 무엇이 안 됐나 · ok 거짓', !d3.ok && d3.lines[1] === '오늘 12:10 다시 확인 · 예식 팩 1곳 팩에 없음' && d3.must[0].v === '1 / 2', JSON.stringify(d3.lines));
+    const a = R.a4;
+    ok('⑩ A4 같은 판으로 다시 물리면 바꾸지 않는다(n=0 · 주소 그대로)', a.n1 === 2 && a.n2 === 0, JSON.stringify(a));
+    ok('⑩ A4 다시 받은 새 판이 열린 탭에 바로 물린다 — 팩 자리 주소가 바뀌고 새 바이트(5)가 난다 · 두 분 소리 자리는 RF_ORIG 만 바뀐다', a.n3 === 2 && !a.aSame && a.sz === 5 && !a.oSame && a.track && a.own === '', JSON.stringify(a));
+    ok('⑩ A4 손으로 고른 클립 자리는 그대로(blob:hand)', a.hand === 'blob:hand');
+    ok('⑩ 페이지 오류 0', errs.length === 0, errs.join(' | '));
+  } finally { await br.close(); srv.close(); }
+}
 /* ⑦ --console: 콘솔(스위치 ?rpk=1)에서 네 코스 — 전날 받기 → 다음 날 열자마자 GAS 끊김 → 인터넷 끊김 → «다음»으로 끝까지
      시험 판 소리만(나레이션 = 0.6초 wav · 두 분 목록 파일 = 같은 wav) · 실제 고객 파일 · 로그인 없음 · GAS 는 흉내 낸 답 */
 if (process.argv.includes('--console')) {
@@ -193,7 +253,8 @@ if (process.argv.includes('--console')) {
       ok(`⑦ ${k} ${W} 전날 받기 — ${d1.line}`, !!d1.m && /^예식 팩 (\d+)\/\1 · /.test(d1.line) && !d1.why, JSON.stringify(d1));
       ok(`⑦ ${k} ${W} 다음 날 다시 열어도 팩 한 줄 그대로(받은 때 · 식순 판 · 바뀜 없음) — ${d2.line}`, d2.line === d1.line.replace(/ · 받는 중.*$/, '') && !/바뀌었어요/.test(d2.line), JSON.stringify({ d1: d1.line, d2: d2.line }));
       if (k === 'standard') { const e2 = await pg.evaluate(async () => { const e = window.__rpk().emg; const d = await new Promise((ok) => { const a = new Audio(e.url0); const t = setTimeout(() => ok(0), 8000); a.onloadedmetadata = () => { clearTimeout(t); ok(a.duration || 0); }; a.onerror = () => { clearTimeout(t); ok(0); }; }); return Object.assign({}, e, { dur: d }); });
-        ok(`⑦ standard ${W} 비상 곡(사티 · 쇼팽) — 팩에 담겨 끊긴 채 blob 으로 물림 · 첫 곡 열림(${Math.round(e2.dur)}초) [RPK_EMG_1215]`, e2.xs >= 2 && e2.xok >= 2 && e2.songs.length >= 2 && e2.songs.every((x) => x === 'blob:') && e2.dur > 60, JSON.stringify(e2)); }
+        ok(`⑦ standard ${W} 비상 곡(사티 · 쇼팽) — 팩에 담겨 끊긴 채 blob 으로 물림 · 첫 곡 열림(${Math.round(e2.dur)}초) [RPK_EMG_1215]`, e2.xs >= 2 && e2.xok >= 2 && e2.songs.length >= 2 && e2.songs.every((x) => x === 'blob:') && e2.dur > 60, JSON.stringify(e2));
+        ok(`⑦ standard ${W} 비상 대기 멘트(판 3)도 팩에 담겨 끊긴 채 blob 으로 물림 [EMG_WAIT_PICK3_1219]`, e2.xs >= 3 && e2.xok >= 3 && e2.wait === 'blob:', JSON.stringify({ xs: e2.xs, xok: e2.xok, wait: e2.wait })); }
       if (k === 'family') ok('⑦ family 축가 반주 — 전날 받아 이 기기에 둠 · 다음 날 GAS 가 끊겨도 받아 둠(ok)', d1.saved.indexOf('MR1') > -1 && d2.smr === 'ok', JSON.stringify({ d1: d1.saved, smr2: d2.smr }));
       ok(`⑦ ${k} ${W} 빠진 목록은 시작 전 팩 칸에 보이고 · «시작» 한 번에 바로 시작(붙잡지 않음) · 알림 «빠진 소리 N곳»`, g1.before > 0 && g1.started && /빠진 소리 \d+곳/.test(g1.toast) && (end || d3.st.cur >= 0), JSON.stringify(g1));
       ok(`⑦ ${k} ${W} 인터넷 끊긴 채 끝까지 — 소리 멈춤 0 · 나레이션은 모두 blob · 서버 나레이션 받기(GET) 0(판 맞추기 HEAD 는 ⑧⑤ 가 시작 지연 0 으로 잰다)`, !!end && d3.stalls.length === 0 && d3.srcs.every((x) => x === 'blob:') && narrHits === n0, JSON.stringify({ end: !!end, d3, hits: narrHits - n0 }));
