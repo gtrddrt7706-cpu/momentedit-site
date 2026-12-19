@@ -16061,6 +16061,7 @@ chk 'B3_OFF_1219' scripts/audit/open-course.mjs 3
 chk 'B3_OFF_1219' scripts/audit/combo-171.mjs 1
 chk 'B3_OFF_1219' scripts/audit/decl-title.mjs 1
 chk 'B3_OFF_1219' scripts/audit/meaning-r1.mjs 1
+chk 'B3_OFF_1219' scripts/audit/narr-go-1122.mjs 1
 chk "=== 'narr-welcome-in-ex2')) _more.push('bridge-b8-face-guests');" assets/ritual-cue.js 1   # ★[REVIEW26_1023 검토 150] «향해 서» 있으면 244 빼기 · [SEAM_WORD_1107 b] 208 도 뺀다
 chk "if (bc.k === 'song' && bn.k === 'tribute' && !BRIDGE_OPEN.test(_nxT) && !(O.narExCue && bn.slug && O.narExCue(S, bn.slug) === 'narr-tribute-name-ex6')) _more.push('bridge-b12-tribute-calm');" assets/ritual-cue.js 1   # ★[REVIEW26_1023 검토 150] 옛 핀 «!BRIDGE_OPEN.test(_nxT)) _more.push('bri»
 chk "&& (bn.k === 'song' || !CLAP_ASK.test(_nxT))) _more.push('bridge-b10-speech-clap');" assets/ritual-cue.js 1   # [B2_FIX_NA_35 2026-11-06] 축사 → 축가는 여는 말이 박수를 청해도 246 · 그 밖은 종전 ⑤
