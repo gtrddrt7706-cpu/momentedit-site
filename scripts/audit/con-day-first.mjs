@@ -107,6 +107,7 @@ try {
     await c.p.click('#dayGo'); await c.p.waitForTimeout(250); let s = await st(c.p);
     ok('⑧ 받는 중에 «시작» — 물음 없음 · 단추 큰 글 «소리 받는 중 · 곧 시작해요»', s.x.wt && !s.sheet && s.go1 === '소리 받는 중 · 곧 시작해요' && !s.run, s);
     await shot(c.p, 'day_wait_390');
+    { const tw = await c.p.evaluate(() => { const t = document.querySelector('#toast'); return t && t.classList.contains('on') ? t.textContent : ''; }); ok('⑧ [DAY_WAIT_NO_TOAST_1219] 받는 중 — 아래 알림(«새 소리를 받는 중이에요»)이 «식순 고치기» 위를 덮지 않는다', !/받는 중|확인 중/.test(tw), tw); }
     await c.p.click('#dayGo'); await c.p.click('#dayGo'); await c.p.waitForTimeout(200);
     const n1 = await c.p.evaluate(() => window.__goN);
     for (let i = 0; i < 60; i++) { const z = await st(c.p); if (z.run && !z.day) break; await c.p.waitForTimeout(250); } s = await st(c.p);

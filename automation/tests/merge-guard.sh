@@ -23227,7 +23227,7 @@ chk '초에 불을 밝혀 주세요.' order-preview.html 1
 chk 'function _narExLen(ek,n)' order-preview.html 1   # [B2_NA_34]
 chk 'B2_NA_36' order-preview.html 1   # 확인창이 열리면 포커스는 창 안
 chk 'MAN_HOLD = true;' console.html 2   # [B2_NA_02] 전체 정지 · 뒤로 = 손 대기 — 시각 안내도 멈춤
-chk "if ((typeof MAN_HOLD !== 'undefined' && MAN_HOLD) || phase === 'end') return;" console.html 1
+chk "if ((typeof MAN_HOLD !== 'undefined' && MAN_HOLD) || phase === 'end' || (typeof PAUSED !== 'undefined' && PAUSED)) return;" console.html 1   # [EMG_MENU_1219] 잠시 멈춤 칸이 덧붙음(검사 은퇴 길)
 chk 'B2-K09' console.html 2   # 늦은 날 1분 전 안내와 개식이 겹치면 개식이 먼저(1분 전 건너뜀)
 chk "fire(i, { clock: true }); break; }" console.html 1
 nochk '전체 정지 — 다음 큐는 손으로 눌러야 나갑니다' console.html
@@ -26812,7 +26812,7 @@ chk "return RitePack.ready(ctx).then(function(res){" console.html 1
 chk 'rite-pack.js?v=1219sn' console.html 1
 chk 'DAY_POLISH_1219' console.html 3
 chk "#day .dstrip{background:var(--bg2);border:1.5px solid var(--seal);" console.html 1
-chk "DAY.wt ? '소리 받는 중 · 곧 시작해요' : '시작'" console.html 1
+chk "DAY.wt ? '소리 받는 중 · 곧 시작해요' : (DAY.resM ? '처음부터 시작' : '시작')" console.html 1   # [RESUME_DAY_1219] 이어서 칸이 서면 «처음부터 시작»(검사 은퇴 길)
 chk "\$('#dayGo').onclick = function(){ if (DAY.wt) return;" console.html 1
 chk 'DAY_READY_1219' scripts/audit/con-day-first.mjs 1
 chk 'DAY_WAIT_BIG_1219' scripts/audit/con-day-first.mjs 1
@@ -26825,3 +26825,37 @@ chk "'pack!,own!,amp!✗,emg✗,bgm,shell'" scripts/audit/rite-pack.mjs 1
 # [SHELL_NICE_1219 · 3-1 22:36 권함] rite-pack --ready(1초 · 브라우저 없음)를 게이트에 건다 — 꼭 줄 순서가 바뀌면 TypeError 로 죽던 것이 초록으로 보였다
 chk "R.extra.must\[2\].id === 'amp'" scripts/audit/rite-pack.mjs 1
 if command -v node >/dev/null 2>&1; then node scripts/audit/rite-pack.mjs --ready >/dev/null 2>&1; _rpr=$?; if [ "$_rpr" != 0 ] && [ "$_rpr" != 2 ]; then echo 'FAIL rite-pack --ready: 당일 준비 판정(꼭 · 있으면 좋음 · readyRows)이 깨졌습니다 — node scripts/audit/rite-pack.mjs --ready [SHELL_NICE_1219]'; fail=1; fi; fi
+# ★★[EMG_MENU_1219 · BACK_HOLD_1219 · EXIT_HOLD_1219 · SHEET_SILENT_1219 · RESUME_DAY_1219 콘솔 묶음 ② B3 ~ B7 · 6-0 배정 · 2-0 시안] 위급 목록(열기만 하면 안 바뀜) · 조용히 도착(conGoto) ·
+#   뒤로 · 나가기 2초 길게(확인 창 없음) · 큐 목록 누름 = 조용히(B8) + 번호로 가기 · 첫 화면 «이어서»(이 기기 · 오늘 · 같은 판 · 12시간) · 큰 «다음» · EMG_ON 그대로 · 동작은 con-emg-menu(CI 칸 i)
+chk 'id="bEmg" type="button" aria-haspopup="dialog">위급</button>' console.html 1
+chk '<section id="xo" hidden role="dialog" aria-modal="true" aria-labelledby="xoH">' console.html 1
+chk '<p class="xnote">아직 아무것도 바뀌지 않았어요</p>' console.html 1
+chk '^function conGoto(i){' console.html 1
+chk "  cur = i - 1; phase = cur < 0 ? 'idle' : 'done'; STALL = -1; MAN_HOLD = true; ARRIVE = i;" console.html 1
+chk "lpBind(\$('#bBack'), LP_MS, conBack, '2초 길게 누르면 되돌려요');" console.html 1
+chk "lpBind(\$('#bExit'), LP_MS, conExit, '2초 길게 누르면 나가요');" console.html 1
+nochk "^\$('#bBack').onclick = function" console.html 0
+nochk "^\$('#bExit').onclick = function" console.html 0
+nochk "if (!confirm('진행을 끝낼까요?" console.html 0
+chk "b.onclick = function(){ \$('#sheet').classList.remove('on'); conGoto(i); };   // \[SHEET_SILENT_1219\]" console.html 1
+nochk "b.onclick = function(){ \$('#sheet').classList.remove('on'); fire(i); };" console.html 0
+chk "id=\"shNo\" type=\"number\" inputmode=\"numeric\"" console.html 1
+chk "  if (!GUEST && n1 && ARRIVE >= 0 && ARRIVE === cur + 1 && phase === 'done') {   // ★\[BACK_HOLD_1219 · SHEET_SILENT_1219\]" console.html 1
+chk "    else { progS = null; if (GUEST || MODE === 'preview') advance(); }   // ★\[EMG_MENU_1219\]" console.html 1
+chk "phase === 'end' || (typeof PAUSED !== 'undefined' \&\& PAUSED)) return;   // \[B2_NA_02\] 손 대기 · 끝난 판 · \[EMG_MENU_1219\]" console.html 1
+chk "if (!m || m.d !== dayYmd() || m.h !== conSh() || !(Date.now() - (+m.at || 0) < 43200000) || !(m.i >= 0)) return null;" console.html 1
+chk 'function conMark(i){ if (GUEST) return; conPosPut(i);' console.html 1
+chk 'var EMG_ON = false,' console.html 1
+chk 'EMG_MENU_1219' scripts/audit/con-emg-menu.mjs 1
+chk 'RESUME_DAY_1219' scripts/audit/con-emg-menu.mjs 1
+chk "{ name: i, tests: '[^']*con-emg-menu" .github/workflows/merge-guard.yml 1
+chk 'window.__conBack()' scripts/audit/console-smr-1130.mjs 1
+if command -v node >/dev/null 2>&1; then node scripts/audit/con-emg-menu.mjs >/dev/null 2>&1; _ce=$?; if [ "$_ce" = 1 ]; then echo 'FAIL con-emg-menu: 당일 콘솔 위급 · 조용히 도착 · 길게 누르기 · 이어서가 깨졌습니다 — node scripts/audit/con-emg-menu.mjs [EMG_MENU_1219]'; fail=1; fi; fi
+# [DAY_WAIT_NO_TOAST_1219 · DAY_SHEET_WHY_1219 3-0 · 0-E 작은 점] 첫 화면 받는 중엔 아래 알림 안 띄움 · «그래도 시작» 문안 카드 한 줄은 소리 줄이 빠졌을 때만
+chk "DAY.open \&\& DAY.wt \&\& /받는 중|확인 중/.test(String(m || ''))) return;   // ★\[DAY_WAIT_NO_TOAST_1219" console.html 1
+chk "return r.k === 'rit' || r.k === 'pack' || r.k === 'own'; }) ? ' 소리가 없는 자리는 문안 카드가 크게 떠요." console.html 1
+# [TONE_NARR_LEVEL_1219 6-0 22:25 · 0-D] 첫 화면 시험 소리 = 나레이션 크기(사인 0.19 = RMS −17.4 dB · 종전 0.35 = −12.1) · 안내 한 줄
+chk '^var TONE_PK = 0.19;' console.html 1
+chk 'gn.gain.exponentialRampToValueAtTime(TONE_PK, t + 0.04); gn.gain.setValueAtTime(TONE_PK, t + 0.8);' console.html 1
+nochk 'gn.gain.exponentialRampToValueAtTime(0.35, t + 0.04)' console.html 0
+chk '<p class="dnote">이 크기가 말소리 크기예요 · 앰프는 이걸로 맞춰요</p>' console.html 1

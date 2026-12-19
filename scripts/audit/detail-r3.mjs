@@ -86,7 +86,7 @@ try {
     const z = await pg.evaluate(async (how) => { const a = new (window.AudioContext || window.webkitAudioContext)(); await a.resume(); const mk = () => a.createGain(); const src = a.createOscillator(), dk = mk(), vg = mk(), eg = mk(), mg = mk(), lim = mk(), v = a.createOscillator();
       src.connect(dk); dk.connect(a.destination); v.connect(vg); vg.connect(a.destination); src.start(); v.start(a.currentTime + 2); let ended = false; src.onended = () => { ended = true; };
       const run = { i: 0, t0: a.currentTime, PL: {}, src, vs: [v], vgs: [], eg, dk, mg, lim, vg, a }; const E = window.__esdT; if (!E) return { hook: false }; E.set(run); let fired = false; E.later(() => { fired = true; }, 1500);
-      if (how === 'panic') E.panic(); else document.getElementById('bBack').onclick();
+      if (how === 'panic') E.panic(); else window.__conBack();   /* [BACK_HOLD_1219] */
       await new Promise((r) => setTimeout(r, 2200)); return { run: E.run(), fired, dk: Math.round(dk.gain.value * 1000) / 1000, vg: Math.round(vg.gain.value * 1000) / 1000 }; }, how);
     ok(`R3 ④ 입장 장면 중 ${how === 'panic' ? '«전체 정지»' : '«뒤로»'} — 장면 곡 · 예약 멘트까지 멈춘다(ESD.run 해제 · 곡 · 목소리 0 · 예약 0)`, !z.run && !z.fired && z.dk < 0.01 && z.vg < 0.01, z);
     ok(`R3 ④ ${how} 쪽 오류 0`, !errs.length, errs); await ctx.close(); }

@@ -119,7 +119,7 @@ try {
     await c.p.evaluate(() => window.__esd.panic()); await c.p.waitForTimeout(300); const pz = await c.st();
     ok('④ 전체 정지 — MR 멈추고 처음으로', pz.ph === '' && pz.paused && pz.t === 0, pz);
     await c.p.evaluate((i) => window.__bgmGo.fire(i), g.i); await c.p.waitForFunction(() => /^MR 시작/.test(document.querySelector('#mBtn').textContent), null, { timeout: 15000 }).catch(() => {});
-    await tap(c.p); await c.p.waitForTimeout(600); await c.p.click('#bBack'); await c.p.waitForTimeout(300); const bk = await c.st();
+    await tap(c.p); await c.p.waitForTimeout(600); await c.p.evaluate(() => window.__conBack());   /* [BACK_HOLD_1219] */ await c.p.waitForTimeout(300); const bk = await c.st();
     ok('④ 뒤로 — MR 멈추고 처음으로', bk.ph === '' && bk.paused && bk.t === 0 && bk.i === -1, bk);
     ok('④ 페이지 오류 없음', c.er.length === 0, c.er.slice(0, 3));
     await c.cx.close(); }
